@@ -186,6 +186,8 @@ public class TheWindowChecksItself
     [InlineData("the menu's font")]
     [InlineData("the menu's text size")]
     [InlineData("the menu's column width")]
+    [InlineData("the small buttons' shape")]
+    [InlineData("what is behind the small buttons")]
     [InlineData("a font file of one's own")]
     [InlineData("the menu's text colour")]
     [InlineData("a menu with no frame")]
@@ -313,7 +315,7 @@ public class TheWindowChecksItself
         nameof(MakeADisc.ListOnTheLeft), nameof(MakeADisc.CornerAtTheBottom),
         nameof(MakeADisc.DiscsOwnAsSmallButtons), nameof(MakeADisc.OpenTheDiscButton),
         nameof(MakeADisc.DiscManualAsASmallButton), nameof(MakeADisc.DiscExtrasAsASmallButton),
-        nameof(MakeADisc.MenuHeading), nameof(MakeADisc.MenuHeadingHidden), nameof(MakeADisc.TheMenusFont), nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.MenuInkText),
+        nameof(MakeADisc.MenuHeading), nameof(MakeADisc.MenuHeadingHidden), nameof(MakeADisc.TheMenusFont), nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth), nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.MenuInkText),
         nameof(MakeADisc.MenuWithoutAFrame),
         nameof(MakeADisc.HowTheBackgroundFits),
         nameof(MakeADisc.BackgroundZoom), nameof(MakeADisc.BackgroundAcross), nameof(MakeADisc.BackgroundDown),
@@ -364,6 +366,8 @@ public class TheWindowChecksItself
             case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia); break;
             case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest); break;
             case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest); break;
+            case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Round); break;
+            case "what is behind the small buttons": screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.None); break;
             case "a font file of one's own": screen.MenuFontFile = @"C:\fonts\mine.ttf"; break;
             case "the menu's text colour": screen.MenuInkText = "#FFE9B0"; break;
             case "a menu with no frame": screen.MenuWithoutAFrame = true; break;
@@ -414,6 +418,8 @@ public class TheWindowChecksItself
             case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Tahoma); break;
             case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs); break;
             case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs); break;
+            case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square); break;
+            case "what is behind the small buttons": screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs); break;
             case "a font file of one's own": screen.MenuFontFile = null; break;
             case "the menu's text colour": screen.MenuInkText = string.Empty; break;
             case "a menu with no frame": screen.MenuWithoutAFrame = false; break;

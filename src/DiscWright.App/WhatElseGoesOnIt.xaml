@@ -696,6 +696,54 @@
                           ToolTip="Opens the disc in Explorer, for looking at what is on it without leaving the menu."
                           AutomationProperties.AutomationId="OpenTheDiscButton" />
 
+                <!-- The small buttons' shape and what shows behind them,
+                     the cross and the dash of a menu with no frame
+                     included. discwright#98, 26 November 2026: "optional
+                     rounded corners or custom transparency". -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Small buttons" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheSmallButtonsShapes}"
+                              SelectedItem="{Binding TheSmallButtonsShape}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="The corners of the small buttons, and of the close and minimise buttons of a menu with no frame."
+                              AutomationProperties.AutomationId="SmallButtonShape">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Behind them" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheSmallButtonsBackings}"
+                              SelectedItem="{Binding TheSmallButtonsBacking}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How much of the picture shows through behind the same buttons. On a pale picture, keep them as they are, or they can be hard to see."
+                              AutomationProperties.AutomationId="SmallButtonBacking">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
+
                 <TextBlock Style="{StaticResource Aside}"
                            Margin="0,4,0,0"
                            TextWrapping="Wrap"

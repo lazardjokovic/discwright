@@ -237,6 +237,50 @@ public class TheDiscsOwnInTheCorner
         Assert.Contains(nameof(MakeADisc.OpenTheDiscButton), told, StringComparer.Ordinal);
     }
 
+    [Fact]
+    public void An_opened_project_shows_every_list_of_the_look_as_it_was_saved()
+    {
+        // Each list is told when somebody chooses in it, by its own setter.
+        // An opened project chooses for all of them at once, and a list not
+        // told goes on showing what it showed before.
+        MakeADisc screen = TheScreen();
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.OpenThis(new Reopened(
+            new DiscProject(
+                "OPENED",
+                [AGame("Hollow Knight")],
+                new DiscOptions(Look: new MenuLook(
+                    Font: MenuFont.Georgia,
+                    TextSize: MenuTextSize.Larger,
+                    ColumnWidth: MenuColumnWidth.Wider,
+                    ButtonShape: MenuButtonShape.Rounded,
+                    ButtonBacking: MenuButtonBacking.SeeThrough)),
+                Artwork: null,
+                Extras: null,
+                AddOns: []),
+            null,
+            null,
+            [],
+            []));
+
+        Assert.Equal(MenuTextSize.Larger, screen.TheMenusTextSize!.Which);
+        Assert.Equal(MenuColumnWidth.Wider, screen.TheMenusColumnWidth!.Which);
+        Assert.Equal(MenuButtonShape.Rounded, screen.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.TheSmallButtonsBacking!.Which);
+
+        foreach (string list in new[]
+                 {
+                     nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth),
+                     nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking),
+                     nameof(MakeADisc.TheSamplePanelWidth), nameof(MakeADisc.TheSampleButtonSize),
+                 })
+        {
+            Assert.Contains(list, told, StringComparer.Ordinal);
+        }
+    }
+
     // ------------------------------------------------------ the project file
 
     [Theory]

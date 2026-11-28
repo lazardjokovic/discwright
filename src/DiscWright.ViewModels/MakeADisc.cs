@@ -2067,6 +2067,45 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Every shape the small buttons can be, for the list.</summary>
+    public IReadOnlyList<AMenuButtonShape> TheSmallButtonsShapes { get; } = MenuButtonShapes.All;
+
+    /// <summary>
+    /// The corners of the small buttons, the cross and the dash included.
+    /// xniwo, discwright#98, 26 November 2026: "optional rounded corners".
+    /// </summary>
+    public AMenuButtonShape? TheSmallButtonsShape
+    {
+        get => MenuButtonShapes.For(Options.LookOrPlain.ButtonShape);
+        set
+        {
+            // As with the size: a list empties its choice for a moment.
+            if (value is not null)
+            {
+                SwitchTheLook(Options.LookOrPlain with { ButtonShape = value.Which });
+            }
+        }
+    }
+
+    /// <summary>Every backing the small buttons can have, for the list.</summary>
+    public IReadOnlyList<AMenuButtonBacking> TheSmallButtonsBackings { get; } = MenuButtonBackings.All;
+
+    /// <summary>
+    /// How much of the picture shows behind the small buttons. xniwo,
+    /// discwright#98, 26 November 2026: "or custom transparency".
+    /// </summary>
+    public AMenuButtonBacking? TheSmallButtonsBacking
+    {
+        get => MenuButtonBackings.For(Options.LookOrPlain.ButtonBacking);
+        set
+        {
+            if (value is not null)
+            {
+                SwitchTheLook(Options.LookOrPlain with { ButtonBacking = value.Which });
+            }
+        }
+    }
+
     private void SwitchTheLook(MenuLook now, [CallerMemberName] string? name = null)
     {
         Switch(Options with { Look = now.OrNothingWhenPlain() }, name);
@@ -2155,6 +2194,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(TheMenusTextSize));
         Tell(nameof(TheSamplePanelWidth));
         Tell(nameof(TheMenusColumnWidth));
+        Tell(nameof(TheSmallButtonsShape));
+        Tell(nameof(TheSmallButtonsBacking));
     }
 
     /// <summary>

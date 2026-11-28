@@ -2453,8 +2453,12 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    with one thin character in it. */
 .corner { position: absolute; left: 16px; top: 16px; width: 28px; height: 28px;
           line-height: 28px; text-align: center; font-size: 15px; cursor: default;
-          color: #CBD6DB; border: 1px solid #27353B;
-          background: #060E11; background: rgba(6, 14, 17, 0.85); }
+          color: #CBD6DB; border: 1px solid #27353B; border-radius: %%CORNERRADIUS%%;
+          %%BUTTONBACKING%% }
+/* The shape and the backing of every small button, the cross and the dash
+   below included, are a choice since 2.0.7: xniwo, discwright#98, 26
+   November 2026, "optional rounded corners or custom transparency". Square
+   and nearly solid as they come, for the reason above. */
 #mute.off { color: #5E727A; border-color: #1A2429; }
 /* Grey while the check works, so a press that is already being answered
    looks taken rather than ignored. */
@@ -2480,16 +2484,16 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
 #shut { position: absolute; right: 6px; top: 6px; width: 22px; height: 21px;
         line-height: 22px; text-align: center; font-family: Arial, sans-serif;
         font-size: 15px; cursor: default; color: #CBD6DB; z-index: 5;
-        border: 1px solid #27353B;
-        background: #060E11; background: rgba(6, 14, 17, 0.85); }
+        border: 1px solid #27353B; border-radius: %%WINDOWRADIUS%%;
+        %%BUTTONBACKING%% }
 #shut:hover { background: #C42B1C; border-color: #C42B1C; color: #FFFFFF; }
 /* The dash that minimises, beside the cross and the same size, as a window's
    own minimise sits beside its close. */
 #tuck { position: absolute; right: 34px; top: 6px; width: 22px; height: 21px;
         line-height: 18px; text-align: center; font-family: Arial, sans-serif;
         font-size: 15px; cursor: default; color: #CBD6DB; z-index: 5;
-        border: 1px solid #27353B;
-        background: #060E11; background: rgba(6, 14, 17, 0.85); }
+        border: 1px solid #27353B; border-radius: %%WINDOWRADIUS%%;
+        %%BUTTONBACKING%% }
 #tuck:hover { background: #1B2A30; border-color: #3A4A52; color: #FFFFFF; }
 /* The install page's words: the folder wraps, because a path is long and the
    panel is narrow. */
