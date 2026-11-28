@@ -26,7 +26,11 @@ namespace DiscWright.Menu;
 /// set opens a window for every disc, and every disc of a set carries the
 /// tune, so without this they all start playing it over one another.
 /// </param>
-public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = true) : IBuildStep
+/// <param name="fonts">
+/// What reads a font file of somebody's own, for how tall its capitals are.
+/// Without it such a font is written at the step's sizes as they stand.
+/// </param>
+public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = true, IFonts? fonts = null) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc. Uppercase, as v1 writes it.</summary>
     private const string Folder = "AUTORUN";
@@ -376,6 +380,11 @@ public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = tru
 
             CarriesAChecksumList: context.Project.Options.Checksums,
 
-            HasAFontOfItsOwn: context.Project.Artwork?.MenuFontPath is not null);
+            HasAFontOfItsOwn: context.Project.Artwork?.MenuFontPath is not null,
+
+            // Read off the file itself, so a step of the size is the same
+            // height of capital in it as in Tahoma. A number this program
+            // worked out, never one a project file says.
+            OwnFontsCapHeight: context.Project.Artwork?.MenuFontPath is string own ? fonts?.CapHeight(own) : null);
     }
 }

@@ -2087,10 +2087,33 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// The sample heading's size: 9 at the menu's own 15, and as much larger
     /// or smaller as the menu's will be.
     /// </summary>
-    public double TheSampleHeadingSize => 9.0 * MenuTextSizes.For(Options.LookOrPlain.TextSize).HeadingPixels / 15;
+    /// <remarks>
+    /// In the face's own pixels, as the menu's are, so a face with short
+    /// capitals is drawn larger here too and the sample does not show a
+    /// difference the menu no longer has.
+    /// </remarks>
+    public double TheSampleHeadingSize => 9.0 * TheMenusOwnSize.HeadingPixels / 15;
 
     /// <summary>The same for a button: 7.5 at the menu's own 11.</summary>
-    public double TheSampleButtonSize => 7.5 * MenuTextSizes.For(Options.LookOrPlain.TextSize).ButtonPixels / 11;
+    public double TheSampleButtonSize => 7.5 * TheMenusOwnSize.ButtonPixels / 11;
+
+    /// <summary>The step as the menu will write it, in the face it will wear.</summary>
+    private AMenuTextSize TheMenusOwnSize =>
+        MenuTextSizes.ForTheLetters(Options.LookOrPlain, MenuFontFile is string own ? CapHeightOf(own) : null);
+
+    private (string Path, double? CapHeight)? _capitalsRead;
+
+    /// <summary>A font file's capitals, read once for each file chosen rather than on every look.</summary>
+    private double? CapHeightOf(string path)
+    {
+        if (_capitalsRead is not { } read || read.Path != path)
+        {
+            read = (path, _machine.Fonts?.CapHeight(path));
+            _capitalsRead = read;
+        }
+
+        return read.CapHeight;
+    }
 
     private void TellTheSample()
     {
@@ -3593,6 +3616,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             ChangeTheArtwork(Art() with { MenuFontPath = Tidy(value) });
             Tell(nameof(TheSampleFont));
+            Tell(nameof(TheSampleHeadingSize));
+            Tell(nameof(TheSampleButtonSize));
         }
     }
 

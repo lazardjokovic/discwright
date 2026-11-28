@@ -46,7 +46,13 @@ public enum MenuFont
 /// everything, then the kind of face, so a machine without the first still
 /// draws something of the same sort.
 /// </param>
-public sealed record AMenuFont(MenuFont Which, string InWords, string AsThePageAsksForIt)
+/// <param name="CapHeight">
+/// How tall the face's capitals are, as a share of its size, read from the
+/// bold of it, which is what the heading and the buttons are written in.
+/// It is what makes a step of the text size the same height of letter
+/// whatever the face: see <see cref="MenuTextSizes.ForTheLetters"/>.
+/// </param>
+public sealed record AMenuFont(MenuFont Which, string InWords, string AsThePageAsksForIt, double CapHeight)
 {
     /// <summary>The name a window draws a row of the list in.</summary>
     public string Family => InWords;
@@ -58,14 +64,20 @@ public sealed record AMenuFont(MenuFont Which, string InWords, string AsThePageA
 /// <summary>Every face the menu can wear, in the order the list offers them.</summary>
 public static class MenuFonts
 {
+    /// <remarks>
+    /// Each face's capitals are its bold file's own figure out of its 2048
+    /// units, read on 28 November 2026 from the file's OS/2 table, and the
+    /// same heights were measured off the letters a real menu window drew.
+    /// Only Courier New's bold differs from its regular, 1212 against 1170.
+    /// </remarks>
     public static IReadOnlyList<AMenuFont> All { get; } =
     [
-        new(MenuFont.Tahoma, "Tahoma", "Tahoma, sans-serif"),
-        new(MenuFont.Verdana, "Verdana", "Verdana, Tahoma, sans-serif"),
-        new(MenuFont.TrebuchetMs, "Trebuchet MS", "\"Trebuchet MS\", Tahoma, sans-serif"),
-        new(MenuFont.Georgia, "Georgia", "Georgia, \"Times New Roman\", serif"),
-        new(MenuFont.TimesNewRoman, "Times New Roman", "\"Times New Roman\", serif"),
-        new(MenuFont.CourierNew, "Courier New", "\"Courier New\", monospace"),
+        new(MenuFont.Tahoma, "Tahoma", "Tahoma, sans-serif", 1489 / 2048.0),
+        new(MenuFont.Verdana, "Verdana", "Verdana, Tahoma, sans-serif", 1489 / 2048.0),
+        new(MenuFont.TrebuchetMs, "Trebuchet MS", "\"Trebuchet MS\", Tahoma, sans-serif", 1465 / 2048.0),
+        new(MenuFont.Georgia, "Georgia", "Georgia, \"Times New Roman\", serif", 1419 / 2048.0),
+        new(MenuFont.TimesNewRoman, "Times New Roman", "\"Times New Roman\", serif", 1356 / 2048.0),
+        new(MenuFont.CourierNew, "Courier New", "\"Courier New\", monospace", 1212 / 2048.0),
     ];
 
     /// <summary>The row of the list that stands for one face.</summary>

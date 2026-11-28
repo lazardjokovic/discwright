@@ -181,7 +181,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
     [
         new CopyTheArtworkStep(pictures, fonts),
         .. theFirst ? new IBuildStep[] { new CopyTheMusicStep() } : [],
-        new WriteTheMenuStep(forADisc: false, playsMusic: theFirst)
+        new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts)
     ];
 
     /// <summary>

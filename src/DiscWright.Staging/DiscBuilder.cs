@@ -46,7 +46,7 @@ public sealed class DiscBuilder(
         new CopyTheMusicStep(),
         new WriteTheAutorunStep(),
         new CopyTheArtworkStep(images, fonts),
-        new WriteTheMenuStep(),
+        new WriteTheMenuStep(fonts: fonts),
         new WriteTheChecksumsStep(files, hasher)
     ];
 

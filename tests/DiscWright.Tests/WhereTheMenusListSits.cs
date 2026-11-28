@@ -343,6 +343,27 @@ public class WhereTheMenusListSits
     }
 
     [Fact]
+    public void A_face_with_shorter_capitals_draws_the_sample_larger_as_the_menu_will_be()
+    {
+        MakeADisc screen = TheScreen();
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
+
+        // Courier New writes the menu's 11 and 15 as 14 and 18.
+        Assert.Equal(7.5 * 14 / 11, screen.TheSampleButtonSize, 3);
+        Assert.Equal(9.0 * 18 / 15, screen.TheSampleHeadingSize, 3);
+        Assert.Contains(nameof(MakeADisc.TheSampleButtonSize), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.TheSampleHeadingSize), told, StringComparer.Ordinal);
+
+        screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
+
+        Assert.Equal(7.5 * 17 / 11, screen.TheSampleButtonSize, 3);
+        Assert.Equal(9.0 * 23 / 15, screen.TheSampleHeadingSize, 3);
+    }
+
+    [Fact]
     public void A_text_size_chosen_reaches_the_disc_and_the_sample_grows_with_it()
     {
         MakeADisc screen = TheScreen();

@@ -369,6 +369,28 @@ public sealed class AFontOfOnesOwn : IDisposable
         return tables;
     }
 
+    /// <summary>
+    /// A head table with this square and an OS/2 table of this version
+    /// with these capitals, at the places the format keeps them, and one
+    /// more table besides. Every other byte is a pattern, so they squeeze.
+    /// </summary>
+    private static Dictionary<string, byte[]> TablesSaying(int capitals, int square, int version = 4)
+    {
+        byte[] head = new byte[54];
+        byte[] metrics = new byte[96];
+
+        for (int at = 0; at < metrics.Length; at++)
+        {
+            metrics[at] = (byte)(at % 3);
+        }
+
+        BinaryPrimitives.WriteUInt16BigEndian(head.AsSpan(18), (ushort)square);
+        BinaryPrimitives.WriteUInt16BigEndian(metrics, (ushort)version);
+        BinaryPrimitives.WriteInt16BigEndian(metrics.AsSpan(88), (short)capitals);
+
+        return new() { ["head"] = head, ["OS/2"] = metrics, ["name"] = new byte[300] };
+    }
+
     /// <summary>A font file of this kind holding these tables, in an order that is not the order of their names.</summary>
     private static byte[] AFontOf(uint kind, Dictionary<string, byte[]> tables)
     {
@@ -609,7 +631,198 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Equal(told, page.Contains("@font-face", StringComparison.Ordinal));
     }
 
+    [Fact]
+    public async Task The_menu_is_written_at_the_size_that_gives_the_fonts_own_capitals_the_height_of_Tahomas()
+    {
+        // Capitals 0.6 of the size against Tahoma's 0.727: the step's 11
+        // and 15 become 13 and 18.
+        FontsThatSay fonts = new(null) { Capitals = 0.6 };
+        RecordingWriter wrote = new();
+        PlannedDisc disc = new(1, [], 0);
+
+        await new WriteTheMenuStep(fonts: fonts).Run(
+            new BuildContext(
+                AProject(new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf")),
+                new DiscLayout([disc], 1_000_000, true),
+                disc,
+                @"C:\stage",
+                wrote),
+            CancellationToken.None);
+
+        string page = wrote.Texts.Single(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
+
+        Assert.Equal([@"D:\fonts\mine.ttf"], fonts.AskedForCapitals);
+        Assert.Contains("padding-left: 14px; font-size: 13px; font-weight: bold;", page, StringComparison.Ordinal);
+        Assert.Contains("font-size: 18px; font-weight: bold; letter-spacing: 1.5px;", page, StringComparison.Ordinal);
+        Assert.Contains("buttonSize: 13", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, 0.6)]
+    public async Task A_font_that_does_not_say_or_no_font_of_its_own_leaves_the_sizes_as_they_were(bool chosen, double? capitals)
+    {
+        FontsThatSay fonts = new(null) { Capitals = capitals };
+        RecordingWriter wrote = new();
+        PlannedDisc disc = new(1, [], 0);
+
+        await new WriteTheMenuStep(fonts: fonts).Run(
+            new BuildContext(
+                AProject(chosen ? new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf") : null),
+                new DiscLayout([disc], 1_000_000, true),
+                disc,
+                @"C:\stage",
+                wrote),
+            CancellationToken.None);
+
+        string page = wrote.Texts.Single(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
+
+        Assert.Equal(chosen ? 1 : 0, fonts.AskedForCapitals.Count);
+        Assert.Contains("padding-left: 14px; font-size: 11px; font-weight: bold;", page, StringComparison.Ordinal);
+        Assert.Contains("buttonSize: 11", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_figure_for_a_font_the_menu_does_not_carry_is_never_used()
+    {
+        string page = MenuWriter.MenuPage(AMenu() with { OwnFontsCapHeight = 0.5 });
+
+        Assert.Contains("padding-left: 14px; font-size: 11px; font-weight: bold;", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_disc_and_a_preview_both_hand_the_menu_what_reads_fonts()
+    {
+        string builder = File.ReadAllText(Repository.File("src", "DiscWright.Staging", "DiscBuilder.cs"));
+        string preview = File.ReadAllText(Repository.File("src", "DiscWright.Staging", "APreviewOfTheMenu.cs"));
+
+        Assert.Contains("new WriteTheMenuStep(fonts: fonts)", builder, StringComparison.Ordinal);
+        Assert.Contains("new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts)", preview, StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------------------ the font's capitals
+
+    [Fact]
+    public void A_fonts_capitals_are_read_from_its_own_tables_plain_or_wrapped()
+    {
+        byte[] font = AFontOf(0x00010000, TablesSaying(capitals: 1000, square: 2000));
+
+        Assert.Equal(0.5, AFontForTheMenu.CapHeightOf(font));
+        Assert.Equal(0.5, AFontForTheMenu.CapHeightOf(AFontForTheMenu.AsWoff(font)!));
+        Assert.Equal(0.5, AFontForTheMenu.CapHeightOf(AFontOf(0x4F54544F, TablesSaying(capitals: 1000, square: 2000))));
+    }
+
+    [Fact]
+    public void A_wrapped_font_whose_squeezed_table_is_plain_is_read_as_it_is()
+    {
+        Dictionary<string, byte[]> tables = TablesSaying(capitals: 1500, square: 2048);
+        byte[] noise = new byte[96];
+        new Random(9).NextBytes(noise);
+
+        // Noise will not squeeze, so an OS/2 table of it sits in the WOFF
+        // plain, with its version and its capitals where they belong.
+        BinaryPrimitives.WriteUInt16BigEndian(noise, 3);
+        BinaryPrimitives.WriteInt16BigEndian(noise.AsSpan(88), 1500);
+        tables["OS/2"] = noise;
+
+        byte[] woff = AFontForTheMenu.AsWoff(AFontOf(0x00010000, tables))!;
+        (int stored, int original) metrics = LengthsOf(woff, "OS/2");
+
+        Assert.Equal(metrics.original, metrics.stored);
+        Assert.Equal(1500 / 2048.0, AFontForTheMenu.CapHeightOf(woff));
+    }
+
+    [Theory]
+    [InlineData(1, 1000, 2000)]
+    [InlineData(4, 0, 2000)]
+    [InlineData(4, -5, 2000)]
+    [InlineData(4, 1000, 0)]
+    [InlineData(4, 500, 2000)]
+    [InlineData(4, 2100, 2000)]
+    public void A_font_that_does_not_say_or_says_what_no_font_is_gives_nothing(int version, int capitals, int square) =>
+        Assert.Null(AFontForTheMenu.CapHeightOf(AFontOf(0x00010000, TablesSaying(capitals, square, version))));
+
+    [Fact]
+    public void A_font_without_the_tables_or_with_them_cut_short_gives_nothing()
+    {
+        Dictionary<string, byte[]> noMetrics = TablesSaying(1000, 2000);
+        noMetrics.Remove("OS/2");
+
+        Dictionary<string, byte[]> shortMetrics = TablesSaying(1000, 2000);
+        shortMetrics["OS/2"] = shortMetrics["OS/2"][..88];
+
+        Dictionary<string, byte[]> shortHead = TablesSaying(1000, 2000);
+        shortHead["head"] = shortHead["head"][..18];
+
+        Assert.Null(AFontForTheMenu.CapHeightOf(AFontOf(0x00010000, noMetrics)));
+        Assert.Null(AFontForTheMenu.CapHeightOf(AFontOf(0x00010000, shortMetrics)));
+        Assert.Null(AFontForTheMenu.CapHeightOf(AFontOf(0x00010000, shortHead)));
+        Assert.Null(AFontForTheMenu.CapHeightOf(System.Text.Encoding.ASCII.GetBytes("not a font at all")));
+    }
+
+    [Fact]
+    public void A_wrapped_font_whose_squeezed_table_is_damaged_gives_nothing_and_does_not_throw()
+    {
+        byte[] woff = AFontForTheMenu.AsWoff(AFontOf(0x00010000, TablesSaying(1000, 2000)))!;
+        int count = BinaryPrimitives.ReadUInt16BigEndian(woff.AsSpan(12));
+
+        for (int each = 0; each < count; each++)
+        {
+            Span<byte> entry = woff.AsSpan(44 + (20 * each));
+
+            if (BinaryPrimitives.ReadUInt32BigEndian(entry) == 0x4F532F32)
+            {
+                int offset = (int)BinaryPrimitives.ReadUInt32BigEndian(entry[4..]);
+                int stored = (int)BinaryPrimitives.ReadUInt32BigEndian(entry[8..]);
+
+                Assert.True(stored < BinaryPrimitives.ReadUInt32BigEndian(entry[12..]), "The table was meant to be squeezed.");
+                woff.AsSpan(offset, stored).Fill(0xFF);
+            }
+        }
+
+        Assert.Null(AFontForTheMenu.CapHeightOf(woff));
+    }
+
+    [Fact]
+    public void A_real_font_off_this_machine_says_its_capitals_plain_and_wrapped_and_the_real_reader_agrees()
+    {
+        string georgia = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf");
+        byte[] font = File.ReadAllBytes(georgia);
+
+        Assert.Equal(1419 / 2048.0, AFontForTheMenu.CapHeightOf(font));
+        Assert.Equal(1419 / 2048.0, AFontForTheMenu.CapHeightOf(AFontForTheMenu.AsWoff(font)!));
+        Assert.Equal(1419 / 2048.0, new WindowsFonts().CapHeight(georgia));
+        Assert.Null(new WindowsFonts().CapHeight(Path.Combine(_folder, "gone.ttf")));
+    }
+
     // -------------------------------------------------------------- the dialog
+
+    [Fact]
+    public void The_sample_is_drawn_at_the_size_the_menu_will_write_a_font_of_ones_own_and_reads_the_file_once()
+    {
+        FontsThatSay fonts = new(null) { Capitals = 0.6 };
+        MakeADisc screen = TheScreen(fonts);
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        Assert.Equal(7.5, screen.TheSampleButtonSize, 3);
+        Assert.Empty(fonts.AskedForCapitals);
+
+        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+
+        Assert.Equal(7.5 * 13 / 11, screen.TheSampleButtonSize, 3);
+        Assert.Equal(9.0 * 18 / 15, screen.TheSampleHeadingSize, 3);
+        Assert.Contains(nameof(MakeADisc.TheSampleButtonSize), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.TheSampleHeadingSize), told, StringComparer.Ordinal);
+        Assert.Equal([@"D:\fonts\mine.ttf"], fonts.AskedForCapitals);
+
+        // Another file is read in its turn.
+        fonts.Capitals = null;
+        screen.MenuFontFile = @"D:\fonts\other.ttf";
+
+        Assert.Equal(7.5, screen.TheSampleButtonSize, 3);
+        Assert.Equal([@"D:\fonts\mine.ttf", @"D:\fonts\other.ttf"], fonts.AskedForCapitals);
+    }
 
     [Fact]
     public void The_dialog_has_a_row_for_the_file_beside_the_list_and_says_what_putting_it_on_a_disc_means()
@@ -690,6 +903,18 @@ public sealed class AFontOfOnesOwn : IDisposable
         }
 
         public void WriteForTheMenu(string source, string destination) => Written.Add((source, destination));
+
+        /// <summary>What it says of any file's capitals.</summary>
+        public double? Capitals { get; set; }
+
+        public List<string> AskedForCapitals { get; } = [];
+
+        public double? CapHeight(string path)
+        {
+            AskedForCapitals.Add(path);
+
+            return Capitals;
+        }
     }
 
     /// <summary>Everything is there but the one file.</summary>
