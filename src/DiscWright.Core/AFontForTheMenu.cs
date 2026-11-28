@@ -204,6 +204,122 @@ public static class AFontForTheMenu
     }
 
     private static int Padded(int length) => (length + 3) & ~3;
+
+    private const uint TheHead = 0x68656164; // head
+    private const uint TheMetrics = 0x4F532F32; // OS/2
+
+    /// <summary>
+    /// How tall the font's capitals are, as a share of its size, or nothing
+    /// when the file does not say.
+    /// </summary>
+    /// <remarks>
+    /// So a step of the menu's text size is the same height of letter in a
+    /// font of somebody's own as in Tahoma: see
+    /// <see cref="MenuTextSizes.ForTheLetters"/>. The figure is the font's
+    /// own, in its OS/2 table from the table's second version on, against
+    /// the size of its square in its head table. A font older than that,
+    /// one that says nought, one that says something no font is, or a file
+    /// that is not whole, gives nothing, and the menu writes it at the step
+    /// as it always did rather than at a size made up from a wrong number.
+    /// </remarks>
+    public static double? CapHeightOf(ReadOnlySpan<byte> file)
+    {
+        if (WhyNot(file) is not null)
+        {
+            return null;
+        }
+
+        try
+        {
+            byte[]? head = TableOf(file, TheHead);
+            byte[]? metrics = TableOf(file, TheMetrics);
+
+            if (head is null || head.Length < 20 || metrics is null || metrics.Length < 90
+                || BinaryPrimitives.ReadUInt16BigEndian(metrics) < 2)
+            {
+                return null;
+            }
+
+            int square = BinaryPrimitives.ReadUInt16BigEndian(head.AsSpan(18));
+            int capitals = BinaryPrimitives.ReadInt16BigEndian(metrics.AsSpan(88));
+
+            if (square == 0 || capitals <= 0)
+            {
+                return null;
+            }
+
+            double share = (double)capitals / square;
+
+            // Below a third or past the whole square is no font's capitals.
+            return share is >= 0.3 and <= 1.0 ? share : null;
+        }
+        catch (InvalidDataException)
+        {
+            // A squeezed table that does not unsqueeze.
+            return null;
+        }
+    }
+
+    /// <summary>One table, plain, from a TrueType, OpenType or WOFF file, or nothing.</summary>
+    private static byte[]? TableOf(ReadOnlySpan<byte> file, uint tag)
+    {
+        if (BinaryPrimitives.ReadUInt32BigEndian(file) != Woff)
+        {
+            foreach ((uint each, uint _, int offset, int length) in TablesOf(file)!)
+            {
+                if (each == tag)
+                {
+                    return file.Slice(offset, length).ToArray();
+                }
+            }
+
+            return null;
+        }
+
+        const int Header = 44;
+        const int Entry = 20;
+
+        if (file.Length < Header)
+        {
+            return null;
+        }
+
+        int count = BinaryPrimitives.ReadUInt16BigEndian(file[12..]);
+
+        for (int at = 0; at < count && Header + (Entry * (at + 1)) <= file.Length; at++)
+        {
+            ReadOnlySpan<byte> entry = file[(Header + (Entry * at))..];
+
+            if (BinaryPrimitives.ReadUInt32BigEndian(entry) != tag)
+            {
+                continue;
+            }
+
+            uint offset = BinaryPrimitives.ReadUInt32BigEndian(entry[4..]);
+            uint stored = BinaryPrimitives.ReadUInt32BigEndian(entry[8..]);
+            uint plain = BinaryPrimitives.ReadUInt32BigEndian(entry[12..]);
+
+            if ((ulong)offset + stored > (ulong)file.Length || plain > 1 << 20)
+            {
+                return null;
+            }
+
+            ReadOnlySpan<byte> bytes = file.Slice((int)offset, (int)stored);
+
+            if (stored == plain)
+            {
+                return bytes.ToArray();
+            }
+
+            using ZLibStream unsqueezing = new(new MemoryStream(bytes.ToArray()), CompressionMode.Decompress);
+            byte[] into = new byte[plain];
+            unsqueezing.ReadExactly(into);
+
+            return into;
+        }
+
+        return null;
+    }
 }
 
 /// <summary>Reading a font file, and making it the menu's.</summary>
@@ -219,4 +335,10 @@ public interface IFonts
 
     /// <summary>Writes it as the menu's font. Nothing is written for a file that cannot be one.</summary>
     void WriteForTheMenu(string source, string destination);
+
+    /// <summary>
+    /// How tall its capitals are, as a share of its size, or nothing when
+    /// the file cannot be read or does not say.
+    /// </summary>
+    double? CapHeight(string path);
 }

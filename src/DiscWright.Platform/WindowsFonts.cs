@@ -30,4 +30,16 @@ public sealed class WindowsFonts : IFonts
             File.WriteAllBytes(destination, woff);
         }
     }
+
+    public double? CapHeight(string path)
+    {
+        try
+        {
+            return AFontForTheMenu.CapHeightOf(File.ReadAllBytes(path));
+        }
+        catch (Exception cannotRead) when (cannotRead is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 }

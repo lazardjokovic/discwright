@@ -148,7 +148,7 @@ public static class MenuWriter
 
             // A number of this program's own, never a project file's: the
             // tightest squeeze of a long word is a pixel under it.
-            ("buttonSize", MenuTextSizes.For(look.TextSize).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
+            ("buttonSize", TheSize(facts).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(
                 ("name", JScript.Literal(game.Name)),
@@ -283,7 +283,8 @@ public static class MenuWriter
     /// a character outside the first plane is one reference and not two
     /// halves of one, which markup does not accept.
     /// </remarks>
-    private static AMenuTextSize TheSize(MenuFacts facts) => MenuTextSizes.For((facts.Look ?? MenuLook.Plain).TextSize);
+    private static AMenuTextSize TheSize(MenuFacts facts) =>
+        MenuTextSizes.ForTheLetters(facts.Look ?? MenuLook.Plain, facts.HasAFontOfItsOwn ? facts.OwnFontsCapHeight : null);
 
     private static string Pixels(int how) => how.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
 
@@ -434,7 +435,8 @@ public sealed record MenuFacts(
     IReadOnlyList<string>? IconsOfTheSet = null,
     MenuLook? Look = null,
     bool CarriesAChecksumList = false,
-    bool HasAFontOfItsOwn = false)
+    bool HasAFontOfItsOwn = false,
+    double? OwnFontsCapHeight = null)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

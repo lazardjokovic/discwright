@@ -94,6 +94,133 @@ public class TheMenusTextSize
         Assert.Contains($"buttonSize: {squeezedFrom}", page, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------------- the same height of letter
+
+    [Fact]
+    public void Tahoma_and_Verdana_are_written_at_the_steps_as_they_always_were()
+    {
+        foreach (MenuFont face in new[] { MenuFont.Tahoma, MenuFont.Verdana })
+        {
+            foreach (AMenuTextSize step in MenuTextSizes.All)
+            {
+                Assert.Equal(step, MenuTextSizes.ForTheLetters(new MenuLook(Font: face, TextSize: step.Which)));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MenuFont.TrebuchetMs, MenuTextSize.AsItIs, 11, 15)]
+    [InlineData(MenuFont.TrebuchetMs, MenuTextSize.Largest, 14, 19)]
+    [InlineData(MenuFont.Georgia, MenuTextSize.AsItIs, 12, 16)]
+    [InlineData(MenuFont.Georgia, MenuTextSize.Largest, 15, 20)]
+    [InlineData(MenuFont.TimesNewRoman, MenuTextSize.Smaller, 11, 14)]
+    [InlineData(MenuFont.TimesNewRoman, MenuTextSize.AsItIs, 12, 16)]
+    [InlineData(MenuFont.TimesNewRoman, MenuTextSize.Largest, 15, 21)]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.Smaller, 12, 16)]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.AsItIs, 14, 18)]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.Larger, 16, 21)]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.Largest, 17, 23)]
+    public void A_face_with_shorter_capitals_is_written_larger(MenuFont face, MenuTextSize which, int button, int heading)
+    {
+        AMenuTextSize written = MenuTextSizes.ForTheLetters(new MenuLook(Font: face, TextSize: which));
+
+        Assert.Equal(button, written.ButtonPixels);
+        Assert.Equal(heading, written.HeadingPixels);
+        Assert.Equal(which, written.Which);
+        Assert.Equal(MenuTextSizes.For(which).InWords, written.InWords);
+    }
+
+    [Fact]
+    public void In_every_face_a_step_is_the_height_of_Tahomas_capitals_at_it_to_within_the_half_pixel_the_rounding_costs()
+    {
+        foreach (AMenuFont face in MenuFonts.All)
+        {
+            foreach (AMenuTextSize step in MenuTextSizes.All)
+            {
+                AMenuTextSize written = MenuTextSizes.ForTheLetters(new MenuLook(Font: face.Which, TextSize: step.Which));
+
+                Assert.InRange(
+                    written.ButtonPixels * face.CapHeight,
+                    (step.ButtonPixels * MenuTextSizes.TahomasCapHeight) - (0.5 * face.CapHeight) - 1e-9,
+                    (step.ButtonPixels * MenuTextSizes.TahomasCapHeight) + (0.5 * face.CapHeight) + 1e-9);
+                Assert.InRange(
+                    written.HeadingPixels * face.CapHeight,
+                    (step.HeadingPixels * MenuTextSizes.TahomasCapHeight) - (0.5 * face.CapHeight) - 1e-9,
+                    (step.HeadingPixels * MenuTextSizes.TahomasCapHeight) + (0.5 * face.CapHeight) + 1e-9);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MenuFont.Tahoma, "tahomabd.ttf")]
+    [InlineData(MenuFont.Verdana, "verdanab.ttf")]
+    [InlineData(MenuFont.TrebuchetMs, "trebucbd.ttf")]
+    [InlineData(MenuFont.Georgia, "georgiab.ttf")]
+    [InlineData(MenuFont.TimesNewRoman, "timesbd.ttf")]
+    [InlineData(MenuFont.CourierNew, "courbd.ttf")]
+    public void Each_faces_capitals_are_what_its_bold_file_on_this_machine_says(MenuFont face, string file)
+    {
+        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), file);
+
+        Assert.Equal(AFontForTheMenu.CapHeightOf(File.ReadAllBytes(path)), MenuFonts.For(face).CapHeight);
+    }
+
+    [Fact]
+    public void A_font_of_ones_own_goes_by_its_own_capitals_and_not_the_faces_from_the_list()
+    {
+        MenuLook courier = new(Font: MenuFont.CourierNew);
+
+        Assert.Equal(MenuTextSizes.For(MenuTextSize.AsItIs), MenuTextSizes.ForTheLetters(courier, MenuTextSizes.TahomasCapHeight));
+        Assert.Equal(14, MenuTextSizes.ForTheLetters(courier).ButtonPixels);
+        Assert.Equal(14, MenuTextSizes.ForTheLetters(new MenuLook(), MenuFonts.For(MenuFont.CourierNew).CapHeight).ButtonPixels);
+    }
+
+    [Theory]
+    [InlineData(0.01)]
+    [InlineData(0.3)]
+    [InlineData(0.95)]
+    [InlineData(5.0)]
+    [InlineData(0.0)]
+    [InlineData(-1.0)]
+    public void However_odd_a_fonts_figure_every_step_stays_in_order_inside_a_button_and_where_the_squeeze_can_read_it(double capitals)
+    {
+        AMenuTextSize[] steps = [.. MenuTextSizes.All.Select(each =>
+            MenuTextSizes.ForTheLetters(new MenuLook(TextSize: each.Which), capitals))];
+
+        for (int at = 0; at < steps.Length; at++)
+        {
+            // menu.js takes a button's size from 8 to 20 and nothing else.
+            Assert.InRange(steps[at].ButtonPixels, 8, 20);
+            Assert.True(steps[at].HeadingLinePixels >= steps[at].HeadingPixels + 5);
+            Assert.InRange(
+                (double)steps[at].ButtonPixels / MenuTextSizes.All[at].ButtonPixels,
+                MenuTextSizes.AtTheMostSmaller - 0.05,
+                MenuTextSizes.AtTheMostLarger + 0.05);
+
+            if (at > 0)
+            {
+                Assert.True(steps[at].ButtonPixels > steps[at - 1].ButtonPixels);
+                Assert.True(steps[at].HeadingPixels > steps[at - 1].HeadingPixels);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.AsItIs, "18px", "23px", "14px", "14")]
+    [InlineData(MenuFont.CourierNew, MenuTextSize.Largest, "23px", "28px", "17px", "17")]
+    [InlineData(MenuFont.Georgia, MenuTextSize.Larger, "18px", "23px", "14px", "14")]
+    [InlineData(MenuFont.Verdana, MenuTextSize.Largest, "19px", "24px", "14px", "14")]
+    public void The_page_is_written_at_the_faces_own_sizes_and_the_squeeze_starts_from_them(
+        MenuFont face, MenuTextSize which, string heading, string line, string button, string squeezedFrom)
+    {
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook(Font: face, TextSize: which)));
+
+        Assert.Contains($"font-size: {heading}; font-weight: bold; letter-spacing: 1.5px;", page, StringComparison.Ordinal);
+        Assert.Contains($"text-transform: uppercase; line-height: {line}; }}", page, StringComparison.Ordinal);
+        Assert.Contains($"padding-left: 14px; font-size: {button}; font-weight: bold;", page, StringComparison.Ordinal);
+        Assert.Contains($"buttonSize: {squeezedFrom}", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void It_is_saved_with_the_project_and_comes_back()
     {

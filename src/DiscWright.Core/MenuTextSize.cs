@@ -56,6 +56,57 @@ public static class MenuTextSizes
     public static AMenuTextSize For(MenuTextSize which) => All.First(each => each.Which == which);
 
     /// <summary>
+    /// How tall Tahoma's capitals are, as a share of its size: the face
+    /// every step's pixels were chosen in.
+    /// </summary>
+    public const double TahomasCapHeight = 1489 / 2048.0;
+
+    /// <summary>The most a face's own letters can move a step, either way.</summary>
+    public const double AtTheMostSmaller = 0.8;
+
+    /// <inheritdoc cref="AtTheMostSmaller"/>
+    public const double AtTheMostLarger = 1.4;
+
+    /// <summary>
+    /// A step as it is written in the face it is written in: as many pixels
+    /// as give that face capitals as tall as Tahoma's at the step.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, discwright#98, 26 November 2026, with a picture: the same step
+    /// came out at different heights in different fonts. A size in pixels is
+    /// the height of a box the letters are drawn in, and every face fills its
+    /// box differently: at the same size Courier New's bold capitals are
+    /// four fifths of Tahoma's. So a step is the height of a capital, and
+    /// the pixels follow from the face.
+    /// </para>
+    /// <para>
+    /// For a font file of somebody's own, its own figure when the file gives
+    /// one. One that gives none is written at the step as it is, which is
+    /// what every disc did before this. However odd the figure, it moves a
+    /// step by no more than <see cref="AtTheMostSmaller"/> and
+    /// <see cref="AtTheMostLarger"/>, so the largest still fits a button.
+    /// </para>
+    /// </remarks>
+    /// <param name="look">The step and the face from the list.</param>
+    /// <param name="ownFontsCapHeight">
+    /// The capitals of a font file the disc carries, or nothing: none, or
+    /// one that does not say.
+    /// </param>
+    public static AMenuTextSize ForTheLetters(MenuLook look, double? ownFontsCapHeight = null)
+    {
+        AMenuTextSize step = For(look.TextSize);
+        double capitals = ownFontsCapHeight ?? MenuFonts.For(look.Font).CapHeight;
+        double by = capitals > 0
+            ? Math.Clamp(TahomasCapHeight / capitals, AtTheMostSmaller, AtTheMostLarger)
+            : 1;
+
+        return step with { ButtonPixels = Scaled(step.ButtonPixels, by), HeadingPixels = Scaled(step.HeadingPixels, by) };
+    }
+
+    private static int Scaled(int pixels, double by) => (int)Math.Round(pixels * by, MidpointRounding.AwayFromZero);
+
+    /// <summary>
     /// The step a word names, by the list's words or the step's own name,
     /// or nothing for any other word.
     /// </summary>
