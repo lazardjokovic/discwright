@@ -3692,6 +3692,54 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
+    private IReadOnlyList<AnInstalledFont>? _installedFonts;
+
+    /// <summary>
+    /// The fonts installed on this machine that the menu can wear, this
+    /// user's own first. Read once, when the list is first shown.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, discwright#98, 26 November 2026: "an option to select from
+    /// installed system fonts. This would prevent someone who has a system
+    /// font they wish to use having to download and select it externally."
+    /// One chosen is a font file of one's own like any other: it goes onto
+    /// the disc, and the face from the list is the fallback.
+    /// </remarks>
+    public IReadOnlyList<AnInstalledFont> TheInstalledFonts =>
+        _installedFonts ??= _machine.InstalledFonts?.List() ?? [];
+
+    /// <summary>
+    /// The installed font the menu wears, or nothing when it wears none, or
+    /// a file that is not one of them.
+    /// </summary>
+    public AnInstalledFont? TheInstalledFont
+    {
+        get => MenuFontFile is string chosen
+            ? TheInstalledFonts.FirstOrDefault(each => string.Equals(each.Path, chosen, StringComparison.OrdinalIgnoreCase))
+            : null;
+        set
+        {
+            // A list empties its choice for a moment whenever its rows are
+            // read again, and that is not somebody choosing nothing. A file
+            // that cannot be the menu's font says why, as one picked does.
+            if (value is not null && ThatFontIsUsable(value.Path))
+            {
+                MenuFontFile = value.Path;
+            }
+            else
+            {
+                Tell(nameof(TheInstalledFont));
+            }
+        }
+    }
+
+    /// <summary>
+    /// What the chosen font's maker says about putting it on a disc, when
+    /// that is no, or nothing: see <see cref="AFontForTheMenu.WhatItsMakerSays"/>.
+    /// </summary>
+    public string? WhatThatFontsMakerSays =>
+        MenuFontFile is string chosen ? _machine.Fonts?.WhatItsMakerSays(chosen) : null;
+
     /// <summary>
     /// Looks at a font file before it is accepted, and says why not if not.
     /// </summary>
@@ -3855,7 +3903,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
          nameof(HowTheBackgroundFits), nameof(WhatThatFitDoes),
          nameof(TheBackgroundCanBeFramed), nameof(BackgroundZoom), nameof(BackgroundAcross),
          nameof(BackgroundDown), nameof(WhatTheMenuKeeps), nameof(TheBackgroundIsFramed),
-         nameof(MenuFontFile), nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),
+         nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays),
+         nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),
          nameof(TheSmallPictureIsTiled), nameof(TheTileInTheSmallPicture)];
 
     private void ChangeTheArtwork(DiscArtwork now)

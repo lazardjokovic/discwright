@@ -208,6 +208,58 @@ public static class AFontForTheMenu
     private const uint TheHead = 0x68656164; // head
     private const uint TheMetrics = 0x4F532F32; // OS/2
 
+    /// <summary>What the window says of a font whose maker marks it as never to be embedded.</summary>
+    public const string ItsMakerSaysNotToEmbedIt =
+        "Its maker has marked it as not to be put into anything else, which is what a disc does with it. Check its licence before you use it.";
+
+    /// <summary>
+    /// What the font's maker says about putting it into something else, in
+    /// words for the window, when that is no; nothing otherwise.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A font carries its maker's word on this in its OS/2 table: whether
+    /// it may be installed with a document, only shown and printed, edited
+    /// with it, or not put into anything at all. The last, "restricted", is
+    /// the one that says no. The menu still wears such a font, wrapped as
+    /// WOFF, measured 2026-11-20, so this is a warning and not a refusal:
+    /// whether somebody may is between them and whoever made it, and they
+    /// may have a licence that says yes. A font that says nothing, or a file
+    /// that is not whole, gives nothing.
+    /// </para>
+    /// <para>
+    /// Since 2.0.7 the menu can wear a font installed on this machine, and
+    /// that list makes it as easy to choose a font somebody does not own as
+    /// one they do. This is the one thing the file itself can say about it.
+    /// </para>
+    /// </remarks>
+    public static string? WhatItsMakerSays(ReadOnlySpan<byte> file)
+    {
+        if (WhyNot(file) is not null)
+        {
+            return null;
+        }
+
+        try
+        {
+            byte[]? metrics = TableOf(file, TheMetrics);
+
+            if (metrics is null || metrics.Length < 10)
+            {
+                return null;
+            }
+
+            // The low four bits are the one choice; 2 alone is restricted.
+            int allows = BinaryPrimitives.ReadUInt16BigEndian(metrics.AsSpan(8)) & 0x000F;
+
+            return allows == 0x0002 ? ItsMakerSaysNotToEmbedIt : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>
     /// How tall the font's capitals are, as a share of its size, or nothing
     /// when the file does not say.
@@ -341,4 +393,10 @@ public interface IFonts
     /// the file cannot be read or does not say.
     /// </summary>
     double? CapHeight(string path);
+
+    /// <summary>
+    /// What its maker says about putting it into something else, when that
+    /// is no, or nothing: see <see cref="AFontForTheMenu.WhatItsMakerSays"/>.
+    /// </summary>
+    string? WhatItsMakerSays(string path);
 }
