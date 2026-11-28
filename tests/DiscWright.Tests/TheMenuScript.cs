@@ -714,6 +714,46 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(expected, Ask("withoutTheGamesName('" + name + "', '" + game + "')"));
     }
 
+    [Theory]
+    [InlineData("{ buttonWidth: 196 }", "26")]
+    [InlineData("{ buttonWidth: 166 }", "22")]
+    [InlineData("{ buttonWidth: 236 }", "31")]
+    [InlineData("{ buttonWidth: 276 }", "36")]
+    [InlineData("{ buttonWidth: '276' }", "36")]
+    [InlineData("{ }", "26")]
+    [InlineData("null", "26")]
+    [InlineData("{ buttonWidth: 'wide' }", "26")]
+    [InlineData("{ buttonWidth: 4000 }", "26")]
+    [InlineData("{ buttonWidth: 20 }", "26")]
+    public void A_wider_column_keeps_more_of_a_name_before_it_is_cut(string look, string letters)
+    {
+        // xniwo, discwright#98, 26 November 2026: the column's width is a
+        // choice since 2.0.7. Twenty-six letters on the button of 196 the
+        // menu always had, and as many more as a wider one holds. A width
+        // that is no step's is the 26 it always was.
+        Assert.Equal(letters, Ask("String(lettersAButtonHolds(" + look + "))"));
+    }
+
+    [Fact]
+    public void A_name_is_cut_at_the_letters_the_column_holds()
+    {
+        string name = "Grim Fandango Remastered Soundtrack 2.0.0.9 (31045)";
+
+        Assert.Equal("Grim Fandango Remastered...", Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 196 }))"));
+        Assert.Equal("Grim Fandango Remastered Soundtrack...", Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 276 }))"));
+        Assert.Equal("Grim Fandango...", Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 166 }))"));
+    }
+
+    [Fact]
+    public void The_page_cuts_every_name_it_cuts_at_the_letters_the_column_holds()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        int calls = page.Split("shortEnoughForAButton(").Length - 1;
+
+        Assert.True(calls >= 2, "The page no longer cuts the names it did.");
+        Assert.Equal(calls, page.Split(", lettersAButtonHolds(DISC.look))").Length - 1);
+    }
+
     [Fact]
     public void Cuts_at_a_word_rather_than_mid_word()
     {

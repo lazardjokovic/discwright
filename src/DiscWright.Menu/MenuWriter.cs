@@ -148,7 +148,11 @@ public static class MenuWriter
 
             // A number of this program's own, never a project file's: the
             // tightest squeeze of a long word is a pixel under it.
-            ("buttonSize", TheSize(facts).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
+            ("buttonSize", TheSize(facts).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+
+            // The same: how wide a button is, from the step chosen, for how
+            // many letters a name keeps before it is cut.
+            ("buttonWidth", MenuColumnWidths.For(look.ColumnWidth).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(
                 ("name", JScript.Literal(game.Name)),
@@ -232,6 +236,11 @@ public static class MenuWriter
             .Replace("%%HEADSIZE%%", Pixels(TheSize(facts).HeadingPixels), StringComparison.Ordinal)
             .Replace("%%HEADLINE%%", Pixels(TheSize(facts).HeadingLinePixels), StringComparison.Ordinal)
             .Replace("%%BUTTONSIZE%%", Pixels(TheSize(facts).ButtonPixels), StringComparison.Ordinal)
+            // The column's width, one of four this program chose.
+            .Replace(
+                "%%PANELWIDTH%%",
+                Pixels(MenuColumnWidths.For((facts.Look ?? MenuLook.Plain).ColumnWidth).Pixels),
+                StringComparison.Ordinal)
             .Replace("%%SINGLE%%", facts.OnlyOneAtATime ? "yes" : "no", StringComparison.Ordinal)
             .Replace("%%ICON%%", Markup(facts.Icon), StringComparison.Ordinal)
             .Replace("%%PRIMARY%%", Markup(facts.PrimaryButton), StringComparison.Ordinal)

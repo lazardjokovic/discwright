@@ -343,6 +343,41 @@ public class WhereTheMenusListSits
     }
 
     [Fact]
+    public void A_column_width_chosen_reaches_the_disc_and_the_samples_panel_widens_with_it()
+    {
+        MakeADisc screen = TheScreen();
+
+        Assert.Equal(MenuColumnWidth.AsItIs, screen.TheMenusColumnWidth!.Which);
+        Assert.Equal(MenuColumnWidths.All, screen.TheMenusColumnWidths);
+        Assert.Equal(62, screen.TheSamplePanelWidth, 3);
+
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
+
+        Assert.Equal(MenuColumnWidth.Widest, screen.AsAProject().Options.LookOrPlain.ColumnWidth);
+        Assert.Equal(MenuColumnWidth.Widest, screen.TheMenusColumnWidth!.Which);
+        Assert.Equal(82, screen.TheSamplePanelWidth, 3);
+        Assert.Contains(nameof(MakeADisc.TheMenusColumnWidth), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.TheSamplePanelWidth), told, StringComparer.Ordinal);
+
+        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Narrower);
+
+        Assert.Equal(54.5, screen.TheSamplePanelWidth, 3);
+
+        // A list emptying its choice for a moment is not somebody choosing.
+        screen.TheMenusColumnWidth = null;
+
+        Assert.Equal(MenuColumnWidth.Narrower, screen.AsAProject().Options.LookOrPlain.ColumnWidth);
+
+        // And back to the width as it was, the look is plain again.
+        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs);
+
+        Assert.Null(screen.AsAProject().Options.Look);
+    }
+
+    [Fact]
     public void A_face_with_shorter_capitals_draws_the_sample_larger_as_the_menu_will_be()
     {
         MakeADisc screen = TheScreen();
@@ -530,7 +565,7 @@ public class WhereTheMenusListSits
 
         Assert.Contains("    border=\"thin\"\r\n", page.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
         Assert.Contains("    caption=\"yes\"\r\n", page.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
-        Assert.Contains("frame: \"window\", buttonSize: 11},", page, StringComparison.Ordinal);
+        Assert.Contains("frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%CAPTION%%", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%BORDER%%", page, StringComparison.Ordinal);
     }
@@ -560,7 +595,7 @@ public class WhereTheMenusListSits
         // It is still in the taskbar, which is now the only place it has a
         // name, and still one window at a time.
         Assert.Contains("    showintaskbar=\"yes\"\r\n", tag, StringComparison.Ordinal);
-        Assert.Contains("frame: \"none\", buttonSize: 11},", page, StringComparison.Ordinal);
+        Assert.Contains("frame: \"none\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -748,13 +783,13 @@ public class WhereTheMenusListSits
     {
         string page = MenuWriter.MenuPage(AMenu());
 
-        Assert.Contains("look: {listOn: \"right\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11},", page, StringComparison.Ordinal);
+        Assert.Contains("look: {listOn: \"right\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData(MenuSide.Left, false, "look: {listOn: \"left\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11},")]
-    [InlineData(MenuSide.Right, true, "look: {listOn: \"right\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11},")]
-    [InlineData(MenuSide.Left, true, "look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11},")]
+    [InlineData(MenuSide.Left, false, "look: {listOn: \"left\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
+    [InlineData(MenuSide.Right, true, "look: {listOn: \"right\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
+    [InlineData(MenuSide.Left, true, "look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
     public void A_page_carries_the_look_that_was_chosen(MenuSide side, bool bottom, string carried)
     {
         string page = MenuWriter.MenuPage(AMenu() with { Look = new MenuLook(side, bottom) });
@@ -896,7 +931,7 @@ public class WhereTheMenusListSits
 
         string page = wrote.Texts.Single(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
 
-        Assert.Contains("look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11},", page, StringComparison.Ordinal);
+        Assert.Contains("look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
     }
 
     /// <summary>

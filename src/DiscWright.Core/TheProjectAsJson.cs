@@ -215,6 +215,10 @@ public static class TheProjectAsJson
             // By the step's own name, since 2.0.6. A file from before has
             // none, and is the menu's size as it always was.
             writing.WriteString("TextSize", look.TextSize.ToString());
+
+            // By name too, since 2.0.7, and last, after everything an older
+            // version reads.
+            writing.WriteString("ColumnWidth", look.ColumnWidth.ToString());
             writing.WriteEndObject();
 
             writing.WriteString("BgFit", fit.ToString());

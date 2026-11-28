@@ -263,7 +263,11 @@ public static class AProjectFile
             SolidColour.Tidied(Text(look, "Ink")),
 
             // A word that names no step, or none, is the size as it was.
-            MenuTextSizes.Named(Text(look, "TextSize")) ?? MenuTextSize.AsItIs)
+            MenuTextSizes.Named(Text(look, "TextSize")) ?? MenuTextSize.AsItIs,
+
+            // The same for the width: none, or a word no step has, or a
+            // number, is the column as it always was.
+            MenuColumnWidths.Named(Text(look, "ColumnWidth")) ?? MenuColumnWidth.AsItIs)
             .OrNothingWhenPlain();
     }
 
