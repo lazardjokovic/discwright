@@ -85,6 +85,14 @@ public enum MenuSide
 /// How wide the panel of the heading and the buttons is, on every screen:
 /// see <see cref="MenuColumnWidth"/>.
 /// </param>
+/// <param name="ButtonShape">
+/// The corners of the small buttons, and of the cross and the dash of a
+/// menu with no frame: see <see cref="MenuButtonShape"/>.
+/// </param>
+/// <param name="ButtonBacking">
+/// How much of the picture shows through behind the same buttons: see
+/// <see cref="MenuButtonBacking"/>.
+/// </param>
 public sealed record MenuLook(
     MenuSide ListOn = MenuSide.Right,
     bool CornerAtTheBottom = false,
@@ -97,7 +105,9 @@ public sealed record MenuLook(
     bool NoFrame = false,
     string? Ink = null,
     MenuTextSize TextSize = MenuTextSize.AsItIs,
-    MenuColumnWidth ColumnWidth = MenuColumnWidth.AsItIs)
+    MenuColumnWidth ColumnWidth = MenuColumnWidth.AsItIs,
+    MenuButtonShape ButtonShape = MenuButtonShape.Square,
+    MenuButtonBacking ButtonBacking = MenuButtonBacking.AsItIs)
 {
     /// <summary>What the heading is written in when nobody chose: nearly white.</summary>
     public const string TheHeadingsOwnInk = "#DFE9EE";

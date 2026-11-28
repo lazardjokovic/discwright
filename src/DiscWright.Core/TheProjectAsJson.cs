@@ -219,6 +219,8 @@ public static class TheProjectAsJson
             // By name too, since 2.0.7, and last, after everything an older
             // version reads.
             writing.WriteString("ColumnWidth", look.ColumnWidth.ToString());
+            writing.WriteString("ButtonShape", look.ButtonShape.ToString());
+            writing.WriteString("ButtonBacking", look.ButtonBacking.ToString());
             writing.WriteEndObject();
 
             writing.WriteString("BgFit", fit.ToString());

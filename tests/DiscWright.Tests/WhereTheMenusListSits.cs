@@ -343,6 +343,47 @@ public class WhereTheMenusListSits
     }
 
     [Fact]
+    public void A_small_buttons_shape_and_backing_chosen_reach_the_disc_and_the_window_hears()
+    {
+        MakeADisc screen = TheScreen();
+
+        Assert.Equal(MenuButtonShape.Square, screen.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.AsItIs, screen.TheSmallButtonsBacking!.Which);
+        Assert.Equal(MenuButtonShapes.All, screen.TheSmallButtonsShapes);
+        Assert.Equal(MenuButtonBackings.All, screen.TheSmallButtonsBackings);
+
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Rounded);
+        screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.SeeThrough);
+
+        Assert.Equal(MenuButtonShape.Rounded, screen.AsAProject().Options.LookOrPlain.ButtonShape);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
+        Assert.Equal(MenuButtonShape.Rounded, screen.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.TheSmallButtonsBacking!.Which);
+        Assert.Contains(nameof(MakeADisc.TheSmallButtonsShape), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.TheSmallButtonsBacking), told, StringComparer.Ordinal);
+
+        // A list emptying its choice for a moment is not somebody choosing.
+        screen.TheSmallButtonsShape = null;
+        screen.TheSmallButtonsBacking = null;
+
+        Assert.Equal(MenuButtonShape.Rounded, screen.AsAProject().Options.LookOrPlain.ButtonShape);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
+
+        // Each on its own: the shape back leaves the backing chosen.
+        screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square);
+
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
+
+        // And both back, the look is plain again.
+        screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs);
+
+        Assert.Null(screen.AsAProject().Options.Look);
+    }
+
+    [Fact]
     public void A_column_width_chosen_reaches_the_disc_and_the_samples_panel_widens_with_it()
     {
         MakeADisc screen = TheScreen();

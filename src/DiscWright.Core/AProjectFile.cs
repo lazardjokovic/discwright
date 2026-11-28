@@ -267,7 +267,11 @@ public static class AProjectFile
 
             // The same for the width: none, or a word no step has, or a
             // number, is the column as it always was.
-            MenuColumnWidths.Named(Text(look, "ColumnWidth")) ?? MenuColumnWidth.AsItIs)
+            MenuColumnWidths.Named(Text(look, "ColumnWidth")) ?? MenuColumnWidth.AsItIs,
+
+            // And the small buttons' shape and backing, the same way.
+            MenuButtonShapes.Named(Text(look, "ButtonShape")) ?? MenuButtonShape.Square,
+            MenuButtonBackings.Named(Text(look, "ButtonBacking")) ?? MenuButtonBacking.AsItIs)
             .OrNothingWhenPlain();
     }
 

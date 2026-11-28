@@ -241,6 +241,20 @@ public static class MenuWriter
                 "%%PANELWIDTH%%",
                 Pixels(MenuColumnWidths.For((facts.Look ?? MenuLook.Plain).ColumnWidth).Pixels),
                 StringComparison.Ordinal)
+            // The small buttons' corners and what is behind them, each one
+            // of a few this program wrote out.
+            .Replace(
+                "%%CORNERRADIUS%%",
+                MenuButtonShapes.For((facts.Look ?? MenuLook.Plain).ButtonShape).CornerRadius,
+                StringComparison.Ordinal)
+            .Replace(
+                "%%WINDOWRADIUS%%",
+                MenuButtonShapes.For((facts.Look ?? MenuLook.Plain).ButtonShape).WindowButtonRadius,
+                StringComparison.Ordinal)
+            .Replace(
+                "%%BUTTONBACKING%%",
+                MenuButtonBackings.For((facts.Look ?? MenuLook.Plain).ButtonBacking).AsTheStyleHasIt,
+                StringComparison.Ordinal)
             .Replace("%%SINGLE%%", facts.OnlyOneAtATime ? "yes" : "no", StringComparison.Ordinal)
             .Replace("%%ICON%%", Markup(facts.Icon), StringComparison.Ordinal)
             .Replace("%%PRIMARY%%", Markup(facts.PrimaryButton), StringComparison.Ordinal)
