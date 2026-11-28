@@ -81,6 +81,10 @@ public enum MenuSide
 /// game's own screen on a disc of several keeps its name, which is how
 /// anybody knows which game they are about to install.
 /// </param>
+/// <param name="ColumnWidth">
+/// How wide the panel of the heading and the buttons is, on every screen:
+/// see <see cref="MenuColumnWidth"/>.
+/// </param>
 public sealed record MenuLook(
     MenuSide ListOn = MenuSide.Right,
     bool CornerAtTheBottom = false,
@@ -92,7 +96,8 @@ public sealed record MenuLook(
     MenuFont Font = MenuFont.Tahoma,
     bool NoFrame = false,
     string? Ink = null,
-    MenuTextSize TextSize = MenuTextSize.AsItIs)
+    MenuTextSize TextSize = MenuTextSize.AsItIs,
+    MenuColumnWidth ColumnWidth = MenuColumnWidth.AsItIs)
 {
     /// <summary>What the heading is written in when nobody chose: nearly white.</summary>
     public const string TheHeadingsOwnInk = "#DFE9EE";

@@ -205,7 +205,7 @@
                                  for. Nothing here is pressed, so a press
                                  on it reaches the frame beneath. -->
                             <Border Margin="2"
-                                    Width="62"
+                                    Width="{Binding TheSamplePanelWidth}"
                                     HorizontalAlignment="{Binding TheSampleSide}"
                                     Background="{DynamicResource TheMenusPanel}"
                                     IsHitTestVisible="False">
@@ -491,6 +491,32 @@
                               DisplayMemberPath="InWords"
                               ToolTip="How large the heading and the buttons are written. A word too long for its button at any size is drawn closer to fit."
                               AutomationProperties.AutomationId="MenuTextSize">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
+
+                <!-- How wide the column of the heading and the buttons is,
+                     discwright#98, 26 November 2026: "to suit the change in
+                     font size". Four steps, on every screen of the menu.
+                     The panel in the small picture follows. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Column width" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheMenusColumnWidths}"
+                              SelectedItem="{Binding TheMenusColumnWidth}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How wide the column of the heading and the buttons is, on every screen of the menu. A wider one has room for longer names and larger text."
+                              AutomationProperties.AutomationId="MenuColumnWidth">
                         <ComboBox.ItemContainerStyle>
                             <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
                                 <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />

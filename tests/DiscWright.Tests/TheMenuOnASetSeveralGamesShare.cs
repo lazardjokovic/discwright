@@ -457,6 +457,48 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
+    public async Task Every_games_name_and_every_add_ons_is_drawn_closer_before_it_is_cut()
+    {
+        // Since 2.0.7, xniwo, discwright#98, 26 November 2026: the column
+        // can be narrower and the text larger, and in the real menu a name
+        // of thirteen letters in Courier New at the largest size, in the
+        // narrowest column, was three pixels over and lost its last three
+        // letters to the button's dots. Only the big button and Remove the
+        // copy were ever drawn closer.
+        string[] discs = await TheThreeGames();
+
+        string[] said = Page(discs, 1,
+            "var which = []; fitTheWordsOf = function (it) { for (var k = 0; k < 3; k++) { if (it === el('gameRow' + k).parentNode) { which.push('game ' + k); return; } } for (var a = 0; a < 3; a++) { if (it === el('addOn' + a).parentNode) { which.push('add-on ' + a); return; } } which.push(it === el('theUpdate').parentNode ? 'the update' : (it === el('removeTheCopy') ? 'remove the copy' : (it === el('doIt').parentNode ? 'the big button' : 'something else'))); };\n"
+            + "showChooser(); out.push('the list: ' + which.join(', '));\n"
+            + "which = []; addOnButtons = ['theUpdate', 'addOn0', 'addOn1']; fitTheAddOns(); out.push('a game: ' + which.join(', '));\n"
+            + "which = []; addOnButtons = []; fitTheAddOns(); out.push('a game with none: ' + which.join(', '));\n");
+
+        Same(
+            [
+                "the list: game 0, game 1, game 2",
+                "a game: the big button, remove the copy, the update, add-on 0, add-on 1",
+                "a game with none: the big button, remove the copy",
+            ],
+            said);
+    }
+
+    [Fact]
+    public void A_games_screen_says_which_of_its_buttons_are_add_ons_to_fit()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        int from = page.IndexOf("function showAddOnsOf(", StringComparison.Ordinal);
+        string showing = page[from..page.IndexOf("\n}", from, StringComparison.Ordinal)];
+
+        // Emptied each time, and filled with the ids of the buttons it drew.
+        Assert.Contains("addOnButtons = [];", showing, StringComparison.Ordinal);
+        Assert.Contains("addOnButtons.push(\"theUpdate\");", showing, StringComparison.Ordinal);
+        Assert.Contains("addOnButtons.push(\"addOn\" + i);", showing, StringComparison.Ordinal);
+        Assert.True(
+            showing.IndexOf("addOnButtons = [];", StringComparison.Ordinal) > showing.IndexOf("list.innerHTML = html;", StringComparison.Ordinal),
+            "The list is said after the buttons it names are drawn.");
+    }
+
+    [Fact]
     public async Task What_one_games_screen_said_does_not_follow_to_the_list_or_to_another_game()
     {
         string[] discs = await TheThreeGames();

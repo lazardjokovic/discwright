@@ -2046,6 +2046,27 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Every width the menu's column can be, for the list.</summary>
+    public IReadOnlyList<AMenuColumnWidth> TheMenusColumnWidths { get; } = MenuColumnWidths.All;
+
+    /// <summary>
+    /// How wide the menu's column is. xniwo, discwright#98, 26 November
+    /// 2026: "Being able to choose column width on the disc menu ... would
+    /// be useful to suit the change in font size."
+    /// </summary>
+    public AMenuColumnWidth? TheMenusColumnWidth
+    {
+        get => MenuColumnWidths.For(Options.LookOrPlain.ColumnWidth);
+        set
+        {
+            // As with the size: a list empties its choice for a moment.
+            if (value is not null)
+            {
+                SwitchTheLook(Options.LookOrPlain with { ColumnWidth = value.Which });
+            }
+        }
+    }
+
     private void SwitchTheLook(MenuLook now, [CallerMemberName] string? name = null)
     {
         Switch(Options with { Look = now.OrNothingWhenPlain() }, name);
@@ -2097,6 +2118,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>The same for a button: 7.5 at the menu's own 11.</summary>
     public double TheSampleButtonSize => 7.5 * TheMenusOwnSize.ButtonPixels / 11;
 
+    /// <summary>
+    /// How wide the sample's panel is: a quarter of the menu's, as the
+    /// small picture is a quarter of the menu each way, and the margin of 2
+    /// the sample sits inside. 62 at the menu's own 240.
+    /// </summary>
+    public double TheSamplePanelWidth => (MenuColumnWidths.For(Options.LookOrPlain.ColumnWidth).Pixels / 4.0) + 2;
+
     /// <summary>The step as the menu will write it, in the face it will wear.</summary>
     private AMenuTextSize TheMenusOwnSize =>
         MenuTextSizes.ForTheLetters(Options.LookOrPlain, MenuFontFile is string own ? CapHeightOf(own) : null);
@@ -2125,6 +2153,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(TheSampleHeadingSize));
         Tell(nameof(TheSampleButtonSize));
         Tell(nameof(TheMenusTextSize));
+        Tell(nameof(TheSamplePanelWidth));
+        Tell(nameof(TheMenusColumnWidth));
     }
 
     /// <summary>

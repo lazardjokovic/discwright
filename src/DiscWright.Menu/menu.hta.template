@@ -336,6 +336,13 @@ function showChooser() {
     for (var j = 0; j < DISC.games.length; j++) {
         document.getElementById("gameRow" + j).innerText = DISC.games[j].name;
 
+        // Drawn closer when it is too long for its button, as the big
+        // button's words are, before the button's dots cut it. Since 2.0.7,
+        // where the column can be narrower and the text larger: a name of
+        // thirteen letters in Courier New at the largest size, in the
+        // narrowest column, was three pixels over and lost its last three.
+        fitTheWordsOf(document.getElementById("gameRow" + j).parentNode);
+
         // On a set, which discs it is on, for whoever hovers over it.
         if (SET) {
             document.getElementById("gameRow" + j).parentNode.title = whereAGameIsSays(theShare(j));
@@ -508,11 +515,21 @@ function showGame(index) {
 // (a reader on Reddit, 2026-11-14). Measured after everything around them is
 // shown or hidden, so it is called again whenever Remove the copy comes or
 // goes above them.
+var addOnButtons = [];
+
 function fitTheAddOns() {
     // The buttons whose words change, made to hold them, before the room
     // under them is shared out.
     fitTheWordsOf(document.getElementById("doIt").parentNode);
     fitTheWordsOf(document.getElementById("removeTheCopy"));
+
+    // And each add-on's, whose names are somebody else's and as long as
+    // they like: drawn closer before the button's dots cut them. Since
+    // 2.0.7, with the column's width a choice.
+    for (var i = 0; i < addOnButtons.length; i++) {
+        fitTheWordsOf(document.getElementById(addOnButtons[i]).parentNode);
+    }
+
     fitAboveWhatIsBelow("addOns", "gameBelow");
 }
 
@@ -572,10 +589,23 @@ function showAddOnsOf(game) {
 
     list.innerHTML = html;
 
+    // Which buttons fitTheAddOns makes hold their words: these, and no
+    // others, since an add-on that is gone has no button to fit.
+    addOnButtons = [];
+
+    if (chain.length > 0) {
+        addOnButtons.push("theUpdate");
+    }
+
+    for (i = 0; i < others.length; i++) {
+        addOnButtons.push("addOn" + i);
+    }
+
     // Set as text afterwards, for the same reason the chooser does: the name
     // came from somebody else's file.
     if (chain.length > 0) {
-        document.getElementById("theUpdate").innerText = shortEnoughForAButton(whatTheUpdateButtonSays(game.addOns || []));
+        document.getElementById("theUpdate").innerText =
+            shortEnoughForAButton(whatTheUpdateButtonSays(game.addOns || []), lettersAButtonHolds(DISC.look));
         document.getElementById("theUpdate").parentNode.title = whatTheUpdateChainIs(game.addOns || []);
     }
 
@@ -590,7 +620,7 @@ function showAddOnsOf(game) {
         document.getElementById("addOn" + i).innerText =
             addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i
             ? "Installing\u2026"
-            : shortEnoughForAButton(says[i]);
+            : shortEnoughForAButton(says[i], lettersAButtonHolds(DISC.look));
         document.getElementById("addOn" + i).parentNode.title = others[i].name;
     }
 
@@ -2354,7 +2384,7 @@ body {
 }
 #stage { position: absolute; left: 0; top: 0; width: 760px; height: 480px;
          %%BACKDROP%% }
-#panel { position: absolute; right: 0; top: 0; width: 240px; height: 480px;
+#panel { position: absolute; right: 0; top: 0; width: %%PANELWIDTH%%; height: 480px;
          background: #060E11; background: rgba(6, 14, 17, 0.58);
          padding: 28px 22px; box-sizing: border-box; }
 h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spacing: 1.5px;

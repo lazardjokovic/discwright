@@ -1398,6 +1398,18 @@ function everythingArrived(files, items, destination) {
     return null;
 }
 
+// How many letters a name keeps before shortEnoughForAButton cuts it: 26 on
+// a button 196 wide, which is the menu as it always was, and as many more or
+// fewer as the column chosen makes it wider or narrower. Since 2.0.7, xniwo,
+// discwright#98, 26 November 2026, where the column's width became a choice.
+// A width no step has, or none, is the 26 it always was: the number is this
+// program's own, and a page somebody edited still cuts a name somewhere.
+function lettersAButtonHolds(look) {
+    var wide = look ? Number(look.buttonWidth) : NaN;
+
+    return wide >= 150 && wide <= 300 ? Math.floor(26 * wide / 196) : 26;
+}
+
 // A name short enough to sit on a button.
 //
 // An add-on is named after the file it came from, and a GOG installer's name
