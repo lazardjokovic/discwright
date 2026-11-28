@@ -83,4 +83,8 @@ public sealed record TheMachine(
     // The copy's page in the Microsoft Store, when it came from there, and
     // nothing otherwise. The Store keeps such a copy up to date, so it never
     // asks GitHub and never updates itself: its version link is this page.
-    string? StorePage = null);
+    string? StorePage = null,
+
+    // The fonts installed on this machine, for the menu to wear one of.
+    // Null means none are offered, and the file of one's own still is.
+    IInstalledFonts? InstalledFonts = null);

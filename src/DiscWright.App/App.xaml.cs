@@ -114,7 +114,8 @@ public partial class App : Application
             Remover: new WindowsStageWriter(),
             Blanks: ANoteAboutTheBlanks.ForThisUser(),
             Fonts: new WindowsFonts(),
-            StorePage: package is null ? null : ThisCopy.StorePage));
+            StorePage: package is null ? null : ThisCopy.StorePage,
+            InstalledFonts: new WindowsInstalledFonts()));
 
         // Everything the window says, as it says it.
         WhatTheLogHears.Listen(screen, log);

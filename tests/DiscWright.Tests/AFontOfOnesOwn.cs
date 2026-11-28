@@ -783,6 +783,57 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Null(AFontForTheMenu.CapHeightOf(woff));
     }
 
+    [Theory]
+    [InlineData(0x0002, true)]
+    [InlineData(0x0302, true)]
+    [InlineData(0x0000, false)]
+    [InlineData(0x0004, false)]
+    [InlineData(0x0008, false)]
+    [InlineData(0x000A, false)]
+    [InlineData(0x0300, false)]
+    public void A_font_whose_maker_says_never_to_embed_it_is_said_so_of_and_no_other(int allows, bool saysNo)
+    {
+        // The low four bits are the maker's one choice: 2 alone is
+        // "restricted". The bits above say other things, about subsetting
+        // and bitmaps, and do not change it.
+        Dictionary<string, byte[]> tables = TablesSaying(1000, 2000);
+        BinaryPrimitives.WriteUInt16BigEndian(tables["OS/2"].AsSpan(8), (ushort)allows);
+        byte[] font = AFontOf(0x00010000, tables);
+
+        string? plain = AFontForTheMenu.WhatItsMakerSays(font);
+        string? wrapped = AFontForTheMenu.WhatItsMakerSays(AFontForTheMenu.AsWoff(font)!);
+
+        Assert.Equal(saysNo ? AFontForTheMenu.ItsMakerSaysNotToEmbedIt : null, plain);
+        Assert.Equal(plain, wrapped);
+    }
+
+    [Fact]
+    public void A_font_that_does_not_say_or_is_not_whole_says_nothing_of_its_maker()
+    {
+        Dictionary<string, byte[]> noMetrics = TablesSaying(1000, 2000);
+        noMetrics.Remove("OS/2");
+
+        Dictionary<string, byte[]> shortMetrics = TablesSaying(1000, 2000);
+        shortMetrics["OS/2"] = [0, 4, 0, 0, 0, 0, 0, 0, 0];
+
+        Assert.Null(AFontForTheMenu.WhatItsMakerSays(AFontOf(0x00010000, noMetrics)));
+        Assert.Null(AFontForTheMenu.WhatItsMakerSays(AFontOf(0x00010000, shortMetrics)));
+        Assert.Null(AFontForTheMenu.WhatItsMakerSays(System.Text.Encoding.ASCII.GetBytes("not a font at all")));
+    }
+
+    [Fact]
+    public void A_real_font_off_this_machine_says_nothing_against_it_and_the_real_reader_agrees()
+    {
+        // Arial is marked editable, which allows it; measured on 28 November
+        // 2026, none of the 138 single fonts in Windows' own folder here is
+        // marked restricted.
+        string arial = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+
+        Assert.Null(AFontForTheMenu.WhatItsMakerSays(File.ReadAllBytes(arial)));
+        Assert.Null(new WindowsFonts().WhatItsMakerSays(arial));
+        Assert.Null(new WindowsFonts().WhatItsMakerSays(Path.Combine(_folder, "gone.ttf")));
+    }
+
     [Fact]
     public void A_real_font_off_this_machine_says_its_capitals_plain_and_wrapped_and_the_real_reader_agrees()
     {
@@ -793,6 +844,117 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Equal(1419 / 2048.0, AFontForTheMenu.CapHeightOf(AFontForTheMenu.AsWoff(font)!));
         Assert.Equal(1419 / 2048.0, new WindowsFonts().CapHeight(georgia));
         Assert.Null(new WindowsFonts().CapHeight(Path.Combine(_folder, "gone.ttf")));
+    }
+
+    // ------------------------------------------------------ an installed font
+
+    [Fact]
+    public void An_installed_font_chosen_is_the_menus_font_file_and_is_looked_at_first()
+    {
+        FontsThatSay fonts = new(null);
+        AnInstalledFont trajan = new("Trajan Pro Bold", @"C:\Users\someone\AppData\Local\Microsoft\Windows\Fonts\TrajanPro-Bold.otf", true);
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        TheseFontsAreInstalled installed = new(trajan, georgia);
+        MakeADisc screen = TheScreen(fonts, installed: installed);
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        Assert.Equal([trajan, georgia], screen.TheInstalledFonts);
+        Assert.Null(screen.TheInstalledFont);
+
+        screen.TheInstalledFont = trajan;
+
+        Assert.Equal(trajan.Path, screen.MenuFontFile);
+        Assert.Equal(trajan.Path, screen.AsAProject().Artwork?.MenuFontPath);
+        Assert.Equal(trajan, screen.TheInstalledFont);
+        Assert.Equal([trajan.Path], fonts.Asked);
+        Assert.Contains(nameof(MakeADisc.TheInstalledFont), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.MenuFontFile), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.TheSampleFont), told, StringComparer.Ordinal);
+
+        // Read off the machine once, however often the list is shown.
+        _ = screen.TheInstalledFonts;
+        _ = screen.TheInstalledFont;
+
+        Assert.Equal(1, installed.Asked);
+
+        // A list emptying its choice for a moment is not somebody choosing.
+        screen.TheInstalledFont = null;
+
+        Assert.Equal(trajan.Path, screen.MenuFontFile);
+
+        // Cleared the way any font of one's own is, the list shows none.
+        screen.MenuFontFile = null;
+
+        Assert.Null(screen.TheInstalledFont);
+    }
+
+    [Fact]
+    public void A_file_picked_that_is_one_of_the_installed_fonts_shows_in_the_list_and_one_that_is_not_shows_none()
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+
+        screen.MenuFontFile = @"c:\windows\fonts\GEORGIA.TTF";
+
+        Assert.Equal(georgia, screen.TheInstalledFont);
+
+        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+
+        Assert.Null(screen.TheInstalledFont);
+    }
+
+    [Fact]
+    public void An_installed_font_that_cannot_be_the_menus_says_why_and_changes_nothing()
+    {
+        FontsThatSay fonts = new("The font file is damaged: its list of tables runs past its end.");
+        AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
+        MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(broken));
+        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.TheInstalledFont = broken;
+
+        Assert.Equal(@"D:\fonts\mine.ttf", screen.MenuFontFile);
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+
+        // Told, so the list goes back to showing what is chosen.
+        Assert.Contains(nameof(MakeADisc.TheInstalledFont), told, StringComparer.Ordinal);
+        Assert.Null(screen.TheInstalledFont);
+    }
+
+    [Fact]
+    public void A_machine_that_lists_no_fonts_offers_none_and_the_file_of_ones_own_still_works()
+    {
+        MakeADisc screen = TheScreen(new FontsThatSay(null));
+
+        Assert.Empty(screen.TheInstalledFonts);
+
+        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+
+        Assert.Null(screen.TheInstalledFont);
+        Assert.Equal(@"D:\fonts\mine.ttf", screen.AsAProject().Artwork?.MenuFontPath);
+    }
+
+    [Fact]
+    public void What_a_fonts_maker_says_is_shown_for_the_font_chosen_and_goes_with_it()
+    {
+        FontsThatSay fonts = new(null) { MakerSays = AFontForTheMenu.ItsMakerSaysNotToEmbedIt };
+        MakeADisc screen = TheScreen(fonts);
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        Assert.Null(screen.WhatThatFontsMakerSays);
+
+        screen.MenuFontFile = @"D:\fonts\restricted.ttf";
+
+        Assert.Equal(AFontForTheMenu.ItsMakerSaysNotToEmbedIt, screen.WhatThatFontsMakerSays);
+        Assert.Contains(nameof(MakeADisc.WhatThatFontsMakerSays), told, StringComparer.Ordinal);
+
+        screen.MenuFontFile = null;
+
+        Assert.Null(screen.WhatThatFontsMakerSays);
     }
 
     // -------------------------------------------------------------- the dialog
@@ -867,7 +1029,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Contains("*.ttf;*.otf;*.woff", AFontForTheMenu.ForThePicker, StringComparison.Ordinal);
     }
 
-    private static MakeADisc TheScreen(FontsThatSay? fonts, IFileSystem? disk = null) =>
+    private static MakeADisc TheScreen(FontsThatSay? fonts, IFileSystem? disk = null, IInstalledFonts? installed = null) =>
         new(new TheMachine(
             new NoEncoding(),
             new ABuilderThatDoesNothing(),
@@ -885,7 +1047,8 @@ public sealed class AFontOfOnesOwn : IDisposable
             "2.0.0",
             _ => 1000,
             Patience: new AClockThatMovesItself().Patience,
-            Fonts: fonts));
+            Fonts: fonts,
+            InstalledFonts: installed));
 
     private sealed class FontsThatSay(string? why) : IFonts
     {
@@ -914,6 +1077,24 @@ public sealed class AFontOfOnesOwn : IDisposable
             AskedForCapitals.Add(path);
 
             return Capitals;
+        }
+
+        /// <summary>What it says any file's maker says.</summary>
+        public string? MakerSays { get; set; }
+
+        public string? WhatItsMakerSays(string path) => MakerSays;
+    }
+
+    /// <summary>A machine with these fonts installed, which counts how often it is asked.</summary>
+    private sealed class TheseFontsAreInstalled(params AnInstalledFont[] fonts) : IInstalledFonts
+    {
+        public int Asked { get; private set; }
+
+        public IReadOnlyList<AnInstalledFont> List()
+        {
+            Asked++;
+
+            return fonts;
         }
     }
 

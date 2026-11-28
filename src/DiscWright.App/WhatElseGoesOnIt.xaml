@@ -555,6 +555,36 @@
                                 AutomationProperties.AutomationId="ClearTheMenuFont" />
                     </StackPanel>
                 </Grid>
+
+                <!-- Or one installed on this machine, discwright#98, 26
+                     November 2026: "an option to select from installed
+                     system fonts". Chosen, it is the file of one's own
+                     above, and Clear takes it off the same way. Typing in
+                     the closed list goes to the font of that name. -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Or an installed one" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              MaxDropDownHeight="320"
+                              IsTextSearchEnabled="True"
+                              TextSearch.TextPath="Name"
+                              ItemsSource="{Binding TheInstalledFonts}"
+                              SelectedItem="{Binding TheInstalledFont}"
+                              DisplayMemberPath="Name"
+                              ToolTip="A font installed on this PC, the ones you installed for yourself first. Fonts that come several to a file are not offered."
+                              AutomationProperties.AutomationId="AnInstalledFont">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
                 <TextBlock Style="{StaticResource Aside}"
                            Margin="110,2,0,0"
                            TextWrapping="Wrap"
@@ -565,6 +595,12 @@
                            Text="{Binding WhyNotThatFont}"
                            Visibility="{Binding WhyNotThatFont, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhyNotThatFont" />
+                <TextBlock Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding WhatThatFontsMakerSays}"
+                           Visibility="{Binding WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatThatFontsMakerSays" />
 
                 <!-- What the heading and the buttons are written in,
                      discwright#98: "layout / font / font colour". The same
