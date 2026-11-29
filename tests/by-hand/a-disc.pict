@@ -19,7 +19,7 @@ Biggest:     small, mostOfACd, biggerThanACd, overTwoGiB
 Size:        CD, DVD5, DVD9, BD25
 Artwork:     none, icon, background, cover, discFace, allOfIt
 Extras:      none, manual, extrasFolder, loose, music, allOfIt
-Menu:        on, off
+StartHere:   on, off
 Checksums:   on, off
 Legacy:      on, off
 Split:       on, off
@@ -34,10 +34,6 @@ Split:       on, off
 # than finding out after copying 7 GB. That is its own case in the suite; here
 # it would make every row with a big file about one thing.
 IF [Biggest] = "overTwoGiB" THEN [Legacy] = "off";
-
-# A tune only reaches the disc when there is a menu to play it, so pairing
-# music with no menu says nothing that the menu-off cases do not already say.
-IF [Extras] = "music" THEN [Menu] = "on";
 
 # A file bigger than the disc with nothing to cut it is a refusal, and a
 # refusal is one state however it was arrived at. Half the rows would be that

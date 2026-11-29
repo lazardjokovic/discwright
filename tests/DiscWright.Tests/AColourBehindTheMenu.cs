@@ -172,7 +172,7 @@ public class AColourBehindTheMenu
             new DiscProject(
                 "OPENED",
                 [AGame("Hollow Knight")],
-                new DiscOptions(Menu: true, Checksums: false, LegacyFileSystems: false, CutFiles: false),
+                new DiscOptions(Checksums: false, LegacyFileSystems: false, CutFiles: false),
                 Artwork: new DiscArtwork(BackgroundColour: "#1b3a4b"),
                 Extras: null,
                 AddOns: []),

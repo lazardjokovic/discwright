@@ -83,7 +83,10 @@ public static class AProjectFile
                 Label: Text(root, "Label") ?? string.Empty,
                 Entries: entries,
                 Options: new DiscOptions(
-                    Menu: Yes(root, "Menu"),
+                    // "Menu" and "OpensByItself" are no longer read. Every
+                    // disc has its menu and asks Windows to open it since
+                    // 2.0.7, so a file that said either was off builds with
+                    // both: see DiscOptions.
                     Checksums: Yes(root, "Checksums"),
 
                     // ArtworkOnDisc was read here until the option went. It
@@ -101,10 +104,6 @@ public static class AProjectFile
                     // kept the folder.
                     OnlyTheImage: Yes(root, "IsoOnly"),
                     ADiscForEachGame: Yes(root, "ADiscForEachGame"),
-
-                    // Absent in every file written before 2.0.7, where a disc
-                    // with a menu always asked Windows to open it.
-                    OpensByItself: Yes(root, "OpensByItself", whenMissing: true),
 
                     // Absent in every file written before 2.0.5, which is
                     // the menu as it comes.

@@ -63,7 +63,7 @@ public class EveryKindOfDisc
             Size: said[3],
             Artwork: said[4],
             Extras: said[5],
-            Menu: said[6] == "on",
+            StartHere: said[6] == "on",
             Checksums: said[7] == "on",
             Legacy: said[8] == "on",
             Split: said[9] == "on");
@@ -320,7 +320,7 @@ public class EveryKindOfDisc
 
     private sealed record ADisc(
         string Kind, int Games, string Biggest, string Size, string Artwork, string Extras,
-        bool Menu, bool Checksums, bool Legacy, bool Split);
+        bool StartHere, bool Checksums, bool Legacy, bool Split);
 
     private static MakeADisc Built(ADisc wanted)
     {
@@ -373,7 +373,7 @@ public class EveryKindOfDisc
                 break;
         }
 
-        screen.Menu = wanted.Menu;
+        screen.StartHere = wanted.StartHere;
         screen.Checksums = wanted.Checksums;
         screen.LegacyFileSystems = wanted.Legacy;
         screen.CutFiles = wanted.Split;
@@ -429,7 +429,7 @@ public class EveryKindOfDisc
     private static string? WhatDoesNotAddUp(MakeADisc screen, ADisc wanted)
     {
         // What was asked for is what is set, however the rest of it landed.
-        if (screen.Menu != wanted.Menu || screen.Checksums != wanted.Checksums
+        if (screen.StartHere != wanted.StartHere || screen.Checksums != wanted.Checksums
             || screen.LegacyFileSystems != wanted.Legacy || screen.CutFiles != wanted.Split)
         {
             return "One of the options is not what it was set to.";
@@ -494,18 +494,8 @@ public class EveryKindOfDisc
         // mentioned anywhere.
         bool nothingOnIt = wanted.Artwork == "none" && wanted.Extras == "none";
 
-        // With no menu it says so first, and nothing more when nothing else
-        // was chosen: xniwo asked to be warned, discwright#98.
-        string saysNothing = wanted.Menu
-            ? "Nothing chosen. A disc with none of it is still a disc."
-            : "There is no menu on this disc.";
-
-        if (!wanted.Menu && !screen.WhatElseIsChosen.StartsWith("There is no menu on this disc.", StringComparison.Ordinal))
-        {
-            return $"There is no menu and the line says \"{screen.WhatElseIsChosen}\".";
-        }
-
-        if (nothingOnIt != (screen.WhatElseIsChosen == saysNothing))
+        if (nothingOnIt
+            != (screen.WhatElseIsChosen == "Nothing chosen. A disc with none of it is still a disc."))
         {
             return $"Artwork is {wanted.Artwork} and extras are {wanted.Extras}, "
                 + $"and it says \"{screen.WhatElseIsChosen}\".";

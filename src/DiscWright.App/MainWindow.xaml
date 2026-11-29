@@ -392,11 +392,8 @@
                          Pressing it opens a window, which is what a button
                          does. It lived on the header row above and made that
                          row button-tall; on the toolbar it is level with what
-                         is done to the list. Dead unless there is a menu to
-                         preview, and the hover says so then: this comment
-                         claimed it long before it was true, and xniwo found
-                         the button lit with the menu off, doing nothing,
-                         discwright#98, 26 November 2026. -->
+                         is done to the list. Every disc has a menu since
+                         2.0.7, so there is always one to see. -->
                     <!-- It says it opens one window per disc, because a set
                          opens several and the second can land exactly behind
                          the first. Somebody looked at disc 1 of 2, took it for
@@ -411,8 +408,7 @@
                             Margin="8,0,0,0"
                             IsEnabled="{Binding CanPreview}"
                             Click="PreviewTheMenu"
-                            ToolTip="{Binding ThePreviewSays}"
-                            ToolTipService.ShowOnDisabled="True"
+                            ToolTip="A set asks first: one window, or one per disc. Every disc carries the manual and the extras."
                             AutomationProperties.AutomationId="PreviewTheMenu" />
                 </Grid>
 
@@ -1175,81 +1171,31 @@
                           Header="More options"
                           AutomationProperties.AutomationId="MoreOptions">
                     <StackPanel Margin="4,10,0,0">
-                        <!-- Whether there is a menu at all, and nothing else.
-                             It said "A menu that opens when the disc goes in"
-                             until 2.0.7, and xniwo read that as the opening
-                             alone, discwright#98, 26 November 2026: unticked,
-                             it took the whole menu away. The opening is the
-                             box below it now. -->
-                        <CheckBox Content="A menu"
-                                  IsChecked="{Binding Menu}"
-                                  IsEnabled="{Binding NothingIsRunning}"
-                                  AutomationProperties.AutomationId="Menu">
-                            <CheckBox.ToolTip>
-                                <TextBlock TextWrapping="Wrap" MaxWidth="360">
-                                    The disc's own menu, to install or play the games, read the manuals and
-                                    check the disc. Without it the disc is the games and their files, and the
-                                    menu's background, look and music are not put on it.
-                                </TextBlock>
-                            </CheckBox.ToolTip>
-                        </CheckBox>
+                        <!-- Every disc has the menu and asks Windows to open it
+                             when it goes in; neither is a choice since 2.0.7.
+                             The owner, 29 November 2026: there is "no need to
+                             have these three ticks and just complicate the stuff
+                             for the user". A disc without its menu has no way to
+                             install anything, and whether AutoPlay offers it is
+                             already the other PC's own setting. Until then they
+                             were "A menu" and "It opens by itself when the disc
+                             goes in", and before that one box, "A menu that opens
+                             when the disc goes in", which xniwo read as the
+                             opening alone, discwright#98.
 
-                        <!-- The only option here whose effect depends on a
-                             setting that is not ours, so the tooltip says so:
-                             a disc that does nothing when it goes in looks
-                             broken, and the reason is on the other person's
-                             machine. Grey with no menu, as Start Here is, and
-                             the hover says why even then. -->
-                        <CheckBox Content="It opens by itself when the disc goes in"
-                                  IsChecked="{Binding OpensByItself}"
-                                  ToolTipService.ShowOnDisabled="True"
-                                  AutomationProperties.AutomationId="OpensByItself">
-                            <CheckBox.Style>
-                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="IsEnabled" Value="{Binding NothingIsRunning}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Menu}" Value="False">
-                                            <Setter Property="IsEnabled" Value="False" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </CheckBox.Style>
-                            <CheckBox.ToolTip>
-                                <TextBlock TextWrapping="Wrap" MaxWidth="360">
-                                    Asks Windows to open the menu when the disc goes in. It does only where
-                                    AutoRun is switched on, and Windows has been turning that off for years.
-                                    Left off, the menu is still on the disc, opened from Start Here or the
-                                    AUTORUN folder. Needs A menu.
-                                </TextBlock>
-                            </CheckBox.ToolTip>
-                        </CheckBox>
-
-                        <!-- Straight after the menu's box, because it belongs to
-                             it: a Start Here file opens the menu, so with no
-                             menu there is nothing for it to open and it is dead.
-                             Lined up with the others rather than stepped in: the
-                             owner, 2026-11-10, "it should not be under this,
-                             just aligned". Asked for by somebody testing v1
-                             (discwright#181). -->
+                             Start Here stays a choice, because somebody asked for
+                             one: effedia, discwright#181, found the file "a bit
+                             unnecessary". Lined up with the others rather than
+                             stepped in: the owner, 2026-11-10, "it should not be
+                             under this, just aligned". -->
                         <CheckBox Content="A Start Here file at the top of the disc"
                                   IsChecked="{Binding StartHere}"
-                                  ToolTipService.ShowOnDisabled="True"
+                                  IsEnabled="{Binding NothingIsRunning}"
                                   AutomationProperties.AutomationId="StartHere">
-                            <CheckBox.Style>
-                                <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-                                    <Setter Property="IsEnabled" Value="{Binding NothingIsRunning}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Menu}" Value="False">
-                                            <Setter Property="IsEnabled" Value="False" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </CheckBox.Style>
                             <CheckBox.ToolTip>
                                 <TextBlock TextWrapping="Wrap" MaxWidth="360">
-                                    Start Here.hta opens the menu by hand on a computer where AutoRun is off,
-                                    which is most of them now. Without it the menu is still on the disc, in
-                                    the AUTORUN folder. Needs A menu.
+                                    Start Here.hta opens the menu by hand on a computer where AutoPlay is off.
+                                    Without it the menu is still on the disc, in the AUTORUN folder.
                                 </TextBlock>
                             </CheckBox.ToolTip>
                         </CheckBox>

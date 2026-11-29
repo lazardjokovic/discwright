@@ -48,22 +48,18 @@ public static class AutorunFile
     /// is not there. <c>icon=</c> used to be written either way, and a disc
     /// built with no chosen artwork pointed Windows at a file nothing wrote.
     /// </param>
-    /// <param name="opensTheMenu">
-    /// Whether the disc asks Windows to open its menu when it goes in: a disc
-    /// with a menu, whose maker left it to open by itself. A menu that is on
-    /// the disc and not asked for here is still opened from Start Here or its
-    /// folder; what goes is only Windows offering it.
-    /// </param>
-    public static string For(string label, string? iconFileName, bool opensTheMenu)
+    /// <remarks>
+    /// Every disc asks Windows to open its menu: a choice in 2.0.7's first
+    /// draft, and taken away again before it shipped, because whether AutoPlay
+    /// offers the menu is already the other PC's own setting. The owner, 29
+    /// November 2026: "no need to have these three ticks and just complicate
+    /// the stuff for the user".
+    /// </remarks>
+    public static string For(string label, string? iconFileName)
     {
         string safeLabel = WithoutControlCharacters(label);
 
-        List<string> lines = ["[autorun]"];
-
-        if (opensTheMenu)
-        {
-            lines.Add("shellexecute=" + MenuPath);
-        }
+        List<string> lines = ["[autorun]", "shellexecute=" + MenuPath];
 
         if (!string.IsNullOrEmpty(iconFileName))
         {
@@ -72,13 +68,9 @@ public static class AutorunFile
 
         lines.Add("label=" + safeLabel);
 
-        if (opensTheMenu)
-        {
-            // What the AutoPlay prompt offers. Without it Windows says "Run
-            // menu.hta", which tells somebody nothing about what is in their
-            // hand.
-            lines.Add("action=Run " + safeLabel);
-        }
+        // What the AutoPlay prompt offers. Without it Windows says "Run
+        // menu.hta", which tells somebody nothing about what is in their hand.
+        lines.Add("action=Run " + safeLabel);
 
         // Explorer otherwise offers to import the disc's pictures or play its
         // music, which for a game disc is a prompt about the wrong thing.

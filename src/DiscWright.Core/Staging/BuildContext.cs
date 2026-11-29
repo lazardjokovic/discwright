@@ -101,8 +101,7 @@ public sealed record BuildContext(
     /// </remarks>
     public string? TheIconOnTheDisc =>
         Project.Artwork?.IconPath is not null ? IconFileName
-        : Project.Options.Menu ? MenuFolder + Separator + OurOwnIcon
-        : null;
+        : MenuFolder + Separator + OurOwnIcon;
 
     /// <summary>Where a file on this disc goes, as a full path.</summary>
     public string On(string relativePath) =>

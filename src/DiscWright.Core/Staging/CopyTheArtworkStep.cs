@@ -62,9 +62,7 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
             images.WriteIcon(artwork.IconPath, context.On(context.IconFileName));
         }
 
-        // Only when there is a menu to put it behind. A disc with no menu that
-        // carried a background would be carrying a file nothing ever opens.
-        if (artwork.BackgroundPath is not null && context.Project.Options.Menu)
+        if (artwork.BackgroundPath is not null)
         {
             context.Writer.MakeFolder(context.On(MenuFolder));
 
@@ -78,10 +76,9 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
         }
 
         // A font of somebody's own, beside the menu that is written in it.
-        // Only with a menu, like the background, and only where there is
-        // something to wrap it with: without, the menu wears the face from
+        // Only where there is something to wrap it with: without, the menu wears the face from
         // the list, which is what it does on a machine too old for this.
-        if (artwork.MenuFontPath is not null && context.Project.Options.Menu && fonts is not null)
+        if (artwork.MenuFontPath is not null && fonts is not null)
         {
             context.Writer.MakeFolder(context.On(MenuFolder));
 

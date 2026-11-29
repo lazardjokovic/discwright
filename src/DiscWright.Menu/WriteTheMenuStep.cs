@@ -59,10 +59,12 @@ public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = tru
     public string Says => "writing the menu";
 
     /// <summary>
-    /// A disc with no menu is an ordinary thing to want: the files are still
-    /// there and Explorer still opens it.
+    /// Every disc. A disc with no menu was a choice until 2.0.7, and it was a
+    /// disc with no way to install anything on it: the owner, 29 November
+    /// 2026, "no need to have these three ticks and just complicate the stuff
+    /// for the user".
     /// </summary>
-    public bool AppliesTo(BuildContext context) => context.Project.Options.Menu;
+    public bool AppliesTo(BuildContext context) => true;
 
     public Task Run(BuildContext context, CancellationToken ct)
     {

@@ -35,12 +35,10 @@ public class TheProjectFileComesBack
         DiscProject was = AProject() with
         {
             Options = new DiscOptions(
-                Menu: true,
                 Checksums: false,
                 LegacyFileSystems: true,
                 CutFiles: true,
-                StartHere: false,
-                OpensByItself: false)
+                StartHere: false)
         };
 
         DiscOptions back = Written(was).Options;
@@ -49,12 +47,25 @@ public class TheProjectFileComesBack
         // missing field as "what the version that lacked it did". A writer
         // that leaves out whatever happens to be false is writing a file that
         // means something else.
-        Assert.True(back.Menu);
         Assert.False(back.Checksums);
         Assert.True(back.LegacyFileSystems);
         Assert.True(back.CutFiles);
         Assert.False(back.StartHere);
-        Assert.False(back.OpensByItself);
+    }
+
+    [Fact]
+    public void Still_tells_older_versions_the_disc_has_a_menu()
+    {
+        // The PowerShell app and every 2.0 before 2.0.7 read "Menu", and with
+        // it missing they would build a disc with none. Every disc has one
+        // since 2.0.7, so it is always written true. "OpensByItself" was only
+        // ever read by 2.0.7's own first draft, and is not written at all.
+        string json = TheProjectAsJson.Of(AProject(), "2.0.7", "CD", @"F:\out", DateTimeOffset.UtcNow);
+
+        using System.Text.Json.JsonDocument written = System.Text.Json.JsonDocument.Parse(json);
+
+        Assert.True(written.RootElement.GetProperty("Menu").GetBoolean());
+        Assert.False(written.RootElement.TryGetProperty("OpensByItself", out _));
     }
 
     [Fact]
@@ -187,6 +198,6 @@ public class TheProjectFileComesBack
                 LauncherCandidates: [],
                 Warning: null)
         ],
-        Options: new DiscOptions(Menu: true, Checksums: true),
+        Options: new DiscOptions(Checksums: true),
         AddOns: [new AddOn(0, @"C:\games\A Big Game\patch.exe", "A Patch", 70)]);
 }

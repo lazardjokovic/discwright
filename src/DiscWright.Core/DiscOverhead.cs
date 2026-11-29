@@ -35,7 +35,7 @@ public static class DiscOverhead
         // Music is overhead rather than payload: it belongs to the menu, and
         // every disc of a set has a menu of its own to play it, so every disc
         // carries a copy.
-        if (project.Extras?.MusicPath is not null && project.Options.Menu)
+        if (project.Extras?.MusicPath is not null)
         {
             bytes += sizeOf(project.Extras.MusicPath);
         }
@@ -56,14 +56,14 @@ public static class DiscOverhead
             bytes += 2 * sizeOf(artwork.IconPath);
         }
 
-        if (artwork.BackgroundPath is not null && project.Options.Menu)
+        if (artwork.BackgroundPath is not null)
         {
             bytes += 2 * sizeOf(artwork.BackgroundPath);
         }
 
-        // The menu's own font, on every disc that has a menu. At its own
+        // The menu's own font, on every disc. At its own
         // size: wrapped for the disc it is squeezed and comes out smaller.
-        if (artwork.MenuFontPath is not null && project.Options.Menu)
+        if (artwork.MenuFontPath is not null)
         {
             bytes += sizeOf(artwork.MenuFontPath);
         }

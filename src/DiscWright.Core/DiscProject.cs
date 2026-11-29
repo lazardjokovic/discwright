@@ -92,14 +92,19 @@ public sealed record DiscProject(
 /// The things somebody can change but mostly does not.
 /// </summary>
 /// <remarks>
+/// <para>
 /// One record with defaults, so adding an option touches three named places:
 /// here, its binding in the window, and its test. Not eleven.
+/// </para>
+/// <para>
+/// Not among them since 2.0.7: whether the disc has a menu, and whether it
+/// asks Windows to open it when it goes in. Every disc does both. The owner,
+/// 29 November 2026: "no need to have these three ticks and just complicate
+/// the stuff for the user". A disc without its menu had no way to install
+/// anything, and whether AutoPlay offers the menu is the other PC's own
+/// setting. A project file that says either was off is read as on.
+/// </para>
 /// </remarks>
-/// <param name="Menu">
-/// Whether the disc has a menu at all. Off, it is the games and what goes
-/// with them, an ordinary disc Explorer opens, and nothing that only the menu
-/// uses is put on it.
-/// </param>
 /// <param name="Checksums">
 /// A list the disc carries so somebody can prove it is still good in ten years
 /// without this program. On by default, because that is the promise.
@@ -116,7 +121,7 @@ public sealed record DiscProject(
 /// Whether a single file bigger than a whole disc may be cut across several.
 /// </param>
 /// <param name="StartHere">
-/// Whether a disc with a menu also carries Start Here.hta at its top, the way
+/// Whether the disc also carries Start Here.hta at its top, the way
 /// in where AutoRun is off. On by default, because Windows has turned AutoRun
 /// off for years and without it the menu sits in a folder nobody opens. Asked
 /// for as an option on 2026-11-10 by somebody testing v1 (discwright#181).
@@ -126,7 +131,6 @@ public sealed record DiscProject(
 /// plain look spelled out: see <see cref="MenuLook.OrNothingWhenPlain()"/>.
 /// </param>
 public sealed record DiscOptions(
-    bool Menu = true,
     bool Checksums = true,
     bool LegacyFileSystems = false,
     bool CutFiles = false,
@@ -137,15 +141,7 @@ public sealed record DiscOptions(
     // Several games that do not fit on one disc share a set, and this is the
     // other way: a disc, or a set, for each game on its own, named after it,
     // which is what they got before 2026-11-21 whether asked for or not.
-    bool ADiscForEachGame = false,
-
-    // Whether a disc with a menu asks Windows to open it when it goes in, the
-    // two lines of autorun.inf that name it. Its own choice since xniwo,
-    // discwright#98, 26 November 2026: the one box said "A menu that opens
-    // when the disc goes in", he read it as the opening alone, and unticked
-    // it took the whole menu away. Off, the menu is still on the disc, opened
-    // from Start Here or the AUTORUN folder.
-    bool OpensByItself = true)
+    bool ADiscForEachGame = false)
 {
     /// <summary>The look chosen, or the plain one.</summary>
     public MenuLook LookOrPlain => Look ?? MenuLook.Plain;

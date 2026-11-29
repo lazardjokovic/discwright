@@ -172,11 +172,9 @@ public sealed class BuildingADisc : IDisposable
     }
 
     [Theory]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    public async Task Never_names_an_icon_that_is_not_on_the_disc(bool chosen, bool menu)
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Never_names_an_icon_that_is_not_on_the_disc(bool chosen)
     {
         // The guard the one above was missing. It checks the case where
         // somebody chose an icon, which is the case that worked. Nothing
@@ -187,19 +185,15 @@ public sealed class BuildingADisc : IDisposable
 
         BuiltDisc disc = Assert.Single((await Build(Project(game) with
         {
-            Options = new DiscOptions(Menu: menu),
             Artwork = chosen ? new DiscArtwork(IconPath: APicture("icon", 256, 256)) : null
         })).Discs);
 
+        // Every disc carries an icon since 2.0.7, when every disc got its
+        // menu: the one chosen, or the menu's own. So autorun.inf always
+        // names one, and it has to be there.
         string named = IconNamedIn(File.ReadAllText(On(disc, "autorun.inf")));
 
-        if (named.Length == 0)
-        {
-            // Saying nothing is allowed in exactly one case: no artwork and
-            // no menu, which is the only disc with no icon on it anywhere.
-            Assert.False(chosen || menu, "autorun.inf named no icon and the disc is carrying one.");
-            return;
-        }
+        Assert.NotEqual(string.Empty, named);
 
         Assert.True(
             File.Exists(On(disc, named)),
@@ -219,22 +213,6 @@ public sealed class BuildingADisc : IDisposable
             @"icon=AUTORUN\menu.ico", File.ReadAllText(On(disc, "autorun.inf")), StringComparison.Ordinal);
 
         Assert.True(File.Exists(On(disc, @"AUTORUN\menu.ico")));
-    }
-
-    [Fact]
-    public async Task Says_nothing_about_an_icon_when_the_disc_carries_none()
-    {
-        GameFolder game = AGogDownload("Hollow Knight", 500);
-
-        BuiltDisc disc = Assert.Single((await Build(Project(game) with
-        {
-            Options = new DiscOptions(Menu: false)
-        })).Discs);
-
-        // No menu and no chosen artwork is the one disc with no icon on it.
-        // Naming one anyway is a broken reference; naming none leaves This PC
-        // to draw the drive's own icon, which is what is actually true.
-        Assert.DoesNotContain("icon=", File.ReadAllText(On(disc, "autorun.inf")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -648,66 +626,25 @@ public sealed class BuildingADisc : IDisposable
         Assert.True(File.Exists(On(disc, "Start Here.hta")));
     }
 
-    [Fact]
-    public async Task Leaves_the_menu_off_when_it_was_not_asked_for()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Always_has_its_menu_and_asks_Windows_to_open_it(bool startHere)
     {
         GameFolder game = AGogDownload("Hollow Knight", 500);
 
-        BuiltDisc disc = Assert.Single((await Build(Project(game) with { Options = new DiscOptions(Menu: false) })).Discs);
+        BuiltDisc disc = Assert.Single((await Build(Project(game) with { Options = new DiscOptions(StartHere: startHere) })).Discs);
 
-        // The files are still there and the disc still has its name. It simply
-        // opens in Explorer.
-        Assert.False(Directory.Exists(On(disc, "AUTORUN")));
-        Assert.True(File.Exists(On(disc, "autorun.inf")));
-        Assert.DoesNotContain("shellexecute", File.ReadAllText(On(disc, "autorun.inf")), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Keeps_the_whole_menu_when_only_its_opening_by_itself_is_turned_off()
-    {
-        GameFolder game = AGogDownload("Hollow Knight", 500);
-
-        BuiltDisc disc = Assert.Single((await Build(Project(game) with { Options = new DiscOptions(OpensByItself: false) })).Discs);
-
-        // xniwo, discwright#98, 26 November 2026, expected exactly this of the
-        // old box: "it would still write a menu but just not auto launch".
+        // Neither is a choice since 2.0.7: the owner, 29 November 2026, "no
+        // need to have these three ticks". Start Here is the one that stayed
+        // a choice, and leaving it off takes nothing else with it.
         Assert.True(File.Exists(On(disc, @"AUTORUN\menu.hta")));
         Assert.True(File.Exists(On(disc, @"AUTORUN\menu.js")));
-        Assert.True(File.Exists(On(disc, "Start Here.hta")));
+        Assert.Equal(startHere, File.Exists(On(disc, "Start Here.hta")));
 
         string autorun = File.ReadAllText(On(disc, "autorun.inf"));
-        Assert.DoesNotContain("shellexecute", autorun, StringComparison.Ordinal);
-        Assert.DoesNotContain("action=", autorun, StringComparison.Ordinal);
-        Assert.Contains("label=HOLLOW KNIGHT", autorun, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task Leaves_the_menus_background_and_tune_off_a_disc_with_no_menu()
-    {
-        GameFolder game = AGogDownload("Hollow Knight", 500);
-        string tune = Path.Combine(_root, "tune.mp3");
-        File.WriteAllBytes(tune, new byte[64]);
-
-        DiscProject project = Project(game) with
-        {
-            Options = new DiscOptions(Menu: false),
-            Artwork = new DiscArtwork(BackgroundPath: APicture("bg", 1920, 1080)),
-            Extras = new DiscExtras(MusicPath: tune),
-        };
-
-        BuiltDisc disc = Assert.Single((await Build(project)).Discs);
-
-        // What the window now says when the menu is off: the line under the
-        // button and the dialog both name these as left off.
-        string[] names =
-        [
-            .. Directory.GetFiles(disc.Folder, "*", SearchOption.AllDirectories)
-                .Select(each => Path.GetFileNameWithoutExtension(each).ToLowerInvariant())
-        ];
-
-        Assert.DoesNotContain("music", names);
-        Assert.DoesNotContain("background", names);
-        Assert.False(Directory.Exists(On(disc, "AUTORUN")));
+        Assert.Contains(@"shellexecute=AUTORUN\menu.hta", autorun, StringComparison.Ordinal);
+        Assert.Contains("action=Run HOLLOW KNIGHT", autorun, StringComparison.Ordinal);
     }
 
     [Fact]
