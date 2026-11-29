@@ -741,7 +741,7 @@ public class WhereTheMenusListSits
 
         Assert.Equal(left ? MenuSide.Left : MenuSide.Right, back.Options.LookOrPlain.ListOn);
         Assert.Equal(bottom, back.Options.LookOrPlain.CornerAtTheBottom);
-        Assert.Equal(screen.AsAProject().Options, back.Options with { Menu = screen.AsAProject().Options.Menu });
+        Assert.Equal(screen.AsAProject().Options, back.Options);
     }
 
     [Fact]

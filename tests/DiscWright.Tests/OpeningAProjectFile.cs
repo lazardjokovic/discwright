@@ -40,7 +40,6 @@ public class OpeningAProjectFile
         Assert.Equal("Hollow Knight", game.Name);
         Assert.False(game.IsAnAddOn);
 
-        Assert.True(opened.Options.Menu);
         Assert.True(opened.Options.LegacyFileSystems);
         Assert.False(opened.Options.CutFiles);
         Assert.Equal(Media.Dvd5, opened.Medium);
@@ -48,22 +47,23 @@ public class OpeningAProjectFile
         // Written before the option existed, and every disc of that time had
         // Start Here.hta, so a file that does not say comes back with it on.
         Assert.True(opened.Options.StartHere);
-
-        // Written before 2.0.7, when a disc with a menu always asked Windows
-        // to open it.
-        Assert.True(opened.Options.OpensByItself);
     }
 
     [Fact]
-    public void Reads_a_menu_that_does_not_open_by_itself()
+    public void Reads_a_file_that_turned_the_menu_off_as_a_disc_with_one()
     {
-        OpenedProject opened = Open("""
-            { "Games": [{ "Folder": "D:\\a" }], "Menu": true, "OpensByItself": false }
+        // "Menu" false was a disc with no menu until 2.0.7, and "OpensByItself"
+        // false, in 2.0.7's first draft, one that did not ask Windows to open
+        // it. Neither is a choice now, so neither changes anything: the file
+        // opens exactly as it would without them.
+        OpenedProject off = Open("""
+            { "Games": [{ "Folder": "D:\\a" }], "Checksums": true, "Menu": false, "OpensByItself": false }
+            """);
+        OpenedProject without = Open("""
+            { "Games": [{ "Folder": "D:\\a" }], "Checksums": true }
             """);
 
-        Assert.True(opened.Options.Menu);
-        Assert.False(opened.Options.OpensByItself);
-        Assert.True(opened.Options.StartHere);
+        Assert.Equal(without.Options, off.Options);
     }
 
     [Fact]
@@ -73,7 +73,6 @@ public class OpeningAProjectFile
             { "Games": [{ "Folder": "D:\\a" }], "Menu": true, "StartHere": false }
             """);
 
-        Assert.True(opened.Options.Menu);
         Assert.False(opened.Options.StartHere);
     }
 

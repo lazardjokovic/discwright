@@ -168,11 +168,9 @@ public class TheWindowChecksItself
     [InlineData("where the discs go")]
     [InlineData("the size of disc")]
     [InlineData("splitting a file too big for one disc")]
-    [InlineData("a menu on the disc")]
     [InlineData("a list of what every file should be")]
     [InlineData("readable by Windows 98")]
     [InlineData("a Start Here file")]
-    [InlineData("the menu opening by itself")]
     [InlineData("keeping only the image")]
     [InlineData("a disc for each game")]
     [InlineData("the menu's list on the left")]
@@ -311,8 +309,8 @@ public class TheWindowChecksItself
         nameof(MakeADisc.ExtrasFolder), nameof(MakeADisc.Music), nameof(MakeADisc.Label),
         nameof(MakeADisc.OutputFolder), nameof(MakeADisc.Medium), nameof(MakeADisc.TheSizeChosen),
         nameof(MakeADisc.CutFiles),
-        nameof(MakeADisc.Menu), nameof(MakeADisc.Checksums), nameof(MakeADisc.LegacyFileSystems),
-        nameof(MakeADisc.StartHere), nameof(MakeADisc.OpensByItself), nameof(MakeADisc.OnlyTheImage), nameof(MakeADisc.ADiscForEachGame),
+        nameof(MakeADisc.Checksums), nameof(MakeADisc.LegacyFileSystems),
+        nameof(MakeADisc.StartHere), nameof(MakeADisc.OnlyTheImage), nameof(MakeADisc.ADiscForEachGame),
         nameof(MakeADisc.ListOnTheLeft), nameof(MakeADisc.CornerAtTheBottom),
         nameof(MakeADisc.DiscsOwnAsSmallButtons), nameof(MakeADisc.OpenTheDiscButton),
         nameof(MakeADisc.DiscManualAsASmallButton), nameof(MakeADisc.DiscExtrasAsASmallButton),
@@ -350,11 +348,9 @@ public class TheWindowChecksItself
             case "where the discs go": screen.OutputFolder = @"D:\elsewhere"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Bd25); break;
             case "splitting a file too big for one disc": screen.CutFiles = true; break;
-            case "a menu on the disc": screen.Menu = false; break;
             case "a list of what every file should be": screen.Checksums = false; break;
             case "readable by Windows 98": screen.LegacyFileSystems = true; break;
             case "a Start Here file": screen.StartHere = false; break;
-            case "the menu opening by itself": screen.OpensByItself = false; break;
             case "keeping only the image": screen.OnlyTheImage = true; break;
             case "a disc for each game": screen.ADiscForEachGame = true; break;
             case "the menu's list on the left": screen.ListOnTheLeft = true; break;
@@ -403,11 +399,9 @@ public class TheWindowChecksItself
             case "where the discs go": screen.OutputFolder = @"C:\out"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Dvd5); break;
             case "splitting a file too big for one disc": screen.CutFiles = false; break;
-            case "a menu on the disc": screen.Menu = true; break;
             case "a list of what every file should be": screen.Checksums = true; break;
             case "readable by Windows 98": screen.LegacyFileSystems = false; break;
             case "a Start Here file": screen.StartHere = true; break;
-            case "the menu opening by itself": screen.OpensByItself = true; break;
             case "keeping only the image": screen.OnlyTheImage = false; break;
             case "a disc for each game": screen.ADiscForEachGame = false; break;
             case "the menu's list on the left": screen.ListOnTheLeft = false; break;
@@ -507,8 +501,8 @@ public class TheWindowChecksItself
             10 => new("turn splitting on or off",
                 desk => desk.Screen.CutFiles = !desk.Screen.CutFiles),
 
-            11 => new("turn the menu on or off",
-                desk => desk.Screen.Menu = !desk.Screen.Menu),
+            11 => new("turn Start Here on or off",
+                desk => desk.Screen.StartHere = !desk.Screen.StartHere),
 
             12 => new("turn the checksum list on or off",
                 desk => desk.Screen.Checksums = !desk.Screen.Checksums),
@@ -1265,7 +1259,7 @@ public class TheWindowChecksItself
             DiscProject project = new(
                 "OPENED",
                 [.. Enumerable.Range(1, (games % 3) + 1).Select(at => AGogGame($"Opened {at}", 1000))],
-                new DiscOptions(Menu: false, Checksums: false, LegacyFileSystems: true, CutFiles: true, StartHere: false, OpensByItself: false),
+                new DiscOptions(Checksums: false, LegacyFileSystems: true, CutFiles: true, StartHere: false),
                 Artwork: new DiscArtwork(
                     @"C:\art\icon.png",
                     @"C:\art\back.png",
@@ -1304,7 +1298,7 @@ public class TheWindowChecksItself
             DiscProject project = new(
                 "SHORT",
                 [AGogGame("Still Here", 1000)],
-                new DiscOptions(Menu: true, Checksums: false, LegacyFileSystems: false, CutFiles: false),
+                new DiscOptions(Checksums: false, LegacyFileSystems: false, CutFiles: false),
                 Artwork: null,
                 Extras: null,
                 AddOns: []);

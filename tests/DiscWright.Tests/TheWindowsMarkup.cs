@@ -99,24 +99,14 @@ public class TheWindowsMarkup
     }
 
     [Fact]
-    public void The_option_that_depends_on_somebody_elses_settings_says_so()
+    public void Start_Here_says_it_is_the_way_in_where_AutoPlay_is_off()
     {
-        // A disc opens its menu by itself only where AutoRun is on, and
-        // Windows has been turning that off for years. Somebody whose disc
-        // does nothing when it goes in has no way of knowing the reason is on
-        // their own machine rather than in the disc, unless this says so.
-        XElement? menu = Window()
-            .Descendants()
-            .FirstOrDefault(element =>
-                element.Name.LocalName == "CheckBox"
-                && (string?)element.Attribute("AutomationProperties.AutomationId") == "Menu");
+        // A disc opens its menu by itself only where AutoPlay is on, and
+        // Windows has been turning that off for years. Somebody deciding
+        // whether to leave Start Here off has to know that is what it is for.
+        XElement box = Window().Descendants(Xaml + "CheckBox").Single(each => IdOf(each) == "StartHere");
 
-        Assert.NotNull(menu);
-
-        Assert.True(
-            menu.Elements().Any(child => child.Name.LocalName.EndsWith(".ToolTip", StringComparison.Ordinal))
-                || menu.Attribute("ToolTip") is not null,
-            "The menu option has nothing explaining that it needs AutoRun switched on.");
+        Assert.Contains("AutoPlay is off", box.Descendants(Xaml + "TextBlock").Single().Value, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -426,65 +416,28 @@ public class TheWindowsMarkup
         Assert.Null(links.Attribute("Visibility"));
     }
 
-    [Theory]
-    [InlineData("OpensByItself", 1)]
-    [InlineData("StartHere", 2)]
-    public void A_way_into_the_menu_sits_under_it_and_is_dead_without_one(string id, int below)
+    [Fact]
+    public void Start_Here_is_the_first_option_and_the_menu_is_none()
     {
-        // A Start Here file opens the menu, and so does the disc going in, so
-        // with no menu neither has anything to open. Dead rather than hidden,
-        // so somebody can see it is there, and the hover says why even then.
-        // And dead during a run, like every option.
-        XElement box = Window().Descendants(Xaml + "CheckBox").Single(each => IdOf(each) == id);
+        // The owner, 29 November 2026: the menu and its opening by itself are
+        // on every disc, with "no need to have these three ticks". Start Here
+        // stays a choice, effedia's, discwright#181, and comes first.
+        XElement[] boxes = [.. Window().Descendants(Xaml + "Expander")
+            .Single(each => IdOf(each) == "MoreOptions")
+            .Descendants(Xaml + "CheckBox")];
 
-        Assert.Equal("{Binding " + id + "}", (string?)box.Attribute("IsChecked"));
-        Assert.Null(box.Attribute("Visibility"));
-        Assert.Equal("True", (string?)box.Attribute(XName.Get("ToolTipService.ShowOnDisabled")));
-        Assert.Contains("Needs A menu.", box.Descendants(Xaml + "TextBlock").Single().Value, StringComparison.Ordinal);
+        Assert.Equal("StartHere", IdOf(boxes[0]));
+        Assert.DoesNotContain(boxes, each => IdOf(each) is "Menu" or "OpensByItself");
 
-        XElement style = box.Descendants(Xaml + "Style").Single();
-        Assert.Contains(
-            style.Elements(Xaml + "Setter"),
-            each => (string?)each.Attribute("Property") == "IsEnabled"
-                && (string?)each.Attribute("Value") == "{Binding NothingIsRunning}");
-
-        XElement off = style.Descendants(Xaml + "DataTrigger").Single();
-        Assert.Equal("{Binding Menu}", (string?)off.Attribute("Binding"));
-        Assert.Equal("False", (string?)off.Attribute("Value"));
-        Assert.Equal("False", (string?)off.Elements(Xaml + "Setter").Single().Attribute("Value"));
+        XElement box = boxes[0];
+        Assert.Equal("A Start Here file at the top of the disc", (string?)box.Attribute("Content"));
+        Assert.Equal("{Binding StartHere}", (string?)box.Attribute("IsChecked"));
+        Assert.Equal("{Binding NothingIsRunning}", (string?)box.Attribute("IsEnabled"));
 
         // Lined up with every other box and spaced the way they are, by the
         // style they share and nothing of its own. It was stepped in at first,
         // and the owner called that a visual bug on 2026-11-10.
         Assert.Null(box.Attribute("Margin"));
-
-        // Straight after the menu's own box, the opening first and then Start
-        // Here, so they read as belonging to it.
-        XElement[] boxes = [.. box.Parent!.Elements(Xaml + "CheckBox")];
-        Assert.Equal("Menu", IdOf(boxes[Array.IndexOf(boxes, box) - below]));
-    }
-
-    [Fact]
-    public void The_menus_box_says_a_menu_and_nothing_about_when_it_opens()
-    {
-        // "A menu that opens when the disc goes in" was read as the opening
-        // alone and took the whole menu away: xniwo, discwright#98.
-        XElement box = Window().Descendants(Xaml + "CheckBox").Single(each => IdOf(each) == "Menu");
-
-        Assert.Equal("A menu", (string?)box.Attribute("Content"));
-        Assert.Equal(
-            "It opens by itself when the disc goes in",
-            (string?)Window().Descendants(Xaml + "CheckBox").Single(each => IdOf(each) == "OpensByItself").Attribute("Content"));
-    }
-
-    [Fact]
-    public void The_preview_says_why_it_is_grey()
-    {
-        XElement button = Window().Descendants(Xaml + "Button").Single(each => IdOf(each) == "PreviewTheMenu");
-
-        Assert.Equal("{Binding CanPreview}", (string?)button.Attribute("IsEnabled"));
-        Assert.Equal("{Binding ThePreviewSays}", (string?)button.Attribute("ToolTip"));
-        Assert.Equal("True", (string?)button.Attribute(XName.Get("ToolTipService.ShowOnDisabled")));
     }
 
     [Fact]
@@ -738,7 +691,7 @@ public class TheWindowsMarkup
     [InlineData("CutFiles")]
     [InlineData("WhichDrive")]
     [InlineData("OutputFolder")]
-    [InlineData("Menu")]
+    [InlineData("StartHere")]
     [InlineData("Checksums")]
     [InlineData("LegacyFileSystems")]
     [InlineData("TakeOffWhatIsLeftOff")]
@@ -1699,10 +1652,8 @@ public class TheWindowsMarkup
         // same surprise caught the owner from both directions: disc 1 of 2
         // taken for the whole answer, then the crowd of windows read as a
         // bug. A set asks first now, and the hover says so.
-        // The words are the screen's since 2.0.7, because with no menu the
-        // hover says why the button is grey instead.
-        Assert.Equal("{Binding ThePreviewSays}", (string?)preview.Attribute("ToolTip"));
         string hover = MakeADisc.APreviewOfASetAsksFirst;
+        Assert.Equal(hover, (string?)preview.Attribute("ToolTip"));
 
         Assert.Contains("A set asks first", hover, StringComparison.Ordinal);
 

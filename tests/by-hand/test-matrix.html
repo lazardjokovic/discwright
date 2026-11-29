@@ -537,8 +537,8 @@
         back.</span></label>
       <label class="case"><input type="checkbox" id="c4" data-controls="PreviewTheMenu"><span class="id">C4</span>
         <span class="what">See what it will look like</span>
-        <span class="look"><span class="grey">Grey</span> with no game, no name, a plan that will not work, or
-        <b>A menu</b> off, when hovering it says there is no menu to see. <b>Not</b> grey for a missing ISO
+        <span class="look"><span class="grey">Grey</span> with no game, no name, or a plan that will not work.
+        Never grey because of anything under More options: every disc has its menu. <b>Not</b> grey for a missing ISO
         folder: a preview writes somewhere temporary of its own.</span></label>
       <label class="case"><input type="checkbox" id="c5" data-controls="Games"><span class="id">C5</span>
         <span class="what">The tick box on every row of the list</span>
@@ -641,21 +641,12 @@
         <span class="what">More options, the twisty itself</span>
         <span class="look"><span class="live">Live at all times.</span> Opening and closing it must not move
         anything else on the window.</span></label>
-      <label class="case"><input type="checkbox" id="c17" data-controls="Menu"><span class="id">C17</span>
-        <span class="what">A menu</span>
-        <span class="look"><span class="grey">Grey</span> during a run only. On by default. Off, the two boxes
-        under it go grey and say why when hovered, the preview goes grey, the line under Artwork, music and
-        extras starts "There is no menu on this disc." and names a background or music as left off, and the
-        dialog says the same in amber at its top. The built disc has no AUTORUN folder.</span></label>
-      <label class="case"><input type="checkbox" id="c17c" data-controls="OpensByItself"><span class="id">C17c</span>
-        <span class="what">It opens by itself when the disc goes in</span>
-        <span class="look"><span class="grey">Grey</span> while the menu is off and during a run. On by default. Off,
-        the built disc still has its menu and Start Here.hta, and autorun.inf has no shellexecute= or action=
-        line, so AutoPlay offers to open the folder.</span></label>
       <label class="case"><input type="checkbox" id="c17b" data-controls="StartHere"><span class="id">C17b</span>
-        <span class="what">A Start Here file at the top of the disc, under the menu option</span>
-        <span class="look"><span class="grey">Grey</span> while the menu is off and during a run. On by default. Off,
-        the built disc has no Start Here.hta at its root and the menu still opens from AUTORUN.</span></label>
+        <span class="what">A Start Here file at the top of the disc, the first of More options</span>
+        <span class="look"><span class="grey">Grey</span> during a run only. On by default. There is <b>no</b> box
+        for the menu or for its opening by itself: every disc has its menu, and its autorun.inf has the
+        shellexecute= and action= lines. Off, the built disc has no Start Here.hta at its root and still has
+        its menu in AUTORUN, opened by AutoPlay where that is on.</span></label>
       <label class="case"><input type="checkbox" id="c18" data-controls="Checksums"><span class="id">C18</span>
         <span class="what">A list of what every file should be</span>
         <span class="look"><span class="live">Live at all times</span>, including mid-build. On by
@@ -995,7 +986,7 @@
         <span class="look">The total and the disc count follow the tick; the disc being written does not.</span></label>
       <label class="case run" data-by="Nothing_that_changes_the_disc_can_be_touched"><input type="checkbox" id="d5"><span class="id">D5</span>
         <span class="what">Toggle a More option in the middle of a build</span>
-        <span class="look">Turn the menu off while a disc with a menu is being staged.</span></label>
+        <span class="look">Turn Start Here off while a disc is being staged.</span></label>
       <label class="case run" data-by="Nothing_that_changes_the_disc_can_be_touched"><input type="checkbox" id="d6"><span class="id">D6</span>
         <span class="what">Retype or clear the disc name in the middle of a build</span>
         <span class="look">Clearing it puts a red refusal on the window over a build that is running
@@ -1301,10 +1292,6 @@
       <label class="case"><input type="checkbox" id="f10"><span class="id">F10</span>
         <span class="what">All eight of them at once</span>
         <span class="look">Icon, background, cover, disc face, manual, extras, loose files, music.</span></label>
-      <label class="case"><input type="checkbox" id="f11"><span class="id">F11</span>
-        <span class="what">All of them, then turn the menu off</span>
-        <span class="look">No menu and <b>no music on the disc at all</b>. The icon, cover, disc face, manual and
-        extras are still written.</span></label>
       <label class="case run" data-by="Choosing_it_and_putting_it_back"><input type="checkbox" id="f12"><span class="id">F12</span>
         <span class="what">Choose something, then Clear it</span>
         <span class="look">Every one of the eight, cleared one at a time, back to <i>Nothing chosen</i>.</span></label>
@@ -1444,7 +1431,7 @@
         <span class="look">Refused, with the figures.</span></label>
       <label class="case run" data-by="ThePlanner"><input type="checkbox" id="g11"><span class="id">G11</span>
         <span class="what">A menu with no room left for it</span>
-        <span class="look">Refused, and turning the menu off is the way out.</span></label>
+        <span class="look">Refused, and a larger disc is the way out.</span></label>
       <label class="case run" data-by="ThePlanner"><input type="checkbox" id="g12"><span class="id">G12</span>
         <span class="what"><i>Readable by Windows 98 and Mac OS 9</i> with a file over 2 GiB</span>
         <span class="look">ISO9660 cannot describe it. This must be said, not discovered after 7 GB of

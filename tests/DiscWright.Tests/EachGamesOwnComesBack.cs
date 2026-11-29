@@ -132,7 +132,7 @@ public sealed class EachGamesOwnComesBack : IDisposable
                 Warning: null,
                 Own: own)
         ],
-        Options: new DiscOptions(Menu: true, Checksums: true),
+        Options: new DiscOptions(Checksums: true),
         AddOns: [new AddOn(0, @"C:\games\A Big Game\patch.exe", "A Patch", 70)]);
 
     private string AGameFolder(string name, string installer)

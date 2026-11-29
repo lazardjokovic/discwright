@@ -305,16 +305,14 @@ public sealed class AFontOfOnesOwn : IDisposable
     // ---------------------------------------------------------- room on a disc
 
     [Fact]
-    public void The_font_counts_towards_what_a_disc_holds_only_when_there_is_a_menu_to_wear_it()
+    public void The_font_counts_towards_what_a_disc_holds()
     {
-        DiscProject with = AProject(new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf"), menu: true);
-        DiscProject without = AProject(null, menu: true);
-        DiscProject noMenu = AProject(new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf"), menu: false);
+        DiscProject with = AProject(new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf"));
+        DiscProject without = AProject(null);
 
         long each = 700_000;
 
         Assert.Equal(each, DiscOverhead.For(with, _ => each) - DiscOverhead.For(without, _ => each));
-        Assert.Equal(DiscOverhead.For(without, _ => each), DiscOverhead.For(noMenu, _ => each));
     }
 
     // ---------------------------------------------------------------- helpers
@@ -322,14 +320,14 @@ public sealed class AFontOfOnesOwn : IDisposable
     private static MenuFacts AMenu() =>
         new("Hollow Knight", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true);
 
-    private static DiscProject AProject(DiscArtwork? artwork, bool menu = true)
+    private static DiscProject AProject(DiscArtwork? artwork)
     {
         ListedFile only = new("setup_hollow_knight.exe", 1000);
 
         return new DiscProject(
             "HOLLOW KNIGHT",
             [new GameFolder(@"C:\games\Hollow Knight", GameKind.GogInstaller, "Hollow Knight", "Hollow Knight", only, [only], [], null)],
-            new DiscOptions(Menu: menu),
+            new DiscOptions(),
             Artwork: artwork,
             Extras: null,
             AddOns: []);
@@ -565,10 +563,9 @@ public sealed class AFontOfOnesOwn : IDisposable
     // --------------------------------------------------------- the build step
 
     [Theory]
-    [InlineData(true, true, 1)]
-    [InlineData(false, true, 0)]
-    [InlineData(true, false, 0)]
-    public async Task The_font_goes_beside_the_menu_only_on_a_disc_that_has_both(bool chosen, bool menu, int written)
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task The_font_goes_beside_the_menu_when_one_was_chosen(bool chosen, int written)
     {
         FontsThatSay fonts = new(null);
         RecordingWriter wrote = new();
@@ -576,7 +573,7 @@ public sealed class AFontOfOnesOwn : IDisposable
 
         await new CopyTheArtworkStep(new PicturesOfOneSize(512, 512), fonts).Run(
             new BuildContext(
-                AProject(chosen ? new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf") : new DiscArtwork(), menu),
+                AProject(chosen ? new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf") : new DiscArtwork()),
                 new DiscLayout([disc], 1_000_000, true),
                 disc,
                 @"C:\stage",

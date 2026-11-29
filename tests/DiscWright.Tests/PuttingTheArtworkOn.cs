@@ -103,17 +103,6 @@ public class PuttingTheArtworkOn
     }
 
     [Fact]
-    public async Task Leaves_the_background_off_a_disc_with_no_menu()
-    {
-        RecordingImages drew = new();
-
-        await Run(drew, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg"), menu: false);
-
-        // It would be a file nothing ever opens.
-        Assert.Empty(drew.Backgrounds);
-    }
-
-    [Fact]
     public async Task Carries_the_printable_artwork_as_ordinary_pictures()
     {
         RecordingWriter wrote = new();
@@ -172,15 +161,13 @@ public class PuttingTheArtworkOn
     private static Task Run(
         IImages images,
         IStageWriter writer,
-        DiscArtwork artwork,
-        bool menu = true) =>
+        DiscArtwork artwork) =>
         new CopyTheArtworkStep(images).Run(
-            Context(writer, artwork, menu), CancellationToken.None);
+            Context(writer, artwork), CancellationToken.None);
 
     private static BuildContext Context(
         IStageWriter writer,
-        DiscArtwork? artwork,
-        bool menu = true)
+        DiscArtwork? artwork)
     {
         PlannedDisc disc = new(1, [], 0);
 
@@ -188,7 +175,7 @@ public class PuttingTheArtworkOn
             new DiscProject(
                 "HOLLOW KNIGHT",
                 [],
-                new DiscOptions(Menu: menu),
+                new DiscOptions(),
                 artwork),
             new DiscLayout([disc], 1_000_000, false),
             disc,

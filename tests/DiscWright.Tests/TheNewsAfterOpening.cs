@@ -131,7 +131,7 @@ public class TheNewsAfterOpening
         new(new DiscProject(
                 "OPENED",
                 [AGame("Still Here")],
-                new DiscOptions(Menu: true, Checksums: false, LegacyFileSystems: false, CutFiles: false),
+                new DiscOptions(Checksums: false, LegacyFileSystems: false, CutFiles: false),
                 Artwork: null,
                 Extras: null,
                 AddOns: []),

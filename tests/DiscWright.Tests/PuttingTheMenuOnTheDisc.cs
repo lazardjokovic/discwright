@@ -461,14 +461,16 @@ public class PuttingTheMenuOnTheDisc
         Assert.DoesNotContain(">Install<", page, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public void Has_nothing_to_do_when_no_menu_was_asked_for()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Applies_to_every_disc(bool startHere)
     {
-        // An ordinary thing to want. The files are still there and Explorer
-        // still opens the disc.
-        BuildContext context = Context(new RecordingWriter(), menu: false);
+        // A disc with no menu was a choice until 2.0.7, and a disc with no way
+        // to install anything on it.
+        BuildContext context = Context(new RecordingWriter(), startHere: startHere);
 
-        Assert.False(new WriteTheMenuStep().AppliesTo(context));
+        Assert.True(new WriteTheMenuStep().AppliesTo(context));
     }
 
     // ------------------------------------------------------------------- music
@@ -599,17 +601,15 @@ public class PuttingTheMenuOnTheDisc
         IStageWriter writer,
         string game = "Hollow Knight",
         GameKind kind = GameKind.GogInstaller,
-        bool menu = true,
         DiscArtwork? artwork = null,
         DiscExtras? extras = null,
         bool startHere = true) =>
-        new WriteTheMenuStep().Run(Context(writer, game, kind, menu, artwork, extras, startHere), CancellationToken.None);
+        new WriteTheMenuStep().Run(Context(writer, game, kind, artwork, extras, startHere), CancellationToken.None);
 
     private static BuildContext Context(
         IStageWriter writer,
         string game = "Hollow Knight",
         GameKind kind = GameKind.GogInstaller,
-        bool menu = true,
         DiscArtwork? artwork = null,
         DiscExtras? extras = null,
         bool startHere = true)
@@ -618,7 +618,7 @@ public class PuttingTheMenuOnTheDisc
         PlannedDisc disc = new(1, [], 0);
 
         return new BuildContext(
-            new DiscProject("HOLLOW KNIGHT", [found], new DiscOptions(Menu: menu, StartHere: startHere))
+            new DiscProject("HOLLOW KNIGHT", [found], new DiscOptions(StartHere: startHere))
             {
                 Artwork = artwork,
                 Extras = extras

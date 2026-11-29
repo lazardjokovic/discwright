@@ -154,7 +154,10 @@ public static class TheProjectAsJson
             DiscArtwork? art = project.Artwork;
             WriteOrNull(writing, "IconPath", art?.IconPath);
             writing.WriteBoolean("IconIsIco", IsAlreadyAnIcon(art?.IconPath));
-            writing.WriteBoolean("Menu", project.Options.Menu);
+            // Always true since 2.0.7, when every disc got its menu. Still
+            // written, because the PowerShell app and every 2.0 before 2.0.7
+            // read it, and absent they would build a disc with no menu.
+            writing.WriteBoolean("Menu", true);
             WriteOrNull(writing, "BgPath", art?.BackgroundPath);
             // The yes or no, as it always was, for the PowerShell app and
             // every 2.0 before this: true for stretched and false for
@@ -229,10 +232,6 @@ public static class TheProjectAsJson
             // keep the folder, which is what they always did.
             writing.WriteBoolean("IsoOnly", project.Options.OnlyTheImage);
             writing.WriteBoolean("ADiscForEachGame", project.Options.ADiscForEachGame);
-
-            // Since 2.0.7, after everything older versions wrote. They skip
-            // it, and their discs always asked to open the menu.
-            writing.WriteBoolean("OpensByItself", project.Options.OpensByItself);
 
             // Only when somebody chose one. A file without it is a menu in
             // one of the faces every Windows has, as every menu was.

@@ -110,7 +110,7 @@ public sealed class CopyTheMusicStep : IBuildStep
     public string Says => "adding the music";
 
     public bool AppliesTo(BuildContext context) =>
-        context.Project.Extras?.MusicPath is not null && context.Project.Options.Menu;
+        context.Project.Extras?.MusicPath is not null;
 
     /// <summary>
     /// What the music is called once it is on the disc, or null when the disc
@@ -130,7 +130,7 @@ public sealed class CopyTheMusicStep : IBuildStep
     /// </para>
     /// </remarks>
     public static string? NameOnTheDisc(DiscProject project) =>
-        project.Extras?.MusicPath is string music && project.Options.Menu
+        project.Extras?.MusicPath is string music
             ? "music" + System.IO.Path.GetExtension(music).ToLowerInvariant()
             : null;
 
