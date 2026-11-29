@@ -2121,10 +2121,10 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("{ listOn: 'left', corner: 'bottom' }", 0, 2, "678,434")]
     [InlineData("{ listOn: 'left', corner: 'bottom' }", 1, 2, "714,434")]
     // No frame, the list on the left and the row at the top: the row stops
-    // short of the window's own cross. Anywhere else the cross is not in its
-    // corner and nothing moves.
-    [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }", 0, 2, "620,16")]
-    [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }", 1, 2, "656,16")]
+    // short of the window's own cross, and comes down to its top. Anywhere
+    // else the cross is not in its corner and nothing moves.
+    [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }", 0, 2, "620,20")]
+    [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }", 1, 2, "656,20")]
     [InlineData("{ listOn: 'left', corner: 'bottom', frame: 'none' }", 1, 2, "714,434")]
     [InlineData("{ listOn: 'right', corner: 'top', frame: 'none' }", 0, 2, "16,16")]
     [InlineData("{ listOn: 'left', corner: 'top', frame: 'window' }", 1, 2, "714,16")]
@@ -2186,8 +2186,10 @@ public sealed class TheMenuScript : IDisposable
 
     /// <summary>
     /// xniwo, discwright#98, 26 November 2026: with no frame and the small
-    /// buttons in the top right, the cross and the dash sat fourteen pixels
-    /// above the row's middle. Level with it now, and only there.
+    /// buttons in the top right, the cross and the dash sat higher than the
+    /// row. The owner, 29 November 2026: level by their tops, the cross and
+    /// the dash staying at 20 and the row coming down to meet them. Only
+    /// there; everywhere else the row and the two are where they were.
     /// </summary>
     [Theory]
     [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }", "20")]
@@ -2200,11 +2202,9 @@ public sealed class TheMenuScript : IDisposable
 
         if (down == "20")
         {
-            // Row 16 to 46, middle 31; cross and dash 20 to 43, middle 31.5.
-            string rowTop = Ask($"String(whereACornerButtonGoes({look}, 0, 3).top)");
-            double rowMiddle = int.Parse(rowTop, System.Globalization.CultureInfo.InvariantCulture) + 30 / 2.0;
-            double theirs = 20 + 23 / 2.0;
-            Assert.InRange(Math.Abs(rowMiddle - theirs), 0, 0.5);
+            // Every box of the row has its top where theirs is, 20 down.
+            string tops = Ask($"(function () {{ var all = [], i; for (i = 0; i < 4; i++) {{ all.push(whereACornerButtonGoes({look}, i, 4).top); }} return all.join(','); }})()");
+            Assert.Equal("20,20,20,20", tops);
 
             // And sixteen from the dash, so the two read as their own pair.
             string rowEnd = Ask($"(function () {{ var at = whereACornerButtonGoes({look}, 2, 3); return String(at.left + 30); }})()");
