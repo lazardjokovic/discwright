@@ -295,26 +295,161 @@ function nameAsItCompares(name) {
         .replace(/[^a-z0-9]+/g, "");
 }
 
-// Whether the name in the registry and the name on the disc are the same game.
-//
-// Either may be the longer: GOG sometimes registers more words than the folder
-// had, and sometimes fewer. So it is a containment test both ways round, with
-// one guard: a registry name shorter than six letters is not allowed to swallow
-// ours, because "Gothic" inside "Gothic 3" is a match worth having and "AI"
-// inside anything is not.
-function isTheSameGame(registryName, ourName) {
-    var theirs = nameAsItCompares(registryName);
-    var ours = nameAsItCompares(ourName);
+// The words of a name, lower case, with the trademark marks and the
+// apostrophes taken out first, so "Director's" is one word and "Wars(R)" is
+// "wars".
+function wordsOfAName(name) {
+    var parts = String(name)
+        .toLowerCase()
+        .replace(/\((r|tm|c)\)/g, " ")
+        .replace(/[\u00ae\u2122\u00a9]/g, " ")
+        .replace(/['\u2019]/g, "")
+        .split(/[^a-z0-9]+/);
+    var words = [], at;
 
-    if (!theirs || !ours) {
+    // A loop rather than filter: the suite runs this under cscript, whose
+    // JScript 5.8 has no filter on an array.
+    for (at = 0; at < parts.length; at++) {
+        if (parts[at].length > 0) {
+            words.push(parts[at]);
+        }
+    }
+
+    return words;
+}
+
+// Whether a word says "the next one in a series": 2, 3D, II, IV. An ordinal
+// does not, because "Duke Nukem 3D: 20th Anniversary World Tour" is still
+// Duke Nukem 3D.
+function isASequelsWord(word) {
+    if (/^[0-9]+(st|nd|rd|th)$/.test(word)) {
         return false;
     }
 
-    if (theirs.indexOf(ours) >= 0) {
-        return true;
+    return /^[0-9]/.test(word) || /^(ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii)$/.test(word);
+}
+
+// Where the words of the shorter name sit, whole and in order, inside the
+// longer one, or -1.
+function whereTheWordsSit(shorter, longer) {
+    var from, at;
+
+    for (from = 0; from + shorter.length <= longer.length; from++) {
+        for (at = 0; at < shorter.length && longer[from + at] === shorter[at]; at++) {
+        }
+
+        if (at === shorter.length) {
+            return from;
+        }
     }
 
-    return theirs.length >= 6 && ours.indexOf(theirs) >= 0;
+    return -1;
+}
+
+// How sure the menu is that the name in the registry and the name on the disc
+// are the same game: 2 for the same name, 1 for one inside the other, 0 for
+// two different games.
+//
+// Either may be the longer: GOG sometimes registers more words than the folder
+// had, and sometimes fewer. So one may sit inside the other, as whole words,
+// with two guards:
+//
+//   A registry name shorter than six letters is not allowed to swallow ours,
+//   because "AI" inside anything is not a match.
+//
+//   NEVER ACROSS A SEQUEL. The words after the shorter name must not start
+//   with a number or a roman numeral. Letters alone let "Duke Nukem" sit
+//   inside an installed "Duke Nukem 2", so a disc's Duke Nukem said Play and
+//   would have started its sequel: xniwo, discwright#98, 30 November 2026.
+//   "Gothic" inside "Gothic 3" was allowed on purpose until then, and that
+//   was the same mistake. A match missed offers Install, which is safe; a
+//   wrong one starts the wrong game.
+function howSureTheSameGame(registryName, ourName) {
+    var theirs = wordsOfAName(registryName);
+    var ours = wordsOfAName(ourName);
+    var shorter, longer, at;
+
+    if (theirs.length === 0 || ours.length === 0) {
+        return 0;
+    }
+
+    if (theirs.join("") === ours.join("")) {
+        return 2;
+    }
+
+    if (theirs.length === ours.length) {
+        return 0;
+    }
+
+    shorter = theirs.length < ours.length ? theirs : ours;
+    longer = shorter === theirs ? ours : theirs;
+
+    if (shorter === theirs && theirs.join("").length < 6) {
+        return 0;
+    }
+
+    at = whereTheWordsSit(shorter, longer);
+
+    if (at < 0) {
+        return 0;
+    }
+
+    if (at + shorter.length < longer.length && isASequelsWord(longer[at + shorter.length])) {
+        return 0;
+    }
+
+    return 1;
+}
+
+// Whether the name in the registry and the name on the disc are the same game.
+function isTheSameGame(registryName, ourName) {
+    return howSureTheSameGame(registryName, ourName) > 0;
+}
+
+// The installed copy to play, chosen from what GOG registered, or null.
+//
+// Each entry is one game's registry values: { name, path, exe, exeFile,
+// launchParam, workingDir }. Kept apart from the reading of the registry, so
+// that cscript can check the choosing without a registry to read.
+//
+// The same name beats one inside another: with Duke Nukem and Duke Nukem 3D
+// Atomic Edition both installed, a disc's "Duke Nukem" is the first. And an
+// entry is believed only when its program is really there, because an entry
+// left behind by an uninstall that did not finish is the common case.
+//
+// GOG's own arguments and working folder go with it. For a DOS game the
+// program is DOSBox, which needs -conf "..\dosbox_game.conf" and the DOSBOX
+// folder to start in: run bare, from the game's folder, it stopped at Z:\>
+// and did nothing, xniwo's Duke Nukem 2, discwright#98, 30 November 2026.
+function theInstalledCopyOf(entries, match, exists, folderOf, joined) {
+    var best = null, bestSure = 0, at, entry, sure, exe;
+
+    for (at = 0; at < entries.length; at++) {
+        entry = entries[at];
+        sure = entry && entry.name ? howSureTheSameGame(entry.name, match) : 0;
+
+        if (sure <= bestSure) {
+            continue;
+        }
+
+        exe = entry.exe && exists(entry.exe) ? entry.exe
+            : entry.path && entry.exeFile && exists(joined(entry.path, entry.exeFile)) ? joined(entry.path, entry.exeFile)
+            : null;
+
+        if (!exe) {
+            continue;
+        }
+
+        best = {
+            exe: exe,
+            dir: entry.path || folderOf(exe),
+            from: entry.workingDir || entry.path || folderOf(exe),
+            args: entry.launchParam ? String(entry.launchParam).replace(/^\s+|\s+$/g, "") : ""
+        };
+        bestSure = sure;
+    }
+
+    return best;
 }
 
 // A way into WMI that exists in the engine this menu actually runs in.
@@ -350,7 +485,7 @@ function whereTheGameIs(match) {
     var UNDER_LOCAL_MACHINE = 0x80000002;
     var bases = ["SOFTWARE" + BACKSLASH + "WOW6432Node" + BACKSLASH + "GOG.com" + BACKSLASH + "Games",
                  "SOFTWARE" + BACKSLASH + "GOG.com" + BACKSLASH + "Games"];
-    var files, registry, at, ids, which, key, name, folder, exe, named;
+    var files, registry, at, ids, which, key, name, entries = [];
 
     try {
         files = new ActiveXObject("Scripting.FileSystemObject");
@@ -369,29 +504,31 @@ function whereTheGameIs(match) {
             key = bases[at] + BACKSLASH + ids[which];
             name = oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "gameName");
 
+            // Only the ones that might be this game are read any further.
             if (!name || !isTheSameGame(name, match)) {
                 continue;
             }
 
-            folder = oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "path");
-            exe = oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "exe");
-
-            // Checked on the disk, not believed. An entry left behind by an
-            // uninstall that did not finish is the common case, and it would
-            // otherwise light up a Play button that cannot work.
-            if (exe && files.FileExists(exe)) {
-                return { exe: exe, dir: folder || files.GetParentFolderName(exe) };
-            }
-
-            named = oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "exeFile");
-
-            if (folder && named && files.FileExists(files.BuildPath(folder, named))) {
-                return { exe: files.BuildPath(folder, named), dir: folder };
-            }
+            // The value names in any case: GOG writes "launchParam" for one
+            // game and "LAUNCHPARAM" for another, and the registry does not
+            // care which.
+            entries.push({
+                name: name,
+                path: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "path"),
+                exe: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "exe"),
+                exeFile: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "exeFile"),
+                launchParam: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "launchParam"),
+                workingDir: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "workingDir")
+            });
         }
     }
 
-    return null;
+    return theInstalledCopyOf(
+        entries,
+        match,
+        function (path) { return files.FileExists(path); },
+        function (path) { return files.GetParentFolderName(path); },
+        function (folder, file) { return files.BuildPath(folder, file); });
 }
 
 // The names of the keys under one key, or an empty list.
@@ -552,7 +689,7 @@ function whatPressingItDoes(game, where, discFolder) {
     // Already on the machine. Play what is installed, from where it is
     // installed, and do not offer to install over the top of a save game.
     if (where) {
-        return { act: "play", run: where.exe, from: where.dir };
+        return { act: "play", run: where.exe, from: where.from || where.dir, args: where.args || "" };
     }
 
     if (game.runs && String(game.runs).length > 0) {
@@ -755,7 +892,10 @@ function aPreviewShowsTheCheck(disc) {
 // here runs under cscript against a real executable.
 //
 // Returns null when it started, or a sentence for the page to show.
-function startIt(what, from) {
+//
+// What follows the program is passed after it as it stands: GOG's own launch
+// arguments, quoted by GOG already, such as DOSBox's -conf "..\dosbox.conf".
+function startIt(what, from, args) {
     var shell;
     var preview = whyNothingRuns();
 
@@ -802,7 +942,7 @@ function startIt(what, from) {
     try {
         // Quoted, because the path has spaces in it more often than not, and
         // not waited for, because the menu has no further part in it.
-        shell.Run('"' + what + '"', 1, false);
+        shell.Run('"' + what + '"' + (args && String(args).length > 0 ? " " + args : ""), 1, false);
         return null;
     } catch (wrong) {
         return "That would not start: " + what + " (" + wrong.message + ")";
