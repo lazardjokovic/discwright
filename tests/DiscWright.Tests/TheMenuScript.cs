@@ -354,23 +354,45 @@ public sealed class TheMenuScript : IDisposable
     [Theory]
     [InlineData("The Witcher Enhanced Edition Director's Cut", "The Witcher - Enhanced Edition")]
     [InlineData("Hollow Knight", "Hollow Knight")]
-    [InlineData("Gothic 3", "Gothic")]
     [InlineData("STAR WARS(R): Empire At War(TM)", "Star Wars Empire at War")]
+    [InlineData("Duke Nukem 3D: Atomic Edition", "Duke Nukem 3D")]
+    [InlineData("Duke Nukem 3D: 20th Anniversary World Tour", "Duke Nukem 3D")]
     public void Knows_two_spellings_of_the_same_game(string registry, string ours)
     {
         // GOG's registry name drops and changes punctuation, so compared as
         // written these are different games and the Play button never lights
-        // up for anybody who has the game.
+        // up for anybody who has the game. An ordinal is not a sequel.
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
     }
 
     [Theory]
-    [InlineData("Gothic", "Gothic 3")]
-    [InlineData("The Witcher", "The Witcher 3 Wild Hunt")]
+    [InlineData("Hollow Knight", "Hollow Knight Voidheart Edition")]
+    [InlineData("The Witcher Enhanced Edition", "The Witcher Enhanced Edition Director's Cut")]
     public void Takes_a_shorter_registry_name_inside_a_longer_one_of_ours(string registry, string ours)
     {
         // GOG sometimes registers fewer words than the folder had.
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
+    }
+
+    /// <summary>
+    /// xniwo, discwright#98, 30 November 2026: a disc's Duke Nukem said Play,
+    /// because "dukenukem" sits inside an installed "dukenukem2". A sequel is
+    /// never its original, either way round. "Gothic" and "Gothic 3" were
+    /// taken for the same game on purpose until then.
+    /// </summary>
+    [Theory]
+    [InlineData("Duke Nukem 2", "Duke Nukem")]
+    [InlineData("Duke Nukem", "Duke Nukem 2")]
+    [InlineData("Duke Nukem 3D: Atomic Edition", "Duke Nukem")]
+    [InlineData("Duke Nukem", "Duke Nukem 3D")]
+    [InlineData("Gothic 3", "Gothic")]
+    [InlineData("Gothic", "Gothic 3")]
+    [InlineData("The Witcher", "The Witcher 3 Wild Hunt")]
+    [InlineData("Baldur's Gate II: Enhanced Edition", "Baldur's Gate")]
+    [InlineData("Heroes of Might and Magic 3", "Heroes of Might and Magic 4")]
+    public void Never_takes_a_sequel_for_the_game_before_it(string registry, string ours)
+    {
+        Assert.Equal("no", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
     }
 
     [Theory]
@@ -627,6 +649,128 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(
             @"C:\Games\HK\hk.exe",
             Ask("whatPressingItDoes({ name: 'HK', runs: 'HK/setup.exe' }, " + where + ", 'D:').run"));
+    }
+
+    // GOG's registry entry for a DOS game, as GOG's installers write it: the
+    // program is DOSBox, its arguments name the game's own settings relative
+    // to the DOSBOX folder, and that folder is where it has to start.
+    private const string DukeNukem2 =
+        "{ name: 'Duke Nukem 2', path: 'C:\\\\GOG Games\\\\Duke Nukem 2',"
+        + " exe: 'C:\\\\GOG Games\\\\Duke Nukem 2\\\\DOSBOX\\\\dosbox.exe', exeFile: 'dosbox.exe',"
+        + " launchParam: '-conf \"..\\\\dosboxDuke2.conf\" -conf \"..\\\\dosboxDuke2_single.conf\" -noconsole -c \"exit\" ',"
+        + " workingDir: 'C:\\\\GOG Games\\\\Duke Nukem 2\\\\DOSBOX' }";
+
+    private static string InstalledCopy(string entries, string match) =>
+        "(function () { var w = theInstalledCopyOf([" + entries + "], '" + match + "',"
+        + " function () { return true; },"
+        + " function (p) { return p.substring(0, p.lastIndexOf('\\\\')); },"
+        + " function (f, n) { return f + '\\\\' + n; });"
+        + " return w === null ? 'nothing' : w.exe + '|' + w.from + '|' + w.args + '|' + w.dir; }())";
+
+    /// <summary>
+    /// xniwo, discwright#98, 30 November 2026: Play on an installed Duke Nukem
+    /// 2 opened DOSBox at Z:\ and nothing else, because the menu ran the
+    /// registered program bare, from the game's folder.
+    /// </summary>
+    [Fact]
+    public void Plays_a_dos_game_with_gogs_own_arguments_from_its_own_folder()
+    {
+        Assert.Equal(
+            @"C:\GOG Games\Duke Nukem 2\DOSBOX\dosbox.exe|C:\GOG Games\Duke Nukem 2\DOSBOX|"
+                + @"-conf ""..\dosboxDuke2.conf"" -conf ""..\dosboxDuke2_single.conf"" -noconsole -c ""exit""|"
+                + @"C:\GOG Games\Duke Nukem 2",
+            Ask(InstalledCopy(DukeNukem2, "Duke Nukem 2")));
+
+        // And Play hands both on.
+        string doing = Ask("(function () { var d = whatPressingItDoes({ name: 'Duke Nukem 2', runs: 'D2/setup.exe' },"
+            + " { exe: 'C:\\\\G\\\\DOSBOX\\\\dosbox.exe', dir: 'C:\\\\G', from: 'C:\\\\G\\\\DOSBOX', args: '-conf \"..\\\\a.conf\"' }, 'D:');"
+            + " return d.act + '|' + d.run + '|' + d.from + '|' + d.args; }())");
+
+        Assert.Equal(@"play|C:\G\DOSBOX\dosbox.exe|C:\G\DOSBOX|-conf ""..\a.conf""", doing);
+    }
+
+    [Fact]
+    public void The_big_button_hands_the_arguments_on()
+    {
+        // The page cannot be pressed by a test, so the line that joins Play to
+        // startIt is read instead: without the third argument, everything
+        // above is worked out and then dropped.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        Assert.Contains("wrong = startIt(doing.run, doing.from, doing.args);", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Plays_a_game_with_no_arguments_from_its_folder_as_before()
+    {
+        // GOG writes launchParam and workingDir for every game, often empty.
+        // An entry from before either existed still plays from its folder.
+        Assert.Equal(
+            @"C:\Games\HK\hk.exe|C:\Games\HK||C:\Games\HK",
+            Ask(InstalledCopy("{ name: 'Hollow Knight', path: 'C:\\\\Games\\\\HK', exe: 'C:\\\\Games\\\\HK\\\\hk.exe', launchParam: '' }", "Hollow Knight")));
+    }
+
+    [Fact]
+    public void Prefers_the_same_name_to_one_inside_another()
+    {
+        // Duke Nukem 3D Atomic Edition registered first, Duke Nukem second:
+        // the disc's "Duke Nukem 3D" is the first and its "Duke Nukem 2" is
+        // neither.
+        string both = "{ name: 'Duke Nukem 3D: Atomic Edition', path: 'C:\\\\D3D', exe: 'C:\\\\D3D\\\\duke3d.exe' },"
+            + " { name: 'Duke Nukem 3D', path: 'C:\\\\Exact', exe: 'C:\\\\Exact\\\\duke3d.exe' }";
+
+        Assert.StartsWith(@"C:\Exact\duke3d.exe|", Ask(InstalledCopy(both, "Duke Nukem 3D")), StringComparison.Ordinal);
+        Assert.Equal("nothing", Ask(InstalledCopy(both, "Duke Nukem 2")));
+        Assert.Equal("nothing", Ask(InstalledCopy(DukeNukem2, "Duke Nukem")));
+    }
+
+    [Fact]
+    public void Believes_an_entry_only_when_its_program_is_there()
+    {
+        string said = Ask("(function () { var w = theInstalledCopyOf([" + DukeNukem2 + "], 'Duke Nukem 2',"
+            + " function () { return false; }, function () { return ''; }, function (f, n) { return f + n; });"
+            + " return w === null ? 'nothing' : w.exe; }())");
+
+        Assert.Equal("nothing", said);
+    }
+
+    [Fact]
+    public void Really_hands_the_arguments_and_the_folder_to_what_it_starts()
+    {
+        // The DOSBox case for real: a script started with GOG-shaped
+        // arguments, quotes and a relative path in them, writes down the
+        // folder it woke up in and every argument it was given.
+        string marker = Path.Combine(_folder, "was-given.txt");
+        string game = Path.Combine(_folder, "A DOS Game", "DOSBOX");
+        Directory.CreateDirectory(game);
+        string script = Path.Combine(game, "dosbox stand-in.cmd");
+
+        File.WriteAllText(script, "@echo off" + Environment.NewLine
+            + "(echo %CD%& echo %*)> \"" + marker + "\"");
+
+        Assert.Equal(
+            "null",
+            Ask("String(startIt(" + AsJScript(script) + ", " + AsJScript(game) + ", "
+                + AsJScript("-conf \"..\\dosbox game.conf\" -noconsole -c \"exit\"") + "))"));
+
+        string[] lines = [];
+
+        for (int waited = 0; waited < 100 && lines.Length < 2; waited++)
+        {
+            Thread.Sleep(100);
+
+            try
+            {
+                lines = File.Exists(marker) ? File.ReadAllLines(marker) : [];
+            }
+            catch (IOException)
+            {
+                // Still being written.
+            }
+        }
+
+        Assert.Equal(game, lines[0].TrimEnd());
+        Assert.Equal("-conf \"..\\dosbox game.conf\" -noconsole -c \"exit\"", lines[1].TrimEnd());
     }
 
     [Fact]

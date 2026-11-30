@@ -697,7 +697,7 @@ function doTheThing() {
         return;
     }
 
-    wrong = startIt(doing.run, doing.from);
+    wrong = startIt(doing.run, doing.from, doing.args);
 
     if (wrong) {
         alert(wrong);
