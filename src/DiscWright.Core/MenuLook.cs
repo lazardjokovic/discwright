@@ -115,6 +115,47 @@ public sealed record MenuLook(
     /// <summary>What the buttons are written in when nobody chose: a shade quieter.</summary>
     public const string TheButtonsOwnInk = "#CBD6DB";
 
+    /// <summary>What the small lines such as "Pick a game" are written in when nobody chose.</summary>
+    public const string TheHintsOwnInk = "#5E727A";
+
+    /// <summary>How much of the chosen colour the small lines wear.</summary>
+    public const double TheHintsShareOfTheInk = 0.8;
+
+    /// <summary>
+    /// The style the small lines such as "Pick a game" are written in: their
+    /// own grey when nobody chose a colour, and the colour chosen, a little
+    /// dimmer, when somebody did.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The grey was kept whatever colour was chosen, as a quiet line that
+    /// meant "a hint", and on a busy picture it could not be read: xniwo,
+    /// discwright#98, 30 November 2026. The owner chose that it follow the
+    /// text colour rather than have a colour of its own.
+    /// </para>
+    /// <para>
+    /// The solid colour first and then the same through rgba, the way every
+    /// see-through colour on the page is written, so an engine without rgba
+    /// still has a colour. Only six hex figures this program tidied ever reach
+    /// it, and the numbers are written in the invariant culture.
+    /// </para>
+    /// </remarks>
+    public static string TheHintsStyle(string? ink)
+    {
+        if (SolidColour.Tidied(ink) is not string tidy)
+        {
+            return "color: " + TheHintsOwnInk + ";";
+        }
+
+        int red = Convert.ToInt32(tidy.Substring(1, 2), 16);
+        int green = Convert.ToInt32(tidy.Substring(3, 2), 16);
+        int blue = Convert.ToInt32(tidy.Substring(5, 2), 16);
+
+        return string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $"color: {tidy}; color: rgba({red}, {green}, {blue}, {TheHintsShareOfTheInk});");
+    }
+
     /// <summary>
     /// The longest heading the menu is given. Three lines of the panel in
     /// the menu's own capitals, past which it pushes the buttons down for
