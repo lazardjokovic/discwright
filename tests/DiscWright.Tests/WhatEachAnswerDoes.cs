@@ -45,6 +45,11 @@ public sealed class WhatEachAnswerDoes
     [InlineData("The Witcher - manual.pdf", WhatBecomesOfIt.Manual)]
     [InlineData("user_guide.html", WhatBecomesOfIt.Manual)]
     [InlineData("MANUAL.CHM", WhatBecomesOfIt.Manual)]
+    // A book or a comic as a manual, since 2.0.7: xniwo, discwright#98.
+    [InlineData("Game Manual.epub", WhatBecomesOfIt.Manual)]
+    [InlineData("manual.cbz", WhatBecomesOfIt.Manual)]
+    [InlineData("Strategy Guide.cbr", WhatBecomesOfIt.Manual)]
+    [InlineData("comic.cbz", WhatBecomesOfIt.Extra)]
     [InlineData("manual.jpg", WhatBecomesOfIt.Extra)]
     [InlineData("soundtrack.zip", WhatBecomesOfIt.Extra)]
     // GOG zips its manuals: deadspace_manual.zip, The_Witcher_manual.zip and
