@@ -257,11 +257,49 @@ public class TheMenusFont
         Assert.Contains($"    color: {tidy};", page, StringComparison.Ordinal);
         Assert.Contains($"text-transform: uppercase; color: {tidy};", page, StringComparison.Ordinal);
 
-        // The quiet lines and a dead button keep their greys, which mean
-        // something: a hint, and a button that will not press.
+        // A dead button keeps its grey, which means something: a button that
+        // will not press.
         Assert.Contains(".btn.dead { color: #5E727A;", page, StringComparison.Ordinal);
-        Assert.Contains(".hint {", page, StringComparison.Ordinal);
-        Assert.Contains("color: #5E727A; }", page, StringComparison.Ordinal);
+
+        // "Pick a game" and the other small lines wear the colour too, a
+        // little dimmer. Their grey could not be read on a busy picture:
+        // xniwo, discwright#98, 30 November 2026.
+        Assert.Contains(
+            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; "
+                + $"color: {tidy}; color: rgba(255, 233, 176, 0.8); }}",
+            page,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_small_lines_keep_their_grey_when_no_colour_was_chosen()
+    {
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook()));
+
+        Assert.Contains(
+            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #5E727A; }",
+            page,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("%%HINTINK%%", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_small_lines_share_of_the_colour_is_written_the_same_in_every_language()
+    {
+        // A German Windows writes a tenth as 0,8, and "rgba(255, 233, 176, 0,8)"
+        // is five numbers, which the page's engine throws away.
+        System.Globalization.CultureInfo was = System.Globalization.CultureInfo.CurrentCulture;
+
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+
+            Assert.Equal("color: #ffe9b0; color: rgba(255, 233, 176, 0.8);", MenuLook.TheHintsStyle("#FFE9B0"));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = was;
+        }
     }
 
     [Theory]

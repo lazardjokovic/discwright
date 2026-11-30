@@ -2420,7 +2420,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
             scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
             scrollbar-darkshadow-color: #060E11; }
 #restoreBarIn { height: 4px; width: 0; background: #00BEC8; }
-.hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #5E727A; }
+.hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; %%HINTINK%% }
 /* The games, scrolling when there are more than the panel holds. The
    scrollbar colours are the old IE ones, the only ones an HTA reads, so it
    is a dark bar on the dark panel rather than a grey Windows one. */
