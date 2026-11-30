@@ -188,7 +188,7 @@ public partial class WhatElseGoesOnIt : Window
     private void ChooseTheManual(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The manual",
-            "A manual|*.pdf;*.txt;*.htm;*.html;*.rtf;*.chm|Anything|*.*",
+            AManual.ForThePicker,
             path => _screen.Manual = path);
 
     private void ClearTheManual(object sender, RoutedEventArgs e) => _screen.Manual = null;

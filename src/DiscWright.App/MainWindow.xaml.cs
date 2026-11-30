@@ -631,7 +631,7 @@ public partial class MainWindow : Window
         Microsoft.Win32.OpenFileDialog asking = new()
         {
             Title = "The manual of " + _screen.ThePickedGame,
-            Filter = "A manual|*.pdf;*.txt;*.htm;*.html;*.rtf;*.chm|Anything|*.*",
+            Filter = AManual.ForThePicker,
             Multiselect = true
         };
 
@@ -762,7 +762,7 @@ public partial class MainWindow : Window
     private void ChooseTheManual(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The manual",
-            "A manual|*.pdf;*.txt;*.htm;*.html;*.rtf|Anything|*.*",
+            AManual.ForThePicker,
             path => _screen.Manual = path);
 
     private void ChooseTheExtras(object sender, RoutedEventArgs e)
