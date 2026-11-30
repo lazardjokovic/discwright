@@ -22,7 +22,7 @@ public sealed class WindowsImages : IImages
     {
         try
         {
-            using Image image = Image.FromFile(path);
+            using Image image = Opened(path);
 
             return new ImageFacts(true, image.Width, image.Height, null);
         }
@@ -30,14 +30,16 @@ public sealed class WindowsImages : IImages
         {
             return new ImageFacts(false, 0, 0, "That file is not there any more.");
         }
-        catch (OutOfMemoryException)
+        catch (Exception unreadable) when (GdiCouldNotRead(unreadable))
         {
             // GDI+ reports "Out of memory" for ANY file it cannot decode, which
             // sends people hunting a memory problem they do not have. Say what
-            // is actually wrong instead.
+            // is actually wrong instead. By here Windows' own codecs have
+            // refused it too, so a WebP or HEIC that lands here is one this PC
+            // has no codec for.
             return new ImageFacts(false, 0, 0,
                 "Windows cannot read that file as an image. It may be corrupt, still downloading, or a format "
-                + "Windows does not support: WebP and HEIC are the usual culprits. PNG, JPG and BMP always work.");
+                + "this PC has no codec for, which can happen with WebP and HEIC. PNG, JPG and BMP always work.");
         }
         catch (ArgumentException)
         {
@@ -45,9 +47,49 @@ public sealed class WindowsImages : IImages
         }
     }
 
+    /// <summary>
+    /// A picture, read by GDI+ as it always was, or by Windows' own codecs
+    /// when GDI+ refuses it.
+    /// </summary>
+    /// <exception cref="ExternalException">Neither can read it: GDI+'s own word for that.</exception>
+    private static Image Opened(string path)
+    {
+        try
+        {
+            return Image.FromFile(path);
+        }
+        catch (Exception refused) when (GdiCouldNotRead(refused))
+        {
+            Image? read = PicturesGdiCannotRead.Read(path);
+
+            if (read is null)
+            {
+                throw;
+            }
+
+            return read;
+        }
+    }
+
+    /// <summary>
+    /// Whether an exception is GDI+ saying it cannot read a file.
+    /// </summary>
+    /// <remarks>
+    /// Two ways of saying it, and the app met only the second. The System.Drawing
+    /// package said "Out of memory", an OutOfMemoryException. The one in the
+    /// Windows desktop framework, which the app has always run on because it is
+    /// a WPF app, says "An object could not be created", an ExternalException.
+    /// The tests ran the package, so only "Out of memory" was ever caught, and in
+    /// the app a picture Windows could not read, a WebP above all, stopped with
+    /// the program's own error box and a stack trace instead of a sentence.
+    /// Found adding WebP, which put the framework under the tests too.
+    /// </remarks>
+    private static bool GdiCouldNotRead(Exception refused) =>
+        refused is OutOfMemoryException or ExternalException;
+
     public void WriteIcon(string source, string destination)
     {
-        using Image original = Image.FromFile(source);
+        using Image original = Opened(source);
 
         List<byte[]> frames = [];
 
@@ -101,7 +143,7 @@ public sealed class WindowsImages : IImages
     public void WriteBackground(
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null)
     {
-        using Image original = Image.FromFile(source);
+        using Image original = Opened(source);
         using Bitmap canvas = new(width, height, PixelFormat.Format32bppArgb);
         using Graphics drawing = Graphics.FromImage(canvas);
 

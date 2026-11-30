@@ -6,18 +6,26 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- For Windows' own picture codecs, WIC, which read what GDI+ cannot:
+         WebP above all. See PicturesGdiCannotRead. -->
+    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
-
-
-
   <ItemGroup>
-    <!-- Not in the framework since .NET 6 and Windows only, which this project
-         already is. Needed to decode a picture at all and to lay out the frames
-         of an icon. -->
-    <PackageReference Include="System.Drawing.Common" Version="9.0.0" />
+    <!-- A WPF project leaves System.IO out of its implicit usings, because WPF
+         has a Path of its own. Nothing here draws shapes, so the files and
+         paths this project is mostly about come back. -->
+    <Using Include="System.IO" />
   </ItemGroup>
+
+
+
+
+  <!-- System.Drawing, which decodes a picture and lays out the frames of an
+       icon, came as a package until WPF was added above. The Windows desktop
+       framework WPF brings carries it, and the build refuses a package for
+       what the framework already has. -->
 
 </Project>

@@ -488,6 +488,138 @@ public sealed class TheRealIconWriter : IDisposable
         Assert.False(facts.IsSquare);
     }
 
+    // ----------------------------------------------------------------- WebP
+
+    // Made with ffmpeg's libwebp and kept here as text, because Windows reads
+    // WebP and cannot write it. 64 by 40, lossless, in quarters: red top left,
+    // blue top right, green bottom left, yellow bottom right. Quarters rather
+    // than halves, so a picture copied in with its rows wrong shows it.
+    private const string AStillWebP =
+        "UklGRpAAAABXRUJQVlA4TIMAAAAvP8AJAH+gJgDQBH4qUJDgXD75rIbSSJKU86fIoXvKP5QP5l+dmgBAGtbFC++yhSFMYGY7GIX5D4D5gUAPbPCvo781LVsFV7j2"
+        + "bLzsHTrMFiFHnfiApraVMLNRgUMDothFK2gcexjBDkZwfDtTRP8nIGlTofXj07cmPfT2QY3ucFo/AAA=";
+
+    /// <summary>Whether a pixel is near enough a colour: the WebP was made through YUV.</summary>
+    private static bool Near(Color pixel, int red, int green, int blue) =>
+        Math.Abs(pixel.R - red) <= 4 && Math.Abs(pixel.G - green) <= 4 && Math.Abs(pixel.B - blue) <= 4
+            && pixel.A == 255;
+
+    // Two frames, 64 by 40: the first green, the second magenta.
+    private const string AnAnimatedWebP =
+        "UklGRpAAAABXRUJQVlA4WAoAAAACAAAAPwAAJwAAQU5JTQYAAAD/////AABBTk1GLgAAAAAAAAAAAD8AACcAAOgDAAJWUDhMFQAAAC8/wAkAB9D/"
+        + "yP4HgITwf70Y0f/UBwBBTk1GLgAAAAAAAAAAAD8AACcAAOgDAABWUDhMFgAAAC8/wAkABxD9r3//A0BC+L9ejOh/6gM=";
+
+    private string AWebP(string base64, string name)
+    {
+        string path = Path.Combine(_folder, name);
+        File.WriteAllBytes(path, Convert.FromBase64String(base64));
+        return path;
+    }
+
+    /// <summary>
+    /// Whether this Windows has a WebP codec at all. Windows 10 and 11 ship one;
+    /// a server image may not, and there the honest answer is the refusal.
+    /// </summary>
+    private static bool ThisWindowsReadsWebP(string path)
+    {
+        try
+        {
+            using FileStream file = File.OpenRead(path);
+            return System.Windows.Media.Imaging.BitmapDecoder.Create(
+                file,
+                System.Windows.Media.Imaging.BitmapCreateOptions.None,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames.Count > 0;
+        }
+        catch (NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// xniwo, discwright#98, 30 November 2026: WebP backgrounds, to save
+    /// converting pictures from the web. GDI+ has no WebP at all, so the file
+    /// was "not an image" however Windows itself showed it.
+    /// </summary>
+    [Fact]
+    public void Measures_a_webp_picture()
+    {
+        string webp = AWebP(AStillWebP, "still.webp");
+        DiscWright.Core.ImageFacts facts = new WindowsImages().Read(webp);
+
+        if (!ThisWindowsReadsWebP(webp))
+        {
+            ImageFactsAssert(facts);
+            Assert.Contains("codec", facts.Why, StringComparison.Ordinal);
+            return;
+        }
+
+        Assert.True(facts.Readable, facts.Why);
+        Assert.Equal(64, facts.Width);
+        Assert.Equal(40, facts.Height);
+    }
+
+    [Fact]
+    public void Draws_the_menus_background_from_a_webp()
+    {
+        string webp = AWebP(AStillWebP, "still.webp");
+
+        if (!ThisWindowsReadsWebP(webp))
+        {
+            return;
+        }
+
+        string made = Path.Combine(_folder, "background.png");
+        new WindowsImages().WriteBackground(webp, made, 760, 480, BackgroundFit.Stretch);
+
+        // A PNG the menu's engine can show, the WebP's own four quarters in it.
+        using Bitmap background = new(made);
+
+        Assert.Equal(760, background.Width);
+        Assert.Equal(480, background.Height);
+        Assert.True(Near(background.GetPixel(100, 100), 255, 0, 0), $"top left is {background.GetPixel(100, 100)}");
+        Assert.True(Near(background.GetPixel(660, 100), 0, 0, 255), $"top right is {background.GetPixel(660, 100)}");
+        Assert.True(Near(background.GetPixel(100, 380), 0, 255, 0), $"bottom left is {background.GetPixel(100, 380)}");
+        Assert.True(Near(background.GetPixel(660, 380), 255, 255, 0), $"bottom right is {background.GetPixel(660, 380)}");
+    }
+
+    [Fact]
+    public void Draws_an_animated_webp_as_its_first_frame()
+    {
+        // The menu cannot animate a WebP, so it shows the picture the WebP
+        // opens on.
+        string webp = AWebP(AnAnimatedWebP, "moving.webp");
+
+        if (!ThisWindowsReadsWebP(webp))
+        {
+            return;
+        }
+
+        string made = Path.Combine(_folder, "background.png");
+        new WindowsImages().WriteBackground(webp, made, 760, 480, BackgroundFit.Fill);
+
+        using Bitmap background = new(made);
+        Color middle = background.GetPixel(380, 240);
+
+        Assert.True(middle.G > 240 && middle.R < 16 && middle.B < 16, $"the middle is {middle}, not the first frame's green");
+    }
+
+    [Fact]
+    public void Writes_an_icon_from_a_webp()
+    {
+        string webp = AWebP(AStillWebP, "still.webp");
+
+        if (!ThisWindowsReadsWebP(webp))
+        {
+            return;
+        }
+
+        string made = Path.Combine(_folder, "disc.ico");
+        new WindowsImages().WriteIcon(webp, made);
+
+        using Icon icon = new(made);
+        Assert.True(icon.Width > 0);
+    }
+
     private static void ImageFactsAssert(DiscWright.Core.ImageFacts facts)
     {
         Assert.False(facts.Readable);
