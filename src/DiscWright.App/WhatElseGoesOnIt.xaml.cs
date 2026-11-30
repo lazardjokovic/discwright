@@ -210,7 +210,7 @@ public partial class WhatElseGoesOnIt : Window
     private void TakeAPicture(string title, Action<string> keep) =>
         TakeAFile(
             title,
-            "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff|Anything|*.*",
+            "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Anything|*.*",
             path =>
             {
                 // Said now, with the file named, rather than at the end of a
