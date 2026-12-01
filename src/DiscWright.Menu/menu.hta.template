@@ -292,6 +292,215 @@ function start() {
     } else {
         showGame(0);
     }
+
+    document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode); };
+    document.onmousemove = function () {
+        theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
+    };
+}
+
+// ---------------------------------------------------------------- the keys
+//
+// What a key does is decided in menu.js (whatAKeyDoes, theNextButton,
+// theWayBack), where cscript checks it. Here is only finding the buttons on
+// screen and drawing which one the keys are on.
+
+// Where the keys are, and whether that has been drawn yet. Not until a key is
+// used: to somebody with a mouse the menu looks exactly as it always did.
+var keys = { at: null, shown: false };
+
+// The buttons on the screen showing, top to bottom: the page's own order,
+// which is the order they are drawn in.
+function theButtonsShowing() {
+    var all = document.getElementsByTagName("a"), onScreen = [], at;
+
+    for (at = 0; at < all.length; at++) {
+        if ((" " + all[at].className + " ").indexOf(" btn ") >= 0 && all[at].offsetWidth > 0) {
+            onScreen.push(all[at]);
+        }
+    }
+
+    return onScreen;
+}
+
+function canBePressed(button) {
+    return (" " + button.className + " ").indexOf(" dead ") < 0;
+}
+
+// The keys go to a button, and it shows when they have been used.
+function theKeysGoTo(button) {
+    if (keys.at && keys.at !== button) {
+        keys.at.className = keys.at.className.replace(/ here\b/g, "");
+    }
+
+    keys.at = button;
+
+    if (button && keys.shown && (" " + button.className + " ").indexOf(" here ") < 0) {
+        button.className += " here";
+    }
+}
+
+// Where the pointer last was, to tell a pointer that moved from a page that
+// changed under a pointer standing still.
+var lastPointer = { x: -1, y: -1 };
+
+// The pointer moved. Only a real move counts: a screen drawn under a pointer
+// left resting on the list told the page the pointer was over whichever
+// button appeared there, and the keys, just sent back to the game they had
+// left, jumped to that one instead.
+function theMouseMoved(x, y, element) {
+    if (x === lastPointer.x && y === lastPointer.y) {
+        return;
+    }
+
+    lastPointer.x = x;
+    lastPointer.y = y;
+    theMouseIsOver(element);
+}
+
+// The mouse on a button moves the keys there too, so the arrows carry on
+// from wherever the pointer left them.
+function theMouseIsOver(element) {
+    while (element && element.tagName !== "A") {
+        element = element.parentNode;
+    }
+
+    if (element && (" " + element.className + " ").indexOf(" btn ") >= 0 && element !== keys.at) {
+        theKeysGoTo(element);
+    }
+}
+
+// A key, from the page. True when the menu dealt with it, so the page does
+// nothing more with it: Backspace would otherwise be a step back through the
+// page's own history, and Enter a second press of a button Tab had reached.
+function aKeyWasPressed(keyCode) {
+    var does = whatAKeyDoes(keyCode);
+    var buttons, pressable = [], from = -1, at, next, ways;
+
+    if (does === "") {
+        return false;
+    }
+
+    buttons = theButtonsShowing();
+
+    for (at = 0; at < buttons.length; at++) {
+        pressable.push(canBePressed(buttons[at]));
+
+        if (buttons[at] === keys.at) {
+            from = at;
+        }
+    }
+
+    if (does === "back") {
+        ways = [document.getElementById("whereCancel"), document.getElementById("back")];
+        next = theWayBack(
+            [!!ways[0] && ways[0].offsetWidth > 0, !!ways[1] && ways[1].offsetWidth > 0],
+            [!!ways[0] && canBePressed(ways[0]), !!ways[1] && canBePressed(ways[1])]);
+
+        if (next >= 0) {
+            ways[next].click();
+            afterAPress(theRowOfTheGameLeft());
+        }
+
+        return true;
+    }
+
+    if (does === "press") {
+        // A button reached with Tab, and still on screen, the page presses
+        // itself, as it always did.
+        if (aButtonHasTheFocus()) {
+            return false;
+        }
+
+        // Back pressed with Enter lands where Esc does, on the game left;
+        // anything else that changes the screen finds the row hidden and
+        // goes to the new screen's first button.
+        if (from >= 0 && pressable[from]) {
+            keys.at.click();
+            afterAPress(theRowOfTheGameLeft());
+        }
+
+        return true;
+    }
+
+    keys.shown = true;
+    next = theNextButton(pressable, from, does === "up" ? -1 : 1);
+
+    if (next >= 0) {
+        // A button clicked keeps the focus, and Enter would press that one
+        // rather than the one the arrows went to.
+        if (aButtonHasTheFocus()) {
+            document.activeElement.blur();
+        }
+
+        theKeysGoTo(buttons[next]);
+        bringIntoSight(buttons[next]);
+    }
+
+    return true;
+}
+
+// The list's row of the game whose screen was showing, for going back to it:
+// back on the list, the keys are where they were before the game was opened,
+// as in a game's own menu.
+function theRowOfTheGameLeft() {
+    var row = document.getElementById("gameRow" + showing);
+
+    return row ? row.parentNode : null;
+}
+
+function aButtonHasTheFocus() {
+    var focused = document.activeElement;
+
+    return !!focused && focused.tagName === "A" && focused.offsetWidth > 0;
+}
+
+// Scrolls the list a button is in, and only that, until the button is in
+// sight: see howFarToScroll.
+function bringIntoSight(button) {
+    var list = button.parentNode, edges, its;
+
+    while (list && list.id !== "gameList" && list.id !== "addOns" && list.id !== "underAll") {
+        list = list.parentNode;
+    }
+
+    if (!list || list.scrollHeight <= list.clientHeight) {
+        return;
+    }
+
+    edges = list.getBoundingClientRect();
+    its = button.getBoundingClientRect();
+    list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);
+}
+
+// After a press the screen may be another one: the keys go to the button
+// asked for when it is on screen, or else the first that can be pressed, so
+// the next arrow is not a step from somewhere no longer there.
+function afterAPress(rather) {
+    window.setTimeout(function () {
+        var buttons, at;
+
+        if (keys.at && keys.at.offsetWidth > 0) {
+            return;
+        }
+
+        if (rather && rather.offsetWidth > 0 && canBePressed(rather)) {
+            theKeysGoTo(rather);
+            bringIntoSight(rather);
+            return;
+        }
+
+        buttons = theButtonsShowing();
+
+        for (at = 0; at < buttons.length; at++) {
+            if (canBePressed(buttons[at])) {
+                theKeysGoTo(buttons[at]);
+                return;
+            }
+        }
+
+        theKeysGoTo(null);
+    }, 0);
 }
 
 // The heading of the main menu: what was typed for it, what it has always
@@ -2429,9 +2638,16 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
             scrollbar-arrow-color: #8FA3AA; scrollbar-shadow-color: #060E11;
             scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
             scrollbar-darkshadow-color: #060E11; }
+/* The button the arrow keys are on, drawn only once a key has been used.
+   A ring inside the border in the heading's colour, which is the one a person
+   chose to read on their own picture: inside, because a list clips anything
+   drawn outside its buttons, and a ring, because a thicker border would move
+   the words. Before the dead buttons' rule, so a button that dies under the
+   keys looks dead. */
+.btn.here { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
 /* A button that cannot be pressed yet looks like one, rather than looking like
    a button that does nothing when you press it. */
-.btn.dead { color: #5E727A; border-color: #1A2429;
+.btn.dead { color: #5E727A; border-color: #1A2429; box-shadow: none;
             background: #070D10; background: rgba(10, 17, 20, 0.18); cursor: default; }
 #addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }
 /* In a corner away from the panel, because it is about the window rather
