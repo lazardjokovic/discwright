@@ -1,0 +1,232 @@
+using System.Diagnostics;
+using System.Text;
+
+using DiscWright.Core;
+using DiscWright.Menu;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// The disc's menu worked with the keyboard: arrows move between the buttons,
+/// Enter presses one, Esc or Backspace goes back. xniwo, discwright#98, 30
+/// November 2026. Always on, with no option, the owner's choice.
+/// </summary>
+/// <remarks>
+/// The deciding is in menu.js and runs here under cscript. The page that draws
+/// it cannot be pressed by a test, so its wiring is read as text, and the
+/// whole of it is driven for real in the menu by hand and in the recordings.
+/// </remarks>
+public sealed class TheMenusKeys : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwkeys_" + Guid.NewGuid().ToString("N")[..8]);
+
+    public TheMenusKeys()
+    {
+        Directory.CreateDirectory(_folder);
+        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    // ------------------------------------------------------------ which key
+
+    [Theory]
+    [InlineData(38, "up")]
+    [InlineData(40, "down")]
+    [InlineData(13, "press")]
+    [InlineData(27, "back")]
+    [InlineData(8, "back")]
+    // Tab is left to walk the page as Windows does; the others mean nothing.
+    [InlineData(9, "")]
+    [InlineData(37, "")]
+    [InlineData(39, "")]
+    [InlineData(32, "")]
+    [InlineData(65, "")]
+    public void Each_key_does_one_thing_or_nothing(int keyCode, string does)
+    {
+        Assert.Equal(does, Ask($"whatAKeyDoes({keyCode})"));
+    }
+
+    // ------------------------------------------------------- which button
+
+    [Theory]
+    // From nowhere: down to the top, up to the bottom.
+    [InlineData("[true, true, true]", -1, 1, 0)]
+    [InlineData("[true, true, true]", -1, -1, 2)]
+    // One step either way.
+    [InlineData("[true, true, true]", 0, 1, 1)]
+    [InlineData("[true, true, true]", 2, -1, 1)]
+    // Round the ends, as a game's own menu does.
+    [InlineData("[true, true, true]", 2, 1, 0)]
+    [InlineData("[true, true, true]", 0, -1, 2)]
+    // A dead button is passed over, round an end as well.
+    [InlineData("[true, false, true]", 0, 1, 2)]
+    [InlineData("[true, false, true]", 2, -1, 0)]
+    [InlineData("[false, true, false]", 1, 1, 1)]
+    [InlineData("[false, true, true]", -1, 1, 1)]
+    [InlineData("[true, true, false]", -1, -1, 1)]
+    // One button only: it stays.
+    [InlineData("[true]", 0, 1, 0)]
+    [InlineData("[true]", 0, -1, 0)]
+    // A place that is no longer on the list counts as nowhere.
+    [InlineData("[true, true]", 5, 1, 0)]
+    // Nothing to go to.
+    [InlineData("[]", -1, 1, -1)]
+    [InlineData("[false, false]", 0, 1, -1)]
+    public void The_arrows_go_to_the_next_button_that_can_be_pressed(string pressable, int from, int step, int expected)
+    {
+        Assert.Equal(expected.ToString(System.Globalization.CultureInfo.InvariantCulture), Ask($"theNextButton({pressable}, {from}, {step})"));
+    }
+
+    [Fact]
+    public void Down_through_a_long_list_reaches_every_button_once_and_comes_round()
+    {
+        // Twelve games, the fifth and the ninth dead: twelve downs from
+        // nowhere visit the other ten in order and then start again.
+        string said = Ask(
+            "(function () { var p = [], i, at = -1, seen = []; for (i = 0; i < 12; i++) { p.push(i !== 4 && i !== 8); }"
+            + " for (i = 0; i < 12; i++) { at = theNextButton(p, at, 1); seen.push(at); } return seen.join(','); }())");
+
+        Assert.Equal("0,1,2,3,5,6,7,9,10,11,0,1", said);
+    }
+
+    // ------------------------------------------------------------ the way back
+
+    [Theory]
+    // Cancel on the page asking where to put a set's installer comes first.
+    [InlineData("[true, false]", "[true, true]", 0)]
+    // A game's own Back.
+    [InlineData("[false, true]", "[true, true]", 1)]
+    // On the list of games there is no way back, and Esc does nothing at
+    // all: Exit is a button of its own.
+    [InlineData("[false, false]", "[true, true]", -1)]
+    // Back drawn dead while a set copies is not pressed.
+    [InlineData("[false, true]", "[true, false]", -1)]
+    public void Esc_presses_the_way_back_that_is_there(string showing, string pressable, int expected)
+    {
+        Assert.Equal(expected.ToString(System.Globalization.CultureInfo.InvariantCulture), Ask($"theWayBack({showing}, {pressable})"));
+    }
+
+    // ------------------------------------------------------------ into sight
+
+    [Theory]
+    // In sight already.
+    [InlineData(100, 138, 50, 400, 0)]
+    [InlineData(50, 88, 50, 400, 0)]
+    [InlineData(362, 400, 50, 400, 0)]
+    // Below the list: scrolled down until its bottom is the list's.
+    [InlineData(380, 418, 50, 400, 18)]
+    // Above it: scrolled up until its top is the list's.
+    [InlineData(20, 58, 50, 400, -30)]
+    // Taller than the list: its top at the list's top.
+    [InlineData(100, 300, 50, 150, 50)]
+    public void A_list_scrolls_only_as_far_as_brings_the_button_into_sight(
+        int buttonTop, int buttonBottom, int listTop, int listBottom, int expected)
+    {
+        Assert.Equal(
+            expected.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Ask($"howFarToScroll({buttonTop}, {buttonBottom}, {listTop}, {listBottom})"));
+    }
+
+    // ------------------------------------------------------------ the page
+
+    private static string ThePage() =>
+        File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    [Fact]
+    public void The_page_hands_every_key_to_the_menu_and_keeps_what_it_dealt_with()
+    {
+        string page = ThePage();
+
+        // Returning false keeps the page from going on with a key the menu
+        // dealt with: Backspace would otherwise go back through the page's own
+        // history, and Enter would press a second time.
+        Assert.Contains("document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode); };", page, StringComparison.Ordinal);
+        Assert.Contains("theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);", page, StringComparison.Ordinal);
+
+        // A move, not "over": a screen drawn under a pointer standing still
+        // said the pointer was over whatever appeared there.
+        Assert.DoesNotContain("onmouseover", page, StringComparison.Ordinal);
+        Assert.Contains("if (x === lastPointer.x && y === lastPointer.y) {", page, StringComparison.Ordinal);
+        Assert.Contains("var does = whatAKeyDoes(keyCode);", page, StringComparison.Ordinal);
+        Assert.Contains("next = theNextButton(pressable, from, does === \"up\" ? -1 : 1);", page, StringComparison.Ordinal);
+        Assert.Contains("list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);", page, StringComparison.Ordinal);
+
+        // Only the list scrolls, never the page itself.
+        Assert.DoesNotContain("scrollIntoView", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_button_the_keys_are_on_is_drawn_in_the_headings_colour_and_a_dead_one_still_looks_dead()
+    {
+        string page = ThePage();
+
+        int here = page.IndexOf(".btn.here {", StringComparison.Ordinal);
+        int next = page.IndexOf(".btn.next {", StringComparison.Ordinal);
+        int dead = page.IndexOf(".btn.dead {", StringComparison.Ordinal);
+
+        Assert.True(here > 0, "no rule for the button the keys are on");
+
+        // After the accent, so the accented button shows it too; before dead,
+        // which clears it, so a button that dies under the keys looks dead.
+        Assert.True(next < here && here < dead, $"next at {next}, here at {here}, dead at {dead}");
+        Assert.Contains("box-shadow: none;", page[dead..page.IndexOf('}', dead)], StringComparison.Ordinal);
+
+        // A ring inside, not a thicker border, so no words move.
+        Assert.Contains(".btn.here { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_ring_is_the_colour_somebody_chose_to_read_on_their_picture()
+    {
+        string page = MenuWriter.MenuPage(new MenuFacts(
+            "Hollow Knight", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+            Look: new MenuLook(Ink: "#203040")));
+
+        Assert.Contains(".btn.here { border-color: #203040; box-shadow: inset 0 0 0 1px #203040; }", page, StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------------------------ helpers
+
+    private string Ask(string expression)
+    {
+        string job = Path.Combine(_folder, "ask.wsf");
+
+        File.WriteAllText(
+            job,
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\">\n    WScript.Echo("
+                + expression + ");\n  </script>\n</job>\n",
+            new UTF8Encoding(false));
+
+        ProcessStartInfo how = new()
+        {
+            FileName = "cscript.exe",
+            WorkingDirectory = _folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        how.ArgumentList.Add("//nologo");
+        how.ArgumentList.Add(job);
+
+        using Process? running = Process.Start(how);
+        Assert.NotNull(running);
+
+        string output = WaitingForAScript.WhatItSaid(running, 30_000);
+
+        Assert.True(running.ExitCode == 0, $"cscript failed for `{expression}`:\n{output}");
+
+        return output.Trim();
+    }
+}

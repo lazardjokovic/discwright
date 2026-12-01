@@ -1215,6 +1215,99 @@ function isAFolder(path) {
     }
 }
 
+// ===========================================================================
+// The keyboard.
+//
+// Arrow keys move between the buttons, Enter presses one, and Esc or
+// Backspace goes back: xniwo, discwright#98, 30 November 2026, "control the
+// menu with arrow keys and enter", a retro way to work a disc's menu. On
+// every disc, with no option, and the mouse works as it always did. Here the
+// deciding, which cscript can check; the page does the drawing.
+// ===========================================================================
+
+// What a key does: "up", "down", "press", "back", or "" for a key the menu
+// leaves alone, Tab among them, which still walks the page as Windows does.
+function whatAKeyDoes(keyCode) {
+    switch (keyCode) {
+        case 38:
+            return "up";
+        case 40:
+            return "down";
+        case 13:
+            return "press";
+        case 27:
+        case 8:
+            return "back";
+        default:
+            return "";
+    }
+}
+
+// Which button the keys go to next, as a place in the list of the buttons on
+// screen, or -1 when none can be pressed.
+//
+// pressable says, button by button, whether it can be pressed. A dead button
+// is passed over, because landing on one is a key press that does nothing.
+// From nowhere, down starts at the top and up at the bottom; past either end
+// it comes round to the other, the way a game's own menu does.
+function theNextButton(pressable, from, step) {
+    var count = pressable.length;
+    var at, tried;
+
+    if (count === 0) {
+        return -1;
+    }
+
+    at = from >= 0 && from < count ? from : (step > 0 ? -1 : count);
+
+    for (tried = 0; tried < count; tried++) {
+        at = (at + step + count) % count;
+
+        if (pressable[at]) {
+            return at;
+        }
+    }
+
+    return -1;
+}
+
+// How far a list has to scroll to bring a button into sight: negative up,
+// positive down, nothing when it is already wholly in sight. The edges are
+// where each is on the screen. A button taller than the list is brought to
+// the list's top.
+//
+// Only the list moves. Asked to show the button itself, the page scrolled
+// whatever would scroll, the whole page among them, which shifts the menu out
+// of its own window although the page says it has no scrollbar.
+function howFarToScroll(buttonTop, buttonBottom, listTop, listBottom) {
+    if (buttonTop < listTop || buttonBottom - buttonTop > listBottom - listTop) {
+        return buttonTop - listTop;
+    }
+
+    if (buttonBottom > listBottom) {
+        return buttonBottom - listBottom;
+    }
+
+    return 0;
+}
+
+// Which of the page's ways back is pressed by Esc or Backspace: the first of
+// them that is on screen and can be pressed, or -1. On the list of games
+// there is none, and going back from there is nothing: Exit is a button of
+// its own, and a key that closed the menu by accident would be a worse thing
+// than one that did nothing.
+function theWayBack(showing, pressable) {
+    var at;
+
+    for (at = 0; at < showing.length; at++) {
+        if (showing[at] && pressable[at]) {
+            return at;
+        }
+    }
+
+    return -1;
+}
+
 // Opens a manual: one file is started with whatever reads it, and a folder,
 // which is what a game with several manuals has, is shown in Explorer.
 function openAManual(where) {
