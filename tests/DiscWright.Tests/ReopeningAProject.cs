@@ -320,6 +320,7 @@ public class ReopeningAProject : IDisposable
               "IconPath": "D:\\art\\icon.png", "BgPath": "D:\\art\\bg.png", "BgAsIs": true,
               "ManualPath": "D:\\manual.pdf", "ExtraItems": ["D:\\read me.txt"],
               "MusicFile": "D:\\tune.mp3",
+              "MoveSoundFile": "D:\\sounds\\move.wav", "PressSoundFile": "D:\\sounds\\press.mp3",
               "MediaKey": "DVD9", "OutDir": "D:\\out"
             }
             """);
@@ -333,6 +334,9 @@ public class ReopeningAProject : IDisposable
         Assert.Equal(BackgroundFit.Stretch, back.Project.Artwork?.HowItFits);
         Assert.Equal(@"D:\manual.pdf", back.Project.Extras?.ManualPath);
         Assert.Equal([@"D:\read me.txt"], back.Project.Extras?.Loose);
+        Assert.Equal(@"D:\tune.mp3", back.Project.Extras?.MusicPath);
+        Assert.Equal(@"D:\sounds\move.wav", back.Project.Extras?.MoveSoundPath);
+        Assert.Equal(@"D:\sounds\press.mp3", back.Project.Extras?.PressSoundPath);
         Assert.Equal(Media.Dvd9, back.Medium);
         Assert.Equal(@"D:\out", back.OutputFolder);
     }

@@ -54,6 +54,30 @@ public class TheProjectFileComesBack
     }
 
     [Fact]
+    public void The_menus_sounds_come_back_and_a_silent_menu_writes_nothing_for_them()
+    {
+        DiscProject was = AProject() with
+        {
+            Extras = new DiscExtras(MoveSoundPath: @"F:\sounds\move.wav", PressSoundPath: @"F:\sounds\press.mp3")
+        };
+
+        string json = TheProjectAsJson.Of(was, "2.0.7", "CD", @"F:\out", DateTimeOffset.UtcNow);
+        OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value;
+
+        Assert.Equal(@"F:\sounds\move.wav", back.MoveSoundPath);
+        Assert.Equal(@"F:\sounds\press.mp3", back.PressSoundPath);
+
+        // Silent, the file says nothing about them, so it is the file 2.0.6
+        // would have written, and that one opens as silent.
+        string silent = TheProjectAsJson.Of(AProject(), "2.0.7", "CD", @"F:\out", DateTimeOffset.UtcNow);
+        Assert.DoesNotContain("SoundFile", silent, StringComparison.Ordinal);
+
+        OpenedProject quiet = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(silent)).Value;
+        Assert.Null(quiet.MoveSoundPath);
+        Assert.Null(quiet.PressSoundPath);
+    }
+
+    [Fact]
     public void Still_tells_older_versions_the_disc_has_a_menu()
     {
         // The PowerShell app and every 2.0 before 2.0.7 read "Menu", and with

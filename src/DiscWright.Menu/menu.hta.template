@@ -276,6 +276,7 @@ function start() {
     wearTheRightIcon();
     putTheListOnItsSide();
     startTheMusic();
+    loadTheSounds();
     showTheCheck();
     showTheWayIntoTheDisc();
     showTheWindowsOwnWayOut();
@@ -297,6 +298,40 @@ function start() {
     document.onmousemove = function () {
         theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
     };
+
+    // On the way down rather than on the way back up, so the sound of a press
+    // comes before what the button does: an alert would otherwise hold it
+    // until it was closed, and Exit would close the window before it played.
+    document.addEventListener("click", function (pressed) { aPressWasHeard(pressed.target); }, true);
+}
+
+// ------------------------------------------------------------- the sounds
+//
+// Which press makes a sound, making a player and playing it are in menu.js
+// (isAButtonThatPresses, aSoundPlayer, playASound), where cscript checks them.
+
+var sounds = { move: null, press: null };
+
+function loadTheSounds() {
+    var make = function () { return new ActiveXObject("WMPlayer.OCX"); };
+
+    sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make);
+    sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make);
+}
+
+// Anything pressed, by the mouse, by Enter, by Esc or by Tab and Enter: all
+// of them are a click on the button itself. The sound is for a button, so it
+// goes up from whatever inside it was pressed, the words of the big button
+// being a span inside its link.
+function aPressWasHeard(element) {
+    while (element && element.tagName) {
+        if (isAButtonThatPresses(element.tagName, element.className, element.id)) {
+            playASound(sounds.press);
+            return;
+        }
+
+        element = element.parentNode;
+    }
 }
 
 // ---------------------------------------------------------------- the keys
@@ -327,10 +362,17 @@ function canBePressed(button) {
     return (" " + button.className + " ").indexOf(" dead ") < 0;
 }
 
-// The keys go to a button, and it shows when they have been used.
-function theKeysGoTo(button) {
+// The keys go to a button, and it shows when they have been used. Heard when
+// somebody moved them there, by a key or by the pointer, and only onto a
+// button that presses: not when a new screen puts them on its first button,
+// which the press before it already made a sound for.
+function theKeysGoTo(button, heard) {
     if (keys.at && keys.at !== button) {
         keys.at.className = keys.at.className.replace(/ here\b/g, "");
+    }
+
+    if (heard && button && button !== keys.at && canBePressed(button)) {
+        playASound(sounds.move);
     }
 
     keys.at = button;
@@ -366,7 +408,7 @@ function theMouseIsOver(element) {
     }
 
     if (element && (" " + element.className + " ").indexOf(" btn ") >= 0 && element !== keys.at) {
-        theKeysGoTo(element);
+        theKeysGoTo(element, true);
     }
 }
 
@@ -433,7 +475,7 @@ function aKeyWasPressed(keyCode) {
             document.activeElement.blur();
         }
 
-        theKeysGoTo(buttons[next]);
+        theKeysGoTo(buttons[next], true);
         bringIntoSight(buttons[next]);
     }
 
@@ -485,7 +527,7 @@ function afterAPress(rather) {
         }
 
         if (rather && rather.offsetWidth > 0 && canBePressed(rather)) {
-            theKeysGoTo(rather);
+            theKeysGoTo(rather, false);
             bringIntoSight(rather);
             return;
         }
@@ -494,12 +536,12 @@ function afterAPress(rather) {
 
         for (at = 0; at < buttons.length; at++) {
             if (canBePressed(buttons[at])) {
-                theKeysGoTo(buttons[at]);
+                theKeysGoTo(buttons[at], false);
                 return;
             }
         }
 
-        theKeysGoTo(null);
+        theKeysGoTo(null, false);
     }, 0);
 }
 

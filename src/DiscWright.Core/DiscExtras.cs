@@ -20,18 +20,27 @@ namespace DiscWright.Core;
 /// <strong>every</strong> disc of a set, because every disc has its own menu,
 /// which is also why it counts as overhead rather than as payload.
 /// </param>
+/// <param name="MoveSoundPath">
+/// A sound the menu plays when the pointer or the arrow keys go to another
+/// button, or nothing for silence. Like the music it rides every disc.
+/// </param>
+/// <param name="PressSoundPath">
+/// A sound the menu plays when a button is pressed, or nothing for silence.
+/// </param>
 public sealed record DiscExtras(
     string? ManualPath = null,
     string? ExtrasFolderPath = null,
     IReadOnlyList<string>? LooseItems = null,
-    string? MusicPath = null)
+    string? MusicPath = null,
+    string? MoveSoundPath = null,
+    string? PressSoundPath = null)
 {
     /// <summary>The loose items, or none.</summary>
     public IReadOnlyList<string> Loose => LooseItems ?? [];
 
     /// <summary>
-    /// Whether anything rides one disc of the set. Music is not counted: it
-    /// rides all of them.
+    /// Whether anything rides one disc of the set. Music and the menu's
+    /// sounds are not counted: they ride all of them.
     /// </summary>
     public bool IsAnythingOnOneDisc =>
         ManualPath is not null || ExtrasFolderPath is not null || Loose.Count > 0;

@@ -164,6 +164,8 @@ public class TheWindowChecksItself
     [InlineData("the manual")]
     [InlineData("the folder of extras")]
     [InlineData("the tune")]
+    [InlineData("the menu's moving sound")]
+    [InlineData("the menu's pressing sound")]
     [InlineData("the name")]
     [InlineData("where the discs go")]
     [InlineData("the size of disc")]
@@ -307,6 +309,7 @@ public class TheWindowChecksItself
         nameof(MakeADisc.DiscIcon),
         nameof(MakeADisc.Cover), nameof(MakeADisc.DiscFace), nameof(MakeADisc.Manual),
         nameof(MakeADisc.ExtrasFolder), nameof(MakeADisc.Music), nameof(MakeADisc.Label),
+        nameof(MakeADisc.MoveSound), nameof(MakeADisc.PressSound),
         nameof(MakeADisc.OutputFolder), nameof(MakeADisc.Medium), nameof(MakeADisc.TheSizeChosen),
         nameof(MakeADisc.CutFiles),
         nameof(MakeADisc.Checksums), nameof(MakeADisc.LegacyFileSystems),
@@ -344,6 +347,8 @@ public class TheWindowChecksItself
             case "the manual": screen.Manual = @"C:\extras\how.txt"; break;
             case "the folder of extras": screen.ExtrasFolder = @"C:\extras"; break;
             case "the tune": screen.Music = @"C:\music\tune.mp3"; break;
+            case "the menu's moving sound": screen.MoveSound = @"C:\sounds\move.wav"; break;
+            case "the menu's pressing sound": screen.PressSound = @"C:\sounds\press.mp3"; break;
             case "the name": screen.Label = "SOMETHING ELSE"; break;
             case "where the discs go": screen.OutputFolder = @"D:\elsewhere"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Bd25); break;
@@ -395,6 +400,8 @@ public class TheWindowChecksItself
             case "the manual": screen.Manual = null; break;
             case "the folder of extras": screen.ExtrasFolder = null; break;
             case "the tune": screen.Music = null; break;
+            case "the menu's moving sound": screen.MoveSound = null; break;
+            case "the menu's pressing sound": screen.PressSound = null; break;
             case "the name": screen.Label = "HOLLOW KNIGHT"; break;
             case "where the discs go": screen.OutputFolder = @"C:\out"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Dvd5); break;
@@ -1266,7 +1273,8 @@ public class TheWindowChecksItself
                     true,
                     @"C:\art\cover.png",
                     @"C:\art\face.png"),
-                Extras: new DiscExtras(@"C:\extras\how.txt", @"C:\extras", [@"C:\loose\a note.txt"], @"C:\music\tune.mp3"),
+                Extras: new DiscExtras(@"C:\extras\how.txt", @"C:\extras", [@"C:\loose\a note.txt"], @"C:\music\tune.mp3",
+                    @"C:\sounds\move.wav", @"C:\sounds\press.mp3"),
                 AddOns: []);
 
             Screen.OpenThis(new Reopened(project, Media.Bd25, @"C:\out", [], []));

@@ -176,7 +176,9 @@ public static class ReopenAProject
                 opened.ManualPath,
                 opened.ExtrasFolderPath,
                 opened.LooseExtras,
-                opened.MusicPath),
+                opened.MusicPath,
+                opened.MoveSoundPath,
+                opened.PressSoundPath),
             AddOns: addOns);
 
         return new Reopened(project, opened.Medium, opened.OutputFolder, gone, trouble);

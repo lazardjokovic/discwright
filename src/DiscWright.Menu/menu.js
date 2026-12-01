@@ -1271,6 +1271,74 @@ function theNextButton(pressable, from, step) {
     return -1;
 }
 
+// ===========================================================================
+// The menu's own sounds.
+//
+// One for going to another button, by the pointer or the arrow keys, and one
+// for pressing one: xniwo, discwright#98, 30 November 2026, "add your own
+// menu sound effects". Silent unless the disc carries one, the owner's
+// choice, so every disc made before is as quiet as it was.
+// ===========================================================================
+
+// Whether something pressed is a button that does something: a link of the
+// list, a small corner button, or the window's own minimise and close. A
+// dead or busy one is not, and makes no sound, because nothing happens.
+function isAButtonThatPresses(tagName, className, id) {
+    var classes = " " + String(className || "") + " ";
+
+    if (classes.indexOf(" dead ") >= 0 || classes.indexOf(" busy ") >= 0) {
+        return false;
+    }
+
+    if (tagName === "A" && classes.indexOf(" btn ") >= 0) {
+        return true;
+    }
+
+    return classes.indexOf(" corner ") >= 0 || id === "shut" || id === "tuck";
+}
+
+// A player for one sound, ready and waiting, or null for none: no sound on
+// the disc, or no Windows Media Player on the machine, which leaves the menu
+// silent and everything else about it working.
+//
+// A player of its own for each sound, not the music's: a second Windows Media
+// Player was measured under mshta on 1 December 2026 to start a short sound
+// 15 milliseconds after it was asked, 40 the first time, and the music went
+// on under it.
+function aSoundPlayer(where, makeAPlayer) {
+    var player;
+
+    if (!where || String(where).length === 0) {
+        return null;
+    }
+
+    try {
+        player = makeAPlayer();
+        player.settings.autoStart = false;
+        player.settings.volume = 80;
+        player.URL = String(where);
+        return player;
+    } catch (noPlayer) {
+        return null;
+    }
+}
+
+// Plays a sound from its start, cutting short the one before: a held arrow
+// is a sound for each button, not a queue of them. One that will not play is
+// not worth a word.
+function playASound(player) {
+    if (!player) {
+        return;
+    }
+
+    try {
+        player.controls.stop();
+        player.controls.currentPosition = 0;
+        player.controls.play();
+    } catch (wentWrong) {
+    }
+}
+
 // How far a list has to scroll to bring a button into sight: negative up,
 // positive down, nothing when it is already wholly in sight. The edges are
 // where each is on the screen. A button taller than the list is brought to

@@ -181,6 +181,10 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
     [
         new CopyTheArtworkStep(pictures, fonts),
         .. theFirst ? new IBuildStep[] { new CopyTheMusicStep() } : [],
+
+        // The sounds in every window, unlike the music: each answers its own
+        // keys and pointer, and one playing is not another playing over it.
+        new CopyTheMenusSoundsStep(),
         new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts)
     ];
 

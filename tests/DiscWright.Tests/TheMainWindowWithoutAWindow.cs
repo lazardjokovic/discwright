@@ -2775,6 +2775,32 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal(holding == "a used CD-RW", window.CanErase);
     }
 
+    [Fact]
+    public void The_menus_sounds_go_into_the_project_and_Start_again_takes_them_away()
+    {
+        MakeADisc window = New();
+        window.Add(AGame("Hollow Knight", 1000));
+        window.MoveSound = @"C:\sounds\move.wav";
+        window.PressSound = @"C:\sounds\press.mp3";
+
+        DiscExtras? extras = window.AsAProject().Extras;
+        Assert.Equal(@"C:\sounds\move.wav", extras?.MoveSoundPath);
+        Assert.Equal(@"C:\sounds\press.mp3", extras?.PressSoundPath);
+
+        // Only sounds is still something to keep, so the project has extras.
+        window.MoveSound = null;
+        Assert.NotNull(window.AsAProject().Extras);
+
+        Assert.True(window.HasAnythingOnIt);
+
+        window.MoveSound = @"C:\sounds\move.wav";
+        window.StartAgain();
+
+        Assert.Null(window.MoveSound);
+        Assert.Null(window.PressSound);
+        Assert.Null(window.AsAProject().Extras?.MoveSoundPath);
+    }
+
     [Theory]
     // what is chosen                       what the line says
     [InlineData("", "Nothing chosen. A disc with none of it is still a disc.")]
@@ -2783,6 +2809,8 @@ public class TheMainWindowWithoutAWindow
     [InlineData("manual", "a manual")]
     [InlineData("extras", "extras")]
     [InlineData("music", "music")]
+    [InlineData("move", "sounds for the menu")]
+    [InlineData("press", "sounds for the menu")]
     [InlineData("cover", "artwork to print")]
     [InlineData("face", "artwork to print")]
     public void Says_what_else_is_chosen_for_each_one_of_them(string chosen, string says)
@@ -2796,6 +2824,8 @@ public class TheMainWindowWithoutAWindow
             case "manual": window.Manual = @"C:\extras\how.txt"; break;
             case "extras": window.ExtrasFolder = @"C:\extras"; break;
             case "music": window.Music = @"C:\music\tune.mp3"; break;
+            case "move": window.MoveSound = @"C:\sounds\move.wav"; break;
+            case "press": window.PressSound = @"C:\sounds\press.wav"; break;
             case "cover": window.Cover = @"C:\art\cover.png"; break;
             case "face": window.DiscFace = @"C:\art\face.png"; break;
         }
@@ -2811,6 +2841,8 @@ public class TheMainWindowWithoutAWindow
             case "manual": window.Manual = null; break;
             case "extras": window.ExtrasFolder = null; break;
             case "music": window.Music = null; break;
+            case "move": window.MoveSound = null; break;
+            case "press": window.PressSound = null; break;
             case "cover": window.Cover = null; break;
             case "face": window.DiscFace = null; break;
         }

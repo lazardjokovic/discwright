@@ -305,6 +305,20 @@ public sealed class AFontOfOnesOwn : IDisposable
     // ---------------------------------------------------------- room on a disc
 
     [Fact]
+    public void The_menus_sounds_count_towards_what_every_disc_holds()
+    {
+        DiscProject with = AProject(null) with { Extras = new DiscExtras(MoveSoundPath: @"D:\s\move.wav", PressSoundPath: @"D:\s\press.wav") };
+        DiscProject one = AProject(null) with { Extras = new DiscExtras(PressSoundPath: @"D:\s\press.wav") };
+        DiscProject without = AProject(null);
+
+        Assert.Equal(2 * 3000, DiscOverhead.For(with, _ => 3000) - DiscOverhead.For(without, _ => 3000));
+        Assert.Equal(3000, DiscOverhead.For(one, _ => 3000) - DiscOverhead.For(without, _ => 3000));
+
+        // Not something one disc of a set carries: every disc has its menu.
+        Assert.False(with.Extras!.IsAnythingOnOneDisc);
+    }
+
+    [Fact]
     public void The_font_counts_towards_what_a_disc_holds()
     {
         DiscProject with = AProject(new DiscArtwork(MenuFontPath: @"D:\fonts\mine.ttf"));

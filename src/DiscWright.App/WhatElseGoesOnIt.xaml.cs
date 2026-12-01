@@ -185,6 +185,22 @@ public partial class WhatElseGoesOnIt : Window
 
     private void ClearTheMusic(object sender, RoutedEventArgs e) => _screen.Music = null;
 
+    private void ChooseTheMoveSound(object sender, RoutedEventArgs e) =>
+        TakeAFile(
+            "The sound of moving to another button",
+            SoundsForTheMenu.ForThePicker,
+            path => _screen.MoveSound = path);
+
+    private void ClearTheMoveSound(object sender, RoutedEventArgs e) => _screen.MoveSound = null;
+
+    private void ChooseThePressSound(object sender, RoutedEventArgs e) =>
+        TakeAFile(
+            "The sound of pressing a button",
+            SoundsForTheMenu.ForThePicker,
+            path => _screen.PressSound = path);
+
+    private void ClearThePressSound(object sender, RoutedEventArgs e) => _screen.PressSound = null;
+
     private void ChooseTheManual(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The manual",

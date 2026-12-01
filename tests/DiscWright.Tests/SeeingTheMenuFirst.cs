@@ -527,6 +527,8 @@ public class SeeingTheMenuFirst
             ("disc icon", (s, p) => s.DiscIcon = p),
             ("menu background", (s, p) => s.Background = p),
             ("music", (s, p) => s.Music = p),
+            ("menu's moving sound", (s, p) => s.MoveSound = p),
+            ("menu's pressing sound", (s, p) => s.PressSound = p),
             ("manual", (s, p) => s.Manual = p),
             ("extras folder", (s, p) => s.ExtrasFolder = p),
             ("extra", (s, p) => s.AlsoOnTheDisc([p])),
@@ -773,6 +775,44 @@ public class SeeingTheMenuFirst
         // And the file is written once rather than copied into every folder
         // for nobody to play.
         Assert.Single(wrote.Copies, copy => copy.To.EndsWith("music.mp3", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Unlike the tune, the menu's sounds are in every window of a preview:
+    /// each window answers its own keys and pointer, so one window's sound is
+    /// never another's playing over it.
+    /// </summary>
+    [Fact]
+    public void Every_window_of_a_preview_has_the_menus_sounds()
+    {
+        RecordingWriter wrote = new();
+
+        Previewing(wrote, ASetOfTwo() with
+        {
+            Extras = ASetOfTwo().Extras! with { MoveSoundPath = @"C:\stuff\Tick.WAV", PressSoundPath = @"C:\stuff\press.mp3" }
+        });
+
+        foreach (int disc in new[] { 1, 2 })
+        {
+            Assert.Contains("moveSound: \"AUTORUN/move.wav\"", PageOf(wrote, disc), StringComparison.Ordinal);
+            Assert.Contains("pressSound: \"AUTORUN/press.mp3\"", PageOf(wrote, disc), StringComparison.Ordinal);
+        }
+
+        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\move.wav", StringComparison.Ordinal)));
+        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\press.mp3", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void A_preview_with_no_sounds_chosen_is_silent()
+    {
+        RecordingWriter wrote = new();
+
+        Previewing(wrote, ASetOfTwo());
+
+        Assert.Contains("moveSound: \"\"", PageOf(wrote, 1), StringComparison.Ordinal);
+        Assert.Contains("pressSound: \"\"", PageOf(wrote, 1), StringComparison.Ordinal);
+        Assert.DoesNotContain(wrote.Copies, copy => copy.To.Contains(@"AUTORUN\move", StringComparison.Ordinal)
+            || copy.To.Contains(@"AUTORUN\press", StringComparison.Ordinal));
     }
 
     [Fact]
