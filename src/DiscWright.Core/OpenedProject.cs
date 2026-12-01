@@ -18,6 +18,8 @@ namespace DiscWright.Core;
 /// <param name="Version">The schema it was written at.</param>
 /// <param name="MadeBy">Which DiscWright wrote it, when it says.</param>
 /// <param name="MusicPath">The tune the menu plays, when one was chosen.</param>
+/// <param name="MoveSoundPath">The menu's sound for moving to a button, when one was chosen.</param>
+/// <param name="PressSoundPath">The menu's sound for pressing a button, when one was chosen.</param>
 public sealed record OpenedProject(
     int Version,
     string? MadeBy,
@@ -30,7 +32,9 @@ public sealed record OpenedProject(
     string? ExtrasFolderPath,
     IReadOnlyList<string> LooseExtras,
     string? MusicPath,
-    ProjectArtwork Artwork)
+    ProjectArtwork Artwork,
+    string? MoveSoundPath = null,
+    string? PressSoundPath = null)
 {
     /// <summary>The games, without the things that install onto them.</summary>
     public IEnumerable<ProjectEntry> Games => Entries.Where(entry => !entry.IsAnAddOn);

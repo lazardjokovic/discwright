@@ -626,6 +626,71 @@ public sealed class BuildingADisc : IDisposable
         Assert.True(File.Exists(On(disc, "Start Here.hta")));
     }
 
+    /// <summary>
+    /// xniwo, discwright#98, 30 November 2026: the menu's own sounds. Beside
+    /// the menu, renamed so a download's own name never reaches its script,
+    /// and named to it.
+    /// </summary>
+    [Fact]
+    public async Task Carries_the_menus_sounds_beside_it_and_tells_it_their_names()
+    {
+        GameFolder game = AGogDownload("Hollow Knight", 500);
+        string move = Path.Combine(_root, "Click (soft).WAV");
+        string press = Path.Combine(_root, "select.mp3");
+        File.WriteAllBytes(move, [1, 2, 3]);
+        File.WriteAllBytes(press, [4, 5, 6, 7]);
+
+        BuiltDisc disc = Assert.Single((await Build(Project(game) with
+        {
+            Extras = new DiscExtras(MoveSoundPath: move, PressSoundPath: press)
+        })).Discs);
+
+        Assert.Equal([1, 2, 3], File.ReadAllBytes(On(disc, @"AUTORUN\move.wav")));
+        Assert.Equal([4, 5, 6, 7], File.ReadAllBytes(On(disc, @"AUTORUN\press.mp3")));
+
+        string page = File.ReadAllText(On(disc, @"AUTORUN\menu.hta"));
+        Assert.Contains("moveSound: \"AUTORUN/move.wav\"", page, StringComparison.Ordinal);
+        Assert.Contains("pressSound: \"AUTORUN/press.mp3\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Click (soft)", page, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Carries_one_sound_without_the_other(bool moving, bool pressing)
+    {
+        GameFolder game = AGogDownload("Hollow Knight", 500);
+        string sound = Path.Combine(_root, "one.wav");
+        File.WriteAllBytes(sound, [9]);
+
+        BuiltDisc disc = Assert.Single((await Build(Project(game) with
+        {
+            Extras = new DiscExtras(MoveSoundPath: moving ? sound : null, PressSoundPath: pressing ? sound : null)
+        })).Discs);
+
+        Assert.Equal(moving, File.Exists(On(disc, @"AUTORUN\move.wav")));
+        Assert.Equal(pressing, File.Exists(On(disc, @"AUTORUN\press.wav")));
+
+        string page = File.ReadAllText(On(disc, @"AUTORUN\menu.hta"));
+        Assert.Contains(moving ? "moveSound: \"AUTORUN/move.wav\"" : "moveSound: \"\"", page, StringComparison.Ordinal);
+        Assert.Contains(pressing ? "pressSound: \"AUTORUN/press.wav\"" : "pressSound: \"\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_menu_with_no_sounds_chosen_is_silent_as_every_menu_was()
+    {
+        GameFolder game = AGogDownload("Hollow Knight", 500);
+
+        BuiltDisc disc = Assert.Single((await Build(Project(game))).Discs);
+
+        Assert.Empty(Directory.GetFiles(On(disc, "AUTORUN"), "move.*"));
+        Assert.Empty(Directory.GetFiles(On(disc, "AUTORUN"), "press.*"));
+
+        string page = File.ReadAllText(On(disc, @"AUTORUN\menu.hta"));
+        Assert.Contains("moveSound: \"\"", page, StringComparison.Ordinal);
+        Assert.Contains("pressSound: \"\"", page, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

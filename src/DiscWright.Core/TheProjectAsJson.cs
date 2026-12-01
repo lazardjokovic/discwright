@@ -240,6 +240,19 @@ public static class TheProjectAsJson
                 writing.WriteString("MenuFontFile", font);
             }
 
+            // The menu's sounds, since 2.0.7, only when somebody chose one: a
+            // file without them is a silent menu, as every menu was, and a
+            // silent project writes exactly what it did before.
+            if (extras?.MoveSoundPath is string move)
+            {
+                writing.WriteString("MoveSoundFile", move);
+            }
+
+            if (extras?.PressSoundPath is string press)
+            {
+                writing.WriteString("PressSoundFile", press);
+            }
+
             // Only when somebody framed the picture. The middle is what a
             // file without it means, here and in every version before.
             if (art?.Kept is { IsTheMiddle: false } kept)

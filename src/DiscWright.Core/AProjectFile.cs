@@ -117,6 +117,11 @@ public static class AProjectFile
                 ExtrasFolderPath: Text(root, "ExtrasPath"),
                 LooseExtras: [.. Strings(root, "ExtraItems")],
                 MusicPath: Text(root, "MusicFile"),
+
+                // Since 2.0.7, and absent before it: a silent menu, as every
+                // menu was.
+                MoveSoundPath: Text(root, "MoveSoundFile"),
+                PressSoundPath: Text(root, "PressSoundFile"),
                 Artwork: new ProjectArtwork(
                     IconPath: Text(root, "IconPath"),
                     IconIsAlreadyAnIcon: Yes(root, "IconIsIco"),

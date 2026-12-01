@@ -40,6 +40,17 @@ public static class DiscOverhead
             bytes += sizeOf(project.Extras.MusicPath);
         }
 
+        // The menu's sounds, on every disc for the same reason.
+        if (project.Extras?.MoveSoundPath is string move)
+        {
+            bytes += sizeOf(move);
+        }
+
+        if (project.Extras?.PressSoundPath is string press)
+        {
+            bytes += sizeOf(press);
+        }
+
         DiscArtwork? artwork = project.Artwork;
 
         if (artwork is null)

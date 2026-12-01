@@ -384,6 +384,10 @@ public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = tru
 
             HasAFontOfItsOwn: context.Project.Artwork?.MenuFontPath is not null,
 
+            // Named from the step that copies them, like the music.
+            MoveSound: CopyTheMenusSoundsStep.MoveNameOnTheDisc(context.Project) is string move ? Folder + "/" + move : null,
+            PressSound: CopyTheMenusSoundsStep.PressNameOnTheDisc(context.Project) is string press ? Folder + "/" + press : null,
+
             // Read off the file itself, so a step of the size is the same
             // height of capital in it as in Tahoma. A number this program
             // worked out, never one a project file says.

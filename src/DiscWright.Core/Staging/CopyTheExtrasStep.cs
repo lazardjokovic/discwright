@@ -149,3 +149,55 @@ public sealed class CopyTheMusicStep : IBuildStep
         return Task.CompletedTask;
     }
 }
+
+/// <summary>
+/// Puts the menu's own sounds beside it: one for moving to another button,
+/// one for pressing one, either or both, on every disc.
+/// </summary>
+/// <remarks>
+/// xniwo, discwright#98, 30 November 2026: "add your own menu sound effects",
+/// to match a disc's theme. Silent unless somebody chooses a sound, the
+/// owner's choice, so every disc built before stays as it was. Renamed to
+/// "move" and "press", keeping their extensions, for the reason the music is
+/// renamed: the menu names one file whatever the download was called.
+/// </remarks>
+public sealed class CopyTheMenusSoundsStep : IBuildStep
+{
+    public string Says => "adding the menu's sounds";
+
+    public bool AppliesTo(BuildContext context) =>
+        context.Project.Extras?.MoveSoundPath is not null || context.Project.Extras?.PressSoundPath is not null;
+
+    /// <summary>What the moving sound is called on the disc, or null when there is none.</summary>
+    public static string? MoveNameOnTheDisc(DiscProject project) =>
+        project.Extras?.MoveSoundPath is string move
+            ? "move" + System.IO.Path.GetExtension(move).ToLowerInvariant()
+            : null;
+
+    /// <summary>What the pressing sound is called on the disc, or null when there is none.</summary>
+    public static string? PressNameOnTheDisc(DiscProject project) =>
+        project.Extras?.PressSoundPath is string press
+            ? "press" + System.IO.Path.GetExtension(press).ToLowerInvariant()
+            : null;
+
+    public Task Run(BuildContext context, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        context.Writer.MakeFolder(context.On(CopyTheMusicStep.MenuFolder));
+
+        if (context.Project.Extras?.MoveSoundPath is string move)
+        {
+            context.Writer.Copy(
+                move, context.On(CopyTheMusicStep.MenuFolder + (char)92 + MoveNameOnTheDisc(context.Project)!));
+        }
+
+        if (context.Project.Extras?.PressSoundPath is string press)
+        {
+            context.Writer.Copy(
+                press, context.On(CopyTheMusicStep.MenuFolder + (char)92 + PressNameOnTheDisc(context.Project)!));
+        }
+
+        return Task.CompletedTask;
+    }
+}

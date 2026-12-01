@@ -37,3 +37,19 @@ public static class MusicForTheMenu
     public static string ForThePicker { get; } =
         "Music|" + string.Join(';', Kinds.Select(kind => "*" + kind)) + "|Anything|*.*";
 }
+
+/// <summary>
+/// What the menu's own sounds may be chosen as: the kinds its player was
+/// measured to play, the same player as the music's, a second one of it.
+/// </summary>
+/// <remarks>
+/// Measured under mshta on 1 December 2026: a second Windows Media Player
+/// starts a short sound 15 milliseconds after it is asked, 40 the first time,
+/// ten times running, and the music goes on playing under it.
+/// </remarks>
+public static class SoundsForTheMenu
+{
+    /// <summary>The picker's filter: the music's kinds, and then anything at all.</summary>
+    public static string ForThePicker { get; } =
+        "A sound|" + string.Join(';', MusicForTheMenu.Kinds.Select(kind => "*" + kind)) + "|Anything|*.*";
+}

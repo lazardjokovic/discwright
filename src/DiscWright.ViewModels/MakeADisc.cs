@@ -52,6 +52,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     private string? _manual;
     private string? _extrasFolder;
     private string? _music;
+    private string? _moveSound;
+    private string? _pressSound;
 
     /// <summary>
     /// The colour box's raw text, kept apart from the artwork so the box
@@ -2556,6 +2558,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             ("menu background", Background, false),
             ("menu font", MenuFontFile, false),
             ("music", Music, false),
+            ("menu's moving sound", MoveSound, false),
+            ("menu's pressing sound", PressSound, false),
             ("manual", Manual, false),
             ("extras folder", ExtrasFolder, true),
             .. _loose.Select(loose => ("extra", (string?)loose, false)),
@@ -3696,6 +3700,33 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// The sound the menu plays on moving to another button, or nothing for
+    /// silence. xniwo, discwright#98, 30 November 2026.
+    /// </summary>
+    public string? MoveSound
+    {
+        get => _moveSound;
+        set
+        {
+            _moveSound = Tidy(value);
+            Tell(nameof(MoveSound));
+            Told();
+        }
+    }
+
+    /// <summary>The sound the menu plays on pressing a button, or nothing for silence.</summary>
+    public string? PressSound
+    {
+        get => _pressSound;
+        set
+        {
+            _pressSound = Tidy(value);
+            Tell(nameof(PressSound));
+            Told();
+        }
+    }
+
     /// <summary>The manual, which the menu offers a button for.</summary>
     public string? Manual
     {
@@ -3749,6 +3780,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             if (DiscIcon is not null) { got.Add("an icon"); }
             if (Background is not null) { got.Add("a background"); }
             if (Music is not null) { got.Add("music"); }
+            if (MoveSound is not null || PressSound is not null) { got.Add("sounds for the menu"); }
             if (Manual is not null) { got.Add("a manual"); }
             if (ExtrasFolder is not null) { got.Add("extras"); }
 
@@ -3950,6 +3982,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public bool HasAnythingOnIt =>
         _games.Count > 0 || Label.Length > 0 || Made is not null || _artwork is not null
         || _manual is not null || _extrasFolder is not null || _music is not null
+        || _moveSound is not null || _pressSound is not null
         || _loose.Count > 0;
 
     /// <summary>
@@ -4054,6 +4087,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Manual = null;
         ExtrasFolder = null;
         Music = null;
+        MoveSound = null;
+        PressSound = null;
         _backgroundColourText = string.Empty;
         ChangeTheArtwork(new DiscArtwork());
 
@@ -5369,8 +5404,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Options,
             Artwork: _artwork,
             Extras: _manual is null && _extrasFolder is null && _loose.Count == 0 && _music is null
+                && _moveSound is null && _pressSound is null
                 ? null
-                : new DiscExtras(_manual, _extrasFolder, _loose, _music),
+                : new DiscExtras(_manual, _extrasFolder, _loose, _music, _moveSound, _pressSound),
             AddOns: _addOns);
 
     /// <summary>
@@ -5430,6 +5466,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _manual = was.Extras?.ManualPath;
         _extrasFolder = was.Extras?.ExtrasFolderPath;
         _music = was.Extras?.MusicPath;
+        _moveSound = was.Extras?.MoveSoundPath;
+        _pressSound = was.Extras?.PressSoundPath;
 
         _label = was.Label;
         _options = was.Options;
@@ -5513,6 +5551,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(Manual));
         Tell(nameof(ExtrasFolder));
         Tell(nameof(Music));
+        Tell(nameof(MoveSound));
+        Tell(nameof(PressSound));
 
         // The sentence about the last save was about the project this one
         // has just replaced.

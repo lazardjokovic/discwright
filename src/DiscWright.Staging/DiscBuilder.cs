@@ -44,6 +44,7 @@ public sealed class DiscBuilder(
         new CopyTheExtrasStep(files),
         new CopyEachGamesOwnStep(files),
         new CopyTheMusicStep(),
+        new CopyTheMenusSoundsStep(),
         new WriteTheAutorunStep(),
         new CopyTheArtworkStep(images, fonts),
         new WriteTheMenuStep(fonts: fonts),

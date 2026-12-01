@@ -93,6 +93,11 @@ public static class MenuWriter
         // and until this line existed the file was copied onto every disc
         // of every set and nothing ever played a note of it.
         data.Append("    music: ").Append(JScript.Literal(facts.Music ?? string.Empty)).Append(",\n");
+
+        // Its sounds, for moving to a button and for pressing one, or nothing
+        // for a silent menu: see CopyTheMenusSoundsStep.
+        data.Append("    moveSound: ").Append(JScript.Literal(facts.MoveSound ?? string.Empty)).Append(",\n");
+        data.Append("    pressSound: ").Append(JScript.Literal(facts.PressSound ?? string.Empty)).Append(",\n");
         data.Append("    icon: ").Append(JScript.Literal(facts.IconOnTheDisc)).Append(",\n");
 
         // So the script can refuse to start things that are not there. A
@@ -462,7 +467,9 @@ public sealed record MenuFacts(
     MenuLook? Look = null,
     bool CarriesAChecksumList = false,
     bool HasAFontOfItsOwn = false,
-    double? OwnFontsCapHeight = null)
+    double? OwnFontsCapHeight = null,
+    string? MoveSound = null,
+    string? PressSound = null)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

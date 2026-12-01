@@ -807,6 +807,64 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- The menu's own sounds, under its music: one when the pointer or the arrow keys go to another button, one when a button is pressed. Silent unless one is chosen. xniwo, discwright#98, 30 November 2026. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Moving sound" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding MoveSound}"
+                               Text="{Binding MoveSound, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheMoveSound" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Style="{StaticResource Ordinary}"
+                                Click="ChooseTheMoveSound"
+                                AutomationProperties.AutomationId="ChooseTheMoveSound" />
+                        <Button Content="Clear"
+                                Style="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheMoveSound"
+                                AutomationProperties.AutomationId="ClearTheMoveSound" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Played on every press, by the mouse, by Enter or by Esc. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Pressing sound" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding PressSound}"
+                               Text="{Binding PressSound, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="ThePressSound" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Style="{StaticResource Ordinary}"
+                                Click="ChooseThePressSound"
+                                AutomationProperties.AutomationId="ChooseThePressSound" />
+                        <Button Content="Clear"
+                                Style="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearThePressSound"
+                                AutomationProperties.AutomationId="ClearThePressSound" />
+                    </StackPanel>
+                </Grid>
+
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="110" />
