@@ -395,6 +395,41 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal("no", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
     }
 
+    /// <summary>
+    /// A sequel named rather than numbered, found checking the Duke Nukem fix
+    /// on 2 December 2026: a disc's Duke Nukem said Play with Manhattan
+    /// Project installed, and would have started it. Either way round.
+    /// </summary>
+    [Theory]
+    [InlineData("Duke Nukem: Manhattan Project", "Duke Nukem")]
+    [InlineData("Duke Nukem Forever", "Duke Nukem")]
+    [InlineData("Duke Nukem", "Duke Nukem Forever")]
+    [InlineData("Fallout: New Vegas", "Fallout")]
+    [InlineData("Fallout", "Fallout New Vegas Ultimate Edition")]
+    [InlineData("Fallout Tactics: Brotherhood of Steel", "Fallout")]
+    [InlineData("Baldur's Gate: Siege of Dragonspear", "Baldur's Gate")]
+    [InlineData("Commandos: Beyond the Call of Duty", "Commandos")]
+    public void Never_takes_a_game_with_a_subtitle_for_the_one_without(string registry, string ours)
+    {
+        Assert.Equal("no", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
+    }
+
+    /// <summary>
+    /// What may follow a name and still be the same game: words that only say
+    /// which edition it is.
+    /// </summary>
+    [Theory]
+    [InlineData("Baldur's Gate: Enhanced Edition", "Baldur's Gate")]
+    [InlineData("The Witcher", "The Witcher Enhanced Edition Director's Cut")]
+    [InlineData("Fallout: New Vegas Ultimate Edition", "Fallout New Vegas")]
+    [InlineData("Batman: Arkham City Game of the Year Edition", "Batman Arkham City")]
+    [InlineData("Heroes of Might and Magic 3: Complete", "Heroes of Might and Magic 3")]
+    [InlineData("Prince of Persia: The Sands of Time HD", "Prince of Persia The Sands of Time")]
+    public void Takes_an_edition_for_the_game_it_is(string registry, string ours)
+    {
+        Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
+    }
+
     [Theory]
     // These two really are inside ours, which is the whole point: "war" sits
     // in "starwars" and "ana" in "analogue". Without the guard on length they

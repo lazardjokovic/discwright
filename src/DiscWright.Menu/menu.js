@@ -329,6 +329,41 @@ function isASequelsWord(word) {
     return /^[0-9]/.test(word) || /^(ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii)$/.test(word);
 }
 
+// Whether the words after a game's name only say which edition of it this is:
+// nothing at all, "Enhanced Edition", "Director's Cut", "Game of the Year",
+// "20th Anniversary World Tour", or one name of its own and then "Edition",
+// as in "Atomic Edition" and "Voidheart Edition".
+//
+// Anything else is another game. A number was not enough to say so: with
+// Duke Nukem: Manhattan Project or Duke Nukem Forever installed, a disc's
+// Duke Nukem said Play and would have started that one instead, and Fallout
+// would have started Fallout: New Vegas. Found checking the fix for xniwo's
+// Duke Nukem 2, discwright#98, 2 December 2026. A word only counts at the
+// start, so "New Vegas Ultimate Edition" is still New Vegas.
+function onlyNamesAnEdition(after) {
+    var first;
+
+    if (after.length === 0) {
+        return true;
+    }
+
+    first = after[0];
+
+    if (/^[0-9]+(st|nd|rd|th)$/.test(first)) {
+        return true;
+    }
+
+    if (/^(edition|enhanced|directors|complete|gold|goty|definitive|remastered|remaster|anniversary|classic|deluxe|ultimate|special|collectors|premium|expanded|extended|redux|hd)$/.test(first)) {
+        return true;
+    }
+
+    if (after.length >= 4 && first === "game" && after[1] === "of" && after[2] === "the" && after[3] === "year") {
+        return true;
+    }
+
+    return after.length >= 2 && /^(edition|cut)$/.test(after[1]);
+}
+
 // Where the words of the shorter name sit, whole and in order, inside the
 // longer one, or -1.
 function whereTheWordsSit(shorter, longer) {
@@ -364,6 +399,9 @@ function whereTheWordsSit(shorter, longer) {
 //   "Gothic" inside "Gothic 3" was allowed on purpose until then, and that
 //   was the same mistake. A match missed offers Install, which is safe; a
 //   wrong one starts the wrong game.
+//
+//   NOR ACROSS A SUBTITLE. What follows the shorter name may only say which
+//   edition it is, so "Duke Nukem" is not "Duke Nukem: Manhattan Project".
 function howSureTheSameGame(registryName, ourName) {
     var theirs = wordsOfAName(registryName);
     var ours = wordsOfAName(ourName);
@@ -395,6 +433,11 @@ function howSureTheSameGame(registryName, ourName) {
     }
 
     if (at + shorter.length < longer.length && isASequelsWord(longer[at + shorter.length])) {
+        return 0;
+    }
+
+    // And never across a subtitle: see onlyNamesAnEdition.
+    if (!onlyNamesAnEdition(longer.slice(at + shorter.length))) {
         return 0;
     }
 
