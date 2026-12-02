@@ -344,31 +344,50 @@ function aPressWasHeard(element) {
 // used: to somebody with a mouse the menu looks exactly as it always did.
 var keys = { at: null, shown: false };
 
-// The buttons on the screen showing, top to bottom: the page's own order,
-// which is the order they are drawn in.
+// The buttons on the screen showing, in the order the keys visit them: the
+// list's, top to bottom as the page draws them, and then the small buttons in
+// the corner, minimise and close last. Without the small buttons a disc whose
+// manual was only a small button had no way to it from the keyboard: found
+// checking 2.0.7 against xniwo's comments, discwright#98, 2 December 2026.
 function theButtonsShowing() {
-    var all = document.getElementsByTagName("a"), onScreen = [], at;
+    var all = document.getElementsByTagName("a"), onScreen = [], at, corner;
 
     for (at = 0; at < all.length; at++) {
-        if ((" " + all[at].className + " ").indexOf(" btn ") >= 0 && all[at].offsetWidth > 0) {
+        if (theKeysReach(all[at].tagName, all[at].className, all[at].id) && all[at].offsetWidth > 0) {
             onScreen.push(all[at]);
+        }
+    }
+
+    for (at = 0; at < SMALL_BUTTONS_THE_KEYS_REACH.length; at++) {
+        corner = document.getElementById(SMALL_BUTTONS_THE_KEYS_REACH[at]);
+
+        if (corner && corner.offsetWidth > 0) {
+            onScreen.push(corner);
         }
     }
 
     return onScreen;
 }
 
+// A dead button cannot be pressed, and nor can the check while it is running.
 function canBePressed(button) {
-    return (" " + button.className + " ").indexOf(" dead ") < 0;
+    var classes = " " + button.className + " ";
+
+    return classes.indexOf(" dead ") < 0 && classes.indexOf(" busy ") < 0;
 }
 
 // The keys go to a button, and it shows when they have been used. Heard when
 // somebody moved them there, by a key or by the pointer, and only onto a
 // button that presses: not when a new screen puts them on its first button,
 // which the press before it already made a sound for.
+//
+// MARKED BY AN ATTRIBUTE, NOT A CLASS. The page sets a button's whole class
+// again in seventeen places, the music's button on every press and the
+// check's while it works among them, and each of those wiped a class of
+// "here" while the keys stayed on that button with nothing to show it.
 function theKeysGoTo(button, heard) {
     if (keys.at && keys.at !== button) {
-        keys.at.className = keys.at.className.replace(/ here\b/g, "");
+        keys.at.removeAttribute("data-keys");
     }
 
     if (heard && button && button !== keys.at && canBePressed(button)) {
@@ -377,8 +396,8 @@ function theKeysGoTo(button, heard) {
 
     keys.at = button;
 
-    if (button && keys.shown && (" " + button.className + " ").indexOf(" here ") < 0) {
-        button.className += " here";
+    if (button && keys.shown) {
+        button.setAttribute("data-keys", "here");
     }
 }
 
@@ -403,11 +422,11 @@ function theMouseMoved(x, y, element) {
 // The mouse on a button moves the keys there too, so the arrows carry on
 // from wherever the pointer left them.
 function theMouseIsOver(element) {
-    while (element && element.tagName !== "A") {
+    while (element && element.tagName && !theKeysReach(element.tagName, element.className, element.id)) {
         element = element.parentNode;
     }
 
-    if (element && (" " + element.className + " ").indexOf(" btn ") >= 0 && element !== keys.at) {
+    if (element && element.tagName && element !== keys.at) {
         theKeysGoTo(element, true);
     }
 }
@@ -2686,7 +2705,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    drawn outside its buttons, and a ring, because a thicker border would move
    the words. Before the dead buttons' rule, so a button that dies under the
    keys looks dead. */
-.btn.here { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
+.btn[data-keys] { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
 /* A button that cannot be pressed yet looks like one, rather than looking like
    a button that does nothing when you press it. */
 .btn.dead { color: #5E727A; border-color: #1A2429; box-shadow: none;
@@ -2718,9 +2737,15 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    November 2026, "optional rounded corners or custom transparency". Square
    and nearly solid as they come, for the reason above. */
 #mute.off { color: #5E727A; border-color: #1A2429; }
+/* The same ring on a small button the keys are on. Named by id, so it is
+   drawn over the music's grey when the music is off, and before the check's
+   rule, so a check that is running looks taken rather than ringed. */
+#mute[data-keys], #sums[data-keys], #discManual[data-keys], #discExtras[data-keys],
+#openDisc[data-keys], #tuck[data-keys], #shut[data-keys] {
+    border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
 /* Grey while the check works, so a press that is already being answered
    looks taken rather than ignored. */
-#sums.busy, #sums.dead { color: #5E727A; border-color: #1A2429; }
+#sums.busy, #sums.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }
 /* The book, the pages and the open folder are Wingdings, which has been on
    every Windows since 3.1: a picture that needs no file on the disc and no
    font newer than the machine. Each says what it is when hovered, which is
