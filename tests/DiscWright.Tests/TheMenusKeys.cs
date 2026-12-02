@@ -170,7 +170,7 @@ public sealed class TheMenusKeys : IDisposable
     {
         string page = ThePage();
 
-        int here = page.IndexOf(".btn.here {", StringComparison.Ordinal);
+        int here = page.IndexOf(".btn[data-keys] {", StringComparison.Ordinal);
         int next = page.IndexOf(".btn.next {", StringComparison.Ordinal);
         int dead = page.IndexOf(".btn.dead {", StringComparison.Ordinal);
 
@@ -182,7 +182,7 @@ public sealed class TheMenusKeys : IDisposable
         Assert.Contains("box-shadow: none;", page[dead..page.IndexOf('}', dead)], StringComparison.Ordinal);
 
         // A ring inside, not a thicker border, so no words move.
-        Assert.Contains(".btn.here { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }", page, StringComparison.Ordinal);
+        Assert.Contains(".btn[data-keys] { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -192,7 +192,77 @@ public sealed class TheMenusKeys : IDisposable
             "Hollow Knight", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
             Look: new MenuLook(Ink: "#203040")));
 
-        Assert.Contains(".btn.here { border-color: #203040; box-shadow: inset 0 0 0 1px #203040; }", page, StringComparison.Ordinal);
+        Assert.Contains(".btn[data-keys] { border-color: #203040; box-shadow: inset 0 0 0 1px #203040; }", page, StringComparison.Ordinal);
+        Assert.Contains(
+            "#openDisc[data-keys], #tuck[data-keys], #shut[data-keys] {\n    border-color: #203040; box-shadow: inset 0 0 0 1px #203040; }",
+            page.Replace("\r\n", "\n", StringComparison.Ordinal),
+            StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------------------- the small buttons
+
+    /// <summary>
+    /// Found checking 2.0.7 against xniwo's comments, discwright#98, 2 December
+    /// 2026: the keys went only to the list, so a disc whose manual was a small
+    /// button had no way to it from the keyboard, and nor did the music, the
+    /// check, or opening the disc.
+    /// </summary>
+    [Theory]
+    [InlineData("A", "btn", "", true)]
+    [InlineData("A", "btn next", "", true)]
+    [InlineData("A", "btn dead", "", true)]
+    [InlineData("DIV", "corner", "mute", true)]
+    [InlineData("DIV", "corner off", "mute", true)]
+    [InlineData("DIV", "corner busy", "sums", true)]
+    [InlineData("DIV", "corner wing", "discManual", true)]
+    [InlineData("DIV", "corner wing", "discExtras", true)]
+    [InlineData("DIV", "corner wing", "openDisc", true)]
+    [InlineData("DIV", "", "tuck", true)]
+    [InlineData("DIV", "", "shut", true)]
+    // The words inside a button, a link that is only text, the panel.
+    [InlineData("SPAN", "", "", false)]
+    [InlineData("A", "", "", false)]
+    [InlineData("DIV", "", "panel", false)]
+    public void The_keys_reach_the_list_and_every_small_button(string tagName, string className, string id, bool reached)
+    {
+        Assert.Equal(reached ? "yes" : "no", Ask($"theKeysReach('{tagName}', '{className}', '{id}') ? 'yes' : 'no'"));
+    }
+
+    [Fact]
+    public void The_small_buttons_come_after_the_list_with_minimise_and_close_last()
+    {
+        Assert.Equal("mute,sums,discManual,discExtras,openDisc,tuck,shut", Ask("SMALL_BUTTONS_THE_KEYS_REACH.join(',')"));
+        Assert.Contains("for (at = 0; at < SMALL_BUTTONS_THE_KEYS_REACH.length; at++) {", ThePage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Where_the_keys_are_survives_the_page_setting_a_buttons_class_again()
+    {
+        // The page sets a button's whole class in many places, the music's on
+        // every press. A ring kept in the class was wiped by each of them.
+        string page = ThePage();
+
+        Assert.Contains("button.setAttribute(\"data-keys\", \"here\");", page, StringComparison.Ordinal);
+        Assert.Contains("keys.at.removeAttribute(\"data-keys\");", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(" here\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(".here", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_running_check_is_passed_over_and_not_ringed()
+    {
+        string page = ThePage();
+
+        Assert.Contains("return classes.indexOf(\" dead \") < 0 && classes.indexOf(\" busy \") < 0;", page, StringComparison.Ordinal);
+        Assert.Contains("#sums.busy, #sums.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }", page, StringComparison.Ordinal);
+
+        int ring = page.IndexOf("#mute[data-keys]", StringComparison.Ordinal);
+        int off = page.IndexOf("#mute.off {", StringComparison.Ordinal);
+        int busy = page.IndexOf("#sums.busy, #sums.dead {", StringComparison.Ordinal);
+
+        // After the music's grey, so a ring shows on it; before the check's,
+        // which takes it off.
+        Assert.True(off < ring && ring < busy, $"off at {off}, ring at {ring}, busy at {busy}");
     }
 
     // ------------------------------------------------------------ helpers

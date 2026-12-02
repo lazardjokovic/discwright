@@ -1286,6 +1286,30 @@ function whatAKeyDoes(keyCode) {
     }
 }
 
+// The small buttons the keys can go to, in the order they visit them, after
+// the list's: the music, the check, the disc's manual and extras, opening
+// the disc, and the window's own minimise and close.
+var SMALL_BUTTONS_THE_KEYS_REACH = ["mute", "sums", "discManual", "discExtras", "openDisc", "tuck", "shut"];
+
+// Whether the keys can go to something on the page: a button of the list, or
+// one of the small buttons. Not the words inside a button, nor a link that
+// is only text.
+function theKeysReach(tagName, className, id) {
+    var at;
+
+    if (tagName === "A" && (" " + String(className || "") + " ").indexOf(" btn ") >= 0) {
+        return true;
+    }
+
+    for (at = 0; at < SMALL_BUTTONS_THE_KEYS_REACH.length; at++) {
+        if (id === SMALL_BUTTONS_THE_KEYS_REACH[at]) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // Which button the keys go to next, as a place in the list of the buttons on
 // screen, or -1 when none can be pressed.
 //
