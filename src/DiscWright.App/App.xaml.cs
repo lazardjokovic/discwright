@@ -275,8 +275,12 @@ public sealed class APicture : IValueConverter
             return small;
         }
         catch (Exception wrong) when (wrong is NotSupportedException or ArgumentException or IOException
-            or UnauthorizedAccessException)
+            or UnauthorizedAccessException or FileFormatException or InvalidOperationException
+            or OverflowException or System.Runtime.InteropServices.COMException)
         {
+            // The second line is what a WebP, BMP or TIFF cut short since it
+            // was chosen throws, which brought up the box for a crash.
+            //
             // Why it cannot be read is said beside the picker, by the screen,
             // in words that name the file. A broken thumbnail says it twice
             // and worse.

@@ -3696,7 +3696,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _music = Tidy(value);
             Tell(nameof(Music));
-            Told();
+
+            // Everything chosen for the disc takes room on it, so the plan is
+            // made again. It was not, and a manual too big for the disc left
+            // Build live, and clearing one left the refusal up and Build dead.
+            Reconsider();
         }
     }
 
@@ -3711,7 +3715,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _moveSound = Tidy(value);
             Tell(nameof(MoveSound));
-            Told();
+            Reconsider();
         }
     }
 
@@ -3723,7 +3727,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _pressSound = Tidy(value);
             Tell(nameof(PressSound));
-            Told();
+            Reconsider();
         }
     }
 
@@ -3735,7 +3739,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _manual = Tidy(value);
             Tell(nameof(Manual));
-            Told();
+            Reconsider();
         }
     }
 
@@ -3747,7 +3751,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _extrasFolder = Tidy(value);
             Tell(nameof(ExtrasFolder));
-            Told();
+            Reconsider();
         }
     }
 
@@ -3846,6 +3850,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     private void ChangeTheArtwork(DiscArtwork now)
     {
+        DiscArtwork before = Art();
+
         _artwork = now.IsAnything || now.HowItFits != BackgroundFit.Fill ? now : null;
 
         foreach (string named in ThePicturesOnIt)
@@ -3853,7 +3859,18 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Tell(named);
         }
 
-        Told();
+        // Another file is another size, and the plan is made again for it. A
+        // background being dragged is the same file, many times a second.
+        if (before.IconPath != now.IconPath || before.BackgroundPath != now.BackgroundPath
+            || before.CoverPath != now.CoverPath || before.DiscFacePath != now.DiscFacePath
+            || before.MenuFontPath != now.MenuFontPath)
+        {
+            Reconsider();
+        }
+        else
+        {
+            Told();
+        }
     }
 
     /// <summary>
@@ -4091,6 +4108,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         PressSound = null;
         _backgroundColourText = string.Empty;
         ChangeTheArtwork(new DiscArtwork());
+
+        // What the menu is headed with is this disc's. The rest of its look is
+        // how this person likes their menus, and stays.
+        MenuHeading = string.Empty;
+        Tell(nameof(MenuHeading));
 
         Label = string.Empty;
 
