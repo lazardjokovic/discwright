@@ -193,35 +193,43 @@
                                  its true third of the picture and the
                                  words are as large as that leaves room
                                  for. Nothing here is pressed, so a press
-                                 on it reaches the frame beneath. -->
+                                 on it reaches the frame beneath. Each line
+                                 shrinks to fit, as the menu's own do: in
+                                 Courier New, INSTALL broke in two. -->
                             <Border Margin="2"
                                     Width="{Binding TheSamplePanelWidth}"
                                     HorizontalAlignment="{Binding TheSampleSide}"
                                     Background="{DynamicResource TheMenusPanel}"
                                     IsHitTestVisible="False">
                                 <StackPanel Margin="5,7,5,0">
-                                    <TextBlock Text="TITLE"
-                                               Margin="0,0,0,6"
-                                               FontSize="{Binding TheSampleHeadingSize}"
-                                               FontWeight="Bold"
-                                               FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                               Foreground="{Binding TheSampleHeadingInk, Converter={StaticResource AsABrush}}"
-                                               Visibility="{Binding TheSampleHasAHeading, Converter={StaticResource WhenSo}}"
-                                               AutomationProperties.AutomationId="TheSampleHeading" />
-                                    <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2" Margin="0,0,0,3">
-                                        <TextBlock Text="INSTALL"
-                                                   FontSize="{Binding TheSampleButtonSize}"
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                        <TextBlock Text="TITLE"
+                                                   Margin="0,0,0,6"
+                                                   FontSize="{Binding TheSampleHeadingSize}"
                                                    FontWeight="Bold"
                                                    FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                                   Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}"
-                                                   AutomationProperties.AutomationId="TheSampleButton" />
+                                                   Foreground="{Binding TheSampleHeadingInk, Converter={StaticResource AsABrush}}"
+                                                   Visibility="{Binding TheSampleHasAHeading, Converter={StaticResource WhenSo}}"
+                                                   AutomationProperties.AutomationId="TheSampleHeading" />
+                                    </Viewbox>
+                                    <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2" Margin="0,0,0,3">
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                            <TextBlock Text="INSTALL"
+                                                       FontSize="{Binding TheSampleButtonSize}"
+                                                       FontWeight="Bold"
+                                                       FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}"
+                                                       AutomationProperties.AutomationId="TheSampleButton" />
+                                        </Viewbox>
                                     </Border>
                                     <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2">
-                                        <TextBlock Text="EXIT"
-                                                   FontSize="{Binding TheSampleButtonSize}"
-                                                   FontWeight="Bold"
-                                                   FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                                   Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}" />
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                            <TextBlock Text="EXIT"
+                                                       FontSize="{Binding TheSampleButtonSize}"
+                                                       FontWeight="Bold"
+                                                       FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}" />
+                                        </Viewbox>
                                     </Border>
                                 </StackPanel>
                             </Border>
