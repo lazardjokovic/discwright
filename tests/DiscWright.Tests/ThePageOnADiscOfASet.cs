@@ -863,16 +863,89 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
                 // A player that plays, standing in for the one a disc gets.
-                "player = { controls: { pause: function () {}, play: function () {}, stop: function () {} } }; playing = true;\n"
-                + "toggleMusic();\n"
+                "player = { controls: { pause: function () {}, play: function () {}, stop: function () {} } };\n"
+                + "toggleTheSound();\n"
                 + "out.push('off=' + document.getElementById('mute').className);\n"
-                + "toggleMusic();\n"
+                + "toggleTheSound();\n"
                 + "out.push('on=' + document.getElementById('mute').className);\n"
                 + "WScript.Echo(out.join('\\n'));\n");
 
         string[] lines = went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
         Assert.Equal(["off=corner off", "on=corner"], lines);
+    }
+
+    /// <summary>
+    /// The owner, 4 December 2026: the note silences the music and the menu's
+    /// own sounds both. With and without a tune on the disc.
+    /// </summary>
+    [Theory]
+    [InlineData(true, "music pause", "music play")]
+    [InlineData(false, "", "")]
+    public void The_note_turns_the_music_and_the_menus_own_sounds_off_and_on_together(bool music, string paused, string resumed)
+    {
+        string disc = Path.Combine(_folder, "quiet" + music);
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Quiet", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games: [new MenuGame("Quiet", "good.txt", string.Empty)])),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            test:
+                "var did = [];\n"
+                + "function written(name) { return { settings: {}, controls: {\n"
+                + "  play: function () { did.push(name + ' play'); }, pause: function () { did.push(name + ' pause'); },\n"
+                + "  stop: function () { did.push(name + ' stop'); } } }; }\n"
+                + "function tell(when) { out.push(when + '=' + did.join(',')); did = []; }\n"
+                + (music ? "player = written('music');\n" : "player = null;\n")
+                + "sounds.move = written('move'); sounds.press = written('press');\n"
+                + "sound(sounds.press); tell('before');\n"
+                + "toggleTheSound(); tell('off');\n"
+                + "sound(sounds.press); sound(sounds.move); tell('while off');\n"
+                + "toggleTheSound(); tell('on');\n"
+                + "sound(sounds.move); tell('after');\n"
+                + "WScript.Echo(out.join('\\n'));\n");
+
+        string[] lines = went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        Assert.Equal(
+            [
+                "before=press stop,press play",
+                "off=move stop,press stop" + (paused.Length > 0 ? "," + paused : string.Empty),
+                "while off=",
+                "on=" + resumed,
+                "after=move stop,move play"
+            ],
+            lines);
+    }
+
+    /// <summary>
+    /// The note used to be there only for a tune. A disc with sounds and no
+    /// music had nothing to turn them off with.
+    /// </summary>
+    [Theory]
+    [InlineData("AUTORUN/move.wav", null, "block")]
+    [InlineData(null, "AUTORUN/press.mp3", "block")]
+    [InlineData(null, null, "none")]
+    public void The_note_is_there_when_the_disc_has_sounds_and_no_music(string? move, string? press, string shown)
+    {
+        string disc = Path.Combine(_folder, "sounds" + (move ?? press ?? "none").Length);
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Sounds", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games: [new MenuGame("Sounds", "good.txt", string.Empty)], MoveSound: move, PressSound: press)),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            test:
+                "document.getElementById('mute').style.display = 'none';\n"
+                // A player with nothing in it, standing in for Media Player.
+                + "aSoundPlayer = function (where) { return where ? {} : null; };\n"
+                + "loadTheSounds();\n"
+                + "WScript.Echo(document.getElementById('mute').style.display);\n");
+
+        Assert.Equal(shown, went.Trim());
     }
 
     [Fact]
