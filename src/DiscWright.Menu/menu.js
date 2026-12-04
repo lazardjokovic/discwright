@@ -330,9 +330,9 @@ function isASequelsWord(word) {
 }
 
 // Whether the words after a game's name only say which edition of it this is:
-// nothing at all, "Gold", "Game of the Year", "Enhanced Edition Director's
-// Cut", "20th Anniversary World Tour", or one name of its own and then
-// "Edition" or "Cut", as in "Atomic Edition".
+// nothing at all, "Gold", "Game of the Year", "The Final Cut", "20th
+// Anniversary World Tour", or one name of its own and then "Edition" or "Cut",
+// as in "Atomic Edition".
 //
 // Anything else is another game. A number was not enough to say so: with
 // Duke Nukem: Manhattan Project or Duke Nukem Forever installed, a disc's
@@ -342,8 +342,16 @@ function isASequelsWord(word) {
 // EVERY WORD, not the first: judged by the first alone, Worms Ultimate Mayhem
 // was an edition of Worms. And "Anniversary" needs its ordinal or "Edition",
 // because Tomb Raider: Anniversary is not Tomb Raider.
+//
+// A REMAKE IS ANOTHER GAME. Enhanced, Definitive, Remastered, Redux, Classic
+// and HD are sold beside the original with an installer of their own: a
+// disc's Mafia must not start Mafia: Definitive Edition.
 function onlyNamesAnEdition(after) {
     var at = 0;
+
+    if (/(^| )(enhanced|definitive|remastered|remaster|redux|classic|hd)( |$)/.test(after.join(" "))) {
+        return false;
+    }
 
     while (at < after.length) {
         if (/^[0-9]+(st|nd|rd|th)$/.test(after[at]) && after[at + 1] === "anniversary") {
@@ -352,7 +360,7 @@ function onlyNamesAnEdition(after) {
 
         if (after.slice(at, at + 4).join(" ") === "game of the year") {
             at += 4;
-        } else if (/^(edition|enhanced|complete|gold|goty|definitive|remastered|remaster|classic|deluxe|redux|hd)$/.test(after[at])) {
+        } else if (/^(the|edition|complete|gold|goty|deluxe)$/.test(after[at])) {
             at += 1;
         } else if (/^(edition|cut)$/.test(after[at + 1] || "")) {
             at += 2;
@@ -1317,6 +1325,13 @@ function theKeysReach(tagName, className, id) {
     }
 
     return false;
+}
+
+// Whether the keys may land on a button by themselves, when a screen has just
+// changed under them: a button of the list, and never Exit. A second press
+// of Enter must not close the menu, nor work the small buttons.
+function mayBeLandedOn(tagName, id) {
+    return tagName === "A" && id !== "chooserExit" && id !== "gameExit";
 }
 
 // Which button the keys go to next, as a place in the list of the buttons on

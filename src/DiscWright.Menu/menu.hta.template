@@ -254,6 +254,10 @@ function showTheDiscsOwn(onTheListOfGames) {
 }
 
 function openTheDiscItself() {
+    if (aCopyIsReadingTheDisc()) {
+        return;
+    }
+
     var wrong = openTheFolder(theTopOfTheDisc(theDisc()));
 
     if (wrong) {
@@ -298,7 +302,7 @@ function start() {
         showGame(0);
     }
 
-    document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode); };
+    document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
     document.onmousemove = function () {
         theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
     };
@@ -306,7 +310,14 @@ function start() {
     // On the way down rather than on the way back up, so the sound of a press
     // comes before what the button does: an alert would otherwise hold it
     // until it was closed, and Exit would close the window before it played.
-    document.addEventListener("click", function (pressed) { aPressWasHeard(pressed.target); }, true);
+    // Internet Explorer 8 and older have no such thing, and asking them stopped
+    // the page with a script error on every disc opened there; they hear the
+    // press on its way up instead.
+    if (document.addEventListener) {
+        document.addEventListener("click", function (pressed) { aPressWasHeard(pressed.target); }, true);
+    } else {
+        document.attachEvent("onclick", function () { aPressWasHeard(window.event.srcElement); });
+    }
 }
 
 // ------------------------------------------------------------- the sounds
@@ -450,13 +461,21 @@ function theMouseIsOver(element) {
 // A key, from the page. True when the menu dealt with it, so the page does
 // nothing more with it: Backspace would otherwise be a step back through the
 // page's own history, and Enter a second press of a button Tab had reached.
-function aKeyWasPressed(keyCode) {
+function aKeyWasPressed(keyCode, repeated) {
     var does = whatAKeyDoes(keyCode);
-    var buttons, pressable = [], from = -1, at, next, ways;
+    var buttons, pressable = [], from = -1, at, next, ways, screen, name;
 
     if (does === "") {
         return false;
     }
+
+    // Held down, the arrows go on moving. Enter and Esc press once: held a
+    // moment too long, Enter opened a game and then started its installer.
+    if (repeated && (does === "press" || does === "back")) {
+        return true;
+    }
+
+    screen = theScreenShowing();
 
     buttons = theButtonsShowing();
 
@@ -476,7 +495,7 @@ function aKeyWasPressed(keyCode) {
 
         if (next >= 0) {
             ways[next].click();
-            afterAPress(theRowOfTheGameLeft());
+            afterAPress(theRowOfTheGameLeft(), screen, "");
         }
 
         return true;
@@ -493,8 +512,9 @@ function aKeyWasPressed(keyCode) {
         // anything else that changes the screen finds the row hidden and
         // goes to the new screen's first button.
         if (from >= 0 && pressable[from]) {
+            name = theNameOfAButton(keys.at);
             keys.at.click();
-            afterAPress(theRowOfTheGameLeft());
+            afterAPress(theRowOfTheGameLeft(), screen, name);
         }
 
         return true;
@@ -550,12 +570,48 @@ function bringIntoSight(button) {
     list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);
 }
 
+// Which screen is showing, and of which game.
+function theScreenShowing() {
+    var screens = ["chooserScreen", "whereScreen"], at;
+
+    for (at = 0; at < screens.length; at++) {
+        if (document.getElementById(screens[at]).style.display !== "none") {
+            return screens[at];
+        }
+    }
+
+    return "game " + showing;
+}
+
+// A button's id, or that of the words inside it, to find it by again when the
+// list it is in has been drawn anew. Empty when it has neither.
+function theNameOfAButton(button) {
+    return button.id || (button.firstChild && button.firstChild.id) || "";
+}
+
+function theButtonNamed(name) {
+    var found = name ? document.getElementById(name) : null;
+
+    while (found && found.tagName && !theKeysReach(found.tagName, found.className, found.id)) {
+        found = found.parentNode;
+    }
+
+    return found && found.tagName && found.offsetWidth > 0 ? found : null;
+}
+
 // After a press the screen may be another one: the keys go to the button
-// asked for when it is on screen, or else the first that can be pressed, so
-// the next arrow is not a step from somewhere no longer there.
-function afterAPress(rather) {
+// asked for when it is on screen, or else the first of the new screen, so the
+// next arrow is not a step from somewhere no longer there.
+//
+// NEVER ONTO EXIT, and never onto another button of the same screen. Copying
+// a set's discs leaves Exit the only live button for a moment, so a second
+// Enter on "Copy and install" closed the menu and took the copy with it; and
+// an add-on's list is drawn anew when one starts, so a second Enter on an
+// add-on pressed Play. With nowhere to go the keys are nowhere, and the next
+// arrow starts from the top.
+function afterAPress(rather, screen, name) {
     window.setTimeout(function () {
-        var buttons, at;
+        var buttons, at, again;
 
         if (keys.at && keys.at.offsetWidth > 0) {
             return;
@@ -567,10 +623,17 @@ function afterAPress(rather) {
             return;
         }
 
-        buttons = theButtonsShowing();
+        again = theButtonNamed(name);
+
+        if (again) {
+            theKeysGoTo(again, false);
+            return;
+        }
+
+        buttons = screen === theScreenShowing() ? [] : theButtonsShowing();
 
         for (at = 0; at < buttons.length; at++) {
-            if (canBePressed(buttons[at])) {
+            if (canBePressed(buttons[at]) && mayBeLandedOn(buttons[at].tagName, buttons[at].id)) {
                 theKeysGoTo(buttons[at], false);
                 return;
             }
@@ -627,7 +690,7 @@ function showChooser() {
         // where the column can be narrower and the text larger: a name of
         // thirteen letters in Courier New at the largest size, in the
         // narrowest column, was three pixels over and lost its last three.
-        fitTheWordsOf(document.getElementById("gameRow" + j).parentNode);
+        // Once the list has its height, below: a scrollbar takes 17 pixels.
 
         // On a set, which discs it is on, for whoever hovers over it.
         if (SET) {
@@ -636,6 +699,10 @@ function showChooser() {
     }
 
     fitTheGameList();
+
+    for (var k = 0; k < DISC.games.length; k++) {
+        fitTheWordsOf(document.getElementById("gameRow" + k).parentNode);
+    }
 }
 
 // The list gets the room above Exit and scrolls past it: see chooserListRoom.
@@ -809,14 +876,15 @@ function fitTheAddOns() {
     fitTheWordsOf(document.getElementById("doIt").parentNode);
     fitTheWordsOf(document.getElementById("removeTheCopy"));
 
+    fitAboveWhatIsBelow("addOns", "gameBelow");
+
     // And each add-on's, whose names are somebody else's and as long as
     // they like: drawn closer before the button's dots cut them. Since
-    // 2.0.7, with the column's width a choice.
+    // 2.0.7, with the column's width a choice. After the list has its height,
+    // because a scrollbar takes 17 pixels of it.
     for (var i = 0; i < addOnButtons.length; i++) {
         fitTheWordsOf(document.getElementById(addOnButtons[i]).parentNode);
     }
-
-    fitAboveWhatIsBelow("addOns", "gameBelow");
 }
 
 // A button made to hold its words: see HOW_WORDS_ARE_SQUEEZED in menu.js.
@@ -934,7 +1002,10 @@ function doTheThing() {
     // Already at it. The button is drawn dead while a set copies, joins or
     // waits for the next disc, and a press on it does nothing rather than
     // starting a second copy over the first.
-    if (SET && restoring.busy) {
+    //
+    // On any disc, not only a set's: with one game installing, Back and then
+    // another game's grey Install started a second installer on top of it.
+    if (restoring.busy) {
         return;
     }
 
@@ -1254,6 +1325,13 @@ function openTheExtras() {
 
 // The disc's own manual, from the screen that picks a game.
 function openTheDiscsManual() {
+    // Not under a copy off the same disc, as the rows of a game's screen are
+    // not: the small buttons were left live, and opening a manual there held
+    // the menu up while the drive did both.
+    if (aCopyIsReadingTheDisc()) {
+        return;
+    }
+
     var wrong = openAManual(onTheDisc(theDisc(), DISC.manual));
 
     if (wrong) {
@@ -1263,6 +1341,10 @@ function openTheDiscsManual() {
 
 // The disc's own extras, from the screen that picks a game.
 function openTheDiscsExtras() {
+    if (aCopyIsReadingTheDisc()) {
+        return;
+    }
+
     var wrong = openTheFolder(onTheDisc(theDisc(), DISC.extras));
 
     if (wrong) {
@@ -1702,6 +1784,9 @@ function showTheSet(game) {
     // page waiting on a drive the copy was reading as hard as it could. Live
     // again while the installer runs, when nothing is reading the disc.
     document.getElementById("manual").className = "btn" + (aCopyIsReadingTheDisc() ? " dead" : "");
+    document.getElementById("discManual").className = whatASmallButtonWears(aCopyIsReadingTheDisc() ? "wing dead" : "wing");
+    document.getElementById("discExtras").className = whatASmallButtonWears(aCopyIsReadingTheDisc() ? "wing dead" : "wing");
+    document.getElementById("openDisc").className = whatASmallButtonWears(aCopyIsReadingTheDisc() ? "wing dead" : "wing");
     document.getElementById("extras").className = "btn" + (aCopyIsReadingTheDisc() ? " dead" : "");
 
     // And Back, while the set is at work for this game: every button on
@@ -1992,11 +2077,16 @@ function showWhere() {
     document.getElementById("whereSays").innerText = page.says;
     document.getElementById("whereGo").innerText = page.go;
     document.getElementById("whereNote").innerText = page.note;
-    document.getElementById("whereGo").className = "btn next" + (page.short ? " dead" : "");
+    document.getElementById("whereGo").className = "btn next" + (page.short || checking ? " dead" : "");
 
     document.getElementById("gameScreen").style.display = "none";
     document.getElementById("stillWanted").style.display = "none";
     document.getElementById("whereScreen").style.display = "block";
+
+    // "Copy and install" was cut in the narrowest column at the largest size.
+    fitTheWordsOf(document.getElementById("whereGo"));
+    fitTheWordsOf(document.getElementById("whereChange"));
+    fitTheWordsOf(document.getElementById("whereCancel"));
 }
 
 // Back to the game, without having copied anything.
@@ -2345,6 +2435,7 @@ function watchTheInstaller(game, run) {
     var exeName = String(run).split("/").join(BACKSLASH).split(BACKSLASH).pop();
     var seen = false;
     var polls = 0;
+    var now;
 
     restoring.busy = true;
     restoring.installing = true;
@@ -2372,12 +2463,22 @@ function watchTheInstaller(game, run) {
         restoring.busy = false;
         restoring.installing = false;
         installed = isInstalled(game);
+        now = gameAt(DISC.games, showing);
 
         if (SET) {
             showTheSet(game);
         } else {
-            document.getElementById("doIt").innerText = whatToDoWith(game, installed);
+            document.getElementById("doIt").innerText = whatToDoWith(now, isInstalled(now));
             document.getElementById("doIt").parentNode.className = "btn next";
+        }
+
+        // Somebody went to another game while this one installed: the buttons
+        // on screen are that game's, and only the line is about this one.
+        if (now !== game) {
+            showAddOnsOf(now);
+            sayUnderneath(whatTheInstallerLeft(installed, game.name, 0, ""));
+            fitTheAddOns();
+            return;
         }
 
         // On a set as on any disc: the add-ons were drawn dead before the
@@ -2605,11 +2706,19 @@ function checkThisDisc() {
     // the check being dead under a copy, and drawn so rather than ignoring
     // a press that looks live.
     document.getElementById("doIt").parentNode.className = "btn next dead";
+    document.getElementById("whereGo").className = "btn next dead";
 
     checkTheDisc(theDisc(), sums, sayTheCheck, function (verdict) {
         checking = false;
         document.getElementById("sums").className = whatASmallButtonWears("");
         document.getElementById("doIt").parentNode.className = "btn next";
+
+        // The install page, if that is what is showing, knows whether there
+        // is room for its button to be live.
+        if (document.getElementById("whereScreen").style.display === "block") {
+            showWhere();
+        }
+
         sayTheCheck(verdict);
     });
 }
@@ -2764,6 +2873,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
 /* Grey while the check works, so a press that is already being answered
    looks taken rather than ignored. */
 #sums.busy, #sums.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }
+#discManual.dead, #discExtras.dead, #openDisc.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }
 /* The book, the pages and the open folder are Wingdings, which has been on
    every Windows since 3.1: a picture that needs no file on the disc and no
    font newer than the machine. Each says what it is when hovered, which is
@@ -2835,7 +2945,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
                 <a class="btn" id="manual" href="#" onclick="openTheManual(); return false;">Manual</a>
                 <a class="btn" id="extras" href="#" onclick="openTheExtras(); return false;">Extras</a>
                 <a class="btn" id="back" href="#" onclick="goBack(); return false;">Back</a>
-                <a class="btn" href="#" onclick="doExit(); return false;">Exit</a>
+                <a class="btn" id="gameExit" href="#" onclick="doExit(); return false;">Exit</a>
             </div>
         </div>
 

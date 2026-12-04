@@ -556,7 +556,7 @@
                         <ColumnDefinition Width="110" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Or an installed one" />
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Installed font" />
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
