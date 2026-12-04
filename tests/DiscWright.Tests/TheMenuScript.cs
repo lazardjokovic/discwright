@@ -409,6 +409,13 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("Fallout Tactics: Brotherhood of Steel", "Fallout")]
     [InlineData("Baldur's Gate: Siege of Dragonspear", "Baldur's Gate")]
     [InlineData("Commandos: Beyond the Call of Duty", "Commandos")]
+    // An edition's word first, and then a name of its own.
+    [InlineData("Tomb Raider: Anniversary", "Tomb Raider")]
+    [InlineData("Worms Ultimate Mayhem", "Worms")]
+    // Words in front, not behind.
+    [InlineData("Return to Monkey Island", "Monkey Island")]
+    [InlineData("Heroes of Might and Magic", "Might and Magic")]
+    [InlineData("Castle Wolfenstein", "Return to Castle Wolfenstein")]
     public void Never_takes_a_game_with_a_subtitle_for_the_one_without(string registry, string ours)
     {
         Assert.Equal("no", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
@@ -425,6 +432,8 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("Batman: Arkham City Game of the Year Edition", "Batman Arkham City")]
     [InlineData("Heroes of Might and Magic 3: Complete", "Heroes of Might and Magic 3")]
     [InlineData("Prince of Persia: The Sands of Time HD", "Prince of Persia The Sands of Time")]
+    [InlineData("Titan Quest Anniversary Edition", "Titan Quest")]
+    [InlineData("The Witcher: Enhanced Edition", "Witcher")]
     public void Takes_an_edition_for_the_game_it_is(string registry, string ours)
     {
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
