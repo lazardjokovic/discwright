@@ -150,7 +150,7 @@ public sealed class TheMenusKeys : IDisposable
         // Returning false keeps the page from going on with a key the menu
         // dealt with: Backspace would otherwise go back through the page's own
         // history, and Enter would press a second time.
-        Assert.Contains("document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode); };", page, StringComparison.Ordinal);
+        Assert.Contains("document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };", page, StringComparison.Ordinal);
         Assert.Contains("theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);", page, StringComparison.Ordinal);
 
         // A move, not "over": a screen drawn under a pointer standing still

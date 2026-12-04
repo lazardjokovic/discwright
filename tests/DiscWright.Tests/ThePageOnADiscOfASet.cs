@@ -948,6 +948,102 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         Assert.Equal(shown, went.Trim());
     }
 
+    private static MenuFacts TwoGames() => new(
+        "Two", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+        Games: [new MenuGame("First", "first.exe", string.Empty), new MenuGame("Second", "second.exe", string.Empty)]);
+
+    private string OnTwoGames(string folder, string test)
+    {
+        string disc = Path.Combine(_folder, folder);
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+
+        return Run(
+            PageScriptFor(TwoGames()),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            test: test).Trim();
+    }
+
+    /// <summary>
+    /// Found reviewing 2.0.7, 4 December 2026: with one game installing, Back
+    /// and then another game's grey Install started a second installer.
+    /// </summary>
+    [Fact]
+    public void A_second_installer_is_not_started_on_top_of_the_first()
+    {
+        string went = OnTwoGames(
+            "second",
+            "var started = 0; startIt = function () { started++; return null; };\n"
+            + "whereTheGameIs = function () { return null; };\n"
+            + "watchTheInstaller = function () {};\n"
+            + "showing = 1; restoring.busy = true; doTheThing(); out.push('busy=' + started);\n"
+            + "restoring.busy = false; doTheThing(); out.push('free=' + started);\n"
+            + "WScript.Echo(out.join(','));\n");
+
+        Assert.Equal("busy=0,free=1", went);
+    }
+
+    /// <summary>
+    /// The same review: held a moment too long, Enter opened a game and then
+    /// started its installer. The arrows go on moving.
+    /// </summary>
+    [Fact]
+    public void A_held_key_presses_once_and_goes_on_moving()
+    {
+        string went = OnTwoGames(
+            "held",
+            "var clicks = 0, one = { tagName: 'A', className: 'btn', id: 'one', offsetWidth: 9, click: function () { clicks++; },\n"
+            + "  setAttribute: function () {}, removeAttribute: function () {}, parentNode: null };\n"
+            + "theButtonsShowing = function () { return [one]; }; afterAPress = function () {};\n"
+            + "aButtonHasTheFocus = function () { return false; }; theRowOfTheGameLeft = function () { return null; };\n"
+            + "keys.at = one;\n"
+            + "out.push(aKeyWasPressed(13, false) + ' ' + clicks);\n"
+            + "out.push(aKeyWasPressed(13, true) + ' ' + clicks);\n"
+            + "keys.at = null; aKeyWasPressed(40, true); out.push('moved ' + (keys.at === one));\n"
+            + "WScript.Echo(out.join(','));\n");
+
+        Assert.Equal("true 1,true 1,moved true", went);
+    }
+
+    /// <summary>
+    /// The same review: a second Enter on "Copy and install" closed the menu
+    /// and killed the copy, and a second one on an add-on pressed Play.
+    /// </summary>
+    [Theory]
+    // Another screen: its first button, and never Exit or a small button.
+    [InlineData("game 0", "game 1", "a('doItBox'), a('gameExit')", "doItBox")]
+    [InlineData("whereScreen", "game 0", "a('gameExit'), d('mute')", "none")]
+    // The same screen drawn anew: nowhere, rather than the button above.
+    [InlineData("game 0", "game 0", "a('doItBox'), a('gameExit')", "none")]
+    public void The_keys_land_on_a_new_screens_first_button_and_never_on_Exit(string before, string now, string buttons, string landed)
+    {
+        string went = OnTwoGames(
+            "landed",
+            "function it(tag, id) { return { tagName: tag, className: 'btn', id: id, offsetWidth: 9, setAttribute: function () {}, removeAttribute: function () {} }; }\n"
+            + "function a(id) { return it('A', id); } function d(id) { return it('DIV', id); }\n"
+            + "window.setTimeout = function (then) { then(); };\n"
+            + "theScreenShowing = function () { return '" + now + "'; };\n"
+            + "theButtonsShowing = function () { return [" + buttons + "]; };\n"
+            + "keys.at = null; afterAPress(null, '" + before + "', '');\n"
+            + "WScript.Echo(keys.at ? keys.at.id : 'none');\n");
+
+        Assert.Equal(landed, went);
+    }
+
+    [Fact]
+    public void The_discs_own_small_buttons_leave_a_disc_being_copied_alone()
+    {
+        string went = OnTwoGames(
+            "alone",
+            "var opened = 0; openAManual = openTheFolder = function () { opened++; return null; };\n"
+            + "aCopyIsReadingTheDisc = function () { return true; };\n"
+            + "openTheDiscsManual(); openTheDiscsExtras(); openTheDiscItself(); out.push(opened);\n"
+            + "aCopyIsReadingTheDisc = function () { return false; };\n"
+            + "openTheDiscsManual(); openTheDiscsExtras(); openTheDiscItself(); out.push(opened);\n"
+            + "WScript.Echo(out.join(','));\n");
+
+        Assert.Equal("0,3", went);
+    }
+
     [Fact]
     public void Checks_the_disc_from_the_button_beside_the_mute()
     {

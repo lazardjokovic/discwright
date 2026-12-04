@@ -156,6 +156,10 @@ public sealed class TheMenusSounds : IDisposable
             "document.addEventListener(\"click\", function (pressed) { aPressWasHeard(pressed.target); }, true);",
             page,
             StringComparison.Ordinal);
+
+        // Asked for first: Internet Explorer 8 has none, and stopped the page
+        // with a script error on every disc.
+        Assert.Contains("if (document.addEventListener) {", page, StringComparison.Ordinal);
         Assert.Contains("if (isAButtonThatPresses(element.tagName, element.className, element.id)) {", page, StringComparison.Ordinal);
         Assert.Contains("sound(sounds.press);", page, StringComparison.Ordinal);
     }

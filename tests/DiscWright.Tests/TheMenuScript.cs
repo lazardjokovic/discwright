@@ -412,6 +412,12 @@ public sealed class TheMenuScript : IDisposable
     // An edition's word first, and then a name of its own.
     [InlineData("Tomb Raider: Anniversary", "Tomb Raider")]
     [InlineData("Worms Ultimate Mayhem", "Worms")]
+    // A remake, sold beside the original with an installer of its own.
+    [InlineData("Baldur's Gate: Enhanced Edition", "Baldur's Gate")]
+    [InlineData("Mafia: Definitive Edition", "Mafia")]
+    [InlineData("Mafia Trilogy", "Mafia: Definitive Edition")]
+    [InlineData("Shadow Warrior Classic Redux", "Shadow Warrior")]
+    [InlineData("System Shock", "System Shock: Enhanced Edition")]
     // Words in front, not behind.
     [InlineData("Return to Monkey Island", "Monkey Island")]
     [InlineData("Heroes of Might and Magic", "Might and Magic")]
@@ -426,14 +432,13 @@ public sealed class TheMenuScript : IDisposable
     /// which edition it is.
     /// </summary>
     [Theory]
-    [InlineData("Baldur's Gate: Enhanced Edition", "Baldur's Gate")]
-    [InlineData("The Witcher", "The Witcher Enhanced Edition Director's Cut")]
+    [InlineData("The Witcher: Enhanced Edition", "The Witcher Enhanced Edition Director's Cut")]
+    [InlineData("Disco Elysium - The Final Cut", "Disco Elysium")]
     [InlineData("Fallout: New Vegas Ultimate Edition", "Fallout New Vegas")]
     [InlineData("Batman: Arkham City Game of the Year Edition", "Batman Arkham City")]
     [InlineData("Heroes of Might and Magic 3: Complete", "Heroes of Might and Magic 3")]
-    [InlineData("Prince of Persia: The Sands of Time HD", "Prince of Persia The Sands of Time")]
     [InlineData("Titan Quest Anniversary Edition", "Titan Quest")]
-    [InlineData("The Witcher: Enhanced Edition", "Witcher")]
+    [InlineData("The Elder Scrolls: Arena", "Elder Scrolls Arena")]
     public void Takes_an_edition_for_the_game_it_is(string registry, string ours)
     {
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
