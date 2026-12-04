@@ -2775,6 +2775,69 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal(holding == "a used CD-RW", window.CanErase);
     }
 
+    /// <summary>
+    /// Found reviewing 2.0.7, 4 December 2026: the plan was not made again, so
+    /// a manual too big for the disc left Build live, and clearing one left the
+    /// refusal up and Build dead until something else was touched.
+    /// </summary>
+    [Theory]
+    [InlineData("manual")]
+    [InlineData("extras")]
+    [InlineData("music")]
+    [InlineData("move")]
+    [InlineData("press")]
+    [InlineData("background")]
+    public void Whatever_else_goes_on_the_disc_is_planned_for_at_once(string what)
+    {
+        MakeADisc window = New();
+        window.Add(AGame("Hollow Knight", 2500));
+        window.Medium = ADiscHolding(3000);
+
+        string before = Said();
+
+        Put(@"C:\somewhere\thing");
+        string with = Said();
+        Assert.NotEqual(before, with);
+
+        // The same as a plan made from nothing, rather than merely different.
+        window.Label += "X";
+        Assert.Equal(with, Said());
+
+        Put(null);
+        Assert.Equal(before, Said());
+
+        string Said() => window.WhatItWillMake + "|" + window.WhyNot?.Headline + "|" + window.CanMakeIt;
+
+        void Put(string? path)
+        {
+            switch (what)
+            {
+                case "manual": window.Manual = path; break;
+                case "extras": window.ExtrasFolder = path; break;
+                case "music": window.Music = path; break;
+                case "move": window.MoveSound = path; break;
+                case "press": window.PressSound = path; break;
+                default: window.Background = path; break;
+            }
+        }
+    }
+
+    /// <summary>The same review: the next game's menu was headed with the last one's words.</summary>
+    [Fact]
+    public void Start_again_takes_the_menus_heading_and_leaves_the_rest_of_its_look()
+    {
+        MakeADisc window = New();
+        window.Add(AGame("Hollow Knight", 1000));
+        window.MenuHeading = "Hallownest";
+        window.ListOnTheLeft = true;
+
+        window.StartAgain();
+
+        Assert.Equal(string.Empty, window.MenuHeading);
+        Assert.Null(window.Options.LookOrPlain.Heading);
+        Assert.True(window.ListOnTheLeft);
+    }
+
     [Fact]
     public void The_menus_sounds_go_into_the_project_and_Start_again_takes_them_away()
     {

@@ -45,6 +45,13 @@ public sealed class WindowsImages : IImages
         {
             return new ImageFacts(false, 0, 0, "Windows cannot read that file as an image.");
         }
+        catch (Exception shut) when (shut is IOException or UnauthorizedAccessException)
+        {
+            // Held by another program, in the cloud and not on this PC, or not
+            // this person's to read: a sentence, rather than the crash box.
+            return new ImageFacts(false, 0, 0,
+                "Windows could not open that file. Another program may be using it, or it may not be downloaded yet.");
+        }
     }
 
     /// <summary>

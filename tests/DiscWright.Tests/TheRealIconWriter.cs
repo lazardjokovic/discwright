@@ -45,6 +45,22 @@ public sealed class TheRealIconWriter : IDisposable
         Assert.True(icon.Width > 0);
     }
 
+    /// <summary>
+    /// Found reviewing 2.0.7, 4 December 2026: a picture another program held
+    /// brought up the box for a crash when it was chosen.
+    /// </summary>
+    [Fact]
+    public void A_picture_another_program_holds_is_refused_in_a_sentence()
+    {
+        string picture = APicture(64, 64);
+
+        using FileStream held = new(picture, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        ImageFacts facts = new WindowsImages().Read(picture);
+
+        Assert.False(facts.Readable);
+        Assert.Contains("could not open that file", facts.Why, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Carries_every_size_Explorer_asks_for()
     {
