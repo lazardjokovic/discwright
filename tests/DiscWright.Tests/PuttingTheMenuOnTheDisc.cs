@@ -551,7 +551,7 @@ public class PuttingTheMenuOnTheDisc
         // And a way to turn it off, which is the first thing anybody wants
         // from a disc that starts playing music at them.
         Assert.Contains("id=\"mute\"", page, StringComparison.Ordinal);
-        Assert.Contains("toggleMusic()", page, StringComparison.Ordinal);
+        Assert.Contains("toggleTheSound()", page, StringComparison.Ordinal);
 
         // Started when the page opens. The player can be in the file and
         // never asked to do anything, which is a menu that silently does

@@ -59,7 +59,11 @@ var WHERE = null;
 
 // The Media Player control, once there is one, and whether it is sounding.
 var player = null;
-var playing = false;
+
+// Whether the menu has been asked to be quiet: the music and its own sounds
+// alike, the owner's choice of 4 December 2026. Somebody who presses the note
+// wants quiet, not a tune exchanged for clicks.
+var quiet = false;
 
 function theDisc() {
     if (WHERE === null) {
@@ -317,6 +321,18 @@ function loadTheSounds() {
 
     sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make);
     sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make);
+
+    // A disc with sounds and no music has something to turn off too.
+    if (sounds.move || sounds.press) {
+        document.getElementById("mute").style.display = "block";
+    }
+}
+
+// One of the sounds, unless the menu has been asked to be quiet.
+function sound(which) {
+    if (!quiet) {
+        playASound(which);
+    }
 }
 
 // Anything pressed, by the mouse, by Enter, by Esc or by Tab and Enter: all
@@ -326,7 +342,7 @@ function loadTheSounds() {
 function aPressWasHeard(element) {
     while (element && element.tagName) {
         if (isAButtonThatPresses(element.tagName, element.className, element.id)) {
-            playASound(sounds.press);
+            sound(sounds.press);
             return;
         }
 
@@ -391,7 +407,7 @@ function theKeysGoTo(button, heard) {
     }
 
     if (heard && button && button !== keys.at && canBePressed(button)) {
-        playASound(sounds.move);
+        sound(sounds.move);
     }
 
     keys.at = button;
@@ -2471,7 +2487,6 @@ function startTheMusic() {
         player.settings.volume = 55;
         player.URL = where;
         player.controls.play();
-        playing = true;
     } catch (noPlayer) {
         // No Media Player on this machine. The menu is silent and everything
         // else about it works, which is better than a disc that will not open
@@ -2483,20 +2498,23 @@ function startTheMusic() {
     button.style.display = "block";
 }
 
-function toggleMusic() {
-    if (!player) {
-        return;
+// The note in the corner: the music and the menu's own sounds, off and on
+// together. The press that asks for quiet is cut short with the rest.
+function toggleTheSound() {
+    quiet = !quiet;
+    document.getElementById("mute").className = whatASmallButtonWears(quiet ? "off" : "");
+
+    if (quiet) {
+        stopASound(sounds.move);
+        stopASound(sounds.press);
     }
 
     try {
-        if (playing) {
+        if (player && quiet) {
             player.controls.pause();
-        } else {
+        } else if (player) {
             player.controls.play();
         }
-
-        playing = !playing;
-        document.getElementById("mute").className = whatASmallButtonWears(playing ? "" : "off");
     } catch (wentWrong) {
         // Pausing a tune is not worth a message.
     }
@@ -2845,8 +2863,8 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
     <!-- The small buttons, in the order they sit. Each is hidden until the
          disc has what it is for, and placeTheCornerButtons lays out the ones
          showing. -->
-    <div id="mute" class="corner" style="display: none" title="Music on or off"
-         onclick="toggleMusic(); return false;">&#9835;</div>
+    <div id="mute" class="corner" style="display: none" title="Sound on or off"
+         onclick="toggleTheSound(); return false;">&#9835;</div>
 
     <div id="sums" class="corner" style="display: none" title="Check every file against what was burned"
          onclick="checkThisDisc(); return false;">&#10003;</div>

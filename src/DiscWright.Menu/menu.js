@@ -1406,6 +1406,18 @@ function playASound(player) {
     }
 }
 
+// Cuts a sound short, when the menu is asked to be quiet.
+function stopASound(player) {
+    if (!player) {
+        return;
+    }
+
+    try {
+        player.controls.stop();
+    } catch (wentWrong) {
+    }
+}
+
 // How far a list has to scroll to bring a button into sight: negative up,
 // positive down, nothing when it is already wholly in sight. The edges are
 // where each is on the screen. A button taller than the list is brought to

@@ -157,7 +157,7 @@ public sealed class TheMenusSounds : IDisposable
             page,
             StringComparison.Ordinal);
         Assert.Contains("if (isAButtonThatPresses(element.tagName, element.className, element.id)) {", page, StringComparison.Ordinal);
-        Assert.Contains("playASound(sounds.press);", page, StringComparison.Ordinal);
+        Assert.Contains("sound(sounds.press);", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class TheMenusSounds : IDisposable
         string page = ThePage();
 
         Assert.Contains(
-            "if (heard && button && button !== keys.at && canBePressed(button)) {\n        playASound(sounds.move);",
+            "if (heard && button && button !== keys.at && canBePressed(button)) {\n        sound(sounds.move);",
             page,
             StringComparison.Ordinal);
 
