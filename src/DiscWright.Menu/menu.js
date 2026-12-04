@@ -330,38 +330,38 @@ function isASequelsWord(word) {
 }
 
 // Whether the words after a game's name only say which edition of it this is:
-// nothing at all, "Enhanced Edition", "Director's Cut", "Game of the Year",
-// "20th Anniversary World Tour", or one name of its own and then "Edition",
-// as in "Atomic Edition" and "Voidheart Edition".
+// nothing at all, "Gold", "Game of the Year", "Enhanced Edition Director's
+// Cut", "20th Anniversary World Tour", or one name of its own and then
+// "Edition" or "Cut", as in "Atomic Edition".
 //
 // Anything else is another game. A number was not enough to say so: with
 // Duke Nukem: Manhattan Project or Duke Nukem Forever installed, a disc's
-// Duke Nukem said Play and would have started that one instead, and Fallout
-// would have started Fallout: New Vegas. Found checking the fix for xniwo's
-// Duke Nukem 2, discwright#98, 2 December 2026. A word only counts at the
-// start, so "New Vegas Ultimate Edition" is still New Vegas.
+// Duke Nukem said Play and would have started that one instead. Found checking
+// the fix for xniwo's Duke Nukem 2, discwright#98, 2 December 2026.
+//
+// EVERY WORD, not the first: judged by the first alone, Worms Ultimate Mayhem
+// was an edition of Worms. And "Anniversary" needs its ordinal or "Edition",
+// because Tomb Raider: Anniversary is not Tomb Raider.
 function onlyNamesAnEdition(after) {
-    var first;
+    var at = 0;
 
-    if (after.length === 0) {
-        return true;
+    while (at < after.length) {
+        if (/^[0-9]+(st|nd|rd|th)$/.test(after[at]) && after[at + 1] === "anniversary") {
+            return true;
+        }
+
+        if (after.slice(at, at + 4).join(" ") === "game of the year") {
+            at += 4;
+        } else if (/^(edition|enhanced|complete|gold|goty|definitive|remastered|remaster|classic|deluxe|redux|hd)$/.test(after[at])) {
+            at += 1;
+        } else if (/^(edition|cut)$/.test(after[at + 1] || "")) {
+            at += 2;
+        } else {
+            return false;
+        }
     }
 
-    first = after[0];
-
-    if (/^[0-9]+(st|nd|rd|th)$/.test(first)) {
-        return true;
-    }
-
-    if (/^(edition|enhanced|directors|complete|gold|goty|definitive|remastered|remaster|anniversary|classic|deluxe|ultimate|special|collectors|premium|expanded|extended|redux|hd)$/.test(first)) {
-        return true;
-    }
-
-    if (after.length >= 4 && first === "game" && after[1] === "of" && after[2] === "the" && after[3] === "year") {
-        return true;
-    }
-
-    return after.length >= 2 && /^(edition|cut)$/.test(after[1]);
+    return true;
 }
 
 // Where the words of the shorter name sit, whole and in order, inside the
@@ -402,6 +402,10 @@ function whereTheWordsSit(shorter, longer) {
 //
 //   NOR ACROSS A SUBTITLE. What follows the shorter name may only say which
 //   edition it is, so "Duke Nukem" is not "Duke Nukem: Manhattan Project".
+//
+//   NOR WITH WORDS IN FRONT, except "The": "Monkey Island" is not "Return to
+//   Monkey Island". Both names are GOG's own, the disc's read off the
+//   installer, so a name that has to be guessed at this far is rare.
 function howSureTheSameGame(registryName, ourName) {
     var theirs = wordsOfAName(registryName);
     var ours = wordsOfAName(ourName);
@@ -429,6 +433,11 @@ function howSureTheSameGame(registryName, ourName) {
     at = whereTheWordsSit(shorter, longer);
 
     if (at < 0) {
+        return 0;
+    }
+
+    // Nor with words in front: see above.
+    if (at > 1 || (at === 1 && longer[0] !== "the")) {
         return 0;
     }
 
