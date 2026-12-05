@@ -70,6 +70,14 @@ public static class DiscOverhead
         if (artwork.BackgroundPath is not null)
         {
             bytes += 2 * sizeOf(artwork.BackgroundPath);
+
+            // And the most its pictures may take, when it moves. Twice the
+            // file is not enough for them: xniwo's 2.3 MB WebP of 64 pictures
+            // is 6 MB of JPEGs at the menu's size.
+            if (artwork.BackgroundMoves)
+            {
+                bytes += MovingBackground.MostBytes;
+            }
         }
 
         // The menu's own font, on every disc. At its own

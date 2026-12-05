@@ -5424,7 +5424,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         new(Label,
             _games,
             Options,
-            Artwork: _artwork,
+
+            // Whether the background moves is the file's to say, asked here
+            // so the plan, the preview and the build all hear the same.
+            Artwork: _artwork is { BackgroundPath: string background }
+                ? _artwork with { BackgroundMoves = _machine.Pictures.MotionOf(background) is not null }
+                : _artwork,
             Extras: _manual is null && _extrasFolder is null && _loose.Count == 0 && _music is null
                 && _moveSound is null && _pressSound is null
                 ? null

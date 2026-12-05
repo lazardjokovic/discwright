@@ -43,6 +43,12 @@ namespace DiscWright.Core;
 /// nothing for the middle. It belongs to the picture: choosing another
 /// picture takes it off, and no other way to fit reads it.
 /// </param>
+/// <param name="BackgroundMoves">
+/// Whether the background is an animation, so the disc's plan sets aside
+/// room for its pictures: see <see cref="MovingBackground"/>. Learned from
+/// the file each time the window makes the project, and never saved,
+/// because it is the file's to say.
+/// </param>
 public sealed record DiscArtwork(
     string? IconPath = null,
     string? BackgroundPath = null,
@@ -52,7 +58,8 @@ public sealed record DiscArtwork(
     string? BackgroundColour = null,
     BackgroundFit? Shape = null,
     KeptPart? Kept = null,
-    string? MenuFontPath = null)
+    string? MenuFontPath = null,
+    bool BackgroundMoves = false)
 {
     /// <summary>The part of the background that is kept, the middle when none was chosen.</summary>
     public KeptPart WhatIsKept => Kept ?? KeptPart.TheMiddle;

@@ -73,6 +73,26 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
                 MenuHeight,
                 artwork.HowItFits,
                 artwork.Kept);
+
+            // And when it moves, each of its kept pictures beside it, fitted
+            // the same way. The still one stays: it is what the menu is drawn
+            // on until they have all loaded. See MovingBackground.
+            IReadOnlyList<KeptPicture> moving = MovingBackground.Keeping(
+                images.MotionOf(artwork.BackgroundPath)?.Milliseconds ?? []);
+
+            if (moving.Count > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+
+                images.WriteMovingBackground(
+                    artwork.BackgroundPath,
+                    moving,
+                    number => context.On(MenuFolder + Separator + MovingBackground.NameOf(number)),
+                    MenuWidth,
+                    MenuHeight,
+                    artwork.HowItFits,
+                    artwork.Kept);
+            }
         }
 
         // A font of somebody's own, beside the menu that is written in it.

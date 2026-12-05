@@ -46,38 +46,44 @@ internal static class PicturesGdiCannotRead
                 return null;
             }
 
-            System.Windows.Media.Imaging.FormatConvertedBitmap pixels = new(
-                decoder.Frames[0], WicFormats.Bgra32, null, 0);
-
-            int width = pixels.PixelWidth;
-            int height = pixels.PixelHeight;
-            int stride = width * 4;
-            byte[] bytes = new byte[stride * height];
-            pixels.CopyPixels(bytes, stride, 0);
-
-            GdiBitmap bitmap = new(width, height, GdiFormat.Format32bppArgb);
-            System.Drawing.Imaging.BitmapData into = bitmap.LockBits(
-                new GdiRectangle(0, 0, width, height), GdiLock.WriteOnly, GdiFormat.Format32bppArgb);
-
-            try
-            {
-                // Row by row, because GDI+ may pad a row to a stride of its own.
-                for (int row = 0; row < height; row++)
-                {
-                    Marshal.Copy(bytes, row * stride, into.Scan0 + (row * into.Stride), stride);
-                }
-            }
-            finally
-            {
-                bitmap.UnlockBits(into);
-            }
-
-            return bitmap;
+            return AsGdi(decoder.Frames[0]);
         }
         catch (Exception unreadable) when (unreadable is NotSupportedException or FileFormatException
             or COMException or ArgumentException or InvalidOperationException or OverflowException)
         {
             return null;
         }
+    }
+
+    /// <summary>One picture WIC read, as a GDI+ bitmap to draw with.</summary>
+    internal static GdiBitmap AsGdi(System.Windows.Media.Imaging.BitmapSource picture)
+    {
+        System.Windows.Media.Imaging.FormatConvertedBitmap pixels = new(
+            picture, WicFormats.Bgra32, null, 0);
+
+        int width = pixels.PixelWidth;
+        int height = pixels.PixelHeight;
+        int stride = width * 4;
+        byte[] bytes = new byte[stride * height];
+        pixels.CopyPixels(bytes, stride, 0);
+
+        GdiBitmap bitmap = new(width, height, GdiFormat.Format32bppArgb);
+        System.Drawing.Imaging.BitmapData into = bitmap.LockBits(
+            new GdiRectangle(0, 0, width, height), GdiLock.WriteOnly, GdiFormat.Format32bppArgb);
+
+        try
+        {
+            // Row by row, because GDI+ may pad a row to a stride of its own.
+            for (int row = 0; row < height; row++)
+            {
+                Marshal.Copy(bytes, row * stride, into.Scan0 + (row * into.Stride), stride);
+            }
+        }
+        finally
+        {
+            bitmap.UnlockBits(into);
+        }
+
+        return bitmap;
     }
 }

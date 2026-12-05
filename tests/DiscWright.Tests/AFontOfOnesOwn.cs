@@ -707,8 +707,12 @@ public sealed class AFontOfOnesOwn : IDisposable
         string builder = File.ReadAllText(Repository.File("src", "DiscWright.Staging", "DiscBuilder.cs"));
         string preview = File.ReadAllText(Repository.File("src", "DiscWright.Staging", "APreviewOfTheMenu.cs"));
 
-        Assert.Contains("new WriteTheMenuStep(fonts: fonts)", builder, StringComparison.Ordinal);
-        Assert.Contains("new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts)", preview, StringComparison.Ordinal);
+        // And what reads pictures beside it, since 2.0.7: see AMovingBackground.
+        Assert.Contains("new WriteTheMenuStep(fonts: fonts, pictures: images)", builder, StringComparison.Ordinal);
+        Assert.Contains(
+            "new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures)",
+            preview,
+            StringComparison.Ordinal);
     }
 
     // ------------------------------------------------------ the font's capitals
