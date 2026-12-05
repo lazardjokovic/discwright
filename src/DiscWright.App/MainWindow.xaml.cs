@@ -1067,7 +1067,21 @@ public partial class MainWindow : Window
         // and one still playing its tune holds a file in the folder this
         // preview is about to empty (discwright#98, 15 November).
         _previews.CloseTheLast();
-        _screen.PreviewTheMenu(into);
+
+        // The pointer says it is working. A background that moves has each of
+        // its pictures drawn first: xniwo's 64 took 3.4 seconds through this
+        // button on 5 December 2026, and a window that sits that long with an
+        // arrow on it looks as if the press was never heard.
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+
+        try
+        {
+            _screen.PreviewTheMenu(into);
+        }
+        finally
+        {
+            System.Windows.Input.Mouse.OverrideCursor = null;
+        }
 
         if (_screen.ItWentWrong is Refusal refusal)
         {

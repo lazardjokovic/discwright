@@ -426,6 +426,22 @@ public sealed class AMovingBackground : IDisposable
     }
 
     [Fact]
+    public void The_pointer_waits_while_the_preview_draws_the_pictures()
+    {
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"))
+            .Replace("\r\n", "\n", StringComparison.Ordinal);
+        string handler = window[window.IndexOf("private void PreviewTheMenu(", StringComparison.Ordinal)..];
+        handler = handler[..handler.IndexOf("\n    }\n", StringComparison.Ordinal)];
+
+        int waits = handler.IndexOf("Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;", StringComparison.Ordinal);
+        int writes = handler.IndexOf("_screen.PreviewTheMenu(into);", StringComparison.Ordinal);
+        int stops = handler.IndexOf("Mouse.OverrideCursor = null;", StringComparison.Ordinal);
+
+        Assert.True(waits > 0 && writes > waits && stops > writes, "the preview is not written under a waiting pointer");
+        Assert.Contains("finally\n        {\n            System.Windows.Input.Mouse.OverrideCursor = null;", handler, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_plan_sets_aside_room_for_the_pictures()
     {
         DiscProject still = new("A DISC", [], new DiscOptions(), Artwork: new DiscArtwork(BackgroundPath: @"C:\art\back.webp"));
