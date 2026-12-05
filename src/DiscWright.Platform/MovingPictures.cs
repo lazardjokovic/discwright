@@ -1,0 +1,262 @@
+using System.Drawing;
+using System.Runtime.InteropServices;
+
+using DiscWright.Core;
+
+using GdiBitmap = System.Drawing.Bitmap;
+using GdiFormat = System.Drawing.Imaging.PixelFormat;
+using GdiLock = System.Drawing.Imaging.ImageLockMode;
+using WicDecoder = System.Windows.Media.Imaging.BitmapDecoder;
+using WicFormats = System.Windows.Media.PixelFormats;
+using WicFrame = System.Windows.Media.Imaging.BitmapFrame;
+using WicMetadata = System.Windows.Media.Imaging.BitmapMetadata;
+
+namespace DiscWright.Platform;
+
+/// <summary>
+/// Reads the pictures of an animated GIF or WebP, and how long each shows.
+/// </summary>
+/// <remarks>
+/// <para>
+/// Both through WIC, the decoder Windows itself shows pictures with. Not
+/// GDI+ for a GIF, although it reads them: measured on 5 December 2026, it
+/// counted one picture in a two-picture GIF whose first had no timing block,
+/// which WIC and every browser count as two, and it reports a loop count for
+/// a GIF that has none.
+/// </para>
+/// <para>
+/// A WebP's pictures come out of WIC whole, measured the same day with a WebP
+/// whose second picture is stored as a square in the middle and read back
+/// with the first picture's colour in its corner. A GIF's come out as they
+/// are stored, often a small patch, so they are laid on one another here as
+/// the GIF says, which is what <see cref="TheGifsPictures"/> is for.
+/// </para>
+/// <para>
+/// Only these two move. A TIFF can carry several pages and is not an
+/// animation, so a picture moves only when its file gives each picture a time
+/// (a WebP) or is a GIF.
+/// </para>
+/// </remarks>
+internal static class MovingPictures
+{
+    /// <summary>How a picture moves, or null when it is still or not a GIF or WebP.</summary>
+    internal static PictureMotion? MotionOf(string path)
+    {
+        using FileStream file = File.OpenRead(path);
+        WicDecoder decoder;
+
+        try
+        {
+            decoder = Decoded(file);
+        }
+        catch (Exception unreadable) when (unreadable is NotSupportedException or FileFormatException
+            or COMException or ArgumentException or InvalidOperationException or OverflowException)
+        {
+            return null;
+        }
+
+        if (decoder.Frames.Count < 2)
+        {
+            return null;
+        }
+
+        if (IsAGif(decoder))
+        {
+            // Hundredths of a second, and none at all where a picture has no
+            // timing block. MovingBackground turns nothing into a tenth.
+            List<int> hundredths = [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)];
+
+            return new PictureMotion(hundredths, LoopsOfAGif(decoder));
+        }
+
+        List<int> milliseconds = [];
+
+        foreach (WicFrame frame in decoder.Frames)
+        {
+            // A time on every picture, or it is pages rather than an animation.
+            if (Number(frame, "/ANMF/FrameDuration") is not int time)
+            {
+                return null;
+            }
+
+            milliseconds.Add(time);
+        }
+
+        return new PictureMotion(
+            milliseconds,
+            decoder.Metadata is WicMetadata whole && Number(whole, "/ANIM/LoopCount") is int loops ? loops : 0);
+    }
+
+    /// <summary>
+    /// Hands over each kept picture in turn, whole, and disposes of it after.
+    /// </summary>
+    internal static void EachOf(string path, IReadOnlyList<KeptPicture> pictures, Action<Image> use)
+    {
+        using FileStream file = File.OpenRead(path);
+        WicDecoder decoder = Decoded(file);
+        HashSet<int> wanted = [.. pictures.Select(picture => picture.From)];
+
+        if (IsAGif(decoder))
+        {
+            // Every picture is laid down in turn, kept or not, because each
+            // is drawn on what the ones before it left.
+            TheGifsPictures(decoder, (at, whole) =>
+            {
+                if (wanted.Contains(at))
+                {
+                    use(whole);
+                }
+            });
+
+            return;
+        }
+
+        foreach (KeptPicture picture in pictures)
+        {
+            using GdiBitmap whole = PicturesGdiCannotRead.AsGdi(decoder.Frames[picture.From]);
+            use(whole);
+        }
+    }
+
+    private static WicDecoder Decoded(Stream file) =>
+        WicDecoder.Create(
+            file,
+            System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+            System.Windows.Media.Imaging.BitmapCacheOption.None);
+
+    private static bool IsAGif(WicDecoder decoder) => decoder is System.Windows.Media.Imaging.GifBitmapDecoder;
+
+    /// <summary>
+    /// How many times a GIF plays: what its NETSCAPE2.0 block says, nought
+    /// being for ever, and once when it has none, as browsers show it.
+    /// </summary>
+    private static int LoopsOfAGif(WicDecoder decoder)
+    {
+        try
+        {
+            if (decoder.Metadata is WicMetadata whole
+                && whole.GetQuery("/appext/Application") is byte[] application
+                && System.Text.Encoding.ASCII.GetString(application) is "NETSCAPE2.0" or "ANIMEXTS1.0"
+                && whole.GetQuery("/appext/Data") is byte[] { Length: >= 4 } data
+                && data[1] == 1)
+            {
+                return data[2] | (data[3] << 8);
+            }
+        }
+        catch (Exception notThere) when (notThere is NotSupportedException or ArgumentException
+            or InvalidOperationException or COMException)
+        {
+        }
+
+        return 1;
+    }
+
+    /// <summary>
+    /// A GIF's pictures, each laid on what came before it as the GIF says,
+    /// whole and the size of the GIF itself.
+    /// </summary>
+    /// <remarks>
+    /// What a picture leaves for the next is its disposal: left where it is
+    /// (0 and 1), cleared to nothing (2), or put back as it was before it was
+    /// drawn (3). Cleared to nothing rather than to the GIF's background
+    /// colour, which is what browsers do and so what its maker saw.
+    /// </remarks>
+    private static void TheGifsPictures(WicDecoder decoder, Action<int, GdiBitmap> each)
+    {
+        int width = decoder.Metadata is WicMetadata whole && Number(whole, "/logscrdesc/Width") is int w and > 0
+            ? w
+            : decoder.Frames[0].PixelWidth;
+        int height = decoder.Metadata is WicMetadata again && Number(again, "/logscrdesc/Height") is int h and > 0
+            ? h
+            : decoder.Frames[0].PixelHeight;
+
+        int[] canvas = new int[width * height];
+
+        for (int at = 0; at < decoder.Frames.Count; at++)
+        {
+            WicFrame frame = decoder.Frames[at];
+            int left = Number(frame, "/imgdesc/Left") ?? 0;
+            int top = Number(frame, "/imgdesc/Top") ?? 0;
+            int disposal = Number(frame, "/grctlext/Disposal") ?? 0;
+            int[]? before = disposal == 3 ? (int[])canvas.Clone() : null;
+
+            System.Windows.Media.Imaging.FormatConvertedBitmap pixels = new(frame, WicFormats.Bgra32, null, 0);
+            int patchWidth = pixels.PixelWidth;
+            int patchHeight = pixels.PixelHeight;
+            int[] patch = new int[patchWidth * patchHeight];
+            pixels.CopyPixels(patch, patchWidth * 4, 0);
+
+            // Only where the patch is not see-through: a GIF's pixel is
+            // either there or not, so this is all the blending it needs.
+            for (int y = 0; y < patchHeight; y++)
+            {
+                for (int x = 0; x < patchWidth; x++)
+                {
+                    int pixel = patch[(y * patchWidth) + x];
+
+                    if (((pixel >>> 24) & 0xFF) != 0 && left + x < width && top + y < height)
+                    {
+                        canvas[((top + y) * width) + left + x] = pixel;
+                    }
+                }
+            }
+
+            using (GdiBitmap shown = AsABitmap(canvas, width, height))
+            {
+                each(at, shown);
+            }
+
+            if (disposal == 2)
+            {
+                for (int y = top; y < Math.Min(height, top + patchHeight); y++)
+                {
+                    Array.Clear(canvas, (y * width) + left, Math.Max(0, Math.Min(patchWidth, width - left)));
+                }
+            }
+            else if (before is not null)
+            {
+                canvas = before;
+            }
+        }
+    }
+
+    private static GdiBitmap AsABitmap(int[] pixels, int width, int height)
+    {
+        GdiBitmap bitmap = new(width, height, GdiFormat.Format32bppArgb);
+        System.Drawing.Imaging.BitmapData into = bitmap.LockBits(
+            new Rectangle(0, 0, width, height), GdiLock.WriteOnly, GdiFormat.Format32bppArgb);
+
+        try
+        {
+            for (int row = 0; row < height; row++)
+            {
+                Marshal.Copy(pixels, row * width, into.Scan0 + (row * into.Stride), width);
+            }
+        }
+        finally
+        {
+            bitmap.UnlockBits(into);
+        }
+
+        return bitmap;
+    }
+
+    private static int? Number(WicFrame frame, string query) =>
+        frame.Metadata is WicMetadata said ? Number(said, query) : null;
+
+    private static int? Number(WicMetadata metadata, string query)
+    {
+        try
+        {
+            return metadata.GetQuery(query) is { } value and not byte[]
+                ? Convert.ToInt32(value, System.Globalization.CultureInfo.InvariantCulture)
+                : null;
+        }
+        catch (Exception notThere) when (notThere is NotSupportedException or ArgumentException
+            or InvalidOperationException or COMException or FormatException or InvalidCastException
+            or OverflowException)
+        {
+            return null;
+        }
+    }
+}

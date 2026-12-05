@@ -1394,6 +1394,37 @@ function isAButtonThatPresses(tagName, className, id) {
     return classes.indexOf(" corner ") >= 0 || id === "shut" || id === "tuck";
 }
 
+// Which picture of a moving background comes after this one, and how many
+// times it has been round by then, or null when it has played as many times
+// as its file says and stays on its last picture. A loop count of nought is
+// for ever, as GIF and WebP both mean it.
+function thePictureAfter(at, count, roundsDone, loops) {
+    if (at + 1 < count) {
+        return { at: at + 1, rounds: roundsDone };
+    }
+
+    if (loops > 0 && roundsDone + 1 >= loops) {
+        return null;
+    }
+
+    return { at: 0, rounds: roundsDone + 1 };
+}
+
+// When the next picture of a moving background is due, and how long to wait
+// for it, given when this one was due and how long it shows. Counted from
+// when each was due rather than from when the last was drawn: measured on
+// 5 December 2026, waiting the picture's own time after drawing it ran
+// xniwo's 100 ms pictures at 109, a tenth slow. A menu that fell more than a
+// second behind, a machine that stalled, starts counting again from now
+// rather than racing through the pictures it missed.
+function theNextPictureIsDue(now, due, shows) {
+    if (!due || now - due > 1000) {
+        due = now;
+    }
+
+    return { due: due + shows, wait: Math.max(10, due + shows - now) };
+}
+
 // A player for one sound, ready and waiting, or null for none: no sound on
 // the disc, or no Windows Media Player on the machine, which leaves the menu
 // silent and everything else about it working.

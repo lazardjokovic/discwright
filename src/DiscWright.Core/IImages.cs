@@ -44,7 +44,39 @@ public interface IImages
     /// </param>
     void WriteBackground(
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null);
+
+    /// <summary>
+    /// How a picture moves, or nothing when it is still: an animated GIF or
+    /// WebP. See <see cref="MovingBackground"/>.
+    /// </summary>
+    /// <remarks>
+    /// Nothing by default, so a picture is still to anything that has not
+    /// been taught otherwise. Asked every time the disc is planned, so an
+    /// answer worth keeping is kept by whoever gives it.
+    /// </remarks>
+    PictureMotion? MotionOf(string path) => null;
+
+    /// <summary>
+    /// Writes the kept pictures of a moving background, each at the menu's
+    /// size and made to cover it exactly as the still one is.
+    /// </summary>
+    /// <param name="named">Where each goes, by its number counting from one.</param>
+    void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept = null)
+    {
+    }
 }
+
+/// <summary>How a picture moves.</summary>
+/// <param name="Milliseconds">How long each of its pictures shows, in order.</param>
+/// <param name="Loops">How many times it plays, or nought for for ever.</param>
+public sealed record PictureMotion(IReadOnlyList<int> Milliseconds, int Loops);
 
 /// <summary>What could be learned about a picture without opening the window.</summary>
 /// <param name="Readable">False when Windows cannot decode it.</param>

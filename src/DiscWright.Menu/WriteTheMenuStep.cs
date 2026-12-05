@@ -30,7 +30,12 @@ namespace DiscWright.Menu;
 /// What reads a font file of somebody's own, for how tall its capitals are.
 /// Without it such a font is written at the step's sizes as they stand.
 /// </param>
-public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = true, IFonts? fonts = null) : IBuildStep
+/// <param name="pictures">
+/// What reads a background for whether it moves. Without it every background
+/// is still, which is what a menu was before 2.0.7.
+/// </param>
+public sealed class WriteTheMenuStep(
+    bool forADisc = true, bool playsMusic = true, IFonts? fonts = null, IImages? pictures = null) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc. Uppercase, as v1 writes it.</summary>
     private const string Folder = "AUTORUN";
@@ -391,6 +396,20 @@ public sealed class WriteTheMenuStep(bool forADisc = true, bool playsMusic = tru
             // Read off the file itself, so a step of the size is the same
             // height of capital in it as in Tahoma. A number this program
             // worked out, never one a project file says.
-            OwnFontsCapHeight: context.Project.Artwork?.MenuFontPath is string own ? fonts?.CapHeight(own) : null);
+            OwnFontsCapHeight: context.Project.Artwork?.MenuFontPath is string own ? fonts?.CapHeight(own) : null,
+
+            // The pictures of a background that moves, as the artwork step
+            // wrote them: both ask MovingBackground which are kept.
+            BackdropPictures: [.. Moving(context).Select((_, at) => MovingBackground.NameOf(at + 1))],
+            BackdropTimes: [.. Moving(context).Select(picture => picture.Milliseconds)],
+            BackdropLoops: context.Project.Artwork?.BackgroundPath is string loops
+                ? pictures?.MotionOf(loops)?.Loops ?? 0
+                : 0);
     }
+
+    /// <summary>The kept pictures of the background when it moves, or none.</summary>
+    private IReadOnlyList<KeptPicture> Moving(BuildContext context) =>
+        context.Project.Artwork?.BackgroundPath is string background && pictures is not null
+            ? MovingBackground.Keeping(pictures.MotionOf(background)?.Milliseconds ?? [])
+            : [];
 }

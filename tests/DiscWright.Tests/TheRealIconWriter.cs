@@ -601,8 +601,9 @@ public sealed class TheRealIconWriter : IDisposable
     [Fact]
     public void Draws_an_animated_webp_as_its_first_frame()
     {
-        // The menu cannot animate a WebP, so it shows the picture the WebP
-        // opens on.
+        // The still background of a moving one is its first picture: what the
+        // menu is drawn on until the rest have loaded. The rest are written
+        // beside it, see AMovingBackground.
         string webp = AWebP(AnAnimatedWebP, "moving.webp");
 
         if (!ThisWindowsReadsWebP(webp))

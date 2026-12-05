@@ -100,6 +100,17 @@ public static class MenuWriter
         data.Append("    pressSound: ").Append(JScript.Literal(facts.PressSound ?? string.Empty)).Append(",\n");
         data.Append("    icon: ").Append(JScript.Literal(facts.IconOnTheDisc)).Append(",\n");
 
+        // A background that moves: its pictures beside the page, how long
+        // each shows and how many times round, nought for for ever. Empty for
+        // a still one. Only names and numbers this program wrote: see
+        // MovingBackground.
+        IReadOnlyList<string> pictures = facts.BackdropFile is not null ? facts.BackdropPictures ?? [] : [];
+        data.Append("    backdropPictures: ").Append(JScript.ListOf(pictures)).Append(",\n");
+        data.Append("    backdropTimes: [")
+            .Append(string.Join(", ", (pictures.Count > 0 ? facts.BackdropTimes ?? [] : []).Select(JScript.Number)))
+            .Append("],\n");
+        data.Append("    backdropLoops: ").Append(JScript.Number(Math.Max(0, facts.BackdropLoops))).Append(",\n");
+
         // So the script can refuse to start things that are not there. A
         // preview stages the menu and the artwork and nothing else.
         data.Append("    onADisc: ").Append(facts.OnlyOneAtATime ? "true" : "false").Append(",\n");
@@ -469,7 +480,10 @@ public sealed record MenuFacts(
     bool HasAFontOfItsOwn = false,
     double? OwnFontsCapHeight = null,
     string? MoveSound = null,
-    string? PressSound = null)
+    string? PressSound = null,
+    IReadOnlyList<string>? BackdropPictures = null,
+    IReadOnlyList<int>? BackdropTimes = null,
+    int BackdropLoops = 0)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

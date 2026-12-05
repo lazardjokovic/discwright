@@ -10,7 +10,12 @@ namespace DiscWright.Platform;
 /// <summary>
 /// Reads pictures with Windows' own decoder, and writes the two a disc needs.
 /// </summary>
-public sealed class WindowsImages : IImages
+/// <param name="mostForAMovingBackground">
+/// What a moving background's pictures may take between them, which is
+/// <see cref="MovingBackground.MostBytes"/> everywhere but in a test that has
+/// to see the quality come down without a picture big enough to need it.
+/// </param>
+public sealed class WindowsImages(long mostForAMovingBackground = MovingBackground.MostBytes) : IImages
 {
     /// <summary>
     /// The sizes a Windows icon carries. Explorer asks for 16 in a list and 256
@@ -151,7 +156,129 @@ public sealed class WindowsImages : IImages
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null)
     {
         using Image original = Opened(source);
-        using Bitmap canvas = new(width, height, PixelFormat.Format32bppArgb);
+        using Bitmap canvas = Drawn(original, width, height, how, kept);
+
+        canvas.Save(destination, ImageFormat.Png);
+    }
+
+    /// <summary>
+    /// What was learned about each picture's movement, so the disc's plan,
+    /// which asks on every change in the window, reads each file once.
+    /// </summary>
+    private readonly Dictionary<(string Path, DateTime Written, long Bytes), PictureMotion?> _motions = [];
+
+    public PictureMotion? MotionOf(string path)
+    {
+        FileInfo file = new(path);
+
+        if (!file.Exists)
+        {
+            return null;
+        }
+
+        (string, DateTime, long) which = (file.FullName, file.LastWriteTimeUtc, file.Length);
+
+        lock (_motions)
+        {
+            if (_motions.TryGetValue(which, out PictureMotion? known))
+            {
+                return known;
+            }
+        }
+
+        PictureMotion? motion;
+
+        try
+        {
+            motion = MovingPictures.MotionOf(path);
+        }
+        catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException
+            or ExternalException or OutOfMemoryException or ArgumentException or NotSupportedException
+            or FormatException or InvalidOperationException or OverflowException)
+        {
+            // A picture that cannot be read is not a moving one. Whether it can
+            // be read at all is said where it is chosen, in words.
+            motion = null;
+        }
+
+        lock (_motions)
+        {
+            _motions[which] = motion;
+        }
+
+        return motion;
+    }
+
+    public void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept = null)
+    {
+        // Each picture drawn as the still one is and then flattened onto the
+        // menu's own dark, which is what a see-through part shows on the
+        // menu, because a JPEG has nothing to see through.
+        //
+        // Written as a JPEG at the best quality that keeps the lot within
+        // MovingBackground.MostBytes, which is what the disc's plan set aside.
+        foreach (long quality in TheQualitiesTried)
+        {
+            List<byte[]> written = [];
+            long bytes = 0;
+
+            MovingPictures.EachOf(source, pictures, picture =>
+            {
+                using Bitmap drawn = Drawn(picture, width, height, how, kept);
+                using Bitmap flat = new(width, height, PixelFormat.Format24bppRgb);
+
+                using (Graphics drawing = Graphics.FromImage(flat))
+                {
+                    drawing.Clear(TheMenusOwnDark);
+                    drawing.DrawImageUnscaled(drawn, 0, 0);
+                }
+
+                using MemoryStream jpeg = new();
+                using EncoderParameters asked = new(1);
+                asked.Param[0] = new EncoderParameter(Encoder.Quality, quality);
+                flat.Save(jpeg, TheJpegEncoder, asked);
+
+                written.Add(jpeg.ToArray());
+                bytes += jpeg.Length;
+            });
+
+            if (bytes <= mostForAMovingBackground || quality == TheQualitiesTried[^1])
+            {
+                for (int at = 0; at < written.Count; at++)
+                {
+                    File.WriteAllBytes(named(at + 1), written[at]);
+                }
+
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The JPEG qualities a moving background is tried at, best first. Ninety
+    /// kept xniwo's 64 pictures to 6 MB; lower is only for an animation of
+    /// pictures that are noise all over, which no camera or game makes.
+    /// </summary>
+    private static readonly long[] TheQualitiesTried = [90, 80, 70, 60, 50, 40];
+
+    private static readonly ImageCodecInfo TheJpegEncoder =
+        ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == ImageFormat.Jpeg.Guid);
+
+    /// <summary>
+    /// A picture drawn at the menu's size, made to cover it as asked. The
+    /// still background and every picture of a moving one are drawn here, so
+    /// the two cannot be fitted differently.
+    /// </summary>
+    private static Bitmap Drawn(Image original, int width, int height, BackgroundFit how, KeptPart? kept)
+    {
+        Bitmap canvas = new(width, height, PixelFormat.Format32bppArgb);
         using Graphics drawing = Graphics.FromImage(canvas);
 
         Nicely(drawing);
@@ -221,7 +348,7 @@ public sealed class WindowsImages : IImages
                 break;
         }
 
-        canvas.Save(destination, ImageFormat.Png);
+        return canvas;
     }
 
     /// <summary>
