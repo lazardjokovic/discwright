@@ -505,11 +505,23 @@ public sealed class AMovingBackground : IDisposable
         string start = page[page.IndexOf("function start()", StringComparison.Ordinal)..];
 
         Assert.Contains("startTheBackground();", start[..start.IndexOf("\n}\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        // Moving only once every picture is in, and none of them after one fails.
         Assert.Contains(
-            "if (backdrop.loaded === DISC.backdropPictures.length && !backdrop.failed) {\n        showTheBackdropPicture(0);",
+            "if (backdrop.pictures.length === names.length) {\n        showTheBackdropPicture(0);",
             page,
             StringComparison.Ordinal);
         Assert.Contains("picture.onerror = function () { backdrop.failed = true; };", page, StringComparison.Ordinal);
+        Assert.Contains("if (backdrop.failed) {\n        return;\n    }", page, StringComparison.Ordinal);
+
+        // One after another, which a CD reads straight through: each is asked
+        // for when the last has arrived, and nothing asks for them in a loop.
+        Assert.Contains(
+            "picture.onload = function () { backdrop.loaded++; loadTheNextBackdropPicture(); };",
+            page,
+            StringComparison.Ordinal);
+        string loading = page[page.IndexOf("function startTheBackground()", StringComparison.Ordinal)..];
+        loading = loading[..loading.IndexOf("function showTheBackdropPicture(", StringComparison.Ordinal)];
+        Assert.DoesNotContain("for (", loading, StringComparison.Ordinal);
         Assert.Contains(
             "var next = theNextPictureIsDue(new Date().getTime(), backdrop.due, DISC.backdropTimes[at]);",
             page,

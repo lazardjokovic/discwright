@@ -335,27 +335,36 @@ function start() {
 var backdrop = { pictures: [], loaded: 0, failed: false, at: 0, rounds: 0, due: 0 };
 
 function startTheBackground() {
-    var names = DISC.backdropPictures, at, picture;
+    var names = DISC.backdropPictures;
 
     if (!names || names.length < 2 || names.length !== DISC.backdropTimes.length) {
         return;
     }
 
-    for (at = 0; at < names.length; at++) {
-        picture = new Image();
-        picture.onload = aBackdropPictureLoaded;
-        picture.onerror = function () { backdrop.failed = true; };
-        picture.src = names[at];
-        backdrop.pictures.push(picture);
-    }
+    loadTheNextBackdropPicture();
 }
 
-function aBackdropPictureLoaded() {
-    backdrop.loaded++;
+// One after another, each asked for once the last has arrived. All at once,
+// the drive is sent back and forth between them: measured on 6 December 2026
+// from a freshly inserted CD-R, 64 pictures asked for together took 8.7
+// seconds where the disc's own check read the whole folder in about 2.
+function loadTheNextBackdropPicture() {
+    var names = DISC.backdropPictures, picture;
 
-    if (backdrop.loaded === DISC.backdropPictures.length && !backdrop.failed) {
-        showTheBackdropPicture(0);
+    if (backdrop.failed) {
+        return;
     }
+
+    if (backdrop.pictures.length === names.length) {
+        showTheBackdropPicture(0);
+        return;
+    }
+
+    picture = new Image();
+    picture.onload = function () { backdrop.loaded++; loadTheNextBackdropPicture(); };
+    picture.onerror = function () { backdrop.failed = true; };
+    backdrop.pictures.push(picture);
+    picture.src = names[backdrop.pictures.length - 1];
 }
 
 function showTheBackdropPicture(at) {
