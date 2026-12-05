@@ -161,7 +161,42 @@ public class TheRecogniser
             Folder(@"C:\kit\A", ("setup_wide_game_1.0_(92222).exe", 900)),
             reports: "MicrosoftÂ® WindowsÂ® Operating System");
 
-        Assert.Equal("Microsoft® Windows® Operating System", game.Name);
+        // And the registered signs then come out, as every reported name's do.
+        Assert.Equal("Microsoft Windows Operating System", game.Name);
+    }
+
+    /// <summary>
+    /// A real CD-R of five GOG DOS games, 5 December 2026: the menu said
+    /// "ELDER SCROLLS - ARENA, THE" and "ULTIMA™  WORLDS OF ADVENTURE 2".
+    /// The names below are what those installers really report, padding and all.
+    /// </summary>
+    [Theory]
+    [InlineData("Elder Scrolls - Arena, The                                  ", "The Elder Scrolls - Arena")]
+    [InlineData("Ultima™  Worlds of Adventure 2 - Martian Dreams             ", "Ultima Worlds of Adventure 2 - Martian Dreams")]
+    [InlineData("Worlds of Ultima™  - The Savage Empire                      ", "Worlds of Ultima - The Savage Empire")]
+    [InlineData("The Elder Scrolls II - Daggerfall                           ", "The Elder Scrolls II - Daggerfall")]
+    [InlineData("STAR WARS(R): Empire At War(TM)", "STAR WARS: Empire At War")]
+    [InlineData("STAR WARS™ Knights of the Old Republic", "STAR WARS Knights of the Old Republic")]
+    [InlineData("Witcher, The", "The Witcher")]
+    public void Tidies_the_name_an_installer_reports(string reported, string onTheMenu)
+    {
+        GameFolder game = Read(Folder(@"C:\kit\A", ("setup_a_game_1.0_(1).exe", 900)), reports: reported);
+
+        Assert.Equal(onTheMenu, game.Name);
+    }
+
+    /// <summary>Only those three things: everything else stays as it came.</summary>
+    [Theory]
+    [InlineData("The Theatre of the Absurd")]
+    [InlineData("Hollow Knight")]
+    [InlineData("Disco Elysium - The Final Cut")]
+    [InlineData("Baldur's Gate II: Enhanced Edition")]
+    [InlineData("Café, Bar and Grill")]
+    public void Leaves_a_tidy_name_alone(string reported)
+    {
+        GameFolder game = Read(Folder(@"C:\kit\A", ("setup_a_game_1.0_(1).exe", 900)), reports: reported);
+
+        Assert.Equal(reported, game.Name);
     }
 
     [Fact]
