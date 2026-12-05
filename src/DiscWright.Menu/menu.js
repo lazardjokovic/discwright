@@ -298,9 +298,15 @@ function nameAsItCompares(name) {
 // The words of a name, lower case, with the trademark marks and the
 // apostrophes taken out first, so "Director's" is one word and "Wars(R)" is
 // "wars".
+//
+// A "The" put at the end after a comma, as in a list sorted by name, goes back
+// in front. GOG's installer for Arena calls it "Elder Scrolls - Arena, The" and
+// registers it as "The Elder Scrolls: Arena", so the disc's Arena said Install
+// with Arena installed: found on a real CD-R, 5 December 2026.
 function wordsOfAName(name) {
     var parts = String(name)
         .toLowerCase()
+        .replace(/^(.*\S)\s*,\s*the\s*$/, "the $1")
         .replace(/\((r|tm|c)\)/g, " ")
         .replace(/[\u00ae\u2122\u00a9]/g, " ")
         .replace(/['\u2019]/g, "")
