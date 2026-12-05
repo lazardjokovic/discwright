@@ -365,6 +365,36 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
     }
 
+    /// <summary>
+    /// A real CD-R, 5 December 2026: GOG's installer names Arena "Elder Scrolls
+    /// - Arena, The" and registers it as "The Elder Scrolls: Arena", so with
+    /// Arena installed the disc's Arena still said Install.
+    /// </summary>
+    [Theory]
+    [InlineData("The Elder Scrolls: Arena", "Elder Scrolls - Arena, The")]
+    [InlineData("Elder Scrolls - Arena, The", "The Elder Scrolls: Arena")]
+    [InlineData("The Elder Scrolls: Arena", "Elder Scrolls - Arena, The ")]
+    [InlineData("The Witcher", "Witcher, The")]
+    [InlineData("The Witcher Game of the Year Edition", "Witcher, The")]
+    public void Takes_a_The_at_the_end_for_one_in_front(string registry, string ours)
+    {
+        Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
+    }
+
+    /// <summary>
+    /// Only a "The" after a comma at the very end moves: one in the middle
+    /// stays where it is, and the rules about sequels still hold.
+    /// </summary>
+    [Theory]
+    [InlineData("The Elder Scrolls II: Daggerfall", "Elder Scrolls - Arena, The")]
+    [InlineData("The Elder Scrolls: Arena", "Elder Scrolls II - Daggerfall, The")]
+    [InlineData("Return to Monkey Island", "Monkey Island, The")]
+    [InlineData("The Witcher 3 Wild Hunt", "Witcher, The")]
+    public void A_The_at_the_end_makes_no_other_game_the_same(string registry, string ours)
+    {
+        Assert.Equal("no", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
+    }
+
     [Theory]
     [InlineData("Hollow Knight", "Hollow Knight Voidheart Edition")]
     [InlineData("The Witcher Enhanced Edition", "The Witcher Enhanced Edition Director's Cut")]
