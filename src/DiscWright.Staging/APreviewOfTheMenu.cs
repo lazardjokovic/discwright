@@ -28,6 +28,22 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
     /// </summary>
     public bool ToArrange { get; set; }
 
+    public Outcome<IReadOnlyList<string>> WriteToArrange(
+        DiscProject project, Medium medium, Func<string, long> sizeOf, string into)
+    {
+        bool was = ToArrange;
+        ToArrange = true;
+
+        try
+        {
+            return Write(project, medium, sizeOf, into);
+        }
+        finally
+        {
+            ToArrange = was;
+        }
+    }
+
     /// <summary>Where the menu sits, on a disc and here.</summary>
     private const string Folder = "AUTORUN";
 
@@ -243,4 +259,13 @@ public interface IShowTheMenu
     /// </remarks>
     Outcome<IReadOnlyList<string>> Write(
         DiscProject project, Medium medium, Func<string, long> sizeOf, string into);
+
+    /// <summary>
+    /// The same, with the page the first disc's menu is arranged in written
+    /// beside it. Whoever cannot write that page writes the menus alone, and
+    /// the window finds no page to open and says so.
+    /// </summary>
+    Outcome<IReadOnlyList<string>> WriteToArrange(
+        DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+        Write(project, medium, sizeOf, into);
 }

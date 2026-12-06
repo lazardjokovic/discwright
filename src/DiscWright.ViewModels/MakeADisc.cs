@@ -416,6 +416,79 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Writes the menu with the page it is arranged in beside it, and says
+    /// where that page is, or nothing when it could not be written.
+    /// </summary>
+    /// <remarks>
+    /// The prototype of December 2026. The same preview as
+    /// <see cref="PreviewTheMenu"/>, by the same steps, so what is arranged is
+    /// the menu this project would really get: its games, its picture, its
+    /// font. What somebody arranges comes back through
+    /// <see cref="TakeTheDesign"/>.
+    /// </remarks>
+    public string? ArrangeTheMenu(string into)
+    {
+        if (!CanPreview)
+        {
+            return null;
+        }
+
+        ItWentWrong = AChosenFileIsGone();
+
+        if (ItWentWrong is not null)
+        {
+            Tell(nameof(ItWentWrong));
+            return null;
+        }
+
+        string? page = null;
+
+        try
+        {
+            switch (_machine.Preview.WriteToArrange(AsAProject(), Medium, _machine.HowBigIs, into))
+            {
+                case Outcome<IReadOnlyList<string>>.Ok(IReadOnlyList<string> where) when where.Count > 0:
+                    page = System.IO.Path.Combine(
+                        System.IO.Path.GetDirectoryName(where[0]) ?? into, WhatArrangesIsCalled);
+                    break;
+
+                case Outcome<IReadOnlyList<string>>.No refused:
+                    ItWentWrong = refused.Refusal;
+                    break;
+            }
+        }
+        catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
+        {
+            // The same files as a preview, and the same ways for one of them
+            // to have gone since it was chosen.
+            ItWentWrong = Refusals.SomethingNobodyExpected(
+                "writing the menu to arrange", nobodyExpected.Message);
+        }
+
+        Tell(nameof(ItWentWrong));
+
+        return page;
+    }
+
+    /// <summary>The page a menu is arranged in, beside the menu. MenuWriter says the same, a layer below.</summary>
+    public const string WhatArrangesIsCalled = "arrange.hta";
+
+    /// <summary>
+    /// Takes what somebody arranged, as the page saved it, into the project.
+    /// </summary>
+    /// <remarks>
+    /// Read and tidied by <see cref="MenuDesign.Read(string?)"/>, so whatever
+    /// the file holds the project gets a design that fits a menu or none. A
+    /// file that arranges nothing takes the design off, which is what Start
+    /// again in that page means.
+    /// </remarks>
+    public void TakeTheDesign(string? saved) =>
+        Switch(Options with { Design = MenuDesign.Read(saved) }, nameof(IsArranged));
+
+    /// <summary>Whether this project's menu was arranged by hand.</summary>
+    public bool IsArranged => Options.Design is not null;
+
+    /// <summary>
     /// Which version this is, for the corner of the window.
     /// </summary>
     /// <remarks>

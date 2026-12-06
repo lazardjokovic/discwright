@@ -72,6 +72,36 @@ public sealed class OnePreviewAtATime(Func<string, Process?> open)
         }
     }
 
+    /// <summary>
+    /// Opens one page and says when its window has gone, however it went:
+    /// closed by hand, or closed here to make way for the next.
+    /// </summary>
+    /// <remarks>
+    /// For the page a menu is arranged in, whose closing is when the window
+    /// takes a last look at what was arranged. Remembered with the rest, so
+    /// the next preview closes it like any other.
+    /// </remarks>
+    public void Open(string page, Action whenItHasGone)
+    {
+        if (open(page) is not Process started)
+        {
+            return;
+        }
+
+        _shown.Add(started);
+
+        try
+        {
+            started.Exited += (_, _) => whenItHasGone();
+            started.EnableRaisingEvents = true;
+        }
+        catch (InvalidOperationException)
+        {
+            // Gone before anybody could listen.
+            whenItHasGone();
+        }
+    }
+
     private static bool HasGone(Process process)
     {
         try

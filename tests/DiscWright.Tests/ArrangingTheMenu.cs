@@ -124,6 +124,61 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(["design/4.jpg", "design/3.gif"], carried.PicturesOrNone.Select(picture => picture.File));
     }
 
+    // ------------------------------------------------------- what a project keeps
+
+    [Fact]
+    public void A_project_saved_and_opened_again_has_the_menu_as_it_was_arranged()
+    {
+        MenuDesign design = EverythingArranged(@"C:\art\border.png", @"C:\art\button.png", @"C:\art\lit.png", @"C:\art\logo.jpg");
+
+        string saved = TheProjectAsJson.Of(
+            AProjectWith(design, noFrame: true), "2.0.7+test", "DVD5", @"C:\out", DateTimeOffset.UnixEpoch);
+
+        OpenedProject opened = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value;
+
+        // Every picture where it is on this machine, as the background is kept.
+        Assert.Equal(design, opened.Options.Design);
+    }
+
+    [Fact]
+    public void A_project_nobody_arranged_says_nothing_about_a_design()
+    {
+        string saved = TheProjectAsJson.Of(
+            AProjectWith(null, noFrame: true), "2.0.7+test", "DVD5", @"C:\out", DateTimeOffset.UnixEpoch);
+
+        // Not a word of it, so the file is the file every version before wrote.
+        Assert.DoesNotContain("MenuDesign", saved, StringComparison.Ordinal);
+        Assert.Null(Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value.Options.Design);
+    }
+
+    [Fact]
+    public void A_design_in_a_project_file_is_tidied_like_one_downloaded()
+    {
+        string saved = TheProjectAsJson.Of(
+            AProjectWith(new MenuDesign(Panel: new DesignPanel(100, 50, 300, 200)), noFrame: true),
+            "2.0.7+test", "DVD5", @"C:\out", DateTimeOffset.UnixEpoch);
+
+        // Somebody edits the file by hand, or somebody else made it.
+        string meddled = saved.Replace("\"left\": 100", "\"left\": 99999", StringComparison.Ordinal);
+
+        Assert.NotEqual(saved, meddled);
+
+        Assert.Equal(
+            new DesignPanel(460, 50, 300, 200),
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(meddled)).Value.Options.Design!.Panel);
+    }
+
+    [Fact]
+    public void The_room_a_disc_has_counts_the_designs_pictures()
+    {
+        MenuDesign design = new(Border: @"C:\art\border.png", Pictures: [new DesignPicture(@"C:\art\logo.png", 0, 0, 50, 50)]);
+
+        long with = DiscOverhead.For(AProjectWith(design, noFrame: true), _ => 1_000_000);
+        long without = DiscOverhead.For(AProjectWith(null, noFrame: true), _ => 1_000_000);
+
+        Assert.Equal(2_000_000, with - without);
+    }
+
     // ------------------------------------------------------ what a disc carries
 
     [Fact]

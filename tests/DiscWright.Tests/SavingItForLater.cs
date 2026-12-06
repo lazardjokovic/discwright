@@ -159,6 +159,35 @@ public class SavingItForLater
         return new GameFolder(@"C:\games\" + name, GameKind.GogInstaller, name, name, only, [only], [], null);
     }
 
+    [Fact]
+    public void What_was_arranged_in_the_preview_is_part_of_the_recipe()
+    {
+        // The prototype of December 2026: the page a menu is arranged in
+        // saves a file, and the window hands that file's text to the screen.
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        screen.Add(AGame("Hollow Knight"));
+        screen.Label = "HOLLOW KNIGHT";
+        screen.OutputFolder = @"C:\out\hollow";
+
+        Assert.False(screen.IsArranged);
+
+        screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
+        screen.SaveItForLater();
+
+        Assert.True(screen.IsArranged);
+        Assert.NotNull(builder.Saved);
+        Assert.Equal(new DesignPanel(262, 10, 240, 370, "#102030", 40), builder.Saved.Value.Item1.Options.Design!.Panel);
+
+        // Start again in that page saves a design of nothing, which takes
+        // the design off rather than keeping an empty one.
+        screen.TakeTheDesign("{ \"format\": 1 }");
+
+        Assert.False(screen.IsArranged);
+        Assert.Null(screen.Options.Design);
+    }
+
     private static MakeADisc TheScreen(IBuildDiscs builder) =>
         new(new TheMachine(
             new NoEncoding(),

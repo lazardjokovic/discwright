@@ -1056,6 +1056,152 @@ public partial class MainWindow : Window
     /// approximation of it in a browser.
     /// </para>
     /// </remarks>
+    /// <summary>
+    /// Opens the menu this project would get in the page it is arranged in,
+    /// and takes what was arranged into the project when that page closes.
+    /// </summary>
+    /// <remarks>
+    /// The prototype of December 2026. The page keeps every change in a file
+    /// beside itself as it is made, so nothing here waits on a Save: when the
+    /// page's window has gone the file is read, once, and the design in it is
+    /// the project's. Read on this window's own thread, because the project
+    /// is its.
+    /// </remarks>
+    private void ArrangeTheMenu(object sender, RoutedEventArgs e)
+    {
+        string into = Path.Combine(
+            Path.GetTempPath(),
+            WhereAPreviewGoes.TheFolderTheyAllGoIn,
+            _screen.WhereAPreviewWouldGo);
+
+        // What an earlier page arranged is taken before its folder is emptied.
+        StopFollowingWhatIsArranged();
+        _previews.CloseTheLast();
+
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        string? page;
+
+        try
+        {
+            page = _screen.ArrangeTheMenu(into);
+        }
+        finally
+        {
+            System.Windows.Input.Mouse.OverrideCursor = null;
+        }
+
+        if (_screen.ItWentWrong is Refusal refusal)
+        {
+            Explain(refusal);
+            return;
+        }
+
+        if (page is null || !File.Exists(page))
+        {
+            return;
+        }
+
+        _arrangedIn = Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName);
+        _arrangedAt = default;
+
+        int thisTime = ++_timesArranged;
+
+        try
+        {
+            // Through the one that remembers every preview's window, so the
+            // next preview closes this one like any other.
+            _previews.Open(page, () => Dispatcher.BeginInvoke(() =>
+            {
+                // Its window has gone. Unless another has been opened since,
+                // which is then the one being followed.
+                if (thisTime == _timesArranged)
+                {
+                    StopFollowingWhatIsArranged();
+                }
+            }));
+        }
+        catch (Exception wrong) when (wrong is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            StopFollowingWhatIsArranged();
+
+            MessageBox.Show(
+                this,
+                "The menu was written but nothing would open it to be arranged. It is in:"
+                    + Environment.NewLine + Environment.NewLine + into,
+                "DiscWright",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            return;
+        }
+
+        _whileArranging ??= new System.Windows.Threading.DispatcherTimer(
+            TimeSpan.FromMilliseconds(700),
+            System.Windows.Threading.DispatcherPriority.Background,
+            (_, _) => TakeWhatWasArranged(),
+            Dispatcher);
+
+        _whileArranging.Start();
+    }
+
+    /// <summary>The file the page being arranged saves into, while one is open.</summary>
+    private string? _arrangedIn;
+
+    /// <summary>When that file was last taken, so it is read again only when it has changed.</summary>
+    private DateTime _arrangedAt;
+
+    /// <summary>How many times a menu has been opened to arrange, to tell the last one's closing from an earlier one's.</summary>
+    private int _timesArranged;
+
+    private System.Windows.Threading.DispatcherTimer? _whileArranging;
+
+    /// <summary>
+    /// Takes what the page being arranged last saved into the project, when
+    /// it has saved anything since the last look.
+    /// </summary>
+    /// <remarks>
+    /// Looked at while the page is open rather than only when it closes:
+    /// somebody arranges the menu, leaves that window where it is and presses
+    /// Build, and the disc has to be the menu on their screen. A file caught
+    /// half written is left for the next look.
+    /// </remarks>
+    private void TakeWhatWasArranged()
+    {
+        if (_arrangedIn is not string saved)
+        {
+            return;
+        }
+
+        try
+        {
+            if (!File.Exists(saved))
+            {
+                return;
+            }
+
+            DateTime at = File.GetLastWriteTimeUtc(saved);
+
+            if (at != _arrangedAt)
+            {
+                string text = File.ReadAllText(saved);
+
+                _arrangedAt = at;
+                _screen.TakeTheDesign(text);
+            }
+        }
+        catch (Exception busy) when (busy is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    /// <summary>One last look, and no more: before the folder it is in is emptied, and when the page has gone.</summary>
+    private void StopFollowingWhatIsArranged()
+    {
+        TakeWhatWasArranged();
+        _whileArranging?.Stop();
+        _arrangedIn = null;
+    }
+
     private void PreviewTheMenu(object sender, RoutedEventArgs e)
     {
         string into = Path.Combine(
@@ -1065,7 +1211,9 @@ public partial class MainWindow : Window
 
         // The last preview's windows go first: they show the disc as it was,
         // and one still playing its tune holds a file in the folder this
-        // preview is about to empty (discwright#98, 15 November).
+        // preview is about to empty (discwright#98, 15 November). And what
+        // was being arranged is taken first, so this preview shows it.
+        StopFollowingWhatIsArranged();
         _previews.CloseTheLast();
 
         // The pointer says it is working. A background that moves has each of

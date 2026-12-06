@@ -23,7 +23,9 @@ public sealed record DesignPanel(
     int Left, int Top, int Width, int Height, string Colour = DesignPanel.TheColourItComesIn, int Opacity = 58)
 {
     /// <summary>The panel's own colour, which a design keeps until it is given another.</summary>
-    public const string TheColourItComesIn = "#060E11";
+    // In small letters, which is how tidying leaves a colour: in capitals, a
+    // panel nobody recoloured was a different panel after one save.
+    public const string TheColourItComesIn = "#060e11";
 }
 
 /// <summary>What the buttons of the list wear.</summary>
@@ -38,7 +40,7 @@ public sealed record DesignButtons(
     string? PictureLit = null,
     string Colour = "#122026",
     int Opacity = 22,
-    string? Edge = "#27353B");
+    string? Edge = "#27353b");
 
 /// <summary>Where the first of the small buttons was put, and which way the rest run from it.</summary>
 public sealed record DesignCorner(int Left, int Top, bool Column = false);
@@ -230,7 +232,7 @@ public sealed record MenuDesign(
                 AFile(Buttons.Picture) is null ? null : AFile(Buttons.PictureLit),
                 SolidColour.Tidied(Buttons.Colour) ?? "#122026",
                 Math.Clamp(Buttons.Opacity, 0, 100),
-                Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353B");
+                Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353b");
 
         List<DesignPicture> pictures = [];
 
@@ -340,7 +342,7 @@ public sealed record MenuDesign(
 
                 // No word about the edge is the edge the buttons come with;
                 // "none", or anything that is not a colour's text, is no edge.
-                !b.TryGetProperty("edge", out _) ? "#27353B" : Text(b, "edge") is string edge && edge != "none" ? edge : null)
+                !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null)
             : null;
 
         DesignCorner? corner = Part(root, "corner") is JsonElement c
