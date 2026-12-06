@@ -89,7 +89,20 @@ public sealed class WriteTheMenuStep(
 
         MenuFacts facts = FactsFor(context);
 
-        context.Writer.WriteText(context.On(Folder + @"\menu.hta"), MenuWriter.MenuPage(facts));
+        // A preview opened to be arranged is tried from this page, which
+        // then wears whatever was just arranged: it needs what draws a
+        // design even when the project has none yet.
+        bool mayBeArranged = toArrange && !forADisc;
+
+        context.Writer.WriteText(
+            context.On(Folder + @"\menu.hta"),
+            MenuWriter.MenuPage(mayBeArranged ? facts with { Design = facts.Design ?? new MenuDesign() } : facts));
+
+        // What draws a design, only beside a page that has one or may.
+        if (facts.Design is not null || mayBeArranged)
+        {
+            context.Writer.WriteText(context.On(Folder + @"\" + MenuWriter.TheScriptOfADesignIsCalled), MenuWriter.TheScriptOfADesign());
+        }
 
         // What cuts the window to its border's outline, only on a disc whose
         // design asked: eight kilobytes nobody else needs.
@@ -102,7 +115,7 @@ public sealed class WriteTheMenuStep(
         // The page a preview is arranged in, beside the menu it arranges.
         // Its design names every file where it is on this machine, because
         // that is what the project keeps and what is read back from it.
-        if (toArrange && !forADisc)
+        if (mayBeArranged)
         {
             context.Writer.WriteText(
                 context.On(Folder + @"\" + MenuWriter.ThePageThatArranges),

@@ -39,6 +39,8 @@ public static class MenuWriter
 
     private static readonly string TheArranging = Resource("editor.js");
 
+    private static readonly string TheDesigning = Resource("design.js");
+
     private static readonly byte[] TheShaper = Bytes("shape.exe");
 
     /// <summary>The logic, identical on every disc.</summary>
@@ -65,6 +67,16 @@ public static class MenuWriter
     /// border, for a design that asked. Its source is beside it, Shaper.cs.
     /// </summary>
     public static byte[] WhatShapesTheWindow() => TheShaper;
+
+    /// <summary>
+    /// Everything a page does with a design, in a file of its own. Beside a
+    /// page only when its menu was arranged or is being: a disc nobody
+    /// arranged does not carry it, and menu.js is the same without it.
+    /// </summary>
+    public static string TheScriptOfADesign() => TheDesigning;
+
+    /// <summary>What that file is called, beside the menu.</summary>
+    public const string TheScriptOfADesignIsCalled = "design.js";
 
     /// <summary>What the page a preview is arranged in is called, beside the menu.</summary>
     public const string ThePageThatArranges = "arrange.hta";
@@ -228,6 +240,12 @@ public static class MenuWriter
         bool arranging = facts.Arranging && !facts.OnlyOneAtATime;
 
         return Template
+            // Asked for only by a page with a design to draw. Without the
+            // line the page is the menu as it always was: see DESIGNED there.
+            .Replace(
+                "%%DESIGN%%",
+                facts.Design is not null || arranging ? "<script language=\"JScript\" src=\"design.js\"></script>" : string.Empty,
+                StringComparison.Ordinal)
             .Replace(
                 "%%EDITOR%%",
                 arranging ? "<script language=\"JScript\" src=\"editor.js\"></script>" : string.Empty,

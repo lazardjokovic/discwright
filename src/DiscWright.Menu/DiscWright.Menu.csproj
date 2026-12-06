@@ -24,6 +24,7 @@
          what shape.exe was built from, with the .NET Framework's own csc:
          csc /target:winexe /optimize /out:shape.exe /r:System.Drawing.dll Shaper.cs -->
     <EmbeddedResource Include="editor.js" />
+    <EmbeddedResource Include="design.js" />
     <EmbeddedResource Include="shape.exe" />
     <Compile Remove="Shaper.cs" />
     <None Include="Shaper.cs" />

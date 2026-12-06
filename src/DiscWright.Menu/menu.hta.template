@@ -42,6 +42,7 @@
     selection="no" />
 
 <script language="JScript" src="menu.js"></script>
+%%DESIGN%%
 %%EDITOR%%
 
 <script language="JScript">
@@ -88,10 +89,17 @@ var ARRANGING = DISC.arranging === true && DISC.onADisc !== true;
 var WINDOW_WIDE = ARRANGING ? 1080 : 760;
 var WINDOW_HIGH = ARRANGING ? 600 : 480;
 
-takeTheDesignSavedBesideThePage();
+// Whether design.js was read. It is beside the page only when the menu was
+// arranged or is being, and a page without it is the menu as it always was:
+// nothing below asks it for anything unless this is true.
+var DESIGNED = typeof wearTheDesign === "function";
 
-var DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
-var SHAPED = !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
+if (DESIGNED) {
+    takeTheDesignSavedBesideThePage();
+}
+
+var DESIGN = DESIGNED ? theDesignOf(DISC, DISC.onADisc !== true) : null;
+var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
 
 window.resizeTo(WINDOW_WIDE, WINDOW_HIGH);
 
@@ -299,185 +307,6 @@ function wearTheRightIcon() {
     }
 }
 
-// ---------------------------------------------------------------- a design
-//
-// Where the parts sit and what they wear when somebody arranged them: the
-// rules are in menu.js (theDesignOf and what follows it), where cscript
-// checks them, and here is only putting them on the page. Called once when
-// the page starts and again, while somebody is arranging, after every change,
-// so the menu they are looking at is drawn by the same lines a disc is.
-
-// The panel as the page's own style left it, kept the first time so a
-// design taken away again leaves the menu as it comes.
-var PANEL_AS_IT_COMES = null;
-
-// A design saved beside a preview is the one it wears. Arranging a menu
-// saves here, and the menu opened to try it reads the same file, so what is
-// tried is what was just arranged and not what the page was written with.
-// Never on a disc: a disc's design is the one it was built with.
-function takeTheDesignSavedBesideThePage() {
-    if (DISC.onADisc === true) {
-        return;
-    }
-
-    try {
-        var files = new ActiveXObject("Scripting.FileSystemObject");
-        var saved = onTheDisc(theDisc(), "AUTORUN/design.json");
-
-        if (!files.FileExists(saved)) {
-            return;
-        }
-
-        var reading = files.OpenTextFile(saved, 1, false, -1);
-        var text = reading.ReadAll();
-        reading.Close();
-
-        DISC.design = eval("(" + text + ")");
-    } catch (cannotRead) {
-        // The design the page was written with, then.
-    }
-}
-
-// A colour and how much of it, on an element: solid for an engine with no
-// rgba, and the same let through for one that has it.
-function wearAColour(element, colour, opacity) {
-    var through = theSameColourThrough(colour, opacity);
-
-    element.style.background = through.solid;
-
-    if (through.clear !== through.solid) {
-        try {
-            element.style.background = through.clear;
-        } catch (noSuchColourHere) {
-        }
-    }
-}
-
-function wearTheDesign() {
-    var panel = document.getElementById("panel");
-    var border = document.getElementById("border");
-    var held = document.getElementById("pictures");
-    var rules = document.getElementById("designRules");
-    var sits, at, picture;
-
-    if (PANEL_AS_IT_COMES === null) {
-        PANEL_AS_IT_COMES = {
-            width: panel.offsetWidth,
-            paddingTop: panel.style.paddingTop,
-            buttonWidth: DISC.look ? DISC.look.buttonWidth : ""
-        };
-    }
-
-    DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
-    sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);
-
-    panel.style.right = "auto";
-    panel.style.left = sits.left + "px";
-    panel.style.top = sits.top + "px";
-    panel.style.width = sits.width + "px";
-    panel.style.height = sits.height + "px";
-
-    if (DESIGN && DESIGN.panel) {
-        wearAColour(panel, DESIGN.panel.colour, DESIGN.panel.opacity);
-
-        // Wherever it was put, it is not under the window's own cross.
-        panel.style.paddingTop = "28px";
-
-        if (DISC.look) {
-            DISC.look.buttonWidth = String(howWideAButtonIsIn(sits.width));
-        }
-    } else {
-        panel.style.background = "";
-        panel.style.paddingTop = PANEL_AS_IT_COMES.paddingTop;
-
-        if (DISC.look) {
-            DISC.look.buttonWidth = PANEL_AS_IT_COMES.buttonWidth;
-        }
-    }
-
-    if (DESIGN && DESIGN.border) {
-        if (border.getAttribute("data-wears") !== DESIGN.border) {
-            border.src = asThePageAsksForAFile(DESIGN.border);
-            border.setAttribute("data-wears", DESIGN.border);
-        }
-
-        border.style.display = "block";
-    } else {
-        border.style.display = "none";
-        border.setAttribute("data-wears", "");
-    }
-
-    // The pictures placed about it. Each keeps its element from one drawing
-    // to the next, and is asked for again only when it is another picture:
-    // made anew on every move of a drag, a picture flickered as it went.
-    while (held.children.length > (DESIGN ? DESIGN.pictures.length : 0)) {
-        held.removeChild(held.lastChild);
-    }
-
-    for (at = 0; DESIGN && at < DESIGN.pictures.length; at++) {
-        picture = held.children[at];
-
-        if (!picture) {
-            picture = document.createElement("img");
-            held.appendChild(picture);
-        }
-
-        picture.id = "picture" + at;
-
-        if (picture.getAttribute("data-wears") !== DESIGN.pictures[at].file) {
-            picture.src = asThePageAsksForAFile(DESIGN.pictures[at].file);
-            picture.setAttribute("data-wears", DESIGN.pictures[at].file);
-        }
-
-        picture.style.left = DESIGN.pictures[at].left + "px";
-        picture.style.top = DESIGN.pictures[at].top + "px";
-        picture.style.width = DESIGN.pictures[at].width + "px";
-        picture.style.height = DESIGN.pictures[at].height + "px";
-    }
-
-    try {
-        if (rules.styleSheet) {
-            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN);
-        }
-    } catch (cannotWriteRules) {
-        // The buttons as they come, then: a menu all the same.
-    }
-
-    placeTheCornerButtons();
-    placeTheWindowsButtons();
-
-    // And the lists fitted again to a panel that may be another size. Not
-    // before a screen is showing, which the first call is.
-    try {
-        fitThePanel();
-    } catch (nothingToFitYet) {
-    }
-}
-
-// The cross and the dash of a menu with no frame, where a design put them,
-// or where they always sit.
-function placeTheWindowsButtons() {
-    var shut = document.getElementById("shut");
-    var tuck = document.getElementById("tuck");
-
-    if (DESIGN && DESIGN.windowButtons) {
-        tuck.style.right = "auto";
-        shut.style.right = "auto";
-        tuck.style.left = DESIGN.windowButtons.left + "px";
-        shut.style.left = (DESIGN.windowButtons.left + 28) + "px";
-        tuck.style.top = DESIGN.windowButtons.top + "px";
-        shut.style.top = DESIGN.windowButtons.top + "px";
-        return;
-    }
-
-    tuck.style.left = "";
-    shut.style.left = "";
-    tuck.style.right = "";
-    shut.style.right = "";
-    tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
-    shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
-}
-
 function putTheWindowInTheMiddle() {
     try {
         window.moveTo(
@@ -487,36 +316,9 @@ function putTheWindowInTheMiddle() {
     }
 }
 
-// The window cut to the outline of its border, the way an old installer's
-// menu was. A page cannot do that itself, so a small program beside it does:
-// it is told the window's title, which is made up here and worn for a
-// moment so there is exactly one window it can mean. The window waits off
-// the screen until it has its shape, so nobody sees the square it began as.
-//
-// Nothing turns on it. Where the helper will not run, on a machine too old
-// for it or one that refuses a program nobody signed, the menu is the same
-// menu in a square window.
-function takeTheShapeOfTheBorder() {
-    if (!SHAPED) {
-        return;
-    }
-
-    try {
-        var title = "DiscWright " + new Date().getTime();
-
-        document.title = title;
-
-        new ActiveXObject("WScript.Shell").Run(
-            theLineThatShapesTheWindow(
-                onTheDisc(theDisc(), "AUTORUN/shape.exe"),
-                title,
-                whereAFileOfTheDesignIs(theDisc(), DESIGN.border)),
-            0, true);
-    } catch (cannotShape) {
-    }
-
-    SHAPED = false;
-    putTheWindowInTheMiddle();
+// The 9 pixels under a button, unless a design said another gap.
+function theGapUnderAButtonHere() {
+    return DESIGNED ? theGapUnderAButton(DESIGN) : 9;
 }
 
 function start() {
@@ -540,8 +342,10 @@ function start() {
     showTheWayIntoTheDisc();
     showTheWindowsOwnWayOut();
     placeTheCornerButtons();
-    wearTheDesign();
-    takeTheShapeOfTheBorder();
+    if (DESIGNED) {
+        wearTheDesign();
+        takeTheShapeOfTheBorder();
+    }
 
     document.title = discTitle(DISC.game, DISC.discNumber, DISC.discsInSet);
 
@@ -1056,7 +860,7 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // can run to many lines. Left out, a full list pushed them off the
     // bottom of the panel with the result of the disc check in them
     // (discwright#98, 15 November).
-    room = chooserListRoom(panel, 28, list.offsetTop, below.offsetHeight + theGapUnderAButton(DESIGN) + (under.offsetHeight || 0));
+    room = chooserListRoom(panel, 28, list.offsetTop, below.offsetHeight + theGapUnderAButtonHere() + (under.offsetHeight || 0));
 
     // Cut short, a list ends in the middle of a button, whose own 9 pixels
     // underneath are scrolled away with it. The 9 the room was worked out
@@ -1064,7 +868,7 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // cut as it would below a whole button, rather than touching it.
     if (list.scrollHeight > room) {
         list.style.height = room + "px";
-        list.style.marginBottom = theGapUnderAButton(DESIGN) + "px";
+        list.style.marginBottom = theGapUnderAButtonHere() + "px";
     }
 
     // And whatever the screen leaves goes to them, scrolling past it, so a

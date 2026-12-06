@@ -222,6 +222,278 @@ function theDesignWritten(design) {
     return written(kept, "");
 }
 
+// ------------------------------------------------- a part kept as a file
+//
+// Any part of a menu can be kept as a file of its own and used in another
+// menu: a border, the panel, the buttons, the small buttons, one picture, or
+// the whole arrangement as a template. The owner, 6 December 2026: "people
+// should be able to search / upload all parts of the menu not just the full
+// templates".
+//
+// A part is a folder: one small file that says what kind of part it is and
+// where things go, and its pictures beside it, named by their names alone.
+// The file is the same file a whole design is kept in, with only that part's
+// lines in it. Nothing in a part can name a file anywhere but beside itself.
+
+// The kinds there are, as a file says them. The first is what a file that
+// says no kind is taken to be, which is what every design file was before.
+var KINDS_OF_PART = ["template", "border", "panel", "buttons", "small-buttons", "picture"];
+
+// Twenty megabytes: far more than any picture a menu this size needs.
+var MOST_A_PARTS_PICTURE_WEIGHS = 20 * 1024 * 1024;
+
+// The last part of a path: the file's own name.
+function theNameAlone(path) {
+    var said = String(path === null || path === undefined ? "" : path);
+    var cut = Math.max(said.lastIndexOf("\\"), said.lastIndexOf("/"));
+
+    return cut < 0 ? said : said.substring(cut + 1);
+}
+
+// The folder a file is in, with no slash after it.
+function theFolderOf(path) {
+    var said = String(path === null || path === undefined ? "" : path);
+    var cut = Math.max(said.lastIndexOf("\\"), said.lastIndexOf("/"));
+
+    return cut < 0 ? "" : said.substring(0, cut);
+}
+
+// A picture a part names: a picture's name and nothing else. No folder, no
+// drive, no two dots, so the only place it can be is beside the part's file.
+function aPictureBesideAPart(name) {
+    var said = String(name === null || name === undefined ? "" : name);
+
+    return /^[^\\\/:*?"<>|'\r\n]{1,120}\.(png|jpe?g|gif|bmp)$/i.test(said) && said.indexOf("..") < 0 ? said : "";
+}
+
+// One part of a design as its own file holds it, with the pictures that
+// have to go beside it. Null when that part is as the menu comes: there is
+// nothing to keep. at is which picture, for a picture.
+function aPartToKeep(design, kind, at) {
+    var tidy = theDesignOf({ design: design || {} }, true);
+    var says = { format: 1, kind: oneWordOf(kind, KINDS_OF_PART) };
+    var whole = says.kind === "template";
+    var files = [], named = {}, some = false, each, picture;
+
+    // A file under its own name, or with a number after it when another
+    // picture of this part already has that name.
+    function beside(file) {
+        var name = theNameAlone(file), dot = name.lastIndexOf(".");
+        var stem = dot < 0 ? name : name.substring(0, dot), end = dot < 0 ? "" : name.substring(dot);
+        var as = name, count = 1;
+
+        while (named["as " + as.toLowerCase()] !== undefined && named["as " + as.toLowerCase()] !== file) {
+            count++;
+            as = stem + "-" + count + end;
+        }
+
+        if (named["as " + as.toLowerCase()] === undefined) {
+            named["as " + as.toLowerCase()] = file;
+            files.push({ from: file, as: as });
+        }
+
+        return as;
+    }
+
+    if ((whole || says.kind === "border") && tidy.border) {
+        says.border = beside(tidy.border);
+        some = true;
+
+        if (tidy.shaped) {
+            says.shaped = true;
+        }
+    }
+
+    if ((whole || says.kind === "panel") && tidy.panel) {
+        says.panel = tidy.panel;
+        some = true;
+    }
+
+    // How the heading sits goes with the panel it sits in.
+    if ((whole || says.kind === "panel") && tidy.headingAlign !== "left") {
+        says.headingAlign = tidy.headingAlign;
+        some = true;
+    }
+
+    if ((whole || says.kind === "buttons") && tidy.buttons) {
+        says.buttons = {
+            height: tidy.buttons.height,
+            gap: tidy.buttons.gap,
+            align: tidy.buttons.align,
+            picture: tidy.buttons.picture ? beside(tidy.buttons.picture) : "",
+            pictureLit: tidy.buttons.pictureLit ? beside(tidy.buttons.pictureLit) : "",
+            colour: tidy.buttons.colour,
+            opacity: tidy.buttons.opacity,
+            edge: tidy.buttons.edge
+        };
+        some = true;
+    }
+
+    if ((whole || says.kind === "small-buttons") && tidy.corner) {
+        says.corner = tidy.corner;
+        some = true;
+    }
+
+    if (whole && tidy.windowButtons) {
+        says.windowButtons = tidy.windowButtons;
+        some = true;
+    }
+
+    if (whole || says.kind === "picture") {
+        for (each = 0; each < tidy.pictures.length; each++) {
+            if (whole || each === at) {
+                picture = tidy.pictures[each];
+                says.pictures = says.pictures || [];
+                says.pictures.push({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height });
+                some = true;
+            }
+        }
+    }
+
+    return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
+}
+
+// A design with a part from a file put into it. said is what the file says,
+// already read by whatAFileSays, and folder is where the file is.
+//
+// Only what the file's kind is about is taken from it, whatever else it
+// holds: a border's file cannot move the buttons. Every picture is looked
+// for beside the file and nowhere else. And all of it goes through
+// theDesignOf, like every design, so no number is off the stage and no
+// colour is anything but a colour.
+//
+// The answer is the new design and the pictures it now names, or the reason
+// in refused. The design handed in is not changed.
+function aDesignWithAPart(design, said, folder) {
+    var given = {}, kind, whole, clean, now, at, took = false, files = [], buttons, picture;
+
+    function beside(name) {
+        var bare = aPictureBesideAPart(name);
+
+        return bare ? folder + "\\" + bare : "";
+    }
+
+    if (!said || typeof said !== "object" || said instanceof Array) {
+        return { refused: "That file is not a part of a menu or a template." };
+    }
+
+    if (said.format !== undefined && !(Number(said.format) <= 1)) {
+        return { refused: "That was made by a newer DiscWright than this one." };
+    }
+
+    kind = oneWordOf(said.kind, KINDS_OF_PART);
+    whole = kind === "template";
+
+    if (whole || kind === "border") {
+        given.border = beside(said.border);
+        given.shaped = said.shaped === true;
+    }
+
+    if (whole || kind === "panel") {
+        given.panel = said.panel;
+        given.headingAlign = said.headingAlign;
+    }
+
+    if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
+        buttons = said.buttons;
+        given.buttons = {
+            height: buttons.height,
+            gap: buttons.gap,
+            align: buttons.align,
+            picture: beside(buttons.picture),
+            pictureLit: beside(buttons.pictureLit),
+            colour: buttons.colour,
+            opacity: buttons.opacity,
+            edge: buttons.edge
+        };
+    }
+
+    if (whole || kind === "small-buttons") {
+        given.corner = said.corner;
+    }
+
+    if (whole) {
+        given.windowButtons = said.windowButtons;
+    }
+
+    if ((whole || kind === "picture") && said.pictures instanceof Array) {
+        given.pictures = [];
+
+        for (at = 0; at < said.pictures.length && at < 20; at++) {
+            picture = said.pictures[at];
+
+            if (picture && typeof picture === "object") {
+                given.pictures.push({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height });
+            }
+        }
+    }
+
+    clean = theDesignOf({ design: given }, true);
+    now = theDesignOf({ design: design || {} }, true);
+
+    // What is in clean is only what the file's kind is about: given was
+    // filled by kind above, and that is the one place a kind is held to.
+    if (whole) {
+        took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
+            || clean.pictures.length > 0 || clean.headingAlign !== "left");
+        now = clean;
+    }
+
+    if (clean.border) {
+        now.border = clean.border;
+        now.shaped = clean.shaped;
+        took = true;
+    }
+
+    if (clean.panel) {
+        now.panel = clean.panel;
+        now.headingAlign = clean.headingAlign;
+        took = true;
+    }
+
+    if (clean.buttons) {
+        now.buttons = clean.buttons;
+        took = true;
+    }
+
+    if (clean.corner) {
+        now.corner = clean.corner;
+        took = true;
+    }
+
+    // A picture is added to the ones there are, never in place of them.
+    if (kind === "picture") {
+        if (clean.pictures.length > 0 && now.pictures.length >= 20) {
+            return { refused: "This menu has twenty pictures already, which is as many as one holds." };
+        }
+
+        for (at = 0; at < clean.pictures.length && now.pictures.length < 20; at++) {
+            now.pictures.push(clean.pictures[at]);
+            took = true;
+        }
+    }
+
+    if (!took) {
+        return { refused: whole ? "That template arranges nothing." : "That file says it is a part of a menu, but the part is not in it." };
+    }
+
+    // Every picture the taken part names, for whoever asked to see it is there.
+    if ((whole || kind === "border") && clean.border) { files.push(clean.border); }
+
+    if ((whole || kind === "buttons") && clean.buttons) {
+        if (clean.buttons.picture) { files.push(clean.buttons.picture); }
+        if (clean.buttons.pictureLit) { files.push(clean.buttons.pictureLit); }
+    }
+
+    if (whole || kind === "picture") {
+        for (at = 0; at < clean.pictures.length; at++) {
+            files.push(clean.pictures[at].file);
+        }
+    }
+
+    return { design: now, kind: kind, files: files };
+}
+
 // Whether a point is in a box.
 function isIn(box, x, y) {
     return !!box && x >= box.left && x < box.left + box.width && y >= box.top && y < box.top + box.height;
@@ -711,6 +983,8 @@ function edPut(part, box) {
 // is saved beside the page.
 function edChanged(before) {
     if (before !== undefined && before !== theDesignWritten(theDesign())) {
+        // What was said about the last part used was about the menu before this.
+        arranging.told = "";
         arranging.undo.push(before);
         arranging.redo = [];
 
@@ -741,7 +1015,7 @@ function edUndo() {
     }
 
     arranging.redo.push(theDesignWritten(theDesign()));
-    DISC.design = eval("(" + arranging.undo.pop() + ")");
+    DISC.design = whatAFileSays(arranging.undo.pop());
     edAfterGoingBack();
 }
 
@@ -751,7 +1025,7 @@ function edRedo() {
     }
 
     arranging.undo.push(theDesignWritten(theDesign()));
-    DISC.design = eval("(" + arranging.redo.pop() + ")");
+    DISC.design = whatAFileSays(arranging.redo.pop());
     edAfterGoingBack();
 }
 
@@ -998,6 +1272,193 @@ function edDrawTheOutside() {
     picture.src = asThePageAsksForAFile(wants);
 }
 
+// ------------------------------------------------- parts kept as files
+//
+// The rules are at the top of this file (aPartToKeep, aDesignWithAPart).
+// Here is asking which file, reading it and writing it.
+
+// Something said in the tool column about the last part used or kept.
+function edTell(words, bad) {
+    arranging.told = words;
+    arranging.toldBad = bad === true;
+    edDrawTools();
+}
+
+// Text as the page can show it, whatever is in it.
+function edPlain(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Which part of the menu a kind of file is, to choose it once it is used.
+function edPartOfKind(kind) {
+    return kind === "small-buttons" ? "corner"
+        : kind === "picture" ? "picture" + (theDesign().pictures.length - 1)
+        : kind === "template" ? ""
+        : kind;
+}
+
+// A part's file asked for with Windows' own box, or nothing when it was closed.
+function edAskForAPartsFile() {
+    var holder = el("edAsk"), input;
+
+    if (!holder) {
+        holder = document.createElement("div");
+        holder.id = "edAsk";
+        holder.style.position = "absolute";
+        holder.style.left = "-2000px";
+        document.body.appendChild(holder);
+    }
+
+    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\".json\" />";
+    input = el("edAskBox");
+    input.click();
+
+    return String(input.value || "");
+}
+
+// What a file holds, as text. Read as UTF-8, which is what a part is kept
+// in, and again as UTF-16 when that is plainly what it was: the design
+// saved beside a preview is.
+function edRead(path) {
+    var stream = new ActiveXObject("ADODB.Stream"), text;
+
+    stream.Type = 2;
+    stream.Charset = "utf-8";
+    stream.Open();
+    stream.LoadFromFile(path);
+
+    if (stream.Size > MOST_A_DESIGNS_FILE_HOLDS * 2) {
+        stream.Close();
+        return "";
+    }
+
+    text = stream.ReadText();
+
+    if (text.indexOf(String.fromCharCode(0)) >= 0) {
+        stream.Position = 0;
+        stream.Charset = "unicode";
+        text = stream.ReadText();
+    }
+
+    stream.Close();
+
+    return text;
+}
+
+// A part or a whole template taken from a file into this menu. One change,
+// which Undo takes back like any other.
+function edUseAFile() {
+    var file = edAskForAPartsFile(), got, files, at;
+
+    if (!file) {
+        return;
+    }
+
+    if (!/\.json$/i.test(file)) {
+        edTell("That is not a part of a menu. A part's file ends in .json.", true);
+        return;
+    }
+
+    try {
+        got = aDesignWithAPart(theDesign(), whatAFileSays(edRead(file)), theFolderOf(file));
+    } catch (cannotRead) {
+        edTell("That file would not open: " + cannotRead.message, true);
+        return;
+    }
+
+    if (got.refused) {
+        edTell(got.refused, true);
+        return;
+    }
+
+    // Every picture it names has to be beside it, or the menu would be
+    // arranged around a picture that is not there.
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        for (at = 0; at < got.files.length; at++) {
+            if (!files.FileExists(got.files[at])) {
+                edTell("That part names a picture that is not beside it: " + theNameAlone(got.files[at]), true);
+                return;
+            }
+
+            // A picture this size is not a part of a 760 by 480 menu, and
+            // every one of them is read off a disc before the menu shows.
+            if (files.GetFile(got.files[at]).Size > MOST_A_PARTS_PICTURE_WEIGHS) {
+                edTell("A picture of that part is too big for a menu: " + theNameAlone(got.files[at]), true);
+                return;
+            }
+        }
+    } catch (cannotLook) {
+        edTell("The part's pictures could not be looked for: " + cannotLook.message, true);
+        return;
+    }
+
+    edDo(function () { DISC.design = got.design; });
+    arranging.told = (got.kind === "template" ? "The whole menu is from " : "Took the " + got.kind.replace("-", " ") + " from ") + theNameAlone(theFolderOf(file)) + ". Undo puts it back as it was.";
+    arranging.toldBad = false;
+    edChoose(edPartOfKind(got.kind));
+}
+
+// One part, or the whole arrangement, kept as a folder of its own: the
+// file that says what it is and its pictures beside it. In a new folder
+// each time, so nothing that is already there is ever written over.
+function edKeepAsAFile(kind, at) {
+    var part = aPartToKeep(theDesign(), kind, at), chosen, base, into, files, count = 1, each, writing;
+
+    if (!part) {
+        edTell("There is nothing of that arranged yet to keep.", true);
+        return;
+    }
+
+    try {
+        chosen = new ActiveXObject("Shell.Application").BrowseForFolder(0, "Where to keep it. A new folder is made there for it.", 81);
+
+        if (!chosen) {
+            return;
+        }
+
+        base = String(chosen.Self.Path);
+
+        if (base.charAt(base.length - 1) === "\\") {
+            base = base.substring(0, base.length - 1);
+        }
+
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (!files.FolderExists(base)) {
+            edTell("That is not a folder something can be kept in.", true);
+            return;
+        }
+
+        do {
+            into = base + "\\DiscWright " + part.kind + " " + count;
+            count++;
+        } while (files.FolderExists(into) || files.FileExists(into));
+
+        files.CreateFolder(into);
+
+        for (each = 0; each < part.files.length; each++) {
+            files.CopyFile(part.files[each].from, into + "\\" + part.files[each].as, false);
+        }
+
+        // Plain ASCII, which what is written always is: read the same by
+        // anything, whatever codepage it has.
+        writing = files.CreateTextFile(into + "\\" + part.kind + ".json", false, false);
+        writing.Write(part.text);
+        writing.Close();
+
+        edTell("Kept in " + into);
+    } catch (cannotKeep) {
+        edTell("It could not be kept: " + cannotKeep.message, true);
+    }
+}
+
+// The button that keeps a part, under that part's own choices.
+function edKeepRow(kind, nothingYet, at) {
+    return "<div class=\"edRow\">" + edB("Keep this as a file...", "edKeepAsAFile('" + kind + "'" + (at === undefined ? "" : ", " + at) + ")", false, nothingYet) + "</div>";
+}
+
 // --------------------------------------------------------------- the tools
 
 function edB(words, does, on, off) {
@@ -1058,6 +1519,11 @@ function edDrawTools() {
     }
 
     html += "<div class=\"edRow\">" + edB("Add a picture...", "edAddPicture()") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Use a part or a template...", "edUseAFile()") + "</div>";
+
+    if (arranging.told) {
+        html += "<div class=\"edNote\" style=\"color: " + (arranging.toldBad ? "#FF8A7A" : "#9BD49B") + "\">" + edPlain(arranging.told) + "</div>";
+    }
 
     // ---- what is chosen
     if (part === "border") {
@@ -1079,6 +1545,8 @@ function edDrawTools() {
                     ? "The hatched part is cut away. Press Try it to see the real window."
                     : "Only a menu with no window frame can take a shape. Choose \"No window frame\" for the menu and it will.") + "</div>";
         }
+
+        html += edKeepRow("border", !design.border);
     } else if (part === "panel") {
         box = edBoxOf(el("panel"));
         html += "<h3>The menu's panel</h3>";
@@ -1087,6 +1555,7 @@ function edDrawTools() {
         html += edColourRow("Colour", "panel.colour", design.panel ? design.panel.colour : "#060E11");
         html += edStepRow("How solid", "panel.opacity", design.panel ? design.panel.opacity : 58, 10, "%");
         html += "<div class=\"edRow\">" + edB("As it comes", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
+        html += edKeepRow("panel", !design.panel);
     } else if (part === "buttons") {
         buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B" };
         html += "<h3>The buttons</h3>";
@@ -1115,6 +1584,7 @@ function edDrawTools() {
         }
 
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>";
+        html += edKeepRow("buttons", !design.buttons);
     } else if (part === "heading") {
         html += "<h3>The heading</h3>";
         html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('heading', 'left')", (design.headingAlign || "left") === "left")
@@ -1125,6 +1595,7 @@ function edDrawTools() {
         html += "<div class=\"edRow\">" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>";
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
+        html += edKeepRow("small-buttons", !design.corner);
         html += "<div class=\"edNote\">A disc shows only the ones it has a use for, in this order from where the first is put.</div>";
     } else if (part === "windowButtons") {
         html += "<h3>Close and minimise</h3>";
@@ -1140,6 +1611,7 @@ function edDrawTools() {
             html += "<div class=\"edRow\">" + edNumber("Width", "picture.width", picture.width) + edNumber("Height", "picture.height", picture.height) + "</div>";
             html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
                 + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";
+            html += edKeepRow("picture", false, at);
             html += "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. Pictures sit over the background and under the border.</div>";
         }
     }
@@ -1148,6 +1620,7 @@ function edDrawTools() {
     html += "<div class=\"edRow\">" + edB("Undo", "edUndo()", false, arranging.undo.length === 0) + edB("Redo", "edRedo()", false, arranging.redo.length === 0)
         + edB("Try it", "edTryIt()") + "</div>";
     html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
 
     if (arranging.unsaved) {
         html += "<div class=\"edNote\" style=\"color: #FF8A7A\">" + arranging.unsaved + "</div>";

@@ -26,6 +26,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         Directory.CreateDirectory(_folder);
         File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(Repository.File("src", "DiscWright.Menu", "design.js"), Path.Combine(_folder, "design.js"));
         File.Copy(Repository.File("src", "DiscWright.Menu", "editor.js"), Path.Combine(_folder, "editor.js"));
     }
 
@@ -210,6 +211,10 @@ public sealed class ArrangingTheMenu : IDisposable
         // What cuts the window to its border's outline, because it asked.
         Assert.Equal(MenuWriter.WhatShapesTheWindow(), File.ReadAllBytes(Path.Combine(menu, "shape.exe")));
 
+        // What draws a design, because this disc has one.
+        Assert.Equal(MenuWriter.TheScriptOfADesign(), File.ReadAllText(Path.Combine(menu, "design.js")));
+        Assert.Contains("<script language=\"JScript\" src=\"design.js\"></script>", page, StringComparison.Ordinal);
+
         // And a disc's menu is not for changing.
         Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
         Assert.False(File.Exists(Path.Combine(menu, MenuWriter.ThePageThatArranges)));
@@ -229,6 +234,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.False(Directory.Exists(Path.Combine(menu, "design")));
         Assert.False(File.Exists(Path.Combine(menu, "shape.exe")));
         Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
+        Assert.False(File.Exists(Path.Combine(menu, "design.js")));
+        Assert.DoesNotContain("src=\"design.js\"", page, StringComparison.Ordinal);
         Assert.DoesNotContain("    design: ", page, StringComparison.Ordinal);
         Assert.DoesNotContain("arranging: true", page, StringComparison.Ordinal);
         Assert.DoesNotMatch(MenuWriter.PlaceholderPattern, page);
@@ -297,6 +304,12 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.True(File.Exists(Path.Combine(menu, "shape.exe")));
         Assert.Contains("    arranging: true,", File.ReadAllText(Path.Combine(menu, MenuWriter.ThePageThatArranges)), StringComparison.Ordinal);
+
+        // And the menu that Try it opens has what draws a design, though the
+        // project had none when the preview was written: it reads what was
+        // arranged a moment ago from beside it.
+        Assert.True(File.Exists(Path.Combine(menu, "design.js")));
+        Assert.Contains("src=\"design.js\"", File.ReadAllText(Path.Combine(menu, "menu.hta")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -308,6 +321,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.False(File.Exists(Path.Combine(menu, MenuWriter.ThePageThatArranges)));
         Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
         Assert.False(File.Exists(Path.Combine(menu, "shape.exe")));
+        Assert.False(File.Exists(Path.Combine(menu, "design.js")));
+        Assert.DoesNotContain("src=\"design.js\"", File.ReadAllText(Path.Combine(menu, "menu.hta")), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -315,6 +330,91 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         // The same engine reads it, in whatever codepage the machine has.
         Assert.DoesNotContain(MenuWriter.TheScriptThatArranges(), character => character > 126);
+        Assert.DoesNotContain(MenuWriter.TheScriptOfADesign(), character => character > 126);
+    }
+
+    // ------------------------------------------- a design is kept to its own file
+
+    /// <summary>Every function design.js declares.</summary>
+    private static string[] WhatADesignsScriptDeclares() =>
+        [.. System.Text.RegularExpressions.Regex.Matches(MenuWriter.TheScriptOfADesign(), @"(?m)^function (\w+)\(").Select(found => found.Groups[1].Value)];
+
+    private static IEnumerable<(int Line, string Text)> TheLinesThatAreNotComments(string script) =>
+        script.Split('\n').Select((text, at) => (at, text.TrimEnd('\r'))).Where(line => !line.Item2.TrimStart().StartsWith("//", StringComparison.Ordinal));
+
+    [Fact]
+    public void The_menus_own_script_asks_a_design_for_one_thing_and_only_when_there_is_one()
+    {
+        // menu.js is on every disc, design.js only on a disc somebody
+        // arranged. Anything else of design.js called from menu.js is a
+        // script error on every disc nobody arranged, which is nearly all.
+        string[] declared = WhatADesignsScriptDeclares();
+        Assert.Contains("wearTheDesign", declared);
+
+        var asked = TheLinesThatAreNotComments(MenuWriter.MenuScript())
+            .Where(line => declared.Any(name => System.Text.RegularExpressions.Regex.IsMatch(line.Text, @"\b" + name + @"\(")))
+            .ToList();
+
+        (int at, string text) = Assert.Single(asked);
+        Assert.Contains("whereADesignPutsACornerButton(", text, StringComparison.Ordinal);
+
+        string[] lines = MenuWriter.MenuScript().Split('\n');
+        Assert.Contains("if (design && design.corner)", lines[at - 1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_asks_a_design_for_nothing_unless_its_script_was_read()
+    {
+        // The same for the page. Each line of it that calls into design.js
+        // says DESIGNED itself or stands just inside an if that does.
+        string[] declared = WhatADesignsScriptDeclares();
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string[] lines = page.Split('\n');
+
+        var asked = TheLinesThatAreNotComments(page)
+            .Where(line => declared.Any(name => System.Text.RegularExpressions.Regex.IsMatch(line.Text, @"\b" + name + @"\(")))
+            .ToList();
+
+        Assert.NotEmpty(asked);
+
+        foreach ((int at, string text) in asked)
+        {
+            bool guarded = Enumerable.Range(Math.Max(0, at - 2), Math.Min(3, at + 1)).Any(near => lines[near].Contains("DESIGNED", StringComparison.Ordinal));
+
+            Assert.True(guarded, $"line {at + 1} of the page calls into design.js with nothing saying DESIGNED: {text.Trim()}");
+        }
+    }
+
+    [Fact]
+    public void A_page_with_no_design_runs_without_the_designs_script()
+    {
+        // What the page works out before anything is drawn, run under cscript
+        // with menu.js alone, as on a disc nobody arranged.
+        string job = Path.Combine(_folder, "plain.wsf");
+
+        File.WriteAllText(
+            job,
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\">\n"
+                + "    var DISC = { look: {} }; var ARRANGING = false;\n"
+                + "    var DESIGNED = typeof wearTheDesign === \"function\";\n"
+                + "    var DESIGN = DESIGNED ? theDesignOf(DISC, true) : null;\n"
+                + "    var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);\n"
+                + "    var at = whereACornerButtonGoes(DISC.look, 0, 2, DESIGN);\n"
+                + "    WScript.Echo(DESIGNED + \" \" + DESIGN + \" \" + SHAPED + \" \" + (typeof at.left));\n"
+                + "  </script>\n</job>\n",
+            new UTF8Encoding(false));
+
+        ProcessStartInfo how = new() { FileName = "cscript.exe", WorkingDirectory = _folder, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
+        how.ArgumentList.Add("//nologo");
+        how.ArgumentList.Add(job);
+
+        using Process? running = Process.Start(how);
+        Assert.NotNull(running);
+
+        string output = WaitingForAScript.WhatItSaid(running, 30_000);
+
+        Assert.True(running.ExitCode == 0, output);
+        Assert.Equal("false null false number", output.Trim());
     }
 
     // ------------------------------------------------------ the page's rules
@@ -528,7 +628,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         File.WriteAllText(
             job,
-            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"editor.js\" />\n"
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"design.js\" />\n  <script language=\"JScript\" src=\"editor.js\" />\n"
                 + "  <script language=\"JScript\">\n"
                 + "    function shown(o) { var k, out = []; if (o === null) { return \"null\"; } if (typeof o !== \"object\") { return String(o); }\n"
                 + "      if (o instanceof Array) { for (k = 0; k < o.length; k++) { out.push(shown(o[k])); } return \"[\" + out.join(\",\") + \"]\"; }\n"

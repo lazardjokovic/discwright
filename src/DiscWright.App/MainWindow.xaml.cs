@@ -1101,8 +1101,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        _arrangedIn = Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName);
-        _arrangedAt = default;
+        _arranged ??= new WhatIsBeingArranged(_screen.TakeTheDesign);
+        _arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
 
         int thisTime = ++_timesArranged;
 
@@ -1138,68 +1138,29 @@ public partial class MainWindow : Window
         _whileArranging ??= new System.Windows.Threading.DispatcherTimer(
             TimeSpan.FromMilliseconds(700),
             System.Windows.Threading.DispatcherPriority.Background,
-            (_, _) => TakeWhatWasArranged(),
+            (_, _) => _arranged?.Look(),
             Dispatcher);
 
         _whileArranging.Start();
     }
 
-    /// <summary>The file the page being arranged saves into, while one is open.</summary>
-    private string? _arrangedIn;
-
-    /// <summary>When that file was last taken, so it is read again only when it has changed.</summary>
-    private DateTime _arrangedAt;
+    /// <summary>
+    /// What follows the file the page being arranged saves into, and hands
+    /// each change to the project. Made the first time a menu is arranged.
+    /// </summary>
+    private WhatIsBeingArranged? _arranged;
 
     /// <summary>How many times a menu has been opened to arrange, to tell the last one's closing from an earlier one's.</summary>
     private int _timesArranged;
 
+    /// <summary>When to look: now and then while the page is open. Looking is <see cref="WhatIsBeingArranged"/>'s.</summary>
     private System.Windows.Threading.DispatcherTimer? _whileArranging;
-
-    /// <summary>
-    /// Takes what the page being arranged last saved into the project, when
-    /// it has saved anything since the last look.
-    /// </summary>
-    /// <remarks>
-    /// Looked at while the page is open rather than only when it closes:
-    /// somebody arranges the menu, leaves that window where it is and presses
-    /// Build, and the disc has to be the menu on their screen. A file caught
-    /// half written is left for the next look.
-    /// </remarks>
-    private void TakeWhatWasArranged()
-    {
-        if (_arrangedIn is not string saved)
-        {
-            return;
-        }
-
-        try
-        {
-            if (!File.Exists(saved))
-            {
-                return;
-            }
-
-            DateTime at = File.GetLastWriteTimeUtc(saved);
-
-            if (at != _arrangedAt)
-            {
-                string text = File.ReadAllText(saved);
-
-                _arrangedAt = at;
-                _screen.TakeTheDesign(text);
-            }
-        }
-        catch (Exception busy) when (busy is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
 
     /// <summary>One last look, and no more: before the folder it is in is emptied, and when the page has gone.</summary>
     private void StopFollowingWhatIsArranged()
     {
-        TakeWhatWasArranged();
+        _arranged?.Stop();
         _whileArranging?.Stop();
-        _arrangedIn = null;
     }
 
     private void PreviewTheMenu(object sender, RoutedEventArgs e)
