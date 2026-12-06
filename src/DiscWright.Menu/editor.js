@@ -1262,11 +1262,9 @@ function edShow(which) {
     edDrawTools();
 }
 
+// Not asked first: Undo brings the arrangement back, and a box to press
+// through is one more thing between somebody and what they asked for.
 function edStartAgain() {
-    if (!confirm("Put every part back as the menu comes? Undo brings your arrangement back.")) {
-        return;
-    }
-
     edDo(function () { DISC.design = { pictures: [] }; });
     edChoose("");
 }
