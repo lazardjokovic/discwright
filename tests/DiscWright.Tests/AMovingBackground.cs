@@ -68,7 +68,7 @@ public sealed class AMovingBackground : IDisposable
         + "Tk1GKAAAAAwAAAYAAA8AAA8AACwBAABWUDhMEAAAAC8PwAMABxDlLnf/AxHR/wA=";
 
     /// <summary>GIF, 20 and 30 hundredths, for ever, each picture left for the next.</summary>
-    private const string AGifThatMoves =
+    internal const string AGifThatMoves =
         "R0lGODlhQAAoAIEAAADIAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQEFAAAACwAAAAAQAAoAAAIVAABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLF"
         + "ixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRowQDAgAh+QQEHgAAACwYAAwAEAAQAIEAyADcANwAAAAAAAAI"
         + "HQADCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFgQEBADs=";

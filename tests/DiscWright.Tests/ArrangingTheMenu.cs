@@ -797,6 +797,97 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.DoesNotContain(MenuWriter.TheScriptOfADesign(), character => character > 126);
     }
 
+    // ------------------------------------- a background that moves, under a design
+
+    // The owner, 6 December 2026: "what about animated backgrounds, is it
+    // tested with this new menu builder?" It was not: every menu arranged
+    // until then had a still picture behind it. That the stage then really
+    // changes picture under a border, on a game's screen and after Esc, was
+    // watched under the real mshta (the lab's job-moving.ps1 and
+    // job-moving-game.ps1), not proved here.
+
+    [Fact]
+    public async Task A_disc_somebody_arranged_still_carries_a_background_that_moves()
+    {
+        string moving = AGifThatMoves();
+        string border = APicture("border.png", 11), button = APicture("button.png", 22), logo = APicture("logo.jpg", 33);
+
+        string disc = await ADiscWith(EverythingArranged(border, button, button, logo), noFrame: true, background: moving);
+        string menu = Path.Combine(disc, "AUTORUN");
+        string page = File.ReadAllText(Path.Combine(menu, "menu.hta")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Every picture of the background, and the still one to be drawn on at once.
+        Assert.True(File.Exists(Path.Combine(menu, "background.png")));
+        Assert.True(File.Exists(Path.Combine(menu, "background-001.jpg")));
+        Assert.True(File.Exists(Path.Combine(menu, "background-002.jpg")));
+        Assert.Contains("    backdropPictures: [\"background-001.jpg\", \"background-002.jpg\"],\n", page, StringComparison.Ordinal);
+        Assert.Contains("    backdropTimes: [200, 300],\n", page, StringComparison.Ordinal);
+
+        // And all of the design, beside them.
+        Assert.True(File.Exists(Path.Combine(menu, "design", "1.png")));
+        Assert.True(File.Exists(Path.Combine(menu, "design.js")));
+        Assert.Contains("    design: {border: \"design/1.png\", shaped: true,", page, StringComparison.Ordinal);
+        Assert.Contains("<script language=\"JScript\" src=\"design.js\"></script>", page, StringComparison.Ordinal);
+
+        // No picture of the one is taken for a picture of the other.
+        Assert.Equal(2, Directory.GetFiles(menu, "background-*.jpg").Length);
+        Assert.DoesNotContain(Directory.GetFiles(Path.Combine(menu, "design")), file => Path.GetFileName(file).StartsWith("background", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void The_page_a_menu_is_arranged_in_moves_as_the_menu_will()
+    {
+        string moving = AGifThatMoves();
+        string border = APicture("border.png", 11);
+        string menu = APreviewWith(new MenuDesign(Border: border, Shaped: true), toArrange: true, background: moving);
+
+        Assert.True(File.Exists(Path.Combine(menu, "background-002.jpg")));
+
+        foreach (string name in new[] { "menu.hta", MenuWriter.ThePageThatArranges })
+        {
+            string page = File.ReadAllText(Path.Combine(menu, name)).Replace("\r\n", "\n", StringComparison.Ordinal);
+            string start = page[page.IndexOf("function start()", StringComparison.Ordinal)..];
+
+            Assert.Contains("    backdropPictures: [\"background-001.jpg\", \"background-002.jpg\"],\n", page, StringComparison.Ordinal);
+            Assert.Contains("startTheBackground();", start[..start.IndexOf("\n}\n", StringComparison.Ordinal)], StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Nothing_of_a_design_changes_what_the_stage_wears()
+    {
+        // A background moves by the stage wearing one picture after another.
+        // A design that dressed the stage as well, in a rule or by hand,
+        // would cover the picture or stop it, on that disc only.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        Assert.Single(
+            TheLinesThatAreNotComments(page),
+            line => line.Text.Contains("getElementById(\"stage\").style.background", StringComparison.Ordinal));
+
+        foreach (string script in new[] { MenuWriter.TheScriptOfADesign(), MenuWriter.TheScriptThatArranges() })
+        {
+            Assert.DoesNotContain(
+                TheLinesThatAreNotComments(script),
+                line => System.Text.RegularExpressions.Regex.IsMatch(line.Text, @"#stage|stage""?\)?\.style\.(background|cssText)|backdrop"));
+        }
+
+        // And the rules a design writes into the page say nothing of it,
+        // with every part of a design that writes any.
+        string rules = Ask(
+            "(function () { var d = theDesignOf({ design: { border: 'b.png', headingAlign: 'center',"
+            + " panel: { left: 100, top: 50, width: 300, height: 200, colour: '#102030', opacity: 40 },"
+            + " buttons: { height: 44, gap: 6, picture: 'p.png', pictureLit: 'l.png' },"
+            + " icons: { sound: { picture: 's.png', pictureLit: 't.png', pictureOff: 'o.png', size: 32 } },"
+            + " exit: { left: 600, top: 430, width: 110 }, actions: { left: 20, top: 400, width: 120, row: true } } }, true);"
+            + " return theRulesTheButtonsWear(d) + theRulesTheIconsWear(d) + theRulesOfWhatSitsApart(d, { left: 500, top: 10 }); }()).replace(/\\n/g, ' | ')");
+
+        Assert.Contains("p.png", rules, StringComparison.Ordinal);
+        Assert.Contains("s.png", rules, StringComparison.Ordinal);
+        Assert.Contains("#gameExit", rules, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"#stage|\bbody\b|\bhtml\b", rules);
+    }
+
     // ------------------------------------------- a design is kept to its own file
 
     /// <summary>Every function design.js declares.</summary>
@@ -1068,7 +1159,15 @@ public sealed class ArrangingTheMenu : IDisposable
 
     private static bool Holds(byte[] file, byte[] what) => file.AsSpan().IndexOf(what) >= 0;
 
-    private DiscProject AProjectWith(MenuDesign? design, bool noFrame)
+    /// <summary>The two-picture GIF of <see cref="AMovingBackground"/>, as a file: 200 and 300 ms, for ever.</summary>
+    private string AGifThatMoves()
+    {
+        string path = Path.Combine(_folder, "moving.gif");
+        File.WriteAllBytes(path, Convert.FromBase64String(AMovingBackground.AGifThatMoves));
+        return path;
+    }
+
+    private DiscProject AProjectWith(MenuDesign? design, bool noFrame, string? background = null)
     {
         string game = Path.Combine(_folder, "game");
         Directory.CreateDirectory(game);
@@ -1079,24 +1178,27 @@ public sealed class ArrangingTheMenu : IDisposable
         return new DiscProject(
             "A GAME",
             [new GameFolder(game, GameKind.GogInstaller, "A Game", "A Game", installer, [installer], [], null)],
-            new DiscOptions(Look: new MenuLook(NoFrame: noFrame).OrNothingWhenPlain(), Design: design));
+            new DiscOptions(Look: new MenuLook(NoFrame: noFrame).OrNothingWhenPlain(), Design: design),
+            Artwork: background is null
+                ? null
+                : new DiscArtwork(BackgroundPath: background, BackgroundMoves: new WindowsImages().MotionOf(background) is not null));
     }
 
-    private async Task<string> ADiscWith(MenuDesign? design, bool noFrame)
+    private async Task<string> ADiscWith(MenuDesign? design, bool noFrame, string? background = null)
     {
         DiscBuilder builder = new(
             new WindowsFileSystem(), new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(),
             "2.0.7+test", () => DateTimeOffset.UnixEpoch);
 
         Outcome<BuiltDiscs> built = await builder.Build(
-            AProjectWith(design, noFrame), new Medium("TEST", "a test disc", 700L * 1024 * 1024),
+            AProjectWith(design, noFrame, background), new Medium("TEST", "a test disc", 700L * 1024 * 1024),
             Path.Combine(_folder, "discs"), null, CancellationToken.None);
 
         return Assert.Single(Assert.IsType<Outcome<BuiltDiscs>.Ok>(built).Value.Discs).Folder;
     }
 
     /// <summary>A preview written where previews really go, and the folder its menu is in.</summary>
-    private string APreviewWith(MenuDesign? design, bool toArrange)
+    private string APreviewWith(MenuDesign? design, bool toArrange, string? background = null)
     {
         string into = WhereAPreviewGoes.Under(Path.GetTempPath(), "ARRANGING " + Path.GetFileName(_folder), _folder, null);
 
@@ -1104,7 +1206,7 @@ public sealed class ArrangingTheMenu : IDisposable
         {
             Outcome<IReadOnlyList<string>> went =
                 new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages()) { ToArrange = toArrange }
-                    .Write(AProjectWith(design, noFrame: true), Media.Dvd5, _ => 1000, into);
+                    .Write(AProjectWith(design, noFrame: true, background), Media.Dvd5, _ => 1000, into);
 
             string menu = Path.GetDirectoryName(Assert.Single(Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(went).Value))!;
             string kept = Path.Combine(_folder, "preview-" + Guid.NewGuid().ToString("N")[..6]);
