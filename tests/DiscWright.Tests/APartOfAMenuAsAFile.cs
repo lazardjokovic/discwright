@@ -354,6 +354,26 @@ public sealed class APartOfAMenuAsAFile : IDisposable
         Assert.Equal(why, Ask(TheFileGiven + "aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p').refused"));
     }
 
+    [Theory]
+    [InlineData("123", "123")]
+    [InlineData(" 40 ", "40")]
+    [InlineData("-50", "-50")]
+    [InlineData("12.5", "12.5")]
+    [InlineData("abc", "77")]
+    [InlineData("", "77")]
+    [InlineData("   ", "77")]
+    [InlineData("12px", "77")]
+    [InlineData("1e9", "77")]
+    [InlineData("0x10", "77")]
+    [InlineData("Infinity", "77")]
+    [InlineData("12345678", "77")]
+    public void What_is_typed_into_a_box_for_a_number_is_a_number_or_changes_nothing(string typed, string comesTo)
+    {
+        // Letters typed into "top" threw the panel to the top of the menu:
+        // seen on the VM, with the pointer and the keyboard.
+        Assert.Equal(comesTo, Ask($"String(aNumberTyped('{typed}', 77))"));
+    }
+
     [Fact]
     public void What_was_kept_comes_back_as_it_was_from_wherever_it_is_put()
     {

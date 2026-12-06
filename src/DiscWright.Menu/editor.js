@@ -1658,6 +1658,16 @@ function edNameOf(part) {
 // ----------------------------------------------------- what the tools do
 
 // A number or a colour typed into one of the boxes.
+/*
+ * What a box for a number was left holding, as a number, or what the part
+ * had before when it is no number at all. Letters typed into "top" used to
+ * come to nothing, which the tidying then read as 0, so a slip of the hand
+ * threw the panel to the top of the menu.
+ */
+function aNumberTyped(text, asItWas) {
+    return /^ *-?[0-9]{1,6}(\.[0-9]{1,3})? *$/.test(String(text)) ? Number(text) : asItWas;
+}
+
 function edTyped(id) {
     var value = el(id).value, parts = id.split("."), at;
 
@@ -1670,11 +1680,11 @@ function edTyped(id) {
             if (parts[1] === "colour") {
                 box.colour = aColourOrNothing(value) || box.colour;
             } else {
-                box[parts[1]] = Number(value);
+                box[parts[1]] = aNumberTyped(value, box[parts[1]]);
             }
         } else if (parts[0] === "picture") {
             at = Number(arranging.part.substring(7));
-            design.pictures[at][parts[1]] = Number(value);
+            design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
         }
