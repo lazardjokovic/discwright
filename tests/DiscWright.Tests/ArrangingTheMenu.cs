@@ -267,6 +267,256 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "menu.hta")));
     }
 
+    // ------------------------------------------- each small button, on its own
+
+    private const string TheIconsOf = "theDesignOf({ design: { icons: ";
+
+    [Fact]
+    public void A_small_button_keeps_a_picture_a_size_and_a_place_and_nothing_else()
+    {
+        // Lit, off and a size are faces of a picture: with none, nothing.
+        Assert.Equal("null", Ask("shown(" + TheIconsOf + "{ sound: { pictureLit: 'C:/a/lit.png', pictureOff: 'C:/a/off.png', size: 40 } } } }, true).icons)"));
+
+        Assert.Equal(
+            "{sound:{picture:C:/a/s.png,pictureLit:C:/a/lit.png,pictureOff:C:/a/off.png,size:40}}",
+            Ask("shown(" + TheIconsOf + "{ sound: { picture: 'C:/a/s.png', pictureLit: 'C:/a/lit.png', pictureOff: 'C:/a/off.png', size: 40 } } } }, true).icons)"));
+
+        Assert.Equal(
+            "16 64 0",
+            Ask("(function () { function s(v) { return " + TheIconsOf + "{ close: { picture: 'C:/a/x.png', size: v } } } }, true).icons.close.size; } return s(5) + ' ' + s(500) + ' ' + s('big'); }())"));
+    }
+
+    [Fact]
+    public void A_small_button_sits_apart_only_with_both_numbers_and_never_off_the_stage()
+    {
+        // One of the row is 30 across, one of the window's 24, and one with a picture as big as it was made.
+        Assert.Equal(
+            "{check:{picture:,pictureLit:,pictureOff:,size:0,left:730,top:0},close:{picture:,pictureLit:,pictureOff:,size:0,left:736,top:456}}",
+            Ask("shown(" + TheIconsOf + "{ check: { left: 9999, top: -5 }, close: { left: 9999, top: 9999 } } } }, true).icons)"));
+
+        Assert.Equal(
+            "696 416",
+            Ask("(function () { var i = " + TheIconsOf + "{ open: { picture: 'C:/a/o.png', size: 64, left: 9999, top: 9999 } } } }, true).icons.open; return i.left + ' ' + i.top; }())"));
+
+        Assert.Equal("null", Ask("shown(" + TheIconsOf + "{ check: { left: 40 }, sound: { top: 9 }, open: { left: '5', top: '6' } } } }, true).icons)"));
+
+        Assert.Equal(
+            "true false false false",
+            Ask("(function () { var d = " + TheIconsOf + "{ check: { left: 5, top: 5 }, sound: { picture: 'C:/a.png' } } } }, true);"
+                + " return anIconSitsApart(d, 'sums') + ' ' + anIconSitsApart(d, 'mute') + ' ' + anIconSitsApart(d, 'shut') + ' ' + anIconSitsApart(null, 'sums'); }())"));
+    }
+
+    [Fact]
+    public void A_design_names_only_the_small_buttons_a_menu_has_and_on_a_disc_only_its_own_files()
+    {
+        Assert.Equal("null", Ask("shown(" + TheIconsOf + "{ rocket: { picture: 'C:/a/r.png' }, sound: 'loud', check: null, close: 7 } } }, true).icons)"));
+        Assert.Equal("null", Ask("shown(" + TheIconsOf + "'all of them' } }, true).icons)"));
+
+        Assert.Equal(
+            "{close:{picture:design/9.png,pictureLit:,pictureOff:,size:0}}",
+            Ask("shown(" + TheIconsOf + "{ sound: { picture: 'C:/a/s.png' }, check: { picture: '../../x.png' }, close: { picture: 'design/9.png', pictureLit: 'C:/lit.png' } } } }, false).icons)"));
+    }
+
+    [Fact]
+    public void A_design_tidied_twice_is_the_same_design()
+    {
+        // The page hands what it tidied back in after every number typed.
+        Assert.Equal(
+            "same",
+            Ask("(function () { var once = theDesignOf({ design: { border: 'C:/b.png', panel: { left: 1, top: 2, width: 200, height: 300 },"
+                + " icons: { sound: { picture: 'C:/s.png', pictureOff: 'C:/o.png', size: 40, left: 100, top: 200 }, close: { left: 9, top: 9 }, open: { picture: 'C:/unsized.png' } },"
+                + " heading: { left: 30, top: 40, width: 300 }, actions: { left: 50, top: 400, width: 130, row: true } } }, true);"
+                + " var twice = theDesignOf({ design: once }, true); return shown(once) === shown(twice) ? 'same' : shown(once) + ' / ' + shown(twice); }())"));
+    }
+
+    [Fact]
+    public void A_small_button_with_a_picture_wears_it_in_every_state_the_page_puts_it_in()
+    {
+        string rules = Ask(
+            "theRulesTheIconsWear(" + TheIconsOf + "{ sound: { picture: 'design/5.png', pictureLit: 'design/6.png', pictureOff: 'design/7.png', size: 40 },"
+            + " close: { picture: 'design/8.png' }, check: { left: 5, top: 5 } } } }, false)).replace(/\\n/g, ' | ')");
+
+        // Every state by name, because each has a rule of the page's own that
+        // would paint over the picture: the cross goes red under the pointer.
+        Assert.Contains(
+            "#mute, #mute:hover, #mute[data-keys], #mute.off, #mute.busy, #mute.dead { background: url(\"design/5.png\") no-repeat center center;"
+            + " background-size: 100% 100%; border: 0 none; box-shadow: none; text-indent: -999px; overflow: hidden; width: 40px; height: 40px; }",
+            rules,
+            StringComparison.Ordinal);
+        Assert.Contains("#shut, #shut:hover, #shut[data-keys], #shut.off, #shut.busy, #shut.dead { background: url(\"design/8.png\")", rules, StringComparison.Ordinal);
+        Assert.Contains("width: 24px; height: 24px;", rules, StringComparison.Ordinal);
+
+        const string Lit = "#mute:hover, #mute[data-keys] { background-image: url(\"design/6.png\"); }";
+        const string Off = "#mute.off, #mute.off:hover, #mute.off[data-keys] { background-image: url(\"design/7.png\"); }";
+
+        // Off after lit, so the pointer over a button that is off does not light it.
+        Assert.Contains(Lit, rules, StringComparison.Ordinal);
+        Assert.True(rules.IndexOf(Off, StringComparison.Ordinal) > rules.IndexOf(Lit, StringComparison.Ordinal));
+
+        // No picture for off is the same picture, fainter. No lit one is no rule for it.
+        Assert.Contains("#shut.off { opacity: 0.45; }", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#shut:hover, #shut[data-keys] { background-image", rules, StringComparison.Ordinal);
+
+        // One that only moved wears nothing new.
+        Assert.DoesNotContain("#sums", rules, StringComparison.Ordinal);
+
+        Assert.Equal(string.Empty, Ask("theRulesTheIconsWear(null) + theRulesTheIconsWear(theDesignOf({ design: {} }, true))"));
+    }
+
+    // ------------------------- the heading and what sits under the list, apart
+
+    [Fact]
+    public void The_heading_and_what_sits_under_the_list_are_kept_on_the_stage()
+    {
+        Assert.Equal(
+            "{left:680,top:0,width:80} {left:360,top:450,width:400,row:false}",
+            Ask("(function () { var d = theDesignOf({ design: { heading: { left: 9999, top: -4, width: 10 }, actions: { left: 700, top: 9999, width: 9999, row: 1 } } }, true);"
+                + " return shown(d.heading) + ' ' + shown(d.actions); }())"));
+
+        Assert.Equal("null null", Ask("(function () { var d = theDesignOf({ design: { heading: 'top', actions: 4 } }, true); return shown(d.heading) + ' ' + shown(d.actions); }())"));
+    }
+
+    [Fact]
+    public void What_sits_apart_is_placed_from_the_panels_corner_and_a_row_runs_along()
+    {
+        const string Apart = "theDesignOf({ design: { buttons: { gap: 6 }, heading: { left: 300, top: 40, width: 200 }, actions: { left: 20, top: 400, width: 120, row: ROW } } }, true)";
+
+        string along = Ask("theRulesOfWhatSitsApart(" + Apart.Replace("ROW", "true", StringComparison.Ordinal) + ", { left: 500, top: 10 }).replace(/\\n/g, ' | ')");
+
+        // They stay inside the panel in the page, so a screen that hides
+        // takes its heading with it; where they are drawn is anywhere.
+        Assert.Contains("h1 { position: absolute; left: -200px; top: 30px; width: 200px; margin: 0; }", along, StringComparison.Ordinal);
+        Assert.Contains("#chooserBelow, #gameBelow { position: absolute; left: -480px; top: 390px; width: 760px; }", along, StringComparison.Ordinal);
+        Assert.Contains("#chooserBelow .btn, #gameBelow .btn { float: left; width: 120px; margin-right: 6px; box-sizing: border-box; }", along, StringComparison.Ordinal);
+
+        string down = Ask("theRulesOfWhatSitsApart(" + Apart.Replace("ROW", "false", StringComparison.Ordinal) + ", { left: 500, top: 10 }).replace(/\\n/g, ' | ')");
+
+        Assert.Contains("#chooserBelow, #gameBelow { position: absolute; left: -480px; top: 390px; width: 120px; }", down, StringComparison.Ordinal);
+        Assert.DoesNotContain("float", down, StringComparison.Ordinal);
+
+        Assert.Equal(
+            "true false false",
+            Ask("theActionsSitApart({ actions: { left: 1 } }) + ' ' + theActionsSitApart({}) + ' ' + theActionsSitApart(null)"));
+        Assert.Equal(string.Empty, Ask("theRulesOfWhatSitsApart(null, { left: 0, top: 0 }) + theRulesOfWhatSitsApart(theDesignOf({ design: {} }, true), { left: 0, top: 0 })"));
+    }
+
+    [Fact]
+    public void The_page_asks_about_what_sits_apart_only_when_there_is_a_design()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        // A disc nobody arranged has no design.js: neither question may be asked there.
+        Assert.Contains("!(DESIGNED && anIconSitsApart(DESIGN, CORNER_BUTTONS[i]))", page, StringComparison.Ordinal);
+        Assert.Contains("return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Two_quick_presses_on_a_small_button_choose_it_alone()
+    {
+        // This engine gives no word of a second press that follows the first
+        // quickly, only that there were two. With nothing listening for that,
+        // a row pressed twice in a hurry chose nothing: seen on the VM, where
+        // the behaviour itself is proved. Here, only that somebody listens.
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+
+        Assert.Contains("glass.ondblclick = edPressedTwice;", editor, StringComparison.Ordinal);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\)[^}]*\{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
+    }
+
+    [Fact]
+    public void What_arranging_saves_of_the_small_parts_is_what_this_program_reads()
+    {
+        string saved = Ask(
+            "theDesignWritten(theDesignOf({ design: { icons: { sound: { picture: 'C:/art/s.png', pictureLit: 'C:/art/sl.png', pictureOff: 'C:/art/so.png', size: 36, left: 100, top: 200 },"
+            + " close: { picture: 'C:/art/x.png' }, open: { left: 5, top: 6 } },"
+            + " heading: { left: 30, top: 40, width: 300 }, actions: { left: 50, top: 400, width: 130, row: true } } }, true)).replace(/\\s+/g, ' ')");
+
+        MenuDesign expected = new(
+            Icons: new DesignIcons(
+                Sound: new DesignIcon("C:/art/s.png", "C:/art/sl.png", "C:/art/so.png", 36, new DesignPlace(100, 200)),
+                Open: new DesignIcon(Place: new DesignPlace(5, 6)),
+                Close: new DesignIcon("C:/art/x.png")),
+            Heading: new DesignHeading(30, 40, 300),
+            Actions: new DesignActions(50, 400, 130, true));
+
+        Assert.Equal(expected, MenuDesign.Read(saved));
+
+        // And what this program writes of them, it reads back the same.
+        Assert.Equal(expected, MenuDesign.Read(expected.Written()));
+    }
+
+    [Fact]
+    public void This_program_tidies_the_small_parts_by_the_pages_own_rules()
+    {
+        MenuDesign tidy = new MenuDesign(
+            Icons: new DesignIcons(
+                Sound: new DesignIcon(null, "lit.png", "off.png", 40),
+                Check: new DesignIcon("c.png", Size: 500, Place: new DesignPlace(9999, -3)),
+                Close: new DesignIcon(Place: new DesignPlace(9999, 9999))),
+            Heading: new DesignHeading(9999, -4, 10),
+            Actions: new DesignActions(700, 9999, 9999, true)).Tidied();
+
+        Assert.Equal(
+            new DesignIcons(
+                Check: new DesignIcon("c.png", null, null, 64, new DesignPlace(696, 0)),
+                Close: new DesignIcon(Place: new DesignPlace(736, 456))),
+            tidy.Icons);
+        Assert.Equal(new DesignHeading(680, 0, 80), tidy.Heading);
+        Assert.Equal(new DesignActions(360, 450, 400, true), tidy.Actions);
+
+        // A place is both numbers or it is none, as the page has it.
+        Assert.Null(MenuDesign.Read("""{"icons": {"sound": {"picture": "a.png", "left": 5}}}""")!.Icons!.Sound!.Place);
+        Assert.Equal(new DesignPlace(5, 6), MenuDesign.Read("""{"icons": {"sound": {"left": 5, "top": 6}}}""")!.Icons!.Sound!.Place);
+
+        // Small buttons that say nothing are no design at all.
+        Assert.Null(new MenuDesign(Icons: new DesignIcons(Sound: new DesignIcon(), Close: new DesignIcon(null, "lit.png"))).Tidied().OrNothingWhenPlain());
+    }
+
+    [Fact]
+    public void What_the_small_buttons_wear_is_numbered_after_everything_else()
+    {
+        // So a design from before they wore anything numbers its files as it did.
+        MenuDesign design = new(
+            Border: "b.png",
+            Pictures: [new DesignPicture("p.png", 0, 0, 10, 10)],
+            Icons: new DesignIcons(Sound: new DesignIcon("s.png", "sl.png", "so.png"), Close: new DesignIcon("x.png")));
+
+        Assert.Equal(["b.png", "p.png", "s.png", "sl.png", "so.png", "x.png"], design.Files);
+
+        MenuDesign carried = design.AsADiscCarriesIt();
+
+        Assert.Equal(new DesignIcon("design/3.png", "design/4.png", "design/5.png"), carried.Icons!.Sound);
+        Assert.Equal(new DesignIcon("design/6.png"), carried.Icons.Close);
+    }
+
+    [Fact]
+    public async Task A_disc_carries_what_its_small_buttons_wear_and_where_each_part_was_put()
+    {
+        string disc = await ADiscWith(
+            new MenuDesign(
+                Icons: new DesignIcons(
+                    Sound: new DesignIcon(APicture("s.png", 1), APicture("sl.png", 2), APicture("so.png", 3), 36, new DesignPlace(100, 200)),
+                    Close: new DesignIcon(APicture("x.png", 4))),
+                Heading: new DesignHeading(30, 40, 300),
+                Actions: new DesignActions(50, 400, 130, true)),
+            noFrame: true);
+
+        string menu = Path.Combine(disc, "AUTORUN");
+        string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
+
+        Assert.Equal(["1.png", "2.png", "3.png", "4.png"], Directory.GetFiles(Path.Combine(menu, "design")).Select(Path.GetFileName).Order());
+
+        Assert.Contains(
+            "icons: {sound: {picture: \"design/1.png\", pictureLit: \"design/2.png\", pictureOff: \"design/3.png\", size: 36, left: 100, top: 200}, "
+            + "close: {picture: \"design/4.png\", pictureLit: \"\", pictureOff: \"\", size: 0}}",
+            page,
+            StringComparison.Ordinal);
+        Assert.Contains("heading: {left: 30, top: 40, width: 300}", page, StringComparison.Ordinal);
+        Assert.Contains("actions: {left: 50, top: 400, width: 130, row: true}", page, StringComparison.Ordinal);
+        Assert.Contains("src=\"design.js\"", page, StringComparison.Ordinal);
+        Assert.Equal(ThePixelsOf(Path.Combine(_folder, "x.png")), ThePixelsOf(Path.Combine(menu, "design", "4.png")));
+    }
+
     // ------------------------------- a disc's pictures are written by this program
 
     private static readonly byte[] SomethingHidden = Encoding.ASCII.GetBytes("MZ-THIS-RODE-ALONG-AFTER-THE-PICTURE");
@@ -556,7 +806,8 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
-            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
+            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,"
+            + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still

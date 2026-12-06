@@ -218,8 +218,47 @@ function theDesignWritten(design) {
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
     if (tidy.pictures && tidy.pictures.length > 0) { kept.pictures = tidy.pictures; }
+    if (theIconsAsAFileHoldsThem(tidy.icons, true, true)) { kept.icons = theIconsAsAFileHoldsThem(tidy.icons, true, true); }
+    if (tidy.heading) { kept.heading = tidy.heading; }
+    if (tidy.actions) { kept.actions = tidy.actions; }
 
     return written(kept, "");
+}
+
+// The small buttons as a file holds them: only the ones that say something,
+// and of each only what was asked for, what it wears or where it sits.
+// A set of icons somebody shares is what they wear and nothing of where
+// they sit, so using one does not move a button. name, when given, is what
+// each picture is called in the file. Null when nothing is left to say.
+function theIconsAsAFileHoldsThem(icons, whatTheyWear, whereTheySit, name) {
+    var kept = null, at, icon, says, some, called = name || function (file) { return file; };
+
+    for (at = 0; icons && at < ICONS_OF_A_MENU.length; at++) {
+        icon = icons[ICONS_OF_A_MENU[at].name];
+        says = {};
+        some = false;
+
+        if (icon && whatTheyWear && icon.picture) {
+            says.picture = called(icon.picture);
+            says.pictureLit = icon.pictureLit ? called(icon.pictureLit) : "";
+            says.pictureOff = icon.pictureOff ? called(icon.pictureOff) : "";
+            says.size = icon.size || 0;
+            some = true;
+        }
+
+        if (icon && whereTheySit && sitsApart(icon)) {
+            says.left = icon.left;
+            says.top = icon.top;
+            some = true;
+        }
+
+        if (some) {
+            kept = kept || {};
+            kept[ICONS_OF_A_MENU[at].name] = says;
+        }
+    }
+
+    return kept;
 }
 
 // ------------------------------------------------- a part kept as a file
@@ -237,7 +276,7 @@ function theDesignWritten(design) {
 
 // The kinds there are, as a file says them. The first is what a file that
 // says no kind is taken to be, which is what every design file was before.
-var KINDS_OF_PART = ["template", "border", "panel", "buttons", "small-buttons", "picture"];
+var KINDS_OF_PART = ["template", "border", "panel", "buttons", "small-buttons", "picture", "icons"];
 
 // Twenty megabytes: far more than any picture a menu this size needs.
 var MOST_A_PARTS_PICTURE_WEIGHS = 20 * 1024 * 1024;
@@ -309,9 +348,21 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
-    // How the heading sits goes with the panel it sits in.
+    // How the heading sits goes with the panel it sits in, and so do the
+    // heading and what sits under the list when they were put outside it:
+    // together they are where the words of the menu are.
     if ((whole || says.kind === "panel") && tidy.headingAlign !== "left") {
         says.headingAlign = tidy.headingAlign;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.heading) {
+        says.heading = tidy.heading;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.actions) {
+        says.actions = tidy.actions;
         some = true;
     }
 
@@ -336,6 +387,15 @@ function aPartToKeep(design, kind, at) {
 
     if (whole && tidy.windowButtons) {
         says.windowButtons = tidy.windowButtons;
+        some = true;
+    }
+
+    // What the small buttons wear is a part of its own, "icons", and where
+    // each sits goes with where the row is. A template has both.
+    each = theIconsAsAFileHoldsThem(tidy.icons, whole || says.kind === "icons", whole || says.kind === "small-buttons", beside);
+
+    if (each) {
+        says.icons = each;
         some = true;
     }
 
@@ -392,6 +452,8 @@ function aDesignWithAPart(design, said, folder) {
     if (whole || kind === "panel") {
         given.panel = said.panel;
         given.headingAlign = said.headingAlign;
+        given.heading = said.heading;
+        given.actions = said.actions;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -416,6 +478,28 @@ function aDesignWithAPart(design, said, folder) {
         given.windowButtons = said.windowButtons;
     }
 
+    // The small buttons, each picture looked for beside the file. Which of
+    // what is said here is taken, what they wear or where they sit, is
+    // decided once, below, where it is put into the menu.
+    if ((whole || kind === "icons" || kind === "small-buttons") && said.icons && typeof said.icons === "object") {
+        given.icons = {};
+
+        for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+            picture = said.icons[ICONS_OF_A_MENU[at].name];
+
+            if (picture && typeof picture === "object") {
+                given.icons[ICONS_OF_A_MENU[at].name] = {
+                    picture: beside(picture.picture),
+                    pictureLit: beside(picture.pictureLit),
+                    pictureOff: beside(picture.pictureOff),
+                    size: picture.size,
+                    left: picture.left,
+                    top: picture.top
+                };
+            }
+        }
+    }
+
     if ((whole || kind === "picture") && said.pictures instanceof Array) {
         given.pictures = [];
 
@@ -435,7 +519,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left");
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions);
         now = clean;
     }
 
@@ -448,6 +532,8 @@ function aDesignWithAPart(design, said, folder) {
     if (clean.panel) {
         now.panel = clean.panel;
         now.headingAlign = clean.headingAlign;
+        now.heading = clean.heading;
+        now.actions = clean.actions;
         took = true;
     }
 
@@ -460,6 +546,39 @@ function aDesignWithAPart(design, said, folder) {
         now.corner = clean.corner;
         took = true;
     }
+
+    // A set of icons dresses the buttons it has pictures for and leaves
+    // each where it sits. The small buttons' own file puts each where it
+    // says, or back in the row, and leaves what each wears.
+    for (at = 0; !whole && (kind === "icons" || kind === "small-buttons") && at < ICONS_OF_A_MENU.length; at++) {
+        picture = clean.icons ? clean.icons[ICONS_OF_A_MENU[at].name] : null;
+        buttons = now.icons ? now.icons[ICONS_OF_A_MENU[at].name] : null;
+
+        if (kind === "icons" && picture && picture.picture) {
+            now.icons = now.icons || {};
+            now.icons[ICONS_OF_A_MENU[at].name] = {
+                picture: picture.picture, pictureLit: picture.pictureLit, pictureOff: picture.pictureOff, size: picture.size,
+                left: buttons ? buttons.left : undefined, top: buttons ? buttons.top : undefined
+            };
+            took = true;
+        }
+
+        if (kind === "small-buttons" && (picture || clean.corner) && !ICONS_OF_A_MENU[at].ofTheWindow) {
+            if (picture || buttons) {
+                now.icons = now.icons || {};
+                now.icons[ICONS_OF_A_MENU[at].name] = {
+                    picture: buttons ? buttons.picture : "", pictureLit: buttons ? buttons.pictureLit : "",
+                    pictureOff: buttons ? buttons.pictureOff : "", size: buttons ? buttons.size : 0,
+                    left: picture ? picture.left : undefined, top: picture ? picture.top : undefined
+                };
+            }
+
+            took = took || sitsApart(picture);
+        }
+    }
+
+    // Tidied once more, so a button left saying nothing is dropped.
+    now.icons = theIconsOfTheDesign(now.icons, true);
 
     // A picture is added to the ones there are, never in place of them.
     if (kind === "picture") {
@@ -488,6 +607,17 @@ function aDesignWithAPart(design, said, folder) {
     if (whole || kind === "picture") {
         for (at = 0; at < clean.pictures.length; at++) {
             files.push(clean.pictures[at].file);
+        }
+    }
+
+    // Only of a kind that dresses them: the small buttons' own file takes no picture.
+    for (at = 0; (whole || kind === "icons") && clean.icons && at < ICONS_OF_A_MENU.length; at++) {
+        picture = clean.icons[ICONS_OF_A_MENU[at].name];
+
+        if (picture && picture.picture) {
+            files.push(picture.picture);
+            if (picture.pictureLit) { files.push(picture.pictureLit); }
+            if (picture.pictureOff) { files.push(picture.pictureOff); }
         }
     }
 
@@ -655,7 +785,7 @@ function startArranging() {
     glass.onmousemove = edMoved;
     glass.onmouseup = edLetGo;
     glass.onlosecapture = edLetGo;
-    glass.ondblclick = function () { return false; };
+    glass.ondblclick = edPressedTwice;
 
     tools = document.createElement("div");
     tools.id = "edTools";
@@ -671,10 +801,14 @@ function startArranging() {
 
     // Every small button the disc could have is shown while arranging, so
     // the row can be placed even on a disc that has only one of them.
-    if (!el("mute").style.display || el("mute").style.display === "none") {
-        el("mute").style.display = "block";
-        el("mute").setAttribute("data-sample", "yes");
+    for (at = 0; at < CORNER_BUTTONS.length; at++) {
+        if (!el(CORNER_BUTTONS[at]).style.display || el(CORNER_BUTTONS[at]).style.display === "none") {
+            el(CORNER_BUTTONS[at]).style.display = "block";
+            el(CORNER_BUTTONS[at]).setAttribute("data-sample", "yes");
+        }
     }
+
+    placeTheCornerButtons();
 
     theDesign();
     wearTheDesign();
@@ -703,14 +837,68 @@ function edBoxOf(element) {
     };
 }
 
+// The small buttons still in the row: one put somewhere of its own is not
+// part of what is moved when the row is.
 function edCornerButtons() {
     var boxes = [], at;
 
     for (at = 0; at < CORNER_BUTTONS.length; at++) {
-        boxes.push(edBoxOf(el(CORNER_BUTTONS[at])));
+        if (!anIconSitsApart(theDesignOf(DISC, true), CORNER_BUTTONS[at])) {
+            boxes.push(edBoxOf(el(CORNER_BUTTONS[at])));
+        }
     }
 
     return boxes;
+}
+
+// The cross and the dash, likewise.
+function edWindowButtons() {
+    var boxes = [], tidy = theDesignOf(DISC, true);
+
+    if (!anIconSitsApart(tidy, "tuck")) { boxes.push(edBoxOf(el("tuck"))); }
+    if (!anIconSitsApart(tidy, "shut")) { boxes.push(edBoxOf(el("shut"))); }
+
+    return boxes;
+}
+
+// A small button, from the name of the part it is: "icon.sound".
+function edIconNamed(part) {
+    var at;
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        if (part === "icon." + ICONS_OF_A_MENU[at].name) {
+            return ICONS_OF_A_MENU[at];
+        }
+    }
+
+    return null;
+}
+
+// What sits under the list on the screen that is showing: the box around
+// its buttons, since along a row the thing that holds them is far wider
+// than they are.
+function edActions() {
+    var holds = edBoxOf(el("chooserBelow")) ? el("chooserBelow") : el("gameBelow");
+    var all = holds.getElementsByTagName("a"), boxes = [], at;
+
+    for (at = 0; at < all.length; at++) {
+        boxes.push(edBoxOf(all[at]));
+    }
+
+    return theBoxAround(boxes) || edBoxOf(holds);
+}
+
+// Which small button is under a point, or null.
+function edIconAt(x, y) {
+    var at;
+
+    for (at = ICONS_OF_A_MENU.length - 1; at >= 0; at--) {
+        if (isIn(edBoxOf(el(ICONS_OF_A_MENU[at].id)), x, y)) {
+            return ICONS_OF_A_MENU[at];
+        }
+    }
+
+    return null;
 }
 
 function edButtons() {
@@ -739,7 +927,9 @@ function edHeadings() {
 function edBoxOfPart(part) {
     if (part === "panel") { return edBoxOf(el("panel")); }
     if (part === "corner") { return theBoxAround(edCornerButtons()); }
-    if (part === "windowButtons") { return theBoxAround([edBoxOf(el("tuck")), edBoxOf(el("shut"))]); }
+    if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
+    if (part === "actions") { return edActions(); }
+    if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
     if (part === "heading") { return theBoxAround(edHeadings()); }
     if (part === "border") { return theDesign().border ? { left: 0, top: 0, width: STAGE_WIDE, height: STAGE_HIGH } : null; }
@@ -759,10 +949,32 @@ function edPartAt(x, y) {
         return arranging.part;
     }
 
-    if (isIn(edBoxOfPart("windowButtons"), x, y)) { return "windowButtons"; }
-    if (isIn(edBoxOfPart("corner"), x, y)) { return "corner"; }
+    // A small button on its own answers for itself, and so does the one
+    // already chosen. Any other answers for the row or the pair it is in,
+    // so a row is taken hold of and moved whole: see edLetGo for how one
+    // of a row is chosen alone.
+    boxes = edIconAt(x, y);
+
+    if (boxes) {
+        return anIconSitsApart(theDesignOf(DISC, true), boxes.id) || arranging.part === "icon." + boxes.name
+            ? "icon." + boxes.name
+            : boxes.ofTheWindow ? "windowButtons" : "corner";
+    }
+
+    // Outside the panel when a design put them there, so asked before it.
+    if (theDesign().heading) {
+        boxes = edHeadings();
+
+        for (at = 0; at < boxes.length; at++) {
+            if (isIn(boxes[at], x, y)) { return "heading"; }
+        }
+    }
+
+    if (theDesign().actions && isIn(edActions(), x, y)) { return "actions"; }
 
     if (isIn(edBoxOfPart("panel"), x, y)) {
+        if (isIn(edActions(), x, y)) { return "actions"; }
+
         boxes = edButtons();
 
         for (at = 0; at < boxes.length; at++) {
@@ -787,7 +999,8 @@ function edPartAt(x, y) {
 
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
-    return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0;
+    return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
+        || part === "heading" || part === "actions" || !!edIconNamed(part);
 }
 
 function edStretches(part) {
@@ -868,7 +1081,10 @@ function edPressed() {
         part = edPartAt(at.x, at.y);
     }
 
-    if (part !== arranging.part) {
+    handle = handle || "";
+    from = part === arranging.part;
+
+    if (!from) {
         edChoose(part);
     }
 
@@ -877,6 +1093,7 @@ function edPressed() {
     }
 
     arranging.held = {
+        already: from,
         part: part,
         handle: handle,
         x: at.x,
@@ -887,6 +1104,21 @@ function edPressed() {
     };
 
     el("edGlass").setCapture();
+    return false;
+}
+
+// Two presses quickly, one on the other. This engine gives no word of the
+// second press going down, only that there were two, so a row pressed twice
+// in a hurry chose nothing and the drag that followed moved nothing: seen
+// on the VM, on the cross. Two quick presses on a small button choose it
+// alone, which is what the second slow press does.
+function edPressedTwice() {
+    var at = edPoint(), icon = edIconAt(at.x, at.y);
+
+    if (icon) {
+        edChoose("icon." + icon.name);
+    }
+
     return false;
 }
 
@@ -950,6 +1182,14 @@ function edLetGo() {
 
     if (held.moved) {
         edChanged(held.before);
+        return;
+    }
+
+    // A row that was already chosen, pressed and let go without moving:
+    // that is choosing the one button under the pointer. Dragging it then
+    // takes it out of the row; dragging the row moves them all.
+    if (held.already && (held.part === "corner" || held.part === "windowButtons") && edIconAt(held.x, held.y)) {
+        edChoose("icon." + edIconAt(held.x, held.y).name);
     }
 }
 
@@ -970,6 +1210,20 @@ function edPut(part, box) {
         design.corner = { left: box.left, top: box.top, column: !!(design.corner && design.corner.column) };
     } else if (part === "windowButtons") {
         design.windowButtons = { left: box.left, top: box.top };
+    } else if (part === "heading") {
+        design.heading = { left: box.left, top: box.top, width: design.heading ? design.heading.width : box.width };
+    } else if (part === "actions") {
+        // In a row the box is as wide as all its buttons, and the width
+        // kept is one button's.
+        design.actions = {
+            left: box.left, top: box.top,
+            width: design.actions ? design.actions.width : box.width,
+            row: !!(design.actions && design.actions.row)
+        };
+    } else if (edIconNamed(part)) {
+        was = edIconOf(design, edIconNamed(part).name);
+        was.left = box.left;
+        was.top = box.top;
     } else if (part.indexOf("picture") === 0) {
         at = Number(part.substring(7));
         first = design.pictures[at];
@@ -1195,6 +1449,45 @@ function edChooseButtonPicture(which) {
     }
 }
 
+// One small button's part of a design, made saying nothing when it has none.
+function edIconOf(design, name) {
+    if (!design.icons || typeof design.icons !== "object") {
+        design.icons = {};
+    }
+
+    if (!design.icons[name]) {
+        design.icons[name] = { picture: "", pictureLit: "", pictureOff: "", size: 0 };
+    }
+
+    return design.icons[name];
+}
+
+function edChooseIconPicture(name, which) {
+    var file = edAskForAPicture();
+
+    if (file) {
+        edDo(function (design) { edIconOf(design, name)[which] = file; });
+    }
+}
+
+// A small button back in its row, wearing what it wore.
+function edIconBackInItsRow(name) {
+    edDo(function (design) {
+        var icon = edIconOf(design, name);
+
+        design.icons[name] = { picture: icon.picture, pictureLit: icon.pictureLit, pictureOff: icon.pictureOff, size: icon.size };
+    });
+}
+
+// And as it comes: no picture, no place of its own.
+function edIconAsItComes(name) {
+    edDo(function (design) {
+        if (design.icons) {
+            design.icons[name] = null;
+        }
+    });
+}
+
 // The buttons' part of a design, made as the menu comes when it has none.
 function edButtonsOf(design) {
     if (!design.buttons) {
@@ -1294,6 +1587,7 @@ function edPartOfKind(kind) {
     return kind === "small-buttons" ? "corner"
         : kind === "picture" ? "picture" + (theDesign().pictures.length - 1)
         : kind === "template" ? ""
+        : kind === "icons" ? "corner"
         : kind;
 }
 
@@ -1507,7 +1801,8 @@ function edDrawTools() {
     html += edPartRow("border", "The border", design.border ? "" : "none");
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as they come");
-    html += edPartRow("heading", "The heading", "");
+    html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
+    html += edPartRow("actions", "Manual, Extras, Back, Exit", design.actions ? "on their own" : "in the panel");
     html += edPartRow("corner", "The small buttons", design.corner ? "" : "as they come");
 
     if (noFrame) {
@@ -1589,17 +1884,47 @@ function edDrawTools() {
         html += "<h3>The heading</h3>";
         html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('heading', 'left')", (design.headingAlign || "left") === "left")
             + edB("Middle", "edAlign('heading', 'center')", design.headingAlign === "center") + edB("Right", "edAlign('heading', 'right')", design.headingAlign === "right") + "</div>";
-        html += "<div class=\"edNote\">The heading sits in the panel, above the buttons, and moves with it. What it says, its colour and its size are chosen where the menu's other choices are.</div>";
+
+        if (design.heading) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "heading.left", design.heading.left) + edNumber("Top", "heading.top", design.heading.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "heading.width", design.heading.width) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.heading = null; })") + "</div>";
+            html += "<div class=\"edNote\">The heading is on its own: it stays where it is put when the panel moves.</div>";
+        } else {
+            html += "<div class=\"edNote\">The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.</div>";
+        }
+
+        html += "<div class=\"edNote\">What it says, its colour and its size are chosen where the menu's other choices are.</div>";
+    } else if (part === "actions") {
+        html += "<h3>Manual, Extras, Back, Exit</h3>";
+
+        if (design.actions) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "actions.left", design.actions.left) + edNumber("Top", "actions.top", design.actions.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "actions.width", design.actions.width) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Down", "edDo(function (d) { d.actions.row = false; })", !design.actions.row)
+                + edB("Along", "edDo(function (d) { d.actions.row = true; })", design.actions.row === true) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.actions = null; })") + "</div>";
+            html += "<div class=\"edNote\">" + (design.actions.row ? "Along: the width is each button's." : "Down: the width is the box's.")
+                + " A disc shows only the ones it has a use for, so leave room for four.</div>";
+        } else {
+            html += "<div class=\"edNote\">These sit under the list on every screen. Drag them to give them a box of their own, anywhere on the menu, and the list gets the room they leave.</div>";
+        }
+
+        html += "<div class=\"edNote\">The games themselves, and Install and Play, stay a list in the panel: a menu has to work with one game or twelve.</div>";
+    } else if (edIconNamed(part)) {
+        html += edIconTools(design, edIconNamed(part));
     } else if (part === "corner") {
         html += "<h3>The small buttons</h3>";
         html += "<div class=\"edRow\">" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>";
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
-        html += edKeepRow("small-buttons", !design.corner);
+        html += edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true));
         html += "<div class=\"edNote\">A disc shows only the ones it has a use for, in this order from where the first is put.</div>";
+        html += edEachIcon(false);
     } else if (part === "windowButtons") {
         html += "<h3>Close and minimise</h3>";
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>";
+        html += edEachIcon(true);
     } else if (part.indexOf("picture") === 0) {
         at = Number(part.substring(7));
         picture = design.pictures[at];
@@ -1629,6 +1954,76 @@ function edDrawTools() {
     el("edTools").innerHTML = html;
 }
 
+// What each small button is called in the tools.
+function edIconWords(name) {
+    return name === "sound" ? "Sound" : name === "check" ? "Check the disc" : name === "manual" ? "The disc's manual"
+        : name === "extras" ? "The disc's extras" : name === "open" ? "Open the disc" : name === "minimise" ? "Minimise" : "Close";
+}
+
+// Under a row's own choices: each button of it, to choose alone, and the
+// pictures of all of them kept as a set.
+function edEachIcon(ofTheWindow) {
+    var html = "<h3>Each one</h3>", at, icon, tidy = theDesignOf(DISC, true);
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        if ((ICONS_OF_A_MENU[at].ofTheWindow === true) === ofTheWindow) {
+            icon = tidy.icons ? tidy.icons[ICONS_OF_A_MENU[at].name] : null;
+            html += edPartRow("icon." + ICONS_OF_A_MENU[at].name, edIconWords(ICONS_OF_A_MENU[at].name),
+                (icon && icon.picture ? "a picture" : "") + (icon && icon.picture && sitsApart(icon) ? ", " : "") + (sitsApart(icon) ? "on its own" : ""));
+        }
+    }
+
+    html += "<div class=\"edNote\">Press one on the menu again to choose it alone. Drag it and it leaves the others for a place of its own.</div>";
+    html += "<div class=\"edRow\">" + edB("Keep the icons as a file...", "edKeepAsAFile('icons')", false, !theIconsAsAFileHoldsThem(tidy.icons, true, false)) + "</div>";
+
+    return html;
+}
+
+// One small button's own choices.
+function edIconTools(design, which) {
+    var tidy = theDesignOf(DISC, true), icon = (tidy.icons ? tidy.icons[which.name] : null) || { picture: "", pictureLit: "", pictureOff: "", size: 0 };
+    var name = which.name, html = "<h3>" + edIconWords(name) + "</h3>";
+
+    html += "<div class=\"edRow\"><label>Picture</label>" + edB(icon.picture ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'picture')")
+        + (icon.picture ? edB("Take it off", "edDo(function (d) { var i = edIconOf(d, '" + name + "'); i.picture = ''; i.pictureLit = ''; i.pictureOff = ''; i.size = 0; })") : "") + "</div>";
+
+    if (icon.picture) {
+        html += "<div class=\"edNote edFile\">" + edFileName(icon.picture) + "</div>";
+        html += "<div class=\"edRow\"><label>When lit</label>" + edB(icon.pictureLit ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'pictureLit')")
+            + (icon.pictureLit ? edB("Take it off", "edDo(function (d) { edIconOf(d, '" + name + "').pictureLit = ''; })") : "") + "</div>";
+
+        if (icon.pictureLit) {
+            html += "<div class=\"edNote edFile\">" + edFileName(icon.pictureLit) + "</div>";
+        }
+
+        if (name === "sound") {
+            html += "<div class=\"edRow\"><label>When off</label>" + edB(icon.pictureOff ? "Another..." : "Choose...", "edChooseIconPicture('sound', 'pictureOff')")
+                + (icon.pictureOff ? edB("Take it off", "edDo(function (d) { edIconOf(d, 'sound').pictureOff = ''; })") : "") + "</div>";
+
+            if (icon.pictureOff) {
+                html += "<div class=\"edNote edFile\">" + edFileName(icon.pictureOff) + "</div>";
+            }
+        }
+
+        html += edStepRow("Size", "icon.size", icon.size || howBigAnIconComes(which.ofTheWindow === true), 2, "");
+        html += "<div class=\"edNote\">The picture is the whole button: square, and see-through wherever the menu should show."
+            + (name === "sound" && !icon.pictureOff ? " With no picture for off, the same one is shown fainter." : "") + "</div>";
+    } else {
+        html += "<div class=\"edNote\">With no picture it is drawn as it always was.</div>";
+    }
+
+    if (sitsApart(icon)) {
+        html += "<div class=\"edRow\">" + edNumber("Left", "icon.left", icon.left) + edNumber("Top", "icon.top", icon.top) + "</div>";
+        html += "<div class=\"edRow\">" + edB("Back with the others", "edIconBackInItsRow('" + name + "')") + "</div>";
+    } else {
+        html += "<div class=\"edNote\">It sits with the others. Drag it and it gets a place of its own.</div>";
+    }
+
+    html += "<div class=\"edRow\">" + edB("As it comes", "edIconAsItComes('" + name + "')", false, !(tidy.icons && tidy.icons[which.name])) + "</div>";
+
+    return html;
+}
+
 function edPartRow(part, words, note) {
     return "<a class=\"edPart" + (arranging.part === part ? " on" : "") + "\" href=\"#\" onclick=\"edChoose('" + part + "'); return false;\">"
         + (note ? "<span>" + note + "</span>" : "") + words + "</a>";
@@ -1652,7 +2047,8 @@ function edSay(box) {
 
 function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
-        : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border" : "A picture";
+        : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
+        : part === "actions" ? "Manual, Extras, Back, Exit" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
 
 // ----------------------------------------------------- what the tools do
@@ -1687,6 +2083,11 @@ function edTyped(id) {
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
+        } else if ((parts[0] === "heading" || parts[0] === "actions") && design[parts[0]]) {
+            design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
+        } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
+            box = edIconOf(design, edIconNamed(arranging.part).name);
+            box[parts[1]] = aNumberTyped(value, box[parts[1]]);
         }
 
         // Tidied at once, so a number off the stage is put back on it.
@@ -1708,7 +2109,14 @@ function edStep(id, by) {
     var parts = id.split(".");
 
     edDo(function (design) {
-        var of = parts[0] === "panel" ? edPanelOf(design) : edButtonsOf(design);
+        var of = parts[0] === "panel" ? edPanelOf(design)
+            : parts[0] === "icon" ? edIconOf(design, edIconNamed(arranging.part).name)
+            : edButtonsOf(design);
+
+        // A small button nobody sized starts from the size it comes in.
+        if (parts[0] === "icon" && !of.size) {
+            of.size = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true);
+        }
 
         of[parts[1]] = Number(of[parts[1]]) + by;
         DISC.design = theDesignOf(DISC, true);

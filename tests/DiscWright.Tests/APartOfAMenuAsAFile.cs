@@ -354,6 +354,121 @@ public sealed class APartOfAMenuAsAFile : IDisposable
         Assert.Equal(why, Ask(TheFileGiven + "aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p').refused"));
     }
 
+    // ------------------------------------------- icons, the heading and the rest
+
+    private const string ADesignWithSmallParts =
+        "var I = { corner: { left: 5, top: 6 }, panel: { left: 10, top: 20, width: 200, height: 300 }, heading: { left: 30, top: 40, width: 300 },"
+        + " actions: { left: 50, top: 400, width: 130, row: true }, icons: { sound: { picture: 'C:\\\\art\\\\s.png', pictureLit: 'C:\\\\art\\\\lit\\\\s.png',"
+        + " pictureOff: 'C:\\\\art\\\\off.png', size: 36, left: 100, top: 200 }, close: { picture: 'C:\\\\art\\\\x.png' }, open: { left: 7, top: 8 } } };\n";
+
+    [Theory]
+    [InlineData(
+        "icons",
+        "{format:1,kind:icons,icons:{sound:{picture:s.png,pictureLit:s-2.png,pictureOff:off.png,size:36},close:{picture:x.png,pictureLit:,pictureOff:,size:0}}}",
+        "s.png,s-2.png,off.png,x.png")]
+    [InlineData(
+        "small-buttons",
+        "{format:1,kind:small-buttons,corner:{left:5,top:6,column:false},icons:{sound:{left:100,top:200},open:{left:7,top:8}}}",
+        "")]
+    [InlineData(
+        "panel",
+        "{format:1,kind:panel,panel:{left:10,top:20,width:200,height:300,colour:#060E11,opacity:58},heading:{left:30,top:40,width:300},actions:{left:50,top:400,width:130,row:true}}",
+        "")]
+    public void A_set_of_icons_is_what_they_wear_and_where_they_sit_goes_with_the_row(string kind, string says, string pictures)
+    {
+        // Somebody's icons, used in another menu, must not move a button of it.
+        Assert.Equal(
+            says + " [" + pictures + "]",
+            Ask(ADesignWithSmallParts + "var P = aPartToKeep(I, '" + kind + "');\n", "shown(whatAFileSays(P.text)) + ' [' + names(P.files) + ']'"));
+    }
+
+    [Fact]
+    public void A_template_keeps_what_each_small_button_wears_and_where_it_sits()
+    {
+        Assert.Contains(
+            "icons:{sound:{picture:s.png,pictureLit:s-2.png,pictureOff:off.png,size:36,left:100,top:200},open:{left:7,top:8},close:{picture:x.png,pictureLit:,pictureOff:,size:0}}",
+            Ask(ADesignWithSmallParts + "var P = aPartToKeep(I, 'template');\n", "shown(whatAFileSays(P.text))"),
+            StringComparison.Ordinal);
+    }
+
+    private const string AMenuWithSmallParts =
+        "var M = { corner: { left: 1, top: 2 }, heading: { left: 1, top: 1, width: 100 },"
+        + " icons: { sound: { picture: 'C:\\\\mine\\\\old.png', left: 300, top: 300 }, check: { left: 9, top: 9 } } };"
+        + " var G = aDesignWithAPart(M, whatAFileSays(given()), 'E:\\\\p');";
+
+    [Fact]
+    public void A_set_of_icons_dresses_the_buttons_and_moves_none_of_them()
+    {
+        Assert.Equal(
+            @"{sound:{picture:E:\p\s.png,pictureLit:E:\p\sl.png,pictureOff:,size:40,left:300,top:300},"
+            + @"check:{picture:,pictureLit:,pictureOff:,size:0,left:9,top:9},close:{picture:E:\p\x.png,pictureLit:,pictureOff:,size:0}}"
+            + @" {left:1,top:2,column:false} E:\p\s.png,E:\p\sl.png,E:\p\x.png",
+            AskOfAFile(
+                """{"kind": "icons", "icons": {"sound": {"picture": "s.png", "pictureLit": "sl.png", "size": 40, "left": 1, "top": 1}, "close": {"picture": "x.png"}, "open": {"left": 5, "top": 5}}, "corner": {"left": 700, "top": 400}}""",
+                "(function () { " + AMenuWithSmallParts + " return shown(G.design.icons) + ' ' + shown(G.design.corner) + ' ' + G.files.join(','); }())"));
+    }
+
+    [Fact]
+    public void The_small_buttons_file_puts_each_where_it_says_and_dresses_none()
+    {
+        // The one it does not name goes back in the row wearing what it wore,
+        // and one that then says nothing is gone. The window's own two are
+        // not the row's to place, and no picture is taken from this kind.
+        Assert.Equal(
+            @"{sound:{picture:C:\mine\old.png,pictureLit:,pictureOff:,size:0},open:{picture:,pictureLit:,pictureOff:,size:0,left:5,top:6}}"
+            + " {left:40,top:50,column:true} []",
+            AskOfAFile(
+                """{"kind": "small-buttons", "corner": {"left": 40, "top": 50, "column": true}, "icons": {"open": {"left": 5, "top": 6, "picture": "evil.png"}, "close": {"left": 1, "top": 1}}}""",
+                "(function () { " + AMenuWithSmallParts + " return shown(G.design.icons) + ' ' + shown(G.design.corner) + ' [' + G.files.join(',') + ']'; }())"));
+    }
+
+    [Fact]
+    public void A_panels_file_brings_where_the_heading_and_the_rest_sit_and_no_other_kind_does()
+    {
+        Assert.Equal(
+            "{left:30,top:40,width:300} {left:50,top:400,width:130,row:true}",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}, "heading": {"left": 30, "top": 40, "width": 300}, "actions": {"left": 50, "top": 400, "width": 130, "row": true}}""",
+                "(function () { " + AMenuWithSmallParts + " return shown(G.design.heading) + ' ' + shown(G.design.actions); }())"));
+
+        // A panel that kept its heading inside puts this menu's back inside.
+        Assert.Equal(
+            "null null",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}}""",
+                "(function () { " + AMenuWithSmallParts + " return shown(G.design.heading) + ' ' + shown(G.design.actions); }())"));
+
+        Assert.Equal(
+            "{left:1,top:1,width:100} null",
+            AskOfAFile(
+                """{"kind": "border", "border": "b.png", "heading": {"left": 30, "top": 40, "width": 300}, "actions": {"left": 50, "top": 400, "width": 130}, "icons": {"sound": {"picture": "s.png", "left": 1, "top": 1}}}""",
+                "(function () { " + AMenuWithSmallParts + " return shown(G.design.heading) + ' ' + shown(G.design.actions) + (G.design.icons.sound.picture.indexOf('mine') > 0 ? '' : ' DRESSED'); }())"));
+    }
+
+    [Theory]
+    [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "..\\x.png"}}}""")]
+    [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "C:\\Windows\\x.png"}}}""")]
+    [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "x.hta"}}}""")]
+    [InlineData("""{"kind": "icons", "icons": {"rocket": {"picture": "x.png"}}}""")]
+    [InlineData("""{"kind": "icons", "icons": {"sound": {"pictureLit": "x.png", "left": 1, "top": 1}}}""")]
+    [InlineData("""{"kind": "icons", "icons": "all"}""")]
+    public void A_set_of_icons_that_names_no_picture_beside_itself_is_refused(string file)
+    {
+        Assert.Equal(
+            "That file says it is a part of a menu, but the part is not in it.",
+            AskOfAFile(file, "aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p').refused"));
+    }
+
+    [Fact]
+    public void An_icons_other_faces_are_looked_for_beside_the_file_too()
+    {
+        Assert.Equal(
+            @"{picture:E:\p\x.png,pictureLit:,pictureOff:,size:0}",
+            AskOfAFile(
+                """{"kind": "icons", "icons": {"sound": {"picture": "x.png", "pictureLit": "..\\lit.png", "pictureOff": "\\\\server\\share\\off.png"}}}""",
+                "shown(aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p').design.icons.sound)"));
+    }
+
     [Theory]
     [InlineData("123", "123")]
     [InlineData(" 40 ", "40")]

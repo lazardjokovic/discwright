@@ -409,6 +409,52 @@ public static class MenuWriter
             ("width", JScript.Number(picture.Width)),
             ("height", JScript.Number(picture.Height)))))));
 
+        if (design.Icons is DesignIcons icons)
+        {
+            parts.Add(("icons", JScript.Fields([.. icons.ByName
+                .Where(each => each.Icon is not null)
+                .Select(each => (each.Name, AnIcon(each.Icon!)))])));
+        }
+
+        if (design.Heading is DesignHeading heading)
+        {
+            parts.Add(("heading", JScript.Fields(
+                ("left", JScript.Number(heading.Left)),
+                ("top", JScript.Number(heading.Top)),
+                ("width", JScript.Number(heading.Width)))));
+        }
+
+        if (design.Actions is DesignActions actions)
+        {
+            parts.Add(("actions", JScript.Fields(
+                ("left", JScript.Number(actions.Left)),
+                ("top", JScript.Number(actions.Top)),
+                ("width", JScript.Number(actions.Width)),
+                ("row", actions.Row ? "true" : "false"))));
+        }
+
+        return JScript.Fields([.. parts]);
+    }
+
+    /// <summary>One small button as the page carries it: a place only when it has one of its own.</summary>
+    private static string AnIcon(DesignIcon icon)
+    {
+        List<(string Name, string Value)> parts = [];
+
+        if (icon.Picture is string picture)
+        {
+            parts.Add(("picture", JScript.Literal(picture)));
+            parts.Add(("pictureLit", JScript.Literal(icon.PictureLit ?? string.Empty)));
+            parts.Add(("pictureOff", JScript.Literal(icon.PictureOff ?? string.Empty)));
+            parts.Add(("size", JScript.Number(icon.Size)));
+        }
+
+        if (icon.Place is DesignPlace place)
+        {
+            parts.Add(("left", JScript.Number(place.Left)));
+            parts.Add(("top", JScript.Number(place.Top)));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

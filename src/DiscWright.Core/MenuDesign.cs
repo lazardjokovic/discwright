@@ -48,6 +48,59 @@ public sealed record DesignCorner(int Left, int Top, bool Column = false);
 /// <summary>Where something that only moves was put.</summary>
 public sealed record DesignPlace(int Left, int Top);
 
+/// <summary>One of the menu's small buttons, when a design gave it a picture or a place of its own.</summary>
+/// <param name="Picture">What it wears instead of its character, or nothing for the character.</param>
+/// <param name="PictureLit">The picture under the pointer and the keys.</param>
+/// <param name="PictureOff">The picture while it is off, which only the sound's button ever is.</param>
+/// <param name="Size">How big the picture is drawn, each way, or nought for the box the button always had.</param>
+/// <param name="Place">Where it sits apart from the row or the pair it would be in, or nothing to stay in it.</param>
+public sealed record DesignIcon(
+    string? Picture = null, string? PictureLit = null, string? PictureOff = null, int Size = 0, DesignPlace? Place = null);
+
+/// <summary>
+/// The small buttons a design says something of, each by what it is for.
+/// </summary>
+/// <remarks>
+/// The owner, 6 December 2026: "what about each icon to be customizable like
+/// minimaze, x, sound icon etc?" Seven names and no list, so a design cannot
+/// name a button the menu does not have.
+/// </remarks>
+public sealed record DesignIcons(
+    DesignIcon? Sound = null,
+    DesignIcon? Check = null,
+    DesignIcon? Manual = null,
+    DesignIcon? Extras = null,
+    DesignIcon? Open = null,
+    DesignIcon? Minimise = null,
+    DesignIcon? Close = null)
+{
+    /// <summary>Each by the name a design's file calls it, in the order they sit.</summary>
+    public IReadOnlyList<(string Name, DesignIcon? Icon, bool OfTheWindow)> ByName =>
+    [
+        ("sound", Sound, false), ("check", Check, false), ("manual", Manual, false), ("extras", Extras, false),
+        ("open", Open, false), ("minimise", Minimise, true), ("close", Close, true),
+    ];
+
+    /// <summary>The same icons, each changed or dropped by what is asked of it.</summary>
+    public DesignIcons Each(Func<DesignIcon, bool, DesignIcon?> change) => new(
+        Sound is null ? null : change(Sound, false),
+        Check is null ? null : change(Check, false),
+        Manual is null ? null : change(Manual, false),
+        Extras is null ? null : change(Extras, false),
+        Open is null ? null : change(Open, false),
+        Minimise is null ? null : change(Minimise, true),
+        Close is null ? null : change(Close, true));
+}
+
+/// <summary>Where the heading was put when it left the panel, and how wide its words may run.</summary>
+public sealed record DesignHeading(int Left, int Top, int Width);
+
+/// <summary>
+/// Where Manual, Extras, Back and Exit were put when they left the panel:
+/// down a box this wide, or along a row of buttons each this wide.
+/// </summary>
+public sealed record DesignActions(int Left, int Top, int Width, bool Row = false);
+
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
 public sealed record DesignPicture(string File, int Left, int Top, int Width, int Height);
 
@@ -94,7 +147,10 @@ public sealed record MenuDesign(
     DesignButtons? Buttons = null,
     DesignCorner? Corner = null,
     DesignPlace? WindowButtons = null,
-    IReadOnlyList<DesignPicture>? Pictures = null)
+    IReadOnlyList<DesignPicture>? Pictures = null,
+    DesignIcons? Icons = null,
+    DesignHeading? Heading = null,
+    DesignActions? Actions = null)
 {
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
@@ -128,11 +184,14 @@ public sealed record MenuDesign(
         && Buttons == other.Buttons
         && Corner == other.Corner
         && WindowButtons == other.WindowButtons
+        && Icons == other.Icons
+        && Heading == other.Heading
+        && Actions == other.Actions
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, PicturesOrNone.Count);
+        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions));
 
     /// <summary>
     /// This design, or nothing when no part of it was arranged, which is how
@@ -142,12 +201,15 @@ public sealed record MenuDesign(
 
     /// <summary>
     /// Every file the design draws with, each once, in the order they are
-    /// numbered on a disc: the border, the buttons' two, then the pictures.
+    /// numbered on a disc: the border, the buttons' two, the pictures, and
+    /// last what the small buttons wear, so a design from before they wore
+    /// anything numbers its files as it always did.
     /// </summary>
     public IReadOnlyList<string> Files =>
     [
         .. new[] { Border, Buttons?.Picture, Buttons?.PictureLit }
             .Concat(PicturesOrNone.Select(picture => (string?)picture.File))
+            .Concat((Icons?.ByName ?? []).SelectMany(each => new[] { each.Icon?.Picture, each.Icon?.PictureLit, each.Icon?.PictureOff }))
             .Where(file => !string.IsNullOrEmpty(file))
             .Select(file => file!)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -165,6 +227,12 @@ public sealed record MenuDesign(
                 PictureLit = Buttons.PictureLit is null ? null : rename(Buttons.PictureLit),
             },
         Pictures = Pictures is null ? null : [.. Pictures.Select(picture => picture with { File = rename(picture.File) })],
+        Icons = Icons?.Each((icon, _) => icon with
+        {
+            Picture = icon.Picture is null ? null : rename(icon.Picture),
+            PictureLit = icon.PictureLit is null ? null : rename(icon.PictureLit),
+            PictureOff = icon.PictureOff is null ? null : rename(icon.PictureOff),
+        }),
     };
 
     /// <summary>
@@ -264,7 +332,62 @@ public sealed record MenuDesign(
             WindowButtons is null
                 ? null
                 : new DesignPlace(Math.Clamp(WindowButtons.Left, 0, StageWidth - 52), Math.Clamp(WindowButtons.Top, 0, StageHeight - 23)),
-            pictures.Count == 0 ? null : pictures);
+            pictures.Count == 0 ? null : pictures,
+            TidiedIcons(),
+            TidiedHeading(),
+            TidiedActions());
+    }
+
+    /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
+    public static int HowBigAnIconComes(bool ofTheWindow) => ofTheWindow ? 24 : 30;
+
+    /// <summary>
+    /// Each small button with its numbers on the stage, and dropped when it
+    /// says nothing a page would draw. The lit and the off pictures are other
+    /// faces of the first, so with no first there are none.
+    /// </summary>
+    private DesignIcons? TidiedIcons()
+    {
+        DesignIcons? tidy = Icons?.Each((icon, ofTheWindow) =>
+        {
+            string? picture = AFile(icon.Picture);
+            int size = picture is null || icon.Size == 0 ? 0 : Math.Clamp(icon.Size, 16, 64);
+            int drawn = size == 0 ? HowBigAnIconComes(ofTheWindow) : size;
+
+            DesignPlace? place = icon.Place is null
+                ? null
+                : new DesignPlace(Math.Clamp(icon.Place.Left, 0, StageWidth - drawn), Math.Clamp(icon.Place.Top, 0, StageHeight - drawn));
+
+            return picture is null && place is null
+                ? null
+                : new DesignIcon(picture, picture is null ? null : AFile(icon.PictureLit), picture is null ? null : AFile(icon.PictureOff), size, place);
+        });
+
+        return tidy == new DesignIcons() ? null : tidy;
+    }
+
+    private DesignHeading? TidiedHeading()
+    {
+        if (Heading is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(Heading.Width, 80, StageWidth);
+
+        return new DesignHeading(Math.Clamp(Heading.Left, 0, StageWidth - wide), Math.Clamp(Heading.Top, 0, StageHeight - 20), wide);
+    }
+
+    private DesignActions? TidiedActions()
+    {
+        if (Actions is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(Actions.Width, 60, 400);
+
+        return new DesignActions(Math.Clamp(Actions.Left, 0, StageWidth - wide), Math.Clamp(Actions.Top, 0, StageHeight - 30), wide, Actions.Row);
     }
 
     /// <summary>A box kept on the stage: no smaller than it may be, no bigger than the stage, never off its edge.</summary>
@@ -375,8 +498,33 @@ public sealed record MenuDesign(
             buttons,
             corner,
             windowButtons,
-            pictures.Count == 0 ? null : pictures).Tidied().OrNothingWhenPlain();
+            pictures.Count == 0 ? null : pictures,
+            Part(root, "icons") is JsonElement icons
+                ? new DesignIcons(
+                    AnIcon(icons, "sound"), AnIcon(icons, "check"), AnIcon(icons, "manual"), AnIcon(icons, "extras"),
+                    AnIcon(icons, "open"), AnIcon(icons, "minimise"), AnIcon(icons, "close"))
+                : null,
+            Part(root, "heading") is JsonElement h
+                ? new DesignHeading(Whole(h, "left", 0), Whole(h, "top", 0), Whole(h, "width", 240))
+                : null,
+            Part(root, "actions") is JsonElement a
+                ? new DesignActions(Whole(a, "left", 0), Whole(a, "top", 0), Whole(a, "width", 200), Yes(a, "row"))
+                : null).Tidied().OrNothingWhenPlain();
     }
+
+    /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
+    private static DesignIcon? AnIcon(JsonElement icons, string name) =>
+        Part(icons, name) is JsonElement icon
+            ? new DesignIcon(
+                Text(icon, "picture"),
+                Text(icon, "pictureLit"),
+                Text(icon, "pictureOff"),
+                Whole(icon, "size", 0),
+                IsANumber(icon, "left") && IsANumber(icon, "top") ? new DesignPlace(Whole(icon, "left", 0), Whole(icon, "top", 0)) : null)
+            : null;
+
+    private static bool IsANumber(JsonElement of, string name) =>
+        of.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number;
 
     /// <summary>
     /// The design as a file holds it, in the words the page reads: only the
@@ -474,6 +622,58 @@ public sealed record MenuDesign(
             }
 
             writing.WriteEndArray();
+        }
+
+        if (Icons is not null)
+        {
+            writing.WriteStartObject("icons");
+
+            foreach ((string name, DesignIcon? icon, bool _) in Icons.ByName)
+            {
+                if (icon is null)
+                {
+                    continue;
+                }
+
+                writing.WriteStartObject(name);
+
+                if (icon.Picture is not null)
+                {
+                    writing.WriteString("picture", icon.Picture);
+                    writing.WriteString("pictureLit", icon.PictureLit ?? string.Empty);
+                    writing.WriteString("pictureOff", icon.PictureOff ?? string.Empty);
+                    writing.WriteNumber("size", icon.Size);
+                }
+
+                if (icon.Place is not null)
+                {
+                    writing.WriteNumber("left", icon.Place.Left);
+                    writing.WriteNumber("top", icon.Place.Top);
+                }
+
+                writing.WriteEndObject();
+            }
+
+            writing.WriteEndObject();
+        }
+
+        if (Heading is not null)
+        {
+            writing.WriteStartObject("heading");
+            writing.WriteNumber("left", Heading.Left);
+            writing.WriteNumber("top", Heading.Top);
+            writing.WriteNumber("width", Heading.Width);
+            writing.WriteEndObject();
+        }
+
+        if (Actions is not null)
+        {
+            writing.WriteStartObject("actions");
+            writing.WriteNumber("left", Actions.Left);
+            writing.WriteNumber("top", Actions.Top);
+            writing.WriteNumber("width", Actions.Width);
+            writing.WriteBoolean("row", Actions.Row);
+            writing.WriteEndObject();
         }
 
         writing.WriteEndObject();

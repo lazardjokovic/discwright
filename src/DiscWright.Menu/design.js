@@ -101,6 +101,105 @@ function aBoxOnTheStage(given, leastWide, leastHigh, otherwise) {
     };
 }
 
+// The small buttons a menu has: what a design calls each, and what the page
+// does. The first five sit in the row; the last two are the window's own,
+// on a menu with no frame. The owner, 6 December 2026: "what about each
+// icon to be customizable like minimaze, x, sound icon etc?"
+var ICONS_OF_A_MENU = [
+    { name: "sound", id: "mute" },
+    { name: "check", id: "sums" },
+    { name: "manual", id: "discManual" },
+    { name: "extras", id: "discExtras" },
+    { name: "open", id: "openDisc" },
+    { name: "minimise", id: "tuck", ofTheWindow: true },
+    { name: "close", id: "shut", ofTheWindow: true }
+];
+
+// How big a small button is drawn when it wears a picture and nobody said:
+// the box it has always had.
+function howBigAnIconComes(ofTheWindow) {
+    return ofTheWindow ? 24 : 30;
+}
+
+// Whether a small button was put somewhere of its own, apart from the row
+// or the pair it would sit in.
+function sitsApart(icon) {
+    return !!icon && typeof icon.left === "number" && typeof icon.top === "number";
+}
+
+// One small button as a design has it, tidied: the picture it wears, the
+// one under the pointer, the one for when it is off, how big, and where it
+// sits when it sits apart. Null when it says nothing a page would draw.
+// What comes out can be handed back in and comes out the same.
+function anIconOfTheDesign(given, ofTheWindow, anywhere) {
+    var icon, size, apart;
+
+    if (!given || typeof given !== "object") {
+        return null;
+    }
+
+    icon = { picture: aFileOfTheDesign(given.picture, anywhere), pictureLit: "", pictureOff: "", size: 0 };
+
+    // The other two are other faces of the first: with no first there is
+    // no button drawn by picture at all.
+    if (icon.picture) {
+        icon.pictureLit = aFileOfTheDesign(given.pictureLit, anywhere);
+        icon.pictureOff = aFileOfTheDesign(given.pictureOff, anywhere);
+
+        // Nought is the size it comes in, and stays nought: tidied a second
+        // time it used to come out sixteen, the least a size may be.
+        icon.size = !given.size ? 0 : aNumberWithin(given.size, 16, 64, 0);
+    }
+
+    apart = sitsApart(given);
+
+    if (apart) {
+        size = icon.size || howBigAnIconComes(ofTheWindow);
+        icon.left = aNumberWithin(given.left, 0, STAGE_WIDE - size, 0);
+        icon.top = aNumberWithin(given.top, 0, STAGE_HIGH - size, 0);
+    }
+
+    return icon.picture || apart ? icon : null;
+}
+
+// Every small button a design says something of, by name, or null.
+function theIconsOfTheDesign(given, anywhere) {
+    var icons = null, at, icon;
+
+    if (!given || typeof given !== "object") {
+        return null;
+    }
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        icon = anIconOfTheDesign(given[ICONS_OF_A_MENU[at].name], ICONS_OF_A_MENU[at].ofTheWindow === true, anywhere);
+
+        if (icon) {
+            icons = icons || {};
+            icons[ICONS_OF_A_MENU[at].name] = icon;
+        }
+    }
+
+    return icons;
+}
+
+// What a design says of the small button the page calls this, or null.
+function theIconThePageCalls(design, id) {
+    var at;
+
+    for (at = 0; design && design.icons && at < ICONS_OF_A_MENU.length; at++) {
+        if (ICONS_OF_A_MENU[at].id === id) {
+            return design.icons[ICONS_OF_A_MENU[at].name] || null;
+        }
+    }
+
+    return null;
+}
+
+// Whether the small button the page calls this sits apart from its row.
+function anIconSitsApart(design, id) {
+    return sitsApart(theIconThePageCalls(design, id));
+}
+
 // The design a disc was given, tidied, or null when it has none. anywhere is
 // true only while somebody is arranging it: see aFileOfTheDesign.
 function theDesignOf(disc, anywhere) {
@@ -119,8 +218,35 @@ function theDesignOf(disc, anywhere) {
         buttons: null,
         corner: null,
         windowButtons: null,
+        icons: theIconsOfTheDesign(given.icons, anywhere),
+        heading: null,
+        actions: null,
         pictures: []
     };
+
+    // The heading out of the panel, somewhere of its own. Its height is
+    // its words'; only where it starts and how wide it may run are kept.
+    if (given.heading && typeof given.heading === "object") {
+        box = aNumberWithin(given.heading.width, 80, STAGE_WIDE, 240);
+        design.heading = {
+            left: aNumberWithin(given.heading.left, 0, STAGE_WIDE - box, 0),
+            top: aNumberWithin(given.heading.top, 0, STAGE_HIGH - 20, 0),
+            width: box
+        };
+    }
+
+    // What sits under the list on every screen, Manual, Extras, Back and
+    // Exit, out of the panel and in a box of their own: down it, or along
+    // it. In a row the width is each button's.
+    if (given.actions && typeof given.actions === "object") {
+        box = aNumberWithin(given.actions.width, 60, 400, 200);
+        design.actions = {
+            left: aNumberWithin(given.actions.left, 0, STAGE_WIDE - box, 0),
+            top: aNumberWithin(given.actions.top, 0, STAGE_HIGH - 30, 0),
+            width: box,
+            row: given.actions.row === true
+        };
+    }
 
     panel = aBoxOnTheStage(given.panel, 150, 120, null);
 
@@ -300,6 +426,88 @@ function theRulesTheButtonsWear(design) {
 
     rules += ".btn { " + aColourLetThrough(buttons.colour, buttons.opacity)
         + (buttons.edge ? " border: 1px solid " + buttons.edge + ";" : " border: 1px solid transparent;") + " }\n";
+
+    return rules;
+}
+
+// The rules the small buttons wear when a design gave them pictures, as the
+// text of a style sheet, or nothing.
+//
+// A small button with a picture has no edge, no backing and no character:
+// the picture is the button. The character stays in the page, pushed out of
+// sight, so a button whose picture did not arrive is still a thing with a
+// name under the pointer. Every state the page puts a small button in is
+// named here, because each has a rule of the page's own that would otherwise
+// paint over the picture: the cross goes red under the pointer.
+function theRulesTheIconsWear(design) {
+    var rules = "", at, icon, id, size, picture;
+
+    for (at = 0; design && design.icons && at < ICONS_OF_A_MENU.length; at++) {
+        icon = design.icons[ICONS_OF_A_MENU[at].name];
+
+        if (!icon || !icon.picture) {
+            continue;
+        }
+
+        id = "#" + ICONS_OF_A_MENU[at].id;
+        size = icon.size || howBigAnIconComes(ICONS_OF_A_MENU[at].ofTheWindow === true);
+        picture = "url(\"" + asThePageAsksForAFile(icon.picture) + "\")";
+
+        rules += id + ", " + id + ":hover, " + id + "[data-keys], " + id + ".off, " + id + ".busy, " + id + ".dead"
+            + " { background: " + picture + " no-repeat center center; background-size: 100% 100%;"
+            + " border: 0 none; box-shadow: none; text-indent: -999px; overflow: hidden;"
+            + " width: " + size + "px; height: " + size + "px; }\n";
+
+        if (icon.pictureLit) {
+            rules += id + ":hover, " + id + "[data-keys] { background-image: url(\"" + asThePageAsksForAFile(icon.pictureLit) + "\"); }\n";
+        }
+
+        // Off, busy and dead come after lit, so the pointer over a button
+        // that is off does not light it.
+        if (icon.pictureOff) {
+            rules += id + ".off, " + id + ".off:hover, " + id + ".off[data-keys] { background-image: url(\"" + asThePageAsksForAFile(icon.pictureOff) + "\"); }\n";
+        } else {
+            rules += id + ".off { opacity: 0.45; }\n";
+        }
+
+        rules += id + ".busy, " + id + ".dead { opacity: 0.45; }\n";
+
+        if (icon.pictureLit) {
+            rules += id + ".busy:hover, " + id + ".dead:hover, " + id + ".busy[data-keys], " + id + ".dead[data-keys] { background-image: " + picture + "; }\n";
+        }
+    }
+
+    return rules;
+}
+
+// Whether what sits under the list was put in a box of its own.
+function theActionsSitApart(design) {
+    return !!design && !!design.actions;
+}
+
+// The rules that take the heading and what sits under the list out of the
+// panel, when a design put them somewhere of their own. sits is where the
+// panel is: both are placed from its corner, because they stay inside it in
+// the page, so a screen that hides takes its own heading with it.
+function theRulesOfWhatSitsApart(design, sits) {
+    var rules = "", it;
+
+    if (design && design.heading) {
+        it = design.heading;
+        rules += "h1 { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
+            + it.width + "px; margin: 0; }\n";
+    }
+
+    if (design && design.actions) {
+        it = design.actions;
+        rules += "#chooserBelow, #gameBelow { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; "
+            + (it.row ? "width: " + STAGE_WIDE + "px;" : "width: " + it.width + "px;") + " }\n";
+
+        if (it.row) {
+            rules += "#chooserBelow .btn, #gameBelow .btn { float: left; width: " + it.width + "px; margin-right: "
+                + theGapUnderAButton(design) + "px; box-sizing: border-box; }\n";
+        }
+    }
 
     return rules;
 }
@@ -708,7 +916,7 @@ function wearTheDesign() {
 
     try {
         if (rules.styleSheet) {
-            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN);
+            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.
@@ -738,15 +946,33 @@ function placeTheWindowsButtons() {
         shut.style.left = (DESIGN.windowButtons.left + 28) + "px";
         tuck.style.top = DESIGN.windowButtons.top + "px";
         shut.style.top = DESIGN.windowButtons.top + "px";
-        return;
+    } else {
+        tuck.style.left = "";
+        shut.style.left = "";
+        tuck.style.right = "";
+        shut.style.right = "";
+        tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
+        shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
     }
 
-    tuck.style.left = "";
-    shut.style.left = "";
-    tuck.style.right = "";
-    shut.style.right = "";
-    tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
-    shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
+    placeTheIconsThatSitApart();
+}
+
+// Each small button a design put somewhere of its own, put there. After the
+// row and the pair are laid out, which leave these out: see anIconSitsApart.
+function placeTheIconsThatSitApart() {
+    var at, icon, button;
+
+    for (at = 0; DESIGN && DESIGN.icons && at < ICONS_OF_A_MENU.length; at++) {
+        icon = DESIGN.icons[ICONS_OF_A_MENU[at].name];
+        button = document.getElementById(ICONS_OF_A_MENU[at].id);
+
+        if (button && sitsApart(icon)) {
+            button.style.right = "auto";
+            button.style.left = icon.left + "px";
+            button.style.top = icon.top + "px";
+        }
+    }
 }
 
 // The window cut to the outline of its border, the way an old installer's

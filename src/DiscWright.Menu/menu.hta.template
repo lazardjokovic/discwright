@@ -171,7 +171,8 @@ function placeTheCornerButtons() {
     for (i = 0; i < CORNER_BUTTONS.length; i++) {
         button = document.getElementById(CORNER_BUTTONS[i]);
 
-        if (button && button.style.display === "block") {
+        // One a design put somewhere of its own is not in the row.
+        if (button && button.style.display === "block" && !(DESIGNED && anIconSitsApart(DESIGN, CORNER_BUTTONS[i]))) {
             showing.push(button);
         }
     }
@@ -314,6 +315,12 @@ function putTheWindowInTheMiddle() {
             Math.max(0, Math.floor((screen.availHeight - WINDOW_HIGH) / 2)));
     } catch (cannotMove) {
     }
+}
+
+// The room what sits under a list takes from it: its height and the gap
+// above it, or none when a design put it in a box of its own somewhere else.
+function theRoomTakenUnderAList(below) {
+    return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();
 }
 
 // The 9 pixels under a button, unless a design said another gap.
@@ -860,7 +867,7 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // can run to many lines. Left out, a full list pushed them off the
     // bottom of the panel with the result of the disc check in them
     // (discwright#98, 15 November).
-    room = chooserListRoom(panel, 28, list.offsetTop, below.offsetHeight + theGapUnderAButtonHere() + (under.offsetHeight || 0));
+    room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + (under.offsetHeight || 0));
 
     // Cut short, a list ends in the middle of a button, whose own 9 pixels
     // underneath are scrolled away with it. The 9 the room was worked out
