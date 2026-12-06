@@ -433,6 +433,14 @@ public static class MenuWriter
                 ("row", actions.Row ? "true" : "false"))));
         }
 
+        if (design.Exit is DesignExit exit)
+        {
+            parts.Add(("exit", JScript.Fields(
+                ("left", JScript.Number(exit.Left)),
+                ("top", JScript.Number(exit.Top)),
+                ("width", JScript.Number(exit.Width)))));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

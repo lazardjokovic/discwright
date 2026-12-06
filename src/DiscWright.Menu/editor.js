@@ -221,6 +221,7 @@ function theDesignWritten(design) {
     if (theIconsAsAFileHoldsThem(tidy.icons, true, true)) { kept.icons = theIconsAsAFileHoldsThem(tidy.icons, true, true); }
     if (tidy.heading) { kept.heading = tidy.heading; }
     if (tidy.actions) { kept.actions = tidy.actions; }
+    if (tidy.exit) { kept.exit = tidy.exit; }
 
     return written(kept, "");
 }
@@ -366,6 +367,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.exit) {
+        says.exit = tidy.exit;
+        some = true;
+    }
+
     if ((whole || says.kind === "buttons") && tidy.buttons) {
         says.buttons = {
             height: tidy.buttons.height,
@@ -454,6 +460,7 @@ function aDesignWithAPart(design, said, folder) {
         given.headingAlign = said.headingAlign;
         given.heading = said.heading;
         given.actions = said.actions;
+        given.exit = said.exit;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -519,7 +526,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions || clean.exit);
         now = clean;
     }
 
@@ -534,6 +541,7 @@ function aDesignWithAPart(design, said, folder) {
         now.headingAlign = clean.headingAlign;
         now.heading = clean.heading;
         now.actions = clean.actions;
+        now.exit = clean.exit;
         took = true;
     }
 
@@ -881,11 +889,26 @@ function edActions() {
     var holds = edBoxOf(el("chooserBelow")) ? el("chooserBelow") : el("gameBelow");
     var all = holds.getElementsByTagName("a"), boxes = [], at;
 
+    // Not Exit once it has a place of its own: it is still held by the same
+    // thing in the page, and counted here it stretched the box of the other
+    // three right across the menu to wherever Exit had been put.
     for (at = 0; at < all.length; at++) {
-        boxes.push(edBoxOf(all[at]));
+        if (!(theDesign().exit && (all[at].id === "chooserExit" || all[at].id === "gameExit"))) {
+            boxes.push(edBoxOf(all[at]));
+        }
     }
 
-    return theBoxAround(boxes) || edBoxOf(holds);
+    return theBoxAround(boxes) || (theDesign().exit ? null : edBoxOf(holds));
+}
+
+// Exit, on the screen that is showing.
+function edExit() {
+    return edBoxOf(el("chooserExit")) || edBoxOf(el("gameExit"));
+}
+
+// What the other three are called: with Exit while it is among them.
+function edActionsWords() {
+    return theDesign().exit ? "Manual, Extras, Back" : "Manual, Extras, Back, Exit";
 }
 
 // Which small button is under a point, or null.
@@ -929,6 +952,7 @@ function edBoxOfPart(part) {
     if (part === "corner") { return theBoxAround(edCornerButtons()); }
     if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
     if (part === "actions") { return edActions(); }
+    if (part === "exit") { return edExit(); }
     if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
     if (part === "heading") { return theBoxAround(edHeadings()); }
@@ -960,6 +984,11 @@ function edPartAt(x, y) {
             ? "icon." + boxes.name
             : boxes.ofTheWindow ? "windowButtons" : "corner";
     }
+
+    // Exit answers for itself when it has a place of its own, and when it is
+    // the part already chosen. Otherwise it answers for the box it is in, as
+    // a small button does for its row.
+    if ((theDesign().exit || arranging.part === "exit") && isIn(edExit(), x, y)) { return "exit"; }
 
     // Outside the panel when a design put them there, so asked before it.
     if (theDesign().heading) {
@@ -1000,7 +1029,7 @@ function edPartAt(x, y) {
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
     return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
-        || part === "heading" || part === "actions" || !!edIconNamed(part);
+        || part === "heading" || part === "actions" || part === "exit" || !!edIconNamed(part);
 }
 
 function edStretches(part) {
@@ -1117,6 +1146,8 @@ function edPressedTwice() {
 
     if (icon) {
         edChoose("icon." + icon.name);
+    } else if (isIn(edExit(), at.x, at.y)) {
+        edChoose("exit");
     }
 
     return false;
@@ -1191,6 +1222,11 @@ function edLetGo() {
     if (held.already && (held.part === "corner" || held.part === "windowButtons") && edIconAt(held.x, held.y)) {
         edChoose("icon." + edIconAt(held.x, held.y).name);
     }
+
+    // The same for Exit among the other three.
+    if (held.already && held.part === "actions" && isIn(edExit(), held.x, held.y)) {
+        edChoose("exit");
+    }
 }
 
 // A part put where a box says, in the design.
@@ -1220,6 +1256,8 @@ function edPut(part, box) {
             width: design.actions ? design.actions.width : box.width,
             row: !!(design.actions && design.actions.row)
         };
+    } else if (part === "exit") {
+        design.exit = { left: box.left, top: box.top, width: design.exit ? design.exit.width : box.width };
     } else if (edIconNamed(part)) {
         was = edIconOf(design, edIconNamed(part).name);
         was.left = box.left;
@@ -1802,7 +1840,8 @@ function edDrawTools() {
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as they come");
     html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
-    html += edPartRow("actions", "Manual, Extras, Back, Exit", design.actions ? "on their own" : "in the panel");
+    html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
+    html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
     html += edPartRow("corner", "The small buttons", design.corner ? "" : "as they come");
 
     if (noFrame) {
@@ -1895,8 +1934,19 @@ function edDrawTools() {
         }
 
         html += "<div class=\"edNote\">What it says, its colour and its size are chosen where the menu's other choices are.</div>";
+    } else if (part === "exit") {
+        html += "<h3>Exit</h3>";
+
+        if (design.exit) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "exit.left", design.exit.left) + edNumber("Top", "exit.top", design.exit.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "exit.width", design.exit.width) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back with the others", "edDo(function (d) { d.exit = null; })") + "</div>";
+            html += "<div class=\"edNote\">Exit is on its own, in the same place on every screen. It stays where it is put when the panel or the others move.</div>";
+        } else {
+            html += "<div class=\"edNote\">Exit sits with Manual, Extras and Back. Drag it to give it a place of its own: it is on every screen, so one place serves them all.</div>";
+        }
     } else if (part === "actions") {
-        html += "<h3>Manual, Extras, Back, Exit</h3>";
+        html += "<h3>" + edActionsWords() + "</h3>";
 
         if (design.actions) {
             html += "<div class=\"edRow\">" + edNumber("Left", "actions.left", design.actions.left) + edNumber("Top", "actions.top", design.actions.top) + "</div>";
@@ -1905,7 +1955,7 @@ function edDrawTools() {
                 + edB("Along", "edDo(function (d) { d.actions.row = true; })", design.actions.row === true) + "</div>";
             html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.actions = null; })") + "</div>";
             html += "<div class=\"edNote\">" + (design.actions.row ? "Along: the width is each button's." : "Down: the width is the box's.")
-                + " A disc shows only the ones it has a use for, so leave room for four.</div>";
+                + " A disc shows only the ones it has a use for, so leave room for " + (design.exit ? "three" : "four") + ".</div>";
         } else {
             html += "<div class=\"edNote\">These sit under the list on every screen. Drag them to give them a box of their own, anywhere on the menu, and the list gets the room they leave.</div>";
         }
@@ -2048,7 +2098,7 @@ function edSay(box) {
 function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
-        : part === "actions" ? "Manual, Extras, Back, Exit" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
+        : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
 
 // ----------------------------------------------------- what the tools do
@@ -2083,7 +2133,7 @@ function edTyped(id) {
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
-        } else if ((parts[0] === "heading" || parts[0] === "actions") && design[parts[0]]) {
+        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
         } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
             box = edIconOf(design, edIconNamed(arranging.part).name);

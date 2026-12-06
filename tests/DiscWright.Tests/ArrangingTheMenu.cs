@@ -410,6 +410,94 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();", page, StringComparison.Ordinal);
     }
 
+    // -------------------------------------------------- Exit, on its own
+
+    [Fact]
+    public void Exit_on_its_own_is_kept_on_the_stage()
+    {
+        Assert.Equal(
+            "{left:700,top:450,width:60}",
+            Ask("shown(theDesignOf({ design: { exit: { left: 9999, top: 9999, width: 5 } } }, true).exit)"));
+        Assert.Equal(
+            "{left:360,top:0,width:400}",
+            Ask("shown(theDesignOf({ design: { exit: { left: 500, top: -9, width: 9999 } } }, true).exit)"));
+
+        // Anything that is not a place is no place, and a design that says nothing has none.
+        Assert.Equal("null null", Ask("shown(theDesignOf({ design: { exit: 'corner' } }, true).exit) + ' ' + shown(theDesignOf({ design: {} }, true).exit)"));
+        Assert.Equal("true false false", Ask("theExitSitsApart({ exit: { left: 1 } }) + ' ' + theExitSitsApart({}) + ' ' + theExitSitsApart(null)"));
+    }
+
+    [Fact]
+    public void Exit_is_placed_from_the_corner_of_what_holds_it()
+    {
+        // In the panel with the other three, that is the panel.
+        Assert.Contains(
+            "#chooserBelow #chooserExit, #gameBelow #gameExit { position: absolute; float: none; left: 100px; top: 420px; width: 110px; margin: 0; box-sizing: border-box; }",
+            Ask("theRulesOfWhatSitsApart(theDesignOf({ design: { exit: { left: 600, top: 430, width: 110 } } }, true), { left: 500, top: 10 })"),
+            StringComparison.Ordinal);
+
+        // With the other three in a box of their own, it is that box: a
+        // placed box is what its own buttons are measured from.
+        string both = Ask(
+            "theRulesOfWhatSitsApart(theDesignOf({ design: { exit: { left: 600, top: 430, width: 110 }, actions: { left: 20, top: 400, width: 120, row: true } } }, true),"
+            + " { left: 500, top: 10 }).replace(/\\n/g, ' | ')");
+
+        Assert.Contains("#gameBelow #gameExit { position: absolute; float: none; left: 580px; top: 30px; width: 110px;", both, StringComparison.Ordinal);
+
+        // After the row's own rule, and with two names against its one and a
+        // class, so a row does not make Exit one of its buttons again.
+        Assert.True(
+            both.IndexOf("#chooserBelow .btn, #gameBelow .btn { float: left;", StringComparison.Ordinal)
+                < both.IndexOf("#chooserBelow #chooserExit", StringComparison.Ordinal));
+
+        // Nothing is said of Exit when it was not moved.
+        Assert.DoesNotContain(
+            "Exit",
+            Ask("theRulesOfWhatSitsApart(theDesignOf({ design: { actions: { left: 20, top: 400, width: 120 } } }, true), { left: 0, top: 0 })"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_and_the_arranging_know_Exit_may_have_left()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+
+        // With Exit gone and nothing else under a list, no gap is kept for it,
+        // and a disc nobody arranged is not asked.
+        Assert.Contains("if (DESIGNED && theExitSitsApart(DESIGN) && below.offsetHeight === 0) {", page, StringComparison.Ordinal);
+
+        // The box of the other three is not stretched to wherever Exit went.
+        Assert.Contains("if (!(theDesign().exit && (all[at].id === \"chooserExit\" || all[at].id === \"gameExit\"))) {", editor, StringComparison.Ordinal);
+
+        // Exit answers for itself only on its own or already chosen, and is
+        // chosen alone the two ways a small button is.
+        Assert.Contains("if ((theDesign().exit || arranging.part === \"exit\") && isIn(edExit(), x, y)) { return \"exit\"; }", editor, StringComparison.Ordinal);
+        Assert.Contains("if (held.already && held.part === \"actions\" && isIn(edExit(), held.x, held.y)) {", editor, StringComparison.Ordinal);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*\} else if \(isIn\(edExit\(\), at\.x, at\.y\)\) \{\s*edChoose\(""exit""\);", editor);
+    }
+
+    [Fact]
+    public async Task Where_Exit_was_put_goes_from_arranging_to_this_program_to_a_disc()
+    {
+        string saved = Ask("theDesignWritten(theDesignOf({ design: { exit: { left: 600, top: 430, width: 110 } } }, true)).replace(/\\s+/g, ' ')");
+        MenuDesign expected = new(Exit: new DesignExit(600, 430, 110));
+
+        Assert.Equal(expected, MenuDesign.Read(saved));
+        Assert.Equal(expected, MenuDesign.Read(expected.Written()));
+        Assert.NotEqual(expected, new MenuDesign(Exit: new DesignExit(600, 431, 110)));
+
+        // Tidied here by the page's own numbers.
+        Assert.Equal(new DesignExit(700, 450, 60), new MenuDesign(Exit: new DesignExit(9999, 9999, 5)).Tidied().Exit);
+        Assert.Equal(new DesignExit(360, 0, 400), new MenuDesign(Exit: new DesignExit(500, -9, 9999)).Tidied().Exit);
+
+        string disc = await ADiscWith(expected, noFrame: true);
+        string page = File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta"));
+
+        Assert.Contains("exit: {left: 600, top: 430, width: 110}", page, StringComparison.Ordinal);
+        Assert.Contains("src=\"design.js\"", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Two_quick_presses_on_a_small_button_choose_it_alone()
     {
@@ -806,7 +894,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
-            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,"
+            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,"
             + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 

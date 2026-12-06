@@ -221,6 +221,7 @@ function theDesignOf(disc, anywhere) {
         icons: theIconsOfTheDesign(given.icons, anywhere),
         heading: null,
         actions: null,
+        exit: null,
         pictures: []
     };
 
@@ -245,6 +246,17 @@ function theDesignOf(disc, anywhere) {
             top: aNumberWithin(given.actions.top, 0, STAGE_HIGH - 30, 0),
             width: box,
             row: given.actions.row === true
+        };
+    }
+
+    // Exit alone, away from the other three. It is the one of them that is
+    // on every screen, so it is the one that can have a single place.
+    if (given.exit && typeof given.exit === "object") {
+        box = aNumberWithin(given.exit.width, 60, 400, 200);
+        design.exit = {
+            left: aNumberWithin(given.exit.left, 0, STAGE_WIDE - box, 0),
+            top: aNumberWithin(given.exit.top, 0, STAGE_HIGH - 30, 0),
+            width: box
         };
     }
 
@@ -485,12 +497,17 @@ function theActionsSitApart(design) {
     return !!design && !!design.actions;
 }
 
+// Whether Exit was put somewhere of its own, away from the other three.
+function theExitSitsApart(design) {
+    return !!design && !!design.exit;
+}
+
 // The rules that take the heading and what sits under the list out of the
 // panel, when a design put them somewhere of their own. sits is where the
 // panel is: both are placed from its corner, because they stay inside it in
 // the page, so a screen that hides takes its own heading with it.
 function theRulesOfWhatSitsApart(design, sits) {
-    var rules = "", it;
+    var rules = "", it, from;
 
     if (design && design.heading) {
         it = design.heading;
@@ -507,6 +524,19 @@ function theRulesOfWhatSitsApart(design, sits) {
             rules += "#chooserBelow .btn, #gameBelow .btn { float: left; width: " + it.width + "px; margin-right: "
                 + theGapUnderAButton(design) + "px; box-sizing: border-box; }\n";
         }
+    }
+
+    // Exit is placed from the corner of whatever holds it in the page: the
+    // box of the other three when that was taken out of the panel, since a
+    // placed box is what its own buttons are measured from, and the panel
+    // otherwise. Placed from the panel's corner inside a box that had moved,
+    // Exit landed as far from where it was put as the box was from the panel.
+    // Two names, so this wins over the rule a row gives every button in it.
+    if (design && design.exit) {
+        it = design.exit;
+        from = design.actions || sits;
+        rules += "#chooserBelow #chooserExit, #gameBelow #gameExit { position: absolute; float: none; left: " + (it.left - from.left)
+            + "px; top: " + (it.top - from.top) + "px; width: " + it.width + "px; margin: 0; box-sizing: border-box; }\n";
     }
 
     return rules;

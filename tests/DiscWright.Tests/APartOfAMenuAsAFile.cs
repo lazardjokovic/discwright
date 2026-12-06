@@ -445,6 +445,39 @@ public sealed class APartOfAMenuAsAFile : IDisposable
                 "(function () { " + AMenuWithSmallParts + " return shown(G.design.heading) + ' ' + shown(G.design.actions) + (G.design.icons.sound.picture.indexOf('mine') > 0 ? '' : ' DRESSED'); }())"));
     }
 
+    [Fact]
+    public void Where_Exit_sits_goes_with_the_panel_and_with_no_other_kind()
+    {
+        const string AMenuWithExitMoved = "var M = { exit: { left: 5, top: 5, width: 90 } }; var G = aDesignWithAPart(M, whatAFileSays(given()), 'E:\\\\p');";
+
+        Assert.Equal(
+            "{left:600,top:430,width:110}",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}, "exit": {"left": 600, "top": 430, "width": 110}}""",
+                "(function () { " + AMenuWithExitMoved + " return shown(G.design.exit); }())"));
+
+        // A panel whose Exit stayed with the others puts this menu's back with them.
+        Assert.Equal(
+            "null",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}}""",
+                "(function () { " + AMenuWithExitMoved + " return shown(G.design.exit); }())"));
+
+        // A border that says where Exit goes is not listened to.
+        Assert.Equal(
+            "{left:5,top:5,width:90}",
+            AskOfAFile(
+                """{"kind": "border", "border": "b.png", "exit": {"left": 600, "top": 430, "width": 110}}""",
+                "(function () { " + AMenuWithExitMoved + " return shown(G.design.exit); }())"));
+
+        // Kept: with the panel and with a whole template, and with nothing else.
+        const string Moved = "var I = { panel: { left: 10, top: 20, width: 200, height: 300 }, corner: { left: 5, top: 6 }, exit: { left: 600, top: 430, width: 110 } };\n";
+
+        Assert.Contains("exit:{left:600,top:430,width:110}", Ask(Moved + "var P = aPartToKeep(I, 'panel');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.Contains("exit:{left:600,top:430,width:110}", Ask(Moved + "var P = aPartToKeep(I, 'template');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.DoesNotContain("exit", Ask(Moved + "var P = aPartToKeep(I, 'small-buttons');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "..\\x.png"}}}""")]
     [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "C:\\Windows\\x.png"}}}""")]

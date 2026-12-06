@@ -319,7 +319,13 @@ function putTheWindowInTheMiddle() {
 
 // The room what sits under a list takes from it: its height and the gap
 // above it, or none when a design put it in a box of its own somewhere else.
+// None either when Exit was put somewhere else and nothing is left under
+// the list: the gap alone would be kept for a button that is not there.
 function theRoomTakenUnderAList(below) {
+    if (DESIGNED && theExitSitsApart(DESIGN) && below.offsetHeight === 0) {
+        return 0;
+    }
+
     return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();
 }
 

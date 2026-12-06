@@ -101,6 +101,9 @@ public sealed record DesignHeading(int Left, int Top, int Width);
 /// </summary>
 public sealed record DesignActions(int Left, int Top, int Width, bool Row = false);
 
+/// <summary>Where Exit was put when it left the other three, and how wide it is. It is on every screen, so one place serves them all.</summary>
+public sealed record DesignExit(int Left, int Top, int Width);
+
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
 public sealed record DesignPicture(string File, int Left, int Top, int Width, int Height);
 
@@ -150,7 +153,8 @@ public sealed record MenuDesign(
     IReadOnlyList<DesignPicture>? Pictures = null,
     DesignIcons? Icons = null,
     DesignHeading? Heading = null,
-    DesignActions? Actions = null)
+    DesignActions? Actions = null,
+    DesignExit? Exit = null)
 {
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
@@ -187,11 +191,12 @@ public sealed record MenuDesign(
         && Icons == other.Icons
         && Heading == other.Heading
         && Actions == other.Actions
+        && Exit == other.Exit
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions));
+        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit));
 
     /// <summary>
     /// This design, or nothing when no part of it was arranged, which is how
@@ -335,7 +340,8 @@ public sealed record MenuDesign(
             pictures.Count == 0 ? null : pictures,
             TidiedIcons(),
             TidiedHeading(),
-            TidiedActions());
+            TidiedActions(),
+            TidiedExit());
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -388,6 +394,18 @@ public sealed record MenuDesign(
         int wide = Math.Clamp(Actions.Width, 60, 400);
 
         return new DesignActions(Math.Clamp(Actions.Left, 0, StageWidth - wide), Math.Clamp(Actions.Top, 0, StageHeight - 30), wide, Actions.Row);
+    }
+
+    private DesignExit? TidiedExit()
+    {
+        if (Exit is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(Exit.Width, 60, 400);
+
+        return new DesignExit(Math.Clamp(Exit.Left, 0, StageWidth - wide), Math.Clamp(Exit.Top, 0, StageHeight - 30), wide);
     }
 
     /// <summary>A box kept on the stage: no smaller than it may be, no bigger than the stage, never off its edge.</summary>
@@ -509,6 +527,9 @@ public sealed record MenuDesign(
                 : null,
             Part(root, "actions") is JsonElement a
                 ? new DesignActions(Whole(a, "left", 0), Whole(a, "top", 0), Whole(a, "width", 200), Yes(a, "row"))
+                : null,
+            Part(root, "exit") is JsonElement x
+                ? new DesignExit(Whole(x, "left", 0), Whole(x, "top", 0), Whole(x, "width", 200))
                 : null).Tidied().OrNothingWhenPlain();
     }
 
@@ -673,6 +694,15 @@ public sealed record MenuDesign(
             writing.WriteNumber("top", Actions.Top);
             writing.WriteNumber("width", Actions.Width);
             writing.WriteBoolean("row", Actions.Row);
+            writing.WriteEndObject();
+        }
+
+        if (Exit is not null)
+        {
+            writing.WriteStartObject("exit");
+            writing.WriteNumber("left", Exit.Left);
+            writing.WriteNumber("top", Exit.Top);
+            writing.WriteNumber("width", Exit.Width);
             writing.WriteEndObject();
         }
 
