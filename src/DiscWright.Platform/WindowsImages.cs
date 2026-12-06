@@ -23,6 +23,92 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     /// </summary>
     private static readonly int[] IconSizes = [16, 24, 32, 48, 64, 128, 256];
 
+    /// <summary>The most a picture of a menu's design may weigh: far more than any needs.</summary>
+    public const long MostAPictureOfADesignWeighs = 20L * 1024 * 1024;
+
+    /// <summary>
+    /// The most it may measure either way. A menu is 760 by 480, and a
+    /// picture many times that is read off a disc for nothing.
+    /// </summary>
+    public const int MostAPictureOfADesignMeasures = 4096;
+
+    public bool WriteAgain(string source, string destination)
+    {
+        try
+        {
+            if (new FileInfo(source).Length > MostAPictureOfADesignWeighs)
+            {
+                return false;
+            }
+
+            using Image original = Opened(source);
+
+            if (original is not Bitmap read
+                || read.Width < 1
+                || read.Height < 1
+                || read.Width > MostAPictureOfADesignMeasures
+                || read.Height > MostAPictureOfADesignMeasures)
+            {
+                return false;
+            }
+
+            // The pixels and how see-through each is, exactly, and nothing
+            // else the file held. Not drawn onto a canvas: drawing rounds a
+            // half-clear pixel, and a border's edge is made of those.
+            using Bitmap pixels = read.Clone(new Rectangle(0, 0, read.Width, read.Height), PixelFormat.Format32bppArgb);
+
+            switch (Path.GetExtension(destination).ToLowerInvariant())
+            {
+                case ".jpg":
+                case ".jpeg":
+                    // A JPEG has no see-through, so it goes onto black first
+                    // rather than whatever the encoder makes of clear pixels.
+                    using (Bitmap flat = new(pixels.Width, pixels.Height, PixelFormat.Format24bppRgb))
+                    {
+                        using (Graphics drawing = Graphics.FromImage(flat))
+                        {
+                            drawing.Clear(Color.Black);
+                            drawing.DrawImage(pixels, new Rectangle(0, 0, flat.Width, flat.Height), 0, 0, pixels.Width, pixels.Height, GraphicsUnit.Pixel);
+                        }
+
+                        using EncoderParameters asked = new(1);
+                        asked.Param[0] = new EncoderParameter(Encoder.Quality, 92L);
+                        flat.Save(destination, ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == ImageFormat.Jpeg.Guid), asked);
+                    }
+
+                    break;
+
+                case ".gif":
+                    pixels.Save(destination, ImageFormat.Gif);
+                    break;
+
+                case ".bmp":
+                    pixels.Save(destination, ImageFormat.Bmp);
+                    break;
+
+                default:
+                    pixels.Save(destination, ImageFormat.Png);
+                    break;
+            }
+
+            return true;
+        }
+        catch (Exception refused) when (
+            GdiCouldNotRead(refused) || refused is IOException or UnauthorizedAccessException or ExternalException or ArgumentException)
+        {
+            // Whatever was begun is not left behind as half a picture.
+            try
+            {
+                File.Delete(destination);
+            }
+            catch (Exception stillThere) when (stillThere is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            return false;
+        }
+    }
+
     public ImageFacts Read(string path)
     {
         try

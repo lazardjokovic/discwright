@@ -6,16 +6,19 @@ namespace DiscWright.Core.Staging;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Copied exactly as they were given, each under a number and its own kind,
-/// <c>AUTORUN\design\1.png</c>. Not under the name it had: a name is the one
+/// Each under a number and its own kind, <c>AUTORUN\design\1.png</c>, and
+/// written again from its pixels alone rather than copied: see
+/// <see cref="IImages.WriteAgain"/>. A design may be made of parts somebody
+/// else drew, and the file a disc carries should be one this program wrote.
+/// Not under the name it had: a name is the one
 /// thing about a picture somebody else chose, and the page that asks for it
 /// was written by this program. <see cref="MenuDesign.AsADiscCarriesIt"/>
 /// is asked for the names here and by the step that writes the page, so the
 /// two cannot disagree about what a file is called.
 /// </para>
 /// <para>
-/// A picture that is no longer where the project says is left out and the
-/// rest of the disc is made: the menu shows a gap where it was, which is a
+/// A picture that is no longer where the project says, or that turns out
+/// not to be a picture, is left out and the rest of the disc is made: the menu shows a gap where it was, which is a
 /// menu, and a disc refused over a border is not.
 /// </para>
 /// </remarks>
@@ -23,7 +26,11 @@ namespace DiscWright.Core.Staging;
 /// Whether a file is where the project says, asked of whoever can look. Without
 /// it every file is taken to be there, which is what a test with no disk wants.
 /// </param>
-public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null) : IBuildStep
+/// <param name="pictures">
+/// What writes each picture again. Without it they are copied as they are,
+/// which is also only what a test with no real pictures wants.
+/// </param>
+public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImages? pictures = null) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc.</summary>
     private const string MenuFolder = "AUTORUN";
@@ -47,9 +54,17 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null) : IBui
                 continue;
             }
 
-            context.Writer.Copy(
-                file,
-                context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file).Replace('/', (char)92)));
+            string onTheDisc = context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file).Replace('/', (char)92));
+
+            if (pictures is null)
+            {
+                context.Writer.Copy(file, onTheDisc);
+            }
+            else
+            {
+                // False is a file that was no picture: left out, like one that has gone.
+                pictures.WriteAgain(file, onTheDisc);
+            }
         }
 
         return Task.CompletedTask;

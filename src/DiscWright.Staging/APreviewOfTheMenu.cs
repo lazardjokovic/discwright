@@ -202,7 +202,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
     private IBuildStep[] TheSteps(bool theFirst, bool toArrange) =>
     [
         new CopyTheArtworkStep(pictures, fonts),
-        new CopyTheDesignStep(System.IO.File.Exists),
+        new CopyTheDesignStep(System.IO.File.Exists, pictures),
         .. theFirst ? new IBuildStep[] { new CopyTheMusicStep() } : [],
 
         // The sounds in every window, unlike the music: each answers its own

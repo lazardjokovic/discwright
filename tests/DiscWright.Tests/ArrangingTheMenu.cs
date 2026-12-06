@@ -198,9 +198,10 @@ public sealed class ArrangingTheMenu : IDisposable
         string menu = Path.Combine(disc, "AUTORUN");
         string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
 
-        Assert.Equal(File.ReadAllBytes(border), File.ReadAllBytes(Path.Combine(menu, "design", "1.png")));
-        Assert.Equal(File.ReadAllBytes(button), File.ReadAllBytes(Path.Combine(menu, "design", "2.png")));
-        Assert.Equal(File.ReadAllBytes(logo), File.ReadAllBytes(Path.Combine(menu, "design", "3.jpg")));
+        // The same pictures, pixel for pixel where the kind keeps every pixel.
+        Assert.Equal(ThePixelsOf(border), ThePixelsOf(Path.Combine(menu, "design", "1.png")));
+        Assert.Equal(ThePixelsOf(button), ThePixelsOf(Path.Combine(menu, "design", "2.png")));
+        Assert.Equal(ThePixelsOf(logo).Length, ThePixelsOf(Path.Combine(menu, "design", "3.jpg")).Length);
 
         Assert.Contains("    design: {border: \"design/1.png\", shaped: true, panel: {left: 100, top: 50, width: 300, height: 200,", page, StringComparison.Ordinal);
         Assert.Contains("file: \"design/3.jpg\", left: 10, top: 20, width: 100, height: 50", page, StringComparison.Ordinal);
@@ -264,6 +265,131 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "design", "1.png")));
         Assert.False(File.Exists(Path.Combine(disc, "AUTORUN", "design", "2.png")));
         Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "menu.hta")));
+    }
+
+    // ------------------------------- a disc's pictures are written by this program
+
+    private static readonly byte[] SomethingHidden = Encoding.ASCII.GetBytes("MZ-THIS-RODE-ALONG-AFTER-THE-PICTURE");
+
+    [Fact]
+    public async Task What_rode_along_after_a_pictures_end_does_not_reach_the_disc()
+    {
+        // A picture from somebody else's part, with something that is not
+        // picture after its last byte. Every viewer shows it as the picture.
+        string border = APicture("border.png", 11);
+        File.WriteAllBytes(border, [.. File.ReadAllBytes(border), .. SomethingHidden]);
+        int[] asGiven = ThePixelsOf(border);
+
+        string disc = await ADiscWith(new MenuDesign(Border: border), noFrame: true);
+        string onTheDisc = Path.Combine(disc, "AUTORUN", "design", "1.png");
+
+        Assert.True(Holds(File.ReadAllBytes(border), SomethingHidden));
+        Assert.False(Holds(File.ReadAllBytes(onTheDisc), SomethingHidden));
+        Assert.Equal(asGiven, ThePixelsOf(onTheDisc));
+    }
+
+    [Fact]
+    public async Task A_note_written_into_a_picture_does_not_reach_the_disc()
+    {
+        // A text chunk, which a PNG may carry any number of, put in before
+        // the chunk that ends it. The length and the check are not right for
+        // it to be read as text, only for it to be carried.
+        string border = APicture("border.png", 11);
+        byte[] given = File.ReadAllBytes(border);
+        byte[] note = [0, 0, 0, (byte)(5 + SomethingHidden.Length), .. "tEXt"u8, .. "note\0"u8, .. SomethingHidden, 0, 0, 0, 0];
+
+        File.WriteAllBytes(border, [.. given[..^12], .. note, .. given[^12..]]);
+
+        string disc = await ADiscWith(new MenuDesign(Border: border), noFrame: true);
+        string onTheDisc = Path.Combine(disc, "AUTORUN", "design", "1.png");
+
+        Assert.True(File.Exists(onTheDisc));
+        Assert.False(Holds(File.ReadAllBytes(onTheDisc), SomethingHidden));
+    }
+
+    [Fact]
+    public async Task Pixels_that_are_half_clear_are_the_same_on_the_disc()
+    {
+        // A border's edge is made of them, and the window is cut by them.
+        string border = APicture("border.png", 200);
+        string disc = await ADiscWith(new MenuDesign(Border: border, Shaped: true), noFrame: true);
+
+        using System.Drawing.Bitmap written = new(Path.Combine(disc, "AUTORUN", "design", "1.png"));
+
+        Assert.Equal(System.Drawing.Color.FromArgb(0, 0, 0, 0).ToArgb() >>> 24, written.GetPixel(0, 0).ToArgb() >>> 24);
+        Assert.Equal(System.Drawing.Color.FromArgb(128, 200, 100, 200).ToArgb(), written.GetPixel(1, 0).ToArgb());
+        Assert.Equal(System.Drawing.Color.FromArgb(3, 255, 1, 77).ToArgb(), written.GetPixel(2, 0).ToArgb());
+    }
+
+    [Theory]
+    [InlineData("not-a-picture.png")]
+    [InlineData("not-a-picture.jpg")]
+    public async Task A_file_that_is_no_picture_is_left_out_and_the_disc_is_still_made(string name)
+    {
+        // A program, or a page, with a picture's name.
+        string fake = Path.Combine(_folder, name);
+        File.WriteAllBytes(fake, [.. "MZ"u8, .. Enumerable.Repeat((byte)0x90, 300)]);
+
+        string real = APicture("real.png", 5);
+        string disc = await ADiscWith(
+            new MenuDesign(Border: fake, Pictures: [new DesignPicture(real, 0, 0, 50, 50)]), noFrame: true);
+        string design = Path.Combine(disc, "AUTORUN", "design");
+
+        Assert.Equal(["2.png"], Directory.GetFiles(design).Select(Path.GetFileName));
+        Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "menu.hta")));
+    }
+
+    [Fact]
+    public async Task A_picture_many_times_the_menus_size_is_left_out()
+    {
+        string wide = APicture("wide.png", 5, WindowsImages.MostAPictureOfADesignMeasures + 1, 2);
+        string asWideAsMayBe = APicture("as-wide-as-may-be.png", 5, WindowsImages.MostAPictureOfADesignMeasures, 2);
+
+        string disc = await ADiscWith(
+            new MenuDesign(Border: wide, Pictures: [new DesignPicture(asWideAsMayBe, 0, 0, 50, 50)]), noFrame: true);
+
+        Assert.Equal(["2.png"], Directory.GetFiles(Path.Combine(disc, "AUTORUN", "design")).Select(Path.GetFileName));
+    }
+
+    [Theory]
+    [InlineData("a.png", new byte[] { 0x89, 0x50, 0x4E, 0x47 })]
+    [InlineData("a.jpg", new byte[] { 0xFF, 0xD8, 0xFF })]
+    [InlineData("a.gif", new byte[] { 0x47, 0x49, 0x46, 0x38 })]
+    [InlineData("a.bmp", new byte[] { 0x42, 0x4D })]
+    public async Task A_picture_on_a_disc_is_the_kind_its_name_says(string name, byte[] beginsWith)
+    {
+        string disc = await ADiscWith(new MenuDesign(Border: APicture(name, 9)), noFrame: true);
+        string written = Assert.Single(Directory.GetFiles(Path.Combine(disc, "AUTORUN", "design")));
+
+        Assert.Equal(Path.GetExtension(name), Path.GetExtension(written));
+        Assert.Equal(beginsWith, File.ReadAllBytes(written)[..beginsWith.Length]);
+    }
+
+    [Fact]
+    public async Task A_picture_of_one_kind_under_anothers_name_is_written_as_what_its_name_says()
+    {
+        // A PNG called .jpg: what the disc carries is a JPEG, so the name
+        // on the disc is never a lie about what is in the file.
+        string png = APicture("really.png", 9);
+        string called = Path.Combine(_folder, "called.jpg");
+        File.Copy(png, called);
+
+        string disc = await ADiscWith(new MenuDesign(Border: called), noFrame: true);
+
+        Assert.Equal(new byte[] { 0xFF, 0xD8, 0xFF }, File.ReadAllBytes(Path.Combine(disc, "AUTORUN", "design", "1.jpg"))[..3]);
+    }
+
+    [Fact]
+    public void A_preview_is_given_the_same_pictures_a_disc_would_be()
+    {
+        string border = APicture("border.png", 11);
+        File.WriteAllBytes(border, [.. File.ReadAllBytes(border), .. SomethingHidden]);
+
+        string menu = APreviewWith(new MenuDesign(Border: border), toArrange: false);
+
+        // The preview is opened by the same engine a disc's menu is.
+        Assert.Contains("design: {border: \"design/1.png\"", File.ReadAllText(Path.Combine(menu, "menu.hta")), StringComparison.Ordinal);
+        Assert.False(Holds(File.ReadAllBytes(Path.Combine(menu, "design", "1.png")), SomethingHidden));
     }
 
     // ------------------------------------------- the page a preview is arranged in
@@ -551,13 +677,57 @@ public sealed class ArrangingTheMenu : IDisposable
         [new DesignPicture(logo, 40, 68, 300, 84)]);
 
     /// <summary>A file standing for a picture: a design's pictures are copied, never read.</summary>
-    private string APicture(string name, byte filledWith)
+    /// <summary>
+    /// A real picture, of the kind its name says, with a see-through pixel,
+    /// a half-clear one and a solid one in it.
+    /// </summary>
+    private string APicture(string name, byte shade, int wide = 8, int high = 6)
     {
         string path = Path.Combine(_folder, name);
-        File.WriteAllBytes(path, [.. Enumerable.Repeat(filledWith, 64)]);
+
+        using System.Drawing.Bitmap picture = new(wide, high, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+
+        for (int x = 0; x < wide; x++)
+        {
+            for (int y = 0; y < high; y++)
+            {
+                picture.SetPixel(x, y, System.Drawing.Color.FromArgb(255, shade, (x * 30) % 256, (y * 40) % 256));
+            }
+        }
+
+        picture.SetPixel(0, 0, System.Drawing.Color.FromArgb(0, 0, 0, 0));
+        picture.SetPixel(1, 0, System.Drawing.Color.FromArgb(128, 200, 100, shade));
+        picture.SetPixel(2, 0, System.Drawing.Color.FromArgb(3, 255, 1, 77));
+
+        picture.Save(path, Path.GetExtension(name).ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => System.Drawing.Imaging.ImageFormat.Jpeg,
+            ".gif" => System.Drawing.Imaging.ImageFormat.Gif,
+            ".bmp" => System.Drawing.Imaging.ImageFormat.Bmp,
+            _ => System.Drawing.Imaging.ImageFormat.Png
+        });
 
         return path;
     }
+
+    /// <summary>Every pixel of a picture, with how see-through it is, in order.</summary>
+    private static int[] ThePixelsOf(string path)
+    {
+        using System.Drawing.Bitmap picture = new(path);
+        int[] pixels = new int[picture.Width * picture.Height];
+
+        for (int y = 0; y < picture.Height; y++)
+        {
+            for (int x = 0; x < picture.Width; x++)
+            {
+                pixels[(y * picture.Width) + x] = picture.GetPixel(x, y).ToArgb();
+            }
+        }
+
+        return pixels;
+    }
+
+    private static bool Holds(byte[] file, byte[] what) => file.AsSpan().IndexOf(what) >= 0;
 
     private DiscProject AProjectWith(MenuDesign? design, bool noFrame)
     {
@@ -602,9 +772,12 @@ public sealed class ArrangingTheMenu : IDisposable
 
             Directory.CreateDirectory(kept);
 
-            foreach (string file in Directory.GetFiles(menu))
+            foreach (string file in Directory.GetFiles(menu, "*", SearchOption.AllDirectories))
             {
-                File.Copy(file, Path.Combine(kept, Path.GetFileName(file)));
+                string to = Path.Combine(kept, Path.GetRelativePath(menu, file));
+
+                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                File.Copy(file, to);
             }
 
             return kept;
