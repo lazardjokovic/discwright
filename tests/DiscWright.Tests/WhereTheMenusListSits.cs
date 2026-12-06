@@ -868,7 +868,7 @@ public class WhereTheMenusListSits
         Assert.Contains("panel.style.right = \"auto\";", page, StringComparison.Ordinal);
         Assert.Contains("panel.style.left = \"0px\";", page, StringComparison.Ordinal);
         Assert.Contains(
-            "at = whereACornerButtonGoes(DISC.look, i, showing.length);", page, StringComparison.Ordinal);
+            "at = whereACornerButtonGoes(DISC.look, i, showing.length, DESIGN);", page, StringComparison.Ordinal);
         Assert.Contains("showing[i].style.left = at.left + \"px\";", page, StringComparison.Ordinal);
         Assert.Contains("showing[i].style.top = at.top + \"px\";", page, StringComparison.Ordinal);
         Assert.Contains(

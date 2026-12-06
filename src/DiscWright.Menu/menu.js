@@ -1638,7 +1638,12 @@ function cornerIsAtTheBottom(look) {
 // dash beside it. Before that it sat on the cross: the owner, 24 November
 // 2026, "button X goes over small buttons". There the row's top is level
 // with theirs: see howFarDownTheWindowsButtonsSit.
-function whereACornerButtonGoes(look, place, howMany) {
+function whereACornerButtonGoes(look, place, howMany, design) {
+    // Where a design put them, when one did: see whereADesignPutsACornerButton.
+    if (design && design.corner) {
+        return whereADesignPutsACornerButton(design, place, howMany);
+    }
+
     var box = 30;
     var edge = 16;
     var step = box + 6;
@@ -4130,4 +4135,340 @@ function checkTheDisc(dir, sums, saying, done) {
     }
 
     walk(0, []);
+}
+
+// ---------------------------------------------------------------- a design
+//
+// A menu's design is where its parts sit and what they wear, when somebody
+// arranged them rather than choosing from the lists: a border over the
+// picture, the panel anywhere and any size, pictures placed about it, the
+// buttons wearing a picture of their own. The prototype of December 2026,
+// after xniwo's "preview as an editor", discwright#98.
+//
+// Everything a page does with a design goes through theDesignOf first, so
+// nothing a file says reaches the page as anything but a number inside the
+// stage, one of a few words, a colour of six figures or the name of a file
+// beside the page. A disc with no design, which is every disc before this,
+// answers null and is drawn exactly as it always was.
+
+var STAGE_WIDE = 760;
+var STAGE_HIGH = 480;
+
+// A whole number between two others, or what it is otherwise.
+function aNumberWithin(value, least, most, otherwise) {
+    var number = Math.round(Number(value));
+
+    if (value === null || value === undefined || value === "" || isNaN(number)) {
+        return otherwise;
+    }
+
+    return number < least ? least : number > most ? most : number;
+}
+
+// A colour as the page writes one: a hash and six figures, in capitals, or
+// nothing at all.
+function aColourOrNothing(text) {
+    var said = String(text === null || text === undefined ? "" : text);
+
+    return /^#[0-9A-Fa-f]{6}$/.test(said) ? said.toUpperCase() : "";
+}
+
+// One of a few words, or the first of them.
+function oneWordOf(said, words) {
+    var word = String(said === null || said === undefined ? "" : said).toLowerCase(), at;
+
+    for (at = 0; at < words.length; at++) {
+        if (words[at] === word) {
+            return word;
+        }
+    }
+
+    return words[0];
+}
+
+// The name of a file of the design, or nothing. On a disc it is a name this
+// program wrote, under the page's own folder: letters, figures, a dot, a dash
+// and a slash, never two dots together and never a drive. While somebody is
+// arranging the menu it may be any picture on their machine, and then the
+// only thing kept out is what would end the quotes it is written in.
+function aFileOfTheDesign(name, anywhere) {
+    var said = String(name === null || name === undefined ? "" : name);
+
+    if (said === "" || said.length > 400) {
+        return "";
+    }
+
+    if (anywhere) {
+        return /["'<>\r\n]/.test(said) ? "" : said;
+    }
+
+    return /^[A-Za-z0-9_\-\/]+\.[A-Za-z0-9]+$/.test(said) && said.indexOf("..") < 0 && said.charAt(0) !== "/" ? said : "";
+}
+
+// A box on the stage, kept on it: never narrower or shorter than it may be,
+// never wider or taller than the stage, and never off its edge.
+function aBoxOnTheStage(given, leastWide, leastHigh, otherwise) {
+    if (!given || typeof given !== "object") {
+        return otherwise || null;
+    }
+
+    var wide = aNumberWithin(given.width, leastWide, STAGE_WIDE, otherwise ? otherwise.width : leastWide);
+    var high = aNumberWithin(given.height, leastHigh, STAGE_HIGH, otherwise ? otherwise.height : leastHigh);
+
+    return {
+        left: aNumberWithin(given.left, 0, STAGE_WIDE - wide, 0),
+        top: aNumberWithin(given.top, 0, STAGE_HIGH - high, 0),
+        width: wide,
+        height: high
+    };
+}
+
+// The design a disc was given, tidied, or null when it has none. anywhere is
+// true only while somebody is arranging it: see aFileOfTheDesign.
+function theDesignOf(disc, anywhere) {
+    var given = disc ? disc.design : null;
+    var design, panel, buttons, at, picture, box, file;
+
+    if (!given || typeof given !== "object") {
+        return null;
+    }
+
+    design = {
+        border: aFileOfTheDesign(given.border, anywhere),
+        shaped: given.shaped === true,
+        panel: null,
+        headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
+        buttons: null,
+        corner: null,
+        windowButtons: null,
+        pictures: []
+    };
+
+    panel = aBoxOnTheStage(given.panel, 150, 120, null);
+
+    if (panel) {
+        panel.colour = aColourOrNothing(given.panel.colour) || "#060E11";
+        panel.opacity = aNumberWithin(given.panel.opacity, 0, 100, 58);
+        design.panel = panel;
+    }
+
+    if (given.buttons && typeof given.buttons === "object") {
+        buttons = given.buttons;
+        design.buttons = {
+            height: aNumberWithin(buttons.height, 24, 64, 38),
+            gap: aNumberWithin(buttons.gap, 0, 30, 9),
+            align: oneWordOf(buttons.align, ["left", "center", "right"]),
+            picture: aFileOfTheDesign(buttons.picture, anywhere),
+            pictureLit: aFileOfTheDesign(buttons.pictureLit, anywhere),
+            colour: aColourOrNothing(buttons.colour) || "#122026",
+            opacity: aNumberWithin(buttons.opacity, 0, 100, 22),
+            edge: buttons.edge === "" || buttons.edge === "none" ? "" : aColourOrNothing(buttons.edge) || "#27353B"
+        };
+    }
+
+    if (given.corner && typeof given.corner === "object") {
+        design.corner = {
+            left: aNumberWithin(given.corner.left, 0, STAGE_WIDE - 30, 16),
+            top: aNumberWithin(given.corner.top, 0, STAGE_HIGH - 30, 16),
+            column: given.corner.column === true
+        };
+    }
+
+    if (given.windowButtons && typeof given.windowButtons === "object") {
+        design.windowButtons = {
+            left: aNumberWithin(given.windowButtons.left, 0, STAGE_WIDE - 52, STAGE_WIDE - 58),
+            top: aNumberWithin(given.windowButtons.top, 0, STAGE_HIGH - 23, 6)
+        };
+    }
+
+    // No more than twenty, which is more than a menu this size has room for:
+    // a list with no end is a page that never finishes loading from a CD.
+    for (at = 0; given.pictures && at < given.pictures.length && design.pictures.length < 20; at++) {
+        picture = given.pictures[at];
+        file = picture ? aFileOfTheDesign(picture.file, anywhere) : "";
+        box = file ? aBoxOnTheStage(picture, 8, 8, null) : null;
+
+        if (box) {
+            box.file = file;
+            design.pictures.push(box);
+        }
+    }
+
+    return design;
+}
+
+// A colour let through by so many parts in a hundred, both ways the page
+// writes one: solid, for an engine with no rgba, and the same let through.
+// At a hundred the two are the same, and at nought both are no colour at all.
+function theSameColourThrough(colour, opacity) {
+    var tidy = aColourOrNothing(colour) || "#000000";
+    var share = aNumberWithin(opacity, 0, 100, 100);
+
+    if (share === 0) {
+        return { solid: "transparent", clear: "transparent" };
+    }
+
+    if (share === 100) {
+        return { solid: tidy, clear: tidy };
+    }
+
+    return {
+        solid: tidy,
+        clear: "rgba("
+            + parseInt(tidy.substring(1, 3), 16) + ", "
+            + parseInt(tidy.substring(3, 5), 16) + ", "
+            + parseInt(tidy.substring(5, 7), 16) + ", "
+            + "0." + (share < 10 ? "0" : "") + share + ")"
+    };
+}
+
+// The same as a style has it: the solid one first and then the one let
+// through, so an engine that cannot read the second keeps the first.
+function aColourLetThrough(colour, opacity) {
+    var through = theSameColourThrough(colour, opacity);
+
+    return through.solid === through.clear
+        ? "background: " + through.solid + ";"
+        : "background: " + through.solid + "; background: " + through.clear + ";";
+}
+
+// Where the panel sits: where its design put it, or against the edge the
+// look chose and the whole height of the stage, as it always was. wide is
+// the panel's own width when nobody arranged it.
+function whereThePanelSits(design, look, wide) {
+    if (design && design.panel) {
+        return { left: design.panel.left, top: design.panel.top, width: design.panel.width, height: design.panel.height };
+    }
+
+    return { left: listIsOnTheLeft(look) ? 0 : STAGE_WIDE - wide, top: 0, width: wide, height: STAGE_HIGH };
+}
+
+// How wide a button is in a panel this wide: the panel less its padding of
+// twenty-two each side. What lettersAButtonHolds cuts a name by.
+function howWideAButtonIsIn(panelWidth) {
+    return panelWidth - 44;
+}
+
+// The space under each button: nine pixels as it always was, or the design's.
+function theGapUnderAButton(design) {
+    return design && design.buttons ? design.buttons.gap : 9;
+}
+
+// Where one of the small buttons goes when a design placed them: in a row
+// from where the first was put, or a column down from it. Kept on the stage
+// whatever the count, so a row put near the right edge is pushed back in
+// rather than run off it.
+function whereADesignPutsACornerButton(design, place, howMany) {
+    var step = 36, box = 30;
+    var corner = design.corner;
+    var left = corner.left, top = corner.top;
+    var runs = step * (howMany - 1) + box;
+
+    if (corner.column) {
+        if (top + runs > STAGE_HIGH) {
+            top = STAGE_HIGH - runs < 0 ? 0 : STAGE_HIGH - runs;
+        }
+
+        return { left: left, top: top + step * place };
+    }
+
+    if (left + runs > STAGE_WIDE) {
+        left = STAGE_WIDE - runs < 0 ? 0 : STAGE_WIDE - runs;
+    }
+
+    return { left: left + step * place, top: top };
+}
+
+// The rules the buttons wear when a design dressed them, as the text of a
+// style sheet, or nothing. Written after the page's own rules, so each of
+// these wins by coming later and the page's own are untouched underneath.
+//
+// A button with a picture has no edge and no colour of its own: the picture
+// is the button. The lit one is worn under the pointer and under the keys,
+// which is how a picture shows where the keys are when there is no edge to
+// ring. A dead button is the same picture, fainter.
+function theRulesTheButtonsWear(design) {
+    var buttons = design ? design.buttons : null;
+    var rules = "", pad;
+
+    if (design && design.headingAlign !== "left") {
+        rules += "h1 { text-align: " + design.headingAlign + "; }\n";
+    }
+
+    if (!buttons) {
+        return rules;
+    }
+
+    pad = buttons.align === "left" ? "padding-left: 14px; padding-right: 0;"
+        : buttons.align === "right" ? "padding-left: 0; padding-right: 14px;"
+        : "padding-left: 0; padding-right: 0;";
+
+    rules += ".btn { height: " + buttons.height + "px; line-height: " + buttons.height + "px; margin-bottom: "
+        + buttons.gap + "px; text-align: " + buttons.align + "; " + pad + " }\n";
+
+    if (buttons.picture) {
+        rules += ".btn, .btn.next, .btn.dead { background: url(\"" + asThePageAsksForAFile(buttons.picture) + "\") no-repeat center center;"
+            + " background-size: 100% 100%; border: 0 none; box-shadow: none; }\n";
+        rules += ".btn.next { color: #FFFFFF; }\n";
+        rules += ".btn.dead { opacity: 0.45; }\n";
+
+        if (buttons.pictureLit) {
+            rules += ".btn:hover, .btn[data-keys] { background-image: url(\"" + asThePageAsksForAFile(buttons.pictureLit) + "\"); box-shadow: none; }\n";
+            rules += ".btn.dead:hover, .btn.dead[data-keys] { background-image: url(\"" + asThePageAsksForAFile(buttons.picture) + "\"); }\n";
+        }
+
+        return rules;
+    }
+
+    rules += ".btn { " + aColourLetThrough(buttons.colour, buttons.opacity)
+        + (buttons.edge ? " border: 1px solid " + buttons.edge + ";" : " border: 1px solid transparent;") + " }\n";
+
+    return rules;
+}
+
+// Whether a file of the design is named from the top of a drive or a share
+// rather than from beside the page: only ever while somebody is arranging.
+function isNamedFromADrive(name) {
+    var said = String(name || "");
+
+    return /^[A-Za-z]:/.test(said) || said.substring(0, 2) === BACKSLASH + BACKSLASH;
+}
+
+// A file of the design as a page's markup and style ask for it. One beside
+// the page is asked for by its name. One from somebody's own folders is
+// written as an address, because a style reads a backslash as the start of
+// something else and a path of them came out as no picture at all; a percent
+// and a hash are written as their codes, since in an address they mean
+// something a file's name does not.
+function asThePageAsksForAFile(name) {
+    var said = String(name || "");
+
+    if (!isNamedFromADrive(said)) {
+        return said;
+    }
+
+    said = said.split("%").join("%25").split("#").join("%23").split(BACKSLASH).join("/");
+
+    return said.charAt(0) === "/" ? "file:" + said : "file:///" + said;
+}
+
+// Where a file of the design is, as Windows wants a path: its own when it is
+// named from a drive, and otherwise under the menu's folder on the disc.
+function whereAFileOfTheDesignIs(discFolder, name) {
+    return isNamedFromADrive(name) ? String(name) : onTheDisc(discFolder, "AUTORUN/" + name);
+}
+
+// Whether the window is cut to the outline of its border: only a menu with
+// no frame, a border to take the outline from, and somebody having asked.
+// A window with a frame cut to a shape loses its title bar in pieces.
+function theWindowTakesTheBordersShape(design, look) {
+    return !!design && design.shaped === true && design.border !== "" && theWindowHasNoFrame(look);
+}
+
+// What shapes the window, as the line a shell runs: the helper beside the
+// page, told the window's title, the picture, and the size of the page.
+// Every part in quotes of its own, and nothing in a part that could end
+// them: the title is this page's own invention and the paths are the disc's.
+function theLineThatShapesTheWindow(helper, title, picture) {
+    return "\"" + helper + "\" \"" + title + "\" \"" + picture + "\" " + STAGE_WIDE + " " + STAGE_HIGH;
 }

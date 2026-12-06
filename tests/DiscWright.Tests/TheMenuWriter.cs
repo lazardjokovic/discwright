@@ -85,7 +85,11 @@ public class TheMenuWriter
 
         Assert.True(start > 0 && start < body);
         Assert.Contains("fitTheWindow();", page[start..body], StringComparison.Ordinal);
-        Assert.Contains("sizeToShowAllOf(760, 480, viewport.clientWidth, viewport.clientHeight)", page, StringComparison.Ordinal);
+        // The window's own size, which is the menu's 760 by 480 on every disc and
+        // larger only for the page a preview is arranged in.
+        Assert.Contains("sizeToShowAllOf(WINDOW_WIDE, WINDOW_HIGH, viewport.clientWidth, viewport.clientHeight)", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : 760;", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : 480;", page, StringComparison.Ordinal);
 
         // The document's size and not the body's. Everything on the page is
         // positioned absolutely, so the body has no height in standards mode
@@ -250,7 +254,7 @@ public class TheMenuWriter
             "Manual and Extras are not with Exit under the list.");
 
         Assert.Contains("fitAboveWhatIsBelow(\"gameList\", \"chooserBelow\");", Body(page, "function fitTheGameList()"), StringComparison.Ordinal);
-        Assert.Contains("below.offsetHeight + 9", Body(page, "function fitAboveWhatIsBelow("), StringComparison.Ordinal);
+        Assert.Contains("below.offsetHeight + theGapUnderAButton(DESIGN)", Body(page, "function fitAboveWhatIsBelow("), StringComparison.Ordinal);
 
         // The list scrolls rather than running off the panel, and is fitted
         // every time the screen is drawn, the way back from a game included.

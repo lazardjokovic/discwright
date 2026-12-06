@@ -141,7 +141,12 @@ public sealed record DiscOptions(
     // Several games that do not fit on one disc share a set, and this is the
     // other way: a disc, or a set, for each game on its own, named after it,
     // which is what they got before 2026-11-21 whether asked for or not.
-    bool ADiscForEachGame = false)
+    bool ADiscForEachGame = false,
+
+    // Where the menu's parts sit when somebody arranged them in the preview,
+    // or nothing for the menu as it comes: see MenuDesign. Never a design of
+    // nothing spelled out, as the look is never the plain one.
+    MenuDesign? Design = null)
 {
     /// <summary>The look chosen, or the plain one.</summary>
     public MenuLook LookOrPlain => Look ?? MenuLook.Plain;

@@ -1,0 +1,506 @@
+using System.Diagnostics;
+using System.Text;
+using DiscWright.Core;
+using DiscWright.Menu;
+using DiscWright.Platform;
+using DiscWright.Staging;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// A menu whose parts somebody arranged: what a design may hold, what a disc
+/// carries of it, and what only the page it is arranged in has.
+/// </summary>
+/// <remarks>
+/// The prototype of December 2026. The rules of the page are in menu.js and
+/// the rules of arranging in editor.js, and both run here under cscript. That
+/// the page then draws what they say, and that a window really takes the
+/// shape of its border, was watched on a clean Windows 11 under the real
+/// mshta, not proved here.
+/// </remarks>
+public sealed class ArrangingTheMenu : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwarrange_" + Guid.NewGuid().ToString("N")[..8]);
+
+    public ArrangingTheMenu()
+    {
+        Directory.CreateDirectory(_folder);
+        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(Repository.File("src", "DiscWright.Menu", "editor.js"), Path.Combine(_folder, "editor.js"));
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    // ------------------------------------------------- what a design may hold
+
+    [Fact]
+    public void A_design_read_from_a_file_is_kept_on_the_stage()
+    {
+        // A design is the first thing in a project somebody may have
+        // downloaded, so nothing in it is taken as it comes.
+        MenuDesign? read = MenuDesign.Read("""
+            {
+              "border": "border.png",
+              "shaped": true,
+              "panel": { "left": -50, "top": 900, "width": 10, "height": 9999, "colour": "red", "opacity": 400 },
+              "buttons": { "height": 5, "gap": 99, "align": "sideways", "colour": "#abcdef", "opacity": -3, "edge": "none" },
+              "corner": { "left": 5000, "top": -5, "column": true },
+              "windowButtons": { "left": 5000, "top": 5000 },
+              "pictures": [ { "file": "logo.png", "left": 700, "top": 2, "width": 300, "height": 40.4 }, { "left": 1 } ]
+            }
+            """);
+
+        Assert.NotNull(read);
+        Assert.Equal(new DesignPanel(0, 0, 150, 480, DesignPanel.TheColourItComesIn, 100), read.Panel);
+        Assert.Equal(24, read.Buttons!.Height);
+        Assert.Equal(30, read.Buttons.Gap);
+        Assert.Equal(DesignAlign.Left, read.Buttons.Align);
+        Assert.Equal(0, read.Buttons.Opacity);
+        Assert.Null(read.Buttons.Edge);
+        Assert.Equal(new DesignCorner(730, 0, true), read.Corner);
+        Assert.Equal(new DesignPlace(708, 457), read.WindowButtons);
+        Assert.Equal([new DesignPicture("logo.png", 460, 2, 300, 40)], read.PicturesOrNone);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not a design")]
+    [InlineData("[1, 2, 3]")]
+    [InlineData("{ \"format\": 1 }")]
+    [InlineData("{ \"shaped\": true }")]
+    public void What_is_not_a_design_or_arranges_nothing_is_no_design(string text)
+    {
+        // Nothing rather than a refusal: a design is decoration, and nothing
+        // is how a project nobody arranged stays the project it was.
+        Assert.Null(MenuDesign.Read(text));
+    }
+
+    [Fact]
+    public void A_file_whose_name_would_end_the_pages_quotes_is_dropped()
+    {
+        MenuDesign? read = MenuDesign.Read("""{ "border": "a\"b.png", "pictures": [ { "file": "ok.png" }, { "file": "<x>.png" } ] }""");
+
+        Assert.NotNull(read);
+        Assert.Null(read.Border);
+        Assert.Equal("ok.png", Assert.Single(read.PicturesOrNone).File);
+    }
+
+    [Fact]
+    public void A_design_written_and_read_again_is_the_same_design()
+    {
+        MenuDesign design = EverythingArranged(@"C:\art\border.png", @"C:\art\button.png", @"C:\art\lit.png", @"C:\art\logo.jpg");
+
+        Assert.Equal(design, MenuDesign.Read(design.Written()));
+
+        // And two that hold the same pictures are equal, which the compiler's
+        // own comparison of two lists would deny.
+        Assert.Equal(design, design with { Pictures = [.. design.PicturesOrNone] });
+        Assert.NotEqual(design, design with { Pictures = [new DesignPicture(@"C:\art\logo.jpg", 1, 1, 100, 100)] });
+    }
+
+    [Fact]
+    public void A_disc_calls_each_file_by_a_number_and_its_own_kind()
+    {
+        MenuDesign design = EverythingArranged(@"C:\art\My Border.PNG", @"C:\art\button.png", @"C:\art\lit.gif", @"C:\art\logo.jpg");
+
+        // The lit picture is also placed as a picture: one file, one number.
+        design = design with { Pictures = [.. design.PicturesOrNone, new DesignPicture(@"C:\ART\LIT.gif", 0, 0, 50, 50)] };
+
+        MenuDesign carried = design.AsADiscCarriesIt();
+
+        Assert.Equal(4, design.Files.Count);
+        Assert.Equal("design/1.png", carried.Border);
+        Assert.Equal("design/2.png", carried.Buttons!.Picture);
+        Assert.Equal("design/3.gif", carried.Buttons.PictureLit);
+        Assert.Equal(["design/4.jpg", "design/3.gif"], carried.PicturesOrNone.Select(picture => picture.File));
+    }
+
+    // ------------------------------------------------------ what a disc carries
+
+    [Fact]
+    public async Task A_disc_carries_the_design_and_its_pictures_and_nothing_to_arrange_with()
+    {
+        string border = APicture("border.png", 11), button = APicture("button.png", 22), logo = APicture("logo.jpg", 33);
+
+        MenuDesign design = new(
+            Border: border,
+            Shaped: true,
+            Panel: new DesignPanel(100, 50, 300, 200),
+            Buttons: new DesignButtons(Picture: button),
+            Pictures: [new DesignPicture(logo, 10, 20, 100, 50)]);
+
+        string disc = await ADiscWith(design, noFrame: true);
+        string menu = Path.Combine(disc, "AUTORUN");
+        string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
+
+        Assert.Equal(File.ReadAllBytes(border), File.ReadAllBytes(Path.Combine(menu, "design", "1.png")));
+        Assert.Equal(File.ReadAllBytes(button), File.ReadAllBytes(Path.Combine(menu, "design", "2.png")));
+        Assert.Equal(File.ReadAllBytes(logo), File.ReadAllBytes(Path.Combine(menu, "design", "3.jpg")));
+
+        Assert.Contains("    design: {border: \"design/1.png\", shaped: true, panel: {left: 100, top: 50, width: 300, height: 200,", page, StringComparison.Ordinal);
+        Assert.Contains("file: \"design/3.jpg\", left: 10, top: 20, width: 100, height: 50", page, StringComparison.Ordinal);
+
+        // Nothing of where the pictures came from on somebody's machine.
+        Assert.DoesNotContain(_folder.Replace(@"\", @"\\", StringComparison.Ordinal), page, StringComparison.OrdinalIgnoreCase);
+
+        // What cuts the window to its border's outline, because it asked.
+        Assert.Equal(MenuWriter.WhatShapesTheWindow(), File.ReadAllBytes(Path.Combine(menu, "shape.exe")));
+
+        // And a disc's menu is not for changing.
+        Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
+        Assert.False(File.Exists(Path.Combine(menu, MenuWriter.ThePageThatArranges)));
+        Assert.False(File.Exists(Path.Combine(menu, MenuDesign.FileName)));
+        Assert.DoesNotContain("arranging: true", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("src=\"editor.js\"", page, StringComparison.Ordinal);
+        Assert.DoesNotMatch(MenuWriter.PlaceholderPattern, page);
+    }
+
+    [Fact]
+    public async Task A_disc_nobody_arranged_has_nothing_of_any_of_this()
+    {
+        string disc = await ADiscWith(null, noFrame: true);
+        string menu = Path.Combine(disc, "AUTORUN");
+        string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
+
+        Assert.False(Directory.Exists(Path.Combine(menu, "design")));
+        Assert.False(File.Exists(Path.Combine(menu, "shape.exe")));
+        Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
+        Assert.DoesNotContain("    design: ", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("arranging: true", page, StringComparison.Ordinal);
+        Assert.DoesNotMatch(MenuWriter.PlaceholderPattern, page);
+    }
+
+    [Fact]
+    public async Task A_menu_with_a_frame_is_not_given_what_shapes_a_window()
+    {
+        // Only a window with no frame can be cut to a shape: with one, the
+        // frame would be cut through.
+        string disc = await ADiscWith(new MenuDesign(Border: APicture("border.png", 11), Shaped: true), noFrame: false);
+
+        Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "design", "1.png")));
+        Assert.False(File.Exists(Path.Combine(disc, "AUTORUN", "shape.exe")));
+    }
+
+    [Fact]
+    public async Task A_picture_that_has_gone_is_left_out_and_the_disc_is_still_made()
+    {
+        string border = APicture("border.png", 11);
+
+        string disc = await ADiscWith(
+            new MenuDesign(Border: border, Pictures: [new DesignPicture(Path.Combine(_folder, "gone.png"), 0, 0, 50, 50)]),
+            noFrame: true);
+
+        Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "design", "1.png")));
+        Assert.False(File.Exists(Path.Combine(disc, "AUTORUN", "design", "2.png")));
+        Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "menu.hta")));
+    }
+
+    // ------------------------------------------- the page a preview is arranged in
+
+    [Fact]
+    public void A_preview_to_arrange_has_a_second_page_with_what_arranges()
+    {
+        string border = APicture("border.png", 11);
+        string menu = APreviewWith(new MenuDesign(Border: border, Shaped: true), toArrange: true);
+
+        string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
+        string arranged = File.ReadAllText(Path.Combine(menu, MenuWriter.ThePageThatArranges));
+
+        // The menu itself is the menu a disc would have.
+        Assert.Contains("design: {border: \"design/1.png\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("src=\"editor.js\"", page, StringComparison.Ordinal);
+        Assert.Contains("caption=\"no\"", page, StringComparison.Ordinal);
+
+        // The page it is arranged in is a tool's window: a frame to move and
+        // close it by, the script that arranges, and every picture named
+        // where it is on this machine, which is what the project keeps.
+        Assert.Contains("<script language=\"JScript\" src=\"editor.js\"></script>", arranged, StringComparison.Ordinal);
+        Assert.Contains("    arranging: true,", arranged, StringComparison.Ordinal);
+        Assert.Contains("caption=\"yes\"", arranged, StringComparison.Ordinal);
+        Assert.Contains("design: {border: " + JScript.Literal(border), arranged, StringComparison.Ordinal);
+        Assert.DoesNotMatch(MenuWriter.PlaceholderPattern, arranged);
+
+        Assert.Equal(MenuWriter.TheScriptThatArranges(), File.ReadAllText(Path.Combine(menu, "editor.js")));
+        Assert.True(File.Exists(Path.Combine(menu, "shape.exe")));
+    }
+
+    [Fact]
+    public void A_preview_to_arrange_can_be_shaped_before_any_design_asks()
+    {
+        // Somebody starts from the menu as it comes, chooses a border, asks
+        // for its shape and presses Try it: what shapes has to be there already.
+        string menu = APreviewWith(null, toArrange: true);
+
+        Assert.True(File.Exists(Path.Combine(menu, "shape.exe")));
+        Assert.Contains("    arranging: true,", File.ReadAllText(Path.Combine(menu, MenuWriter.ThePageThatArranges)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_ordinary_preview_has_no_second_page()
+    {
+        string menu = APreviewWith(null, toArrange: false);
+
+        Assert.True(File.Exists(Path.Combine(menu, "menu.hta")));
+        Assert.False(File.Exists(Path.Combine(menu, MenuWriter.ThePageThatArranges)));
+        Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
+        Assert.False(File.Exists(Path.Combine(menu, "shape.exe")));
+    }
+
+    [Fact]
+    public void What_arranges_is_plain_ascii_like_the_menu_it_arranges()
+    {
+        // The same engine reads it, in whatever codepage the machine has.
+        Assert.DoesNotContain(MenuWriter.TheScriptThatArranges(), character => character > 126);
+    }
+
+    // ------------------------------------------------------ the page's rules
+
+    [Fact]
+    public void The_page_tidies_a_design_again_and_takes_no_file_from_a_drive_on_a_disc()
+    {
+        string wild = @"{ design: { border: 'design/1.png', shaped: true, "
+            + @"panel: { left: -50, top: 900, width: 10, height: 9999, colour: 'red', opacity: 400 }, "
+            + @"pictures: [{ file: 'C:/x.png', left: 1, top: 2, width: 3, height: 4 }, { file: 'design/2.png', left: 700, top: 2, width: 300, height: 40 }] } }";
+
+        Assert.Equal("null", Ask("shown(theDesignOf({}, false))"));
+
+        Assert.Equal(
+            "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
+            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
+            Ask("shown(theDesignOf(" + wild + ", false))"));
+
+        // The same file is taken while arranging, where pictures are still
+        // where somebody keeps them.
+        Assert.Contains("file:C:/x.png", Ask("shown(theDesignOf(" + wild + ", true))"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_panel_sits_where_the_design_put_it_and_otherwise_where_it_always_did()
+    {
+        const string Look = "{ listOn: 'right', frame: 'none', buttonWidth: 196 }";
+
+        Assert.Equal("{left:520,top:0,width:240,height:480}", Ask("shown(whereThePanelSits(null, " + Look + ", 240))"));
+        Assert.Equal("{left:0,top:0,width:240,height:480}", Ask("shown(whereThePanelSits(null, { listOn: 'left' }, 240))"));
+
+        Assert.Equal(
+            "{left:100,top:50,width:300,height:200}",
+            Ask("shown(whereThePanelSits({ panel: { left: 100, top: 50, width: 300, height: 200 } }, " + Look + ", 240))"));
+
+        Assert.Equal("196 9 3", Ask("howWideAButtonIsIn(240) + ' ' + theGapUnderAButton(null) + ' ' + theGapUnderAButton({ buttons: { gap: 3 } })"));
+    }
+
+    [Fact]
+    public void The_small_buttons_run_from_where_the_first_was_put()
+    {
+        Assert.Equal("{left:112,top:420}", Ask("shown(whereADesignPutsACornerButton({ corner: { left: 40, top: 420, column: false } }, 2, 3))"));
+        Assert.Equal("{left:40,top:372}", Ask("shown(whereADesignPutsACornerButton({ corner: { left: 40, top: 300, column: true } }, 2, 3))"));
+    }
+
+    [Fact]
+    public void Only_a_window_with_no_frame_and_a_border_takes_a_shape()
+    {
+        Assert.Equal(
+            "true false false false",
+            Ask("[theWindowTakesTheBordersShape({ border: 'b.png', shaped: true }, { frame: 'none' }), "
+                + "theWindowTakesTheBordersShape({ border: 'b.png', shaped: true }, { frame: 'thin' }), "
+                + "theWindowTakesTheBordersShape({ border: '', shaped: true }, { frame: 'none' }), "
+                + "theWindowTakesTheBordersShape(null, { frame: 'none' })].join(' ')"));
+    }
+
+    // --------------------------------------------------- the rules of arranging
+
+    [Fact]
+    public void A_part_dragged_is_pulled_to_the_edges_and_the_middle_and_never_leaves_the_stage()
+    {
+        const string Box = "{ left: 100, top: 100, width: 240, height: 200 }";
+
+        // 257 is three from the middle and 3 is three from the top: both pulled.
+        Assert.Equal(
+            "{left:260,top:0,width:240,height:200,across:380,down:0}",
+            Ask("shown(aBoxMoved(" + Box + ", 157, -97, true))"));
+
+        // With Alt held it goes exactly where it was put.
+        Assert.Equal(
+            "{left:257,top:3,width:240,height:200,across:null,down:null}",
+            Ask("shown(aBoxMoved(" + Box + ", 157, -97, false))"));
+
+        Assert.Equal(
+            "{left:520,top:280,width:240,height:200,across:null,down:null}",
+            Ask("shown(aBoxMoved(" + Box + ", 5000, 5000, true))"));
+    }
+
+    [Fact]
+    public void A_part_stretched_keeps_its_far_edge_and_its_least_size()
+    {
+        const string Box = "{ left: 100, top: 100, width: 200, height: 100 }";
+
+        // A picture by its corner keeps its shape.
+        Assert.Equal("{left:100,top:100,width:220,height:110}", Ask("shown(aBoxStretched(" + Box + ", 'se', 50, 10, 8, 8, true))"));
+
+        // The left edge pulled past the least width stops, and the right edge has not moved.
+        Assert.Equal("150 300", Ask("(function () { var b = aBoxStretched(" + Box + ", 'w', 500, 0, 150, 8, false); return b.left + ' ' + (b.left + b.width); }())"));
+
+        // The top edge pulled off the stage stops at the top.
+        Assert.Equal("{left:100,top:0,width:200,height:200}", Ask("shown(aBoxStretched(" + Box + ", 'n', 0, -500, 8, 8, false))"));
+    }
+
+    [Fact]
+    public void What_arranging_saves_is_what_this_program_reads()
+    {
+        // The one file both sides have to agree about: written by the page,
+        // read by MenuDesign.Read.
+        string saved = Ask(
+            "theDesignWritten(theDesignOf({ design: { border: 'C:/art/border.png', shaped: true, "
+            + "panel: { left: 262, top: 10, width: 240, height: 370, colour: '#102030', opacity: 40 }, headingAlign: 'center', "
+            + "buttons: { height: 44, gap: 6, align: 'center', picture: 'C:/art/button.png', pictureLit: 'C:/art/lit.png', colour: '#122026', opacity: 22, edge: '' }, "
+            + "corner: { left: 50, top: 420, column: true }, windowButtons: { left: 600, top: 30 }, "
+            + "pictures: [{ file: 'C:/art/logo.png', left: 40, top: 68, width: 300, height: 84 }] } }, true)).replace(/\\s+/g, ' ')");
+
+        MenuDesign? read = MenuDesign.Read(saved);
+
+        Assert.Equal(
+            new MenuDesign(
+                "C:/art/border.png",
+                true,
+                new DesignPanel(262, 10, 240, 370, "#102030", 40),
+                DesignAlign.Center,
+                new DesignButtons(44, 6, DesignAlign.Center, "C:/art/button.png", "C:/art/lit.png", "#122026", 22, null),
+                new DesignCorner(50, 420, true),
+                new DesignPlace(600, 30),
+                [new DesignPicture("C:/art/logo.png", 40, 68, 300, 84)]),
+            read);
+
+        // And a design of nothing saved is no design read.
+        Assert.Null(MenuDesign.Read(Ask("theDesignWritten(theDesignOf({}, true))")));
+    }
+
+    // ------------------------------------------------------------ helpers
+
+    private static MenuDesign EverythingArranged(string border, string button, string lit, string logo) => new(
+        border,
+        true,
+        new DesignPanel(262, 10, 240, 370, "#102030", 40),
+        DesignAlign.Center,
+        new DesignButtons(44, 6, DesignAlign.Right, button, lit, "#122026", 22, null),
+        new DesignCorner(50, 420, true),
+        new DesignPlace(600, 30),
+        [new DesignPicture(logo, 40, 68, 300, 84)]);
+
+    /// <summary>A file standing for a picture: a design's pictures are copied, never read.</summary>
+    private string APicture(string name, byte filledWith)
+    {
+        string path = Path.Combine(_folder, name);
+        File.WriteAllBytes(path, [.. Enumerable.Repeat(filledWith, 64)]);
+
+        return path;
+    }
+
+    private DiscProject AProjectWith(MenuDesign? design, bool noFrame)
+    {
+        string game = Path.Combine(_folder, "game");
+        Directory.CreateDirectory(game);
+        File.WriteAllBytes(Path.Combine(game, "setup_a_game.exe"), new byte[1000]);
+
+        ListedFile installer = new("setup_a_game.exe", 1000);
+
+        return new DiscProject(
+            "A GAME",
+            [new GameFolder(game, GameKind.GogInstaller, "A Game", "A Game", installer, [installer], [], null)],
+            new DiscOptions(Look: new MenuLook(NoFrame: noFrame).OrNothingWhenPlain(), Design: design));
+    }
+
+    private async Task<string> ADiscWith(MenuDesign? design, bool noFrame)
+    {
+        DiscBuilder builder = new(
+            new WindowsFileSystem(), new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(),
+            "2.0.7+test", () => DateTimeOffset.UnixEpoch);
+
+        Outcome<BuiltDiscs> built = await builder.Build(
+            AProjectWith(design, noFrame), new Medium("TEST", "a test disc", 700L * 1024 * 1024),
+            Path.Combine(_folder, "discs"), null, CancellationToken.None);
+
+        return Assert.Single(Assert.IsType<Outcome<BuiltDiscs>.Ok>(built).Value.Discs).Folder;
+    }
+
+    /// <summary>A preview written where previews really go, and the folder its menu is in.</summary>
+    private string APreviewWith(MenuDesign? design, bool toArrange)
+    {
+        string into = WhereAPreviewGoes.Under(Path.GetTempPath(), "ARRANGING " + Path.GetFileName(_folder), _folder, null);
+
+        try
+        {
+            Outcome<IReadOnlyList<string>> went =
+                new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages()) { ToArrange = toArrange }
+                    .Write(AProjectWith(design, noFrame: true), Media.Dvd5, _ => 1000, into);
+
+            string menu = Path.GetDirectoryName(Assert.Single(Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(went).Value))!;
+            string kept = Path.Combine(_folder, "preview-" + Guid.NewGuid().ToString("N")[..6]);
+
+            Directory.CreateDirectory(kept);
+
+            foreach (string file in Directory.GetFiles(menu))
+            {
+                File.Copy(file, Path.Combine(kept, Path.GetFileName(file)));
+            }
+
+            return kept;
+        }
+        finally
+        {
+            try
+            {
+                Directory.Delete(into, recursive: true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
+    private string Ask(string expression)
+    {
+        string job = Path.Combine(_folder, "ask.wsf");
+
+        File.WriteAllText(
+            job,
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"editor.js\" />\n"
+                + "  <script language=\"JScript\">\n"
+                + "    function shown(o) { var k, out = []; if (o === null) { return \"null\"; } if (typeof o !== \"object\") { return String(o); }\n"
+                + "      if (o instanceof Array) { for (k = 0; k < o.length; k++) { out.push(shown(o[k])); } return \"[\" + out.join(\",\") + \"]\"; }\n"
+                + "      for (k in o) { out.push(k + \":\" + shown(o[k])); } return \"{\" + out.join(\",\") + \"}\"; }\n"
+                + "    WScript.Echo(" + expression + ");\n  </script>\n</job>\n",
+            new UTF8Encoding(false));
+
+        ProcessStartInfo how = new()
+        {
+            FileName = "cscript.exe",
+            WorkingDirectory = _folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        how.ArgumentList.Add("//nologo");
+        how.ArgumentList.Add(job);
+
+        using Process? running = Process.Start(how);
+        Assert.NotNull(running);
+
+        string output = WaitingForAScript.WhatItSaid(running, 30_000);
+
+        Assert.True(running.ExitCode == 0, $"cscript failed for `{expression}`:\n{output}");
+
+        return output.Trim();
+    }
+}

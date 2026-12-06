@@ -710,7 +710,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         // And what reads pictures beside it, since 2.0.7: see AMovingBackground.
         Assert.Contains("new WriteTheMenuStep(fonts: fonts, pictures: images)", builder, StringComparison.Ordinal);
         Assert.Contains(
-            "new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures)",
+            "new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures, toArrange: toArrange)",
             preview,
             StringComparison.Ordinal);
     }

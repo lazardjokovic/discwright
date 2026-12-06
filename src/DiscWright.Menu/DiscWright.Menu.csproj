@@ -19,6 +19,14 @@
     <EmbeddedResource Include="menu.hta.template" />
     <EmbeddedResource Include="start-here.hta" />
     <EmbeddedResource Include="menu.ico" />
+    <!-- What a preview is arranged with, and the small program that cuts a
+         menu's window to the outline of its border. Shaper.cs beside it is
+         what shape.exe was built from, with the .NET Framework's own csc:
+         csc /target:winexe /optimize /out:shape.exe /r:System.Drawing.dll Shaper.cs -->
+    <EmbeddedResource Include="editor.js" />
+    <EmbeddedResource Include="shape.exe" />
+    <Compile Remove="Shaper.cs" />
+    <None Include="Shaper.cs" />
   </ItemGroup>
 
 </Project>

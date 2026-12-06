@@ -34,8 +34,14 @@ namespace DiscWright.Menu;
 /// What reads a background for whether it moves. Without it every background
 /// is still, which is what a menu was before 2.0.7.
 /// </param>
+/// <param name="toArrange">
+/// Whether a second page is written beside the menu for arranging it in: the
+/// same menu in a window with a frame, with the script that arranges and the
+/// design's files named where they are on this machine. Only ever a preview.
+/// </param>
 public sealed class WriteTheMenuStep(
-    bool forADisc = true, bool playsMusic = true, IFonts? fonts = null, IImages? pictures = null) : IBuildStep
+    bool forADisc = true, bool playsMusic = true, IFonts? fonts = null, IImages? pictures = null,
+    bool toArrange = false) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc. Uppercase, as v1 writes it.</summary>
     private const string Folder = "AUTORUN";
@@ -81,7 +87,33 @@ public sealed class WriteTheMenuStep(
         // the disc are the same bytes.
         context.Writer.WriteText(context.On(Folder + @"\menu.js"), MenuWriter.MenuScript());
 
-        context.Writer.WriteText(context.On(Folder + @"\menu.hta"), MenuWriter.MenuPage(FactsFor(context)));
+        MenuFacts facts = FactsFor(context);
+
+        context.Writer.WriteText(context.On(Folder + @"\menu.hta"), MenuWriter.MenuPage(facts));
+
+        // What cuts the window to its border's outline, only on a disc whose
+        // design asked: eight kilobytes nobody else needs.
+        if (context.Project.Options.Design is { Shaped: true, Border: not null }
+            && context.Project.Options.LookOrPlain.NoFrame)
+        {
+            context.Writer.WriteBytes(context.On(Folder + @"\shape.exe"), MenuWriter.WhatShapesTheWindow());
+        }
+
+        // The page a preview is arranged in, beside the menu it arranges.
+        // Its design names every file where it is on this machine, because
+        // that is what the project keeps and what is read back from it.
+        if (toArrange && !forADisc)
+        {
+            context.Writer.WriteText(
+                context.On(Folder + @"\" + MenuWriter.ThePageThatArranges),
+                MenuWriter.MenuPage(facts with { Design = context.Project.Options.Design ?? new MenuDesign(), Arranging = true }));
+
+            context.Writer.WriteText(context.On(Folder + @"\editor.js"), MenuWriter.TheScriptThatArranges());
+
+            // And what shapes the window whether or not the design asks yet:
+            // somebody may ask in a moment, and press Try it.
+            context.Writer.WriteBytes(context.On(Folder + @"\shape.exe"), MenuWriter.WhatShapesTheWindow());
+        }
 
         // At the TOP of the disc, where somebody looking at it in Explorer
         // will see it. A disc opens its menu by itself only where AutoRun is
@@ -404,7 +436,11 @@ public sealed class WriteTheMenuStep(
             BackdropTimes: [.. Moving(context).Select(picture => picture.Milliseconds)],
             BackdropLoops: context.Project.Artwork?.BackgroundPath is string loops
                 ? pictures?.MotionOf(loops)?.Loops ?? 0
-                : 0);
+                : 0,
+
+            // Named as the step that copies its files names them, so the
+            // page never asks for a picture nobody wrote.
+            Design: context.Project.Options.Design?.Tidied().AsADiscCarriesIt());
     }
 
     /// <summary>The kept pictures of the background when it moves, or none.</summary>
