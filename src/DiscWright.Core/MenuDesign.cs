@@ -104,6 +104,14 @@ public sealed record DesignActions(int Left, int Top, int Width, bool Row = fals
 /// <summary>Where Exit was put when it left the other three, and how wide it is. It is on every screen, so one place serves them all.</summary>
 public sealed record DesignExit(int Left, int Top, int Width);
 
+/// <summary>
+/// The box the list was given when it left the panel: the games on the main
+/// menu, and Install or Play with a game's add-ons on its own screen. Its
+/// buttons are as wide as the box, and it shows as much as the box is tall
+/// before it scrolls.
+/// </summary>
+public sealed record DesignList(int Left, int Top, int Width, int Height);
+
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
 public sealed record DesignPicture(string File, int Left, int Top, int Width, int Height);
 
@@ -154,13 +162,17 @@ public sealed record MenuDesign(
     DesignIcons? Icons = null,
     DesignHeading? Heading = null,
     DesignActions? Actions = null,
-    DesignExit? Exit = null)
+    DesignExit? Exit = null,
+    DesignList? List = null)
 {
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
 
     /// <summary>And how tall.</summary>
     public const int StageHeight = 480;
+
+    /// <summary>The room kept clear to the right of a list in a box of its own, where its scrollbar stands. The page's BESIDE_THE_BUTTONS.</summary>
+    public const int BesideAList = 22;
 
     /// <summary>The most pictures a design keeps, as the page keeps.</summary>
     public const int MostPictures = 20;
@@ -192,11 +204,12 @@ public sealed record MenuDesign(
         && Heading == other.Heading
         && Actions == other.Actions
         && Exit == other.Exit
+        && List == other.List
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit));
+        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit, List));
 
     /// <summary>
     /// This design, or nothing when no part of it was arranged, which is how
@@ -341,7 +354,8 @@ public sealed record MenuDesign(
             TidiedIcons(),
             TidiedHeading(),
             TidiedActions(),
-            TidiedExit());
+            TidiedExit(),
+            TidiedList());
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -406,6 +420,20 @@ public sealed record MenuDesign(
         int wide = Math.Clamp(Exit.Width, 60, 400);
 
         return new DesignExit(Math.Clamp(Exit.Left, 0, StageWidth - wide), Math.Clamp(Exit.Top, 0, StageHeight - 30), wide);
+    }
+
+    /// <summary>The list's box kept on the stage, with the room its scrollbar stands in kept clear to its right, as the page keeps it.</summary>
+    private DesignList? TidiedList()
+    {
+        if (List is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(List.Width, 80, StageWidth - BesideAList);
+        int high = Math.Clamp(List.Height, 38, StageHeight);
+
+        return new DesignList(Math.Clamp(List.Left, 0, StageWidth - BesideAList - wide), Math.Clamp(List.Top, 0, StageHeight - high), wide, high);
     }
 
     /// <summary>A box kept on the stage: no smaller than it may be, no bigger than the stage, never off its edge.</summary>
@@ -530,6 +558,9 @@ public sealed record MenuDesign(
                 : null,
             Part(root, "exit") is JsonElement x
                 ? new DesignExit(Whole(x, "left", 0), Whole(x, "top", 0), Whole(x, "width", 200))
+                : null,
+            Part(root, "list") is JsonElement l
+                ? new DesignList(Whole(l, "left", 0), Whole(l, "top", 0), Whole(l, "width", 196), Whole(l, "height", 200))
                 : null).Tidied().OrNothingWhenPlain();
     }
 
@@ -703,6 +734,16 @@ public sealed record MenuDesign(
             writing.WriteNumber("left", Exit.Left);
             writing.WriteNumber("top", Exit.Top);
             writing.WriteNumber("width", Exit.Width);
+            writing.WriteEndObject();
+        }
+
+        if (List is not null)
+        {
+            writing.WriteStartObject("list");
+            writing.WriteNumber("left", List.Left);
+            writing.WriteNumber("top", List.Top);
+            writing.WriteNumber("width", List.Width);
+            writing.WriteNumber("height", List.Height);
             writing.WriteEndObject();
         }
 

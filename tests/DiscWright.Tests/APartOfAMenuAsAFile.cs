@@ -478,6 +478,52 @@ public sealed class APartOfAMenuAsAFile : IDisposable
         Assert.DoesNotContain("exit", Ask(Moved + "var P = aPartToKeep(I, 'small-buttons');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Where_the_list_sits_goes_with_the_panel_and_with_no_other_kind()
+    {
+        const string AMenuWithTheListMoved = "var M = { list: { left: 5, top: 5, width: 90, height: 100 } }; var G = aDesignWithAPart(M, whatAFileSays(given()), 'E:\\\\p');";
+
+        Assert.Equal(
+            "{left:300,top:80,width:220,height:250}",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}, "list": {"left": 300, "top": 80, "width": 220, "height": 250}}""",
+                "(function () { " + AMenuWithTheListMoved + " return shown(G.design.list); }())"));
+
+        // A panel whose list stayed inside puts this menu's back inside.
+        Assert.Equal(
+            "null",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}}""",
+                "(function () { " + AMenuWithTheListMoved + " return shown(G.design.list); }())"));
+
+        // A border that says where the list goes is not listened to.
+        Assert.Equal(
+            "{left:5,top:5,width:90,height:100}",
+            AskOfAFile(
+                """{"kind": "border", "border": "b.png", "list": {"left": 300, "top": 80, "width": 220, "height": 250}}""",
+                "(function () { " + AMenuWithTheListMoved + " return shown(G.design.list); }())"));
+
+        // A template of nothing but where the list is arranges something.
+        Assert.Equal(
+            "{left:300,top:80,width:220,height:250}",
+            AskOfAFile(
+                """{"kind": "template", "list": {"left": 300, "top": 80, "width": 220, "height": 250}}""",
+                "(function () { " + AMenuWithTheListMoved + " return G.refused || shown(G.design.list); }())"));
+
+        // Kept: with the panel and with a whole template, and with nothing else.
+        const string Moved = "var I = { panel: { left: 10, top: 20, width: 200, height: 300 }, corner: { left: 5, top: 6 }, list: { left: 300, top: 80, width: 220, height: 250 } };\n";
+
+        Assert.Contains("list:{left:300,top:80,width:220,height:250}", Ask(Moved + "var P = aPartToKeep(I, 'panel');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.Contains("list:{left:300,top:80,width:220,height:250}", Ask(Moved + "var P = aPartToKeep(I, 'template');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.DoesNotContain("list", Ask(Moved + "var P = aPartToKeep(I, 'small-buttons');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+
+        // A list alone, with no panel arranged, is still something to keep with the panel.
+        Assert.Contains(
+            "list:{left:300,top:80,width:220,height:250}",
+            Ask("var I = { list: { left: 300, top: 80, width: 220, height: 250 } };\nvar P = aPartToKeep(I, 'panel');\n", "P ? shown(whatAFileSays(P.text)) : 'nothing kept'"),
+            StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "..\\x.png"}}}""")]
     [InlineData("""{"kind": "icons", "icons": {"sound": {"picture": "C:\\Windows\\x.png"}}}""")]

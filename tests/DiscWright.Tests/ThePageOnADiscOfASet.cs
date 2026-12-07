@@ -1622,6 +1622,146 @@ public sealed class ThePageOnADiscOfASet : IDisposable
     }
 
     [Fact]
+    public void A_list_in_a_box_of_its_own_has_the_room_its_box_gives_and_borrows_nothing_from_the_panel()
+    {
+        // The owner, 7 December 2026: "can pick a game menu be resized?"
+        // The list had the room the panel left it and no other. In a box of
+        // its own it has the box's height, less what stands over it there,
+        // whatever the panel holds, in whole buttons, and the sixteen pixels
+        // the foot of the panel lends a list are not lent to one outside it.
+        string disc = Path.Combine(_folder, "list-apart");
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+        File.WriteAllText(Path.Combine(disc, "AUTORUN", "menu.hta"), "<hta/>");
+
+        MenuAddOn[] seven =
+        [
+            .. Enumerable.Range(1, 7).Select(n => new MenuAddOn($"DLC {n}", $"01 - Big Game/Add-ons/setup_big_game_dlc_{n}.exe")),
+        ];
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Two Games", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games:
+                [
+                    new MenuGame("Big Game", "01 - Big Game/setup_big_game.exe", "01 - Big Game", seven),
+                    new MenuGame("Small Game", "02 - Small Game/setup_small_game.exe", "02 - Small Game",
+                        [new MenuAddOn("Soundtrack", "02 - Small Game/Add-ons/soundtrack.exe")])
+                ])),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            withTheDesignsRules: true,
+            test:
+                "function el(id) { return document.getElementById(id); }\n"
+                + "function fits(list) { var s = el(list).style; return list + ': height=' + s.height + ' margin=' + s.marginRight + ' scrolls=' + (s.overflowY || ''); }\n"
+                + "function apart(high) { DESIGN = theDesignOf({ design: { list: { left: 40, top: 100, width: 240, height: high } } }, true); }\n"
+                + "el('panel').clientHeight = 480;\n"
+                + "el('chooserBelow').offsetHeight = 47;\n"
+
+                // Nine games in the panel, 36 down it: room for 360, seven
+                // lent by the foot, and eight show.
+                + "el('gameList').offsetTop = 36;\n"
+                + "el('gameList').scrollHeight = 9 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(fits('gameList'));\n"
+
+                // Arranged, with the list still in the panel: the same.
+                + "DESIGNED = true;\n"
+                + "DESIGN = theDesignOf({ design: { heading: { left: 1, top: 1, width: 100 } } }, true);\n"
+                + "showChooser();\n"
+                + "out.push(fits('gameList'));\n"
+
+                // In a box 200 tall, 26 down it: 174, which is three whole.
+                // The foot's sixteen would have bought a fourth.
+                + "apart(200);\n"
+                + "el('gameList').offsetTop = 26;\n"
+                + "showChooser();\n"
+                + "out.push(fits('gameList'));\n"
+
+                // A box too short for anything still shows one to press.
+                + "apart(38);\n"
+                + "showChooser();\n"
+                + "out.push(fits('gameList'));\n"
+
+                // A box with room for all there are is left as it comes.
+                + "apart(400);\n"
+                + "el('gameList').scrollHeight = 3 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(fits('gameList'));\n"
+
+                // And a game's add-ons, under Install in the same box.
+                + "apart(200);\n"
+                + "el('addOns').offsetTop = 47;\n"
+                + "el('gameBelow').offsetHeight = 3 * 47;\n"
+                + "el('addOns').scrollHeight = 7 * 47;\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+
+                // The line about them come into the box with them, two
+                // lines of fourteen: 33 of the box are its, and 120 are left
+                // of the 153, which is two whole and not three.
+                + "el('addOnNote').parentNode = el('addOns').parentNode;\n"
+                + "el('addOnNote').offsetHeight = 28;\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+
+                // The list back in the panel and the buttons under it gone
+                // to a box of their own: the line is still with the list,
+                // and the panel's room is less by it. Nine add-ons, 47 down
+                // the panel, over a line that takes 33: 372, eight whole,
+                // and the foot cannot buy a ninth.
+                + "DESIGN = theDesignOf({ design: { actions: { left: 60, top: 360, width: 120, row: true } } }, true);\n"
+                + "el('addOns').scrollHeight = 9 * 47;\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+
+                // A step less down to the list, 38, and the room is 381:
+                // still eight. With the line left out of the panel's room it
+                // was 414 and all nine, and the line under them was off the
+                // foot of the panel.
+                + "el('addOns').offsetTop = 38;\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+
+                // Small buttons, 24 with 4 under each, in a panel with 30
+                // left over the line. The list is given its 47 all the
+                // same, which is the foot's sixteen taken already and one
+                // more, and one button shows. With the line left out of what
+                // the foot goes by, the foot lent five again for a second
+                // button, and the line left the panel.
+                + "DESIGN = theDesignOf({ design: { actions: { left: 60, top: 360, width: 120, row: true }, buttons: { height: 24, gap: 4 } } }, true);\n"
+                + "el('addOns').firstChild = { offsetHeight: 24 };\n"
+                + "el('addOns').offsetTop = 394;\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+                + "el('addOns').firstChild = null;\n"
+                + "el('addOns').offsetTop = 47;\n"
+                + "DESIGN = theDesignOf({ design: { actions: { left: 60, top: 360, width: 120, row: true } } }, true);\n"
+
+                // And a line that is somewhere else takes nothing here: 405,
+                // nine short of all nine, which the foot lends. That is what
+                // the line was pushed off the panel by, uncounted.
+                + "el('addOnNote').parentNode = { className: '' };\n"
+                + "showGame(0);\n"
+                + "out.push(fits('addOns'));\n"
+                + "WScript.Echo(out.join('\\n'));\n");
+
+        Assert.Equal(
+            [
+                "gameList: height=367px margin=-22px scrolls=",
+                "gameList: height=367px margin=-22px scrolls=",
+                "gameList: height=132px margin=-22px scrolls=",
+                "gameList: height=38px margin=-22px scrolls=",
+                "gameList: height=auto margin= scrolls=",
+                "addOns: height=132px margin=-22px scrolls=",
+                "addOns: height=85px margin=-22px scrolls=",
+                "addOns: height=367px margin=-22px scrolls=",
+                "addOns: height=367px margin=-22px scrolls=",
+                "addOns: height=24px margin=-22px scrolls=",
+                "addOns: height=414px margin= scrolls=hidden",
+            ],
+            went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Fact]
     public void The_check_s_result_takes_its_room_from_the_list_and_scrolls_in_what_is_left()
     {
         // xniwo, discwright#98, 15 November: under a full list of add-ons the
@@ -2101,13 +2241,24 @@ public sealed class ThePageOnADiscOfASet : IDisposable
     /// False for the one test that is about the waiting loop giving up, which
     /// can only be shown by a run that is meant to fail.
     /// </param>
-    private string Run(string pageScript, string menuUrl, string test, bool mustSucceed = true) =>
-        RunIn(_folder, pageScript, menuUrl, test, mustSucceed);
+    /// <param name="withTheDesignsRules">
+    /// True to read design.js as well, after the page: the page starts as
+    /// one nobody arranged, and the test says when it is designed and how.
+    /// </param>
+    private string Run(string pageScript, string menuUrl, string test, bool mustSucceed = true, bool withTheDesignsRules = false) =>
+        RunIn(_folder, pageScript, menuUrl, test, mustSucceed, withTheDesignsRules);
 
     /// <summary>The same, for another class of tests with a folder of its own.</summary>
-    internal static string RunIn(string _folder, string pageScript, string menuUrl, string test, bool mustSucceed = true)
+    internal static string RunIn(
+        string _folder, string pageScript, string menuUrl, string test, bool mustSucceed = true, bool withTheDesignsRules = false)
     {
         File.Copy(TheMenuWriter.MenuScriptInTheSourceTree(), Path.Combine(_folder, "menu.js"), overwrite: true);
+
+        if (withTheDesignsRules)
+        {
+            File.Copy(Repository.File("src", "DiscWright.Menu", "design.js"), Path.Combine(_folder, "design.js"), overwrite: true);
+        }
+
         File.WriteAllText(Path.Combine(_folder, "standins.js"), StandIns(menuUrl), new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(_folder, "page.js"), pageScript, new UTF8Encoding(false));
         File.WriteAllText(Path.Combine(_folder, "test.js"), test, new UTF8Encoding(false));
@@ -2119,6 +2270,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             + "  <script language=\"JScript\" src=\"standins.js\" />\n"
             + "  <script language=\"JScript\" src=\"menu.js\" />\n"
             + "  <script language=\"JScript\" src=\"page.js\" />\n"
+            + (withTheDesignsRules ? "  <script language=\"JScript\" src=\"design.js\" />\n" : string.Empty)
             + "  <script language=\"JScript\" src=\"test.js\" />\n"
             + "</job>\n",
             new UTF8Encoding(false));

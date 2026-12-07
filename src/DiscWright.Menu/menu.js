@@ -136,6 +136,27 @@ function chooserListRoom(panelHeight, bottomPadding, listTop, belowTheList) {
     return room < 47 ? 47 : room;
 }
 
+// The room a list has when a design gave it a box of its own: the box's
+// height, less what stands over the list inside it, which is "Pick a game"
+// on the main menu and Install or Play on a game's screen. Never less than
+// one button and the gap under it, as chooserListRoom never is: a box too
+// short for what stands over the list still shows one thing to press.
+//
+// The owner, 7 December 2026: "can pick a game menu be resized?" Until then
+// the only room a list had was what the panel left it.
+function theRoomOfAListApart(high, above) {
+    var room = high - above;
+
+    return room < 47 ? 47 : room;
+}
+
+// The room a line of words under a list takes from it: its own height and
+// the gap under the last button, less the four pixels the line is drawn up
+// into that gap. None when it says nothing, and so has no height.
+function theRoomALineUnderAListTakes(high, gap) {
+    return high > 0 ? high + gap - 4 : 0;
+}
+
 // How tall a list cut short is: as many whole buttons as the room holds, and
 // one at least, without the gap under the last of them. button is the height
 // of one, gap the space under each.
@@ -1958,12 +1979,20 @@ function everythingArrived(files, items, destination) {
 // a button 196 wide, which is the menu as it always was, and as many more or
 // fewer as the column chosen makes it wider or narrower. Since 2.0.7, xniwo,
 // discwright#98, 26 November 2026, where the column's width became a choice.
-// A width no step has, or none, is the 26 it always was: the number is this
-// program's own, and a page somebody edited still cuts a name somewhere.
+// No width, or one no menu could have, is the 26 it always was: the number
+// is this program's own, and a page somebody edited still cuts a name
+// somewhere.
+//
+// Any width a menu could have is taken at its word, from the 80 of the
+// narrowest list to the 760 of the menu itself. Only the column's own steps
+// were, 150 to 300, until a design could make a panel or a list any width.
+// Seen on 7 December 2026 with a list 380 wide: "EMBERFALL REMASTERED..." on
+// a button with more than half of it empty, under game names twice as long
+// written out whole.
 function lettersAButtonHolds(look) {
     var wide = look ? Number(look.buttonWidth) : NaN;
 
-    return wide >= 150 && wide <= 300 ? Math.floor(26 * wide / 196) : 26;
+    return wide >= 80 && wide <= 760 ? Math.floor(26 * wide / 196) : 26;
 }
 
 // A name short enough to sit on a button.

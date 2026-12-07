@@ -289,6 +289,75 @@ function whatLinesUp(box, others, sides) {
     return found;
 }
 
+// How many buttons a list this tall shows whole, under whatever stands over
+// it in its box. One at least, as a list is never given less.
+function howManyAListShows(high, above, button, gap) {
+    var many = Math.floor((high - above + gap) / (button + gap));
+
+    return many < 1 ? 1 : many;
+}
+
+// What a list's box is counted in. The one box holds the games on the main
+// menu and, on a game's own screen, its add-ons under Install or Play, so
+// "room for 2 buttons" read on one screen was wrong on the other: seen on a
+// game's screen on 7 December 2026, over a box holding Install and room
+// for one more.
+function whatAListCounts(many, onAGamesScreen) {
+    return (onAGamesScreen ? "add-on" : "game") + (many === 1 ? "" : "s");
+}
+
+// A list's box made to end on a whole button, the nearest to where it was
+// stretched: the page cuts a list to whole buttons whatever it is given, see
+// aListOfWholeButtons, so a box left anywhere else would have a strip at its
+// foot that holds nothing. One button at least, and no more than the menu is
+// tall. Pulled by its top, it is the top that gives and the foot that stays.
+function aListsBoxOfWholeButtons(box, handle, above, button, gap) {
+    var many = Math.round((box.height - above + gap) / (button + gap)), high, top;
+
+    while (many > 1 && above + many * (button + gap) - gap > STAGE_HIGH) {
+        many--;
+    }
+
+    if (many < 1) {
+        many = 1;
+    }
+
+    high = above + many * (button + gap) - gap;
+    top = handle.indexOf("n") >= 0 ? box.top + box.height - high : box.top;
+
+    if (top > STAGE_HIGH - high) {
+        top = STAGE_HIGH - high;
+    }
+
+    if (top < 0) {
+        top = 0;
+    }
+
+    return { left: box.left, top: top, width: box.width, height: high };
+}
+
+// A list's box kept clear of the room its scrollbar stands in, to its right:
+// see whereAListsBarStands. Stretched by its right edge it is made narrower,
+// and otherwise it is moved back, so a list dragged to the edge of the menu
+// stops where its bar would still be on it.
+function aListsBoxClearOfItsBar(box, handle) {
+    var most = STAGE_WIDE - BESIDE_THE_BUTTONS, left = box.left, wide = box.width;
+
+    if (wide > most) {
+        wide = most;
+    }
+
+    if (left + wide > most) {
+        if (handle && handle.indexOf("e") >= 0) {
+            wide = most - left;
+        } else {
+            left = most - wide;
+        }
+    }
+
+    return { left: left, top: box.top, width: wide, height: box.height };
+}
+
 // A picture's own size brought down to fit the stage with room about it,
 // keeping its shape, and never brought up.
 function aPictureBroughtToFit(wide, high) {
@@ -380,6 +449,7 @@ function theDesignWritten(design) {
     if (tidy.heading) { kept.heading = tidy.heading; }
     if (tidy.actions) { kept.actions = tidy.actions; }
     if (tidy.exit) { kept.exit = tidy.exit; }
+    if (tidy.list) { kept.list = tidy.list; }
 
     return written(kept, "");
 }
@@ -530,6 +600,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.list) {
+        says.list = tidy.list;
+        some = true;
+    }
+
     if ((whole || says.kind === "buttons") && tidy.buttons) {
         says.buttons = {
             height: tidy.buttons.height,
@@ -619,6 +694,7 @@ function aDesignWithAPart(design, said, folder) {
         given.heading = said.heading;
         given.actions = said.actions;
         given.exit = said.exit;
+        given.list = said.list;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -684,7 +760,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions || clean.exit);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
         now = clean;
     }
 
@@ -700,6 +776,7 @@ function aDesignWithAPart(design, said, folder) {
         now.heading = clean.heading;
         now.actions = clean.actions;
         now.exit = clean.exit;
+        now.list = clean.list;
         took = true;
     }
 
@@ -858,12 +935,13 @@ function whatIsOutside(wide, high, alphaAt) {
 // write-up.
 
 var arranging = {
-    part: "",          // which part is chosen: "panel", "buttons", "heading", "corner", "windowButtons", "border", "picture0"...
+    part: "",          // which part is chosen: "panel", "buttons", "list", "heading", "corner", "windowButtons", "border", "picture0"...
     held: null,        // a drag in hand
     fading: 0,         // the timer that takes away what the keys showed lining up
     undo: [],          // designs as text, oldest first
     redo: [],
-    outsideOf: ""      // which border the cut-away drawing was made from
+    outsideOf: "",     // which border the cut-away drawing was made from
+    cutFor: ""         // how wide a button was when a game's screen last cut its add-ons' names to fit one
 };
 
 var ED_COLOURS = ["#060E11", "#000000", "#FFFFFF", "#1B2A30", "#2A1A0E", "#3A2B12", "#0C2B2E", "#2B0F14", "#101C3A", "#E8D9B0"];
@@ -1129,35 +1207,127 @@ function edIsIn(node, id) {
     return false;
 }
 
-// The list on the screen that is showing, as something to line up with: the
-// games, or Install and Play with a game's add-ons under them. As wide as
-// its buttons and as tall as what it shows. A list's own box in the page is
-// wider by its scrollbar when it has one, and the buttons of one cut short
-// run on under its foot where nobody sees them.
+// What holds the list on the screen that is showing: the games under "Pick
+// a game", or Install and Play with a game's add-ons under them.
+function edWhatHoldsTheList() {
+    return edBoxOf(el("chooserOwn")) ? el("chooserOwn") : el("gameOwn");
+}
+
+// The list's box. In a box of its own it is the box it was given, which may
+// be taller than the few games this disc has. In the panel it is as wide as
+// the panel's buttons, and ends at the foot of the last button that shows:
+// what holds it in the page runs on by the gap under that button, and the
+// buttons of a list cut short run on under its foot where nobody sees them.
 function edTheList() {
-    var all = el("panel").getElementsByTagName("a"), boxes = [], counted = {}, at, list, holds, its;
+    var holds = edWhatHoldsTheList(), box = edBoxOf(holds), all, at, its, list, ends, foot = 0;
+
+    if (!box) {
+        return null;
+    }
+
+    if (DESIGN && DESIGN.list) {
+        box.width = DESIGN.list.width;
+        box.height = DESIGN.list.height;
+        return box;
+    }
+
+    all = holds.getElementsByTagName("a");
 
     for (at = 0; at < all.length; at++) {
-        if ((" " + all[at].className + " ").indexOf(" btn ") < 0 || edIsIn(all[at], "chooserBelow") || edIsIn(all[at], "gameBelow")) {
-            continue;
-        }
+        its = edBoxOf(all[at]);
+        list = edIsIn(all[at], "gameList") ? edBoxOf(el("gameList")) : edIsIn(all[at], "addOns") ? edBoxOf(el("addOns")) : null;
 
-        list = edIsIn(all[at], "gameList") ? el("gameList") : edIsIn(all[at], "addOns") ? el("addOns") : null;
+        if (its) {
+            ends = its.top + its.height;
 
-        if (!list) {
-            boxes.push(edBoxOf(all[at]));
-        } else if (!counted[list.id]) {
-            holds = edBoxOf(list);
-            its = edBoxOf(all[at]);
+            if (list && ends > list.top + list.height) {
+                ends = list.top + list.height;
+            }
 
-            if (holds && its) {
-                counted[list.id] = true;
-                boxes.push({ left: its.left, top: holds.top, width: its.width, height: holds.height });
+            if (ends > foot) {
+                foot = ends;
             }
         }
     }
 
-    return theBoxAround(boxes);
+    if (foot > box.top) {
+        box.height = foot - box.top + edUnderTheList();
+    }
+
+    return box;
+}
+
+// The room the line about a game's add-ons takes under them. It has a
+// height only on a game's own screen, and there only when it says something:
+// on the main menu it is not shown, and takes nothing. It is right under the
+// add-ons wherever they are, so it is the list's to hold: in the panel its
+// box takes the line in, and taken out of the panel the size it was, it
+// shows as many add-ons as it did.
+function edUnderTheList() {
+    var note = el("addOnNote");
+
+    return note ? theRoomALineUnderAListTakes(note.offsetHeight, theGapUnderAButton(DESIGN)) : 0;
+}
+
+// How much of its box is not the list's own buttons: what stands over
+// them, "Pick a game" or Install and Play, and the line under a game's
+// add-ons.
+function edAboveTheList() {
+    var holds = edWhatHoldsTheList(), list = holds.id === "chooserOwn" ? el("gameList") : el("addOns");
+
+    return Math.round(list.getBoundingClientRect().top - holds.getBoundingClientRect().top) + edUnderTheList();
+}
+
+// How tall a button of the list is on this menu, measured: a design gives
+// them a height, and so may whatever else dresses the page.
+function edHowTallAButtonIs() {
+    var all = edWhatHoldsTheList().getElementsByTagName("a"), at;
+
+    for (at = 0; at < all.length; at++) {
+        if (all[at].offsetHeight > 0) {
+            return all[at].offsetHeight;
+        }
+    }
+
+    return DESIGN && DESIGN.buttons ? DESIGN.buttons.height : 38;
+}
+
+// How many buttons the list has room for, as it is now.
+function edHowManyTheListShows() {
+    var box = edTheList();
+
+    return box ? howManyAListShows(box.height, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN)) : 0;
+}
+
+// The list given a box of its own where it stands, the size it is: what the
+// first drag or stretch does, for somebody who would rather press a button.
+function edListOnItsOwn() {
+    var box = edTheList();
+
+    if (box) {
+        edDo(function (design) { edPut("list", box); });
+    }
+}
+
+// One game more or one fewer in the list's box, counted from how many it
+// shows on this screen. The one box holds the games on the main menu and a
+// game's add-ons on its own screen, under different things, so a box that
+// ends on a whole game ends part of the way down an add-on. Made 47 taller
+// and ended on the nearest whole button, a box showing three add-ons and
+// most of a fourth went to five, and made 47 shorter it still showed three:
+// worked out on 7 December 2026, writing the test that presses these.
+function edListShows(by) {
+    var box = edTheList(), above = edAboveTheList(), button = edHowTallAButtonIs(), gap = theGapUnderAButton(DESIGN);
+    var many = edHowManyTheListShows() + by;
+
+    if (box && theDesign().list) {
+        edDo(function (design) {
+            design.list.height = aListsBoxOfWholeButtons(
+                { left: box.left, top: box.top, width: box.width, height: above + many * (button + gap) - gap }, "s",
+                above, button, gap).height;
+            DISC.design = theDesignOf(DISC, true);
+        });
+    }
 }
 
 // Everything else on the stage that a part could be lined up with, each with
@@ -1178,7 +1348,7 @@ function edWhatElseIsThere(part) {
     there("panel", edBoxOfPart("panel"));
 
     if (!carried || design.heading) { there("heading", theBoxAround(edHeadings())); }
-    if (!carried) { there("list", edTheList()); }
+    if (!carried || design.list) { there("list", edTheList()); }
     if (!carried || design.actions) { there("actions", edActions()); }
     if (design.exit) { there("exit", edExit()); }
 
@@ -1216,6 +1386,7 @@ function edBoxOfPart(part) {
     if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
     if (part === "actions") { return edActions(); }
     if (part === "exit") { return edExit(); }
+    if (part === "list") { return edTheList(); }
     if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
     if (part === "heading") { return theBoxAround(edHeadings()); }
@@ -1264,6 +1435,13 @@ function edPartAt(x, y) {
 
     if (theDesign().actions && isIn(edActions(), x, y)) { return "actions"; }
 
+    // The list answers for itself once it has a box of its own, and when it
+    // is the part already chosen. In the panel a press on one of its
+    // buttons is a press on the buttons, as it always was, so the panel can
+    // still be taken hold of by them: see edLetGo for how the list is
+    // chosen from there.
+    if ((theDesign().list || arranging.part === "list") && isIn(edTheList(), x, y)) { return "list"; }
+
     if (isIn(edBoxOfPart("panel"), x, y)) {
         if (isIn(edActions(), x, y)) { return "actions"; }
 
@@ -1292,11 +1470,11 @@ function edPartAt(x, y) {
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
     return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
-        || part === "heading" || part === "actions" || part === "exit" || !!edIconNamed(part);
+        || part === "heading" || part === "actions" || part === "exit" || part === "list" || !!edIconNamed(part);
 }
 
 function edStretches(part) {
-    return part === "panel" || part.indexOf("picture") === 0;
+    return part === "panel" || part === "list" || part.indexOf("picture") === 0;
 }
 
 // --------------------------------------------------------------- choosing
@@ -1400,6 +1578,20 @@ function edWhatItIsLinedUpWith(lines, others) {
     return names.join(", ");
 }
 
+// Whether the list in sight is a game's own: Install or Play, with its
+// add-ons under them.
+function edTheListIsAGames() {
+    return edWhatHoldsTheList().id === "gameOwn";
+}
+
+// How many a list's box has room for, in words: the box as it is being
+// dragged, which the page has not drawn yet.
+function edHowManyItWouldShow(box) {
+    var many = howManyAListShows(box.height, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN));
+
+    return many + " " + whatAListCounts(many, edTheListIsAGames());
+}
+
 // A part's name as it reads in the middle of a sentence. Not edNameOf's with
 // a small letter: that one names the buttons under the list by what they
 // say, "Manual, Extras, Back", which among other names parted by commas
@@ -1489,6 +1681,8 @@ function edPressedTwice() {
         edChoose("icon." + icon.name);
     } else if (isIn(edExit(), at.x, at.y)) {
         edChoose("exit");
+    } else if (isIn(edTheList(), at.x, at.y)) {
+        edChoose("list");
     }
 
     return false;
@@ -1527,13 +1721,30 @@ function edMoved() {
 
     if (held.handle) {
         // A picture by its corner keeps its shape, and is pulled to nothing.
-        at = part !== "panel" && !window.event.shiftKey;
+        at = part.indexOf("picture") === 0 && !window.event.shiftKey;
         box = part === "panel"
             ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others))
-            : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others));
+            : part === "list"
+                ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others))
+                : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others));
+
+        // The list ends on a whole button, unless Alt is held, which leaves
+        // every part exactly where it is put. And it keeps clear of its
+        // scrollbar's room, before anything is said of what it lines up with.
+        if (part === "list") {
+            box = aListsBoxClearOfItsBar(
+                others ? aListsBoxOfWholeButtons(box, held.handle, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN)) : box,
+                held.handle);
+        }
+
         lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;
     } else {
         box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others));
+
+        if (part === "list") {
+            box = aListsBoxClearOfItsBar(box, "");
+        }
+
         lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;
     }
 
@@ -1576,6 +1787,13 @@ function edLetGo() {
     if (held.already && held.part === "actions" && isIn(edExit(), held.x, held.y)) {
         edChoose("exit");
     }
+
+    // And for the list among the buttons: the buttons already chosen, and
+    // one of the list's pressed again, is the list chosen, to be dragged or
+    // stretched out of the panel. Dragging by a button still moves the panel.
+    if (held.already && held.part === "buttons" && isIn(edTheList(), held.x, held.y)) {
+        edChoose("list");
+    }
 }
 
 // A part put where a box says, in the design.
@@ -1607,6 +1825,8 @@ function edPut(part, box) {
         };
     } else if (part === "exit") {
         design.exit = { left: box.left, top: box.top, width: design.exit ? design.exit.width : box.width };
+    } else if (part === "list") {
+        design.list = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");
     } else if (edIconNamed(part)) {
         was = edIconOf(design, edIconNamed(part).name);
         was.left = box.left;
@@ -1636,11 +1856,35 @@ function edChanged(before) {
     }
 
     wearTheDesign();
+
+    // A button another width than the names on a game's screen were cut
+    // for: that screen is drawn again, as it is when it is come to. A drag
+    // has worn the design all the way, so it is what was last drawn that is
+    // asked and not what the width was a moment ago.
+    if (edHowWideAButtonIs() !== arranging.cutFor && theScreenShowing() !== "chooserScreen") {
+        edDrawAGamesScreen();
+        wearTheDesign();
+    }
+
     edDrawChosen();
     edDrawTools();
     edDrawTheOutside();
     edSave();
     edSay();
+}
+
+// How wide a button is as the page has it, which is what a name is cut by.
+function edHowWideAButtonIs() {
+    return DISC.look && DISC.look.buttonWidth !== undefined ? String(DISC.look.buttonWidth) : "";
+}
+
+// A game's screen drawn, and how wide a button was when it was. The screen
+// cuts the names of its add-ons to that width as it is drawn and not again,
+// so a list made wider went on showing names cut for the narrow one until
+// the screen was left and come back to. See edChanged.
+function edDrawAGamesScreen() {
+    showGame(0);
+    arranging.cutFor = edHowWideAButtonIs();
 }
 
 // One change made by a function handed the design.
@@ -2190,6 +2434,7 @@ function edDrawTools() {
     html += edPartRow("border", "The border", design.border ? "" : "none");
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as they come");
+    html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
     html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
@@ -2311,7 +2556,25 @@ function edDrawTools() {
             html += "<div class=\"edNote\">These sit under the list on every screen. Drag them to give them a box of their own, anywhere on the menu, and the list gets the room they leave.</div>";
         }
 
-        html += "<div class=\"edNote\">The games themselves, and Install and Play, stay a list in the panel: a menu has to work with one game or twelve.</div>";
+        html += "<div class=\"edNote\">The games themselves, and Install and Play, are the list, which has a place of its own to give: choose The list.</div>";
+    } else if (part === "list") {
+        html += "<h3>The list</h3>";
+        html += "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows.</div>";
+
+        if (design.list) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "list.left", design.list.left) + edNumber("Top", "list.top", design.list.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "list.width", design.list.width) + edNumber("Height", "list.height", design.list.height) + "</div>";
+            html += "<div class=\"edRow\"><label>Shows</label>" + edB("&#8211;", "edListShows(-1)", false, edHowManyTheListShows() <= 1)
+                + "<b>" + edHowManyTheListShows() + "</b> &nbsp;" + edB("+", "edListShows(1)")
+                + " &nbsp;" + whatAListCounts(edHowManyTheListShows(), edTheListIsAGames()) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; })") + "</div>";
+            html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, in the one box on the main menu and on a game's screen. Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
+        } else {
+            html += "<div class=\"edRow\">" + edB("Give it a box of its own", "edListOnItsOwn()") + "</div>";
+            html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
+        }
+
+        html += "<div class=\"edNote\">How its buttons look is chosen under The buttons.</div>";
     } else if (edIconNamed(part)) {
         html += edIconTools(design, edIconNamed(part));
     } else if (part === "corner") {
@@ -2440,6 +2703,7 @@ function edSay(box, lines, others) {
         words = "<b>" + edNameOf(part) + "</b>";
     } else {
         words = "<b>" + edNameOf(part) + "</b> &nbsp; " + at.left + ", " + at.top + " &nbsp; " + at.width + " by " + at.height
+            + (part === "list" ? ", room for " + edHowManyItWouldShow(at) : "")
             + (sharing ? " &nbsp; &nbsp; <span class=\"edLinedUpWith\">Lined up with " + sharing + ".</span>"
                 : edMoves(part) ? " &nbsp; &nbsp; Alt: no pull to edges or to other parts. Shift with an arrow: ten at a time." : "");
     }
@@ -2449,6 +2713,7 @@ function edSay(box, lines, others) {
 
 function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
+        : part === "list" ? "The list"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
         : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
@@ -2485,7 +2750,7 @@ function edTyped(id) {
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
-        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit") && design[parts[0]]) {
+        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "list") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
         } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
             box = edIconOf(design, edIconNamed(arranging.part).name);
@@ -2547,12 +2812,16 @@ function edShow(which) {
     if (which === "chooser") {
         showChooser();
     } else {
-        showGame(0);
+        edDrawAGamesScreen();
     }
 
     wearTheDesign();
     edDrawChosen();
     edDrawTools();
+
+    // And what is said of the part chosen, which may be another size on this
+    // screen and is called by what it holds here.
+    edSay();
 }
 
 // Not asked first: Undo brings the arrangement back, and a box to press

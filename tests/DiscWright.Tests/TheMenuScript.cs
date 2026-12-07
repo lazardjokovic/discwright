@@ -948,13 +948,33 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("{ buttonWidth: 'wide' }", "26")]
     [InlineData("{ buttonWidth: 4000 }", "26")]
     [InlineData("{ buttonWidth: 20 }", "26")]
+    [InlineData("{ buttonWidth: 380 }", "50")]
+    [InlineData("{ buttonWidth: 130 }", "17")]
+    [InlineData("{ buttonWidth: 80 }", "10")]
+    [InlineData("{ buttonWidth: 79 }", "26")]
+    [InlineData("{ buttonWidth: 760 }", "100")]
+    [InlineData("{ buttonWidth: 761 }", "26")]
     public void A_wider_column_keeps_more_of_a_name_before_it_is_cut(string look, string letters)
     {
         // xniwo, discwright#98, 26 November 2026: the column's width is a
         // choice since 2.0.7. Twenty-six letters on the button of 196 the
         // menu always had, and as many more as a wider one holds. A width
-        // that is no step's is the 26 it always was.
+        // no menu could have is the 26 it always was.
+        //
+        // And any width a menu could have counts, since a design can make
+        // a panel or a list any width from 80 to the menu's own 760. A list
+        // 380 wide cut a name at 26 letters and left half the button empty.
         Assert.Equal(letters, Ask("String(lettersAButtonHolds(" + look + "))"));
+    }
+
+    [Fact]
+    public void A_name_is_cut_to_a_button_of_any_width_a_design_gives_it()
+    {
+        string name = "Emberfall Remastered Soundtrack 2.0.0.9 (31045)";
+
+        Assert.Equal(name, Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 380 }))"));
+        Assert.Equal("Emberfall Remastered...", Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 196 }))"));
+        Assert.Equal("Emberfall...", Ask("shortEnoughForAButton('" + name + "', lettersAButtonHolds({ buttonWidth: 130 }))"));
     }
 
     [Fact]
