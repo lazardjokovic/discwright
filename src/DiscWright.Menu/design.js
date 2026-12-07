@@ -204,7 +204,7 @@ function anIconSitsApart(design, id) {
 // true only while somebody is arranging it: see aFileOfTheDesign.
 function theDesignOf(disc, anywhere) {
     var given = disc ? disc.design : null;
-    var design, panel, buttons, at, picture, box, file;
+    var design, panel, buttons, at, picture, box, file, high;
 
     if (!given || typeof given !== "object") {
         return null;
@@ -222,6 +222,7 @@ function theDesignOf(disc, anywhere) {
         heading: null,
         actions: null,
         exit: null,
+        list: null,
         pictures: []
     };
 
@@ -257,6 +258,27 @@ function theDesignOf(disc, anywhere) {
             left: aNumberWithin(given.exit.left, 0, STAGE_WIDE - box, 0),
             top: aNumberWithin(given.exit.top, 0, STAGE_HIGH - 30, 0),
             width: box
+        };
+    }
+
+    // The list out of the panel, in a box of its own: the games under "Pick
+    // a game" on the main menu, and on a game's own screen Install or Play
+    // with its add-ons under them. How wide its buttons are and how much it
+    // shows before it scrolls are the box's. The room a scrollbar stands in
+    // is kept clear to its right, see whereAListsBarStands, because whether
+    // it scrolls is the disc's to say and not the design's.
+    //
+    // The owner, 7 December 2026: "can pick a game menu be resized?" It
+    // could not: the list was as wide as the panel and as tall as whatever
+    // the panel had left.
+    if (given.list && typeof given.list === "object") {
+        box = aNumberWithin(given.list.width, 80, STAGE_WIDE - BESIDE_THE_BUTTONS, 196);
+        high = aNumberWithin(given.list.height, 38, STAGE_HIGH, 200);
+        design.list = {
+            left: aNumberWithin(given.list.left, 0, STAGE_WIDE - BESIDE_THE_BUTTONS - box, 0),
+            top: aNumberWithin(given.list.top, 0, STAGE_HIGH - high, 0),
+            width: box,
+            height: high
         };
     }
 
@@ -502,10 +524,45 @@ function theExitSitsApart(design) {
     return !!design && !!design.exit;
 }
 
-// The rules that take the heading and what sits under the list out of the
-// panel, when a design put them somewhere of their own. sits is where the
-// panel is: both are placed from its corner, because they stay inside it in
-// the page, so a screen that hides takes its own heading with it.
+// Whether the list was put in a box of its own.
+function theListSitsApart(design) {
+    return !!design && !!design.list;
+}
+
+// Which of the two holds the line about a game's add-ons, "These add to the
+// game, so install the game first." In the page it stands at the head of
+// the buttons under the list, which is right under the add-ons for as long
+// as both are in the panel. A design that took either somewhere else took
+// the line away from what it speaks of: off to a corner of the menu with
+// Back, as the stone design has had it since the prototype, or left behind
+// on the panel when the list went. Both seen on 7 December 2026. So then it
+// goes in with the list, under the add-ons, and the list makes room for it:
+// see theRoomALineWithAListTakes.
+function whatHoldsTheAddOnNote(design) {
+    return theListSitsApart(design) || theActionsSitApart(design) ? "gameOwn" : "gameBelow";
+}
+
+// The line put where it goes, when it is not there already: last in what
+// holds the list, or first among the buttons under it.
+function putTheAddOnNoteIn(id) {
+    var note = document.getElementById("addOnNote"), holds = document.getElementById(id);
+
+    if (!note || !holds || note.parentNode === holds) {
+        return;
+    }
+
+    if (id === "gameOwn") {
+        holds.appendChild(note);
+    } else {
+        holds.insertBefore(note, holds.firstChild);
+    }
+}
+
+// The rules that take the heading, the list and what sits under the list
+// out of the panel, when a design put them somewhere of their own. sits is
+// where the panel is: each is placed from its corner, because they stay
+// inside it in the page, so a screen that hides takes its own heading and
+// its own list with it.
 function theRulesOfWhatSitsApart(design, sits) {
     var rules = "", it, from;
 
@@ -524,6 +581,15 @@ function theRulesOfWhatSitsApart(design, sits) {
             rules += "#chooserBelow .btn, #gameBelow .btn { float: left; width: " + it.width + "px; margin-right: "
                 + theGapUnderAButton(design) + "px; box-sizing: border-box; }\n";
         }
+    }
+
+    // The list, on both screens that have one. What holds it is as wide as
+    // its buttons: a scrollbar stands outside it, to its right, as it stands
+    // outside the buttons of a list in the panel.
+    if (design && design.list) {
+        it = design.list;
+        rules += "#chooserOwn, #gameOwn { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
+            + it.width + "px; }\n";
     }
 
     // Exit is placed from the corner of whatever holds it in the page: the
@@ -903,6 +969,14 @@ function wearTheDesign() {
             DISC.look.buttonWidth = PANEL_AS_IT_COMES.buttonWidth;
         }
     }
+
+    // In a box of its own the list's buttons are as wide as the box, and a
+    // long name is cut to fit that and not the panel.
+    if (DESIGN && DESIGN.list && DISC.look) {
+        DISC.look.buttonWidth = String(DESIGN.list.width);
+    }
+
+    putTheAddOnNoteIn(whatHoldsTheAddOnNote(DESIGN));
 
     if (DESIGN && DESIGN.border) {
         if (border.getAttribute("data-wears") !== DESIGN.border) {

@@ -441,6 +441,15 @@ public static class MenuWriter
                 ("width", JScript.Number(exit.Width)))));
         }
 
+        if (design.List is DesignList list)
+        {
+            parts.Add(("list", JScript.Fields(
+                ("left", JScript.Number(list.Left)),
+                ("top", JScript.Number(list.Top)),
+                ("width", JScript.Number(list.Width)),
+                ("height", JScript.Number(list.Height)))));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using DiscWright.Core;
 using DiscWright.Menu;
@@ -571,6 +572,658 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("src=\"design.js\"", page, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------------ the list, in a box of its own
+
+    [Fact]
+    public void The_list_in_a_box_of_its_own_is_kept_on_the_stage_with_room_beside_it_for_its_bar()
+    {
+        // The owner, 7 December 2026: "can pick a game menu be resized?" It
+        // could not. The list was as wide as the panel and as tall as what
+        // the panel had left.
+        const string TheListOf = "shown(theDesignOf({ design: { list: ";
+
+        Assert.Equal("{left:100,top:60,width:240,height:300}", Ask(TheListOf + "{ left: 100, top: 60, width: 240, height: 300 } } }, true).list)"));
+
+        // Never so far right that its scrollbar would stand off the menu:
+        // 22 are kept clear beside it, as the panel keeps beside its buttons.
+        Assert.Equal("{left:658,top:442,width:80,height:38}", Ask(TheListOf + "{ left: 9999, top: 9999, width: 5, height: 5 } } }, true).list)"));
+        Assert.Equal("{left:0,top:0,width:738,height:480}", Ask(TheListOf + "{ left: -9, top: -9, width: 9999, height: 9999 } } }, true).list)"));
+        Assert.Equal("{left:498,top:0,width:240,height:300}", Ask(TheListOf + "{ left: 520, top: 0, width: 240, height: 300 } } }, true).list)"));
+
+        // A file that says where and not how big: a button's width as it
+        // comes, and four games' worth.
+        Assert.Equal("{left:10,top:20,width:196,height:200}", Ask(TheListOf + "{ left: 10, top: 20 } } }, true).list)"));
+
+        Assert.Equal("null null", Ask(TheListOf + "'tall' } }, true).list) + ' ' + shown(theDesignOf({ design: {} }, true).list)"));
+        Assert.Equal("true false false", Ask("theListSitsApart({ list: { left: 1 } }) + ' ' + theListSitsApart({}) + ' ' + theListSitsApart(null)"));
+    }
+
+    [Fact]
+    public void The_list_is_placed_from_the_panels_corner_as_wide_as_its_box_on_both_screens()
+    {
+        // In the page it stays inside the panel, as the heading does, so a
+        // screen that hides takes its own list with it. No taller than it
+        // comes: its height is given to the list inside it, which scrolls.
+        Assert.Equal(
+            "#chooserOwn, #gameOwn { position: absolute; left: -400px; top: 50px; width: 240px; }",
+            Ask("theRulesOfWhatSitsApart(theDesignOf({ design: { list: { left: 100, top: 60, width: 240, height: 300 } } }, true), { left: 500, top: 10 })"));
+
+        Assert.DoesNotContain(
+            "Own",
+            Ask("theRulesOfWhatSitsApart(theDesignOf({ design: { heading: { left: 300, top: 40, width: 200 }, actions: { left: 20, top: 400, width: 120 } } }, true), { left: 0, top: 0 })"),
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // The box's height, less "Pick a game" over the list.
+    [InlineData(300, 26, 274)]
+    // Or less Install and Remove over a game's add-ons.
+    [InlineData(300, 94, 206)]
+    // Never less than one button and the gap under it, however short the box.
+    [InlineData(74, 26, 48)]
+    [InlineData(73, 26, 47)]
+    [InlineData(38, 26, 47)]
+    [InlineData(38, 94, 47)]
+    public void The_room_of_a_list_in_a_box_of_its_own_is_the_box_less_what_stands_over_the_list(int high, int above, int room)
+    {
+        Assert.Equal(room.ToString(CultureInfo.InvariantCulture), Ask($"theRoomOfAListApart({high}, {above})"));
+    }
+
+    [Theory]
+    // Two lines of fourteen, five under the last button: the gap of nine
+    // less the four the line is drawn up into it.
+    [InlineData(28, 9, 33)]
+    [InlineData(14, 6, 16)]
+    [InlineData(1, 9, 6)]
+    // Saying nothing it has no height, and takes no gap either.
+    [InlineData(0, 9, 0)]
+    public void A_line_under_a_list_takes_its_height_and_the_gap_it_stands_in(int high, int gap, int room)
+    {
+        Assert.Equal(room.ToString(CultureInfo.InvariantCulture), Ask($"theRoomALineUnderAListTakes({high}, {gap})"));
+    }
+
+    [Theory]
+    // In the panel with the buttons under it, the line is where the page has it.
+    [InlineData("null", "gameBelow")]
+    [InlineData("{ pictures: [] }", "gameBelow")]
+    [InlineData("{ heading: { left: 1, top: 1, width: 100 }, exit: { left: 1, top: 1, width: 100 } }", "gameBelow")]
+    // The list gone, or the buttons from under it: the line stays with the add-ons.
+    [InlineData("{ list: { left: 1, top: 1, width: 100, height: 100 } }", "gameOwn")]
+    [InlineData("{ actions: { left: 1, top: 1, width: 100, row: true } }", "gameOwn")]
+    [InlineData("{ list: { left: 1, top: 1, width: 100, height: 100 }, actions: { left: 1, top: 1, width: 100, row: false } }", "gameOwn")]
+    public void The_line_about_a_games_add_ons_stays_with_them(string design, string holds)
+    {
+        Assert.Equal(holds, Ask($"whatHoldsTheAddOnNote({design})"));
+    }
+
+    [Theory]
+    // Sent in with the list it goes last, under the add-ons.
+    [InlineData("gameBelow", "gameOwn", "gameOwn took addOnNote last")]
+    // Sent back it goes first, over Manual, Extras, Back and Exit, where the page had it.
+    [InlineData("gameOwn", "gameBelow", "gameBelow took addOnNote before first")]
+    // Where it already is, it is left: every design put on asks, and a page
+    // being arranged asks at every change.
+    [InlineData("gameOwn", "gameOwn", "nothing moved")]
+    [InlineData("gameBelow", "gameBelow", "nothing moved")]
+    // A page with no such line, or nothing by that name to hold it, is left alone.
+    [InlineData("nowhere", "gameOwn", "nothing moved")]
+    [InlineData("gameBelow", "somewhere", "nothing moved")]
+    public void The_line_is_put_last_with_the_list_or_first_among_the_buttons_and_left_where_it_is(string from, string into, string done)
+    {
+        // The page stood in for: two boxes that say what they were asked to
+        // take, and the line in one of them, or in neither.
+        string page =
+            "(function () { var did = [], things = {};"
+            + " function box(id) { return { id: id, firstChild: { id: 'first' },"
+            + " appendChild: function (it) { did.push(id + ' took ' + it.id + ' last'); it.parentNode = this; },"
+            + " insertBefore: function (it, before) { did.push(id + ' took ' + it.id + ' before ' + (before ? before.id : 'nothing')); it.parentNode = this; } }; }"
+            + " things.gameOwn = box('gameOwn'); things.gameBelow = box('gameBelow');"
+            + $" if (things['{from}']) {{ things.addOnNote = {{ id: 'addOnNote', parentNode: things['{from}'] }}; }}"
+            + " document = { getElementById: function (id) { return things[id] || null; } };"
+            + $" putTheAddOnNoteIn('{into}');"
+            + " return did.length ? did.join('; ') : 'nothing moved'; }())";
+
+        Assert.Equal(done, Ask(page));
+    }
+
+    [Theory]
+    // Two lines of fourteen under three add-ons: the box runs on by the 33
+    // the line takes, and the 33 are counted with the 47 Install takes over
+    // the list, so the box is still said to show three.
+    [InlineData(28, "{left:500,top:100,width:200,height:212} 80 3")]
+    // One line: 19.
+    [InlineData(14, "{left:500,top:100,width:200,height:198} 66 3")]
+    // Saying nothing, as for a game that is installed, it takes nothing.
+    [InlineData(0, "{left:500,top:100,width:200,height:179} 47 3")]
+    // And a page with no such line is measured without one.
+    [InlineData(-1, "{left:500,top:100,width:200,height:179} 47 3")]
+    public void Arranging_measures_the_line_about_add_ons_with_the_list_it_stands_under(int line, string measured)
+    {
+        // A game's screen, the list in the panel: Install, then four
+        // add-ons of which three show, so the fourth runs on under the
+        // list's foot unseen.
+        Assert.Equal(measured, AskOfAMenuStoodInFor("game", line, "{}", "return shown(edTheList()) + ' ' + edAboveTheList() + ' ' + edHowManyTheListShows();"));
+    }
+
+    [Fact]
+    public void On_the_main_menu_the_line_about_add_ons_is_not_shown_and_the_list_is_measured_without_it()
+    {
+        // "Pick a game" is 26 tall over nine games of which four show: the
+        // box ends at the foot of the fourth, 205 down from its top.
+        Assert.Equal(
+            "{left:500,top:100,width:200,height:205} 26 4",
+            AskOfAMenuStoodInFor("chooser", 28, "{}", "return shown(edTheList()) + ' ' + edAboveTheList() + ' ' + edHowManyTheListShows();"));
+    }
+
+    [Fact]
+    public void A_game_pressed_chooses_the_buttons_and_pressed_again_chooses_the_list()
+    {
+        // In the panel a press on a game is a press on the buttons, as it
+        // always was, so the panel can still be taken hold of by them. A
+        // list that answered first could never let the panel be moved by a
+        // game, and one that never answered could not be had at all.
+        Assert.Equal(
+            "buttons then list",
+            AskOfAMenuStoodInFor("chooser", 28, "{}", "var first; click(560, 150); first = arranging.part; click(560, 150); return first + ' then ' + arranging.part;"));
+    }
+
+    [Fact]
+    public void Two_quick_presses_on_a_game_choose_the_list_and_on_the_bare_panel_choose_nothing()
+    {
+        // This engine gives no word of the second press going down, only
+        // that there were two: see edPressedTwice.
+        Assert.Equal(
+            "list then nothing",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{}",
+                "var first; point(560, 150); edPressedTwice(); first = arranging.part; arranging.part = '';"
+                + " point(485, 470); edPressedTwice(); return first + ' then ' + (arranging.part || 'nothing');"));
+    }
+
+    [Fact]
+    public void The_list_chosen_and_dragged_comes_out_of_the_panel_the_size_it_was()
+    {
+        // 300 to the left and 40 down, with Alt so nothing pulls it.
+        Assert.Equal(
+            "{left:200,top:140,width:200,height:205}",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{}",
+                "click(560, 150); click(560, 150); drag(560, 150, 260, 190, { alt: true }); return theList();"));
+    }
+
+    [Fact]
+    public void Dragged_to_the_right_edge_the_list_stops_clear_of_its_bar_and_what_is_said_is_where_it_stopped()
+    {
+        // 538 and not 560: the 22 its scrollbar stands in are kept. What is
+        // said while it is held is the same box that is put in the design,
+        // and the lines drawn are that box's: said of the box before it was
+        // kept clear, the words were 22 out for as long as it was held.
+        string went = AskOfAMenuStoodInFor(
+            "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+            "var words; arranging.part = 'list'; press(560, 150); move(900, 150); words = said(); letGo(); return theList() + ' | ' + words;");
+
+        Assert.StartsWith("{left:538,top:100,width:200,height:205} | The list 538, 100 200 by 205, room for 4 games", went, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Stretched_by_its_foot_the_list_ends_on_a_whole_game_and_with_Alt_exactly_where_it_was_put()
+    {
+        // 30 down from 205 is 235, nearer five games at 252 than four at
+        // 205. With Alt every part is left exactly where it is put.
+        Assert.Equal(
+            "{left:500,top:100,width:200,height:252} {left:500,top:100,width:200,height:282}",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+                "var first; arranging.part = 'list'; drag(600, 304, 600, 334, { handle: 's' }); first = theList();"
+                + " drag(600, 351, 600, 381, { handle: 's', alt: true }); return first + ' ' + theList();"));
+    }
+
+    [Fact]
+    public void A_button_made_another_width_has_a_games_screen_drawn_again()
+    {
+        // A game's screen cuts the names of its add-ons to the button's
+        // width as it is drawn. A list made wider there went on showing
+        // names cut for the narrow one until the screen was left and come
+        // back to. How often the screen is drawn, after: coming to it, a
+        // width set, a move, a stretch by the handle, a width set on the
+        // main menu, coming back, and a move after that.
+        Assert.Equal(
+            "1 2 2 3 3 4 4",
+            AskOfAMenuStoodInFor(
+                "game", 28, "{ list: { left: 500, top: 100, width: 200, height: 212 } }",
+                """
+                var drawn = 0, was = [];
+
+                wearTheDesign = function () {
+                    DESIGN = theDesignOf(DISC, true);
+                    DISC.look.buttonWidth = String(DESIGN && DESIGN.list ? DESIGN.list.width : 196);
+                };
+                showGame = function () { drawn++; show("game"); };
+                wearTheDesign();
+
+                edShow("game"); was.push(drawn);
+                edDo(function (design) { design.list.width = 230; }); was.push(drawn);
+                edDo(function (design) { design.list.top = 60; }); was.push(drawn);
+                arranging.part = "list"; drag(730, 200, 700, 200, { handle: "e" }); was.push(drawn);
+                edShow("chooser"); edDo(function (design) { design.list.width = 150; }); was.push(drawn);
+                edShow("game"); was.push(drawn);
+                edDo(function (design) { design.list.top = 80; }); was.push(drawn);
+
+                return was.join(" ");
+                """));
+    }
+
+    [Fact]
+    public void Stretched_by_a_corner_the_list_does_not_keep_its_shape()
+    {
+        // 30 wider and 5 taller: 230 wide, and still four games. A picture
+        // by its corner keeps its shape, and a list that did would have
+        // grown a game for being made wider.
+        Assert.Equal(
+            "{left:500,top:100,width:230,height:205}",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+                "arranging.part = 'list'; drag(700, 304, 730, 309, { handle: 'se', alt: false }); return theList();"));
+    }
+
+    /// <summary>
+    /// The page's own wearTheDesign run on a page stood in for it: the four
+    /// things it takes hold of and the three the line about add-ons moves
+    /// between, each a thing that remembers what was done to it. What it
+    /// places afterwards is left out. The line starts where the page has
+    /// it, first among the buttons under the list.
+    /// </summary>
+    private const string APageToWearADesign = """
+        var made = {};
+
+        function thing(id) {
+            return {
+                id: id, style: {}, offsetWidth: 240, children: [], said: {}, parentNode: null, firstChild: null,
+                getAttribute: function (name) { return this.said[name] === undefined ? null : this.said[name]; },
+                setAttribute: function (name, value) { this.said[name] = value; },
+                appendChild: function (child) { child.parentNode = this; child.put = "last"; },
+                insertBefore: function (child) { child.parentNode = this; child.put = "first"; }
+            };
+        }
+
+        document = {
+            getElementById: function (id) { made[id] = made[id] || thing(id); return made[id]; },
+            createElement: function () { return thing(""); }
+        };
+        placeTheCornerButtons = function () {};
+        placeTheWindowsButtons = function () {};
+        document.getElementById("addOnNote").parentNode = document.getElementById("gameBelow");
+
+        // A design put on, and what came of it: how wide a button is taken
+        // to be when a name is cut, and what holds the line about add-ons.
+        function worn(design) {
+            DISC.design = design;
+            wearTheDesign();
+            return DISC.look.buttonWidth + " " + made.addOnNote.parentNode.id + (made.addOnNote.put ? " " + made.addOnNote.put : "");
+        }
+
+        DISC = { onADisc: true, look: { buttonWidth: "196" }, design: null };
+        """;
+
+    [Theory]
+    [InlineData("{ pictures: [] }", "196 gameBelow")]
+    [InlineData("{ list: { left: 60, top: 100, width: 380, height: 252 }, pictures: [] }", "380 gameOwn last")]
+    [InlineData("{ list: { left: 60, top: 100, width: 130, height: 252 }, pictures: [] }", "130 gameOwn last")]
+    [InlineData("{ panel: { left: 60, top: 0, width: 420, height: 480 }, pictures: [] }", "376 gameBelow")]
+    [InlineData("{ panel: { left: 60, top: 0, width: 420, height: 480 }, list: { left: 500, top: 100, width: 150, height: 252 }, pictures: [] }", "150 gameOwn last")]
+    [InlineData("{ actions: { left: 60, top: 300, width: 200 }, pictures: [] }", "196 gameOwn last")]
+    public void A_design_put_on_says_how_wide_a_name_may_be_and_puts_the_line_about_add_ons_with_them(string design, string expected)
+    {
+        // A list in a box of its own has buttons as wide as the box, and a
+        // name on one is cut to that and not to the panel's. And the line
+        // about add-ons goes in under them whenever the list or the buttons
+        // under it have left the panel. Both were held only by a reading of
+        // the source until 7 December 2026, and read is not run.
+        File.WriteAllText(Path.Combine(_folder, "wears.js"), APageToWearADesign, new UTF8Encoding(false));
+
+        Assert.Equal(expected, Ask("worn(" + design + ")", "wears.js"));
+    }
+
+    [Fact]
+    public void A_design_taken_off_again_gives_a_name_the_panels_width_and_puts_the_line_back()
+    {
+        // While arranging a design is put on over and over. The list put
+        // back in the panel leaves no trace: a name is cut to the panel's
+        // button again, and the line is first among the buttons under the
+        // list, where the page has it.
+        File.WriteAllText(Path.Combine(_folder, "wears.js"), APageToWearADesign, new UTF8Encoding(false));
+
+        Assert.Equal(
+            "380 gameOwn last | 196 gameBelow first | 376 gameBelow first | 196 gameBelow first",
+            Ask(
+                "[worn({ list: { left: 60, top: 100, width: 380, height: 252 }, pictures: [] }), worn({ pictures: [] }),"
+                    + " worn({ panel: { left: 60, top: 0, width: 420, height: 480 }, pictures: [] }), worn({ pictures: [] })].join(' | ')",
+                "wears.js"));
+    }
+
+    [Fact]
+    public void Stretched_by_a_corner_onto_another_part_the_list_is_said_to_line_up_with_it()
+    {
+        // A picture stretched by its corner keeps its shape, so it is pulled
+        // onto nothing and nothing is said of lining up. The list keeps no
+        // shape: its edge brought within reach of the panel's is pulled
+        // onto it as any edge is, and the line is drawn and said. Taken for
+        // a picture, it was pulled and said nothing of it.
+        string went = AskOfAMenuStoodInFor(
+            "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+            "var words; arranging.part = 'list'; press(700, 304, { handle: 'se' }); move(728, 309, { handle: 'se' }); words = said(); letGo(); return theList() + ' | ' + words;");
+
+        Assert.Equal("{left:500,top:100,width:230,height:205} | The list 500, 100 230 by 205, room for 4 games Lined up with the panel.", went);
+    }
+
+    [Fact]
+    public void The_list_is_never_stretched_narrower_than_eighty_or_shorter_than_a_button()
+    {
+        Assert.Equal(
+            "{left:500,top:100,width:80,height:205} {left:500,top:100,width:80,height:38}",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+                "var first; arranging.part = 'list'; drag(700, 200, 100, 200, { handle: 'e', alt: true }); first = theList();"
+                + " drag(540, 304, 540, 0, { handle: 's', alt: true }); return first + ' ' + theList();"));
+    }
+
+    [Fact]
+    public void A_number_typed_for_the_list_is_taken_and_one_off_the_menu_is_put_back_on_it()
+    {
+        // 230 wide. Then 900 across, which is put back to 508, the 22 of
+        // its bar kept clear. And letters for its top change nothing.
+        Assert.Equal(
+            "{left:500,top:100,width:230,height:205} {left:508,top:100,width:230,height:205} {left:508,top:100,width:230,height:205}",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+                "var first, second; arranging.part = 'list';"
+                + " typed('list.width', '230'); first = theList(); typed('list.left', '900'); second = theList();"
+                + " typed('list.top', 'abc'); return first + ' ' + second + ' ' + theList();"));
+    }
+
+    [Fact]
+    public void The_tools_give_the_list_a_box_of_its_own_and_put_it_back()
+    {
+        // The two buttons are found in the tools as they are drawn and
+        // pressed, so what is proved is what each is wired to. "Back in
+        // the panel" once took Exit back and left the list where it was,
+        // in a fault planted to see whether anything noticed.
+        Assert.Equal(
+            "in the panel, pressed {left:500,top:100,width:200,height:205} on its own, pressed null in the panel",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{}",
+                "var out = []; arranging.part = 'list'; edDrawTools(); out.push(theRowOfTheList() + ',');"
+                + " out.push(pressTheButton('Give it a box of its own')); out.push(theList()); out.push(theRowOfTheList() + ',');"
+                + " out.push(pressTheButton('Back in the panel')); out.push(theList()); out.push(theRowOfTheList()); return out.join(' ');"));
+    }
+
+    [Theory]
+    // The main menu, a box 252 tall: "Pick a game" and five games.
+    [InlineData("chooser", 252, "5 games", 299, 205)]
+    // The same box on a game's screen holds Install, three add-ons, most
+    // of a fourth, and the line about them. One more is four and one fewer
+    // is two. Ended on the nearest whole button to 47 more, it showed five,
+    // and to 47 fewer, three still.
+    [InlineData("game", 252, "3 add-ons", 259, 165)]
+    // A box that ends on a whole add-on.
+    [InlineData("game", 212, "3 add-ons", 259, 165)]
+    // One showing: the minus is not to be pressed, and pressed anyway it
+    // still shows one.
+    [InlineData("chooser", 64, "1 game", 111, 64)]
+    public void The_tools_say_how_many_the_list_shows_on_this_screen_and_plus_and_minus_change_it_by_one(
+        string screen, int high, string shows, int more, int fewer)
+    {
+        string design = "{ list: { left: 500, top: 100, width: 200, height: " + high.ToString(CultureInfo.InvariantCulture) + " } }";
+
+        Assert.Equal(
+            shows + ", then " + more.ToString(CultureInfo.InvariantCulture),
+            AskOfAMenuStoodInFor(screen, 28, design, "arranging.part = 'list'; edDrawTools(); return whatTheToolsSayItShows() + ', then ' + (edListShows(1), DISC.design.list.height);"));
+
+        Assert.Equal(
+            fewer.ToString(CultureInfo.InvariantCulture),
+            AskOfAMenuStoodInFor(screen, 28, design, "arranging.part = 'list'; edListShows(-1); return DISC.design.list.height;"));
+    }
+
+    [Fact]
+    public void The_plus_and_minus_in_the_tools_are_wired_to_one_more_and_one_fewer()
+    {
+        Assert.Equal(
+            "pressed 252 pressed 205",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
+                "var out = []; arranging.part = 'list'; edDrawTools(); out.push(pressTheButton('+')); out.push(DISC.design.list.height);"
+                + " out.push(pressTheButton('&#8211;')); out.push(DISC.design.list.height); return out.join(' ');"));
+    }
+
+    [Fact]
+    public void What_is_said_of_the_list_counts_what_this_screen_holds_and_is_said_again_when_the_screen_changes()
+    {
+        // The one box, 252 tall: five games on the main menu, and on a
+        // game's screen three add-ons under Install. The words under the
+        // menu were left saying games on a game's screen until edShow said
+        // them again: seen on the VM, 7 December 2026.
+        Assert.Equal(
+            "The list 500, 100 200 by 252, room for 5 games | pressed | The list 500, 100 200 by 252, room for 3 add-ons",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 252 } }",
+                "var out = []; edChoose('list'); out.push(whatIsSaidOfIt()); out.push(pressTheButton(\"A game's screen\")); out.push(whatIsSaidOfIt()); return out.join(' | ');"));
+    }
+
+    [Theory]
+    // Six buttons of 38 with 9 under each, under 26 of "Pick a game": 299.
+    [InlineData(300, 26, 38, 9, 6)]
+    [InlineData(299, 26, 38, 9, 6)]
+    // One pixel short of the sixth is five.
+    [InlineData(298, 26, 38, 9, 5)]
+    [InlineData(64, 26, 38, 9, 1)]
+    // And one at least, as a list is never given less.
+    [InlineData(10, 26, 38, 9, 1)]
+    [InlineData(440, 26, 38, 9, 9)]
+    // Taller buttons closer together, under Install.
+    [InlineData(194, 50, 44, 6, 3)]
+    public void How_many_buttons_a_lists_box_shows(int high, int above, int button, int gap, int many)
+    {
+        Assert.Equal(many.ToString(CultureInfo.InvariantCulture), Ask($"howManyAListShows({high}, {above}, {button}, {gap})"));
+    }
+
+    [Theory]
+    [InlineData(1, "false", "game")]
+    [InlineData(5, "false", "games")]
+    [InlineData(1, "true", "add-on")]
+    [InlineData(3, "true", "add-ons")]
+    public void What_a_lists_box_is_said_to_show_is_named_by_the_screen_it_is_on(int many, string onAGamesScreen, string said)
+    {
+        Assert.Equal(said, Ask($"whatAListCounts({many}, {onAGamesScreen})"));
+    }
+
+    [Theory]
+    // By its foot: the nearest whole button to where it was let go.
+    [InlineData(60, 300, "s", 60, 299)]
+    [InlineData(60, 322, "s", 60, 299)]
+    [InlineData(60, 323, "s", 60, 346)]
+    [InlineData(60, 280, "se", 60, 299)]
+    // By its top the foot stays where it was, 380 down, and the top gives.
+    [InlineData(60, 320, "n", 81, 299)]
+    [InlineData(60, 320, "nw", 81, 299)]
+    // By a side alone its height is left on a whole button too.
+    [InlineData(60, 300, "e", 60, 299)]
+    // One button at least.
+    [InlineData(60, 10, "s", 60, 64)]
+    // No taller than the menu: ten would be 487.
+    [InlineData(0, 480, "s", 0, 440)]
+    // And never off its foot or its top for being rounded up.
+    [InlineData(440, 38, "s", 416, 64)]
+    [InlineData(5, 40, "n", 0, 64)]
+    public void A_lists_box_stretched_ends_on_the_nearest_whole_button(int top, int high, string handle, int newTop, int newHigh)
+    {
+        Assert.Equal(
+            $"{{left:100,top:{newTop},width:240,height:{newHigh}}}",
+            Ask($"shown(aListsBoxOfWholeButtons({{ left: 100, top: {top}, width: 240, height: {high} }}, '{handle}', 26, 38, 9))"));
+    }
+
+    [Fact]
+    public void A_lists_box_ends_on_whole_buttons_of_the_height_and_gap_the_design_gave_them()
+    {
+        // 44 high and 6 apart, under one of them: three more is 50 + 150 - 6.
+        Assert.Equal(
+            "{left:100,top:60,width:240,height:194}",
+            Ask("shown(aListsBoxOfWholeButtons({ left: 100, top: 60, width: 240, height: 200 }, 's', 50, 44, 6))"));
+    }
+
+    [Theory]
+    // Moved too far right, it is put back where its bar still stands on the menu.
+    [InlineData(600, 200, "", 538, 200)]
+    [InlineData(538, 200, "", 538, 200)]
+    [InlineData(539, 200, "", 538, 200)]
+    // Stretched by its right edge, it is the edge that stops.
+    [InlineData(600, 160, "e", 600, 138)]
+    [InlineData(600, 160, "se", 600, 138)]
+    [InlineData(600, 160, "ne", 600, 138)]
+    // By its left edge the right one never moved, so the box is put back whole.
+    [InlineData(600, 160, "w", 578, 160)]
+    // Wider than there is room for at all.
+    [InlineData(0, 760, "", 0, 738)]
+    [InlineData(0, 760, "e", 0, 738)]
+    public void A_lists_box_keeps_clear_of_where_its_bar_stands(int left, int wide, string handle, int newLeft, int newWide)
+    {
+        Assert.Equal(
+            $"{{left:{newLeft},top:10,width:{newWide},height:100}}",
+            Ask($"shown(aListsBoxClearOfItsBar({{ left: {left}, top: 10, width: {wide}, height: 100 }}, '{handle}'))"));
+    }
+
+    [Fact]
+    public void The_list_is_moved_and_stretched_and_put_into_the_design_clear_of_its_bar()
+    {
+        Assert.Equal("true true", Ask("edMoves('list') + ' ' + edStretches('list')"));
+
+        // Only the panel, the list and a picture have a size to stretch.
+        Assert.Equal("true true false false false", Ask("edStretches('panel') + ' ' + edStretches('picture0') + ' ' + edStretches('heading') + ' ' + edStretches('actions') + ' ' + edStretches('exit')"));
+
+        // Put: a box of four numbers, with nothing kept of where it was.
+        Assert.Equal(
+            "{left:538,top:10,width:200,height:120}",
+            Ask("(function () { DISC = { design: { list: { left: 1, top: 2, width: 3, height: 4 } } }; edPut('list', { left: 700, top: 10, width: 200, height: 120, across: 5 }); return shown(DISC.design.list); }())"));
+        Assert.Equal(
+            "{left:40,top:10,width:200,height:120}",
+            Ask("(function () { DISC = { design: {} }; edPut('list', { left: 40, top: 10, width: 200, height: 120 }); return shown(DISC.design.list); }())"));
+
+        Assert.Equal("The list", Ask("edNameOf('list')"));
+        Assert.Equal("the list", Ask("edInASentence('list')"));
+    }
+
+    [Fact]
+    public void The_page_and_the_arranging_know_the_list_may_have_left()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+
+        // The list and what stands over it are held together on both
+        // screens, and what sits under a list is outside what holds it.
+        Assert.Matches(@"<div id=""chooserOwn"">\s*<p class=""hint"">Pick a game</p>\s*<div id=""gameList""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""chooserBelow"">", page);
+        Assert.Matches(
+            @"<div id=""gameOwn"">\s*<a class=""btn next""[^\n]*id=""doIt""[^\n]*\s*<a class=""btn"" id=""removeTheCopy""[^\n]*\s*<a class=""btn"" id=""stopTheCopy""[^\n]*\s*<div id=""addOns""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""gameBelow"">",
+            page);
+
+        // Its room is its box's, a disc nobody arranged is not asked, and
+        // the foot of the panel lends nothing to a list that is not in it.
+        Assert.Contains("var apart = DESIGNED && theListSitsApart(DESIGN);", page, StringComparison.Ordinal);
+        Assert.Matches(@"if \(apart\) \{\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
+        Assert.Matches(@"lent = whatTheFootLends\([^\n]*\s*(//[^\n]*\s*)*if \(apart\) \{\s*lent = 0;\s*\}", page);
+
+        // A name is cut to the list's own width once it has one.
+        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        Assert.Matches(@"if \(DESIGN && DESIGN\.list && DISC\.look\) \{\s*DISC\.look\.buttonWidth = String\(DESIGN\.list\.width\);", design);
+
+        // The line about a game's add-ons is put with them every time a
+        // design is put on, last in what holds the list or first among the
+        // buttons under it, and the list gives it room only where it stands
+        // with the list.
+        Assert.Contains("    putTheAddOnNoteIn(whatHoldsTheAddOnNote(DESIGN));", design, StringComparison.Ordinal);
+        Assert.Matches(@"if \(id === ""gameOwn""\) \{\s*holds\.appendChild\(note\);\s*\} else \{\s*holds\.insertBefore\(note, holds\.firstChild\);\s*\}", design);
+        Assert.Matches(@"if \(!note \|\| !holds \|\| note\.parentNode === holds\) \{\s*return;", design);
+        Assert.Contains("    line = theRoomALineWithAListTakes(list);", page, StringComparison.Ordinal);
+        Assert.Contains("real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - (under.offsetHeight || 0);", page, StringComparison.Ordinal);
+        Assert.Contains("room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + (under.offsetHeight || 0));", page, StringComparison.Ordinal);
+
+        // And the arranging counts it: in the list's box in the panel, and
+        // in what a box holds besides its buttons.
+        Assert.Contains("box.height = foot - box.top + edUnderTheList();", editor, StringComparison.Ordinal);
+        Assert.Contains("return Math.round(list.getBoundingClientRect().top - holds.getBoundingClientRect().top) + edUnderTheList();", editor, StringComparison.Ordinal);
+        Assert.Contains("return note ? theRoomALineUnderAListTakes(note.offsetHeight, theGapUnderAButton(DESIGN)) : 0;", editor, StringComparison.Ordinal);
+
+        // The list answers for itself only on its own or already chosen,
+        // and before the panel does. In the panel a press on one of its
+        // buttons is still a press on the buttons, which moves the panel.
+        const string Answers = "if ((theDesign().list || arranging.part === \"list\") && isIn(edTheList(), x, y)) { return \"list\"; }";
+        Assert.Contains(Answers, editor, StringComparison.Ordinal);
+        Assert.True(editor.IndexOf(Answers, StringComparison.Ordinal) < editor.IndexOf("if (isIn(edBoxOfPart(\"panel\"), x, y)) {", StringComparison.Ordinal));
+
+        // And it is chosen from among the buttons the two ways Exit is from
+        // among the other three.
+        Assert.Matches(@"if \(held\.already && held\.part === ""buttons"" && isIn\(edTheList\(\), held\.x, held\.y\)\) \{\s*edChoose\(""list""\);", editor);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*\}[^}]*\} else if \(isIn\(edTheList\(\), at\.x, at\.y\)\) \{\s*edChoose\(""list""\);", editor);
+
+        // Stretched, it is no smaller than a button, ends on a whole one
+        // unless Alt is held, and keeps clear of its bar. Moved, it keeps
+        // clear of it too. Only a picture keeps its shape by a corner.
+        Assert.Contains("? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others))", editor, StringComparison.Ordinal);
+        Assert.Contains("others ? aListsBoxOfWholeButtons(box, held.handle, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN)) : box,", editor, StringComparison.Ordinal);
+        Assert.Matches(@"box = aBoxMoved\([^\n]*\s*if \(part === ""list""\) \{\s*box = aListsBoxClearOfItsBar\(box, """"\);", editor);
+        Assert.Contains("at = part.indexOf(\"picture\") === 0 && !window.event.shiftKey;", editor, StringComparison.Ordinal);
+
+        // In the tools: a row of its own, its four numbers, how many it
+        // shows, the way out of the panel and the way back.
+        Assert.Contains("html += edPartRow(\"list\", \"The list\", design.list ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
+        Assert.Contains("edNumber(\"Width\", \"list.width\", design.list.width) + edNumber(\"Height\", \"list.height\", design.list.height)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"&#8211;\", \"edListShows(-1)\", false, edHowManyTheListShows() <= 1)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Give it a box of its own\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"list\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
+
+        // What is said of it in hand counts its buttons.
+        Assert.Contains("+ (part === \"list\" ? \", room for \" + edHowManyItWouldShow(at) : \"\")", editor, StringComparison.Ordinal);
+
+        // Counted in what the screen showing holds, in hand and in the
+        // tools, and said again when the other screen is shown.
+        Assert.Contains("return many + \" \" + whatAListCounts(many, edTheListIsAGames());", editor, StringComparison.Ordinal);
+        Assert.Contains("+ \" &nbsp;\" + whatAListCounts(edHowManyTheListShows(), edTheListIsAGames()) + \"</div>\";", editor, StringComparison.Ordinal);
+        Assert.Matches(@"function edTheListIsAGames\(\) \{\s*return edWhatHoldsTheList\(\)\.id === ""gameOwn"";", editor);
+        Assert.Matches(@"function edShow\(which\) \{[^}]*\}[^}]*\}\s*wearTheDesign\(\);\s*edDrawChosen\(\);\s*edDrawTools\(\);[^}]*edSay\(\);\s*\}", editor);
+    }
+
+    [Fact]
+    public async Task Where_the_list_was_put_goes_from_arranging_to_this_program_to_a_disc()
+    {
+        string saved = Ask("theDesignWritten(theDesignOf({ design: { list: { left: 100, top: 60, width: 240, height: 300 } } }, true)).replace(/\\s+/g, ' ')");
+        MenuDesign expected = new(List: new DesignList(100, 60, 240, 300));
+
+        Assert.Equal(expected, MenuDesign.Read(saved));
+        Assert.Equal(expected, MenuDesign.Read(expected.Written()));
+
+        // A list alone is a design, and two that differ only in it differ.
+        Assert.NotNull(expected.OrNothingWhenPlain());
+        Assert.NotEqual(expected, new MenuDesign(List: new DesignList(100, 60, 240, 301)));
+        Assert.NotEqual(expected, new MenuDesign());
+
+        // Tidied here by the page's own numbers.
+        Assert.Equal(new DesignList(658, 442, 80, 38), new MenuDesign(List: new DesignList(9999, 9999, 5, 5)).Tidied().List);
+        Assert.Equal(new DesignList(0, 0, 738, 480), new MenuDesign(List: new DesignList(-9, -9, 9999, 9999)).Tidied().List);
+        Assert.Equal(new DesignList(498, 0, 240, 300), new MenuDesign(List: new DesignList(520, 0, 240, 300)).Tidied().List);
+        Assert.Equal(MenuDesign.BesideAList.ToString(CultureInfo.InvariantCulture), Ask("String(BESIDE_THE_BUTTONS)"));
+
+        // And a file that gives no size is read as the page reads it.
+        Assert.Equal(new DesignList(10, 20, 196, 200), MenuDesign.Read("{ \"format\": 1, \"list\": { \"left\": 10, \"top\": 20 } }")!.List);
+
+        // What a disc carries keeps it, whatever else is renamed.
+        Assert.Equal(new DesignList(100, 60, 240, 300), (expected with { Border = "C:/art/b.png" }).Naming(name => "design/1.png").List);
+
+        string disc = await ADiscWith(expected, noFrame: true);
+        string page = File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta"));
+
+        Assert.Contains("list: {left: 100, top: 60, width: 240, height: 300}", page, StringComparison.Ordinal);
+        Assert.Contains("src=\"design.js\"", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Two_quick_presses_on_a_small_button_choose_it_alone()
     {
@@ -1058,7 +1711,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
-            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,"
+            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
@@ -1448,7 +2101,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // own they stay behind, and are there to line up with.
         Assert.Contains("carried = part === \"panel\"", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.heading) { there(\"heading\", theBoxAround(edHeadings())); }", others, StringComparison.Ordinal);
-        Assert.Contains("if (!carried) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
+        Assert.Contains("if (!carried || design.list) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.actions) { there(\"actions\", edActions()); }", others, StringComparison.Ordinal);
 
         // Never the part itself.
@@ -1626,14 +2279,219 @@ public sealed class ArrangingTheMenu : IDisposable
         }
     }
 
+    /// <summary>
+    /// What the arranging page does on a menu stood in for, with the page's
+    /// rules and the rules of arranging as they are shipped. Until this,
+    /// everything in editor.js that reads the page (the press, the drag, the
+    /// tools, the words under the menu) was held by a reading of its source
+    /// for a line of text, and read is not run: nineteen faults planted in
+    /// those handlers on 7 December 2026 were caught by the reading and by
+    /// nothing else.
+    /// </summary>
+    /// <param name="screen">"chooser" for the main menu, "game" for a game's own screen.</param>
+    /// <param name="line">How tall the line about a game's add-ons is, or less than nothing for a page without one.</param>
+    /// <param name="design">The design the disc came with, as the page is handed it.</param>
+    /// <param name="then">What is done, as the body of a function that returns what to say of it.</param>
+    private string AskOfAMenuStoodInFor(string screen, int line, string design, string then)
+    {
+        File.WriteAllText(
+            Path.Combine(_folder, "standin.js"),
+            AMenuStoodInFor
+                .Replace("%LINE%", line.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
+                .Replace("%DESIGN%", design, StringComparison.Ordinal)
+                .Replace("%SCREEN%", screen, StringComparison.Ordinal)
+                .Replace("%THEN%", then, StringComparison.Ordinal),
+            new UTF8Encoding(false));
+
+        return Ask("answer()", "standin.js");
+    }
+
+    /// <summary>
+    /// A menu being arranged, as far as editor.js can tell: things with a
+    /// name, a place and a size, that say what they hold. The stage is 10
+    /// across and 20 down the window, so a place read off the window and
+    /// not off the stage is out by that. Both screens are there and one
+    /// shows, as in the page. What the page itself would do when the design
+    /// changes (wearTheDesign, and the drawing of the chosen box, the lines
+    /// and the cut-away) is left out: the design is what these tests read.
+    /// </summary>
+    private const string AMenuStoodInFor = """
+        var things = {}, held = {}, isShowing = "", LINE = %LINE%;
+
+        function node(id, parent, left, top, wide, high, screen, kind) {
+            things[id] = {
+                id: id, parentNode: parent, className: kind || "", screen: screen || "", wide: wide,
+                offsetWidth: wide, offsetHeight: high, style: {}, innerHTML: "", value: "",
+                getBoundingClientRect: function () { return { left: left, top: top, right: left + wide, bottom: top + high }; },
+                getElementsByTagName: function (tag) { return held[id + " " + tag] || []; },
+                setCapture: function () {}, releaseCapture: function () {}
+            };
+
+            return things[id];
+        }
+
+        function show(which) {
+            var id;
+
+            for (id in things) {
+                if (things[id].screen) {
+                    things[id].offsetWidth = things[id].screen === which ? things[id].wide : 0;
+                }
+            }
+
+            if (things.addOnNote) {
+                things.addOnNote.offsetHeight = which === "game" ? LINE : 0;
+            }
+
+            isShowing = which;
+        }
+
+        (function () {
+            var panel, own, list, below, games = [], addOns = [], at;
+
+            node("stage", null, 10, 20, 760, 480);
+            node("edSays", null, 0, 0, 0, 0);
+            node("edTools", null, 0, 0, 0, 0);
+            node("edGlass", null, 0, 0, 0, 0);
+            panel = node("panel", null, 490, 40, 250, 460);
+
+            // The main menu: the disc's name, "Pick a game" 26 tall over nine
+            // games of which four show, and three buttons under them.
+            node("discName", panel, 510, 70, 200, 30, "chooser");
+            own = node("chooserOwn", panel, 510, 120, 200, 214, "chooser");
+            list = node("gameList", own, 510, 146, 200, 179, "chooser");
+
+            for (at = 0; at !== 9; at++) {
+                games.push(node("game" + at, list, 510, 146 + at * 47, 200, 38, "chooser", "btn"));
+            }
+
+            held["chooserOwn a"] = games;
+            below = node("chooserBelow", panel, 510, 334, 200, 132, "chooser");
+            held["chooserBelow a"] = [
+                node("chooserManual", below, 510, 334, 200, 38, "chooser", "btn"),
+                node("chooserExtras", below, 510, 381, 200, 38, "chooser", "btn"),
+                node("chooserExit", below, 510, 428, 200, 38, "chooser", "btn")];
+
+            // A game's own screen: its name, Install, four add-ons of which
+            // three show, the line about them, and two buttons.
+            node("gameName", panel, 510, 70, 200, 30, "game");
+            own = node("gameOwn", panel, 510, 120, 200, 179, "game");
+            addOns.push(node("install", own, 510, 120, 200, 38, "game", "btn next"));
+            list = node("addOns", own, 510, 167, 200, 132, "game");
+
+            for (at = 0; at !== 4; at++) {
+                addOns.push(node("addOn" + at, list, 510, 167 + at * 47, 200, 38, "game", "btn"));
+            }
+
+            held["gameOwn a"] = addOns;
+            below = node("gameBelow", panel, 510, 304, 200, 150, "game");
+
+            if (LINE >= 0) {
+                node("addOnNote", below, 510, 304, 200, LINE, "game");
+            }
+
+            held["gameBelow a"] = [
+                node("gameBack", below, 510, 345, 200, 38, "game", "btn"),
+                node("gameExit", below, 510, 392, 200, 38, "game", "btn")];
+
+            held["panel a"] = games.concat(addOns, held["chooserBelow a"], held["gameBelow a"]);
+            held["panel h1"] = [things.discName, things.gameName];
+        }());
+
+        // What the page has that editor.js leans on.
+        document = { getElementById: function (id) { return things[id] || null; } };
+        window = { event: null, setTimeout: function () { return 0; }, clearTimeout: function () {} };
+        CORNER_BUTTONS = ["mute", "sums", "discManual", "discExtras", "openDisc"];
+        DISC = { games: [{}, {}], look: {}, design: %DESIGN% };
+        showChooser = function () { show("chooser"); };
+        showGame = function () { show("game"); };
+        theScreenShowing = function () { return isShowing === "chooser" ? "chooserScreen" : "game 0"; };
+
+        // The page's drawing left out, and nothing written to a disc. The
+        // design put on is only read again, as wearTheDesign reads it first.
+        wearTheDesign = function () { DESIGN = theDesignOf(DISC, true); };
+        edDrawChosen = function () {};
+        edDrawLines = function () {};
+        edDrawTheOutside = function () {};
+        edSave = function () {};
+
+        // The pointer, in places on the stage.
+        function point(x, y, how) {
+            how = how || {};
+            window.event = {
+                clientX: x + 10, clientY: y + 20, button: 0, altKey: !!how.alt, shiftKey: !!how.shift,
+                srcElement: how.handle ? { className: "edHandle", id: "edH" + how.handle } : null
+            };
+        }
+
+        function press(x, y, how) { point(x, y, how); edPressed(); }
+        function move(x, y, how) { point(x, y, how); edMoved(); }
+        function letGo() { edLetGo(); }
+        function click(x, y) { press(x, y); letGo(); }
+        function drag(x, y, toX, toY, how) { press(x, y, how); move(toX, toY, how); letGo(); }
+
+        // A number typed into one of the boxes in the tools.
+        function typed(id, value) { things[id] = { value: value }; edTyped(id); }
+
+        // What is said under the menu, as words.
+        function said() {
+            return things.edSays.innerHTML.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/ +/g, " ");
+        }
+
+        // The part of it that is about the part chosen, without the hints.
+        function whatIsSaidOfIt() {
+            return said().split(" Alt:")[0];
+        }
+
+        function theList() {
+            return shown(DISC.design.list);
+        }
+
+        // What the row for the list says of it in the tools.
+        function theRowOfTheList() {
+            var found = /<span>([^<]*)<\/span>The list<\/a>/.exec(things.edTools.innerHTML);
+
+            return found ? found[1] : "no row";
+        }
+
+        // How many the tools say the list shows, and of what.
+        function whatTheToolsSayItShows() {
+            var found = /<label>Shows<\/label>.*?<b>(\d+)<\/b>.*?&nbsp;([a-z-]+)<\/div>/.exec(things.edTools.innerHTML);
+
+            return found ? found[1] + " " + found[2] : "nothing";
+        }
+
+        // A button of the tools found by its words and pressed: what it is
+        // wired to is run, as the page runs it.
+        function pressTheButton(words) {
+            var html = things.edTools.innerHTML, end = html.indexOf("; return false;\">" + words + "</a>"), start;
+
+            if (end === -1) {
+                return "no button says " + words;
+            }
+
+            start = html.lastIndexOf("onclick=\"", end) + 9;
+            eval(html.substring(start, end));
+            return "pressed";
+        }
+
+        show("%SCREEN%");
+        wearTheDesign();
+
+        function answer() {
+            %THEN%
+        }
+        """;
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
-    private string Ask(string expression)
+    private string Ask(string expression, string? alsoReading = null)
     {
         string job = Path.Combine(_folder, "ask.wsf");
 
         File.WriteAllText(
             job,
             "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"design.js\" />\n  <script language=\"JScript\" src=\"editor.js\" />\n"
+                + (alsoReading is null ? "" : "  <script language=\"JScript\" src=\"" + alsoReading + "\" />\n")
                 + "  <script language=\"JScript\">\n"
                 + "    function shown(o) { var k, out = []; if (o === null) { return \"null\"; } if (typeof o !== \"object\") { return String(o); }\n"
                 + "      if (o instanceof Array) { for (k = 0; k < o.length; k++) { out.push(shown(o[k])); } return \"[\" + out.join(\",\") + \"]\"; }\n"
