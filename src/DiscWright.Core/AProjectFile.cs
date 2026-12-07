@@ -107,7 +107,11 @@ public static class AProjectFile
 
                     // Absent in every file written before 2.0.5, which is
                     // the menu as it comes.
-                    Look: TheLookIn(root)),
+                    Look: TheLookIn(root),
+
+                    // Absent in every file written before the menu could be
+                    // arranged, and tidied on its way in like one downloaded.
+                    Design: root.TryGetProperty("MenuDesign", out JsonElement design) ? MenuDesign.Read(design) : null),
 
                 // Version 5. Absent is the automatic setting, which is what
                 // those projects always described.

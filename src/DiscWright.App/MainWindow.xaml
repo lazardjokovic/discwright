@@ -369,6 +369,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <!-- Two buttons, and the row can never crowd again. There
@@ -410,6 +411,21 @@
                             Click="PreviewTheMenu"
                             ToolTip="A set asks first: one window, or one per disc. Every disc carries the manual and the extras."
                             AutomationProperties.AutomationId="PreviewTheMenu" />
+
+                    <!-- The prototype of December 2026: the preview as an
+                         editor. Opens the menu this project would get in a
+                         page where its parts are dragged about, and the
+                         project follows what is arranged there as it is
+                         arranged. In a column of its own, on the same row as
+                         the preview it is the other half of. -->
+                    <Button Grid.Column="2"
+                            Content="Arrange the menu..."
+                            Style="{StaticResource Ordinary}"
+                            Margin="8,0,0,0"
+                            IsEnabled="{Binding CanPreview}"
+                            Click="ArrangeTheMenu"
+                            ToolTip="Move the menu's parts with the mouse, give it a border, dress its buttons. Everything you arrange is kept as you arrange it."
+                            AutomationProperties.AutomationId="ArrangeTheMenu" />
                 </Grid>
 
                 <!-- A drop target as well as a panel, discwright#98: the

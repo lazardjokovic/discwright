@@ -3377,6 +3377,58 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(height, Ask($"String(aBoxOfWholeLines({room}, 18, 16))"));
     }
 
+    [Theory]
+    [InlineData(68, 38, 8, "38")]     // the stone design, 7 December 2026: one and a half games
+    [InlineData(84, 38, 8, "84")]     // exactly two
+    [InlineData(83, 38, 8, "38")]     // one pixel short of two is one
+    [InlineData(203, 38, 9, "179")]   // a plain menu of eight games above a manual, extras and Exit: four
+    [InlineData(47, 36, 8, "36")]     // the least the room is ever said to be
+    [InlineData(47, 64, 30, "64")]    // the tallest button a design may ask for still shows whole
+    [InlineData(0, 38, 9, "38")]
+    [InlineData(206, 38, 0, "190")]   // buttons with no gap between them
+    public void A_list_cut_short_ends_on_a_whole_button(int room, int button, int gap, string height)
+    {
+        Assert.Equal(height, Ask($"String(aListOfWholeButtons({room}, {button}, {gap}))"));
+    }
+
+    [Theory]
+    [InlineData(68, 38, 8, 16, "16")]   // the stone design: sixteen short of a second game, and it gets them
+    [InlineData(67, 38, 8, 16, "0")]    // seventeen short, and the foot is left alone
+    [InlineData(84, 38, 8, 16, "0")]    // whole already, and a third is far off
+    [InlineData(80, 38, 8, 16, "4")]    // only what it is short by, never the whole sixteen
+    [InlineData(203, 38, 9, 16, "0")]   // the plain menu: a fifth game is twenty-three away
+    [InlineData(68, 38, 8, 0, "0")]     // nothing to lend
+    [InlineData(68, 38, 8, -5, "0")]
+    [InlineData(30, 38, 8, 16, "8")]    // not even one fits, and the foot makes it one
+    public void The_foot_of_the_panel_lends_a_list_what_one_more_whole_button_is_short_by(int room, int button, int gap, int most, string lent)
+    {
+        Assert.Equal(lent, Ask($"String(whatTheFootLends({room}, {button}, {gap}, {most}))"));
+    }
+
+    [Theory]
+    [InlineData(68, 68, 16, "16")]
+    [InlineData(47, 34, 16, "3")]     // the scroll design: thirteen over already
+    [InlineData(47, 20, 16, "0")]
+    [InlineData(47, -100, 16, "0")]
+    public void The_foot_lends_less_when_the_list_already_stands_in_it(int room, int real, int most, string left)
+    {
+        Assert.Equal(left, Ask($"String(theFootHasToLend({room}, {real}, {most}))"));
+    }
+
+    [Fact]
+    public void The_page_cuts_a_list_to_whole_buttons_and_lends_it_the_foot()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        Assert.Contains("lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));", page, StringComparison.Ordinal);
+        Assert.Contains("list.style.height = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere()) + \"px\";", page, StringComparison.Ordinal);
+
+        // The line under the screen keeps its room: what the list was lent
+        // is added back before it is measured.
+        Assert.Contains("room = panel - 28 + lent - under.offsetTop;", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("list.style.height = room + \"px\";", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_page_gives_the_line_a_box_of_whole_lines()
     {

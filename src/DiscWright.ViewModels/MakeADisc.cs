@@ -416,6 +416,86 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>
+    /// Writes the menu with the page it is arranged in beside it, and says
+    /// where that page is, or nothing when it could not be written.
+    /// </summary>
+    /// <remarks>
+    /// The prototype of December 2026. The same preview as
+    /// <see cref="PreviewTheMenu"/>, by the same steps, so what is arranged is
+    /// the menu this project would really get: its games, its picture, its
+    /// font. What somebody arranges comes back through
+    /// <see cref="TakeTheDesign"/>.
+    /// </remarks>
+    public string? ArrangeTheMenu(string into)
+    {
+        if (!CanPreview)
+        {
+            return null;
+        }
+
+        ItWentWrong = AChosenFileIsGone();
+
+        if (ItWentWrong is not null)
+        {
+            Tell(nameof(ItWentWrong));
+            return null;
+        }
+
+        string? page = null;
+
+        try
+        {
+            switch (_machine.Preview.WriteToArrange(AsAProject(), Medium, _machine.HowBigIs, into))
+            {
+                case Outcome<IReadOnlyList<string>>.Ok(IReadOnlyList<string> where) when where.Count > 0:
+                    page = System.IO.Path.Combine(
+                        System.IO.Path.GetDirectoryName(where[0]) ?? into, WhatArrangesIsCalled);
+                    break;
+
+                case Outcome<IReadOnlyList<string>>.No refused:
+                    ItWentWrong = refused.Refusal;
+                    break;
+            }
+        }
+        catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
+        {
+            // The same files as a preview, and the same ways for one of them
+            // to have gone since it was chosen.
+            ItWentWrong = Refusals.SomethingNobodyExpected(
+                "writing the menu to arrange", nobodyExpected.Message);
+        }
+
+        Tell(nameof(ItWentWrong));
+
+        return page;
+    }
+
+    /// <summary>The page a menu is arranged in, beside the menu. MenuWriter says the same, a layer below.</summary>
+    public const string WhatArrangesIsCalled = "arrange.hta";
+
+    /// <summary>
+    /// Takes what somebody arranged, as the page saved it, into the project.
+    /// </summary>
+    /// <remarks>
+    /// Read and tidied by <see cref="MenuDesign.Read(string?)"/>, so whatever
+    /// the file holds the project gets a design that fits a menu or none. A
+    /// file that arranges nothing takes the design off, which is what Start
+    /// again in that page means.
+    /// </remarks>
+    public void TakeTheDesign(string? saved)
+    {
+        Switch(Options with { Design = MenuDesign.Read(saved) }, nameof(IsArranged));
+
+        // Whether there is anything to start again from may have changed
+        // with it.
+        Tell(nameof(HasAnythingOnIt));
+        Tell(nameof(CanStartAgain));
+    }
+
+    /// <summary>Whether this project's menu was arranged by hand.</summary>
+    public bool IsArranged => Options.Design is not null;
+
+    /// <summary>
     /// Which version this is, for the corner of the window.
     /// </summary>
     /// <remarks>
@@ -4000,7 +4080,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _games.Count > 0 || Label.Length > 0 || Made is not null || _artwork is not null
         || _manual is not null || _extrasFolder is not null || _music is not null
         || _moveSound is not null || _pressSound is not null
-        || _loose.Count > 0;
+        || _loose.Count > 0
+
+        // An arrangement is somebody's afternoon as much as a cover is, and
+        // Start a new disc is the one thing that takes it off.
+        || Options.Design is not null;
 
     /// <summary>
     /// Whether starting again would change anything.
@@ -4113,6 +4197,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // how this person likes their menus, and stays.
         MenuHeading = string.Empty;
         Tell(nameof(MenuHeading));
+
+        // What was arranged goes with the artwork it was arranged around. It
+        // stayed, the way the look's ticks stay, and the next disc was built
+        // wearing the last one's border and its logo: found on 7 December
+        // 2026 holding a disc started again against one never arranged.
+        TakeTheDesign(null);
 
         Label = string.Empty;
 

@@ -47,6 +47,7 @@ public sealed class DiscBuilder(
         new CopyTheMenusSoundsStep(),
         new WriteTheAutorunStep(),
         new CopyTheArtworkStep(images, fonts),
+        new CopyTheDesignStep(System.IO.File.Exists, images),
         new WriteTheMenuStep(fonts: fonts, pictures: images),
         new WriteTheChecksumsStep(files, hasher)
     ];

@@ -46,6 +46,32 @@ public interface IImages
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null);
 
     /// <summary>
+    /// Writes a picture again from its pixels alone, as the kind of picture
+    /// the destination's name says. False when it cannot be read as a
+    /// picture, or is far too big to be part of a menu: nothing is written.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// For the pictures of a menu's design, which may have come from a part
+    /// or a template somebody else made. A disc's menu is drawn by the old
+    /// Internet Explorer engine on every machine the disc is put into, and
+    /// what that engine is handed should be a file this program wrote: the
+    /// pixels and nothing else, with no notes, nothing after the end and
+    /// nothing odd about how it is put together.
+    /// </para>
+    /// <para>
+    /// Copied as it is by default, which is what anything that has not been
+    /// taught to read pictures can do.
+    /// </para>
+    /// </remarks>
+    bool WriteAgain(string source, string destination)
+    {
+        File.Copy(source, destination, overwrite: true);
+
+        return true;
+    }
+
+    /// <summary>
     /// How a picture moves, or nothing when it is still: an animated GIF or
     /// WebP. See <see cref="MovingBackground"/>.
     /// </summary>

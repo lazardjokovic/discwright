@@ -22,6 +22,28 @@ namespace DiscWright.Staging;
 /// </remarks>
 public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFonts? fonts = null) : IShowTheMenu
 {
+    /// <summary>
+    /// Whether the first disc's menu also gets the page it is arranged in.
+    /// Set by whoever is about to open that page rather than the menu.
+    /// </summary>
+    public bool ToArrange { get; set; }
+
+    public Outcome<IReadOnlyList<string>> WriteToArrange(
+        DiscProject project, Medium medium, Func<string, long> sizeOf, string into)
+    {
+        bool was = ToArrange;
+        ToArrange = true;
+
+        try
+        {
+            return Write(project, medium, sizeOf, into);
+        }
+        finally
+        {
+            ToArrange = was;
+        }
+    }
+
     /// <summary>Where the menu sits, on a disc and here.</summary>
     private const string Folder = "AUTORUN";
 
@@ -115,7 +137,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
                 // carries the tune and every disc's menu plays it, and three
                 // windows opening at once and playing the same bar over each
                 // other is not a preview of anything.
-                foreach (IBuildStep step in TheSteps(theFirst))
+                foreach (IBuildStep step in TheSteps(theFirst, ToArrange && theFirst))
                 {
                     if (step.AppliesTo(context))
                     {
@@ -177,15 +199,16 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
     /// <summary>What stands where a hash would be, in a list written from a plan with nothing read.</summary>
     private static readonly string NoHash = new('0', 64);
 
-    private IBuildStep[] TheSteps(bool theFirst) =>
+    private IBuildStep[] TheSteps(bool theFirst, bool toArrange) =>
     [
         new CopyTheArtworkStep(pictures, fonts),
+        new CopyTheDesignStep(System.IO.File.Exists, pictures),
         .. theFirst ? new IBuildStep[] { new CopyTheMusicStep() } : [],
 
         // The sounds in every window, unlike the music: each answers its own
         // keys and pointer, and one playing is not another playing over it.
         new CopyTheMenusSoundsStep(),
-        new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures)
+        new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures, toArrange: toArrange)
     ];
 
     /// <summary>
@@ -236,4 +259,13 @@ public interface IShowTheMenu
     /// </remarks>
     Outcome<IReadOnlyList<string>> Write(
         DiscProject project, Medium medium, Func<string, long> sizeOf, string into);
+
+    /// <summary>
+    /// The same, with the page the first disc's menu is arranged in written
+    /// beside it. Whoever cannot write that page writes the menus alone, and
+    /// the window finds no page to open and says so.
+    /// </summary>
+    Outcome<IReadOnlyList<string>> WriteToArrange(
+        DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+        Write(project, medium, sizeOf, into);
 }

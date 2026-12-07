@@ -185,6 +185,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        // A page still open to arrange the disc that was here would go on
+        // handing what it saves to the disc now opened.
+        LetGoOfThePageBeingArranged();
+
         // Opened even when something is missing, and the screen says what.
         // Refusing a whole disc over one game somebody moved would be a poor
         // answer to the commonest thing that happens to a project a year
@@ -1056,6 +1060,135 @@ public partial class MainWindow : Window
     /// approximation of it in a browser.
     /// </para>
     /// </remarks>
+    /// <summary>
+    /// Opens the menu this project would get in the page it is arranged in,
+    /// and takes what was arranged into the project when that page closes.
+    /// </summary>
+    /// <remarks>
+    /// The prototype of December 2026. The page keeps every change in a file
+    /// beside itself as it is made, so nothing here waits on a Save: when the
+    /// page's window has gone the file is read, once, and the design in it is
+    /// the project's. Read on this window's own thread, because the project
+    /// is its.
+    /// </remarks>
+    private void ArrangeTheMenu(object sender, RoutedEventArgs e)
+    {
+        string into = Path.Combine(
+            Path.GetTempPath(),
+            WhereAPreviewGoes.TheFolderTheyAllGoIn,
+            _screen.WhereAPreviewWouldGo);
+
+        // What an earlier page arranged is taken before its folder is emptied.
+        StopFollowingWhatIsArranged();
+        _previews.CloseTheLast();
+
+        System.Windows.Input.Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;
+        string? page;
+
+        try
+        {
+            page = _screen.ArrangeTheMenu(into);
+        }
+        finally
+        {
+            System.Windows.Input.Mouse.OverrideCursor = null;
+        }
+
+        if (_screen.ItWentWrong is Refusal refusal)
+        {
+            Explain(refusal);
+            return;
+        }
+
+        if (page is null || !File.Exists(page))
+        {
+            return;
+        }
+
+        _arranged ??= new WhatIsBeingArranged(_screen.TakeTheDesign);
+        _arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
+
+        int thisTime = ++_timesArranged;
+
+        try
+        {
+            // Through the one that remembers every preview's window, so the
+            // next preview closes this one like any other.
+            _previews.Open(page, () => Dispatcher.BeginInvoke(() =>
+            {
+                // Its window has gone. Unless another has been opened since,
+                // which is then the one being followed.
+                if (thisTime == _timesArranged)
+                {
+                    StopFollowingWhatIsArranged();
+                }
+            }));
+        }
+        catch (Exception wrong) when (wrong is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            StopFollowingWhatIsArranged();
+
+            MessageBox.Show(
+                this,
+                "The menu was written but nothing would open it to be arranged. It is in:"
+                    + Environment.NewLine + Environment.NewLine + into,
+                "DiscWright",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+
+            return;
+        }
+
+        _whileArranging ??= new System.Windows.Threading.DispatcherTimer(
+            TimeSpan.FromMilliseconds(700),
+            System.Windows.Threading.DispatcherPriority.Background,
+            (_, _) => _arranged?.Look(),
+            Dispatcher);
+
+        _whileArranging.Start();
+    }
+
+    /// <summary>
+    /// What follows the file the page being arranged saves into, and hands
+    /// each change to the project. Made the first time a menu is arranged.
+    /// </summary>
+    private WhatIsBeingArranged? _arranged;
+
+    /// <summary>How many times a menu has been opened to arrange, to tell the last one's closing from an earlier one's.</summary>
+    private int _timesArranged;
+
+    /// <summary>When to look: now and then while the page is open. Looking is <see cref="WhatIsBeingArranged"/>'s.</summary>
+    private System.Windows.Threading.DispatcherTimer? _whileArranging;
+
+    /// <summary>One last look, and no more: before the folder it is in is emptied, and when the page has gone.</summary>
+    private void StopFollowingWhatIsArranged()
+    {
+        _arranged?.Stop();
+        _whileArranging?.Stop();
+    }
+
+    /// <summary>
+    /// Stops following a page that is arranging the disc on the window and
+    /// closes it, before another disc takes the window.
+    /// </summary>
+    /// <remarks>
+    /// Left open, the page went on being followed, and the next thing saved
+    /// in it was handed to whichever disc was on the window by then: one
+    /// opened from a file, or an empty one after Start a new disc. Only when
+    /// a page is being followed, so nobody who never arranges loses a preview
+    /// they had open.
+    /// </remarks>
+    private void LetGoOfThePageBeingArranged()
+    {
+        if (_arranged is not { IsFollowing: true })
+        {
+            return;
+        }
+
+        StopFollowingWhatIsArranged();
+        _previews.CloseTheLast();
+    }
+
     private void PreviewTheMenu(object sender, RoutedEventArgs e)
     {
         string into = Path.Combine(
@@ -1065,7 +1198,9 @@ public partial class MainWindow : Window
 
         // The last preview's windows go first: they show the disc as it was,
         // and one still playing its tune holds a file in the folder this
-        // preview is about to empty (discwright#98, 15 November).
+        // preview is about to empty (discwright#98, 15 November). And what
+        // was being arranged is taken first, so this preview shows it.
+        StopFollowingWhatIsArranged();
         _previews.CloseTheLast();
 
         // The pointer says it is working. A background that moves has each of
@@ -1266,6 +1401,9 @@ public partial class MainWindow : Window
         {
             return;
         }
+
+        // The same, for a page arranging the disc that is going.
+        LetGoOfThePageBeingArranged();
 
         _screen.StartAgain();
     }

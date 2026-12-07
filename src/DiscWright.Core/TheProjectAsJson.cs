@@ -233,6 +233,14 @@ public static class TheProjectAsJson
             writing.WriteBoolean("IsoOnly", project.Options.OnlyTheImage);
             writing.WriteBoolean("ADiscForEachGame", project.Options.ADiscForEachGame);
 
+            // Only when somebody arranged the menu. Every picture is named
+            // where it is on this machine, as the background and the font are.
+            if (project.Options.Design is MenuDesign design)
+            {
+                writing.WritePropertyName("MenuDesign");
+                design.WriteTo(writing);
+            }
+
             // Only when somebody chose one. A file without it is a menu in
             // one of the faces every Windows has, as every menu was.
             if (art?.MenuFontPath is string font)

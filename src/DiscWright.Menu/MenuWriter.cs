@@ -37,6 +37,12 @@ public static class MenuWriter
 
     private static readonly byte[] TheOwnIcon = Bytes("menu.ico");
 
+    private static readonly string TheArranging = Resource("editor.js");
+
+    private static readonly string TheDesigning = Resource("design.js");
+
+    private static readonly byte[] TheShaper = Bytes("shape.exe");
+
     /// <summary>The logic, identical on every disc.</summary>
     public static string MenuScript() => Script;
 
@@ -49,6 +55,31 @@ public static class MenuWriter
     /// disc will ever ask for.
     /// </remarks>
     public static byte[] TheIconToFallBackOn() => TheOwnIcon;
+
+    /// <summary>
+    /// What a preview is arranged with. Beside a preview somebody opened to
+    /// arrange, and never on a disc: a disc's menu is not for changing.
+    /// </summary>
+    public static string TheScriptThatArranges() => TheArranging;
+
+    /// <summary>
+    /// The small program that cuts a menu's window to the outline of its
+    /// border, for a design that asked. Its source is beside it, Shaper.cs.
+    /// </summary>
+    public static byte[] WhatShapesTheWindow() => TheShaper;
+
+    /// <summary>
+    /// Everything a page does with a design, in a file of its own. Beside a
+    /// page only when its menu was arranged or is being: a disc nobody
+    /// arranged does not carry it, and menu.js is the same without it.
+    /// </summary>
+    public static string TheScriptOfADesign() => TheDesigning;
+
+    /// <summary>What that file is called, beside the menu.</summary>
+    public const string TheScriptOfADesignIsCalled = "design.js";
+
+    /// <summary>What the page a preview is arranged in is called, beside the menu.</summary>
+    public const string ThePageThatArranges = "arrange.hta";
 
     /// <summary>
     /// The launcher that sits at the top of the disc, for when AutoRun is off.
@@ -169,6 +200,21 @@ public static class MenuWriter
             // The same: how wide a button is, from the step chosen, for how
             // many letters a name keeps before it is cut.
             ("buttonWidth", MenuColumnWidths.For(look.ColumnWidth).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
+
+        // Where the parts sit when somebody arranged them. Not written at all
+        // for a menu nobody arranged, so such a disc's page is the page it
+        // always was. Tidied here too, the last place before the disc.
+        if (facts.Design?.Tidied().OrNothingWhenPlain() is MenuDesign design)
+        {
+            data.Append("    design: ").Append(TheDesign(design)).Append(",\n");
+        }
+
+        // Only the page a preview is arranged in says so, and the page
+        // believes it only when it is not on a disc.
+        if (facts.Arranging && !facts.OnlyOneAtATime)
+        {
+            data.Append("    arranging: true,\n");
+        }
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(
                 ("name", JScript.Literal(game.Name)),
@@ -189,7 +235,21 @@ public static class MenuWriter
                 ("addOns", JScript.ArrayOf(game.AddOns.Select(AnAddOn))))))).Append('\n');
         data.Append('}');
 
+        // The page somebody arranges has a frame whatever the menu will have:
+        // it is a tool's window, moved and closed like one.
+        bool arranging = facts.Arranging && !facts.OnlyOneAtATime;
+
         return Template
+            // Asked for only by a page with a design to draw. Without the
+            // line the page is the menu as it always was: see DESIGNED there.
+            .Replace(
+                "%%DESIGN%%",
+                facts.Design is not null || arranging ? "<script language=\"JScript\" src=\"design.js\"></script>" : string.Empty,
+                StringComparison.Ordinal)
+            .Replace(
+                "%%EDITOR%%",
+                arranging ? "<script language=\"JScript\" src=\"editor.js\"></script>" : string.Empty,
+                StringComparison.Ordinal)
             .Replace("%%TITLE%%", Markup(facts.GameName), StringComparison.Ordinal)
             .Replace("%%APPNAME%%", Markup(facts.ApplicationName), StringComparison.Ordinal)
             // The picture the menu is drawn on, the colour instead, or
@@ -233,8 +293,8 @@ public static class MenuWriter
             // The window's title bar and its edge, which only the tag at
             // the top of the page can take off: mshta reads it once, before
             // the page has a script to ask.
-            .Replace("%%CAPTION%%", (facts.Look ?? MenuLook.Plain).NoFrame ? "no" : "yes", StringComparison.Ordinal)
-            .Replace("%%BORDER%%", (facts.Look ?? MenuLook.Plain).NoFrame ? "none" : "thin", StringComparison.Ordinal)
+            .Replace("%%CAPTION%%", (facts.Look ?? MenuLook.Plain).NoFrame && !arranging ? "no" : "yes", StringComparison.Ordinal)
+            .Replace("%%BORDER%%", (facts.Look ?? MenuLook.Plain).NoFrame && !arranging ? "none" : "thin", StringComparison.Ordinal)
             // What the heading and the buttons are written in. Tidied here
             // as well, the last place before the disc, so only ever six hex
             // figures reach the page's style.
@@ -278,6 +338,132 @@ public static class MenuWriter
             .Replace("%%ICON%%", Markup(facts.Icon), StringComparison.Ordinal)
             .Replace("%%PRIMARY%%", Markup(facts.PrimaryButton), StringComparison.Ordinal)
             .Replace("%%DATA%%", data.ToString(), StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A design as the page carries it: numbers, a few words, colours and the
+    /// names of files, each written by this program from a design it tidied.
+    /// </summary>
+    private static string TheDesign(MenuDesign design)
+    {
+        List<(string Name, string Value)> parts = [];
+
+        if (design.Border is string border)
+        {
+            parts.Add(("border", JScript.Literal(border)));
+        }
+
+        if (design.Shaped)
+        {
+            parts.Add(("shaped", "true"));
+        }
+
+        if (design.Panel is DesignPanel panel)
+        {
+            parts.Add(("panel", JScript.Fields(
+                ("left", JScript.Number(panel.Left)),
+                ("top", JScript.Number(panel.Top)),
+                ("width", JScript.Number(panel.Width)),
+                ("height", JScript.Number(panel.Height)),
+                ("colour", JScript.Literal(panel.Colour)),
+                ("opacity", JScript.Number(panel.Opacity)))));
+        }
+
+        if (design.HeadingAlign != DesignAlign.Left)
+        {
+            parts.Add(("headingAlign", JScript.Literal(MenuDesign.InAWord(design.HeadingAlign))));
+        }
+
+        if (design.Buttons is DesignButtons buttons)
+        {
+            parts.Add(("buttons", JScript.Fields(
+                ("height", JScript.Number(buttons.Height)),
+                ("gap", JScript.Number(buttons.Gap)),
+                ("align", JScript.Literal(MenuDesign.InAWord(buttons.Align))),
+                ("picture", JScript.Literal(buttons.Picture ?? string.Empty)),
+                ("pictureLit", JScript.Literal(buttons.PictureLit ?? string.Empty)),
+                ("colour", JScript.Literal(buttons.Colour)),
+                ("opacity", JScript.Number(buttons.Opacity)),
+                ("edge", JScript.Literal(buttons.Edge ?? "none")))));
+        }
+
+        if (design.Corner is DesignCorner corner)
+        {
+            parts.Add(("corner", JScript.Fields(
+                ("left", JScript.Number(corner.Left)),
+                ("top", JScript.Number(corner.Top)),
+                ("column", corner.Column ? "true" : "false"))));
+        }
+
+        if (design.WindowButtons is DesignPlace windowButtons)
+        {
+            parts.Add(("windowButtons", JScript.Fields(
+                ("left", JScript.Number(windowButtons.Left)),
+                ("top", JScript.Number(windowButtons.Top)))));
+        }
+
+        parts.Add(("pictures", JScript.ArrayOf(design.PicturesOrNone.Select(picture => JScript.Fields(
+            ("file", JScript.Literal(picture.File)),
+            ("left", JScript.Number(picture.Left)),
+            ("top", JScript.Number(picture.Top)),
+            ("width", JScript.Number(picture.Width)),
+            ("height", JScript.Number(picture.Height)))))));
+
+        if (design.Icons is DesignIcons icons)
+        {
+            parts.Add(("icons", JScript.Fields([.. icons.ByName
+                .Where(each => each.Icon is not null)
+                .Select(each => (each.Name, AnIcon(each.Icon!)))])));
+        }
+
+        if (design.Heading is DesignHeading heading)
+        {
+            parts.Add(("heading", JScript.Fields(
+                ("left", JScript.Number(heading.Left)),
+                ("top", JScript.Number(heading.Top)),
+                ("width", JScript.Number(heading.Width)))));
+        }
+
+        if (design.Actions is DesignActions actions)
+        {
+            parts.Add(("actions", JScript.Fields(
+                ("left", JScript.Number(actions.Left)),
+                ("top", JScript.Number(actions.Top)),
+                ("width", JScript.Number(actions.Width)),
+                ("row", actions.Row ? "true" : "false"))));
+        }
+
+        if (design.Exit is DesignExit exit)
+        {
+            parts.Add(("exit", JScript.Fields(
+                ("left", JScript.Number(exit.Left)),
+                ("top", JScript.Number(exit.Top)),
+                ("width", JScript.Number(exit.Width)))));
+        }
+
+        return JScript.Fields([.. parts]);
+    }
+
+    /// <summary>One small button as the page carries it: a place only when it has one of its own.</summary>
+    private static string AnIcon(DesignIcon icon)
+    {
+        List<(string Name, string Value)> parts = [];
+
+        if (icon.Picture is string picture)
+        {
+            parts.Add(("picture", JScript.Literal(picture)));
+            parts.Add(("pictureLit", JScript.Literal(icon.PictureLit ?? string.Empty)));
+            parts.Add(("pictureOff", JScript.Literal(icon.PictureOff ?? string.Empty)));
+            parts.Add(("size", JScript.Number(icon.Size)));
+        }
+
+        if (icon.Place is DesignPlace place)
+        {
+            parts.Add(("left", JScript.Number(place.Left)));
+            parts.Add(("top", JScript.Number(place.Top)));
+        }
+
+        return JScript.Fields([.. parts]);
     }
 
     /// <summary>
@@ -454,6 +640,13 @@ public static class MenuWriter
 /// <param name="Manual">Where the manual is on the disc, or nothing.</param>
 /// <param name="Extras">Where the extras folder is, or nothing.</param>
 /// <param name="Look">How the menu is laid out, or nothing for the menu as it comes.</param>
+/// <param name="Design">
+/// Where the menu's parts sit when somebody arranged them, with every file
+/// named as the page will ask for it, or nothing for the menu as it comes.
+/// </param>
+/// <param name="Arranging">
+/// Whether this page is the one a preview is arranged in. Never on a disc.
+/// </param>
 /// <param name="CarriesAChecksumList">
 /// Whether the disc is being made with a checksum list, which is what the
 /// check button checks against.
@@ -483,7 +676,9 @@ public sealed record MenuFacts(
     string? PressSound = null,
     IReadOnlyList<string>? BackdropPictures = null,
     IReadOnlyList<int>? BackdropTimes = null,
-    int BackdropLoops = 0)
+    int BackdropLoops = 0,
+    MenuDesign? Design = null,
+    bool Arranging = false)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

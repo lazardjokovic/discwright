@@ -42,6 +42,8 @@
     selection="no" />
 
 <script language="JScript" src="menu.js"></script>
+%%DESIGN%%
+%%EDITOR%%
 
 <script language="JScript">
 // Everything that differs from one disc to the next. menu.js is identical on
@@ -79,10 +81,33 @@ function theDisc() {
 // only then resizes: measured on a real CD-RW at 4793 ms showing 1440x753, then
 // 7402 ms before the menu appeared at 760x480. Two and a half seconds of a
 // wrong-sized empty window, every time a disc went in.
-window.resizeTo(760, 480);
-window.moveTo(
-    Math.max(0, Math.floor((screen.availWidth - 760) / 2)),
-    Math.max(0, Math.floor((screen.availHeight - 480) / 2)));
+//
+// Somebody arranging the menu has it in a larger window, with what they
+// arrange it with beside it. And a menu that will take the shape of its
+// border waits off the screen until it has: see takeTheShapeOfTheBorder.
+var ARRANGING = DISC.arranging === true && DISC.onADisc !== true;
+var WINDOW_WIDE = ARRANGING ? 1080 : 760;
+var WINDOW_HIGH = ARRANGING ? 600 : 480;
+
+// Whether design.js was read. It is beside the page only when the menu was
+// arranged or is being, and a page without it is the menu as it always was:
+// nothing below asks it for anything unless this is true.
+var DESIGNED = typeof wearTheDesign === "function";
+
+if (DESIGNED) {
+    takeTheDesignSavedBesideThePage();
+}
+
+var DESIGN = DESIGNED ? theDesignOf(DISC, DISC.onADisc !== true) : null;
+var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
+
+window.resizeTo(WINDOW_WIDE, WINDOW_HIGH);
+
+if (SHAPED) {
+    window.moveTo(-4000, -4000);
+} else {
+    putTheWindowInTheMiddle();
+}
 
 // The icon, set from here as well as asked for in the tag above.
 //
@@ -105,12 +130,16 @@ function fitTheWindow() {
         var viewport = document.documentElement && document.documentElement.clientHeight
             ? document.documentElement
             : document.body;
-        var fit = sizeToShowAllOf(760, 480, viewport.clientWidth, viewport.clientHeight);
+        var fit = sizeToShowAllOf(WINDOW_WIDE, WINDOW_HIGH, viewport.clientWidth, viewport.clientHeight);
 
         window.resizeTo(fit.width, fit.height);
-        window.moveTo(
-            Math.max(0, Math.floor((screen.availWidth - fit.width) / 2)),
-            Math.max(0, Math.floor((screen.availHeight - fit.height) / 2)));
+
+        // Not while it waits off the screen for its shape.
+        if (!SHAPED) {
+            window.moveTo(
+                Math.max(0, Math.floor((screen.availWidth - fit.width) / 2)),
+                Math.max(0, Math.floor((screen.availHeight - fit.height) / 2)));
+        }
     } catch (cannotSize) {
         // Nothing turns on it. A window with its bottom under the frame still
         // works, which is how every disc before this one worked.
@@ -142,13 +171,14 @@ function placeTheCornerButtons() {
     for (i = 0; i < CORNER_BUTTONS.length; i++) {
         button = document.getElementById(CORNER_BUTTONS[i]);
 
-        if (button && button.style.display === "block") {
+        // One a design put somewhere of its own is not in the row.
+        if (button && button.style.display === "block" && !(DESIGNED && anIconSitsApart(DESIGN, CORNER_BUTTONS[i]))) {
             showing.push(button);
         }
     }
 
     for (i = 0; i < showing.length; i++) {
-        at = whereACornerButtonGoes(DISC.look, i, showing.length);
+        at = whereACornerButtonGoes(DISC.look, i, showing.length, DESIGN);
         showing[i].style.left = at.left + "px";
         showing[i].style.top = at.top + "px";
     }
@@ -176,6 +206,11 @@ function showTheWindowsOwnWayOut() {
 
     // Clear of the cross, when the list is the thing under it.
     document.getElementById("panel").style.paddingTop = howFarDownTheListStarts(DISC.look) + "px";
+
+    // Somebody arranging the menu moves its parts by the picture, not the window.
+    if (ARRANGING) {
+        return;
+    }
 
     var stage = document.getElementById("stage");
 
@@ -273,6 +308,32 @@ function wearTheRightIcon() {
     }
 }
 
+function putTheWindowInTheMiddle() {
+    try {
+        window.moveTo(
+            Math.max(0, Math.floor((screen.availWidth - WINDOW_WIDE) / 2)),
+            Math.max(0, Math.floor((screen.availHeight - WINDOW_HIGH) / 2)));
+    } catch (cannotMove) {
+    }
+}
+
+// The room what sits under a list takes from it: its height and the gap
+// above it, or none when a design put it in a box of its own somewhere else.
+// None either when Exit was put somewhere else and nothing is left under
+// the list: the gap alone would be kept for a button that is not there.
+function theRoomTakenUnderAList(below) {
+    if (DESIGNED && theExitSitsApart(DESIGN) && below.offsetHeight === 0) {
+        return 0;
+    }
+
+    return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();
+}
+
+// The 9 pixels under a button, unless a design said another gap.
+function theGapUnderAButtonHere() {
+    return DESIGNED ? theGapUnderAButton(DESIGN) : 9;
+}
+
 function start() {
     // Before anything is drawn, so that no button can be pressed in a
     // preview before the script has been told it is one.
@@ -283,13 +344,21 @@ function start() {
     fitTheWindow();
     wearTheRightIcon();
     putTheListOnItsSide();
-    startTheMusic();
+
+    // No tune while somebody arranges: it is a tool's window then.
+    if (!ARRANGING) {
+        startTheMusic();
+    }
     loadTheSounds();
     startTheBackground();
     showTheCheck();
     showTheWayIntoTheDisc();
     showTheWindowsOwnWayOut();
     placeTheCornerButtons();
+    if (DESIGNED) {
+        wearTheDesign();
+        takeTheShapeOfTheBorder();
+    }
 
     document.title = discTitle(DISC.game, DISC.discNumber, DISC.discsInSet);
 
@@ -318,6 +387,11 @@ function start() {
         document.addEventListener("click", function (pressed) { aPressWasHeard(pressed.target); }, true);
     } else {
         document.attachEvent("onclick", function () { aPressWasHeard(window.event.srcElement); });
+    }
+
+    // Last, when the menu is all there to be arranged.
+    if (ARRANGING && typeof startArranging === "function") {
+        startArranging();
     }
 }
 
@@ -786,7 +860,7 @@ function fitTheGameList() {
 function fitAboveWhatIsBelow(listId, belowId) {
     var list = document.getElementById(listId);
     var below = document.getElementById(belowId);
-    var room;
+    var room, real, button, lent = 0;
 
     var under = document.getElementById("underAll");
     var panel = document.getElementById("panel").clientHeight;
@@ -799,20 +873,29 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // can run to many lines. Left out, a full list pushed them off the
     // bottom of the panel with the result of the disc check in them
     // (discwright#98, 15 November).
-    room = chooserListRoom(panel, 28, list.offsetTop, below.offsetHeight + 9 + (under.offsetHeight || 0));
+    real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - (under.offsetHeight || 0);
+    room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + (under.offsetHeight || 0));
 
-    // Cut short, a list ends in the middle of a button, whose own 9 pixels
-    // underneath are scrolled away with it. The 9 the room was worked out
-    // with goes under the list instead, so what follows sits as far below the
-    // cut as it would below a whole button, rather than touching it.
+    // Cut short, a list ends on a whole button, never in the middle of one:
+    // see aListOfWholeButtons. Its last button's own gap underneath is
+    // scrolled away with the rest, so the gap the room was worked out with
+    // goes under the list instead, and what follows sits as far below it as
+    // it would below any button. And up to sixteen of the twenty-eight empty
+    // pixels at the foot of the panel go to the list when they buy it one
+    // more whole button: see whatTheFootLends. Less of them when the list
+    // already stands in the foot, having been given one game's worth with
+    // no room for it.
     if (list.scrollHeight > room) {
-        list.style.height = room + "px";
-        list.style.marginBottom = "9px";
+        button = (list.firstChild && list.firstChild.offsetHeight) || 38;
+        lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));
+        list.style.height = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere()) + "px";
+        list.style.marginBottom = theGapUnderAButtonHere() + "px";
     }
 
     // And whatever the screen leaves goes to them, scrolling past it, so a
-    // long line never runs off the panel either. Two lines at least.
-    room = panel - 28 - under.offsetTop;
+    // long line never runs off the panel either. Two lines at least. What
+    // the list was lent is not theirs to lose.
+    room = panel - 28 + lent - under.offsetTop;
 
     // In whole lines, so the last one showing is never cut through the
     // middle: 18 above the first, as #stillWanted's margin, and 16 a line.
@@ -2979,11 +3062,22 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    panel is narrow. */
 #whereSays { margin: 0 0 12px 0; font-size: 11px; line-height: 15px; color: #CBD6DB; word-wrap: break-word; }
 #whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }
+/* A design's border, over the picture and under everything that is pressed:
+   nothing in this engine lets a press through a picture, so a border on top
+   would be a menu nobody could press. And the pictures placed about it,
+   under the border. */
+#border { position: absolute; left: 0; top: 0; width: 760px; height: 480px; display: none; }
+#pictures img { position: absolute; }
 </style>
+<!-- What a design dresses the buttons in, written by wearTheDesign. After the
+     page's own rules, so each of its rules wins by coming later. -->
+<style id="designRules"></style>
 </head>
 
 <body onload="start()">
 <div id="stage">
+    <div id="pictures"></div>
+    <img id="border" alt="" />
     <div id="panel">
 
         <div id="chooserScreen" style="display: none">
