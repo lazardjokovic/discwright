@@ -136,6 +136,49 @@ function chooserListRoom(panelHeight, bottomPadding, listTop, belowTheList) {
     return room < 47 ? 47 : room;
 }
 
+// How tall a list cut short is: as many whole buttons as the room holds, and
+// one at least, without the gap under the last of them. button is the height
+// of one, gap the space under each.
+//
+// The room left is any number of pixels, and a list of that height ended in
+// the middle of a button: on a design with a short panel, a manual and
+// extras, the second game showed the top half of its name straight above
+// Manual, which reads as a fault (the owner, 7 December 2026). The list's
+// scrollbar says there is more.
+function aListOfWholeButtons(room, button, gap) {
+    var whole = Math.floor((room + gap) / (button + gap));
+
+    return (whole < 1 ? 1 : whole) * (button + gap) - gap;
+}
+
+// How many pixels of the empty space under the panel's last button a list
+// cut short takes, of the most it may: what one more whole button is short
+// by, or nothing when that space cannot buy one.
+//
+// The same design showed one game of three, sixteen pixels short of a
+// second, above twenty-eight pixels of nothing. A list of one button hides
+// that there is a list at all.
+function whatTheFootLends(room, button, gap, most) {
+    var has = Math.floor((room + gap) / (button + gap));
+    var could = Math.floor((room + most + gap) / (button + gap));
+
+    if (most <= 0 || could <= has || could < 1) {
+        return 0;
+    }
+
+    return could * (button + gap) - gap - room;
+}
+
+// What the foot of the panel still has to lend a list: the most it may, less
+// whatever the list already took of it by being given one game's worth where
+// there was room for less. room is what the list was given, real what there
+// was. Lent twice, the last button under the list left the panel.
+function theFootHasToLend(room, real, most) {
+    var left = most - (room > real ? room - real : 0);
+
+    return left < 0 ? 0 : left;
+}
+
 // The height of the box the line under the screen scrolls in, for the room
 // left: as much of it as holds whole lines, and two lines at least. above is
 // the space before the first line, line the height of one.

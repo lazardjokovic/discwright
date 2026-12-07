@@ -860,7 +860,7 @@ function fitTheGameList() {
 function fitAboveWhatIsBelow(listId, belowId) {
     var list = document.getElementById(listId);
     var below = document.getElementById(belowId);
-    var room;
+    var room, real, button, lent = 0;
 
     var under = document.getElementById("underAll");
     var panel = document.getElementById("panel").clientHeight;
@@ -873,20 +873,29 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // can run to many lines. Left out, a full list pushed them off the
     // bottom of the panel with the result of the disc check in them
     // (discwright#98, 15 November).
+    real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - (under.offsetHeight || 0);
     room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + (under.offsetHeight || 0));
 
-    // Cut short, a list ends in the middle of a button, whose own 9 pixels
-    // underneath are scrolled away with it. The 9 the room was worked out
-    // with goes under the list instead, so what follows sits as far below the
-    // cut as it would below a whole button, rather than touching it.
+    // Cut short, a list ends on a whole button, never in the middle of one:
+    // see aListOfWholeButtons. Its last button's own gap underneath is
+    // scrolled away with the rest, so the gap the room was worked out with
+    // goes under the list instead, and what follows sits as far below it as
+    // it would below any button. And up to sixteen of the twenty-eight empty
+    // pixels at the foot of the panel go to the list when they buy it one
+    // more whole button: see whatTheFootLends. Less of them when the list
+    // already stands in the foot, having been given one game's worth with
+    // no room for it.
     if (list.scrollHeight > room) {
-        list.style.height = room + "px";
+        button = (list.firstChild && list.firstChild.offsetHeight) || 38;
+        lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));
+        list.style.height = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere()) + "px";
         list.style.marginBottom = theGapUnderAButtonHere() + "px";
     }
 
     // And whatever the screen leaves goes to them, scrolling past it, so a
-    // long line never runs off the panel either. Two lines at least.
-    room = panel - 28 - under.offsetTop;
+    // long line never runs off the panel either. Two lines at least. What
+    // the list was lent is not theirs to lose.
+    room = panel - 28 + lent - under.offsetTop;
 
     // In whole lines, so the last one showing is never cut through the
     // middle: 18 above the first, as #stillWanted's margin, and 16 a line.

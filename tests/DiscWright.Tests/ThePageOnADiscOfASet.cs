@@ -1530,13 +1530,15 @@ public sealed class ThePageOnADiscOfASet : IDisposable
 
         string[] lines = went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
 
-        // 480, less 28 of padding, the 100 above and the 141 and 9 below. Cut
-        // short, the list ends mid-button, so the 9 it was given goes under it
-        // and the line beneath does not touch the cut; whole, the last
-        // button's own 9 is there and nothing is added.
+        // 480, less 28 of padding, the 100 above and the 141 and 9 below, is
+        // 202, which holds four whole buttons and part of a fifth: the list
+        // is four, 179, since 7 December 2026, when it stopped ending in the
+        // middle of one. Cut short, its last button's own 9 is scrolled away,
+        // so the 9 it was given goes under it; whole, the last button's own
+        // 9 is there and nothing is added.
         Assert.Equal(
             [
-                "many=202px gap=9px buttons=8",
+                "many=179px gap=9px buttons=8",
                 "note=These add to the game, so install the game+first.",
                 "few=auto gap=",
                 "note=This adds to the game, so install the game+first.",
@@ -1586,7 +1588,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 + "out.push(sizes('addOns'));\n"
 
                 // A long verdict, eleven lines and its gap: the list is cut to
-                // one button, and the line gets as many whole lines of the 155
+                // one button, 38 without the gap under it, and the line gets as many whole lines of the 155
                 // left under Exit as fit: its 18 above and eight lines, 146.
                 + "el('underAll').offsetHeight = 194; el('underAll').scrollHeight = 194; el('underAll').offsetTop = 297;\n"
                 + "sayTheCheck('2 of 13 files on this disc are wrong or missing');\n"
@@ -1598,7 +1600,12 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 + "sayTheCheck('13 files checked.');\n"
                 + "out.push(sizes('addOns'));\n"
 
-                // The list of games, with the same long verdict under it.
+                // The list of games, with the same long verdict under it. The
+                // 122 left hold two buttons and are ten short of a third, which
+                // the foot of the panel lends: 132. Here the line's top stays
+                // where the test put it, so the ten show as one more line, 162;
+                // on a real page the line moves down by the same ten and keeps
+                // its 146.
                 + "showChooser();\n"
                 + "el('gameList').offsetTop = 80; el('chooserBelow').offsetHeight = 47; el('gameList').scrollHeight = 20 * 47;\n"
                 + "el('underAll').offsetHeight = 194; el('underAll').scrollHeight = 194; el('underAll').offsetTop = 300;\n"
@@ -1615,11 +1622,11 @@ public sealed class ThePageOnADiscOfASet : IDisposable
 
         Assert.Equal(
             [
-                "addOns=202px under=auto",
-                "addOns=47px under=146px",
-                "addOns=152px under=auto",
-                "gameList=122px under=146px",
-                "gameList=122px under=50px"
+                "addOns=179px under=auto",
+                "addOns=38px under=146px",
+                "addOns=132px under=auto",
+                "gameList=132px under=162px",
+                "gameList=132px under=50px"
             ],
             went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
     }
