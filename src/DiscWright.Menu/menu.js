@@ -179,6 +179,54 @@ function theFootHasToLend(room, real, most) {
     return left < 0 ? 0 : left;
 }
 
+// Whether a list cut to whole buttons still holds a button it does not show.
+// holds is what the browser says the list's buttons take, which counts the
+// gap under the last of them; shows is the height the list was given.
+//
+// Seen on 7 December 2026 in the scroll design with three games: the room
+// was eight short of the three, the foot of the panel lent the eight, and
+// all three showed whole, yet the list had a scrollbar, because the gap
+// under the third was still there to be scrolled to. A bar that moves eight
+// pixels and uncovers nothing says there is more when there is not.
+function aListHasMoreToShow(holds, shows, gap) {
+    return holds - gap > shows;
+}
+
+// How wide a list's scrollbar is in an HTA, when it cannot be measured.
+var A_LISTS_BAR_IS = 17;
+
+// The room a panel keeps either side of its buttons.
+var BESIDE_THE_BUTTONS = 22;
+
+// Where a list's scrollbar stands when the list is cut short: beside its
+// buttons, in the room the panel keeps to their right, and not inside the
+// list. reach is how far the list is let out to the right to hold it, and
+// gap what is left between the buttons and the bar.
+//
+// Inside the list the bar took its 17 pixels off every button in it, so on a
+// disc of nine games the games were 17 narrower than Manual, Extras and Exit
+// straight under them, and the right edges of one column did not line up.
+// The owner, 7 December 2026: "maybe users will want all button to be the
+// same size and scroolbar near it".
+//
+// bar is what the bar takes, measured on the page, because the gap is what
+// is left of the room once it has stood there: a bar taken for 17 that is
+// really 18, as one can be on a screen that enlarges everything, would
+// leave the games a pixel narrower than Exit again. Not measured, it is 17.
+//
+// A list that shows all it holds has no bar and reaches nowhere. And with
+// less room beside the buttons than a bar is wide, which no panel has today,
+// the bar stays where it always was rather than run off the panel.
+function whereAListsBarStands(scrolls, beside, bar) {
+    var wide = bar > 0 ? bar : A_LISTS_BAR_IS;
+
+    if (!scrolls || !(beside >= wide)) {
+        return { reach: 0, gap: 0 };
+    }
+
+    return { reach: beside, gap: beside - wide };
+}
+
 // The height of the box the line under the screen scrolls in, for the room
 // left: as much of it as holds whole lines, and two lines at least. above is
 // the space before the first line, line the height of one.
