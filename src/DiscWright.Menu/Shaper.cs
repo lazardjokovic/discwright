@@ -25,11 +25,20 @@ public static class Shaper
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref P p);
     [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
     [DllImport("gdi32.dll")] static extern IntPtr ExtCreateRegion(IntPtr xform, uint count, byte[] data);
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [StructLayout(LayoutKind.Sequential)] struct R { public int L, T, Rt, B; }
     [StructLayout(LayoutKind.Sequential)] struct P { public int X, Y; }
 
     public static int Main(string[] args)
     {
+        // Before anything is asked of Windows. A program that does not say it
+        // knows about a screen set to 150 percent is told every window is two
+        // thirds its real size, and the shape it then hands over is taken as
+        // real pixels: the menu was cut down to its top left corner, list and
+        // all, on the test machine on 2026-12-07. Nothing turns on it where
+        // Windows is too old to have the call.
+        try { SetProcessDPIAware(); } catch (Exception) { }
+
         try { return Shape(args[0], args[1], int.Parse(args[2]), int.Parse(args[3])); }
         catch (Exception) { return 1; }
     }

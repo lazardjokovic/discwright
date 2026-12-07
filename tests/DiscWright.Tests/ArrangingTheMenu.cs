@@ -226,6 +226,79 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
+    public void What_shapes_the_window_says_it_knows_about_a_screen_set_larger()
+    {
+        // On a screen set to 150 percent, a program that does not say so is
+        // told the menu's window is two thirds its size, and the menu was cut
+        // to its top left corner. The call is in what a disc carries, not only
+        // in the source kept beside it.
+        Assert.True(Holds(MenuWriter.WhatShapesTheWindow(), System.Text.Encoding.ASCII.GetBytes("SetProcessDPIAware")));
+    }
+
+    [Fact]
+    public async Task Every_disc_of_a_set_carries_the_design()
+    {
+        // A menu arranged once is the menu of the whole set: somebody who puts
+        // disc 2 in first must not meet the plain menu there, or a border's
+        // name with no picture behind it.
+        string border = APicture("border.png", 11), button = APicture("button.png", 22), logo = APicture("logo.jpg", 33);
+
+        MenuDesign design = new(
+            Border: border,
+            Shaped: true,
+            Panel: new DesignPanel(100, 50, 300, 200),
+            Buttons: new DesignButtons(Picture: button),
+            Pictures: [new DesignPicture(logo, 10, 20, 100, 50)]);
+
+        string game = Path.Combine(_folder, "long game");
+        Directory.CreateDirectory(game);
+
+        ListedFile[] files =
+        [
+            new("setup_a_long_game.exe", 4000), new("setup_a_long_game-1.bin", 4000), new("setup_a_long_game-2.bin", 4000)
+        ];
+
+        foreach (ListedFile file in files)
+        {
+            File.WriteAllBytes(Path.Combine(game, file.Name), new byte[file.Bytes]);
+        }
+
+        DiscProject project = new(
+            "A LONG GAME",
+            [new GameFolder(game, GameKind.GogInstaller, "A Long Game", "A Long Game", files[0], files, [], null)],
+            new DiscOptions(Look: new MenuLook(NoFrame: true).OrNothingWhenPlain(), Design: design, CutFiles: false));
+
+        DiscBuilder builder = new(
+            new WindowsFileSystem(), new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(),
+            "2.0.7+test", () => DateTimeOffset.UnixEpoch);
+
+        // Room for the menu, its design and one of the three files, so three discs.
+        long room = DiscOverhead.For(project, path => new FileInfo(path).Length) + 5000;
+
+        Outcome<BuiltDiscs> built = await builder.Build(
+            project, new Medium("TEST", "a test disc", room),
+            Path.Combine(_folder, "set"), null, CancellationToken.None);
+
+        IReadOnlyList<BuiltDisc> discs = Assert.IsType<Outcome<BuiltDiscs>.Ok>(built).Value.Discs;
+
+        Assert.Equal(3, discs.Count);
+
+        foreach (BuiltDisc disc in discs)
+        {
+            string menu = Path.Combine(disc.Folder, "AUTORUN");
+            string page = File.ReadAllText(Path.Combine(menu, "menu.hta"));
+
+            Assert.Equal(ThePixelsOf(border), ThePixelsOf(Path.Combine(menu, "design", "1.png")));
+            Assert.Equal(ThePixelsOf(button), ThePixelsOf(Path.Combine(menu, "design", "2.png")));
+            Assert.True(File.Exists(Path.Combine(menu, "design", "3.jpg")));
+            Assert.Contains("    design: {border: \"design/1.png\", shaped: true, panel: {left: 100, top: 50, width: 300, height: 200,", page, StringComparison.Ordinal);
+            Assert.Equal(MenuWriter.WhatShapesTheWindow(), File.ReadAllBytes(Path.Combine(menu, "shape.exe")));
+            Assert.Equal(MenuWriter.TheScriptOfADesign(), File.ReadAllText(Path.Combine(menu, "design.js")));
+            Assert.False(File.Exists(Path.Combine(menu, "editor.js")));
+        }
+    }
+
+    [Fact]
     public async Task A_disc_nobody_arranged_has_nothing_of_any_of_this()
     {
         string disc = await ADiscWith(null, noFrame: true);
