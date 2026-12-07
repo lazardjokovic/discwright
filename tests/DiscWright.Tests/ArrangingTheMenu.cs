@@ -1137,6 +1137,324 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("{left:100,top:0,width:200,height:200}", Ask("shown(aBoxStretched(" + Box + ", 'n', 0, -500, 8, 8, false))"));
     }
 
+    // ------------------------------------------------ lining up with other parts
+
+    /// <summary>A panel as a design draws one, for a part to be lined up with.</summary>
+    private const string APanel = "{ left: 470, top: 60, width: 250, height: 380 }";
+
+    /// <summary>Where a box of 120 by 40 at 100, 100 lands, and the lines that pulled it.</summary>
+    private string Moved(int dx, int dy, string snapping, string others) =>
+        Ask("(function () { var b = aBoxMoved({ left: 100, top: 100, width: 120, height: 40 }, " + dx + ", " + dy + ", " + snapping + ", " + others
+            + "); return [b.left, b.top, b.across === null ? '-' : b.across, b.down === null ? '-' : b.down].join(' '); }())");
+
+    /// <summary>Every line a box shares, one after another, as words.</summary>
+    private string Lines(string box, string others, string sides = "undefined") =>
+        Ask("(function () { var l = whatLinesUp(" + box + ", " + others + ", " + sides + "), out = [], i; for (i = 0; i < l.length; i++) { "
+            + "out.push((l[i].across !== undefined ? 'across ' + l[i].across : 'down ' + l[i].down) + ' from ' + l[i].from + ' to ' + l[i].to "
+            + "+ (l[i].stage ? ' stage' : '') + (l[i].parts.length ? ' parts ' + l[i].parts.join('+') : '')); } return out.join('; '); }())");
+
+    [Fact]
+    public void A_part_dragged_is_pulled_onto_the_edges_and_the_middle_of_another_part()
+    {
+        // The owner, 7 December 2026: "when people move parts around is there
+        // a change color indication like it's aligned with something else".
+        // There was a pull to the stage's own lines and none to any other
+        // part's, so nothing could be lined up with the panel by hand.
+        const string Panel = "[" + APanel + "]";
+
+        // Its left edge four short of the panel's left edge.
+        Assert.Equal("470 100 470 -", Moved(366, 0, "true", Panel));
+
+        // Its right edge three short of the panel's left edge: side by side.
+        Assert.Equal("350 100 470 -", Moved(247, 0, "true", Panel));
+
+        // Its middle two short of the panel's middle, 595.
+        Assert.Equal("535 100 595 -", Moved(433, 0, "true", Panel));
+
+        // Its top three under the panel's top, and its foot four over the panel's foot.
+        Assert.Equal("200 60 - 60", Moved(100, -37, "true", Panel));
+        Assert.Equal("200 400 - 440", Moved(100, 296, "true", Panel));
+
+        // The other way round: its left edge three past another part's right
+        // edge, and its top three under that part's foot. Put against it.
+        const string Small = "[{ left: 200, top: 300, width: 100, height: 50 }]";
+
+        Assert.Equal("300 100 300 -", Moved(203, 0, "true", Small));
+        Assert.Equal("100 350 - 350", Moved(0, 253, "true", Small));
+
+        // A middle near somebody's edge is pulled nowhere: its middle is at
+        // 468 and the panel's left edge at 470, and it stays.
+        Assert.Equal("408 100 - -", Moved(308, 0, "true", Panel));
+
+        // Seven away is too far.
+        Assert.Equal("463 100 - -", Moved(363, 0, "true", Panel));
+
+        // And so is six and a half, which a middle can be from a middle:
+        // this part is 201 wide, its middle at 400 and a half. Five and a
+        // half pulls.
+        const string Odd = "[{ left: 300, top: 300, width: 201, height: 50 }]";
+
+        Assert.Equal("334 100 - -", Moved(234, 0, "true", Odd));
+        Assert.Equal("341 100 400.5 -", Moved(235, 0, "true", Odd));
+
+        // With Alt held it goes exactly where it was put, whatever is near.
+        Assert.Equal("466 100 - -", Moved(366, 0, "false", Panel));
+
+        // And with nobody else there the stage's lines still pull, as before.
+        Assert.Equal("320 100 380 -", Moved(223, 0, "true", "[]"));
+        Assert.Equal("320 100 380 -", Moved(223, 0, "true", "undefined"));
+    }
+
+    [Fact]
+    public void Of_two_lines_within_reach_the_nearer_pulls_and_the_stage_wins_a_tie()
+    {
+        // A part whose left edge is at 384, four from the middle of the stage.
+        const string Near = "[{ left: 384, top: 300, width: 100, height: 100 }]";
+
+        Assert.Equal("380 100 380 -", Moved(281, 0, "true", Near));   // one from the stage's, three from the part's
+        Assert.Equal("384 100 384 -", Moved(283, 0, "true", Near));   // three from the stage's, one from the part's
+        Assert.Equal("380 100 380 -", Moved(282, 0, "true", Near));   // two from each
+
+        // A pull that would take it off the stage does not: the stage's edge is kept first.
+        Assert.Equal("640 100 755 -", Moved(651, 0, "true", "[{ left: 755, top: 300, width: 5, height: 100 }]"));
+    }
+
+    [Fact]
+    public void An_edge_being_stretched_is_pulled_onto_the_edges_of_other_parts_and_the_stage_s_middle()
+    {
+        const string Box = "{ left: 100, top: 100, width: 200, height: 100 }";
+
+        // The right edge three short of the panel's left edge.
+        Assert.Equal("{left:100,top:100,width:370,height:100}", Ask("shown(aBoxStretched(" + Box + ", 'e', 167, 0, 8, 8, false, [" + APanel + "]))"));
+
+        // The left edge three past another part's right edge, and the right edge has not moved.
+        Assert.Equal("{left:80,top:100,width:220,height:100}",
+            Ask("shown(aBoxStretched(" + Box + ", 'w', -17, 0, 8, 8, false, [{ left: 20, top: 0, width: 60, height: 50 }]))"));
+
+        // The foot three short of the middle of the stage, with nobody else there.
+        Assert.Equal("{left:100,top:100,width:200,height:140}", Ask("shown(aBoxStretched(" + Box + ", 's', 0, 37, 8, 8, false, []))"));
+
+        // Not told who else is there, which is Alt held: nothing pulls.
+        Assert.Equal("{left:100,top:100,width:200,height:137}", Ask("shown(aBoxStretched(" + Box + ", 's', 0, 37, 8, 8, false))"));
+        Assert.Equal("{left:100,top:100,width:367,height:100}", Ask("shown(aBoxStretched(" + Box + ", 'e', 167, 0, 8, 8, false, null))"));
+
+        // Never onto somebody's middle: this one's is at 470.
+        Assert.Equal("{left:100,top:100,width:367,height:100}",
+            Ask("shown(aBoxStretched(" + Box + ", 'e', 167, 0, 8, 8, false, [{ left: 400, top: 0, width: 140, height: 50 }]))"));
+
+        // A picture by its corner keeps its shape and is pulled to nothing:
+        // a part's top three under its foot would have made it 226 by 113.
+        const string Under = "[{ left: 0, top: 213, width: 50, height: 50 }]";
+        Assert.Equal("{left:100,top:100,width:220,height:110}", Ask("shown(aBoxStretched(" + Box + ", 'se', 167, 10, 8, 8, true, " + Under + "))"));
+
+        // With Shift it does not keep its shape, and the pull is back.
+        Assert.Equal("{left:100,top:100,width:367,height:113}", Ask("shown(aBoxStretched(" + Box + ", 'se', 167, 10, 8, 8, false, " + Under + "))"));
+
+        // By one side a picture never kept its shape, so the pull is there.
+        Assert.Equal("{left:100,top:100,width:200,height:113}", Ask("shown(aBoxStretched(" + Box + ", 's', 0, 10, 8, 8, true, " + Under + "))"));
+    }
+
+    [Fact]
+    public void What_a_box_is_lined_up_with_is_every_line_it_shares()
+    {
+        const string Panel = "[" + APanel + "]";
+
+        // Left edge on the panel's left edge: one line, from the top of the
+        // higher of the two to the foot of the lower.
+        Assert.Equal("across 470 from 60 to 440 parts 0", Lines("{ left: 470, top: 100, width: 120, height: 40 }", Panel));
+
+        // Exactly over another of its own size: its two edges and its middle, both ways.
+        Assert.Equal(
+            "across 100 from 100 to 200 parts 0; across 200 from 100 to 200 parts 0; across 300 from 100 to 200 parts 0; "
+                + "down 100 from 100 to 300 parts 0; down 150 from 100 to 300 parts 0; down 200 from 100 to 300 parts 0",
+            Lines("{ left: 100, top: 100, width: 200, height: 100 }", "[{ left: 100, top: 100, width: 200, height: 100 }]"));
+
+        // The stage's own lines run from edge to edge.
+        Assert.Equal("across 380 from 0 to 480 stage; down 0 from 0 to 760 stage", Lines("{ left: 260, top: 0, width: 240, height: 200 }", "[]"));
+        Assert.Equal("across 380 from 0 to 480 stage; down 0 from 0 to 760 stage", Lines("{ left: 260, top: 0, width: 240, height: 200 }", "undefined"));
+
+        // A line the stage and a part both have is one line.
+        Assert.Equal("across 380 from 0 to 480 stage parts 0",
+            Lines("{ left: 380, top: 100, width: 100, height: 50 }", "[{ left: 380, top: 300, width: 80, height: 40 }]"));
+
+        // And one two parts have reaches both, and names both.
+        Assert.Equal("across 470 from 60 to 470 parts 0+1",
+            Lines("{ left: 470, top: 100, width: 120, height: 40 }", "[" + APanel + ", { left: 470, top: 450, width: 60, height: 20 }]"));
+
+        // A part of no height at all, a heading with no words in it, has its
+        // top and its foot on one line, and is named on that line once.
+        Assert.Equal("down 50 from 100 to 380 parts 0",
+            Lines("{ left: 100, top: 50, width: 100, height: 40 }", "[{ left: 300, top: 50, width: 80, height: 0 }]"));
+
+        // Half a pixel is the same line: 121 wide, its middle is at 595 and a
+        // half, and the panel's at 595. A whole pixel is not.
+        Assert.Equal("across 595 from 60 to 440 parts 0", Lines("{ left: 535, top: 100, width: 121, height: 40 }", Panel));
+        Assert.Equal("", Lines("{ left: 535, top: 100, width: 122, height: 40 }", Panel));
+
+        // A middle on somebody's edge is no line, and nothing near is no line.
+        Assert.Equal("", Lines("{ left: 410, top: 100, width: 120, height: 40 }", Panel));
+        Assert.Equal("", Lines("{ left: 100, top: 100, width: 120, height: 40 }", Panel));
+    }
+
+    [Fact]
+    public void A_box_being_stretched_is_asked_only_about_the_edges_being_pulled()
+    {
+        // Its right edge is on the panel's left edge and its left edge on
+        // another part's. Stretched by the right, the left has not moved and
+        // is not news.
+        const string Others = "[" + APanel + ", { left: 100, top: 300, width: 50, height: 50 }]";
+        const string Box = "{ left: 100, top: 100, width: 370, height: 100 }";
+
+        Assert.Equal("across 100 from 100 to 350 parts 1; across 470 from 60 to 440 parts 0", Lines(Box, Others));
+        Assert.Equal("across 470 from 60 to 440 parts 0", Lines(Box, Others, "theSidesAHandleMoves('e')"));
+        Assert.Equal("across 100 from 100 to 350 parts 1", Lines(Box, Others, "theSidesAHandleMoves('w')"));
+        Assert.Equal("", Lines(Box, Others, "theSidesAHandleMoves('n')"));
+
+        Assert.Equal("{left:false,right:true,top:false,bottom:true}", Ask("shown(theSidesAHandleMoves('se'))"));
+        Assert.Equal("{left:true,right:false,top:true,bottom:false}", Ask("shown(theSidesAHandleMoves('nw'))"));
+
+        // A middle is never asked about when stretching: this box's is on the stage's.
+        Assert.Equal("", Lines("{ left: 280, top: 100, width: 200, height: 100 }", "[]", "theSidesAHandleMoves('e')"));
+        Assert.Equal("across 380 from 0 to 480 stage", Lines("{ left: 280, top: 100, width: 200, height: 100 }", "[]"));
+
+        // Down the stage as well as across it: this one's middle is level
+        // with the other part's, 120 down, and no edge of it is on anything.
+        const string Level = "[{ left: 300, top: 90, width: 50, height: 60 }]";
+
+        Assert.Equal("", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level, "theSidesAHandleMoves('s')"));
+        Assert.Equal("", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level, "theSidesAHandleMoves('ne')"));
+        Assert.Equal("down 120 from 100 to 350 parts 0", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level));
+    }
+
+    /// <summary>The page's own drawing of what lines up, run against a page that is two things with a name each.</summary>
+    private string Drawn(string lines, string others) =>
+        Ask("(function () { var page = {}; document = { getElementById: function (id) { if (!page[id]) { page[id] = { innerHTML: 'as it was', className: 'as it was' }; } return page[id]; } }; "
+            + "edDrawLines(" + lines + ", " + others + "); return (page.edGuides.innerHTML || 'nothing') + ' | ' + (page.edChosen.className || 'as it comes'); }())");
+
+    [Fact]
+    public void The_page_draws_each_line_shared_boxes_the_part_it_is_shared_with_and_turns_the_chosen_box_their_colour()
+    {
+        const string Others = "[{ name: 'panel', box: " + APanel + " }]";
+
+        // The line, then a box round the panel, and the dashed box of the
+        // part in hand told to take the lines' colour.
+        Assert.Equal(
+            "<div class=\"edLine\" style=\"left: 470px; top: 60px; width: 1px; height: 380px;\"></div>"
+                + "<div class=\"edWith\" style=\"left: 470px; top: 60px; width: 250px; height: 380px;\"></div> | edLinedUp",
+            Drawn("[{ across: 470, from: 60, to: 440, stage: false, parts: [0] }]", Others));
+
+        // A part that shares two lines is boxed once.
+        Assert.Equal(
+            "<div class=\"edLine\" style=\"left: 470px; top: 60px; width: 1px; height: 380px;\"></div>"
+                + "<div class=\"edWith\" style=\"left: 470px; top: 60px; width: 250px; height: 380px;\"></div>"
+                + "<div class=\"edLine\" style=\"left: 470px; top: 60px; width: 250px; height: 1px;\"></div> | edLinedUp",
+            Drawn("[{ across: 470, from: 60, to: 440, stage: false, parts: [0] }, { down: 60, from: 470, to: 720, stage: false, parts: [0] }]", Others));
+
+        // The stage's far edges are drawn on its last pixel, and a middle between two pixels on the first of them.
+        Assert.Equal(
+            "<div class=\"edLine\" style=\"left: 759px; top: 0px; width: 1px; height: 480px;\"></div>"
+                + "<div class=\"edLine\" style=\"left: 0px; top: 479px; width: 760px; height: 1px;\"></div>"
+                + "<div class=\"edLine\" style=\"left: 595px; top: 0px; width: 1px; height: 40px;\"></div> | edLinedUp",
+            Drawn("[{ across: 760, from: 0, to: 480, stage: true, parts: [] }, { down: 480, from: 0, to: 760, stage: true, parts: [] }, "
+                + "{ across: 595.5, from: 0, to: 40, stage: false, parts: [] }]", "[]"));
+
+        // Nothing shared takes it all away, and the chosen box is its own colour again.
+        Assert.Equal("nothing | as it comes", Drawn("[]", "[]"));
+        Assert.Equal("nothing | as it comes", Drawn("null", "null"));
+        Assert.Equal("nothing | as it comes", Drawn("undefined", "undefined"));
+    }
+
+    [Fact]
+    public void The_page_says_in_words_what_the_part_in_hand_is_lined_up_with()
+    {
+        const string Others = "[{ name: 'panel', box: " + APanel + " }, { name: 'heading', box: " + APanel + " }, { name: 'picture0', box: " + APanel + " }, "
+            + "{ name: 'list', box: " + APanel + " }, { name: 'icon.sound', box: " + APanel + " }, { name: 'actions', box: " + APanel + " }, "
+            + "{ name: 'exit', box: " + APanel + " }, { name: 'corner', box: " + APanel + " }, { name: 'windowButtons', box: " + APanel + " }]";
+
+        // Parts first, each once however many lines it shares, then the stage.
+        Assert.Equal(
+            "the panel, the heading, the middle of the window",
+            Ask("edWhatItIsLinedUpWith([{ across: 380, from: 0, to: 480, stage: true, parts: [0] }, { down: 60, from: 0, to: 9, stage: false, parts: [1, 0] }], " + Others + ")"));
+
+        Assert.Equal(
+            "a picture, the list, the small button Sound, the edge of the window",
+            Ask("edWhatItIsLinedUpWith([{ across: 760, from: 0, to: 480, stage: true, parts: [2, 3] }, { down: 0, from: 0, to: 760, stage: true, parts: [4] }], " + Others + ")"));
+
+        Assert.Equal(
+            "the edge of the window, the middle of the window",
+            Ask("edWhatItIsLinedUpWith([{ across: 0, from: 0, to: 480, stage: true, parts: [] }, { down: 240, from: 0, to: 760, stage: true, parts: [] }, "
+                + "{ down: 480, from: 0, to: 760, stage: true, parts: [] }], [])"));
+
+        // The buttons under the list are not named by what they say, which
+        // is three names with commas between them.
+        Assert.Equal(
+            "the buttons under the list, Exit, the small buttons, Close and Minimise",
+            Ask("edWhatItIsLinedUpWith([{ across: 100, from: 0, to: 9, stage: false, parts: [5, 6, 7, 8] }], " + Others + ")"));
+
+        Assert.Equal("", Ask("edWhatItIsLinedUpWith([], [])"));
+        Assert.Equal("", Ask("edWhatItIsLinedUpWith(null, null)"));
+        Assert.Equal("", Ask("edWhatItIsLinedUpWith(undefined, undefined)"));
+    }
+
+    [Fact]
+    public void Dragging_and_stretching_ask_who_else_is_there_unless_Alt_is_held_and_show_what_lines_up()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string moving = editor[editor.IndexOf("function edMoved()", StringComparison.Ordinal)..editor.IndexOf("function edLetGo()", StringComparison.Ordinal)];
+
+        Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
+        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others));", moving, StringComparison.Ordinal);
+        Assert.Contains("lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others))", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others))", moving, StringComparison.Ordinal);
+
+        // A picture by its corner, keeping its shape, was pulled to nothing and is shown nothing.
+        Assert.Contains("lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;", moving, StringComparison.Ordinal);
+
+        Assert.Contains("edDrawLines(lines, others);", moving, StringComparison.Ordinal);
+        Assert.Contains("edSay(box, lines, others);", moving, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void What_lined_up_is_taken_away_when_the_part_is_let_go_another_is_chosen_or_the_menu_changes()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+
+        static string Of(string all, string from, string to) =>
+            all[all.IndexOf(from, StringComparison.Ordinal)..all.IndexOf(to, StringComparison.Ordinal)];
+
+        Assert.Contains("edDrawLines(null);", Of(editor, "function edLetGo()", "function edPut("), StringComparison.Ordinal);
+        Assert.Contains("edDrawLines(null);", Of(editor, "function edChoose(", "function edDrawChosen("), StringComparison.Ordinal);
+        Assert.Contains("edDrawLines(null);", Of(editor, "function edChanged(", "function edDo("), StringComparison.Ordinal);
+
+        // The keys pull nothing, and show for a moment what the part lines up with now.
+        string keys = Of(editor, "function edKey()", "function edAskForAPicture()");
+        Assert.Contains("box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false);", keys, StringComparison.Ordinal);
+        Assert.Contains("edShowWhatLinesUp(part);", keys, StringComparison.Ordinal);
+
+        string shows = Of(editor, "function edShowWhatLinesUp(", "function edPoint()");
+        Assert.Contains("whatLinesUp(box, edBoxesOf(others))", shows, StringComparison.Ordinal);
+        Assert.Contains("if (!arranging.held) {", shows, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_panel_being_moved_is_not_lined_up_with_what_it_carries()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string others = editor[editor.IndexOf("function edWhatElseIsThere(", StringComparison.Ordinal)..editor.IndexOf("function edBoxesOf(", StringComparison.Ordinal)];
+
+        // The heading, the list and the buttons under it ride in the panel,
+        // so they are where it left them every time. Given places of their
+        // own they stay behind, and are there to line up with.
+        Assert.Contains("carried = part === \"panel\"", others, StringComparison.Ordinal);
+        Assert.Contains("if (!carried || design.heading) { there(\"heading\", theBoxAround(edHeadings())); }", others, StringComparison.Ordinal);
+        Assert.Contains("if (!carried) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
+        Assert.Contains("if (!carried || design.actions) { there(\"actions\", edActions()); }", others, StringComparison.Ordinal);
+
+        // Never the part itself.
+        Assert.Contains("if (box && name !== part) {", others, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void What_arranging_saves_is_what_this_program_reads()
     {

@@ -21,54 +21,99 @@
 // How near an edge or the middle a dragged thing is pulled onto it.
 var SNAP_WITHIN = 6;
 
-// A value pulled onto the nearest of some lines when it is near enough, with
-// the line it took, or as it was with none.
-function snappedTo(value, lines, within) {
-    var best = null, at, far;
+// The better of the best pull so far and one more: a line, and the point of
+// the box that would be put on it, so far along from where the box starts.
+// Only a nearer one takes over, so of two as near the one tried first wins.
+function theNearerOf(best, line, start, along) {
+    var far = Math.abs(line - (start + along));
 
-    for (at = 0; at < lines.length; at++) {
-        far = Math.abs(lines[at] - value);
+    return far <= SNAP_WITHIN && far < best.far ? { far: far, start: line - along, line: line } : best;
+}
 
-        if (far <= within && (best === null || far < Math.abs(best - value))) {
-            best = lines[at];
+// One side of a box, across the stage or down it, pulled onto a line when it
+// is near enough to one. start is where the box begins along that side and
+// size how far it runs. Its beginning, its middle and its end are each tried
+// against the stage's two edges and its middle, any with any, as they always
+// were. And against every other part's: edge with edge and middle with
+// middle, since a middle on somebody's edge lines up nothing anyone can see.
+// theirs are the other parts along the same side, each { start, size }.
+//
+// The nearest line within reach wins, and the stage's before a part's.
+//
+// The owner, 7 December 2026: "when people move parts around is there a
+// change color indication like it's aligned with something else". There was
+// the pull to the stage's own edges and middle and none to any other part,
+// so a heading could not be put square over the buttons by hand, nor one
+// picture level with another.
+function aSidePulled(start, size, stageSize, theirs) {
+    var mine = [0, size / 2, size], stage = [0, stageSize / 2, stageSize];
+    var best = { far: SNAP_WITHIN + 1, start: start, line: null };
+    var m, s, t, its;
+
+    for (m = 0; m < mine.length; m++) {
+        for (s = 0; s < stage.length; s++) {
+            best = theNearerOf(best, stage[s], start, mine[m]);
         }
     }
 
-    return best === null ? { value: value, line: null } : { value: best, line: best };
+    for (t = 0; theirs && t < theirs.length; t++) {
+        its = theirs[t];
+        best = theNearerOf(best, its.start, start, 0);
+        best = theNearerOf(best, its.start + its.size, start, 0);
+        best = theNearerOf(best, its.start, start, size);
+        best = theNearerOf(best, its.start + its.size, start, size);
+        best = theNearerOf(best, its.start + its.size / 2, start, size / 2);
+    }
+
+    return { start: best.start, line: best.line };
+}
+
+// One edge of a box being stretched, pulled onto the stage's edges and its
+// middle and onto the edges of the other parts. Never onto a middle of
+// theirs. Stretching pulled to nothing at all before, so a panel could not
+// be made exactly as wide as the picture over it except by typing numbers.
+function anEdgePulled(at, stageSize, theirs) {
+    var best = { far: SNAP_WITHIN + 1, start: at, line: null }, t;
+
+    best = theNearerOf(best, 0, at, 0);
+    best = theNearerOf(best, stageSize / 2, at, 0);
+    best = theNearerOf(best, stageSize, at, 0);
+
+    for (t = 0; theirs && t < theirs.length; t++) {
+        best = theNearerOf(best, theirs[t].start, at, 0);
+        best = theNearerOf(best, theirs[t].start + theirs[t].size, at, 0);
+    }
+
+    return best.start;
+}
+
+// Other parts' boxes as one side sees them: where each begins and how far it
+// runs, across the stage or down it.
+function theirSides(others, across) {
+    var sides = [], at;
+
+    for (at = 0; others && at < others.length; at++) {
+        sides.push(across ? { start: others[at].left, size: others[at].width } : { start: others[at].top, size: others[at].height });
+    }
+
+    return sides;
 }
 
 // A box moved by so much and kept on the stage. With snapping, its edges and
-// its middle are pulled onto the stage's own edges and middle, and which
-// lines it took are said so the page can draw them.
-function aBoxMoved(box, dx, dy, snapping) {
+// its middle are pulled onto the stage's own edges and middle, and onto
+// those of the other parts when their boxes are given: see aSidePulled.
+// Which lines it took are said. What the page draws it asks whatLinesUp for,
+// which finds every line the box ends up sharing and not only the one that
+// pulled it.
+function aBoxMoved(box, dx, dy, snapping, others) {
     var left = box.left + dx, top = box.top + dy;
     var across = { line: null }, down = { line: null };
-    var tried, at, offsets;
 
     if (snapping) {
-        // The left edge, the middle and the right edge, each against the
-        // stage's three: the first that is near enough wins.
-        offsets = [0, box.width / 2, box.width];
-
-        for (at = 0; at < offsets.length && across.line === null; at++) {
-            tried = snappedTo(left + offsets[at], [0, STAGE_WIDE / 2, STAGE_WIDE], SNAP_WITHIN);
-
-            if (tried.line !== null) {
-                left = tried.value - offsets[at];
-                across = tried;
-            }
-        }
-
-        offsets = [0, box.height / 2, box.height];
-
-        for (at = 0; at < offsets.length && down.line === null; at++) {
-            tried = snappedTo(top + offsets[at], [0, STAGE_HIGH / 2, STAGE_HIGH], SNAP_WITHIN);
-
-            if (tried.line !== null) {
-                top = tried.value - offsets[at];
-                down = tried;
-            }
-        }
+        across = aSidePulled(left, box.width, STAGE_WIDE, theirSides(others, true));
+        down = aSidePulled(top, box.height, STAGE_HIGH, theirSides(others, false));
+        left = across.start;
+        top = down.start;
     }
 
     left = Math.round(left);
@@ -86,7 +131,11 @@ function aBoxMoved(box, dx, dy, snapping) {
 // "n", "ne", "e", "se", "s", "sw", "w". Never smaller than it may be and
 // never past the stage's edge. keepShape holds the box to the shape it had,
 // which is what a picture wants from a corner.
-function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape) {
+//
+// Given the other parts' boxes, even none, the edges being pulled are pulled
+// onto lines as a moved box is: see anEdgePulled. Not a corner that keeps
+// its shape, where a pull one way would be undone by the shape the other.
+function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others) {
     var left = box.left, top = box.top, right = box.left + box.width, bottom = box.top + box.height;
     var shape = box.width / box.height, wide, high;
 
@@ -94,6 +143,13 @@ function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape) {
     if (handle.indexOf("e") >= 0) { right += dx; }
     if (handle.indexOf("n") >= 0) { top += dy; }
     if (handle.indexOf("s") >= 0) { bottom += dy; }
+
+    if (others && !(keepShape && handle.length === 2)) {
+        if (handle.indexOf("w") >= 0) { left = anEdgePulled(left, STAGE_WIDE, theirSides(others, true)); }
+        if (handle.indexOf("e") >= 0) { right = anEdgePulled(right, STAGE_WIDE, theirSides(others, true)); }
+        if (handle.indexOf("n") >= 0) { top = anEdgePulled(top, STAGE_HIGH, theirSides(others, false)); }
+        if (handle.indexOf("s") >= 0) { bottom = anEdgePulled(bottom, STAGE_HIGH, theirSides(others, false)); }
+    }
 
     if (left < 0) { left = 0; }
     if (top < 0) { top = 0; }
@@ -129,6 +185,108 @@ function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape) {
         width: Math.round(right - left),
         height: Math.round(bottom - top)
     };
+}
+
+// Which of a box's edges a handle pulls.
+function theSidesAHandleMoves(handle) {
+    return {
+        left: handle.indexOf("w") >= 0, right: handle.indexOf("e") >= 0,
+        top: handle.indexOf("n") >= 0, bottom: handle.indexOf("s") >= 0
+    };
+}
+
+// One shared line added to those found: a new one, or more of one that is
+// there already, reaching as far as the furthest of them. part is which of
+// the other parts shares it, or -1 for the stage.
+function aLineNoted(found, across, at, from, to, part) {
+    var line = null, n, p;
+
+    for (n = 0; n < found.length; n++) {
+        if ((across ? found[n].across : found[n].down) === at) {
+            line = found[n];
+        }
+    }
+
+    if (line === null) {
+        line = across ? { across: at, from: from, to: to, stage: false, parts: [] } : { down: at, from: from, to: to, stage: false, parts: [] };
+        found.push(line);
+    } else {
+        line.from = Math.min(line.from, from);
+        line.to = Math.max(line.to, to);
+    }
+
+    if (part < 0) {
+        line.stage = true;
+        return;
+    }
+
+    for (p = 0; p < line.parts.length; p++) {
+        if (line.parts[p] === part) {
+            return;
+        }
+    }
+
+    line.parts.push(part);
+}
+
+// The lines one side of a box shares with the stage and with the other
+// parts. start and size are the box along that side, from and runs the box
+// along the other, which is the way the line is drawn. asked is which of its
+// beginning, middle and end are asked about.
+function theLinesShared(found, across, start, size, from, runs, stageSize, stageRuns, others, asked) {
+    var mine = [start, start + size / 2, start + size], stage = [0, stageSize / 2, stageSize];
+    var m, s, t, k, its, theirs;
+
+    for (m = 0; m < mine.length; m++) {
+        if (!asked[m]) {
+            continue;
+        }
+
+        for (s = 0; s < stage.length; s++) {
+            if (Math.abs(mine[m] - stage[s]) <= 0.5) {
+                aLineNoted(found, across, stage[s], 0, stageRuns, -1);
+            }
+        }
+
+        for (t = 0; others && t < others.length; t++) {
+            its = across
+                ? { start: others[t].left, size: others[t].width, from: others[t].top, runs: others[t].height }
+                : { start: others[t].top, size: others[t].height, from: others[t].left, runs: others[t].width };
+            theirs = m === 1 ? [its.start + its.size / 2] : [its.start, its.start + its.size];
+
+            for (k = 0; k < theirs.length; k++) {
+                if (Math.abs(mine[m] - theirs[k]) <= 0.5) {
+                    aLineNoted(found, across, theirs[k], Math.min(from, its.from), Math.max(from + runs, its.from + its.runs), t);
+                }
+            }
+        }
+    }
+}
+
+// Every line a box shares with the stage or with another part, for the page
+// to draw, so that somebody sees what it is lined up with and not only feels
+// the pull: an edge of its own on an edge of theirs, its middle on theirs,
+// and any of the three on the stage's edges and middle. Half a pixel counts
+// as the same line, since a box of an odd width has its middle between two.
+//
+// Each is { across: x, from: y, to: y } for a line that runs down the stage,
+// or { down: y, from: x, to: x } for one that runs across it, reaching from
+// the top of the higher of the two boxes to the foot of the lower. stage
+// says the line is one of the stage's own, which run from edge to edge, and
+// parts which of the others share it, by where they are in the list given.
+//
+// sides, when given, is which of the box's edges are asked about: every
+// line of a box that was moved, and only the edges being pulled of one that
+// is stretched, whose other edges have not moved.
+function whatLinesUp(box, others, sides) {
+    var found = [];
+
+    theLinesShared(found, true, box.left, box.width, box.top, box.height, STAGE_WIDE, STAGE_HIGH, others,
+        sides ? [!!sides.left, false, !!sides.right] : [true, true, true]);
+    theLinesShared(found, false, box.top, box.height, box.left, box.width, STAGE_HIGH, STAGE_WIDE, others,
+        sides ? [!!sides.top, false, !!sides.bottom] : [true, true, true]);
+
+    return found;
 }
 
 // A picture's own size brought down to fit the stage with room about it,
@@ -702,6 +860,7 @@ function whatIsOutside(wide, high, alphaAt) {
 var arranging = {
     part: "",          // which part is chosen: "panel", "buttons", "heading", "corner", "windowButtons", "border", "picture0"...
     held: null,        // a drag in hand
+    fading: 0,         // the timer that takes away what the keys showed lining up
     undo: [],          // designs as text, oldest first
     redo: [],
     outsideOf: ""      // which border the cut-away drawing was made from
@@ -737,7 +896,14 @@ function startArranging() {
         + "#edOutside { position: absolute; left: 0; top: 0; z-index: 40; display: none; }"
         + "#edChosen { position: absolute; border: 1px dashed #FFD24A; display: none; box-sizing: border-box; }"
         + ".edHandle { position: absolute; width: 9px; height: 9px; background: #FFD24A; border: 1px solid #23272E; font-size: 1px; }"
-        + ".edLine { position: absolute; background: #FF4AD2; display: none; font-size: 1px; z-index: 60; }"
+        + "#edChosen.edLinedUp { border-color: #FF4AD2; }"
+        + "#edGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
+        // A dark edge either side of each line and round each box: one
+        // pixel of the lines' colour alone was lost on a bright picture,
+        // and on one with that colour in it could not be seen at all.
+        + ".edLine { position: absolute; background: #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); font-size: 1px; z-index: 60; }"
+        + ".edWith { position: absolute; border: 1px solid #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); background: rgba(255, 74, 210, 0.1);"
+        + " box-sizing: border-box; font-size: 1px; z-index: 59; }"
         + "#edTools { position: absolute; left: 800px; top: 0; width: 280px; height: 600px; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
         + "#edTools h2 { margin: 0; padding: 12px 14px 8px 14px; font-size: 13px; font-weight: bold; color: #FFFFFF; letter-spacing: 0; text-transform: none; }"
@@ -760,7 +926,8 @@ function startArranging() {
         + ".edFile { color: #FFD24A; word-wrap: break-word; }"
         + "#edSays { position: absolute; left: 20px; top: 512px; width: 760px; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
-        + "#edSays b { color: #FFFFFF; }";
+        + "#edSays b { color: #FFFFFF; }"
+        + "#edSays .edLinedUpWith { color: #FF8AE2; }";
 
     // The stage on a desk, with room about it, so its own edge can be seen.
     stage.style.left = "20px";
@@ -785,7 +952,7 @@ function startArranging() {
         html += "<div class=\"edHandle\" id=\"edH" + handles[at] + "\"></div>";
     }
 
-    html += "</div><div class=\"edLine\" id=\"edAcross\"></div><div class=\"edLine\" id=\"edDown\"></div>";
+    html += "</div><div id=\"edGuides\"></div>";
     glass.innerHTML = html;
     stage.appendChild(glass);
 
@@ -946,6 +1113,102 @@ function edHeadings() {
     return boxes;
 }
 
+// Whether something in the page is inside the thing with this name.
+function edIsIn(node, id) {
+    var steps = 0;
+
+    while (node && steps < 8) {
+        if (node.id === id) {
+            return true;
+        }
+
+        node = node.parentNode;
+        steps++;
+    }
+
+    return false;
+}
+
+// The list on the screen that is showing, as something to line up with: the
+// games, or Install and Play with a game's add-ons under them. As wide as
+// its buttons and as tall as what it shows. A list's own box in the page is
+// wider by its scrollbar when it has one, and the buttons of one cut short
+// run on under its foot where nobody sees them.
+function edTheList() {
+    var all = el("panel").getElementsByTagName("a"), boxes = [], counted = {}, at, list, holds, its;
+
+    for (at = 0; at < all.length; at++) {
+        if ((" " + all[at].className + " ").indexOf(" btn ") < 0 || edIsIn(all[at], "chooserBelow") || edIsIn(all[at], "gameBelow")) {
+            continue;
+        }
+
+        list = edIsIn(all[at], "gameList") ? el("gameList") : edIsIn(all[at], "addOns") ? el("addOns") : null;
+
+        if (!list) {
+            boxes.push(edBoxOf(all[at]));
+        } else if (!counted[list.id]) {
+            holds = edBoxOf(list);
+            its = edBoxOf(all[at]);
+
+            if (holds && its) {
+                counted[list.id] = true;
+                boxes.push({ left: its.left, top: holds.top, width: its.width, height: holds.height });
+            }
+        }
+    }
+
+    return theBoxAround(boxes);
+}
+
+// Everything else on the stage that a part could be lined up with, each with
+// its name and its box as it is drawn now. Not the part itself. And not what
+// is carried along when it moves: the heading, the list and the buttons
+// under it ride in the panel until they are given places of their own, so a
+// panel being dragged would find them exactly where it left them, every
+// time, and be told it was lined up with its own insides.
+function edWhatElseIsThere(part) {
+    var design = theDesign(), tidy = theDesignOf(DISC, true), all = [], carried = part === "panel", at;
+
+    function there(name, box) {
+        if (box && name !== part) {
+            all.push({ name: name, box: box });
+        }
+    }
+
+    there("panel", edBoxOfPart("panel"));
+
+    if (!carried || design.heading) { there("heading", theBoxAround(edHeadings())); }
+    if (!carried) { there("list", edTheList()); }
+    if (!carried || design.actions) { there("actions", edActions()); }
+    if (design.exit) { there("exit", edExit()); }
+
+    there("corner", theBoxAround(edCornerButtons()));
+    there("windowButtons", theBoxAround(edWindowButtons()));
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        if (anIconSitsApart(tidy, ICONS_OF_A_MENU[at].id)) {
+            there("icon." + ICONS_OF_A_MENU[at].name, edBoxOf(el(ICONS_OF_A_MENU[at].id)));
+        }
+    }
+
+    for (at = 0; at < design.pictures.length; at++) {
+        there("picture" + at, edBoxOfPart("picture" + at));
+    }
+
+    return all;
+}
+
+// Their boxes alone, which is all the rules want of them.
+function edBoxesOf(others) {
+    var boxes = [], at;
+
+    for (at = 0; others && at < others.length; at++) {
+        boxes.push(others[at].box);
+    }
+
+    return boxes;
+}
+
 // The box of a part, as it is drawn now.
 function edBoxOfPart(part) {
     if (part === "panel") { return edBoxOf(el("panel")); }
@@ -1040,6 +1303,7 @@ function edStretches(part) {
 
 function edChoose(part) {
     arranging.part = part;
+    edDrawLines(null);
     edDrawChosen();
     edDrawTools();
     edSay();
@@ -1070,22 +1334,99 @@ function edDrawChosen() {
     }
 }
 
-function edDrawLines(across, down) {
-    var a = el("edAcross"), d = el("edDown");
+// What the part in hand is lined up with, drawn: every line it shares, from
+// one box to the other, a box round each part it shares one with, and its
+// own dashed box turned the lines' colour. lines are whatLinesUp's and
+// others the parts they were asked about; nothing takes it all away.
+//
+// The pull alone was not enough to go by: it is six pixels, it is felt and
+// not seen, and it said nothing of which of a dozen things had done the
+// pulling.
+function edDrawLines(lines, others) {
+    var html = "", boxed = {}, at, p, line, box;
 
-    if (across === null || across === undefined) {
-        a.style.display = "none";
-    } else {
-        a.style.left = Math.min(across, STAGE_WIDE - 1) + "px"; a.style.top = "0"; a.style.width = "1px"; a.style.height = STAGE_HIGH + "px";
-        a.style.display = "block";
+    for (at = 0; lines && at < lines.length; at++) {
+        line = lines[at];
+
+        if (line.across !== undefined) {
+            html += edALine(Math.min(Math.floor(line.across), STAGE_WIDE - 1), line.from, 1, line.to - line.from);
+        } else {
+            html += edALine(line.from, Math.min(Math.floor(line.down), STAGE_HIGH - 1), line.to - line.from, 1);
+        }
+
+        for (p = 0; p < line.parts.length; p++) {
+            if (!boxed[line.parts[p]]) {
+                boxed[line.parts[p]] = true;
+                box = others[line.parts[p]].box;
+                html += "<div class=\"edWith\" style=\"left: " + box.left + "px; top: " + box.top + "px; width: " + box.width
+                    + "px; height: " + box.height + "px;\"></div>";
+            }
+        }
     }
 
-    if (down === null || down === undefined) {
-        d.style.display = "none";
-    } else {
-        d.style.left = "0"; d.style.top = Math.min(down, STAGE_HIGH - 1) + "px"; d.style.width = STAGE_WIDE + "px"; d.style.height = "1px";
-        d.style.display = "block";
+    el("edGuides").innerHTML = html;
+    el("edChosen").className = html ? "edLinedUp" : "";
+}
+
+function edALine(left, top, wide, high) {
+    return "<div class=\"edLine\" style=\"left: " + left + "px; top: " + top + "px; width: " + wide + "px; height: " + high + "px;\"></div>";
+}
+
+// The same in words, for the line under the stage: "the heading, the middle
+// of the window". Nothing when there is nothing.
+function edWhatItIsLinedUpWith(lines, others) {
+    var names = [], said = {}, at, p, name;
+
+    function say(name) {
+        if (!said[name]) {
+            said[name] = true;
+            names.push(name);
+        }
     }
+
+    for (at = 0; lines && at < lines.length; at++) {
+        for (p = 0; p < lines[at].parts.length; p++) {
+            say(edInASentence(others[lines[at].parts[p]].name));
+        }
+    }
+
+    for (at = 0; lines && at < lines.length; at++) {
+        if (lines[at].stage) {
+            name = lines[at].across !== undefined ? lines[at].across : lines[at].down;
+            say(name === 0 || name === (lines[at].across !== undefined ? STAGE_WIDE : STAGE_HIGH) ? "the edge of the window" : "the middle of the window");
+        }
+    }
+
+    return names.join(", ");
+}
+
+// A part's name as it reads in the middle of a sentence. Not edNameOf's with
+// a small letter: that one names the buttons under the list by what they
+// say, "Manual, Extras, Back", which among other names parted by commas
+// read as three more things lined up with.
+function edInASentence(part) {
+    return part === "panel" ? "the panel" : part === "heading" ? "the heading" : part === "list" ? "the list"
+        : part === "actions" ? "the buttons under the list" : part === "exit" ? "Exit" : part === "corner" ? "the small buttons"
+        : part === "windowButtons" ? "Close and Minimise" : edIconNamed(part) ? "the small button " + edIconWords(edIconNamed(part).name) : "a picture";
+}
+
+// After a part is moved by the keys: what it lines up with now, shown for a
+// moment. The keys pull nothing, a pixel is a pixel, so this is how somebody
+// counting them over sees that they have arrived.
+function edShowWhatLinesUp(part) {
+    var others = edWhatElseIsThere(part), box = edBoxOfPart(part);
+    var lines = box ? whatLinesUp(box, edBoxesOf(others)) : [];
+
+    edDrawLines(lines, others);
+    edSay(box, lines, others);
+
+    window.clearTimeout(arranging.fading);
+    arranging.fading = window.setTimeout(function () {
+        if (!arranging.held) {
+            edDrawLines(null);
+            edSay();
+        }
+    }, 1500);
 }
 
 // ------------------------------------------------------------ the pointer
@@ -1154,7 +1495,7 @@ function edPressedTwice() {
 }
 
 function edMoved() {
-    var held = arranging.held, at, dx, dy, box, part;
+    var held = arranging.held, at, dx, dy, box, part, others, lines;
 
     if (!held) {
         return;
@@ -1179,20 +1520,28 @@ function edMoved() {
 
     held.moved = true;
 
+    // With Alt held nothing pulls and nothing is drawn. Otherwise the other
+    // parts are looked for afresh on every move: taking a small button out
+    // of its row, or the heading out of the panel, moves what is left.
+    others = window.event.altKey ? null : edWhatElseIsThere(part);
+
     if (held.handle) {
+        // A picture by its corner keeps its shape, and is pulled to nothing.
+        at = part !== "panel" && !window.event.shiftKey;
         box = part === "panel"
-            ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false)
-            : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, !window.event.shiftKey);
-        edDrawLines(null, null);
+            ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others))
+            : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others));
+        lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;
     } else {
-        box = aBoxMoved(held.box, dx, dy, !window.event.altKey);
-        edDrawLines(box.across, box.down);
+        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others));
+        lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;
     }
 
+    edDrawLines(lines, others);
     edPut(part, box);
     wearTheDesign();
     edDrawChosen();
-    edSay(box);
+    edSay(box, lines, others);
 }
 
 function edLetGo() {
@@ -1209,7 +1558,7 @@ function edLetGo() {
     } catch (notHeld) {
     }
 
-    edDrawLines(null, null);
+    edDrawLines(null);
 
     if (held.moved) {
         edChanged(held.before);
@@ -1277,6 +1626,7 @@ function edChanged(before) {
     if (before !== undefined && before !== theDesignWritten(theDesign())) {
         // What was said about the last part used was about the menu before this.
         arranging.told = "";
+        edDrawLines(null);
         arranging.undo.push(before);
         arranging.redo = [];
 
@@ -1371,6 +1721,7 @@ function edKey() {
         if (box) {
             box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false);
             edDo(function () { edPut(part, box); });
+            edShowWhatLinesUp(part);
         }
 
         return false;
@@ -2080,8 +2431,8 @@ function edPartRow(part, words, note) {
 }
 
 // The line under the menu: what is chosen and where it is.
-function edSay(box) {
-    var part = arranging.part, at = box || (part ? edBoxOfPart(part) : null), words;
+function edSay(box, lines, others) {
+    var part = arranging.part, at = box || (part ? edBoxOfPart(part) : null), words, sharing = edWhatItIsLinedUpWith(lines, others);
 
     if (!part) {
         words = "Click a part of the menu to choose it. Drag to move it, drag a yellow square to stretch it, and the arrow keys move it a pixel at a time.";
@@ -2089,7 +2440,8 @@ function edSay(box) {
         words = "<b>" + edNameOf(part) + "</b>";
     } else {
         words = "<b>" + edNameOf(part) + "</b> &nbsp; " + at.left + ", " + at.top + " &nbsp; " + at.width + " by " + at.height
-            + (edMoves(part) ? " &nbsp; &nbsp; Alt: no pull to the edges. Shift with an arrow: ten at a time." : "");
+            + (sharing ? " &nbsp; &nbsp; <span class=\"edLinedUpWith\">Lined up with " + sharing + ".</span>"
+                : edMoves(part) ? " &nbsp; &nbsp; Alt: no pull to edges or to other parts. Shift with an arrow: ten at a time." : "");
     }
 
     el("edSays").innerHTML = words;
