@@ -188,6 +188,78 @@ public class SavingItForLater
         Assert.Null(screen.Options.Design);
     }
 
+    [Fact]
+    public void Start_a_new_disc_takes_what_was_arranged_off()
+    {
+        // 7 December 2026: a disc arranged, Start a new disc, and the next
+        // disc was built wearing the last one's border, because the design
+        // sits with the look's ticks, which Start a new disc keeps.
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        screen.Add(AGame("Hollow Knight"));
+        screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
+        screen.MenuWithoutAFrame = true;
+        Assert.True(screen.IsArranged);
+
+        List<string?> told = [];
+        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+
+        screen.StartAgain();
+
+        Assert.False(screen.IsArranged);
+        Assert.Null(screen.AsAProject().Options.Design);
+        Assert.Contains(nameof(MakeADisc.IsArranged), told);
+
+        // The ticks of the look stay, as they did in 2.0.7.
+        Assert.True(screen.MenuWithoutAFrame);
+    }
+
+    [Fact]
+    public void An_arrangement_alone_is_something_to_start_again_from()
+    {
+        // With the games and the name taken off by hand the arrangement is
+        // still there, and nothing else takes it off: the button has to be
+        // lit for it.
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        Assert.False(screen.CanStartAgain);
+
+        List<string?> told = [];
+        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+
+        screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
+
+        Assert.True(screen.HasAnythingOnIt);
+        Assert.True(screen.CanStartAgain);
+        Assert.Contains(nameof(MakeADisc.CanStartAgain), told);
+
+        screen.StartAgain();
+
+        Assert.False(screen.CanStartAgain);
+    }
+
+    [Fact]
+    public void The_window_lets_go_of_a_page_being_arranged_before_another_disc_takes_it()
+    {
+        // The window cannot be driven from here, so its two handlers are
+        // read: a page left open went on handing what it saved to whichever
+        // disc was on the window by then.
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+
+        int opening = window.IndexOf("_screen.OpenThis(back);", StringComparison.Ordinal);
+        int starting = window.IndexOf("_screen.StartAgain();", StringComparison.Ordinal);
+        Assert.True(opening > 0 && starting > 0);
+
+        Assert.Contains("LetGoOfThePageBeingArranged();", window[(opening - 900)..opening], StringComparison.Ordinal);
+        Assert.Contains("LetGoOfThePageBeingArranged();", window[(starting - 300)..starting], StringComparison.Ordinal);
+
+        // And only a page that is being followed is closed.
+        int letting = window.IndexOf("private void LetGoOfThePageBeingArranged()", StringComparison.Ordinal);
+        Assert.Contains("if (_arranged is not { IsFollowing: true })", window[letting..(letting + 400)], StringComparison.Ordinal);
+    }
+
     private static MakeADisc TheScreen(IBuildDiscs builder) =>
         new(new TheMachine(
             new NoEncoding(),

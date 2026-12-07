@@ -185,6 +185,10 @@ public partial class MainWindow : Window
             return;
         }
 
+        // A page still open to arrange the disc that was here would go on
+        // handing what it saves to the disc now opened.
+        LetGoOfThePageBeingArranged();
+
         // Opened even when something is missing, and the screen says what.
         // Refusing a whole disc over one game somebody moved would be a poor
         // answer to the commonest thing that happens to a project a year
@@ -1163,6 +1167,28 @@ public partial class MainWindow : Window
         _whileArranging?.Stop();
     }
 
+    /// <summary>
+    /// Stops following a page that is arranging the disc on the window and
+    /// closes it, before another disc takes the window.
+    /// </summary>
+    /// <remarks>
+    /// Left open, the page went on being followed, and the next thing saved
+    /// in it was handed to whichever disc was on the window by then: one
+    /// opened from a file, or an empty one after Start a new disc. Only when
+    /// a page is being followed, so nobody who never arranges loses a preview
+    /// they had open.
+    /// </remarks>
+    private void LetGoOfThePageBeingArranged()
+    {
+        if (_arranged is not { IsFollowing: true })
+        {
+            return;
+        }
+
+        StopFollowingWhatIsArranged();
+        _previews.CloseTheLast();
+    }
+
     private void PreviewTheMenu(object sender, RoutedEventArgs e)
     {
         string into = Path.Combine(
@@ -1375,6 +1401,9 @@ public partial class MainWindow : Window
         {
             return;
         }
+
+        // The same, for a page arranging the disc that is going.
+        LetGoOfThePageBeingArranged();
 
         _screen.StartAgain();
     }

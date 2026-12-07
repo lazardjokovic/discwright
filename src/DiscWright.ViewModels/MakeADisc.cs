@@ -482,8 +482,15 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// file that arranges nothing takes the design off, which is what Start
     /// again in that page means.
     /// </remarks>
-    public void TakeTheDesign(string? saved) =>
+    public void TakeTheDesign(string? saved)
+    {
         Switch(Options with { Design = MenuDesign.Read(saved) }, nameof(IsArranged));
+
+        // Whether there is anything to start again from may have changed
+        // with it.
+        Tell(nameof(HasAnythingOnIt));
+        Tell(nameof(CanStartAgain));
+    }
 
     /// <summary>Whether this project's menu was arranged by hand.</summary>
     public bool IsArranged => Options.Design is not null;
@@ -4073,7 +4080,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _games.Count > 0 || Label.Length > 0 || Made is not null || _artwork is not null
         || _manual is not null || _extrasFolder is not null || _music is not null
         || _moveSound is not null || _pressSound is not null
-        || _loose.Count > 0;
+        || _loose.Count > 0
+
+        // An arrangement is somebody's afternoon as much as a cover is, and
+        // Start a new disc is the one thing that takes it off.
+        || Options.Design is not null;
 
     /// <summary>
     /// Whether starting again would change anything.
@@ -4186,6 +4197,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // how this person likes their menus, and stays.
         MenuHeading = string.Empty;
         Tell(nameof(MenuHeading));
+
+        // What was arranged goes with the artwork it was arranged around. It
+        // stayed, the way the look's ticks stay, and the next disc was built
+        // wearing the last one's border and its logo: found on 7 December
+        // 2026 holding a disc started again against one never arranged.
+        TakeTheDesign(null);
 
         Label = string.Empty;
 
