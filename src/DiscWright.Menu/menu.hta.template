@@ -833,7 +833,10 @@ function showChooser() {
         // where the column can be narrower and the text larger: a name of
         // thirteen letters in Courier New at the largest size, in the
         // narrowest column, was three pixels over and lost its last three.
-        // Once the list has its height, below: a scrollbar takes 17 pixels.
+        // Once the list has its height, below. A scrollbar took 17 pixels
+        // of each button then; it stands beside them now, see
+        // whereAListsBarStands, and the order is kept for a list whose bar
+        // has to stay inside it.
 
         // On a set, which discs it is on, for whoever hovers over it.
         if (SET) {
@@ -860,13 +863,15 @@ function fitTheGameList() {
 function fitAboveWhatIsBelow(listId, belowId) {
     var list = document.getElementById(listId);
     var below = document.getElementById(belowId);
-    var room, real, button, lent = 0;
+    var room, real, button, holds, whole, lent = 0;
 
     var under = document.getElementById("underAll");
     var panel = document.getElementById("panel").clientHeight;
 
     list.style.height = "auto";
     list.style.marginBottom = "";
+    list.style.overflowY = "";
+    standTheBarOf(list, false);
     under.style.height = "auto";
 
     // What sits under the screen counts too: the bar and the line, which
@@ -888,8 +893,19 @@ function fitAboveWhatIsBelow(listId, belowId) {
     if (list.scrollHeight > room) {
         button = (list.firstChild && list.firstChild.offsetHeight) || 38;
         lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));
-        list.style.height = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere()) + "px";
+        holds = list.scrollHeight;
+        whole = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere());
+        list.style.height = whole + "px";
         list.style.marginBottom = theGapUnderAButtonHere() + "px";
+
+        // Every button showing whole, with only the gap under the last one
+        // cut off: nothing to scroll to, so no bar. See aListHasMoreToShow.
+        if (aListHasMoreToShow(holds, whole, theGapUnderAButtonHere())) {
+            standTheBarOf(list, true);
+        } else {
+            list.style.overflowY = "hidden";
+            list.scrollTop = 0;
+        }
     }
 
     // And whatever the screen leaves goes to them, scrolling past it, so a
@@ -902,6 +918,22 @@ function fitAboveWhatIsBelow(listId, belowId) {
     if (under.scrollHeight > room) {
         under.style.height = aBoxOfWholeLines(room, 18, 16) + "px";
     }
+}
+
+// A list's scrollbar stood beside its buttons, or the list put back as it
+// comes: see whereAListsBarStands. The list is let out to the right by its
+// margin, the bar stands at the end of that, and the padding keeps what is
+// left of it between the bar and the buttons, so the buttons are exactly as
+// wide as every other button of the panel. Its width is its own to work out,
+// which the add-ons' list is otherwise told not to. The bar is measured
+// while it still stands inside the list: what the list is across, less what
+// of that it shows.
+function standTheBarOf(list, scrolls) {
+    var stands = whereAListsBarStands(scrolls, BESIDE_THE_BUTTONS, scrolls ? list.offsetWidth - list.clientWidth : 0);
+
+    list.style.width = stands.reach ? "auto" : "";
+    list.style.marginRight = stands.reach ? "-" + stands.reach + "px" : "";
+    list.style.paddingRight = stands.reach ? stands.gap + "px" : "";
 }
 
 // The line under the screen, said, or taken away with null, and the screen
@@ -1033,7 +1065,7 @@ function fitTheAddOns() {
     // And each add-on's, whose names are somebody else's and as long as
     // they like: drawn closer before the button's dots cut them. Since
     // 2.0.7, with the column's width a choice. After the list has its height,
-    // because a scrollbar takes 17 pixels of it.
+    // because a scrollbar that has to stay inside it takes 17 pixels of it.
     for (var i = 0; i < addOnButtons.length; i++) {
         fitTheWordsOf(document.getElementById(addOnButtons[i]).parentNode);
     }

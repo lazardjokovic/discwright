@@ -1547,6 +1547,81 @@ public sealed class ThePageOnADiscOfASet : IDisposable
     }
 
     [Fact]
+    public void A_list_cut_short_reaches_into_the_panels_margin_for_its_bar_and_a_whole_one_does_not()
+    {
+        // The owner, 7 December 2026, of a disc of nine games: the games'
+        // buttons were 17 narrower than Manual and Exit under them, because
+        // the list's scrollbar stood inside the list. Now the list is let out
+        // by the 22 the panel keeps beside its buttons, the bar stands at the
+        // end of that, and 5 are kept between it and the buttons. A list that
+        // shows everything is as it comes, even straight after one that did
+        // not, on both screens that have a list.
+        string disc = Path.Combine(_folder, "bar-beside");
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+        File.WriteAllText(Path.Combine(disc, "AUTORUN", "menu.hta"), "<hta/>");
+
+        MenuAddOn[] seven =
+        [
+            .. Enumerable.Range(1, 7).Select(n => new MenuAddOn($"DLC {n}", $"01 - Big Game/Add-ons/setup_big_game_dlc_{n}.exe")),
+        ];
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Two Games", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games:
+                [
+                    new MenuGame("Big Game", "01 - Big Game/setup_big_game.exe", "01 - Big Game", seven),
+                    new MenuGame("Small Game", "02 - Small Game/setup_small_game.exe", "02 - Small Game",
+                        [new MenuAddOn("Soundtrack", "02 - Small Game/Add-ons/soundtrack.exe")])
+                ])),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            test:
+                "function el(id) { return document.getElementById(id); }\n"
+                + "function bar(list) { var s = el(list).style; return list + ': width=' + s.width + ' margin=' + s.marginRight + ' padding=' + s.paddingRight + ' scrolls=' + (s.overflowY || ''); }\n"
+                + "el('panel').clientHeight = 480;\n"
+                + "el('addOns').offsetTop = 100;\n"
+                + "el('gameBelow').offsetHeight = 3 * 47;\n"
+                + "el('addOns').scrollHeight = 7 * 47;\n"
+                + "showGame(0);\n"
+                + "out.push(bar('addOns'));\n"
+                + "el('addOns').scrollHeight = 47;\n"
+                + "showGame(1);\n"
+                + "out.push(bar('addOns'));\n"
+                + "el('gameList').offsetTop = 80; el('chooserBelow').offsetHeight = 47;\n"
+                + "el('gameList').scrollHeight = 20 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(bar('gameList'));\n"
+                + "el('gameList').scrollHeight = 2 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(bar('gameList'));\n"
+
+                // Eight games, and room for 360: seven whole and seven short
+                // of the eighth, which the foot lends. All eight show, with
+                // only the gap under the last cut off, so there is no bar,
+                // and the list is told not to scroll by those nine pixels.
+                // Then a ninth game, and the bar is back.
+                + "el('gameList').offsetTop = 36;\n"
+                + "el('gameList').scrollHeight = 8 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(bar('gameList') + ' height=' + el('gameList').style.height);\n"
+                + "el('gameList').scrollHeight = 9 * 47;\n"
+                + "showChooser();\n"
+                + "out.push(bar('gameList') + ' height=' + el('gameList').style.height);\n"
+                + "WScript.Echo(out.join('\\n'));\n");
+
+        Assert.Equal(
+            [
+                "addOns: width=auto margin=-22px padding=5px scrolls=",
+                "addOns: width= margin= padding= scrolls=",
+                "gameList: width=auto margin=-22px padding=5px scrolls=",
+                "gameList: width= margin= padding= scrolls=",
+                "gameList: width= margin= padding= scrolls=hidden height=367px",
+                "gameList: width=auto margin=-22px padding=5px scrolls= height=367px",
+            ],
+            went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Fact]
     public void The_check_s_result_takes_its_room_from_the_list_and_scrolls_in_what_is_left()
     {
         // xniwo, discwright#98, 15 November: under a full list of add-ons the

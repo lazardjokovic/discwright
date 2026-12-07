@@ -3415,13 +3415,95 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(left, Ask($"String(theFootHasToLend({room}, {real}, {most}))"));
     }
 
+    [Theory]
+    [InlineData("true", 22, "17", "22 5")]          // a panel: the whole of the room beside its buttons, and five between them and the bar
+    [InlineData("false", 22, "17", "0 0")]          // a list that shows all it holds has no bar and reaches nowhere
+    [InlineData("true", 17, "17", "17 0")]          // room for a bar and nothing over
+    [InlineData("true", 16, "17", "0 0")]           // no room for one, so it stays inside the list as it always was
+    [InlineData("true", 0, "17", "0 0")]
+    [InlineData("true", -5, "17", "0 0")]
+    [InlineData("true", 22, "18", "22 4")]          // a bar a pixel wider, on a screen that enlarges everything: the gap gives it up, not the buttons
+    [InlineData("true", 22, "22", "22 0")]
+    [InlineData("true", 22, "23", "0 0")]           // wider than the room there is
+    [InlineData("true", 22, "0", "22 5")]           // not measured: seventeen
+    [InlineData("true", 22, "undefined", "22 5")]
+    [InlineData("true", 22, "0 / 0", "22 5")]       // a page that cannot say how wide its list is
+    public void A_lists_scrollbar_stands_beside_its_buttons_when_there_is_room_for_it(string scrolls, int beside, string bar, string stands)
+    {
+        // The owner, 7 December 2026: "maybe users will want all button to be
+        // the same size and scroolbar near it". Inside the list the bar took
+        // 17 pixels off every game's button and none off Manual and Exit.
+        Assert.Equal(stands, Ask($"(function () {{ var s = whereAListsBarStands({scrolls}, {beside}, {bar}); return s.reach + ' ' + s.gap; }})()"));
+    }
+
+    [Theory]
+    [InlineData(132, 124, 8, "false")]   // the scroll design with three games: all three show, and only the last gap is cut off
+    [InlineData(176, 124, 8, "true")]    // a fourth game under them
+    [InlineData(133, 124, 8, "true")]    // one pixel of a button counts
+    [InlineData(423, 179, 9, "true")]    // the plain menu with nine games, showing four
+    [InlineData(188, 179, 9, "false")]   // the plain menu with four, all showing
+    [InlineData(114, 114, 0, "false")]   // buttons with no gap between them, all showing
+    [InlineData(152, 114, 0, "true")]
+    public void A_list_showing_every_button_has_nothing_more_to_show(int holds, int shows, int gap, string more)
+    {
+        Assert.Equal(more, Ask($"String(aListHasMoreToShow({holds}, {shows}, {gap}))"));
+    }
+
+    [Fact]
+    public void The_room_beside_the_buttons_is_the_panels_own_padding_and_a_bar_is_seventeen()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        // The two numbers the rule is given are measured things: what the
+        // panel's style keeps either side, and what a bar takes in an HTA.
+        Assert.Equal("22 17", Ask("BESIDE_THE_BUTTONS + ' ' + A_LISTS_BAR_IS"));
+        Assert.Contains("padding: 28px 22px; box-sizing: border-box; }", page, StringComparison.Ordinal);
+
+        // What tells a press on a bar from a press on the picture measures
+        // the same seventeen from the list's right edge, wherever that is.
+        Assert.Contains("Number(at.right) - whereItStarts >= 12", File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_stands_a_lists_bar_only_when_it_is_cut_short_and_takes_it_away_first()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        int fits = page.IndexOf("function fitAboveWhatIsBelow(", StringComparison.Ordinal);
+        int says = page.IndexOf("function standTheBarOf(", StringComparison.Ordinal);
+        string fitting = page[fits..says];
+
+        // Taken away before anything is measured, so a screen drawn after
+        // one with a longer list is not left reaching into the margin.
+        int away = fitting.IndexOf("standTheBarOf(list, false);", StringComparison.Ordinal);
+        int measured = fitting.IndexOf("real = panel - 28", StringComparison.Ordinal);
+        int cut = fitting.IndexOf("if (list.scrollHeight > room) {", StringComparison.Ordinal);
+        int stood = fitting.IndexOf("standTheBarOf(list, true);", StringComparison.Ordinal);
+
+        // And a list that shows every button whole gets no bar at all: it
+        // is told not to scroll, and that is taken back first as well.
+        int back = fitting.IndexOf("list.style.overflowY = \"\";", StringComparison.Ordinal);
+        int asked = fitting.IndexOf("if (aListHasMoreToShow(holds, whole, theGapUnderAButtonHere())) {", StringComparison.Ordinal);
+        int still = fitting.IndexOf("list.style.overflowY = \"hidden\";", StringComparison.Ordinal);
+
+        Assert.True(back > 0 && back < measured, "a list told not to scroll is not let scroll again before it is measured");
+        Assert.True(asked > cut && stood > asked && still > stood, "the bar is stood without asking whether there is more to show");
+        Assert.True(away > 0 && away < measured, "the bar is not taken away before the list is measured");
+
+        // The bar's width is the page's to measure, while the bar is still
+        // inside the list.
+        Assert.Contains("whereAListsBarStands(scrolls, BESIDE_THE_BUTTONS, scrolls ? list.offsetWidth - list.clientWidth : 0);", page, StringComparison.Ordinal);
+        Assert.True(stood > cut && cut > measured, "the bar is not stood only where the list is cut short");
+        Assert.Equal(stood, fitting.LastIndexOf("standTheBarOf(list, true);", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void The_page_cuts_a_list_to_whole_buttons_and_lends_it_the_foot()
     {
         string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
 
         Assert.Contains("lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));", page, StringComparison.Ordinal);
-        Assert.Contains("list.style.height = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere()) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("whole = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere());", page, StringComparison.Ordinal);
+        Assert.Contains("list.style.height = whole + \"px\";", page, StringComparison.Ordinal);
 
         // The line under the screen keeps its room: what the list was lent
         // is added back before it is measured.
