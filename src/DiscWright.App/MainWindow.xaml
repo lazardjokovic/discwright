@@ -1354,6 +1354,17 @@
                                Visibility="{Binding IsWorking, Converter={StaticResource WhenNot}}"
                                AutomationProperties.AutomationId="WhatItWillMake" />
 
+                    <!-- How much that is, the menu and everything else
+                         counted, discwright#98, 8 December 2026: the figure
+                         under the list is the games alone. -->
+                    <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource WhenNot}}">
+                        <TextBlock Style="{StaticResource Aside}"
+                                   Margin="0,2,0,0"
+                                   Text="{Binding HowMuchThatIs}"
+                                   Visibility="{Binding HowMuchThatIs, Converter={StaticResource WhenAnything}}"
+                                   AutomationProperties.AutomationId="HowMuchThatIs" />
+                    </StackPanel>
+
                     <!-- While it runs, the same line says what it is doing,
                          because that is the only thing anybody wants from it
                          then. -->
