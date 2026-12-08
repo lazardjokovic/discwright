@@ -437,9 +437,14 @@ function theRulesTheButtonsWear(design) {
         return rules;
     }
 
+    // Ten kept clear at an end the words do not start from. With none, a
+    // name too long for its button ran from one edge of it to the other,
+    // over the worked ends of a button that wears a picture: seen on the
+    // stone design with long names, 8 December 2026. The page cuts what
+    // does not fit with three dots of its own.
     pad = buttons.align === "left" ? "padding-left: 14px; padding-right: 0;"
-        : buttons.align === "right" ? "padding-left: 0; padding-right: 14px;"
-        : "padding-left: 0; padding-right: 0;";
+        : buttons.align === "right" ? "padding-left: 10px; padding-right: 14px;"
+        : "padding-left: 10px; padding-right: 10px;";
 
     rules += ".btn { height: " + buttons.height + "px; line-height: " + buttons.height + "px; margin-bottom: "
         + buttons.gap + "px; text-align: " + buttons.align + "; " + pad + " }\n";
@@ -603,6 +608,131 @@ function theRulesOfWhatSitsApart(design, sits) {
         from = design.actions || sits;
         rules += "#chooserBelow #chooserExit, #gameBelow #gameExit { position: absolute; float: none; left: " + (it.left - from.left)
             + "px; top: " + (it.top - from.top) + "px; width: " + it.width + "px; margin: 0; box-sizing: border-box; }\n";
+    }
+
+    return rules;
+}
+
+// One colour laid over another, each let through by so many parts in a
+// hundred, as the one colour that looks the same: what a button shows when
+// it stands on the panel, the panel's colour coming through its own. Both
+// ways the page writes a colour, as theSameColourThrough has them.
+function oneColourOverAnother(over, overShare, under, underShare) {
+    var top = aColourOrNothing(over) || "#000000", below = aColourOrNothing(under) || "#000000";
+    var a = aNumberWithin(overShare, 0, 100, 100) / 100, b = aNumberWithin(underShare, 0, 100, 100) / 100;
+    var both = a + b * (1 - a), at, part, hex = "#", parts = [], share;
+
+    if (both <= 0) {
+        return { solid: "transparent", clear: "transparent" };
+    }
+
+    for (at = 1; at < 7; at += 2) {
+        part = Math.round((parseInt(top.substring(at, at + 2), 16) * a + parseInt(below.substring(at, at + 2), 16) * b * (1 - a)) / both);
+        parts.push(part);
+        hex += (part < 16 ? "0" : "") + part.toString(16).toUpperCase();
+    }
+
+    share = Math.round(both * 100);
+
+    if (share >= 100) {
+        return { solid: hex, clear: hex };
+    }
+
+    return { solid: hex, clear: "rgba(" + parts.join(", ") + ", 0." + (share < 10 ? "0" : "") + share + ")" };
+}
+
+// The room a plate keeps around a list: what the panel keeps either side
+// of its buttons, so a list's scrollbar, which stands in that room, ends
+// where the plate does, as it ends where the panel does.
+var AROUND_A_LIST = 22;
+
+// The room a plate keeps around a heading's words.
+var AROUND_A_HEADING = 12;
+
+// The rules that give a part taken out of the panel the backing it had
+// there, as the text of a style sheet, or nothing.
+//
+// A plain button is nearly see-through, and so are "Pick a game", the
+// heading and the line about add-ons: all of them are read against the
+// panel's dark backing and none of them has one of its own. Out of the panel
+// they were left on the bare picture, and over a bright one could not be
+// read: the grey add-ons and "Pick a game" over the test picture on
+// 7 December 2026, and the first two games of a real disc with a lighthouse's
+// beam behind them on 8 December. Somebody could give the buttons a colour,
+// but only after noticing, and nothing could be given to the words.
+//
+// So each brings the panel's backing with it, without being asked:
+//
+//   the list      a plate behind all of it, "Pick a game" and the line about
+//                 add-ons included, the panel's colour
+//   the heading   a plate behind its words
+//   a button      under the list or Exit, on its own or in a row: the colour
+//                 it showed on the panel, the panel's coming through its own
+//
+// A plate is drawn as the part's own background and a shadow spread around
+// it, so nothing is a pixel from where it was: what holds the list has the
+// width of its buttons, and padding would have moved them. The buttons take
+// the colour themselves because what holds them can be empty, on a disc
+// with no manual and no extras whose Exit went somewhere else, and an empty
+// plate is a dark box about nothing.
+//
+// Not when the buttons wear a picture, which is their backing and somebody's
+// whole look, and not when the panel was made to show nothing: its colour
+// let through by nought is no plate at all, which is how to have none.
+function theRulesOfABackingBroughtAlong(design) {
+    var rules = "", colour, share, plate, buttons, states, at, where, which, mixed;
+
+    if (!design || (design.buttons && design.buttons.picture)) {
+        return "";
+    }
+
+    colour = design.panel ? design.panel.colour : "#060E11";
+    share = design.panel ? design.panel.opacity : 58;
+
+    if (share === 0) {
+        return "";
+    }
+
+    plate = theSameColourThrough(colour, share);
+
+    if (design.heading) {
+        rules += "h1 { " + aColourLetThrough(colour, share) + " box-shadow: 0 0 0 " + AROUND_A_HEADING + "px " + plate.clear + "; }\n";
+    }
+
+    // Four up, because what holds a list ends a button's gap under its last
+    // button: the plate keeps as much above "Pick a game" as under the list.
+    //
+    // And "Pick a game" is given a line of twelve pixels exactly. Left to
+    // its lettering it is a fraction over, what holds the list then ends
+    // part of the way down a pixel, and its background and the shadow
+    // around it each paint that pixel in part: a line a shade lighter right
+    // across the plate, under the list. Measured in the real mshta on
+    // 8 December 2026: 51 parts in a hundred there for 58 everywhere else.
+    if (design.list) {
+        rules += "#chooserOwn, #gameOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n"
+            + "#chooserOwn .hint { line-height: 12px; }\n";
+    }
+
+    if (!design.actions && !design.exit) {
+        return rules;
+    }
+
+    // Every state the page gives a button a colour of its own for: as it
+    // comes, the one to press next, and one that cannot be pressed.
+    buttons = design.buttons;
+    states = [
+        ["", buttons ? buttons.colour : "#122026", buttons ? buttons.opacity : 22],
+        [".next", "#103A3E", 55],
+        [".dead", "#0A1114", 18]
+    ];
+
+    for (at = 0; at < states.length; at++) {
+        which = states[at][0];
+        where = design.actions
+            ? "#chooserBelow .btn" + which + ", #gameBelow .btn" + which
+            : "#chooserBelow #chooserExit" + which + ", #gameBelow #gameExit" + which;
+        mixed = oneColourOverAnother(states[at][1], states[at][2], colour, share);
+        rules += where + " { background: " + mixed.solid + ";" + (mixed.clear !== mixed.solid ? " background: " + mixed.clear + ";" : "") + " }\n";
     }
 
     return rules;
@@ -1020,7 +1150,8 @@ function wearTheDesign() {
 
     try {
         if (rules.styleSheet) {
-            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits);
+            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+                + theRulesOfABackingBroughtAlong(DESIGN);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

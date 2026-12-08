@@ -901,6 +901,202 @@ public sealed class ArrangingTheMenu : IDisposable
                 "wears.js"));
     }
 
+    /// <summary>The rules a part taken out of the panel brings its backing with, on one line.</summary>
+    private const string TheBackingOf = "(function (given) { return theRulesOfABackingBroughtAlong(theDesignOf({ design: given }, true)).replace(/\\n$/, '').replace(/\\n/g, ' | '); }(";
+
+    [Theory]
+    // A plain button on the plain panel: what every menu nobody arranged shows.
+    [InlineData("'#122026', 22, '#060E11', 58", "#0A1418 rgba(10, 20, 24, 0.67)")]
+    // The one to press next, and one that cannot be pressed.
+    [InlineData("'#103A3E', 55, '#060E11', 58", "#0D2C30 rgba(13, 44, 48, 0.81)")]
+    [InlineData("'#0A1114', 18, '#060E11', 58", "#070F12 rgba(7, 15, 18, 0.66)")]
+    // Nothing of the one on top: the one underneath, as it was.
+    [InlineData("'#FF0000', 0, '#060E11', 58", "#060E11 rgba(6, 14, 17, 0.58)")]
+    // All of the one on top: nothing comes through it.
+    [InlineData("'#FF0000', 100, '#00FF00', 50", "#FF0000 #FF0000")]
+    // Half of white on all of black: one solid grey, written once.
+    [InlineData("'#FFFFFF', 50, '#000000', 100", "#808080 #808080")]
+    // Nothing of either is no colour at all.
+    [InlineData("'#FFFFFF', 0, '#000000', 0", "transparent transparent")]
+    // A share under ten keeps its nought.
+    [InlineData("'#FFFFFF', 5, '#000000', 0", "#FFFFFF rgba(255, 255, 255, 0.05)")]
+    public void One_colour_over_another_is_the_one_colour_that_looks_the_same(string colours, string expected)
+    {
+        // A button out of the panel shows what it showed on it: its own
+        // colour with the panel's coming through. The sum is the ordinary
+        // one for one thing drawn over another.
+        Assert.Equal(expected, Ask("(function () { var c = oneColourOverAnother(" + colours + "); return c.solid + ' ' + c.clear; }())"));
+    }
+
+    [Fact]
+    public void A_list_taken_out_of_a_plain_panel_brings_a_plate_the_panels_colour()
+    {
+        // The owner had a real disc on 8 December 2026 whose first two games
+        // stood over a lighthouse's beam with nothing behind them. The plate
+        // is the background of what holds the list and a shadow spread
+        // around it, so nothing moves: no padding, no place, no width.
+        string rules = Ask(TheBackingOf + "{ list: { left: 60, top: 140, width: 260, height: 252 } }))");
+
+        Assert.Equal(
+            "#chooserOwn, #gameOwn { background: #060E11; background: rgba(6, 14, 17, 0.58); box-shadow: 0 -4px 0 22px rgba(6, 14, 17, 0.58); }"
+                + " | #chooserOwn .hint { line-height: 12px; }",
+            rules);
+        Assert.DoesNotMatch(@"padding|left:|top:|width:|[^-]height:|margin", rules);
+    }
+
+    [Fact]
+    public void The_plate_is_as_far_around_a_list_as_the_panel_is_around_its_buttons()
+    {
+        // A list's scrollbar stands in the room beside its buttons and ends
+        // 22 past them, which is where the plate ends too.
+        Assert.Equal("22 22 12", Ask("AROUND_A_LIST + ' ' + BESIDE_THE_BUTTONS + ' ' + AROUND_A_HEADING"));
+    }
+
+    [Fact]
+    public void A_heading_taken_out_brings_a_plate_behind_its_words()
+    {
+        Assert.Equal(
+            "h1 { background: #060E11; background: rgba(6, 14, 17, 0.58); box-shadow: 0 0 0 12px rgba(6, 14, 17, 0.58); }",
+            Ask(TheBackingOf + "{ heading: { left: 60, top: 60, width: 260 } }))"));
+    }
+
+    [Theory]
+    [InlineData("true")]
+    [InlineData("false")]
+    public void The_buttons_under_the_list_taken_out_show_what_they_showed_on_the_panel(string row)
+    {
+        // Each takes the colour itself, in a row or one under another, and
+        // nothing is put behind what holds them: on a disc with no manual
+        // and no extras whose Exit went somewhere else it holds nothing,
+        // and a plate there would be a dark box about nothing.
+        string rules = Ask(TheBackingOf + "{ actions: { left: 60, top: 420, width: 120, row: " + row + " } }))");
+
+        Assert.Equal(
+            "#chooserBelow .btn, #gameBelow .btn { background: #0A1418; background: rgba(10, 20, 24, 0.67); }"
+                + " | #chooserBelow .btn.next, #gameBelow .btn.next { background: #0D2C30; background: rgba(13, 44, 48, 0.81); }"
+                + " | #chooserBelow .btn.dead, #gameBelow .btn.dead { background: #070F12; background: rgba(7, 15, 18, 0.66); }",
+            rules);
+        Assert.DoesNotContain("box-shadow", rules, StringComparison.Ordinal);
+        Assert.DoesNotMatch(@"#chooserBelow,|#chooserBelow \{|#gameBelow \{", rules);
+    }
+
+    [Fact]
+    public void Exit_taken_out_alone_is_the_only_button_that_takes_the_colour()
+    {
+        // The other three are still on the panel, with its backing.
+        string rules = Ask(TheBackingOf + "{ exit: { left: 600, top: 420, width: 110 } }))");
+
+        Assert.StartsWith("#chooserBelow #chooserExit, #gameBelow #gameExit { background: #0A1418; background: rgba(10, 20, 24, 0.67); }", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#chooserBelow .btn", rules, StringComparison.Ordinal);
+
+        // With the other three out too, every one of them takes it, Exit among them.
+        Assert.DoesNotContain(
+            "#chooserExit",
+            Ask(TheBackingOf + "{ exit: { left: 600, top: 420, width: 110 }, actions: { left: 60, top: 420, width: 120, row: true } }))"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Everything_taken_out_brings_its_backing_each_in_its_own_way()
+    {
+        string rules = Ask(TheBackingOf
+            + "{ list: { left: 60, top: 150, width: 260, height: 205 }, heading: { left: 60, top: 60, width: 260 },"
+            + " actions: { left: 60, top: 420, width: 120, row: true }, exit: { left: 600, top: 420, width: 110 } }))");
+
+        Assert.Equal(6, rules.Split(" | ").Length);
+        Assert.Contains("h1 {", rules, StringComparison.Ordinal);
+        Assert.Contains("#chooserOwn, #gameOwn {", rules, StringComparison.Ordinal);
+        Assert.Contains("#chooserBelow .btn.dead", rules, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // The panel somebody coloured: the plate is that colour, let through as much.
+    [InlineData("colour: '#5A1C1C', opacity: 80", "background: #5A1C1C; background: rgba(90, 28, 28, 0.80); box-shadow: 0 -4px 0 22px rgba(90, 28, 28, 0.80);")]
+    // Solid: written once, and the shadow solid too.
+    [InlineData("colour: '#5A1C1C', opacity: 100", "background: #5A1C1C; box-shadow: 0 -4px 0 22px #5A1C1C;")]
+    // No colour given: the panel's own dark, let through as it was asked.
+    [InlineData("opacity: 30", "background: #060E11; background: rgba(6, 14, 17, 0.30); box-shadow: 0 -4px 0 22px rgba(6, 14, 17, 0.30);")]
+    public void The_plate_is_the_colour_of_the_panel_somebody_arranged(string panel, string expected)
+    {
+        Assert.StartsWith(
+            "#chooserOwn, #gameOwn { " + expected + " }",
+            Ask(TheBackingOf + "{ panel: { left: 480, top: 40, width: 250, height: 400, " + panel + " }, list: { left: 60, top: 140, width: 260, height: 252 } }))"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_button_somebody_coloured_shows_that_colour_over_the_panels()
+    {
+        // Yellow let through by twenty over a dark red let through by eighty.
+        string rules = Ask(TheBackingOf
+            + "{ panel: { left: 480, top: 40, width: 250, height: 400, colour: '#5A1C1C', opacity: 80 },"
+            + " buttons: { colour: '#FFD76A', opacity: 20 }, actions: { left: 60, top: 420, width: 120 } }))");
+
+        Assert.StartsWith("#chooserBelow .btn, #gameBelow .btn { background: #81492F; background: rgba(129, 73, 47, 0.84); }", rules, StringComparison.Ordinal);
+
+        // The one to press next and one that cannot be pressed keep the page's own colours for them.
+        Assert.Contains(".btn.next { background: #2D2E31; background: rgba(45, 46, 49, 0.91); }", rules, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // Nothing arranged, and nothing taken out.
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("{ panel: { left: 480, top: 40, width: 250, height: 400 }, buttons: { colour: '#FFD76A', opacity: 20 } }")]
+    // Buttons that wear a picture: it is their backing, and somebody's whole look.
+    [InlineData("{ buttons: { picture: 'button.png' }, list: { left: 60, top: 140, width: 260, height: 252 }, heading: { left: 60, top: 60, width: 260 }, actions: { left: 60, top: 420, width: 120 }, exit: { left: 600, top: 420, width: 110 } }")]
+    // A panel made to show nothing: its colour let through by nought is no plate, which is how to have none.
+    [InlineData("{ panel: { left: 480, top: 40, width: 250, height: 400, opacity: 0 }, list: { left: 60, top: 140, width: 260, height: 252 }, heading: { left: 60, top: 60, width: 260 }, actions: { left: 60, top: 420, width: 120 } }")]
+    public void Nothing_is_brought_where_there_is_nothing_to_bring(string design)
+    {
+        Assert.Equal(string.Empty, Ask(TheBackingOf + design + "))"));
+        Assert.Equal(string.Empty, Ask("theRulesOfABackingBroughtAlong(null)"));
+    }
+
+    [Fact]
+    public void A_design_put_on_writes_the_backing_into_the_page_and_taken_off_leaves_none()
+    {
+        // The rules are only any use in the page's own sheet, and while
+        // arranging a design is put on over and over: the list put back in
+        // the panel takes its plate away with it.
+        File.WriteAllText(Path.Combine(_folder, "wears.js"), APageToWearADesign, new UTF8Encoding(false));
+
+        Assert.Equal(
+            "true true | false false | true false | false false",
+            Ask(
+                "(function () { var sheet = {}, out = [], at, designs = ["
+                    + " { list: { left: 60, top: 100, width: 260, height: 252 }, actions: { left: 60, top: 420, width: 120 }, pictures: [] },"
+                    + " { pictures: [] },"
+                    + " { list: { left: 60, top: 100, width: 260, height: 252 }, pictures: [] },"
+                    + " { buttons: { picture: 'b.png' }, list: { left: 60, top: 100, width: 260, height: 252 }, actions: { left: 60, top: 420, width: 120 }, pictures: [] } ];"
+                    + " document.getElementById('designRules').styleSheet = sheet;"
+                    + " for (at = 0; at < designs.length; at++) { worn(designs[at]);"
+                    + " out.push((sheet.cssText.indexOf('box-shadow: 0 -4px 0 22px') >= 0) + ' ' + (sheet.cssText.indexOf('#gameBelow .btn { background') >= 0)); }"
+                    + " return out.join(' | '); }())",
+                "wears.js"));
+    }
+
+    [Theory]
+    [InlineData("left", "text-align: left; padding-left: 14px; padding-right: 0;")]
+    [InlineData("center", "text-align: center; padding-left: 10px; padding-right: 10px;")]
+    [InlineData("right", "text-align: right; padding-left: 10px; padding-right: 14px;")]
+    public void Words_keep_off_both_ends_of_a_button_they_do_not_start_from(string align, string expected)
+    {
+        // Centred or set to the right with nothing kept clear, a name too
+        // long for its button ran from one edge of it to the other, over
+        // the worked ends of a button that wears a picture. Seen on the
+        // stone design with long names, 8 December 2026. From the left they
+        // start fourteen in, as they always did.
+        Assert.Contains(
+            expected,
+            Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: { align: '" + align + "' } } }, true))"),
+            StringComparison.Ordinal);
+        Assert.Contains(
+            expected,
+            Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: { align: '" + align + "', picture: 'b.png' } } }, true))"),
+            StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Stretched_by_a_corner_onto_another_part_the_list_is_said_to_line_up_with_it()
     {
