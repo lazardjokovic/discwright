@@ -2206,6 +2206,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(TheSampleHeadingInk));
         Tell(nameof(TheSampleButtonInk));
         Tell(nameof(TheSampleFont));
+        Tell(nameof(WhichFontTheMenuWears));
         Tell(nameof(TheSampleSide));
         Tell(nameof(TheSampleHasAHeading));
         Tell(nameof(TheSampleHeadingSize));
@@ -3712,10 +3713,19 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // choice that is over once another is made, or none.
             NothingIsSaidAboutAFont();
             Tell(nameof(TheSampleFont));
+            Tell(nameof(WhichFontTheMenuWears));
             Tell(nameof(TheSampleHeadingSize));
             Tell(nameof(TheSampleButtonSize));
         }
     }
+
+    /// <summary>
+    /// Which font the menu wears, said in a line under the three places one
+    /// can be chosen: see <see cref="Core.WhichFontTheMenuWears"/>.
+    /// </summary>
+    public string WhichFontTheMenuWears =>
+        Core.WhichFontTheMenuWears.InWords(
+            TheMenusFont?.InWords ?? string.Empty, MenuFontFile, TheInstalledFont?.Name);
 
     private IReadOnlyList<AnInstalledFont>? _installedFonts;
 
