@@ -129,6 +129,16 @@ public static class MenuWriter
         // for a silent menu: see CopyTheMenusSoundsStep.
         data.Append("    moveSound: ").Append(JScript.Literal(facts.MoveSound ?? string.Empty)).Append(",\n");
         data.Append("    pressSound: ").Append(JScript.Literal(facts.PressSound ?? string.Empty)).Append(",\n");
+
+        // How loud each plays, out of the player's 100: figures this
+        // program chose for the step somebody picked, never one a file
+        // gave. discwright#98, 8 December 2026.
+        data.Append("    musicVolume: ")
+            .Append(MenuLoudnesses.For((facts.Look ?? MenuLook.Plain).MusicLoudness).ForMusic.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Append(",\n");
+        data.Append("    soundsVolume: ")
+            .Append(MenuLoudnesses.For((facts.Look ?? MenuLook.Plain).SoundsLoudness).ForSounds.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Append(",\n");
         data.Append("    icon: ").Append(JScript.Literal(facts.IconOnTheDisc)).Append(",\n");
 
         // A background that moves: its pictures beside the page, how long

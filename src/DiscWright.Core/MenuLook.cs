@@ -107,7 +107,12 @@ public sealed record MenuLook(
     MenuTextSize TextSize = MenuTextSize.AsItIs,
     MenuColumnWidth ColumnWidth = MenuColumnWidth.AsItIs,
     MenuButtonShape ButtonShape = MenuButtonShape.Square,
-    MenuButtonBacking ButtonBacking = MenuButtonBacking.AsItIs)
+    MenuButtonBacking ButtonBacking = MenuButtonBacking.AsItIs,
+
+    // How loud the music plays and how loud the menu's own sounds, each by
+    // itself: see MenuLoudness. Last, after everything that was here before.
+    MenuLoudness MusicLoudness = MenuLoudness.AsItIs,
+    MenuLoudness SoundsLoudness = MenuLoudness.AsItIs)
 {
     /// <summary>What the heading is written in when nobody chose: nearly white.</summary>
     public const string TheHeadingsOwnInk = "#DFE9EE";

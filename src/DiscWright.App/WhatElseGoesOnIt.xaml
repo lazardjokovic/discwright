@@ -830,6 +830,32 @@
                     </StackPanel>
                 </Grid>
 
+                <!-- How loud it plays, discwright#98, 8 December 2026:
+                     "Volume control for music/menu effects within settings
+                     ... so external volume editing isn't necessary". Five
+                     steps, and the preview is where it is heard. -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Music volume" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheMenusLoudnesses}"
+                              SelectedItem="{Binding TheMusicsLoudness}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How loud the music plays behind the menu. See what it will look like plays it as the disc will."
+                              AutomationProperties.AutomationId="MusicLoudness">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
+
                 <!-- The menu's own sounds, under its music: one when the pointer or the arrow keys go to another button, one when a button is pressed. Silent unless one is chosen. xniwo, discwright#98, 30 November 2026. -->
                 <Grid Margin="0,8,0,0">
                     <Grid.ColumnDefinitions>
@@ -886,6 +912,29 @@
                                 Click="ClearThePressSound"
                                 AutomationProperties.AutomationId="ClearThePressSound" />
                     </StackPanel>
+                </Grid>
+
+                <!-- And its two sounds, together, by themselves. -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Sound volume" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheMenusLoudnesses}"
+                              SelectedItem="{Binding TheSoundsLoudness}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How loud the menu's own sounds are, for moving to a button and for pressing one."
+                              AutomationProperties.AutomationId="SoundsLoudness">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
                 </Grid>
 
                 <Grid Margin="0,10,0,0">
