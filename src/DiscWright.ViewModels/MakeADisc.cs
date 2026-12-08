@@ -2086,6 +2086,40 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Every step of how loud the menu can play, for both lists.</summary>
+    public IReadOnlyList<AMenuLoudness> TheMenusLoudnesses { get; } = MenuLoudnesses.All;
+
+    /// <summary>
+    /// How loud what plays behind the menu is. xniwo, discwright#98, 8
+    /// December 2026: "Volume control for music/menu effects within
+    /// settings ... so external volume editing isn't necessary."
+    /// </summary>
+    public AMenuLoudness? TheMusicsLoudness
+    {
+        get => MenuLoudnesses.For(Options.LookOrPlain.MusicLoudness);
+        set
+        {
+            // As with the width: a list empties its choice for a moment.
+            if (value is not null)
+            {
+                SwitchTheLook(Options.LookOrPlain with { MusicLoudness = value.Which });
+            }
+        }
+    }
+
+    /// <summary>How loud the menu's own sounds are, for moving and for pressing alike.</summary>
+    public AMenuLoudness? TheSoundsLoudness
+    {
+        get => MenuLoudnesses.For(Options.LookOrPlain.SoundsLoudness);
+        set
+        {
+            if (value is not null)
+            {
+                SwitchTheLook(Options.LookOrPlain with { SoundsLoudness = value.Which });
+            }
+        }
+    }
+
     /// <summary>Every shape the small buttons can be, for the list.</summary>
     public IReadOnlyList<AMenuButtonShape> TheSmallButtonsShapes { get; } = MenuButtonShapes.All;
 
@@ -2216,6 +2250,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(TheMenusColumnWidth));
         Tell(nameof(TheSmallButtonsShape));
         Tell(nameof(TheSmallButtonsBacking));
+        Tell(nameof(TheMusicsLoudness));
+        Tell(nameof(TheSoundsLoudness));
     }
 
     /// <summary>

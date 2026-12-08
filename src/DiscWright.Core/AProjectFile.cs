@@ -279,7 +279,12 @@ public static class AProjectFile
 
             // And the small buttons' shape and backing, the same way.
             MenuButtonShapes.Named(Text(look, "ButtonShape")) ?? MenuButtonShape.Square,
-            MenuButtonBackings.Named(Text(look, "ButtonBacking")) ?? MenuButtonBacking.AsItIs)
+            MenuButtonBackings.Named(Text(look, "ButtonBacking")) ?? MenuButtonBacking.AsItIs,
+
+            // And how loud, the same way: a word no step has, a number, or
+            // nothing at all, is the menu as loud as it always was.
+            MenuLoudnesses.Named(Text(look, "MusicLoudness")) ?? MenuLoudness.AsItIs,
+            MenuLoudnesses.Named(Text(look, "SoundsLoudness")) ?? MenuLoudness.AsItIs)
             .OrNothingWhenPlain();
     }
 

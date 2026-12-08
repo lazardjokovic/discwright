@@ -131,6 +131,108 @@ public sealed class TheMenusSounds : IDisposable
 
     // ---------------------------------------------------- the page
 
+    // ---------------------------------------------------- how loud
+    //
+    // xniwo, discwright#98, 8 December 2026: "Volume control for music/menu
+    // effects within settings". The page is given a figure for each and
+    // plays at it, and at what it always played at when the figure is not
+    // one a player takes, or is not there, as on a disc from before.
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("1", 1)]
+    [InlineData("15", 15)]
+    [InlineData("30", 30)]
+    [InlineData("35", 35)]
+    [InlineData("55", 55)]
+    [InlineData("75", 75)]
+    [InlineData("80", 80)]
+    [InlineData("90", 90)]
+    [InlineData("99", 99)]
+    [InlineData("100", 100)]
+    public void A_whole_number_the_player_takes_is_what_it_plays_at(string asked, int plays)
+    {
+        Assert.Equal($"{plays}|{plays}", Ask($"theVolume({asked}, 55) + '|' + theVolume({asked}, 80)"));
+    }
+
+    [Theory]
+    [InlineData("undefined")]
+    [InlineData("null")]
+    [InlineData("''")]
+    [InlineData("'55'")]
+    [InlineData("'loud'")]
+    [InlineData("-1")]
+    [InlineData("101")]
+    [InlineData("1000")]
+    [InlineData("54.5")]
+    [InlineData("0.5")]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    [InlineData("true")]
+    [InlineData("false")]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    [InlineData("[40]")]
+    [InlineData("new Number(40)")]
+    [InlineData("function () { return 40; }")]
+    public void Anything_else_is_what_the_menu_always_played_at(string asked)
+    {
+        Assert.Equal("55|80|0", Ask($"theVolume({asked}, 55) + '|' + theVolume({asked}, 80) + '|' + theVolume({asked}, 0)"));
+    }
+
+    [Fact]
+    public void Every_figure_from_nothing_to_all_of_it_is_taken_as_it_is()
+    {
+        string said = Ask(
+            "(function () { var bad = [], at; for (at = 0; at <= 100; at++) { if (theVolume(at, 55) !== at) { bad.push(at); } }"
+            + " return 'wrong: ' + bad.join(','); }())");
+
+        Assert.Equal("wrong:", said);
+    }
+
+    [Theory]
+    [InlineData("30")]
+    [InlineData("55")]
+    [InlineData("80")]
+    [InlineData("90")]
+    [InlineData("100")]
+    public void A_sound_is_loaded_at_the_loudness_the_disc_says(string volume)
+    {
+        string said = Ask(
+            "(function () { " + AWrittenDownPlayer
+            + " var p = aSoundPlayer('D:/move.wav', aPlayer, " + volume + ");"
+            + " return p.URL + '|' + p.settings.autoStart + '|' + p.settings.volume + '|' + said.join(','); }())");
+
+        Assert.Equal($"D:/move.wav|false|{volume}|", said);
+    }
+
+    [Theory]
+    [InlineData("undefined")]
+    [InlineData("null")]
+    [InlineData("'100'")]
+    [InlineData("150")]
+    [InlineData("-5")]
+    public void A_sound_on_a_disc_that_says_nothing_of_it_or_nonsense_is_as_loud_as_it_always_was(string volume)
+    {
+        string said = Ask(
+            "(function () { " + AWrittenDownPlayer
+            + " var p = aSoundPlayer('D:/move.wav', aPlayer, " + volume + "); return String(p.settings.volume); }())");
+
+        Assert.Equal("80", said);
+    }
+
+    [Fact]
+    public void Two_sounds_of_one_disc_are_as_loud_as_each_other_and_a_silent_one_is_still_none()
+    {
+        string said = Ask(
+            "(function () { " + AWrittenDownPlayer
+            + " var a = aSoundPlayer('D:/move.wav', aPlayer, 30), b = aSoundPlayer('D:/press.wav', aPlayer, 30), c = aSoundPlayer('', aPlayer, 30);"
+            + " return a.settings.volume + '|' + b.settings.volume + '|' + (c === null ? 'none' : 'a player'); }())");
+
+        Assert.Equal("30|30|none", said);
+    }
+
     private static string ThePage() =>
         File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
@@ -140,8 +242,8 @@ public sealed class TheMenusSounds : IDisposable
         string page = ThePage();
 
         Assert.Contains("loadTheSounds();", page[page.IndexOf("function start()", StringComparison.Ordinal)..], StringComparison.Ordinal);
-        Assert.Contains("sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make);", page, StringComparison.Ordinal);
-        Assert.Contains("sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make);", page, StringComparison.Ordinal);
+        Assert.Contains("sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make, DISC.soundsVolume);", page, StringComparison.Ordinal);
+        Assert.Contains("sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make, DISC.soundsVolume);", page, StringComparison.Ordinal);
         Assert.Contains("var make = function () { return new ActiveXObject(\"WMPlayer.OCX\"); };", page, StringComparison.Ordinal);
     }
 

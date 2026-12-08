@@ -485,8 +485,8 @@ var sounds = { move: null, press: null };
 function loadTheSounds() {
     var make = function () { return new ActiveXObject("WMPlayer.OCX"); };
 
-    sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make);
-    sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make);
+    sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make, DISC.soundsVolume);
+    sounds.press = aSoundPlayer(onTheDisc(theDisc(), DISC.pressSound), make, DISC.soundsVolume);
 
     // A disc with sounds and no music has something to turn off too.
     if (sounds.move || sounds.press) {
@@ -2798,7 +2798,7 @@ function startTheMusic() {
     try {
         player = new ActiveXObject("WMPlayer.OCX");
         player.settings.setMode("loop", true);
-        player.settings.volume = 55;
+        player.settings.volume = theVolume(DISC.musicVolume, 55);
         player.URL = where;
         player.controls.play();
     } catch (noPlayer) {

@@ -224,6 +224,11 @@ public static class TheProjectAsJson
             writing.WriteString("ColumnWidth", look.ColumnWidth.ToString());
             writing.WriteString("ButtonShape", look.ButtonShape.ToString());
             writing.WriteString("ButtonBacking", look.ButtonBacking.ToString());
+
+            // How loud, by the step's name, since 2.0.8, and after
+            // everything an older version reads.
+            writing.WriteString("MusicLoudness", look.MusicLoudness.ToString());
+            writing.WriteString("SoundsLoudness", look.SoundsLoudness.ToString());
             writing.WriteEndObject();
 
             writing.WriteString("BgFit", fit.ToString());

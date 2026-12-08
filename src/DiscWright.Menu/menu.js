@@ -1537,6 +1537,19 @@ function theNextPictureIsDue(now, due, shows) {
     return { due: due + shows, wait: Math.max(10, due + shows - now) };
 }
 
+// How loud a player is to play, out of its 100: what the disc asks for when
+// that is a whole number from 0 to 100, and what the menu always played at
+// when it is anything else, or nothing, as on a disc made before there was a
+// choice. xniwo, discwright#98, 8 December 2026: "Volume control for
+// music/menu effects within settings".
+function theVolume(asked, asItWas) {
+    if (typeof asked !== "number" || isNaN(asked) || asked < 0 || asked > 100 || Math.floor(asked) !== asked) {
+        return asItWas;
+    }
+
+    return asked;
+}
+
 // A player for one sound, ready and waiting, or null for none: no sound on
 // the disc, or no Windows Media Player on the machine, which leaves the menu
 // silent and everything else about it working.
@@ -1545,7 +1558,7 @@ function theNextPictureIsDue(now, due, shows) {
 // Player was measured under mshta on 1 December 2026 to start a short sound
 // 15 milliseconds after it was asked, 40 the first time, and the music went
 // on under it.
-function aSoundPlayer(where, makeAPlayer) {
+function aSoundPlayer(where, makeAPlayer, volume) {
     var player;
 
     if (!where || String(where).length === 0) {
@@ -1555,7 +1568,7 @@ function aSoundPlayer(where, makeAPlayer) {
     try {
         player = makeAPlayer();
         player.settings.autoStart = false;
-        player.settings.volume = 80;
+        player.settings.volume = theVolume(volume, 80);
         player.URL = String(where);
         return player;
     } catch (noPlayer) {
