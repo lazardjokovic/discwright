@@ -81,6 +81,58 @@ public class TheFontsInstalledHere
         Assert.True(only.ForThisUserOnly);
     }
 
+    // xniwo, discwright#98, 8 December 2026: Windows listed codicon-0.0.36.ttf
+    // and the file was not there. Offered, it could only ever be an error.
+    [Fact]
+    public void A_font_Windows_lists_whose_file_has_gone_is_not_offered()
+    {
+        List<string> asked = [];
+
+        IReadOnlyList<AnInstalledFont> fonts = InstalledFonts.From(
+            [("Alien League (TrueType)", @"C:\Users\someone\AppData\Local\Microsoft\Windows\Fonts\alien.ttf"), ("Gone too (TrueType)", @"D:\was\here.ttf")],
+            [("Candara (TrueType)", "candara.ttf"), ("codicon (TrueType)", "codicon-0.0.36.ttf"), ("Comic Sans MS (TrueType)", "comic.ttf")],
+            WindowsFonts,
+            path =>
+            {
+                asked.Add(path);
+
+                return !path.EndsWith("codicon-0.0.36.ttf", StringComparison.Ordinal) && !path.EndsWith("here.ttf", StringComparison.Ordinal);
+            });
+
+        Assert.Equal(["Alien League", "Candara", "Comic Sans MS"], fonts.Select(each => each.Name));
+
+        // Asked about the file where it would be, not about the bare name.
+        Assert.Contains(@"C:\Windows\Fonts\codicon-0.0.36.ttf", asked);
+        Assert.Contains(@"D:\was\here.ttf", asked);
+    }
+
+    [Fact]
+    public void With_nobody_to_ask_whether_a_file_is_there_Windows_is_taken_at_its_word()
+    {
+        IReadOnlyList<AnInstalledFont> fonts = InstalledFonts.From(
+            [], [("codicon (TrueType)", "codicon-0.0.36.ttf")], WindowsFonts);
+
+        Assert.Equal(["codicon"], fonts.Select(each => each.Name));
+    }
+
+    [Fact]
+    public void Every_font_this_machine_offers_is_in_a_file_that_is_there()
+    {
+        IReadOnlyList<AnInstalledFont> fonts = new WindowsInstalledFonts().List();
+
+        Assert.NotEmpty(fonts);
+        Assert.All(fonts, each => Assert.True(File.Exists(each.Path), each.Path));
+    }
+
+    [Fact]
+    public void The_machines_own_list_asks_whether_each_file_is_there()
+    {
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.Platform", "WindowsInstalledFonts.cs"));
+
+        Assert.Contains("Environment.GetFolderPath(Environment.SpecialFolder.Fonts),", code, StringComparison.Ordinal);
+        Assert.Contains("File.Exists);", code, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_listing_with_no_name_or_no_file_is_passed_over()
     {
@@ -106,7 +158,13 @@ public class TheFontsInstalledHere
         Assert.Equal("{Binding TheInstalledFonts}", (string?)list.Attribute("ItemsSource"));
         Assert.Equal("{Binding TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("Name", (string?)list.Attribute("DisplayMemberPath"));
-        Assert.Equal("True", (string?)list.Attribute("IsTextSearchEnabled"));
+
+        // The keys in it are the window's own, and the list's are off: see
+        // TypingIntoAList.
+        Assert.Equal("False", (string?)list.Attribute("IsTextSearchEnabled"));
+        Assert.Equal("TypeInTheInstalledFonts", (string?)list.Attribute("PreviewTextInput"));
+        Assert.Equal("StepThroughTheInstalledFonts", (string?)list.Attribute("PreviewKeyDown"));
+        Assert.Equal("ShowTheFontTheMenuWears", (string?)list.Attribute("SelectionChanged"));
 
         System.Xml.Linq.XElement maker = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "WhatThatFontsMakerSays");
 

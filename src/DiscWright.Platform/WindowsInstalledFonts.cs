@@ -22,7 +22,8 @@ public sealed class WindowsInstalledFonts : IInstalledFonts
         InstalledFonts.From(
             Read(Registry.CurrentUser),
             Read(Registry.LocalMachine),
-            Environment.GetFolderPath(Environment.SpecialFolder.Fonts));
+            Environment.GetFolderPath(Environment.SpecialFolder.Fonts),
+            File.Exists);
 
     private static List<(string Name, string File)> Read(RegistryKey hive)
     {

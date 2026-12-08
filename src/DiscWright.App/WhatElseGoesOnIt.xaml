@@ -13,6 +13,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:core="clr-namespace:DiscWright.Core;assembly=DiscWright.Core"
         Title="What else goes on it"
+        PreviewMouseWheel="TheWheelScrollsTheWindow"
         Height="700" Width="680"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
@@ -36,7 +37,7 @@
                        Text="None of it is required. A disc with none of this is still a disc." />
         </StackPanel>
 
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <ScrollViewer x:Name="WhatScrolls" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="0,0,8,0">
 
                 <!-- ============================================ the disc icon -->
@@ -558,7 +559,8 @@
                      November 2026: "an option to select from installed
                      system fonts". Chosen, it is the file of one's own
                      above, and Clear takes it off the same way. Typing in
-                     the closed list goes to the font of that name. -->
+                     the closed list goes to the font of that name, and the
+                     keys are this window's own: see TypedIntoAList. -->
                 <Grid Margin="0,6,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="110" />
@@ -569,8 +571,10 @@
                               HorizontalAlignment="Left"
                               MinWidth="190"
                               MaxDropDownHeight="320"
-                              IsTextSearchEnabled="True"
-                              TextSearch.TextPath="Name"
+                              IsTextSearchEnabled="False"
+                              PreviewTextInput="TypeInTheInstalledFonts"
+                              PreviewKeyDown="StepThroughTheInstalledFonts"
+                              SelectionChanged="ShowTheFontTheMenuWears"
                               ItemsSource="{Binding TheInstalledFonts}"
                               SelectedItem="{Binding TheInstalledFont}"
                               DisplayMemberPath="Name"
