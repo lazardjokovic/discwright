@@ -32,12 +32,18 @@ public static class WindowsColourDialog
     private const int AnyColourAtAll = 0x100;
 
     /// <summary>
-    /// The sixteen colours somebody can keep in the dialog's own row, kept
+    /// The sixteen colours somebody can keep in the dialog's own row, held
     /// for as long as the program runs so a colour saved there for the
     /// backdrop is there again for the text. White to begin with, as
     /// Windows begins them. Never freed: sixty-four bytes, once.
     /// </summary>
     private static readonly nint TheColoursKept = SixteenWhites();
+
+    /// <summary>
+    /// Where they are written down between one run and the next, once the
+    /// program has said where: see <see cref="TheyAreKeptIn"/>.
+    /// </summary>
+    private static ANoteOfTheColoursKept? _note;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Asking
@@ -73,7 +79,70 @@ public static class WindowsColourDialog
             Flags = StartAtTheColourGiven | OpenWithTheSpectrum | AnyColourAtAll,
         };
 
-        return ChooseColor(ref asking) ? SolidColour.FromWindows(asking.Colour) : null;
+        IReadOnlyList<int> before = TheSixteen();
+        bool chosen = ChooseColor(ref asking);
+
+        // Whether or not a colour was chosen: a colour put in the row and
+        // the dialog then cancelled is still a colour somebody kept.
+        WriteDownWhatChanged(before);
+
+        return chosen ? SolidColour.FromWindows(asking.Colour) : null;
+    }
+
+    /// <summary>
+    /// Says where the sixteen are written down, and puts what was written
+    /// there last time back in the row.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, discwright#98, 8 December 2026: "I noticed custom colours
+    /// don't remain for the next startup of DW." Called once as the program
+    /// starts, before any dialog is shown.
+    /// </remarks>
+    public static void TheyAreKeptIn(ANoteOfTheColoursKept note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+
+        _note = note;
+        Hold(note.Recalled());
+    }
+
+    /// <summary>The sixteen in the row now, as Windows counts a colour.</summary>
+    public static IReadOnlyList<int> TheSixteen()
+    {
+        int[] sixteen = new int[TheColoursSomebodyKept.HowMany];
+
+        for (int each = 0; each < sixteen.Length; each++)
+        {
+            sixteen[each] = Marshal.ReadInt32(TheColoursKept, each * sizeof(int));
+        }
+
+        return sixteen;
+    }
+
+    /// <summary>Puts these sixteen in the row, white wherever there is none.</summary>
+    public static void Hold(IReadOnlyList<int>? colours)
+    {
+        IReadOnlyList<int> sixteen = TheColoursSomebodyKept.Sixteen(colours);
+
+        for (int each = 0; each < sixteen.Count; each++)
+        {
+            Marshal.WriteInt32(TheColoursKept, each * sizeof(int), sixteen[each]);
+        }
+    }
+
+    /// <summary>
+    /// Writes the row down when it is not what it was before the dialog
+    /// was shown, and leaves the file alone when it is: a dialog opened
+    /// and shut is not a reason to write to anybody's disk.
+    /// </summary>
+    public static void WriteDownWhatChanged(IReadOnlyList<int> before)
+    {
+        IReadOnlyList<int> now = TheSixteen();
+
+        if (!TheColoursSomebodyKept.AreTheSame(before, now))
+        {
+            _note?.Keep(now);
+        }
     }
 
     private static nint SixteenWhites()
