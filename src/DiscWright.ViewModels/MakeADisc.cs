@@ -1096,6 +1096,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public string WhatItWillMake { get; private set; } = string.Empty;
 
     /// <summary>
+    /// How much goes onto it in all, the menu and everything else counted,
+    /// or nothing when nothing would be made: see
+    /// <see cref="PlannedBuild.HowMuchInWords"/>.
+    /// </summary>
+    public string HowMuchThatIs => _whatItWouldMake?.HowMuchInWords(Medium) ?? string.Empty;
+
+    /// <summary>
     /// What splitting a file is going to do to this project, or nothing.
     /// </summary>
     /// <remarks>
@@ -1514,8 +1521,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <para>
     /// The files alone, which is what the tree is a list of. The menu, the
     /// artwork and the extras take their own room on top of this, and what
-    /// that comes to is already said where it matters: in the disc count, and
-    /// in the refusal when it will not fit.
+    /// it all comes to is said beside the disc count: see
+    /// <see cref="HowMuchThatIs"/>.
     /// </para>
     /// </remarks>
     public string WhatIsOnIt => _tree.WhatItAllComesTo();
@@ -6025,6 +6032,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     private void Told()
     {
         Tell(nameof(WhatItWillMake));
+        Tell(nameof(HowMuchThatIs));
 
         // Here rather than beside the ticks, because adding a game changes
         // the total too and adding ends at Reconsider rather than there.

@@ -46,11 +46,12 @@ public static class WhatWouldBeMade
 
         // Everything together first, because several games on one disc is the
         // ordinary answer and the only one that needs no explaining.
-        Outcome<DiscLayout> together = DiscPlanner.Plan(RequestFor(project, project.Games, medium, overhead, sizeOf));
+        PlanRequest all = RequestFor(project, project.Games, medium, overhead, sizeOf);
+        Outcome<DiscLayout> together = DiscPlanner.Plan(all);
 
         if (together is Outcome<DiscLayout>.Ok(DiscLayout shared) && shared.Discs.Count == 1)
         {
-            return new PlannedBuild([new PlannedOutput(project.Label, project.Games, shared, false)]);
+            return new PlannedBuild([new PlannedOutput(project.Label, project.Games, shared, false, OnEveryDisc(all, shared))]);
         }
 
         // One game that needs more than one disc: a real set, where the discs
@@ -61,7 +62,7 @@ public static class WhatWouldBeMade
             {
                 Outcome<DiscLayout>.No refused => refused.Refusal,
                 Outcome<DiscLayout>.Ok(DiscLayout set) =>
-                    new PlannedBuild([new PlannedOutput(project.Label, project.Games, set, false)]),
+                    new PlannedBuild([new PlannedOutput(project.Label, project.Games, set, false, OnEveryDisc(all, set))]),
                 _ => Refusals.ThereIsNothingToPutOnADisc()
             };
         }
@@ -76,11 +77,13 @@ public static class WhatWouldBeMade
         // That way is still there for whoever asks for it.
         if (!project.Options.ADiscForEachGame)
         {
-            return DiscPlanner.Plan(RequestForASet(project, medium, overhead, sizeOf)) switch
+            PlanRequest sharing = RequestForASet(project, medium, overhead, sizeOf);
+
+            return DiscPlanner.Plan(sharing) switch
             {
                 Outcome<DiscLayout>.No refused => refused.Refusal,
                 Outcome<DiscLayout>.Ok(DiscLayout set) =>
-                    new PlannedBuild([new PlannedOutput(project.Label, project.Games, set, false)]),
+                    new PlannedBuild([new PlannedOutput(project.Label, project.Games, set, false, OnEveryDisc(sharing, set))]),
                 _ => Refusals.ThereIsNothingToPutOnADisc()
             };
         }
@@ -91,18 +94,29 @@ public static class WhatWouldBeMade
 
         foreach (GameFolder game in project.Games)
         {
-            Outcome<DiscLayout> alone = DiscPlanner.Plan(RequestFor(project, [game], medium, overhead, sizeOf));
+            PlanRequest itsOwn = RequestFor(project, [game], medium, overhead, sizeOf);
+            Outcome<DiscLayout> alone = DiscPlanner.Plan(itsOwn);
 
             if (alone is Outcome<DiscLayout>.No refused)
             {
                 return refused.Refusal;
             }
 
-            outputs.Add(new PlannedOutput(game.Name, [game], ((Outcome<DiscLayout>.Ok)alone).Value, true));
+            DiscLayout layout = ((Outcome<DiscLayout>.Ok)alone).Value;
+
+            outputs.Add(new PlannedOutput(game.Name, [game], layout, true, OnEveryDisc(itsOwn, layout)));
         }
 
         return new PlannedBuild(outputs);
     }
+
+    /// <summary>
+    /// What every disc of a layout carries besides its share of the files:
+    /// the menu and what belongs to it, and the manual and extras when they
+    /// ride every disc.
+    /// </summary>
+    private static long OnEveryDisc(PlanRequest asked, DiscLayout layout) =>
+        asked.OverheadPerDisc + (layout.ExtrasOnEveryDisc ? Math.Max(0, asked.BytesForTheExtras) : 0);
 
     internal static PlanRequest RequestFor(
         DiscProject project,
@@ -308,6 +322,42 @@ public sealed record PlannedBuild(IReadOnlyList<PlannedOutput> Outputs)
     public int Discs => Outputs.Sum(output => output.Layout.Discs.Count);
 
     /// <summary>
+    /// Everything that goes onto the discs, the games' files and all the
+    /// rest: the menu, its music and pictures, the manual and the extras,
+    /// counted once for every disc that carries them.
+    /// </summary>
+    public long Bytes => Outputs.Sum(output => output.Bytes);
+
+    /// <summary>
+    /// How much goes on in all, for the line under what it will make.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, discwright#98, 8 December 2026: "it would be good to be able
+    /// to always view the true disc data total (which takes in all menu
+    /// extras) and not only the game data total ... It may just say 'one
+    /// disc' and show the game list total, but not the true total that
+    /// includes all the menu extras (checked by adding 5 GB wav audio)."
+    /// </para>
+    /// <para>
+    /// The figure under the list is the games' files alone, and everything
+    /// else was counted in the plan and said only when it would not fit.
+    /// So 3 GB of games with 5 GB of music read "one disc" on a disc of 25
+    /// and nothing anywhere said 8.
+    /// </para>
+    /// <para>
+    /// About, because part of it is room kept to be wrong in: a picture is
+    /// counted at twice its file, since it is drawn again for the disc.
+    /// Against what the disc holds when it is one disc, which is the
+    /// question somebody with one blank is asking.
+    /// </para>
+    /// </remarks>
+    public string HowMuchInWords(Medium medium) =>
+        Discs == 1
+            ? $"About {ByteSize.Describe(Bytes)} with the menu and all the rest, of the {ByteSize.Describe(medium.Capacity)} the disc holds."
+            : $"About {ByteSize.Describe(Bytes)} in all, with the menu and all the rest on every disc.";
+
+    /// <summary>
     /// What it would make, in words, for the line somebody reads before
     /// pressing anything.
     /// </summary>
@@ -466,12 +516,21 @@ public sealed record PlannedBuild(IReadOnlyList<PlannedOutput> Outputs)
 /// only when several games each got a disc and would otherwise land on top of
 /// one another.
 /// </param>
+/// <param name="OnEveryDisc">
+/// What each of its discs carries besides its share of the files: the menu
+/// and what belongs to it, and the manual and extras when they ride every
+/// disc.
+/// </param>
 public sealed record PlannedOutput(
     string Label,
     IReadOnlyList<GameFolder> Games,
     DiscLayout Layout,
-    bool InItsOwnFolder)
+    bool InItsOwnFolder,
+    long OnEveryDisc = 0)
 {
+    /// <summary>Everything that goes onto its discs: the files, and what every disc carries.</summary>
+    public long Bytes => Layout.Discs.Sum(disc => disc.Bytes) + (Layout.Discs.Count * OnEveryDisc);
+
     /// <summary>
     /// The games with anything of theirs on that disc, in the order of the
     /// list: a file, an add-on, or a manual or extras of their own.
