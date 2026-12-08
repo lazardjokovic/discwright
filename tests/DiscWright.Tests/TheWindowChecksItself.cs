@@ -186,6 +186,7 @@ public class TheWindowChecksItself
     [InlineData("the menu's font")]
     [InlineData("the menu's text size")]
     [InlineData("the menu's column width")]
+    [InlineData("the font looked for")]
     [InlineData("how loud the music is")]
     [InlineData("how loud the menu's sounds are")]
     [InlineData("the small buttons' shape")]
@@ -319,7 +320,7 @@ public class TheWindowChecksItself
         nameof(MakeADisc.ListOnTheLeft), nameof(MakeADisc.CornerAtTheBottom),
         nameof(MakeADisc.DiscsOwnAsSmallButtons), nameof(MakeADisc.OpenTheDiscButton),
         nameof(MakeADisc.DiscManualAsASmallButton), nameof(MakeADisc.DiscExtrasAsASmallButton),
-        nameof(MakeADisc.MenuHeading), nameof(MakeADisc.MenuHeadingHidden), nameof(MakeADisc.TheMenusFont), nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth), nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking), nameof(MakeADisc.TheMusicsLoudness), nameof(MakeADisc.TheSoundsLoudness), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.TheInstalledFont), nameof(MakeADisc.MenuInkText),
+        nameof(MakeADisc.MenuHeading), nameof(MakeADisc.MenuHeadingHidden), nameof(MakeADisc.TheMenusFont), nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth), nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking), nameof(MakeADisc.TheMusicsLoudness), nameof(MakeADisc.TheSoundsLoudness), nameof(MakeADisc.TheFontSought), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.TheInstalledFont), nameof(MakeADisc.MenuInkText),
         nameof(MakeADisc.MenuWithoutAFrame),
         nameof(MakeADisc.HowTheBackgroundFits),
         nameof(MakeADisc.BackgroundZoom), nameof(MakeADisc.BackgroundAcross), nameof(MakeADisc.BackgroundDown),
@@ -370,6 +371,7 @@ public class TheWindowChecksItself
             case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia); break;
             case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest); break;
             case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest); break;
+            case "the font looked for": screen.TheFontSought = "sans"; break;
             case "how loud the music is": screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest); break;
             case "how loud the menu's sounds are": screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quietest); break;
             case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Round); break;
@@ -425,6 +427,7 @@ public class TheWindowChecksItself
             case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Tahoma); break;
             case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs); break;
             case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs); break;
+            case "the font looked for": screen.TheFontSought = string.Empty; break;
             case "how loud the music is": screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
             case "how loud the menu's sounds are": screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
             case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square); break;

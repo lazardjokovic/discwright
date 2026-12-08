@@ -515,15 +515,16 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Installed font" />
-                    <ComboBox Grid.Column="1"
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="TheListOfInstalledFonts"
                               HorizontalAlignment="Left"
-                              MinWidth="190"
+                              Width="190"
                               MaxDropDownHeight="320"
                               IsTextSearchEnabled="False"
                               PreviewTextInput="TypeInTheInstalledFonts"
                               PreviewKeyDown="StepThroughTheInstalledFonts"
                               SelectionChanged="ShowTheFontTheMenuWears"
-                              ItemsSource="{Binding TheInstalledFonts}"
+                              ItemsSource="{Binding TheInstalledFontsFound}"
                               SelectedItem="{Binding TheInstalledFont}"
                               DisplayMemberPath="Name"
                               ToolTip="A font installed on this PC, the ones you installed for yourself first. Fonts that come several to a file are not offered."
@@ -534,6 +535,27 @@
                             </Style>
                         </ComboBox.ItemContainerStyle>
                     </ComboBox>
+
+                    <!-- Found by any part of its name, discwright#98, 8
+                         December 2026: "A font search box would help finding
+                         a specific font without scrolling a large list".
+                         What is typed chooses nothing: the list holds what
+                         was found, and the count beside says how many. -->
+                    <TextBlock Margin="12,0,6,0" VerticalAlignment="Center" Text="Find" />
+                    <TextBox Width="110"
+                             VerticalAlignment="Center"
+                             MaxLength="60"
+                             Text="{Binding TheFontSought, UpdateSourceTrigger=PropertyChanged}"
+                             TextChanged="ShowTheFontWornAmongThoseFound"
+                             ToolTip="Any part of a font's name, or several parts. The list then holds only the fonts found."
+                             AutomationProperties.Name="Find an installed font by name"
+                             AutomationProperties.AutomationId="FindAFont" />
+                    <TextBlock Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Text="{Binding HowManyFontsWereFound}"
+                               AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.AutomationId="HowManyFontsWereFound" />
+                    </StackPanel>
                 </Grid>
                 <!-- Which of the three the menu wears, discwright#98, 8
                      December 2026: "more than one font type and a font path

@@ -1147,7 +1147,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         string taking = code[code.IndexOf("private bool TheMenuTakes(", StringComparison.Ordinal)..];
         taking = taking[..taking.IndexOf("private void ShowTheFontTheMenuWears(", StringComparison.Ordinal)];
         Assert.Contains("list.SelectedIndex = row;", taking, StringComparison.Ordinal);
-        Assert.Contains("return Equals(_screen.TheInstalledFont, _screen.TheInstalledFonts[row]);", taking, StringComparison.Ordinal);
+        Assert.Contains("return Equals(_screen.TheInstalledFont, _screen.TheInstalledFontsFound[row]);", taking, StringComparison.Ordinal);
 
         string wheel = code[code.IndexOf("private void TheWheelScrollsTheWindow(", StringComparison.Ordinal)..];
         Assert.Contains("if (!list.IsDropDownOpen)", wheel, StringComparison.Ordinal);
@@ -1341,7 +1341,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         return (screen, fonts, good, broken);
     }
 
-    private static MakeADisc TheScreen(FontsThatSay? fonts, IFileSystem? disk = null, IInstalledFonts? installed = null) =>
+    internal static MakeADisc TheScreen(FontsThatSay? fonts, IFileSystem? disk = null, IInstalledFonts? installed = null) =>
         new(new TheMachine(
             new NoEncoding(),
             new ABuilderThatDoesNothing(),
@@ -1362,7 +1362,7 @@ public sealed class AFontOfOnesOwn : IDisposable
             Fonts: fonts,
             InstalledFonts: installed));
 
-    private sealed class FontsThatSay(string? why) : IFonts
+    internal sealed class FontsThatSay(string? why) : IFonts
     {
         public string? Why { get; set; } = why;
 
@@ -1398,7 +1398,7 @@ public sealed class AFontOfOnesOwn : IDisposable
     }
 
     /// <summary>A machine with these fonts installed, which counts how often it is asked.</summary>
-    private sealed class TheseFontsAreInstalled(params AnInstalledFont[] fonts) : IInstalledFonts
+    internal sealed class TheseFontsAreInstalled(params AnInstalledFont[] fonts) : IInstalledFonts
     {
         public int Asked { get; private set; }
 

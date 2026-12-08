@@ -3779,6 +3779,61 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public IReadOnlyList<AnInstalledFont> TheInstalledFonts =>
         _installedFonts ??= _machine.InstalledFonts?.List() ?? [];
 
+    private string _fontSought = string.Empty;
+
+    private (string Sought, IReadOnlyList<AnInstalledFont> Found)? _fontsFound;
+
+    /// <summary>
+    /// What somebody typed to find an installed font by, which is any part
+    /// of its name: see <see cref="TheFontsFound"/>. It chooses nothing. The
+    /// list beside it holds what was found, and the menu wears what it wore.
+    /// </summary>
+    public string TheFontSought
+    {
+        get => _fontSought;
+        set
+        {
+            string now = value ?? string.Empty;
+
+            if (string.Equals(now, _fontSought, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _fontSought = now;
+            Tell(nameof(TheFontSought));
+            Tell(nameof(TheInstalledFontsFound));
+            Tell(nameof(HowManyFontsWereFound));
+
+            // The list has new rows, and has to be told again which of them
+            // the menu wears, or that none of them is.
+            Tell(nameof(TheInstalledFont));
+        }
+    }
+
+    /// <summary>
+    /// The installed fonts found by what was typed, and all of them when
+    /// nothing was. The same list until what was typed changes, so the
+    /// window's list is not emptied and filled again each time it looks.
+    /// </summary>
+    public IReadOnlyList<AnInstalledFont> TheInstalledFontsFound
+    {
+        get
+        {
+            if (_fontsFound is not { } found || !string.Equals(found.Sought, _fontSought, StringComparison.Ordinal))
+            {
+                found = (_fontSought, TheFontsFound.Among(TheInstalledFonts, _fontSought));
+                _fontsFound = found;
+            }
+
+            return found.Found;
+        }
+    }
+
+    /// <summary>How many that is, for beside the box.</summary>
+    public string HowManyFontsWereFound =>
+        TheFontsFound.InWords(TheInstalledFontsFound.Count, TheInstalledFonts.Count, _fontSought);
+
     /// <summary>
     /// The installed font the menu wears, or nothing when it wears none, or
     /// a file that is not one of them.
