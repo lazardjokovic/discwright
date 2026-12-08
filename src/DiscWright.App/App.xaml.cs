@@ -39,6 +39,10 @@ public partial class App : Application
         ChoosingTheLook look = new(keptLook.Recalled(), keptLook.Keep);
         WearingTheTheme.Follow(this, look);
 
+        // The colours somebody kept in Windows' colour dialog, back in its
+        // row before any dialog is shown, discwright#98, 8 December 2026.
+        WindowsColourDialog.TheyAreKeptIn(ANoteOfTheColoursKept.ForThisUser());
+
         // First, so that everything after it has somewhere to write. One file
         // a day under the user's local application data, never sent anywhere.
         // A copy from the Microsoft Store, or nothing. It decides where the
