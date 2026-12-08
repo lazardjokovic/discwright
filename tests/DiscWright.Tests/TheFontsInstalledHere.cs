@@ -155,7 +155,7 @@ public class TheFontsInstalledHere
 
         System.Xml.Linq.XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == "AnInstalledFont");
 
-        Assert.Equal("{Binding TheInstalledFonts}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding TheInstalledFontsFound}", (string?)list.Attribute("ItemsSource"));
         Assert.Equal("{Binding TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("Name", (string?)list.Attribute("DisplayMemberPath"));
 

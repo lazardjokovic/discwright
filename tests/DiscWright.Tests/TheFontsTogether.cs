@@ -186,7 +186,7 @@ public class TheFontsTogether
         int says = Array.IndexOf(InOrder, "WhichFontTheMenuWears");
 
         Assert.True(font >= 0 && says > font);
-        string[] together = ["MenuFont", "TheMenuFontFile", "ChooseTheMenuFont", "ClearTheMenuFont", "AnInstalledFont", "WhichFontTheMenuWears"];
+        string[] together = ["MenuFont", "TheMenuFontFile", "ChooseTheMenuFont", "ClearTheMenuFont", "AnInstalledFont", "FindAFont", "HowManyFontsWereFound", "WhichFontTheMenuWears"];
 
         Assert.Equal(together, InOrder[font..(says + 1)]);
     }

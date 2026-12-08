@@ -206,7 +206,7 @@ public partial class WhatElseGoesOnIt : Window
 
         _lastTypedIntoTheFonts = now;
         _typedIntoTheFonts.Typed(
-            [.. _screen.TheInstalledFonts.Select(each => each.Name)],
+            [.. _screen.TheInstalledFontsFound.Select(each => each.Name)],
             list.SelectedIndex,
             e.Text,
             afterAPause,
@@ -226,7 +226,7 @@ public partial class WhatElseGoesOnIt : Window
         }
 
         TypedIntoAList.Stepped(
-            _screen.TheInstalledFonts.Count,
+            _screen.TheInstalledFontsFound.Count,
             list.SelectedIndex,
             e.Key == Key.Down ? 1 : -1,
             row => TheMenuTakes(list, row));
@@ -237,7 +237,7 @@ public partial class WhatElseGoesOnIt : Window
     {
         list.SelectedIndex = row;
 
-        return Equals(_screen.TheInstalledFont, _screen.TheInstalledFonts[row]);
+        return Equals(_screen.TheInstalledFont, _screen.TheInstalledFontsFound[row]);
     }
 
     // The list shows the font the menu wears and no other. A font that was
@@ -265,10 +265,33 @@ public partial class WhatElseGoesOnIt : Window
             });
     }
 
+    // The same when the rows change under the list, as somebody types in the
+    // box beside it. A list given new rows shows nothing chosen, and says
+    // nothing about it when it showed nothing before, so the handler above
+    // never hears. Seen in the real window on 8 December 2026: the box
+    // emptied, every font back in the list, and the list blank over a menu
+    // that wore Comic Sans MS.
+    private void ShowTheFontWornAmongThoseFound(object sender, TextChangedEventArgs e)
+    {
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            () =>
+            {
+                int worn = TheRowOfTheFontWorn();
+
+                if (TheListOfInstalledFonts.SelectedIndex != worn)
+                {
+                    TheListOfInstalledFonts.SelectedIndex = worn;
+                }
+            });
+    }
+
     private int TheRowOfTheFontWorn()
     {
         AnInstalledFont? worn = _screen.TheInstalledFont;
-        IReadOnlyList<AnInstalledFont> fonts = _screen.TheInstalledFonts;
+        // The rows the list has, which are the fonts found when somebody is
+        // looking for one, and the font worn may not be among them.
+        IReadOnlyList<AnInstalledFont> fonts = _screen.TheInstalledFontsFound;
 
         for (int row = 0; worn is not null && row < fonts.Count; row++)
         {
