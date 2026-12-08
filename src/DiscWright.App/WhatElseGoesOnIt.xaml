@@ -472,58 +472,6 @@
                     </ComboBox>
                 </Grid>
 
-                <!-- How large the heading and the buttons are, discwright#98,
-                     23 November 2026: a font of his own came out "quite
-                     small". Four steps, the largest as large as a button
-                     has room for. The sample in the small picture follows. -->
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Text size" />
-                    <ComboBox Grid.Column="1"
-                              HorizontalAlignment="Left"
-                              MinWidth="190"
-                              ItemsSource="{Binding TheMenusTextSizes}"
-                              SelectedItem="{Binding TheMenusTextSize}"
-                              DisplayMemberPath="InWords"
-                              ToolTip="How large the heading and the buttons are written. A word too long for its button at any size is drawn closer to fit."
-                              AutomationProperties.AutomationId="MenuTextSize">
-                        <ComboBox.ItemContainerStyle>
-                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
-                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
-                            </Style>
-                        </ComboBox.ItemContainerStyle>
-                    </ComboBox>
-                </Grid>
-
-                <!-- How wide the column of the heading and the buttons is,
-                     discwright#98, 26 November 2026: "to suit the change in
-                     font size". Four steps, on every screen of the menu.
-                     The panel in the small picture follows. -->
-                <Grid Margin="0,8,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="110" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Column width" />
-                    <ComboBox Grid.Column="1"
-                              HorizontalAlignment="Left"
-                              MinWidth="190"
-                              ItemsSource="{Binding TheMenusColumnWidths}"
-                              SelectedItem="{Binding TheMenusColumnWidth}"
-                              DisplayMemberPath="InWords"
-                              ToolTip="How wide the column of the heading and the buttons is, on every screen of the menu. A wider one has room for longer names and larger text."
-                              AutomationProperties.AutomationId="MenuColumnWidth">
-                        <ComboBox.ItemContainerStyle>
-                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
-                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
-                            </Style>
-                        </ComboBox.ItemContainerStyle>
-                    </ComboBox>
-                </Grid>
-
                 <!-- A font of somebody's own, beside the list and not in
                      its place: the face above is what a machine too old to
                      load the file falls back to. -->
@@ -587,6 +535,17 @@
                         </ComboBox.ItemContainerStyle>
                     </ComboBox>
                 </Grid>
+                <!-- Which of the three the menu wears, discwright#98, 8
+                     December 2026: "more than one font type and a font path
+                     can show on screen at the same time", and a way was
+                     asked for "to show what font is active". The three are
+                     together above it, and the size, the colour and the
+                     width of what is written come after. -->
+                <TextBlock Margin="110,6,0,0"
+                           TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Text="{Binding WhichFontTheMenuWears}"
+                           AutomationProperties.AutomationId="WhichFontTheMenuWears" />
                 <TextBlock Style="{StaticResource Aside}"
                            Margin="110,2,0,0"
                            TextWrapping="Wrap"
@@ -603,6 +562,32 @@
                            Text="{Binding WhatThatFontsMakerSays}"
                            Visibility="{Binding WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatThatFontsMakerSays" />
+
+                <!-- How large the heading and the buttons are, discwright#98,
+                     23 November 2026: a font of his own came out "quite
+                     small". Four steps, the largest as large as a button
+                     has room for. The sample in the small picture follows. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Text size" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheMenusTextSizes}"
+                              SelectedItem="{Binding TheMenusTextSize}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How large the heading and the buttons are written. A word too long for its button at any size is drawn closer to fit."
+                              AutomationProperties.AutomationId="MenuTextSize">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
 
                 <!-- What the heading and the buttons are written in,
                      discwright#98: "layout / font / font colour". The same
@@ -689,6 +674,32 @@
                            Text="{Binding WhatTheInkSays}"
                            Visibility="{Binding WhatTheInkSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatTheInkSays" />
+
+                <!-- How wide the column of the heading and the buttons is,
+                     discwright#98, 26 November 2026: "to suit the change in
+                     font size". Four steps, on every screen of the menu.
+                     The panel in the small picture follows. -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Column width" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding TheMenusColumnWidths}"
+                              SelectedItem="{Binding TheMenusColumnWidth}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="How wide the column of the heading and the buttons is, on every screen of the menu. A wider one has room for longer names and larger text."
+                              AutomationProperties.AutomationId="MenuColumnWidth">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
 
                 <CheckBox Margin="0,8,0,0"
                           Content="No heading on the main menu"

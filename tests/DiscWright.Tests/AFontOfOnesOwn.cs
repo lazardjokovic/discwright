@@ -1166,6 +1166,164 @@ public sealed class AFontOfOnesOwn : IDisposable
     /// A screen wearing an installed font, on which a second one has just
     /// been turned away as damaged.
     /// </summary>
+    // ---------------------------------------------- which font the menu wears
+    //
+    // xniwo, discwright#98, 8 December 2026: "it might not always be clear
+    // to a user what one has been chosen", with three places to choose one.
+    // The words are held in TheFontsTogether; here, that the screen says
+    // them of what is really chosen and says them again when that changes.
+
+    [Fact]
+    public void With_nothing_chosen_the_screen_says_the_menu_wears_the_face_it_comes_in()
+    {
+        MakeADisc screen = TheScreen(new FontsThatSay(null));
+
+        Assert.Equal("The menu wears Tahoma.", screen.WhichFontTheMenuWears);
+    }
+
+    public static TheoryData<int> EveryFaceOfTheList() => [.. Enumerable.Range(0, MenuFonts.All.Count)];
+
+    [Theory]
+    [MemberData(nameof(EveryFaceOfTheList))]
+    public void A_face_chosen_from_the_list_is_the_one_the_screen_says_and_the_window_hears(int which)
+    {
+        MakeADisc screen = TheScreen(new FontsThatSay(null));
+        AMenuFont face = MenuFonts.All[which];
+
+        // From another, so that it is a change.
+        screen.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
+        List<string?> told = [];
+        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+
+        screen.TheMenusFont = face;
+
+        Assert.Equal($"The menu wears {face.InWords}.", screen.WhichFontTheMenuWears);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryFaceOfTheList))]
+    public void An_installed_font_is_what_the_menu_wears_over_any_face_which_an_old_PC_wears(int which)
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+        AMenuFont face = MenuFonts.All[which];
+        screen.TheMenusFont = face;
+        List<string?> told = [];
+        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+
+        screen.TheInstalledFont = georgia;
+
+        Assert.Equal(
+            $"The menu wears Georgia, the font of your own. A PC too old to load it wears {face.InWords}.",
+            screen.WhichFontTheMenuWears);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryFaceOfTheList))]
+    public void A_face_chosen_under_a_font_of_ones_own_changes_only_what_an_old_PC_wears(int which)
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+        screen.TheInstalledFont = georgia;
+        screen.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
+        List<string?> told = [];
+        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+
+        screen.TheMenusFont = MenuFonts.All[which];
+
+        Assert.Equal(
+            $"The menu wears Georgia, the font of your own. A PC too old to load it wears {MenuFonts.All[which].InWords}.",
+            screen.WhichFontTheMenuWears);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
+    }
+
+    [Fact]
+    public void A_file_that_is_no_installed_font_is_said_by_its_own_name()
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+        List<string?> told = [];
+        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+
+        screen.MenuFontFile = @"C:\fonts\Trajan Pro.otf";
+
+        Assert.Equal(
+            "The menu wears Trajan Pro.otf, the font of your own. A PC too old to load it wears Tahoma.",
+            screen.WhichFontTheMenuWears);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
+    }
+
+    [Fact]
+    public void A_file_that_is_an_installed_font_is_said_by_that_fonts_name_however_its_path_is_written()
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+
+        screen.MenuFontFile = @"c:\WINDOWS\fonts\GEORGIA.TTF";
+
+        Assert.Equal(
+            "The menu wears Georgia, the font of your own. A PC too old to load it wears Tahoma.",
+            screen.WhichFontTheMenuWears);
+    }
+
+    [Fact]
+    public void Cleared_the_screen_says_the_face_from_the_list_again_and_the_window_hears()
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
+        screen.TheMenusFont = MenuFonts.For(MenuFont.Verdana);
+        screen.TheInstalledFont = georgia;
+        List<string?> told = [];
+        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+
+        screen.MenuFontFile = null;
+
+        Assert.Equal("The menu wears Verdana.", screen.WhichFontTheMenuWears);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
+    }
+
+    [Fact]
+    public void A_font_that_was_turned_away_is_not_the_font_the_screen_says()
+    {
+        (MakeADisc screen, _, AnInstalledFont good, AnInstalledFont broken) = AScreenThatTurnedAFontAway();
+
+        Assert.Equal(
+            $"The menu wears {good.Name}, the font of your own. A PC too old to load it wears Tahoma.",
+            screen.WhichFontTheMenuWears);
+        Assert.DoesNotContain(broken.Name, screen.WhichFontTheMenuWears, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_font_turned_away_with_none_worn_leaves_the_face_from_the_list()
+    {
+        FontsThatSay fonts = new("The font file is damaged: its list of tables runs past its end.");
+        AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
+        MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(broken));
+
+        screen.TheInstalledFont = broken;
+
+        Assert.Equal("The menu wears Tahoma.", screen.WhichFontTheMenuWears);
+    }
+
+    [Fact]
+    public void One_installed_font_after_another_is_the_last_one_chosen()
+    {
+        AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        AnInstalledFont alien = new("Alien League", @"C:\Users\someone\AppData\Local\Microsoft\Windows\Fonts\alien.ttf", true);
+        MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia, alien));
+
+        screen.TheInstalledFont = georgia;
+        screen.TheInstalledFont = alien;
+
+        Assert.StartsWith("The menu wears Alien League, the font of your own.", screen.WhichFontTheMenuWears, StringComparison.Ordinal);
+
+        screen.TheInstalledFont = georgia;
+
+        Assert.StartsWith("The menu wears Georgia, the font of your own.", screen.WhichFontTheMenuWears, StringComparison.Ordinal);
+    }
+
     private static (MakeADisc Screen, FontsThatSay Fonts, AnInstalledFont Good, AnInstalledFont Broken) AScreenThatTurnedAFontAway()
     {
         FontsThatSay fonts = new(null);
