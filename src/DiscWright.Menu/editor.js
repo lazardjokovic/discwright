@@ -1002,6 +1002,10 @@ function startArranging() {
         + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
         + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
         + ".edFile { color: #FFD24A; word-wrap: break-word; }"
+        // The name of a file chosen in the row above it: up against that row, in under its buttons, with a rule down its side,
+        // and well clear of the row after. xniwo, discwright#98, 8 December 2026: the names "are closer to the next option to add a
+        // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
+        + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
         + "#edSays { position: absolute; left: 20px; top: 512px; width: 760px; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
         + "#edSays b { color: #FFFFFF; }"
@@ -2497,12 +2501,12 @@ function edDrawTools() {
             + (buttons.picture ? edB("Take it off", "edDo(function (d) { edButtonsOf(d).picture = ''; edButtonsOf(d).pictureLit = ''; })") : "") + "</div>";
 
         if (buttons.picture) {
-            html += "<div class=\"edNote edFile\">" + edFileName(buttons.picture) + "</div>";
+            html += "<div class=\"edNote edFile edFileOf\">" + edFileName(buttons.picture) + "</div>";
             html += "<div class=\"edRow\"><label>When lit</label>" + edB(buttons.pictureLit ? "Another..." : "Choose...", "edChooseButtonPicture('pictureLit')")
                 + (buttons.pictureLit ? edB("Take it off", "edDo(function (d) { edButtonsOf(d).pictureLit = ''; })") : "") + "</div>";
 
             if (buttons.pictureLit) {
-                html += "<div class=\"edNote edFile\">" + edFileName(buttons.pictureLit) + "</div>";
+                html += "<div class=\"edNote edFile edFileOf\">" + edFileName(buttons.pictureLit) + "</div>";
             }
 
             html += "<div class=\"edNote\">The picture is stretched to each button. The lit one shows under the pointer and the arrow keys.</div>";
@@ -2652,12 +2656,12 @@ function edIconTools(design, which) {
         + (icon.picture ? edB("Take it off", "edDo(function (d) { var i = edIconOf(d, '" + name + "'); i.picture = ''; i.pictureLit = ''; i.pictureOff = ''; i.size = 0; })") : "") + "</div>";
 
     if (icon.picture) {
-        html += "<div class=\"edNote edFile\">" + edFileName(icon.picture) + "</div>";
+        html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.picture) + "</div>";
         html += "<div class=\"edRow\"><label>When lit</label>" + edB(icon.pictureLit ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'pictureLit')")
             + (icon.pictureLit ? edB("Take it off", "edDo(function (d) { edIconOf(d, '" + name + "').pictureLit = ''; })") : "") + "</div>";
 
         if (icon.pictureLit) {
-            html += "<div class=\"edNote edFile\">" + edFileName(icon.pictureLit) + "</div>";
+            html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.pictureLit) + "</div>";
         }
 
         if (name === "sound") {
@@ -2665,7 +2669,7 @@ function edIconTools(design, which) {
                 + (icon.pictureOff ? edB("Take it off", "edDo(function (d) { edIconOf(d, 'sound').pictureOff = ''; })") : "") + "</div>";
 
             if (icon.pictureOff) {
-                html += "<div class=\"edNote edFile\">" + edFileName(icon.pictureOff) + "</div>";
+                html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.pictureOff) + "</div>";
             }
         }
 
