@@ -1044,6 +1044,145 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Contains("*.ttf;*.otf;*.woff", AFontForTheMenu.ForThePicker, StringComparison.Ordinal);
     }
 
+    // xniwo, discwright#98, 8 December 2026: "When changing disc count
+    // (coincidence, possibly unrelated) I received a font related error".
+    // Said once, it was never taken down: seen in the real window to outlive
+    // Clear and the window being closed and opened again.
+    [Fact]
+    public void What_was_said_about_a_font_turned_away_goes_when_the_font_is_cleared()
+    {
+        (MakeADisc screen, _, AnInstalledFont good, AnInstalledFont broken) = AScreenThatTurnedAFontAway();
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.MenuFontFile = null;
+
+        Assert.Null(screen.WhyNotThatFont);
+        Assert.Contains(nameof(MakeADisc.WhyNotThatFont), told, StringComparer.Ordinal);
+        Assert.NotNull(good);
+        Assert.NotNull(broken);
+    }
+
+    [Fact]
+    public void What_was_said_about_a_font_turned_away_goes_when_a_file_is_chosen()
+    {
+        (MakeADisc screen, _, _, _) = AScreenThatTurnedAFontAway();
+
+        screen.MenuFontFile = @"D:\fonts\another.ttf";
+
+        Assert.Null(screen.WhyNotThatFont);
+    }
+
+    [Fact]
+    public void What_was_said_about_a_font_turned_away_goes_when_the_dialog_asks_and_is_told_once()
+    {
+        (MakeADisc screen, _, _, _) = AScreenThatTurnedAFontAway();
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.NothingIsSaidAboutAFont();
+        screen.NothingIsSaidAboutAFont();
+
+        Assert.Null(screen.WhyNotThatFont);
+        Assert.Equal([nameof(MakeADisc.WhyNotThatFont)], told);
+    }
+
+    // The list is put back to the font the menu wears after one is turned
+    // away, and being shown that font again is not somebody choosing it.
+    [Fact]
+    public void The_font_the_menu_wears_shown_again_is_not_a_choice_and_what_was_said_stays_said()
+    {
+        (MakeADisc screen, FontsThatSay fonts, AnInstalledFont good, _) = AScreenThatTurnedAFontAway();
+        int asked = fonts.Asked.Count;
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.TheInstalledFont = good;
+
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+        Assert.Equal(asked, fonts.Asked.Count);
+        Assert.Empty(told);
+        Assert.Equal(good, screen.TheInstalledFont);
+    }
+
+    [Fact]
+    public void The_dialog_takes_down_what_was_said_about_a_font_as_it_opens()
+    {
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs"));
+        string opening = code[code.IndexOf("public WhatElseGoesOnIt(MakeADisc screen)", StringComparison.Ordinal)..];
+        opening = opening[..opening.IndexOf("private void ChooseTheDiscIcon(", StringComparison.Ordinal)];
+
+        Assert.Contains("screen.NothingIsSaidAboutAFont();", opening, StringComparison.Ordinal);
+    }
+
+    // The window's half, held to its words here and proved in the real
+    // window on the test machine: the list goes back to the font the menu
+    // wears, the keys are TypedIntoAList's, and the wheel over a closed
+    // list scrolls the window.
+    [Fact]
+    public void The_dialog_puts_the_list_back_gives_the_keys_to_the_rule_and_the_wheel_to_the_window()
+    {
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs"));
+
+        string back = code[code.IndexOf("private void ShowTheFontTheMenuWears(", StringComparison.Ordinal)..];
+        back = back[..back.IndexOf("private void TheWheelScrollsTheWindow(", StringComparison.Ordinal)];
+        Assert.Contains("Dispatcher.BeginInvoke(", back, StringComparison.Ordinal);
+        Assert.Contains("int worn = TheRowOfTheFontWorn();", back, StringComparison.Ordinal);
+        Assert.Contains("if (list.SelectedIndex != worn)", back, StringComparison.Ordinal);
+        Assert.Contains("list.SelectedIndex = worn;", back, StringComparison.Ordinal);
+        Assert.Contains("if (Equals(fonts[row], worn))", back, StringComparison.Ordinal);
+        Assert.Contains("return -1;", back, StringComparison.Ordinal);
+
+        string typing = code[code.IndexOf("private void TypeInTheInstalledFonts(", StringComparison.Ordinal)..];
+        typing = typing[..typing.IndexOf("private void StepThroughTheInstalledFonts(", StringComparison.Ordinal)];
+        Assert.Contains("_typedIntoTheFonts.Typed(", typing, StringComparison.Ordinal);
+        Assert.Contains("now - _lastTypedIntoTheFonts > TypedIntoAList.APause", typing, StringComparison.Ordinal);
+        Assert.Contains("e.Handled = true;", typing, StringComparison.Ordinal);
+
+        string stepping = code[code.IndexOf("private void StepThroughTheInstalledFonts(", StringComparison.Ordinal)..];
+        stepping = stepping[..stepping.IndexOf("private bool TheMenuTakes(", StringComparison.Ordinal)];
+        Assert.Contains("list.IsDropDownOpen || Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Down or Key.Up)", stepping, StringComparison.Ordinal);
+        Assert.Contains("e.Key == Key.Down ? 1 : -1", stepping, StringComparison.Ordinal);
+
+        string taking = code[code.IndexOf("private bool TheMenuTakes(", StringComparison.Ordinal)..];
+        taking = taking[..taking.IndexOf("private void ShowTheFontTheMenuWears(", StringComparison.Ordinal)];
+        Assert.Contains("list.SelectedIndex = row;", taking, StringComparison.Ordinal);
+        Assert.Contains("return Equals(_screen.TheInstalledFont, _screen.TheInstalledFonts[row]);", taking, StringComparison.Ordinal);
+
+        string wheel = code[code.IndexOf("private void TheWheelScrollsTheWindow(", StringComparison.Ordinal)..];
+        Assert.Contains("if (!list.IsDropDownOpen)", wheel, StringComparison.Ordinal);
+        Assert.Contains("WhatScrolls.RaiseEvent(", wheel, StringComparison.Ordinal);
+
+        System.Xml.Linq.XElement dialog = System.Xml.Linq.XDocument
+            .Load(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml")).Root!;
+        System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        System.Xml.Linq.XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        Assert.Equal("TheWheelScrollsTheWindow", (string?)dialog.Attribute("PreviewMouseWheel"));
+        Assert.Equal("WhatScrolls", (string?)Assert.Single(dialog.Descendants(xaml + "ScrollViewer")).Attribute(x + "Name"));
+    }
+
+    /// <summary>
+    /// A screen wearing an installed font, on which a second one has just
+    /// been turned away as damaged.
+    /// </summary>
+    private static (MakeADisc Screen, FontsThatSay Fonts, AnInstalledFont Good, AnInstalledFont Broken) AScreenThatTurnedAFontAway()
+    {
+        FontsThatSay fonts = new(null);
+        AnInstalledFont good = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
+        AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
+        MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(good, broken));
+
+        screen.TheInstalledFont = good;
+        fonts.Why = "The font file is damaged: its list of tables runs past its end.";
+        screen.TheInstalledFont = broken;
+
+        Assert.Equal(@"C:\Windows\Fonts\georgia.ttf", screen.MenuFontFile);
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+
+        return (screen, fonts, good, broken);
+    }
+
     private static MakeADisc TheScreen(FontsThatSay? fonts, IFileSystem? disk = null, IInstalledFonts? installed = null) =>
         new(new TheMachine(
             new NoEncoding(),

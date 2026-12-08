@@ -3700,6 +3700,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
         set
         {
             ChangeTheArtwork(Art() with { MenuFontPath = Tidy(value) });
+
+            // What was said about a font that was turned away is about a
+            // choice that is over once another is made, or none.
+            NothingIsSaidAboutAFont();
             Tell(nameof(TheSampleFont));
             Tell(nameof(TheSampleHeadingSize));
             Tell(nameof(TheSampleButtonSize));
@@ -3733,6 +3737,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
             : null;
         set
         {
+            // The one the menu wears already, shown again by a list that
+            // was put back to it: nothing is chosen, and what was said about
+            // the font that was turned away stays said.
+            if (value is not null && string.Equals(value.Path, MenuFontFile, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
             // A list empties its choice for a moment whenever its rows are
             // read again, and that is not somebody choosing nothing. A file
             // that cannot be the menu's font says why, as one picked does.
@@ -3767,6 +3779,27 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     /// <summary>Why the last font file picked was turned away, or nothing.</summary>
     public string? WhyNotThatFont { get; private set; }
+
+    /// <summary>
+    /// Takes down what was said about a font that was turned away.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, discwright#98, 8 December 2026: "When changing disc count
+    /// (coincidence, possibly unrelated) I received a font related error".
+    /// It was said once and never taken down: it outlived Clear, and the
+    /// window being closed and opened again, so it was read long after the
+    /// font it was about, beside a row that said nothing was chosen.
+    /// </remarks>
+    public void NothingIsSaidAboutAFont()
+    {
+        if (WhyNotThatFont is null)
+        {
+            return;
+        }
+
+        WhyNotThatFont = null;
+        Tell(nameof(WhyNotThatFont));
+    }
 
     /// <summary>What plays behind the menu.</summary>
     public string? Music

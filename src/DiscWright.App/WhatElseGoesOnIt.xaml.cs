@@ -1,6 +1,9 @@
 ﻿using DiscWright.Core;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using DiscWright.ViewModels;
 using Microsoft.Win32;
 
@@ -34,6 +37,10 @@ public partial class WhatElseGoesOnIt : Window
         InitializeComponent();
 
         DataContext = screen;
+
+        // What was said about a font the last time this was open was about
+        // a choice made then.
+        screen.NothingIsSaidAboutAFont();
 
         // Drawn 700 tall, which is more than an older laptop has once the
         // taskbar has its share. What is in it scrolls, so shorter loses
@@ -176,6 +183,130 @@ public partial class WhatElseGoesOnIt : Window
             });
 
     private void ClearTheMenuFont(object sender, RoutedEventArgs e) => _screen.MenuFontFile = null;
+
+    // ------------------------------------- the keys in the installed fonts
+    //
+    // Where a key goes is TypedIntoAList's. This chooses the row it says and
+    // tells it whether the screen took the font.
+
+    private readonly TypedIntoAList _typedIntoTheFonts = new();
+
+    private DateTime _lastTypedIntoTheFonts;
+
+    private void TypeInTheInstalledFonts(object sender, TextCompositionEventArgs e)
+    {
+        if (string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0]))
+        {
+            return;
+        }
+
+        ComboBox list = (ComboBox)sender;
+        DateTime now = DateTime.UtcNow;
+        bool afterAPause = now - _lastTypedIntoTheFonts > TypedIntoAList.APause;
+
+        _lastTypedIntoTheFonts = now;
+        _typedIntoTheFonts.Typed(
+            [.. _screen.TheInstalledFonts.Select(each => each.Name)],
+            list.SelectedIndex,
+            e.Text,
+            afterAPause,
+            row => TheMenuTakes(list, row));
+        e.Handled = true;
+    }
+
+    // Up and Down on the closed list. Open, the list's own way with them
+    // stands, and so does Alt with Down, which opens it.
+    private void StepThroughTheInstalledFonts(object sender, KeyEventArgs e)
+    {
+        ComboBox list = (ComboBox)sender;
+
+        if (list.IsDropDownOpen || Keyboard.Modifiers != ModifierKeys.None || e.Key is not (Key.Down or Key.Up))
+        {
+            return;
+        }
+
+        TypedIntoAList.Stepped(
+            _screen.TheInstalledFonts.Count,
+            list.SelectedIndex,
+            e.Key == Key.Down ? 1 : -1,
+            row => TheMenuTakes(list, row));
+        e.Handled = true;
+    }
+
+    private bool TheMenuTakes(ComboBox list, int row)
+    {
+        list.SelectedIndex = row;
+
+        return Equals(_screen.TheInstalledFont, _screen.TheInstalledFonts[row]);
+    }
+
+    // The list shows the font the menu wears and no other. A font that was
+    // turned away stayed showing in it, over a menu that still wore the one
+    // before: seen in the real window on 8 December 2026, with the screen
+    // saying all along that the choice had not changed. Once this turn of
+    // the window is over, because the list is still in the middle of
+    // choosing when it says so. And by the row, not by the font: the window
+    // wrote down that the list by then held the font worn and still showed
+    // the row of the other, the 21st with the 6th's font.
+    private void ShowTheFontTheMenuWears(object sender, SelectionChangedEventArgs e)
+    {
+        ComboBox list = (ComboBox)sender;
+
+        Dispatcher.BeginInvoke(
+            DispatcherPriority.Input,
+            () =>
+            {
+                int worn = TheRowOfTheFontWorn();
+
+                if (list.SelectedIndex != worn)
+                {
+                    list.SelectedIndex = worn;
+                }
+            });
+    }
+
+    private int TheRowOfTheFontWorn()
+    {
+        AnInstalledFont? worn = _screen.TheInstalledFont;
+        IReadOnlyList<AnInstalledFont> fonts = _screen.TheInstalledFonts;
+
+        for (int row = 0; worn is not null && row < fonts.Count; row++)
+        {
+            if (Equals(fonts[row], worn))
+            {
+                return row;
+            }
+        }
+
+        return -1;
+    }
+
+    // The wheel over a closed list scrolls the window. A list that has the
+    // keys takes the wheel for itself, so somebody who had just picked a
+    // font and went to scroll on changed the font instead, a notch at a
+    // time: measured in the real window on 8 December 2026. Open, a list
+    // scrolls its own rows.
+    private void TheWheelScrollsTheWindow(object sender, MouseWheelEventArgs e)
+    {
+        for (DependencyObject? at = e.OriginalSource as DependencyObject; at is not null; at = TheOneAbove(at))
+        {
+            if (at is ComboBox list)
+            {
+                if (!list.IsDropDownOpen)
+                {
+                    e.Handled = true;
+                    WhatScrolls.RaiseEvent(
+                        new MouseWheelEventArgs(e.MouseDevice, e.Timestamp, e.Delta) { RoutedEvent = MouseWheelEvent });
+                }
+
+                return;
+            }
+        }
+    }
+
+    private static DependencyObject? TheOneAbove(DependencyObject at) =>
+        (at is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(at) : null)
+        ?? LogicalTreeHelper.GetParent(at);
 
     private void ChooseTheMusic(object sender, RoutedEventArgs e) =>
         TakeAFile(

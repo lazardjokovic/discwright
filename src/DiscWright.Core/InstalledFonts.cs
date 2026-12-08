@@ -48,6 +48,13 @@ public interface IInstalledFonts
 /// fill the list after them, and are the ones least likely to be anybody's
 /// to give away on a disc.
 /// </para>
+/// <para>
+/// Only a font whose file is there is offered. xniwo, discwright#98, 8
+/// December 2026: "I received a font related error in settings, to one
+/// which I don't seem to have installed in the control panel". Windows went
+/// on listing codicon-0.0.36.ttf after the file had gone, the list offered
+/// it, and choosing it could only ever say that it could not be read.
+/// </para>
 /// </remarks>
 public static class InstalledFonts
 {
@@ -57,10 +64,12 @@ public static class InstalledFonts
     /// <param name="forThisUser">This user's own, as name and file.</param>
     /// <param name="forEveryone">Everyone's, as name and file.</param>
     /// <param name="windowsFonts">The folder a file named without one is in.</param>
+    /// <param name="isThere">Whether a file is there, or nothing to take Windows' word for it.</param>
     public static IReadOnlyList<AnInstalledFont> From(
         IEnumerable<(string Name, string File)> forThisUser,
         IEnumerable<(string Name, string File)> forEveryone,
-        string windowsFonts)
+        string windowsFonts,
+        Func<string, bool>? isThere = null)
     {
         List<AnInstalledFont> fonts = [];
         HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
@@ -80,6 +89,11 @@ public static class InstalledFonts
                 }
 
                 string path = Path.IsPathRooted(where) ? where : Path.Combine(windowsFonts, where);
+
+                if (isThere is not null && !isThere(path))
+                {
+                    continue;
+                }
 
                 // The same file listed twice is offered once, as the user's
                 // own when it is listed there.
