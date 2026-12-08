@@ -86,6 +86,12 @@ public sealed class TypedIntoAList
     /// </summary>
     public static int Stepped(int rows, int from, int by, Func<int, bool> taken)
     {
+        // No way at all is no step, and would otherwise never end.
+        if (by == 0)
+        {
+            return from;
+        }
+
         for (int to = from + by; to >= 0 && to < rows; to += by)
         {
             if (taken(to))
