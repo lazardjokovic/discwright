@@ -1,0 +1,5 @@
+# The main pieces, and the most lines each may have. See TheAreasStayApart.
+# Lowered in the same change that moves code out; never raised.
+src/DiscWright.ViewModels/MakeADisc.cs	6262
+src/DiscWright.App/MainWindow.xaml	1667
+src/DiscWright.App/MainWindow.xaml.cs	1789

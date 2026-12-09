@@ -1,28 +1,79 @@
 # Reading the code
 
-A guided tour of everything in `main` today, in the order that makes it make sense. About twenty minutes end to end. `ARCHITECTURE.md` is the plan and the reasoning; this is the walk around what actually exists.
+The map of the program, then a walk around its middle. `ARCHITECTURE.md` is the plan and the reasoning; this is what actually exists, and where to find each thing.
 
 Open `DiscWright.slnx` in Visual Studio and keep this file open beside it. Double-click it in Solution Explorer and it opens in a tab like anything else.
 
-## Before you start: the one rule
+## The big picture
 
-Everything is arranged around one sentence. **Arrows point inward, and the middle points at nothing.**
+The program is two halves, built on one rule.
 
-`DiscWright.Core` is pure. It knows no COM, no disc, no file, no window. Everything else may use `Core`; `Core` may use nothing of ours. That is why the tests over `Core` need no disc, no window and no COM, and nothing in them waits for hardware.
+**The one rule: arrows point inward, and the middle points at nothing.** `DiscWright.Core` holds the rules, such as whether it fits, where a set is cut, what a folder is and what a refusal says. It knows no disc, no file, no window and no COM. Everything else may use `Core`, and `Core` uses nothing of ours. That is why the tests over it need no disc and no window, and why `Core` targets plain `net10.0` while the edges target `net10.0-windows`: a Windows API is literally out of its reach. `TheArchitecture` reads the project files and fails if any arrow points the wrong way.
 
-It is enforced twice: `Core` targets `net10.0` while the edges target `net10.0-windows`, so a Windows API is literally out of its reach, and `TheArchitecture` reads the project files and fails if any dependency appears that the plan does not allow.
+**Underneath, the edges.** Each kind of contact with the outside world is in its own project, behind an interface `Core` declares: `Staging` lays a disc out in a folder, `Menu` writes the menu's files, `Imaging` makes the ISO, `Burning` speaks to the drive, `Platform` reads the real machine. They arrive together in one record, `TheMachine`, when the app starts, and the tests hand in stand-ins instead. Changing how burning works changes `Burning` and nothing else.
 
-## The order to read in
+**On top, the areas.** Everything the window knows and can do lives in `DiscWright.ViewModels`, with no window in it. Since 9 December 2026 it is being taken apart into **areas**, one per feature, each in its own folder under `src/DiscWright.ViewModels/Areas`. Each area owns its own settings and decisions, has its own panel in the window and its own tests, and never reaches into another area. `MakeADisc` is the **main piece**: it makes the areas, hands each what it needs and joins them, and nothing more.
 
-| | File | Lines | Why here |
+```
+              DiscWright.App            the window: MainWindow and its dialogs,
+                    |                   each panel bound to its own area
+                    v
+              MakeADisc                 the main piece: makes the areas, joins them
+                    |
+   +-------+--------+-------+--------+---------+----------+---------+
+   |       |        |       |        |         |          |         |
+ games  renaming  the     artwork  music,    drives,   building,  preview,
+ list   order,    menu's           sounds,   burning   sets       arranging
+        add-ons   look             extras
+   |       |        |       |        |         |          |         |
+   +-------+--------+-------+--------+---------+----------+---------+
+                    |          the areas never reach each other
+                    v
+              DiscWright.Core           the rules
+                    ^
+      +--------+----+----+--------+--------+
+   Staging   Menu   Imaging  Burning  Platform     the edges, behind interfaces
+```
+
+Until an area has moved out, its code is still inside `MakeADisc`, and the map below says so. The map is the list of what is left to move as much as it is a map.
+
+## Where each feature lives
+
+Kept current by every change that moves or adds an area. `TheAreasStayApart` fails if an area folder is not in this table, or if the table names one that is not there.
+
+| Feature | Its area | Its panel | Its tests |
 |---|---|---|---|
-| 1 | `tests/ThePlanner.cs` | 270 | The specification, in sentences |
-| 2 | `Core/Outcome.cs` | 68 | Why a refusal is not an exception |
-| 3 | `Core/Refusal.cs` | 91 | Why a "no" is a type and not a string |
-| 4 | `Core/Media.cs` + `Medium.cs` | 46 + 21 | Data staying data |
-| 5 | `Core/ByteSize.cs` | 79 | One decision, made once |
-| 6 | `Core/DiscPlanner.cs` | 176 | The only file with real logic in it |
-| 7 | `tests/TheArchitecture.cs` | 186 | The rule, guarding itself |
+| The games list: adding folders, what else was in them | `MakeADisc`, until it moves | `MainWindow`, the list; `WhatElseIsInThere` | `TakingFoldersOnTests`, `AddingTheSameFolderAgain`, `TheTreeOfWhatGoesOnIt`, `WhatADropMeans` |
+| Renaming, the order of the games, add-ons | `MakeADisc`, until it moves | `MainWindow`, the list | `RenamingAGameOnTheList`, `TheOrderOfTheGames`, `TheAddOns`, `AttachingAnAddOnByHand` |
+| The menu's look: list side, font, text size, column, frame, small buttons, loudness | `MakeADisc` and `ChoosingTheLook`, until it moves | `WhatElseGoesOnIt`, `HowItDresses` | `TheLookSomebodyChose`, `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
+| Artwork: icon, background, cover, disc face | `MakeADisc`, until it moves | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
+| Music, sounds, the manual and extras | `MakeADisc`, until it moves | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |
+| Drives, blanks, burning and erasing | `MakeADisc` and `SettlingOnADrive`, until it moves | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `ErasingADiscOnItsOwn`, `TheBlanksSomebodyHas` |
+| Building, sets, stopping, checking the disc | `MakeADisc`, until it moves | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
+| The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
+| Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |
+| Updating the app | `MakeADisc`, until it moves | `MainWindow`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |
+
+## How a change is made
+
+- **Adding a feature:** find its row above. It goes in that area, its panel and its tests. If it belongs to no row, it is a new area: a folder under `Areas`, a panel, tests, and a row here. Nothing new goes into `MakeADisc` or `MainWindow`, and a test holds their sizes so they can only shrink.
+- **Changing one:** inside its area. If the change seems to need a second area, what the two share belongs in `Core` or is handed to both by the main piece. An area never takes another area.
+- **Removing one:** delete the area's folder, its panel, its tests and its row, and the one line in `MakeADisc` that makes it.
+- **Moving code** between places changes nothing it does, and is never in the same pull request as a change. Two tests prove a move: `TheWindowStaysJoinedUp` follows every binding in the window, and `TheDiscsAsTheyComeOut` builds four discs and compares every byte.
+
+Every area's own file opens by saying, in plain words, **what it is for, what it owns, what it reads and what it never does**. Read those four first and you have the area. The why and the history come after.
+
+## The order to read in, for the middle
+
+| | File | Why here |
+|---|---|---|
+| 1 | `tests/ThePlanner.cs` | The specification, in sentences |
+| 2 | `Core/Outcome.cs` | Why a refusal is not an exception |
+| 3 | `Core/Refusal.cs` | Why a "no" is a type and not a string |
+| 4 | `Core/Media.cs` + `Medium.cs` | Data staying data |
+| 5 | `Core/ByteSize.cs` | One decision, made once |
+| 6 | `Core/DiscPlanner.cs` | Where a disc is cut, the heart of the rules |
+| 7 | `tests/TheArchitecture.cs` | The rule, guarding itself |
 
 Everything not in that list is a record of three or four fields with a comment saying why those fields and not others. Read them when you meet them.
 
@@ -149,9 +200,9 @@ Five tests that read the `.csproj` files and fail if the dependency rule is brok
 |---|---|---|
 | 1 | **Test → Test Explorer**, Run All | all of them green, in about half a minute |
 | 2 | Debug `Cuts_a_file_too_big_for_one_disc_when_it_is_allowed_to` | the cutting loop, one step at a time |
-| 3 | Change `PartSuffix` from `".dwpart"` to `".part"`, Run All | **six go red**, in `ThePlanner` and `BuildingADisc`. Undo. |
+| 3 | Change `PartSuffix` from `".dwpart"` to `".part"`, Run All | **a good many go red**, `ThePlanner` and `TheDiscsAsTheyComeOut` among them. Undo. |
 | 4 | Rename a private field from `_was` to `was` | VS underlines it, and the build refuses it |
-| 5 | Set `DiscWright.App` as startup, press `F5` | an empty window, because the UI is step 7 |
+| 5 | Set `DiscWright.App` as startup, press `F5` | the window, with every area joined up in `MakeADisc` |
 
 Number 3 is the important one. A test suite nobody has watched fail is not known to test anything.
 
@@ -171,10 +222,8 @@ Push back on anything that reads oddly. Several of the better decisions in here 
 
 So you are not looking for it:
 
-- **The window.** `DiscWright.App` is the empty WPF template. It is step 7.
-- **Everything that touches a disc.** `Staging`, `Menu`, `Imaging`, `Burning`, `Printing`, `Platform` are empty projects holding their place in the dependency graph.
-- **Opening an existing project or disc**, which v1 does across twelve schema versions.
-- **Recognising what a folder is**, which is next.
+- **The menu's page split by screen.** `menu.hta.template` and `menu.js` carry every screen of the menu in two files. The Linux port lifts the template word for word, so splitting it costs a second repository's work as well, and it waits until the areas are done.
+- **One table of the menu's settings.** A new setting of the look still travels through several files by hand. Declaring each once, with its name in the project file, its default and where the page reads it, comes after the areas.
 
 ## A PowerShell to C# phrasebook
 
