@@ -132,7 +132,7 @@ public partial class WhatElseGoesOnIt : Window
         _screen.BackgroundColourText = (string)((FrameworkElement)sender).DataContext;
 
     private void PickAnInk(object sender, RoutedEventArgs e) =>
-        _screen.MenuInkText = (string)((FrameworkElement)sender).DataContext;
+        _screen.Look.MenuInkText = (string)((FrameworkElement)sender).DataContext;
 
     // Windows' own colour dialog, over this one and starting at the colour
     // in the box. Cancelled, the box keeps what it had.
@@ -150,11 +150,11 @@ public partial class WhatElseGoesOnIt : Window
     private void PickAnyInk(object sender, RoutedEventArgs e)
     {
         string? picked = DiscWright.Platform.WindowsColourDialog.Ask(
-            new System.Windows.Interop.WindowInteropHelper(this).Handle, _screen.MenuInkText);
+            new System.Windows.Interop.WindowInteropHelper(this).Handle, _screen.Look.MenuInkText);
 
         if (picked is not null)
         {
-            _screen.MenuInkText = picked;
+            _screen.Look.MenuInkText = picked;
         }
     }
 

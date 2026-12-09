@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 
 using DiscWright.Core;
+using DiscWright.ViewModels;
 
 namespace DiscWright.Tests;
 
@@ -272,14 +273,48 @@ public class TheFontsTogether
         Assert.Equal("0,8,0,0", (string?)row.Attribute("Margin"));
     }
 
-    [Fact]
-    public void The_screen_says_it_again_wherever_it_says_the_samples_font_again()
+    [Theory]
+    [InlineData("a face chosen in the list")]
+    [InlineData("a font file chosen")]
+    [InlineData("a project opened")]
+    public void The_screen_says_it_again_wherever_it_says_the_samples_font_again(string how)
     {
-        string[] lines = File.ReadAllLines(Repository.File("src", "DiscWright.ViewModels", "MakeADisc.cs"));
+        // Once a check that the line after each announcement of the sample's
+        // font in MakeADisc announced this line too. Since 9 December 2026
+        // the sample is the menu's look's, an area of its own, and the line is
+        // the screen's, so the promise is held by doing each thing that
+        // changes the sample's font and listening to both.
+        MakeADisc screen = TheMainWindowWithoutAWindow.New();
+        List<string?> look = [];
+        List<string?> said = [];
+        screen.Look.PropertyChanged += (_, moved) => look.Add(moved.PropertyName);
+        screen.PropertyChanged += (_, moved) => said.Add(moved.PropertyName);
 
-        int[] sample = [.. Enumerable.Range(0, lines.Length).Where(at => lines[at].Trim() == "Tell(nameof(TheSampleFont));")];
+        switch (how)
+        {
+            case "a face chosen in the list":
+                screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
+                break;
+            case "a font file chosen":
+                screen.MenuFontFile = @"D:\fonts\mine.ttf";
+                break;
+            default:
+                screen.OpenThis(new Reopened(
+                    new DiscProject(
+                        "OPENED",
+                        [],
+                        new DiscOptions(Look: new MenuLook(Font: MenuFont.Georgia)),
+                        Artwork: null,
+                        Extras: null,
+                        AddOns: []),
+                    null,
+                    null,
+                    [],
+                    []));
+                break;
+        }
 
-        Assert.Equal(2, sample.Length);
-        Assert.All(sample, at => Assert.Equal("Tell(nameof(WhichFontTheMenuWears));", lines[at + 1].Trim()));
+        Assert.Contains(nameof(ViewModels.Areas.TheMenusLook.TheSampleFont), look);
+        Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), said);
     }
 }

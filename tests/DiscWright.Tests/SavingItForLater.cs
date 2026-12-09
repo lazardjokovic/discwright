@@ -199,7 +199,7 @@ public class SavingItForLater
 
         screen.Add(AGame("Hollow Knight"));
         screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
-        screen.MenuWithoutAFrame = true;
+        screen.Look.MenuWithoutAFrame = true;
         Assert.True(screen.IsArranged);
 
         List<string?> told = [];
@@ -212,7 +212,7 @@ public class SavingItForLater
         Assert.Contains(nameof(MakeADisc.IsArranged), told);
 
         // The ticks of the look stay, as they did in 2.0.7.
-        Assert.True(screen.MenuWithoutAFrame);
+        Assert.True(screen.Look.MenuWithoutAFrame);
     }
 
     [Fact]

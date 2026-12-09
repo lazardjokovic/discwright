@@ -5,6 +5,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -27,8 +28,8 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
 
-        Assert.False(screen.DiscsOwnAsSmallButtons);
-        Assert.False(screen.OpenTheDiscButton);
+        Assert.False(screen.Look.DiscsOwnAsSmallButtons);
+        Assert.False(screen.Look.OpenTheDiscButton);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -37,16 +38,16 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
 
-        screen.DiscsOwnAsSmallButtons = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
 
         Assert.Equal(new MenuLook(DiscManualAsASmallButton: true, DiscExtrasAsASmallButton: true), screen.AsAProject().Options.Look);
 
-        screen.DiscsOwnAsSmallButtons = false;
-        screen.OpenTheDiscButton = true;
+        screen.Look.DiscsOwnAsSmallButtons = false;
+        screen.Look.OpenTheDiscButton = true;
 
         Assert.Equal(new MenuLook(OpenTheDiscButton: true), screen.AsAProject().Options.Look);
 
-        screen.OpenTheDiscButton = false;
+        screen.Look.OpenTheDiscButton = false;
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -65,15 +66,15 @@ public class TheDiscsOwnInTheCorner
         // away in the list and the extras out of it.
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscManualAsASmallButton = manual;
-        screen.DiscExtrasAsASmallButton = extras;
+        screen.Look.DiscManualAsASmallButton = manual;
+        screen.Look.DiscExtrasAsASmallButton = extras;
 
         MenuLook look = screen.AsAProject().Options.LookOrPlain;
 
         Assert.Equal(manual, look.DiscManualAsASmallButton);
         Assert.Equal(extras, look.DiscExtrasAsASmallButton);
         Assert.Equal(manual && extras, look.DiscsOwnAsSmallButtons);
-        Assert.Equal(manual && extras, screen.DiscsOwnAsSmallButtons);
+        Assert.Equal(manual && extras, screen.Look.DiscsOwnAsSmallButtons);
         Assert.Equal(inTheFile, look.TheDiscsOwnInAWord);
 
         string saved = Saved(screen);
@@ -96,7 +97,7 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscsOwnAsSmallButtons = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
 
         string saved = Saved(screen);
 
@@ -119,7 +120,7 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         string saved = Saved(screen).Replace("\"DiscsOwn\": \"InTheList\"", doctored, StringComparison.Ordinal);
 
@@ -136,18 +137,19 @@ public class TheDiscsOwnInTheCorner
     public void Ticking_one_tells_the_window_about_it_and_leaves_the_other_alone()
     {
         MakeADisc screen = TheScreen();
-        screen.DiscExtrasAsASmallButton = true;
+        screen.Look.DiscExtrasAsASmallButton = true;
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.DiscManualAsASmallButton = true;
+        screen.Look.DiscManualAsASmallButton = true;
 
-        Assert.Contains(nameof(MakeADisc.DiscManualAsASmallButton), told, StringComparer.Ordinal);
-        Assert.True(screen.DiscExtrasAsASmallButton);
+        Assert.Contains(nameof(TheMenusLook.DiscManualAsASmallButton), told, StringComparer.Ordinal);
+        Assert.True(screen.Look.DiscExtrasAsASmallButton);
 
-        screen.DiscManualAsASmallButton = false;
+        screen.Look.DiscManualAsASmallButton = false;
 
-        Assert.True(screen.DiscExtrasAsASmallButton);
+        Assert.True(screen.Look.DiscExtrasAsASmallButton);
         Assert.Equal(new MenuLook(DiscExtrasAsASmallButton: true), screen.AsAProject().Options.Look);
     }
 
@@ -188,11 +190,11 @@ public class TheDiscsOwnInTheCorner
     public void They_keep_whatever_side_and_corner_were_chosen()
     {
         MakeADisc screen = TheScreen();
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
 
-        screen.DiscsOwnAsSmallButtons = true;
-        screen.OpenTheDiscButton = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
+        screen.Look.OpenTheDiscButton = true;
 
         Assert.Equal(new MenuLook(MenuSide.Left, true, true, true, true), screen.AsAProject().Options.Look);
     }
@@ -203,12 +205,13 @@ public class TheDiscsOwnInTheCorner
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.DiscsOwnAsSmallButtons = true;
-        screen.OpenTheDiscButton = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
+        screen.Look.OpenTheDiscButton = true;
 
-        Assert.Contains(nameof(MakeADisc.DiscsOwnAsSmallButtons), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.OpenTheDiscButton), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.DiscsOwnAsSmallButtons), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.OpenTheDiscButton), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -217,6 +220,7 @@ public class TheDiscsOwnInTheCorner
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -231,10 +235,10 @@ public class TheDiscsOwnInTheCorner
             [],
             []));
 
-        Assert.True(screen.DiscsOwnAsSmallButtons);
-        Assert.True(screen.OpenTheDiscButton);
-        Assert.Contains(nameof(MakeADisc.DiscsOwnAsSmallButtons), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.OpenTheDiscButton), told, StringComparer.Ordinal);
+        Assert.True(screen.Look.DiscsOwnAsSmallButtons);
+        Assert.True(screen.Look.OpenTheDiscButton);
+        Assert.Contains(nameof(TheMenusLook.DiscsOwnAsSmallButtons), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.OpenTheDiscButton), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -246,6 +250,7 @@ public class TheDiscsOwnInTheCorner
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -265,16 +270,16 @@ public class TheDiscsOwnInTheCorner
             [],
             []));
 
-        Assert.Equal(MenuTextSize.Larger, screen.TheMenusTextSize!.Which);
-        Assert.Equal(MenuColumnWidth.Wider, screen.TheMenusColumnWidth!.Which);
-        Assert.Equal(MenuButtonShape.Rounded, screen.TheSmallButtonsShape!.Which);
-        Assert.Equal(MenuButtonBacking.SeeThrough, screen.TheSmallButtonsBacking!.Which);
+        Assert.Equal(MenuTextSize.Larger, screen.Look.TheMenusTextSize!.Which);
+        Assert.Equal(MenuColumnWidth.Wider, screen.Look.TheMenusColumnWidth!.Which);
+        Assert.Equal(MenuButtonShape.Rounded, screen.Look.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.Look.TheSmallButtonsBacking!.Which);
 
         foreach (string list in new[]
                  {
-                     nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth),
-                     nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking),
-                     nameof(MakeADisc.TheSamplePanelWidth), nameof(MakeADisc.TheSampleButtonSize),
+                     nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth),
+                     nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking),
+                     nameof(TheMenusLook.TheSamplePanelWidth), nameof(TheMenusLook.TheSampleButtonSize),
                  })
         {
             Assert.Contains(list, told, StringComparer.Ordinal);
@@ -292,8 +297,8 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscsOwnAsSmallButtons = small;
-        screen.OpenTheDiscButton = open;
+        screen.Look.DiscsOwnAsSmallButtons = small;
+        screen.Look.OpenTheDiscButton = open;
 
         string written = Saved(screen);
 
@@ -317,8 +322,8 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscsOwnAsSmallButtons = true;
-        screen.OpenTheDiscButton = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
+        screen.Look.OpenTheDiscButton = true;
 
         string written = Saved(screen);
         Assert.Contains(wrote, written, StringComparison.Ordinal);
@@ -339,7 +344,7 @@ public class TheDiscsOwnInTheCorner
         // 2.0.5's first look had the side and the corner alone.
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         string written = Regex.Replace(
             Saved(screen),

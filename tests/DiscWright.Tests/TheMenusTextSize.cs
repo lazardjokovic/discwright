@@ -266,15 +266,15 @@ public class TheMenusTextSize
 
         System.Xml.Linq.XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == "MenuTextSize");
 
-        Assert.Equal("{Binding TheMenusTextSizes}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding TheMenusTextSize}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Look.TheMenusTextSizes}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Look.TheMenusTextSize}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("InWords", (string?)list.Attribute("DisplayMemberPath"));
 
         Assert.Equal(
-            "{Binding TheSampleHeadingSize}",
+            "{Binding Look.TheSampleHeadingSize}",
             (string?)Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheSampleHeading").Attribute("FontSize"));
         Assert.Equal(
-            "{Binding TheSampleButtonSize}",
+            "{Binding Look.TheSampleButtonSize}",
             (string?)Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheSampleButton").Attribute("FontSize"));
     }
 

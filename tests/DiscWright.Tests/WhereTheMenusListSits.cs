@@ -5,6 +5,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -27,8 +28,8 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.False(screen.ListOnTheLeft);
-        Assert.False(screen.CornerAtTheBottom);
+        Assert.False(screen.Look.ListOnTheLeft);
+        Assert.False(screen.Look.CornerAtTheBottom);
         Assert.Null(screen.AsAProject().Options.Look);
         Assert.Equal(new DiscOptions(), screen.AsAProject().Options);
     }
@@ -38,7 +39,7 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         Assert.Equal(MenuSide.Left, screen.AsAProject().Options.Look?.ListOn);
         Assert.False(screen.AsAProject().Options.Look?.CornerAtTheBottom);
@@ -49,7 +50,7 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        screen.CornerAtTheBottom = true;
+        screen.Look.CornerAtTheBottom = true;
 
         Assert.True(screen.AsAProject().Options.Look?.CornerAtTheBottom);
         Assert.Equal(MenuSide.Right, screen.AsAProject().Options.Look?.ListOn);
@@ -62,11 +63,11 @@ public class WhereTheMenusListSits
         // put back has to equal one that was never asked, or opening and
         // saving a file would be a change.
         MakeADisc screen = TheScreen();
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
 
-        screen.ListOnTheLeft = false;
-        screen.CornerAtTheBottom = false;
+        screen.Look.ListOnTheLeft = false;
+        screen.Look.CornerAtTheBottom = false;
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -80,10 +81,10 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        screen.ListOnTheLeft = left;
-        screen.CornerAtTheBottom = bottom;
+        screen.Look.ListOnTheLeft = left;
+        screen.Look.CornerAtTheBottom = bottom;
 
-        Assert.Equal(says, screen.WhereTheCornerButtonsSit);
+        Assert.Equal(says, screen.Look.WhereTheCornerButtonsSit);
     }
 
     [Fact]
@@ -92,17 +93,18 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
-        Assert.Contains(nameof(MakeADisc.ListOnTheLeft), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.ListOnTheLeft), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
 
         told.Clear();
-        screen.CornerAtTheBottom = true;
+        screen.Look.CornerAtTheBottom = true;
 
-        Assert.Contains(nameof(MakeADisc.CornerAtTheBottom), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.CornerAtTheBottom), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -111,6 +113,7 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -125,13 +128,46 @@ public class WhereTheMenusListSits
             [],
             []));
 
-        Assert.True(screen.ListOnTheLeft);
-        Assert.True(screen.CornerAtTheBottom);
+        Assert.True(screen.Look.ListOnTheLeft);
+        Assert.True(screen.Look.CornerAtTheBottom);
 
         // The dialog reads each once and then believes what it read.
-        Assert.Contains(nameof(MakeADisc.ListOnTheLeft), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.CornerAtTheBottom), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.ListOnTheLeft), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.CornerAtTheBottom), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.WhereTheCornerButtonsSit), told, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void An_opened_project_fills_the_colour_box_and_the_window_hears()
+    {
+        // Found by a planted fault on 9 December 2026, moving the look into
+        // its own area: an opened project that stopped announcing the box's
+        // text left every test green, before the move and after it. The box
+        // reads its text once and then believes what it read, so a project
+        // opened with the dialog's box already read would show the last one.
+        MakeADisc screen = TheScreen();
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.OpenThis(new Reopened(
+            new DiscProject(
+                "OPENED",
+                [AGame("Hollow Knight")],
+                new DiscOptions(Look: new MenuLook(Ink: "#e8c070")),
+                Artwork: null,
+                Extras: null,
+                AddOns: []),
+            null,
+            null,
+            [],
+            []));
+
+        Assert.Equal("#e8c070", screen.Look.MenuInkText);
+        Assert.Equal("#e8c070", screen.Look.MenuInk);
+        Assert.Contains(nameof(TheMenusLook.MenuInkText), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuInk), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.WhatTheInkSays), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -140,6 +176,7 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -154,10 +191,10 @@ public class WhereTheMenusListSits
             [],
             []));
 
-        Assert.Equal(MenuTextSize.Larger, screen.TheMenusTextSize!.Which);
+        Assert.Equal(MenuTextSize.Larger, screen.Look.TheMenusTextSize!.Which);
 
         // The list reads its choice once, so it has to be told.
-        foreach (string named in new[] { nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheSampleHeadingSize), nameof(MakeADisc.TheSampleButtonSize) })
+        foreach (string named in new[] { nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheSampleHeadingSize), nameof(TheMenusLook.TheSampleButtonSize) })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
         }
@@ -182,7 +219,7 @@ public class WhereTheMenusListSits
             dialog.Descendants(xaml + kind),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == named);
 
-        Assert.Equal($"{{Binding {named}}}", (string?)control.Attribute(through));
+        Assert.Equal($"{{Binding Look.{named}}}", (string?)control.Attribute(through));
     }
 
     // ----------------------------------------------------- the menu's face
@@ -192,8 +229,8 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(MenuFont.Tahoma, screen.TheMenusFont?.Which);
-        Assert.Equal(MenuFonts.All, screen.TheMenusFonts);
+        Assert.Equal(MenuFont.Tahoma, screen.Look.TheMenusFont?.Which);
+        Assert.Equal(MenuFonts.All, screen.Look.TheMenusFonts);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -203,22 +240,23 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
 
         Assert.Equal(MenuFont.Georgia, screen.AsAProject().Options.LookOrPlain.Font);
-        Assert.Equal(MenuFont.Georgia, screen.TheMenusFont?.Which);
-        Assert.Contains(nameof(MakeADisc.TheMenusFont), told, StringComparer.Ordinal);
+        Assert.Equal(MenuFont.Georgia, screen.Look.TheMenusFont?.Which);
+        Assert.Contains(nameof(TheMenusLook.TheMenusFont), told, StringComparer.Ordinal);
     }
 
     [Fact]
     public void A_face_chosen_leaves_the_rest_of_the_look_alone_and_the_rest_leaves_it()
     {
         MakeADisc screen = TheScreen();
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
-        screen.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
-        screen.CornerAtTheBottom = true;
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
+        screen.Look.CornerAtTheBottom = true;
 
         Assert.Equal(
             new MenuLook(MenuSide.Left, CornerAtTheBottom: true, Font: MenuFont.CourierNew),
@@ -229,9 +267,9 @@ public class WhereTheMenusListSits
     public void Tahoma_chosen_again_is_a_disc_nobody_touched()
     {
         MakeADisc screen = TheScreen();
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Verdana);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Verdana);
 
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Tahoma);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Tahoma);
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -240,11 +278,11 @@ public class WhereTheMenusListSits
     public void The_list_emptying_its_choice_for_a_moment_changes_no_face()
     {
         MakeADisc screen = TheScreen();
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
 
-        screen.TheMenusFont = null;
+        screen.Look.TheMenusFont = null;
 
-        Assert.Equal(MenuFont.Georgia, screen.TheMenusFont?.Which);
+        Assert.Equal(MenuFont.Georgia, screen.Look.TheMenusFont?.Which);
     }
 
     // -------------------------------------------------------- the menu's ink
@@ -254,11 +292,11 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(string.Empty, screen.MenuInkText);
-        Assert.Null(screen.MenuInk);
-        Assert.Null(screen.WhatTheInkSays);
-        Assert.All(screen.TheInksOffered, each => Assert.Equal(each, SolidColour.Tidied(each)));
-        Assert.Equal(screen.TheInksOffered.Count, screen.TheInksOffered.Distinct().Count());
+        Assert.Equal(string.Empty, screen.Look.MenuInkText);
+        Assert.Null(screen.Look.MenuInk);
+        Assert.Null(screen.Look.WhatTheInkSays);
+        Assert.All(screen.Look.TheInksOffered, each => Assert.Equal(each, SolidColour.Tidied(each)));
+        Assert.Equal(screen.Look.TheInksOffered.Count, screen.Look.TheInksOffered.Distinct().Count());
     }
 
     [Fact]
@@ -267,15 +305,16 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuInkText = "FFE9B0";
+        screen.Look.MenuInkText = "FFE9B0";
 
-        Assert.Equal("#ffe9b0", screen.MenuInk);
+        Assert.Equal("#ffe9b0", screen.Look.MenuInk);
         Assert.Equal("#ffe9b0", screen.AsAProject().Options.LookOrPlain.Ink);
-        Assert.Equal("FFE9B0", screen.MenuInkText);
-        Assert.Null(screen.WhatTheInkSays);
+        Assert.Equal("FFE9B0", screen.Look.MenuInkText);
+        Assert.Null(screen.Look.WhatTheInkSays);
 
-        foreach (string named in new[] { nameof(MakeADisc.MenuInkText), nameof(MakeADisc.MenuInk), nameof(MakeADisc.WhatTheInkSays) })
+        foreach (string named in new[] { nameof(TheMenusLook.MenuInkText), nameof(TheMenusLook.MenuInk), nameof(TheMenusLook.WhatTheInkSays) })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
         }
@@ -288,12 +327,12 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(MenuLook.TheHeadingsOwnInk, screen.TheSampleHeadingInk);
-        Assert.Equal(MenuLook.TheButtonsOwnInk, screen.TheSampleButtonInk);
-        Assert.NotEqual(screen.TheSampleHeadingInk, screen.TheSampleButtonInk);
-        Assert.Equal("Tahoma", screen.TheSampleFont);
-        Assert.Equal("Right", screen.TheSampleSide);
-        Assert.True(screen.TheSampleHasAHeading);
+        Assert.Equal(MenuLook.TheHeadingsOwnInk, screen.Look.TheSampleHeadingInk);
+        Assert.Equal(MenuLook.TheButtonsOwnInk, screen.Look.TheSampleButtonInk);
+        Assert.NotEqual(screen.Look.TheSampleHeadingInk, screen.Look.TheSampleButtonInk);
+        Assert.Equal("Tahoma", screen.Look.TheSampleFont);
+        Assert.Equal("Right", screen.Look.TheSampleSide);
+        Assert.True(screen.Look.TheSampleHasAHeading);
     }
 
     [Fact]
@@ -304,22 +343,23 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuInkText = "FFE9B0";
+        screen.Look.MenuInkText = "FFE9B0";
 
-        Assert.Equal("#ffe9b0", screen.TheSampleHeadingInk);
-        Assert.Equal("#ffe9b0", screen.TheSampleButtonInk);
-        Assert.Contains(nameof(MakeADisc.TheSampleHeadingInk), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.TheSampleButtonInk), told, StringComparer.Ordinal);
+        Assert.Equal("#ffe9b0", screen.Look.TheSampleHeadingInk);
+        Assert.Equal("#ffe9b0", screen.Look.TheSampleButtonInk);
+        Assert.Contains(nameof(TheMenusLook.TheSampleHeadingInk), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.TheSampleButtonInk), told, StringComparer.Ordinal);
 
         // Half typed it is no colour, and the sample goes back to the
         // menu's own and does not keep the last one that was.
         told.Clear();
-        screen.MenuInkText = "FFE9";
+        screen.Look.MenuInkText = "FFE9";
 
-        Assert.Equal(MenuLook.TheHeadingsOwnInk, screen.TheSampleHeadingInk);
-        Assert.Equal(MenuLook.TheButtonsOwnInk, screen.TheSampleButtonInk);
-        Assert.Contains(nameof(MakeADisc.TheSampleButtonInk), told, StringComparer.Ordinal);
+        Assert.Equal(MenuLook.TheHeadingsOwnInk, screen.Look.TheSampleHeadingInk);
+        Assert.Equal(MenuLook.TheButtonsOwnInk, screen.Look.TheSampleButtonInk);
+        Assert.Contains(nameof(TheMenusLook.TheSampleButtonInk), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -328,18 +368,19 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.ListOnTheLeft = true;
-        Assert.Equal("Left", screen.TheSampleSide);
-        Assert.Contains(nameof(MakeADisc.TheSampleSide), told, StringComparer.Ordinal);
+        screen.Look.ListOnTheLeft = true;
+        Assert.Equal("Left", screen.Look.TheSampleSide);
+        Assert.Contains(nameof(TheMenusLook.TheSampleSide), told, StringComparer.Ordinal);
 
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
-        Assert.Equal("Georgia", screen.TheSampleFont);
-        Assert.Contains(nameof(MakeADisc.TheSampleFont), told, StringComparer.Ordinal);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
+        Assert.Equal("Georgia", screen.Look.TheSampleFont);
+        Assert.Contains(nameof(TheMenusLook.TheSampleFont), told, StringComparer.Ordinal);
 
-        screen.MenuHeadingHidden = true;
-        Assert.False(screen.TheSampleHasAHeading);
-        Assert.Contains(nameof(MakeADisc.TheSampleHasAHeading), told, StringComparer.Ordinal);
+        screen.Look.MenuHeadingHidden = true;
+        Assert.False(screen.Look.TheSampleHasAHeading);
+        Assert.Contains(nameof(TheMenusLook.TheSampleHasAHeading), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -347,38 +388,39 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(MenuButtonShape.Square, screen.TheSmallButtonsShape!.Which);
-        Assert.Equal(MenuButtonBacking.AsItIs, screen.TheSmallButtonsBacking!.Which);
-        Assert.Equal(MenuButtonShapes.All, screen.TheSmallButtonsShapes);
-        Assert.Equal(MenuButtonBackings.All, screen.TheSmallButtonsBackings);
+        Assert.Equal(MenuButtonShape.Square, screen.Look.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.AsItIs, screen.Look.TheSmallButtonsBacking!.Which);
+        Assert.Equal(MenuButtonShapes.All, screen.Look.TheSmallButtonsShapes);
+        Assert.Equal(MenuButtonBackings.All, screen.Look.TheSmallButtonsBackings);
 
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Rounded);
-        screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.SeeThrough);
+        screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Rounded);
+        screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.SeeThrough);
 
         Assert.Equal(MenuButtonShape.Rounded, screen.AsAProject().Options.LookOrPlain.ButtonShape);
         Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
-        Assert.Equal(MenuButtonShape.Rounded, screen.TheSmallButtonsShape!.Which);
-        Assert.Equal(MenuButtonBacking.SeeThrough, screen.TheSmallButtonsBacking!.Which);
-        Assert.Contains(nameof(MakeADisc.TheSmallButtonsShape), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.TheSmallButtonsBacking), told, StringComparer.Ordinal);
+        Assert.Equal(MenuButtonShape.Rounded, screen.Look.TheSmallButtonsShape!.Which);
+        Assert.Equal(MenuButtonBacking.SeeThrough, screen.Look.TheSmallButtonsBacking!.Which);
+        Assert.Contains(nameof(TheMenusLook.TheSmallButtonsShape), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.TheSmallButtonsBacking), told, StringComparer.Ordinal);
 
         // A list emptying its choice for a moment is not somebody choosing.
-        screen.TheSmallButtonsShape = null;
-        screen.TheSmallButtonsBacking = null;
+        screen.Look.TheSmallButtonsShape = null;
+        screen.Look.TheSmallButtonsBacking = null;
 
         Assert.Equal(MenuButtonShape.Rounded, screen.AsAProject().Options.LookOrPlain.ButtonShape);
         Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
 
         // Each on its own: the shape back leaves the backing chosen.
-        screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square);
+        screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square);
 
         Assert.Equal(MenuButtonBacking.SeeThrough, screen.AsAProject().Options.LookOrPlain.ButtonBacking);
 
         // And both back, the look is plain again.
-        screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs);
+        screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs);
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -388,32 +430,33 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(MenuColumnWidth.AsItIs, screen.TheMenusColumnWidth!.Which);
-        Assert.Equal(MenuColumnWidths.All, screen.TheMenusColumnWidths);
-        Assert.Equal(62, screen.TheSamplePanelWidth, 3);
+        Assert.Equal(MenuColumnWidth.AsItIs, screen.Look.TheMenusColumnWidth!.Which);
+        Assert.Equal(MenuColumnWidths.All, screen.Look.TheMenusColumnWidths);
+        Assert.Equal(62, screen.Look.TheSamplePanelWidth, 3);
 
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
+        screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
 
         Assert.Equal(MenuColumnWidth.Widest, screen.AsAProject().Options.LookOrPlain.ColumnWidth);
-        Assert.Equal(MenuColumnWidth.Widest, screen.TheMenusColumnWidth!.Which);
-        Assert.Equal(82, screen.TheSamplePanelWidth, 3);
-        Assert.Contains(nameof(MakeADisc.TheMenusColumnWidth), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.TheSamplePanelWidth), told, StringComparer.Ordinal);
+        Assert.Equal(MenuColumnWidth.Widest, screen.Look.TheMenusColumnWidth!.Which);
+        Assert.Equal(82, screen.Look.TheSamplePanelWidth, 3);
+        Assert.Contains(nameof(TheMenusLook.TheMenusColumnWidth), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.TheSamplePanelWidth), told, StringComparer.Ordinal);
 
-        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Narrower);
+        screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Narrower);
 
-        Assert.Equal(54.5, screen.TheSamplePanelWidth, 3);
+        Assert.Equal(54.5, screen.Look.TheSamplePanelWidth, 3);
 
         // A list emptying its choice for a moment is not somebody choosing.
-        screen.TheMenusColumnWidth = null;
+        screen.Look.TheMenusColumnWidth = null;
 
         Assert.Equal(MenuColumnWidth.Narrower, screen.AsAProject().Options.LookOrPlain.ColumnWidth);
 
         // And back to the width as it was, the look is plain again.
-        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs);
+        screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs);
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -424,19 +467,20 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
 
         // Courier New writes the menu's 11 and 15 as 14 and 18.
-        Assert.Equal(7.5 * 14 / 11, screen.TheSampleButtonSize, 3);
-        Assert.Equal(9.0 * 18 / 15, screen.TheSampleHeadingSize, 3);
-        Assert.Contains(nameof(MakeADisc.TheSampleButtonSize), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.TheSampleHeadingSize), told, StringComparer.Ordinal);
+        Assert.Equal(7.5 * 14 / 11, screen.Look.TheSampleButtonSize, 3);
+        Assert.Equal(9.0 * 18 / 15, screen.Look.TheSampleHeadingSize, 3);
+        Assert.Contains(nameof(TheMenusLook.TheSampleButtonSize), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.TheSampleHeadingSize), told, StringComparer.Ordinal);
 
-        screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
+        screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
 
-        Assert.Equal(7.5 * 17 / 11, screen.TheSampleButtonSize, 3);
-        Assert.Equal(9.0 * 23 / 15, screen.TheSampleHeadingSize, 3);
+        Assert.Equal(7.5 * 17 / 11, screen.Look.TheSampleButtonSize, 3);
+        Assert.Equal(9.0 * 23 / 15, screen.Look.TheSampleHeadingSize, 3);
     }
 
     [Fact]
@@ -444,33 +488,34 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(MenuTextSize.AsItIs, screen.TheMenusTextSize!.Which);
-        Assert.Equal(MenuTextSizes.All, screen.TheMenusTextSizes);
-        Assert.Equal(9.0, screen.TheSampleHeadingSize, 3);
-        Assert.Equal(7.5, screen.TheSampleButtonSize, 3);
+        Assert.Equal(MenuTextSize.AsItIs, screen.Look.TheMenusTextSize!.Which);
+        Assert.Equal(MenuTextSizes.All, screen.Look.TheMenusTextSizes);
+        Assert.Equal(9.0, screen.Look.TheSampleHeadingSize, 3);
+        Assert.Equal(7.5, screen.Look.TheSampleButtonSize, 3);
 
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
+        screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
 
         Assert.Equal(MenuTextSize.Largest, screen.AsAProject().Options.LookOrPlain.TextSize);
-        Assert.Equal(MenuTextSize.Largest, screen.TheMenusTextSize!.Which);
-        Assert.Equal(9.0 * 19 / 15, screen.TheSampleHeadingSize, 3);
-        Assert.Equal(7.5 * 14 / 11, screen.TheSampleButtonSize, 3);
+        Assert.Equal(MenuTextSize.Largest, screen.Look.TheMenusTextSize!.Which);
+        Assert.Equal(9.0 * 19 / 15, screen.Look.TheSampleHeadingSize, 3);
+        Assert.Equal(7.5 * 14 / 11, screen.Look.TheSampleButtonSize, 3);
 
-        foreach (string named in new[] { nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheSampleHeadingSize), nameof(MakeADisc.TheSampleButtonSize) })
+        foreach (string named in new[] { nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheSampleHeadingSize), nameof(TheMenusLook.TheSampleButtonSize) })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
         }
 
         // A list emptying its choice for a moment is not somebody choosing.
-        screen.TheMenusTextSize = null;
+        screen.Look.TheMenusTextSize = null;
 
         Assert.Equal(MenuTextSize.Largest, screen.AsAProject().Options.LookOrPlain.TextSize);
 
         // And back to the size as it was, the look is plain again.
-        screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs);
+        screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs);
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -481,15 +526,16 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.MenuFontFile = @"C:\Fonts\Mine.ttf";
 
-        Assert.Equal(@"C:\Fonts\Mine.ttf", screen.TheSampleFont);
-        Assert.Contains(nameof(MakeADisc.TheSampleFont), told, StringComparer.Ordinal);
+        Assert.Equal(@"C:\Fonts\Mine.ttf", screen.Look.TheSampleFont);
+        Assert.Contains(nameof(TheMenusLook.TheSampleFont), told, StringComparer.Ordinal);
 
         screen.MenuFontFile = null;
 
-        Assert.Equal("Tahoma", screen.TheSampleFont);
+        Assert.Equal("Tahoma", screen.Look.TheSampleFont);
     }
 
     [Fact]
@@ -504,20 +550,20 @@ public class WhereTheMenusListSits
         System.Xml.Linq.XElement heading = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheSampleHeading");
         System.Xml.Linq.XElement button = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheSampleButton");
 
-        Assert.Equal("{Binding TheSampleHeadingInk, Converter={StaticResource AsABrush}}", (string?)heading.Attribute("Foreground"));
-        Assert.Equal("{Binding TheSampleHasAHeading, Converter={StaticResource WhenSo}}", (string?)heading.Attribute("Visibility"));
-        Assert.Equal("{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}", (string?)button.Attribute("Foreground"));
+        Assert.Equal("{Binding Look.TheSampleHeadingInk, Converter={StaticResource AsABrush}}", (string?)heading.Attribute("Foreground"));
+        Assert.Equal("{Binding Look.TheSampleHasAHeading, Converter={StaticResource WhenSo}}", (string?)heading.Attribute("Visibility"));
+        Assert.Equal("{Binding Look.TheSampleButtonInk, Converter={StaticResource AsABrush}}", (string?)button.Attribute("Foreground"));
 
         foreach (System.Xml.Linq.XElement each in new[] { heading, button })
         {
-            Assert.Equal("{Binding TheSampleFont, Converter={StaticResource AsAFace}}", (string?)each.Attribute("FontFamily"));
+            Assert.Equal("{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}", (string?)each.Attribute("FontFamily"));
         }
 
         // The panel is on the list's side, and is not in the way of the
         // frame beneath it, which is dragged to choose what the menu keeps.
         System.Xml.Linq.XElement panel = heading.Ancestors(xaml + "Border").First();
 
-        Assert.Equal("{Binding TheSampleSide}", (string?)panel.Attribute("HorizontalAlignment"));
+        Assert.Equal("{Binding Look.TheSampleSide}", (string?)panel.Attribute("HorizontalAlignment"));
         Assert.Equal("False", (string?)panel.Attribute("IsHitTestVisible"));
 
         // And it is in the small picture, after the frame, so over it.
@@ -535,24 +581,24 @@ public class WhereTheMenusListSits
     public void Half_typed_it_is_no_colour_yet_and_says_so_and_the_box_keeps_what_was_typed(string typed)
     {
         MakeADisc screen = TheScreen();
-        screen.MenuInkText = "#ffffff";
+        screen.Look.MenuInkText = "#ffffff";
 
-        screen.MenuInkText = typed;
+        screen.Look.MenuInkText = typed;
 
-        Assert.Null(screen.MenuInk);
-        Assert.Equal(typed, screen.MenuInkText);
-        Assert.Equal("Not a colour yet. Six hex figures name one, like FFE9B0.", screen.WhatTheInkSays);
+        Assert.Null(screen.Look.MenuInk);
+        Assert.Equal(typed, screen.Look.MenuInkText);
+        Assert.Equal("Not a colour yet. Six hex figures name one, like FFE9B0.", screen.Look.WhatTheInkSays);
     }
 
     [Fact]
     public void Emptied_the_menu_is_written_in_its_own_again_and_nothing_is_left_behind()
     {
         MakeADisc screen = TheScreen();
-        screen.MenuInkText = "#ffffff";
+        screen.Look.MenuInkText = "#ffffff";
 
-        screen.MenuInkText = string.Empty;
+        screen.Look.MenuInkText = string.Empty;
 
-        Assert.Null(screen.WhatTheInkSays);
+        Assert.Null(screen.Look.WhatTheInkSays);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -560,10 +606,10 @@ public class WhereTheMenusListSits
     public void An_ink_leaves_the_rest_of_the_look_alone()
     {
         MakeADisc screen = TheScreen();
-        screen.ListOnTheLeft = true;
-        screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
 
-        screen.MenuInkText = "#ffe9b0";
+        screen.Look.MenuInkText = "#ffe9b0";
 
         Assert.Equal(
             new MenuLook(MenuSide.Left, Font: MenuFont.Georgia, Ink: "#ffe9b0"),
@@ -588,8 +634,8 @@ public class WhereTheMenusListSits
             [],
             []));
 
-        Assert.Equal("#9fe3e8", screen.MenuInkText);
-        Assert.Equal("#9fe3e8", screen.MenuInk);
+        Assert.Equal("#9fe3e8", screen.Look.MenuInkText);
+        Assert.Equal("#9fe3e8", screen.Look.MenuInk);
     }
 
     // -------------------------------------------------- a menu with no frame
@@ -599,7 +645,7 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.False(screen.MenuWithoutAFrame);
+        Assert.False(screen.Look.MenuWithoutAFrame);
         Assert.False(new MenuLook().NoFrame);
 
         string page = MenuWriter.MenuPage(AMenu());
@@ -619,11 +665,12 @@ public class WhereTheMenusListSits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuWithoutAFrame = true;
+        screen.Look.MenuWithoutAFrame = true;
 
         Assert.Equal(new MenuLook(NoFrame: true), screen.AsAProject().Options.Look);
-        Assert.Contains(nameof(MakeADisc.MenuWithoutAFrame), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuWithoutAFrame), told, StringComparer.Ordinal);
 
         string page = MenuWriter.MenuPage(AMenu() with { Look = screen.AsAProject().Options.Look })
             .ReplaceLineEndings("\r\n");
@@ -669,7 +716,7 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.MenuWithoutAFrame = none;
+        screen.Look.MenuWithoutAFrame = none;
 
         string saved = Saved(screen);
 
@@ -690,7 +737,7 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         string saved = Saved(screen).Replace("\"Frame\": \"Window\"", doctored, StringComparison.Ordinal);
 
@@ -711,7 +758,7 @@ public class WhereTheMenusListSits
                 .Root!.Descendants(xaml + "CheckBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "MenuWithoutAFrame");
 
-        Assert.Equal("{Binding MenuWithoutAFrame}", (string?)tick.Attribute("IsChecked"));
+        Assert.Equal("{Binding Look.MenuWithoutAFrame}", (string?)tick.Attribute("IsChecked"));
         Assert.Equal("No window frame around the menu", (string?)tick.Attribute("Content"));
         Assert.Contains("close button of its own", (string?)tick.Attribute("ToolTip"), StringComparison.Ordinal);
         Assert.Contains("dragging the picture", (string?)tick.Attribute("ToolTip"), StringComparison.Ordinal);
@@ -729,8 +776,8 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = left;
-        screen.CornerAtTheBottom = bottom;
+        screen.Look.ListOnTheLeft = left;
+        screen.Look.CornerAtTheBottom = bottom;
 
         string written = Saved(screen);
 
@@ -752,7 +799,7 @@ public class WhereTheMenusListSits
         // turned away by the program that wrote it.
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         string written = Saved(screen);
 
@@ -787,8 +834,8 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
 
         string written = Regex.Replace(
             Saved(screen), "\"MenuLook\": \\{[^}]*\\}", nonsense, RegexOptions.CultureInvariant);
@@ -805,8 +852,8 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
 
         string written = Saved(screen)
             .Replace("\"Left\"", "\"left\"", StringComparison.Ordinal)

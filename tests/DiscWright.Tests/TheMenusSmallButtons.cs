@@ -199,8 +199,8 @@ public class TheMenusSmallButtons
 
         foreach ((string id, string items, string chosen) in new[]
                  {
-                     ("SmallButtonShape", "TheSmallButtonsShapes", "TheSmallButtonsShape"),
-                     ("SmallButtonBacking", "TheSmallButtonsBackings", "TheSmallButtonsBacking"),
+                     ("SmallButtonShape", "Look.TheSmallButtonsShapes", "Look.TheSmallButtonsShape"),
+                     ("SmallButtonBacking", "Look.TheSmallButtonsBackings", "Look.TheSmallButtonsBacking"),
                  })
         {
             System.Xml.Linq.XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == id);
