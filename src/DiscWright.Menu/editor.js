@@ -21,6 +21,29 @@
 // How near an edge or the middle a dragged thing is pulled onto it.
 var SNAP_WITHIN = 6;
 
+// The tools in groups: each heading and whatever follows it, up to the next
+// heading, in a box of its own, with the heading drawn on the box's edge.
+// What comes before the first heading is left outside every box.
+//
+// xniwo, discwright#98, 8 December 2026: "If the list of choices on the
+// right ever becomes long (alot of options as text) consider ... Using simple
+// borders around text for a group of functions". The headings had a rule
+// over them and nothing under, so where one part's choices ended and the
+// next began was read from the words alone.
+//
+// A heading here is only ever one the tools wrote. The one thing somebody
+// chose that the tools write out is a file's name, see edFileName, which
+// turns its brackets into words, and Windows refuses them in a name anyway.
+function inGroups(html) {
+    var parts = String(html).split("<h3>"), out = parts[0], at;
+
+    for (at = 1; at < parts.length; at++) {
+        out += "<div class=\"edGroup\"><h3>" + parts[at] + "</div>";
+    }
+
+    return out;
+}
+
 // How far apart the lines of the grid are, in the menu's own pixels, when
 // the grid is on. 760 and 480 are whole tens and so are their halves, so the
 // grid has a line along every edge of the menu and through its middle both
@@ -1091,7 +1114,20 @@ function startArranging() {
         + "#edTools { position: absolute; left: 800px; top: 0; width: 280px; height: 600px; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
         + "#edTools h2 { margin: 0; padding: 12px 14px 8px 14px; font-size: 13px; font-weight: bold; color: #FFFFFF; letter-spacing: 0; text-transform: none; }"
-        + "#edTools h3 { margin: 12px 14px 6px 14px; padding-top: 10px; border-top: 1px solid #454B55; font-size: 12px; font-weight: bold; color: #FFFFFF; }"
+        // A group is a box with its heading on its top edge, the way a
+        // window's own groups are drawn. It is drawn in the margin the rows
+        // already had: 6 outside it, its edge, and 7 inside are the 14 a
+        // row came in by from each side, so everything in a group sits
+        // exactly where it sat before.
+        + "#edTools .edGroup { margin: 18px 6px 6px 6px; padding: 0 0 4px 0; border: 1px solid #4F5763; border-radius: 4px; }"
+        + "#edTools .edGroup .edRow, #edTools .edGroup .edNote { margin-left: 7px; margin-right: 7px; }"
+        + "#edTools .edGroup .edPart { padding-left: 7px; padding-right: 7px; }"
+        + "#edTools .edGroup .edFileOf { margin-left: 67px; }"
+        // A table, not an inline block, so the heading is as wide as its
+        // words and still a block: on a line of its own its line's height
+        // would not let the negative margin pull the first row up to it.
+        + "#edTools h3 { display: table; position: relative; top: -9px; margin: 0 0 -6px 8px; padding: 0 6px; background: #2E333B;"
+        + " font-size: 12px; line-height: 16px; font-weight: bold; color: #FFFFFF; }"
         + ".edPart { display: block; padding: 5px 14px; color: #D7DCE2; text-decoration: none; cursor: default; }"
         + ".edPart:hover { background: #3A404A; }"
         + ".edPart.on { background: #FFD24A; color: #1B1D21; }"
@@ -2629,6 +2665,7 @@ function edDrawTools() {
 
     html += "<h2>Arrange the menu</h2>";
     html += "<div class=\"edNote\">Take hold of a part of the menu and put it where you want it. Every change is kept as you make it.</div>";
+    html += "<h3>While arranging</h3>";
 
     if (DISC.games.length > 1) {
         html += "<div class=\"edRow\">" + edB("The main menu", "edShow('chooser')", theScreenShowing() === "chooserScreen")
@@ -2830,7 +2867,7 @@ function edDrawTools() {
         }
     }
 
-    html += "<h3>&nbsp;</h3>";
+    html += "<h3>The whole menu</h3>";
     html += "<div class=\"edRow\">" + edB("Undo", "edUndo()", false, arranging.undo.length === 0) + edB("Redo", "edRedo()", false, arranging.redo.length === 0)
         + edB("Try it", "edTryIt()") + "</div>";
     html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + "</div>";
@@ -2840,7 +2877,7 @@ function edDrawTools() {
         html += "<div class=\"edNote\" style=\"color: #FF8A7A\">" + arranging.unsaved + "</div>";
     }
 
-    el("edTools").innerHTML = html;
+    el("edTools").innerHTML = inGroups(html);
 }
 
 // What each small button is called in the tools.
