@@ -1344,7 +1344,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // And the arranging counts it: in the list's box in the panel, and
         // in what a box holds besides its buttons.
         Assert.Contains("box.height = foot - box.top + edUnderTheList();", editor, StringComparison.Ordinal);
-        Assert.Contains("return Math.round(list.getBoundingClientRect().top - holds.getBoundingClientRect().top) + edUnderTheList();", editor, StringComparison.Ordinal);
+        Assert.Contains("return onTheMenu(list.getBoundingClientRect().top - holds.getBoundingClientRect().top, arranging.size) + edUnderTheList();", editor, StringComparison.Ordinal);
         Assert.Contains("return note ? theRoomALineUnderAListTakes(note.offsetHeight, theGapUnderAButton(DESIGN)) : 0;", editor, StringComparison.Ordinal);
 
         // The list answers for itself only on its own or already chosen,
