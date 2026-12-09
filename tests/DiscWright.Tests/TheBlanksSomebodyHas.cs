@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -203,12 +204,12 @@ public class TheBlanksSomebodyHas
     {
         MakeADisc screen = TheScreen(new Paper(null));
 
-        Assert.Equal(Media.All, screen.TheBlanks.Select(each => each.Medium));
-        Assert.Equal(["CD", "DVD5", "DVD9", "BD25", "BD50", "BDXL"], screen.TheBlanks.Select(each => each.Name));
-        Assert.All(screen.TheBlanks, each => Assert.Equal(string.Empty, each.Typed));
-        Assert.Equal(6, screen.TheBlanks.Select(each => each.BoxId).Distinct().Count());
-        Assert.All(screen.TheBlanks, each => Assert.Contains(each.Medium.Name, each.InFull, StringComparison.Ordinal));
-        Assert.Equal(string.Empty, screen.WhatThereIsOfThatSize);
+        Assert.Equal(Media.All, screen.Blanks.TheBlanks.Select(each => each.Medium));
+        Assert.Equal(["CD", "DVD5", "DVD9", "BD25", "BD50", "BDXL"], screen.Blanks.TheBlanks.Select(each => each.Name));
+        Assert.All(screen.Blanks.TheBlanks, each => Assert.Equal(string.Empty, each.Typed));
+        Assert.Equal(6, screen.Blanks.TheBlanks.Select(each => each.BoxId).Distinct().Count());
+        Assert.All(screen.Blanks.TheBlanks, each => Assert.Contains(each.Medium.Name, each.InFull, StringComparison.Ordinal));
+        Assert.Equal(string.Empty, screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -216,7 +217,7 @@ public class TheBlanksSomebodyHas
     {
         MakeADisc screen = TheScreen(new Paper("CD=10;BD25=2"));
 
-        Assert.Equal(["10", "", "", "2", "", ""], screen.TheBlanks.Select(each => each.Typed));
+        Assert.Equal(["10", "", "", "2", "", ""], screen.Blanks.TheBlanks.Select(each => each.Typed));
     }
 
     [Fact]
@@ -225,16 +226,16 @@ public class TheBlanksSomebodyHas
         Paper paper = new(null);
         MakeADisc screen = TheScreen(paper);
 
-        screen.TheBlanks[0].Typed = "12";
-        screen.TheBlanks[1].Typed = "3";
+        screen.Blanks.TheBlanks[0].Typed = "12";
+        screen.Blanks.TheBlanks[1].Typed = "3";
 
         Assert.Equal("CD=12;DVD5=3", paper.Text);
 
         // Emptied, it is none, and the box stays as it was left.
-        screen.TheBlanks[0].Typed = string.Empty;
+        screen.Blanks.TheBlanks[0].Typed = string.Empty;
 
         Assert.Equal("DVD5=3", paper.Text);
-        Assert.Equal(string.Empty, screen.TheBlanks[0].Typed);
+        Assert.Equal(string.Empty, screen.Blanks.TheBlanks[0].Typed);
     }
 
     [Theory]
@@ -247,10 +248,10 @@ public class TheBlanksSomebodyHas
         Paper paper = new("CD=4");
         MakeADisc screen = TheScreen(paper);
 
-        screen.TheBlanks[0].Typed = typed;
+        screen.Blanks.TheBlanks[0].Typed = typed;
 
         Assert.Equal(string.Empty, paper.Text);
-        Assert.Equal(typed, screen.TheBlanks[0].Typed);
+        Assert.Equal(typed, screen.Blanks.TheBlanks[0].Typed);
     }
 
     [Fact]
@@ -264,7 +265,7 @@ public class TheBlanksSomebodyHas
 
         Assert.Equal(Media.Cd, screen.Medium);
         Assert.Equal("2 of your 10 CD, which wastes the least of the blanks you have.", screen.WhyThatSize);
-        Assert.Equal("You have 10 blank CD.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have 10 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -278,7 +279,7 @@ public class TheBlanksSomebodyHas
 
         Assert.Equal(Media.Dvd5, screen.Medium);
         Assert.Equal("The smallest that holds all of it on one disc.", screen.WhyThatSize);
-        Assert.Equal(string.Empty, screen.WhatThereIsOfThatSize);
+        Assert.Equal(string.Empty, screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -292,12 +293,13 @@ public class TheBlanksSomebodyHas
         PropertyChangedEventHandler heard291 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard291;
         screen.Work.PropertyChanged += heard291;
+        screen.Blanks.PropertyChanged += heard291;
 
-        screen.TheBlanks[0].Typed = "5";
+        screen.Blanks.TheBlanks[0].Typed = "5";
 
         Assert.Equal(Media.Cd, screen.Medium);
         Assert.Contains(nameof(MakeADisc.WhyThatSize), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheBlanksOwned.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
         Assert.Contains(nameof(MakeADisc.TheSizeChosen), told, StringComparer.Ordinal);
     }
 
@@ -308,10 +310,10 @@ public class TheBlanksSomebodyHas
         screen.Add(AGame("Small", 100 * Mb));
         screen.Medium = Media.Bd50;
 
-        screen.TheBlanks[0].Typed = "50";
+        screen.Blanks.TheBlanks[0].Typed = "50";
 
         Assert.Equal(Media.Bd50, screen.Medium);
-        Assert.Equal("You have no blank BD50 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have no blank BD50 counted.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -326,7 +328,7 @@ public class TheBlanksSomebodyHas
         Assert.Equal(
             "None of the blanks you have holds it. The smallest that holds all of it on one disc.",
             screen.WhyThatSize);
-        Assert.Equal("You have no blank DVD5 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have no blank DVD5 counted.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Theory]
@@ -340,11 +342,12 @@ public class TheBlanksSomebodyHas
         PropertyChangedEventHandler heard337 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard337;
         screen.Work.PropertyChanged += heard337;
+        screen.Blanks.PropertyChanged += heard337;
 
         screen.Medium = Media.Cd;
 
-        Assert.Equal(says, screen.WhatThereIsOfThatSize);
-        Assert.Contains(nameof(MakeADisc.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
+        Assert.Equal(says, screen.Blanks.WhatThereIsOfThatSize);
+        Assert.Contains(nameof(TheBlanksOwned.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -360,22 +363,23 @@ public class TheBlanksSomebodyHas
         PropertyChangedEventHandler heard355 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard355;
         screen.Work.PropertyChanged += heard355;
+        screen.Blanks.PropertyChanged += heard355;
 
         screen.Medium = Media.Cd;
 
-        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.WhatThereIsOfThatSize);
-        Assert.Contains(nameof(MakeADisc.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
+        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
+        Assert.Contains(nameof(TheBlanksOwned.WhatThereIsOfThatSize), told, StringComparer.Ordinal);
 
         // Enough of them, and it is the plain count again.
-        screen.TheBlanks[0].Typed = "2";
-        Assert.Equal("You have 2 blank CD.", screen.WhatThereIsOfThatSize);
+        screen.Blanks.TheBlanks[0].Typed = "2";
+        Assert.Equal("You have 2 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
 
         // And one more game than there are discs for says so again.
         screen.Add(AGame("Third", 400 * Mb));
-        Assert.Equal("This takes 3 CD and you have 2 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("This takes 3 CD and you have 2 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
         screen.Remove(screen.Games[2]);
-        Assert.Equal("You have 2 blank CD.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have 2 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -393,17 +397,18 @@ public class TheBlanksSomebodyHas
         List<string> read = [];
         PropertyChangedEventHandler heard387 = (_, moved) =>
         {
-            if (moved.PropertyName == nameof(MakeADisc.WhatThereIsOfThatSize))
+            if (moved.PropertyName == nameof(TheBlanksOwned.WhatThereIsOfThatSize))
             {
-                read.Add(screen.WhatThereIsOfThatSize);
+                read.Add(screen.Blanks.WhatThereIsOfThatSize);
             }
         };
         screen.PropertyChanged += heard387;
         screen.Work.PropertyChanged += heard387;
+        screen.Blanks.PropertyChanged += heard387;
 
         screen.Add(AGame("Second", 400 * Mb));
 
-        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
         Assert.NotEmpty(read);
         Assert.Equal("This takes 2 CD and you have 1 counted.", read[^1]);
     }
@@ -415,12 +420,12 @@ public class TheBlanksSomebodyHas
         screen.Medium = Media.Cd;
         screen.Add(AGame("First", 400 * Mb));
         screen.Add(AGame("Second", 400 * Mb));
-        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
         screen.Remove(screen.Games[1]);
         screen.Remove(screen.Games[0]);
 
-        Assert.Equal("You have 1 blank CD.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have 1 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -432,11 +437,11 @@ public class TheBlanksSomebodyHas
         screen.Medium = Media.Cd;
         screen.Add(AGame("First", 400 * Mb));
         screen.Add(AGame("Second", 400 * Mb));
-        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
         screen.Label = string.Empty;
 
-        Assert.Equal("You have 1 blank CD.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have 1 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -448,7 +453,7 @@ public class TheBlanksSomebodyHas
 
         screen.Medium = Media.Cd;
 
-        Assert.Equal("You have no blank CD counted.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have no blank CD counted.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -457,7 +462,7 @@ public class TheBlanksSomebodyHas
         MakeADisc screen = TheScreen(new Paper("CD=1"));
         screen.Medium = Media.Cd;
 
-        Assert.Equal("You have 1 blank CD.", screen.WhatThereIsOfThatSize);
+        Assert.Equal("You have 1 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
     [Fact]
@@ -482,7 +487,7 @@ public class TheBlanksSomebodyHas
         screen.Add(AGame("Second", 400 * Mb));
         screen.ChooseTheSizeForMe = true;
 
-        screen.TheBlanks[0].Typed = "9";
+        screen.Blanks.TheBlanks[0].Typed = "9";
 
         Assert.Equal(Media.Cd, screen.Medium);
     }
@@ -500,7 +505,7 @@ public class TheBlanksSomebodyHas
 
         System.Xml.Linq.XElement boxes = Assert.Single(window.Descendants(xaml + "ItemsControl"), each => Id(each) == "TheBlanks");
 
-        Assert.Equal("{Binding TheBlanks}", (string?)boxes.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Blanks.TheBlanks}", (string?)boxes.Attribute("ItemsSource"));
         Assert.Equal("{Binding NothingIsRunning}", (string?)boxes.Attribute("IsEnabled"));
         Assert.Contains(boxes.Ancestors(xaml + "Expander"), each => (string?)each.Attribute("Header") == "More options");
 
@@ -534,9 +539,9 @@ public class TheBlanksSomebodyHas
 
         System.Xml.Linq.XElement line = Assert.Single(window.Descendants(xaml + "TextBlock"), each => Id(each) == "WhatThereIsOfThatSize");
 
-        Assert.Equal("{Binding WhatThereIsOfThatSize}", (string?)line.Attribute("Text"));
+        Assert.Equal("{Binding Blanks.WhatThereIsOfThatSize}", (string?)line.Attribute("Text"));
         Assert.Equal(
-            "{Binding WhatThereIsOfThatSize, Converter={StaticResource WhenAnything}}",
+            "{Binding Blanks.WhatThereIsOfThatSize, Converter={StaticResource WhenAnything}}",
             (string?)line.Attribute("Visibility"));
 
         List<string?> order = [.. window.Descendants().Select(Id).Where(each => each is "WhyThatSize" or "WhatThereIsOfThatSize" or "CutFiles")];

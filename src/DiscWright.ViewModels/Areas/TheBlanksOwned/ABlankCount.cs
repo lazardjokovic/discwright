@@ -3,7 +3,7 @@ using System.Globalization;
 
 using DiscWright.Core;
 
-namespace DiscWright.ViewModels;
+namespace DiscWright.ViewModels.Areas;
 
 /// <summary>
 /// One size of disc and how many blanks of it somebody has, as a small box

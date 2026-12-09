@@ -135,8 +135,8 @@ public class BurningOneDiscAndWatchingIt
         // size says it.
         Assert.Equal(
             (before - 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
-            watched.Window.TheBlanks.Single(each => each.Medium == size).Typed);
-        Assert.Contains(nameof(MakeADisc.WhatThereIsOfThatSize), watched.WhatWasAnnounced());
+            watched.Window.Blanks.TheBlanks.Single(each => each.Medium == size).Typed);
+        Assert.Contains(nameof(TheBlanksOwned.WhatThereIsOfThatSize), watched.WhatWasAnnounced());
     }
 
     [Fact]
@@ -162,8 +162,8 @@ public class BurningOneDiscAndWatchingIt
         await watched.Burn();
 
         Assert.Equal(0, kept.TimesKept);
-        Assert.All(watched.Window.TheBlanks, each => Assert.Equal(string.Empty, each.Typed));
-        Assert.Equal(string.Empty, watched.Window.WhatThereIsOfThatSize);
+        Assert.All(watched.Window.Blanks.TheBlanks, each => Assert.Equal(string.Empty, each.Typed));
+        Assert.Equal(string.Empty, watched.Window.Blanks.WhatThereIsOfThatSize);
     }
 
     private sealed class BlanksOnPaper(string? text) : IKeepTheBlanks
@@ -493,6 +493,7 @@ public class BurningOneDiscAndWatchingIt
             };
             Window.PropertyChanged += heard456;
             Window.Work.PropertyChanged += heard456;
+            Window.Blanks.PropertyChanged += heard456;
 
             // The artwork is an area of its own and says its own changes.
             Window.Artwork.PropertyChanged += (_, about) =>
