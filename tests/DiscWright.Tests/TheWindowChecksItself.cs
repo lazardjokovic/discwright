@@ -1323,24 +1323,24 @@ public class TheWindowChecksItself
 
         internal void BurnOne()
         {
-            if (Screen.TheImages.Count == 0)
+            if (Screen.Burning.TheImages.Count == 0)
             {
                 return;
             }
 
-            Screen.BurnIt(Screen.TheImages[0], TheFirstDrive, WhicheverCouldBeErased, TheTrayShuts)
+            Screen.Burning.BurnIt(Screen.Burning.TheImages[0], TheFirstDrive, WhicheverCouldBeErased, TheTrayShuts)
                 .GetAwaiter().GetResult();
         }
 
         internal void BurnTheSet()
         {
-            if (Screen.TheImages.Count == 0)
+            if (Screen.Burning.TheImages.Count == 0)
             {
                 return;
             }
 
-            Screen.BurnTheSet(
-                Screen.TheImages,
+            Screen.Burning.BurnTheSet(
+                Screen.Burning.TheImages,
                 TheFirstDrive,
                 WhicheverCouldBeErased,
                 TheTrayShuts,

@@ -902,16 +902,16 @@ public class TheWindowsMarkup
             .Descendants(Xaml + "TextBlock")
             .Single(each => IdOf(each) == "HowTheBurnWent");
 
-        Assert.Equal("{Binding HowTheBurnWent}", (string?)said.Attribute("Text"));
+        Assert.Equal("{Binding Burning.HowTheBurnWent}", (string?)said.Attribute("Text"));
         Assert.Equal(
-            "{Binding HowTheBurnWent, Converter={StaticResource WhenAnything}}",
+            "{Binding Burning.HowTheBurnWent, Converter={StaticResource WhenAnything}}",
             (string?)said.Attribute("Visibility"));
 
         XElement style = said.Descendants(Xaml + "Style").Single();
         Assert.Equal("{StaticResource Aside}", (string?)style.Attribute("BasedOn"));
 
         XElement worry = style.Descendants(Xaml + "DataTrigger").Single();
-        Assert.Equal("{Binding TheBurnWentBadly}", (string?)worry.Attribute("Binding"));
+        Assert.Equal("{Binding Burning.TheBurnWentBadly}", (string?)worry.Attribute("Binding"));
         Assert.Equal("True", (string?)worry.Attribute("Value"));
 
         XElement ink = worry.Elements(Xaml + "Setter").Single();
@@ -1673,7 +1673,7 @@ public class TheWindowsMarkup
 
     [Theory]
     [InlineData("EraseADisc", "{Binding Erasing.CanErase}")]
-    [InlineData("BurnIt", "{Binding CanBurn}")]
+    [InlineData("BurnIt", "{Binding Burning.CanBurn}")]
     [InlineData("PreviewTheMenu", "{Binding CanPreview}")]
     public void A_button_that_touches_a_disc_is_dead_when_it_cannot_be_pressed(string id, string bound)
     {

@@ -1072,13 +1072,13 @@ public partial class MainWindow : Window
         // A set is written as a set: disc 1, then ask, disc 2, then ask.
         // Burning one disc of three and calling it done is the thing most
         // likely to go wrong, so it is not offered.
-        IReadOnlyList<string> set = _screen.TheSetToBurn;
+        IReadOnlyList<string> set = _screen.Burning.TheSetToBurn;
 
         try
         {
             if (set.Count > 1)
             {
-                await _screen.BurnTheSet(
+                await _screen.Burning.BurnTheSet(
                     set, ChooseADrive, WhichToErase, ShutTheTray, TheNextBlankPlease, CarryOnFromDisc);
             }
             else
@@ -1090,7 +1090,7 @@ public partial class MainWindow : Window
                     return;
                 }
 
-                await _screen.BurnIt(image, ChooseADrive, WhichToErase, ShutTheTray);
+                await _screen.Burning.BurnIt(image, ChooseADrive, WhichToErase, ShutTheTray);
             }
         }
         catch (Exception wrong)
@@ -1109,7 +1109,7 @@ public partial class MainWindow : Window
         // the buttons that stays, rather than a box that is gone at OK. A
         // set's line already carries the reason it stopped, so a refusal is
         // explained on its own only for a disc burned on its own.
-        if (_screen.HowTheSetWent is null && _screen.Work.ItWentWrong is Refusal refusal)
+        if (_screen.Burning.HowTheSetWent is null && _screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
         }
@@ -1574,7 +1574,7 @@ public partial class MainWindow : Window
     /// </summary>
     private string? WhichImage()
     {
-        IReadOnlyList<string> images = _screen.TheImages;
+        IReadOnlyList<string> images = _screen.Burning.TheImages;
 
         if (images.Count <= 1)
         {

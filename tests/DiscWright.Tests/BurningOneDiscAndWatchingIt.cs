@@ -78,7 +78,7 @@ public class BurningOneDiscAndWatchingIt
 
         Assert.Equal(string.Empty, watched.Window.InTheDrives.AboutTheDiscInTheDrive);
         Assert.False(watched.Window.InTheDrives.TheDiscIsADifferentSize);
-        Assert.True(watched.Window.HowTheDiscCameOut?.Good);
+        Assert.True(watched.Window.Burning.HowTheDiscCameOut?.Good);
 
         // Out of the drive, and a disc like it put back in: one somebody chose
         // to put there, and worth the word again.
@@ -203,7 +203,7 @@ public class BurningOneDiscAndWatchingIt
             watched.Said.IndexOf("waiting for the disc to come back") < waited && waited < back && back < checking,
             string.Join(" | ", watched.Said));
 
-        Assert.True(watched.Window.HowTheDiscCameOut?.Good, "the disc that came back was not checked as good");
+        Assert.True(watched.Window.Burning.HowTheDiscCameOut?.Good, "the disc that came back was not checked as good");
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public class BurningOneDiscAndWatchingIt
 
         // A quarter of an hour of the fake clock, said the whole way.
         Assert.Contains("waiting for E: to read the disc back in, 14 min 59 sec", watched.Said);
-        Assert.Null(watched.Window.HowTheDiscCameOut);
+        Assert.Null(watched.Window.Burning.HowTheDiscCameOut);
         Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, watched.Window.Work.ItWentWrong?.Because);
     }
 
@@ -293,10 +293,10 @@ public class BurningOneDiscAndWatchingIt
             watched.WhatWasAnnounced().Count(each => each == nameof(TheWork.IsWorking)) >= 2,
             "it did not say both that it had started and that it had stopped");
 
-        Assert.Contains(nameof(MakeADisc.HowTheDiscCameOut), watched.WhatWasAnnounced());
+        Assert.Contains(nameof(BurningADisc.HowTheDiscCameOut), watched.WhatWasAnnounced());
 
         // And the line the window keeps, which follows it.
-        Assert.Contains(nameof(MakeADisc.HowTheBurnWent), watched.WhatWasAnnounced());
+        Assert.Contains(nameof(BurningADisc.HowTheBurnWent), watched.WhatWasAnnounced());
     }
 
     [Fact]
@@ -306,7 +306,7 @@ public class BurningOneDiscAndWatchingIt
 
         await watched.Burn();
 
-        DiscCheck how = Assert.IsType<DiscCheck>(watched.Window.HowTheDiscCameOut);
+        DiscCheck how = Assert.IsType<DiscCheck>(watched.Window.Burning.HowTheDiscCameOut);
         Assert.True(how.Good, how.InWords);
         Assert.Null(watched.Window.Work.ItWentWrong);
     }
@@ -345,7 +345,7 @@ public class BurningOneDiscAndWatchingIt
 
         watched.WhileBuilding = () =>
         {
-            watched.Window.BurnIt(
+            watched.Window.Burning.BurnIt(
                 @"C:\out\A DISC.iso", TheFirstDrive, NothingToErase, TheTrayShuts).GetAwaiter().GetResult();
 
             burnedDuring = watched.Burner.Wrote.Count > 0;
@@ -493,6 +493,7 @@ public class BurningOneDiscAndWatchingIt
             };
             Window.PropertyChanged += heard456;
             Window.Work.PropertyChanged += heard456;
+            Window.Burning.PropertyChanged += heard456;
             Window.Blanks.PropertyChanged += heard456;
 
             // The artwork is an area of its own and says its own changes.
@@ -578,7 +579,7 @@ public class BurningOneDiscAndWatchingIt
             // one could land after the burn had finished and be dropped as a
             // report about nothing. It did, once in six runs of the suite, on
             // 2026-10-24: "checking the disc, 2 of 2" was never said.
-            await OnTheWindowsThread.Run(() => Window.BurnIt(Window.TheImages[0], TheFirstDrive, NothingToErase, TheTrayShuts));
+            await OnTheWindowsThread.Run(() => Window.Burning.BurnIt(Window.Burning.TheImages[0], TheFirstDrive, NothingToErase, TheTrayShuts));
         }
 
         /// <summary>Whether the bar has been told about this fraction yet.</summary>
