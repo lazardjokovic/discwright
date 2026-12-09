@@ -1053,6 +1053,253 @@ function whatIsOutside(wide, high, alphaAt) {
     return outside;
 }
 
+// ------------------------------------------------------------ the checks
+//
+// xniwo, discwright#98, 8 December 2026: "a potential checklist to ensure
+// the menu works". What it checks is what the owner chose: that Install and
+// Play can be reached, that Exit can, that nothing runs off the menu, and
+// that nothing sits on anything else. Said while the menu is arranged,
+// rather than found on a burned disc.
+
+// How far two boxes must cover each other, both ways, before one is said to
+// be on the other, and how far a box must run past an edge before it is
+// said to run off. Parts put edge to edge touch and are not on each other,
+// and a pixel of a rounded drag is nobody's mistake.
+var A_PIXEL_OR_TWO = 2;
+
+// Every pair of parts whose boxes cover each other by more than that, each
+// pair once, in the order the parts are given. parts are { name, box }; a
+// part with no box is not on the screen, and is left out.
+function whatSitsOnWhat(parts) {
+    var found = [], a, b, one, other, wide, high;
+
+    for (a = 0; parts && a < parts.length; a++) {
+        for (b = a + 1; b < parts.length; b++) {
+            one = parts[a].box;
+            other = parts[b].box;
+
+            if (!one || !other) {
+                continue;
+            }
+
+            wide = Math.min(one.left + one.width, other.left + other.width) - Math.max(one.left, other.left);
+            high = Math.min(one.top + one.height, other.top + other.height) - Math.max(one.top, other.top);
+
+            if (wide > A_PIXEL_OR_TWO && high > A_PIXEL_OR_TWO) {
+                found.push({ one: parts[a].name, other: parts[b].name });
+            }
+        }
+    }
+
+    return found;
+}
+
+// Every part whose box runs past an edge of the menu by more than a pixel
+// or two, with the first edge it runs past of left, top, right and bottom.
+// Then, for a window that takes its border's shape, every part with any of
+// itself in what is cut away, a pixel or two in from its edges: outside is
+// what whatIsOutside found, one to a pixel, 1 for cut away, or null for a
+// window of the menu's own shape. A part with no box is left out.
+function whatRunsOffTheMenu(parts, outside) {
+    var found = [], at, box, edge;
+
+    for (at = 0; parts && at < parts.length; at++) {
+        box = parts[at].box;
+
+        if (!box) {
+            continue;
+        }
+
+        edge = box.left < -A_PIXEL_OR_TWO ? "left"
+            : box.top < -A_PIXEL_OR_TWO ? "top"
+            : box.left + box.width > STAGE_WIDE + A_PIXEL_OR_TWO ? "right"
+            : box.top + box.height > STAGE_HIGH + A_PIXEL_OR_TWO ? "bottom"
+            : outside && howMuchIsCutAway(box, outside) > 0 ? "shape"
+            : "";
+
+        if (edge) {
+            found.push({ name: parts[at].name, edge: edge });
+        }
+    }
+
+    return found;
+}
+
+// How many pixels of a box are cut away, leaving out a pixel or two all
+// round it, as the edges are left out.
+function howMuchIsCutAway(box, outside) {
+    var left = Math.max(0, Math.ceil(box.left) + A_PIXEL_OR_TWO), right = Math.min(STAGE_WIDE, Math.floor(box.left + box.width) - A_PIXEL_OR_TWO);
+    var top = Math.max(0, Math.ceil(box.top) + A_PIXEL_OR_TWO), bottom = Math.min(STAGE_HIGH, Math.floor(box.top + box.height) - A_PIXEL_OR_TWO);
+    var cut = 0, x, y;
+
+    for (y = top; y < bottom; y++) {
+        for (x = left; x < right; x++) {
+            if (outside[y * STAGE_WIDE + x] === 1) {
+                cut++;
+            }
+        }
+    }
+
+    return cut;
+}
+
+// The lines the checks give, from what they found on every screen the
+// disc has: found.chooser, the main menu's, or null on a disc of one game,
+// and found.games, one for each game's screen. Each has on and off for the
+// parts and exitOn and exitOff for Exit, as edCheckThisScreen finds them.
+// showing is the screen showing, "chooser" or the number of a game. It is
+// looked at first, then the main menu and the games in order, and a line
+// about any but the screen showing says which screen it is about.
+//
+// say holds the words that are the disc's own: say.part(name), a part as
+// it goes in the middle of a sentence; say.game(index), a game's name; and
+// what a game's own buttons are called, say.list of one game's and
+// say.lists of all of them, which on a disc of installers are both
+// "Install and Play".
+//
+// Each line is { ok, words } and, when it is not ok, part and screen, to go
+// and see it. The first is a game's own buttons, and on the main menu the
+// list of games they are reached through; the second is Exit; then one line
+// for each part off the menu, or one saying there is none; then one for
+// each two parts on each other, or one saying there are none. The same
+// thing found on several screens is said once, about the first of them.
+function whatTheChecksSay(found, showing, say) {
+    var order = [showing, "chooser"], screens = [], lines = [], list = [], exit = [], off = [], on = [], s, f, at, each, screen;
+
+    for (at = 0; found.games && at < found.games.length; at++) {
+        order.push(at);
+    }
+
+    for (at = 0; at < order.length; at++) {
+        if ((order[at] === "chooser" ? found.chooser : found.games && found.games[order[at]]) && !aScreenIn(screens, order[at])) {
+            screens.push(order[at]);
+        }
+    }
+
+    for (s = 0; s < screens.length; s++) {
+        screen = screens[s];
+        f = screen === "chooser" ? found.chooser : found.games[screen];
+
+        for (at = 0; at < f.off.length; at++) {
+            addAProblemOnce(off, { name: f.off[at].name, edge: f.off[at].edge, screen: screen }, ["name", "edge"]);
+
+            if (f.off[at].name === "list") {
+                addAProblemOnce(list, { onTheMainMenu: screen === "chooser", edge: f.off[at].edge, screen: screen }, ["onTheMainMenu", "edge"]);
+            }
+        }
+
+        for (at = 0; at < f.on.length; at++) {
+            each = f.on[at];
+            addAProblemOnce(on, { one: each.one, other: each.other, screen: screen }, ["one", "other"]);
+
+            if (each.one === "list" || each.other === "list") {
+                addAProblemOnce(list, { onTheMainMenu: screen === "chooser", other: each.one === "list" ? each.other : each.one, screen: screen },
+                    ["onTheMainMenu", "other"]);
+            }
+        }
+
+        for (at = 0; at < f.exitOff.length; at++) {
+            addAProblemOnce(exit, { edge: f.exitOff[at].edge, screen: screen }, ["edge"]);
+        }
+
+        for (at = 0; at < f.exitOn.length; at++) {
+            if (f.exitOn[at].one === "exit") {
+                addAProblemOnce(exit, { other: f.exitOn[at].other, screen: screen }, ["other"]);
+            }
+        }
+    }
+
+    function where(screen) {
+        return screen === showing ? "" : screen === "chooser" ? " On the main menu." : " On the screen for " + say.game(screen) + ".";
+    }
+
+    function runsOff(edge, plural) {
+        return edge === "shape" ? (plural ? "are" : "is") + " cut away by the border's shape"
+            : (plural ? "run" : "runs") + " off the " + edge + " edge";
+    }
+
+    if (list.length === 0) {
+        lines.push({ ok: true, words: say.lists + " can be reached." });
+    } else if (list[0].onTheMainMenu) {
+        lines.push({
+            ok: false, part: "list", screen: list[0].screen,
+            words: "The list of games " + (list[0].edge ? runsOff(list[0].edge, false) : "overlaps " + say.part(list[0].other)) + "." + where(list[0].screen)
+        });
+    } else {
+        lines.push({
+            ok: false, part: "list", screen: list[0].screen,
+            words: say.list + " " + (list[0].edge ? runsOff(list[0].edge, true) : "overlap " + say.part(list[0].other)) + "." + where(list[0].screen)
+        });
+    }
+
+    lines.push(exit.length === 0
+        ? { ok: true, words: "Exit can be reached." }
+        : {
+            ok: false, part: "exit", screen: exit[0].screen,
+            words: "Exit " + (exit[0].edge ? runsOff(exit[0].edge, false) : "overlaps " + say.part(exit[0].other)) + "." + where(exit[0].screen)
+        });
+
+    if (off.length === 0) {
+        lines.push({ ok: true, words: "Nothing runs off the menu." });
+    }
+
+    for (at = 0; at < off.length; at++) {
+        lines.push({
+            ok: false, part: off[at].name, screen: off[at].screen,
+            words: (off[at].edge === "shape" ? "Cut away by the border's shape: " : "Off the " + off[at].edge + " edge: ")
+                + say.part(off[at].name) + "." + where(off[at].screen)
+        });
+    }
+
+    if (on.length === 0) {
+        lines.push({ ok: true, words: "No part is on another." });
+    }
+
+    for (at = 0; at < on.length; at++) {
+        lines.push({
+            ok: false, part: on[at].one, screen: on[at].screen,
+            words: "On each other: " + say.part(on[at].one) + " and " + say.part(on[at].other) + "." + where(on[at].screen)
+        });
+    }
+
+    return lines;
+}
+
+// Whether a screen is among these already: "chooser", or a game's number.
+function aScreenIn(screens, screen) {
+    var at;
+
+    for (at = 0; at < screens.length; at++) {
+        if (screens[at] === screen) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Adds a problem unless one the same in what matters is already there: the
+// same thing found on both screens is said once, about the first.
+function addAProblemOnce(problems, problem, matters) {
+    var at, k, same;
+
+    for (at = 0; at < problems.length; at++) {
+        same = true;
+
+        for (k = 0; k < matters.length; k++) {
+            if (problems[at][matters[k]] !== problem[matters[k]]) {
+                same = false;
+            }
+        }
+
+        if (same) {
+            return;
+        }
+    }
+
+    problems.push(problem);
+}
+
 // -------------------------------------------------------------- the page
 //
 // From here on everything touches the page, and nothing here can be run
@@ -1066,6 +1313,11 @@ var arranging = {
     undo: [],          // designs as text, oldest first
     redo: [],
     outsideOf: "",     // which border the cut-away drawing was made from
+    outside: null,     // what that border cuts away, one to a pixel as whatIsOutside gives it, or null
+    checked: null,     // what the checks last found, see edChecks
+    checkedFor: "",    // what they went by when they found it, see edWhatTheChecksGoBy
+    checking: null,    // the timer that has them look again, see edCheckSoon
+    game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
@@ -1145,6 +1397,10 @@ function startArranging() {
         + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
         + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
         + ".edFile { color: #FFD24A; word-wrap: break-word; }"
+        // A check: a tick or a cross, and what it found. The cross is the
+        // red the tools already say a problem in.
+        + ".edCheck { color: #D7DCE2; } .edCheck b { display: inline-block; width: 14px; font-weight: bold; }"
+        + ".edCheck b.ok { color: #7FD18B; } .edCheck b.no { color: #FF8A7A; } .edCheck .edB { margin: 0 0 0 4px; padding: 0 6px; }"
         // The name of a file chosen in the row above it: up against that row, in under its buttons, with a rule down its side,
         // and well clear of the row after. xniwo, discwright#98, 8 December 2026: the names "are closer to the next option to add a
         // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
@@ -2123,8 +2379,11 @@ function edHowWideAButtonIs() {
 // cuts the names of its add-ons to that width as it is drawn and not again,
 // so a list made wider went on showing names cut for the narrow one until
 // the screen was left and come back to. See edChanged.
+//
+// It is the game shown that is drawn, which is the first until a check's
+// Show goes to another's, and then that one while it is looked at.
 function edDrawAGamesScreen() {
-    showGame(0);
+    showGame(edTheGameShown());
     arranging.cutFor = edHowWideAButtonIs();
 }
 
@@ -2398,6 +2657,13 @@ function edDrawTheOutside() {
 
     arranging.outsideOf = wants;
 
+    // What the last border cut away is not what this one does: the checks
+    // are drawn again without it now, and with this one's once it is read.
+    if (arranging.outside) {
+        arranging.outside = null;
+        edDrawTools();
+    }
+
     if (!wants || !canvas.getContext) {
         canvas.style.display = "none";
         return;
@@ -2407,6 +2673,11 @@ function edDrawTheOutside() {
 
     picture.onload = function () {
         var pen = canvas.getContext("2d"), data, outside, at, x, y;
+
+        // Another border chosen before this one was read: that one is drawn.
+        if (arranging.outsideOf !== wants) {
+            return;
+        }
 
         try {
             pen.clearRect(0, 0, STAGE_WIDE, STAGE_HIGH);
@@ -2431,12 +2702,245 @@ function edDrawTheOutside() {
 
             pen.putImageData(data, 0, 0);
             canvas.style.display = "block";
+            arranging.outside = outside;
+            edDrawTools();
         } catch (cannotRead) {
             canvas.style.display = "none";
         }
     };
 
     picture.src = asThePageAsksForAFile(wants);
+}
+
+// ------------------------------------------------------------ the checks
+//
+// The rules are at the top of this file (whatSitsOnWhat, whatRunsOffTheMenu,
+// whatTheChecksSay). Here is measuring the parts on the page.
+
+// The parts the checks hold against each other: those that can be pressed
+// or read. Not the panel, the border or a picture, which the others are
+// meant to sit on, and not the buttons, which are the list's and the
+// others' looks rather than a place. Exit only with a place of its own:
+// with the others it is in their box, see edCheckThisScreen.
+function edPartsToCheck() {
+    var parts = [], tidy = theDesignOf(DISC, true), at;
+
+    parts.push({ name: "heading", box: theBoxAround(edHeadings()) });
+    parts.push({ name: "list", box: edTheList() });
+    parts.push({ name: "actions", box: edActions() });
+
+    if (theDesign().exit) {
+        parts.push({ name: "exit", box: edExit() });
+    }
+
+    parts.push({ name: "corner", box: theBoxAround(edCornerButtons()) });
+    parts.push({ name: "windowButtons", box: theBoxAround(edWindowButtons()) });
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        if (anIconSitsApart(tidy, ICONS_OF_A_MENU[at].id)) {
+            parts.push({ name: "icon." + ICONS_OF_A_MENU[at].name, box: edBoxOf(el(ICONS_OF_A_MENU[at].id)) });
+        }
+    }
+
+    return parts;
+}
+
+// What the checks find on the screen showing. Exit is held against every
+// other part, and when it is with Manual, Extras and Back, not against
+// their box, which it is in.
+function edCheckThisScreen() {
+    var parts = edPartsToCheck(), exit = [{ name: "exit", box: edExit() }], at;
+
+    for (at = 0; at < parts.length; at++) {
+        if (parts[at].name !== "exit" && !(parts[at].name === "actions" && !theDesign().exit)) {
+            exit.push(parts[at]);
+        }
+    }
+
+    return {
+        on: whatSitsOnWhat(parts),
+        off: whatRunsOffTheMenu(parts, arranging.outside),
+        exitOn: whatSitsOnWhat(exit),
+        exitOff: whatRunsOffTheMenu([exit[0]], arranging.outside)
+    };
+}
+
+// What the checks find on every screen the disc has: the main menu, when
+// it has one, and every game's. Each game has its own name over its own
+// buttons, and not as many of them: a part clear of the first game's
+// Install and Play may sit on those of a game whose name runs to two lines,
+// or that has add-ons. Each screen is drawn, measured, and the one showing
+// put back before anything is painted, so nobody sees the others go by.
+function edWhatTheChecksFind() {
+    var chooser = theScreenShowing() === "chooserScreen", found = { chooser: null, games: [] }, at;
+
+    if (DISC.games.length > 1) {
+        showChooser();
+        wearTheDesign();
+        found.chooser = edCheckThisScreen();
+    }
+
+    for (at = 0; at < DISC.games.length; at++) {
+        showGame(at);
+        wearTheDesign();
+        found.games.push(edCheckThisScreen());
+    }
+
+    if (chooser) {
+        showChooser();
+    } else {
+        showGame(edTheGameShown());
+    }
+
+    wearTheDesign();
+    return found;
+}
+
+// Which game's screen is shown when a game's is: the first game's, until
+// a check's Show goes to another's.
+function edTheGameShown() {
+    return arranging.game > 0 && arranging.game < DISC.games.length ? arranging.game : 0;
+}
+
+// The words that are this disc's own, for the checks: see whatTheChecksSay.
+// A game's first button says Install until it is installed and Play after,
+// unless it is a folder copied off the disc, or a game of a set, when it
+// says something else, and the checks call its buttons what they are.
+function edTheChecksWords() {
+    var installers = !SET, at;
+
+    for (at = 0; at < DISC.games.length; at++) {
+        if (whatToDoWith(DISC.games[at], false) !== "Install") {
+            installers = false;
+        }
+    }
+
+    return {
+        part: edNameInASentence,
+        game: function (index) { return DISC.games[index].name; },
+        list: installers ? "Install and Play" : "The game's own buttons",
+        lists: installers ? "Install and Play" : DISC.games.length > 1 ? "Every game's own buttons" : "The game's own buttons"
+    };
+}
+
+// A part's name in the middle of a sentence.
+function edNameInASentence(part) {
+    var icon = edIconNamed(part);
+
+    if (icon) {
+        return icon.name === "sound" ? "the sound button" : icon.name === "check" ? "the disc check button"
+            : icon.name === "manual" ? "the disc's manual button" : icon.name === "extras" ? "the disc's extras button"
+            : icon.name === "open" ? "the button that opens the disc" : icon.name === "minimise" ? "the minimise button" : "the close button";
+    }
+
+    return part === "heading" ? "the heading" : part === "list" ? "the list" : part === "corner" ? "the small buttons"
+        : part === "windowButtons" ? "Close and minimise" : part === "exit" ? "Exit"
+        : part === "actions" ? edActionsWords().replace(/, ([^,]*)$/, " and $1") : part;
+}
+
+// How long after the last change the checks look again, in milliseconds.
+// Measured in the real mshta on the test machine, 9 December 2026: every
+// screen drawn and measured took 49 ms on a disc of one game, 78 on three
+// and 116 on four with long names. Done on every change, an arrow key held
+// down to nudge a part stuttered, and a disc of ten games would have been
+// a quarter of a second each time.
+var CHECK_AFTER = 400;
+
+// The checks, in the tools: a line each, a tick or a cross and what it
+// found, and on a cross a button that goes to the screen it is on and
+// chooses the part. What they say is what they found last. They look
+// again when what they go by has changed since: at once the first time,
+// and afterwards once the changes have stopped coming, see edCheckSoon.
+function edChecks() {
+    var html = "";
+
+    if (!arranging.checked) {
+        edCheckNow();
+
+        // And once more in a moment, for a font the page had not finished
+        // reading when the menu was first measured.
+        edCheckSoon();
+    } else if (edWhatTheChecksGoBy() !== arranging.checkedFor) {
+        edCheckSoon();
+    }
+
+    html += "<h3>Before it goes on a disc</h3>";
+    html += "<div id=\"edChecksSay\">" + edWhatTheChecksSay() + "</div>";
+    return html;
+}
+
+// What the checks found depends on: the design, and what the border cuts
+// away. The look, and the games and their names, are the app's, and stay
+// as they are while the menu is arranged.
+function edWhatTheChecksGoBy() {
+    return theDesignWritten(theDesign()) + "\n" + (arranging.outside ? arranging.outsideOf : "");
+}
+
+function edCheckNow() {
+    arranging.checked = edWhatTheChecksFind();
+    arranging.checkedFor = edWhatTheChecksGoBy();
+}
+
+// The checks looked at again once the changes have stopped coming: each
+// one put off till CHECK_AFTER after the last.
+function edCheckSoon() {
+    if (arranging.checking) {
+        window.clearTimeout(arranging.checking);
+    }
+
+    arranging.checking = window.setTimeout(edCheckAgain, CHECK_AFTER);
+}
+
+// And never while a drag is in hand, when the screens drawn and put back
+// would be redrawn under the pointer that holds a part: put off again
+// until it is let go. What they say is written into the tools where it
+// was, and nothing else of them drawn again, so a box being typed in keeps
+// what is being typed.
+function edCheckAgain() {
+    var says = el("edChecksSay");
+
+    arranging.checking = null;
+
+    if (arranging.held) {
+        edCheckSoon();
+        return;
+    }
+
+    edCheckNow();
+
+    if (says) {
+        says.innerHTML = edWhatTheChecksSay();
+    }
+}
+
+// The lines, from what the checks found last, about the screen showing.
+function edWhatTheChecksSay() {
+    var lines = whatTheChecksSay(arranging.checked, theScreenShowing() === "chooserScreen" ? "chooser" : edTheGameShown(), edTheChecksWords());
+    var html = "", at;
+
+    for (at = 0; at < lines.length; at++) {
+        html += "<div class=\"edNote edCheck\"><b class=\"" + (lines[at].ok ? "ok\">&#10003;" : "no\">&#10007;") + "</b> " + edPlain(lines[at].words)
+            + (lines[at].ok ? "" : " " + edB("Show", "edShowTheCheck('" + lines[at].screen + "', '" + lines[at].part + "')")) + "</div>";
+    }
+
+    return html;
+}
+
+// What a check's Show does: the screen it is about, and the part chosen.
+// screen is "chooser" or a game's number, written into the button.
+function edShowTheCheck(screen, part) {
+    var chooser = theScreenShowing() === "chooserScreen";
+
+    if (screen === "chooser") {
+        if (!chooser) {
+            edShow("chooser");
+        }
+    } else if (chooser || Number(screen) !== edTheGameShown()) {
+        arranging.game = Number(screen);
+        edShow("game");
+    }
+
+    edChoose(part);
 }
 
 // ------------------------------------------------- parts kept as files
@@ -2691,6 +3195,8 @@ function edDrawTools() {
         html += "<div class=\"edNote\">Every " + arranging.grid + " pixels. A part dragged or stretched lands on it, unless an edge"
             + " or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>";
     }
+
+    html += edChecks();
 
     html += "<h3>Its parts</h3>";
     html += edPartRow("border", "The border", design.border ? "" : "none");
