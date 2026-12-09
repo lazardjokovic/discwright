@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Menu;
@@ -104,7 +105,9 @@ public class AColourBehindTheMenu
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard107 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard107;
+        screen.Work.PropertyChanged += heard107;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.BackgroundColourText = "#1B3A4B";
@@ -127,7 +130,9 @@ public class AColourBehindTheMenu
         Assert.False(screen.HasAnythingOnIt);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard130 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard130;
+        screen.Work.PropertyChanged += heard130;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.BackgroundColourText = "#1B3A4B";
@@ -148,7 +153,9 @@ public class AColourBehindTheMenu
         screen.Artwork.BackgroundColourText = "#1B3A4B";
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard151 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard151;
+        screen.Work.PropertyChanged += heard151;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.StartAgain();

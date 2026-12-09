@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 using DiscWright.Core;
@@ -129,7 +130,9 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard132 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard132;
+        screen.Work.PropertyChanged += heard132;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.MenuHeading = "GOG";
@@ -148,7 +151,9 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard151 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard151;
+        screen.Work.PropertyChanged += heard151;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(

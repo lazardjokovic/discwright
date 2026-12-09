@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -34,7 +35,7 @@ public class ErasingADiscOnItsOwn
 
         // Which drives were asked, because "there is nothing to erase" about a
         // machine with drives in it is a sentence somebody will argue with.
-        Refusal why = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Contains("E:", why.Because, StringComparison.Ordinal);
     }
 
@@ -49,16 +50,18 @@ public class ErasingADiscOnItsOwn
         // the thread pool and a list written from two threads at once loses
         // entries or throws. This test passed on its own every time and
         // failed a full suite under load.
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard52 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.Doing) && window.Doing.Length > 0)
+            if (about.PropertyName == nameof(TheWork.Doing) && window.Work.Doing.Length > 0)
             {
                 lock (saying)
                 {
-                    saying.Add(window.Doing);
+                    saying.Add(window.Work.Doing);
                 }
             }
         };
+        window.PropertyChanged += heard52;
+        window.Work.PropertyChanged += heard52;
 
         // Heard the way the window hears it: on one thread, in order. Posted
         // to the pool, a late report from the drive could land on top of
@@ -74,7 +77,7 @@ public class ErasingADiscOnItsOwn
         }
 
         Assert.Equal<IEnumerable<string>>(["D:"], eraser.Blanked);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
 
         // Which disc, in which drive, and then that it is done. Erasing takes
         // most of a minute, and a window that says nothing for that long looks
@@ -103,16 +106,18 @@ public class ErasingADiscOnItsOwn
 
         window = AWindow(new OneUsedRewritable(), eraser);
 
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard106 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.HowFar))
+            if (about.PropertyName == nameof(TheWork.HowFar))
             {
                 lock (howFar)
                 {
-                    howFar.Add(window.HowFar);
+                    howFar.Add(window.Work.HowFar);
                 }
             }
         };
+        window.PropertyChanged += heard106;
+        window.Work.PropertyChanged += heard106;
 
         await OnTheWindowsThread.Run(() => window.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
@@ -153,16 +158,18 @@ public class ErasingADiscOnItsOwn
         window = AWindow(new OneUsedRewritable(), eraser);
         WhatTheLogHears.Listen(window, new IntoTheLog(log));
 
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard156 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.Doing))
+            if (about.PropertyName == nameof(TheWork.Doing))
             {
                 lock (said)
                 {
-                    said.Add(window.Doing);
+                    said.Add(window.Work.Doing);
                 }
             }
         };
+        window.PropertyChanged += heard156;
+        window.Work.PropertyChanged += heard156;
 
         await OnTheWindowsThread.Run(() => window.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
@@ -187,7 +194,7 @@ public class ErasingADiscOnItsOwn
         // Closing the question is an answer. Whatever is on that disc is still
         // on it, and there is nothing to tell anybody.
         Assert.Empty(eraser.Blanked);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -197,7 +204,7 @@ public class ErasingADiscOnItsOwn
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
-        Refusal why = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Contains("let go of", why.Headline, StringComparison.Ordinal);
     }
 
@@ -210,7 +217,7 @@ public class ErasingADiscOnItsOwn
 
         // Letting it out turns into raw exception text in a message box, which
         // reads as a crash. This is the sentence Lazar got instead.
-        Refusal why = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Equal("Something went wrong while erasing the disc", why.Headline);
         Assert.Contains("backing class factory", why.Because, StringComparison.Ordinal);
     }
@@ -226,7 +233,7 @@ public class ErasingADiscOnItsOwn
         // it used to sit outside the catch-all: the box arrived before a single
         // thing had been erased, from the asking rather than from the erase the
         // catch-all was written for.
-        Refusal why = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Equal("Something went wrong while erasing the disc", why.Headline);
         Assert.Contains("backing class factory", why.Because, StringComparison.Ordinal);
     }
@@ -241,13 +248,15 @@ public class ErasingADiscOnItsOwn
         // thread pool: Progress<T> posts them, and a list written from two
         // threads at once loses entries or throws. It took a full suite under
         // load to show, having passed on its own every time.
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard244 = (sender, about) =>
         {
             lock (announced)
             {
                 announced.Add(about.PropertyName ?? string.Empty);
             }
         };
+        window.PropertyChanged += heard244;
+        window.Work.PropertyChanged += heard244;
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -263,7 +272,7 @@ public class ErasingADiscOnItsOwn
         // the rest of the run, over a program that is doing nothing.
         foreach (string about in (string[])
         [
-            nameof(MakeADisc.IsWorking),
+            nameof(TheWork.IsWorking),
             nameof(MakeADisc.NothingIsRunning),
             nameof(MakeADisc.CanStartAgain),
             nameof(MakeADisc.CanTakeSomethingOff)

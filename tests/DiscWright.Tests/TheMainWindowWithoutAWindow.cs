@@ -1,4 +1,5 @@
-﻿using System.Collections.Specialized;
+﻿using System.ComponentModel;
+using System.Collections.Specialized;
 using System.Text;
 
 using System.Runtime.InteropServices;
@@ -84,7 +85,9 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal(string.Empty, window.Label);
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard87 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard87;
+        window.Work.PropertyChanged += heard87;
 
         window.StartAgain();
 
@@ -102,7 +105,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard105 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard105;
+        window.Work.PropertyChanged += heard105;
 
         window.Add(AGame("A Game", 1000));
 
@@ -348,7 +353,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard351 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard351;
+        window.Work.PropertyChanged += heard351;
 
         window.Medium = Media.Cd;
 
@@ -380,7 +387,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         List<string> told = [];
-        window.PropertyChanged += (_, changed) => told.Add(changed.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard383 = (_, changed) => told.Add(changed.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard383;
+        window.Work.PropertyChanged += heard383;
 
         window.Add(AGame("Hollow Knight", 1000));
 
@@ -520,17 +529,19 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = Ready(builder);
 
         TaskCompletionSource<string> heard = new();
-        window.PropertyChanged += (_, changed) =>
+        PropertyChangedEventHandler heard523 = (_, changed) =>
         {
             // Not the window's own "Starting", which is what it says before
             // the builder has said anything.
-            if (changed.PropertyName == nameof(MakeADisc.Doing)
-                && window.Doing.Length > 0
-                && window.Doing != "Starting")
+            if (changed.PropertyName == nameof(TheWork.Doing)
+                && window.Work.Doing.Length > 0
+                && window.Work.Doing != "Starting")
             {
-                heard.TrySetResult(window.Doing);
+                heard.TrySetResult(window.Work.Doing);
             }
         };
+        window.PropertyChanged += heard523;
+        window.Work.PropertyChanged += heard523;
 
         Task building = window.MakeIt();
         string line = await heard.Task.WaitAsync(TimeSpan.FromSeconds(10));
@@ -550,7 +561,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = Ready(builder);
         Medium was = window.Medium;
         List<string> told = [];
-        window.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard553 = (_, moved) => told.Add(moved.PropertyName!);
+        window.PropertyChanged += heard553;
+        window.Work.PropertyChanged += heard553;
 
         Assert.True(window.TheSizeCanBePicked);
 
@@ -585,7 +598,7 @@ public class TheMainWindowWithoutAWindow
         Task first = window.MakeIt();
         await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
-        Assert.True(window.IsWorking);
+        Assert.True(window.Work.IsWorking);
         Assert.False(window.CanMakeIt);
 
         await window.MakeIt();
@@ -607,7 +620,7 @@ public class TheMainWindowWithoutAWindow
         // Both, every time: the folder is what somebody checks and the image is
         // what they burn.
         Assert.Equal(1, images.Made);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -683,7 +696,9 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("A Big Game", 1000));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard686 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard686;
+        window.Work.PropertyChanged += heard686;
 
         await window.MakeIt();
         Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
@@ -733,7 +748,7 @@ public class TheMainWindowWithoutAWindow
 
         // The staged folder is real and usable; what failed is the one file
         // version of it, and saying so beats saying the build failed.
-        Assert.NotNull(window.ItWentWrong);
+        Assert.NotNull(window.Work.ItWentWrong);
         Assert.NotNull(window.Made);
     }
 
@@ -758,8 +773,8 @@ public class TheMainWindowWithoutAWindow
         await window.MakeIt();
 
         Assert.NotNull(window.Made);
-        Assert.False(window.IsWorking);
-        Assert.Null(window.ItWentWrong);
+        Assert.False(window.Work.IsWorking);
+        Assert.Null(window.Work.ItWentWrong);
 
         // And the button works again, because somebody may well want another.
         Assert.True(window.CanMakeIt);
@@ -772,9 +787,9 @@ public class TheMainWindowWithoutAWindow
 
         await window.MakeIt();
 
-        Assert.NotNull(window.ItWentWrong);
+        Assert.NotNull(window.Work.ItWentWrong);
         Assert.Null(window.Made);
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
     }
 
     [Fact]
@@ -792,9 +807,9 @@ public class TheMainWindowWithoutAWindow
 
         // Somebody who pressed stop knows why it stopped. Telling them is the
         // program explaining their own decision back to them.
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
         Assert.Null(window.Made);
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
     }
 
     [Fact]
@@ -804,8 +819,8 @@ public class TheMainWindowWithoutAWindow
 
         await window.MakeIt();
 
-        Assert.Equal(string.Empty, window.Doing);
-        Assert.Equal(0, window.HowFar);
+        Assert.Equal(string.Empty, window.Work.Doing);
+        Assert.Equal(0, window.Work.HowFar);
     }
 
     // ----------------------------------------------------------- opening one
@@ -907,13 +922,15 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("The Witcher", 500, parts: 2));
 
         List<string> told = [];
-        window.PropertyChanged += (_, which) =>
+        PropertyChangedEventHandler heard910 = (_, which) =>
         {
             if (which.PropertyName == nameof(MakeADisc.WhatTakingTheLeftOffOnesSays))
             {
                 told.Add(which.PropertyName);
             }
         };
+        window.PropertyChanged += heard910;
+        window.Work.PropertyChanged += heard910;
 
         // A property nobody is told about leaves the button saying whatever it
         // said the first time the window read it, which for this one is a
@@ -938,7 +955,7 @@ public class TheMainWindowWithoutAWindow
 
         Task building = window.MakeIt();
         await waits.Started.Task;
-        Assert.True(window.IsWorking);
+        Assert.True(window.Work.IsWorking);
 
         // A set being burned asks for its next blank. One of a different kind
         // going in would otherwise move the size the window is describing out
@@ -1037,7 +1054,9 @@ public class TheMainWindowWithoutAWindow
         // carried a manual and nothing else of the five.
         MakeADisc window = New();
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard1040 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard1040;
+        window.Work.PropertyChanged += heard1040;
         window.MusicAndExtras.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
 
         DiscProject was = new(
@@ -1106,7 +1125,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard1109 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard1109;
+        window.Work.PropertyChanged += heard1109;
 
         window.OpenThis(AReopenedDisc());
 
@@ -1195,7 +1216,7 @@ public class TheMainWindowWithoutAWindow
         await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.Equal("E:", burner.WroteTo);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -1275,7 +1296,9 @@ public class TheMainWindowWithoutAWindow
         await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard1278 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard1278;
+        window.Work.PropertyChanged += heard1278;
 
         window.StartAgain();
 
@@ -1290,7 +1313,9 @@ public class TheMainWindowWithoutAWindow
         await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard1293 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard1293;
+        window.Work.PropertyChanged += heard1293;
 
         // The discs this line was about are about to be built again, so it
         // goes the way the drive's note goes, and says so.
@@ -1420,7 +1445,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(disk: new ASetOfTwoWithADiscInTheDrive());
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard1423 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard1423;
+        window.Work.PropertyChanged += heard1423;
 
         window.OutputFolder = @"C:\out";
         Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
@@ -1547,7 +1574,7 @@ public class TheMainWindowWithoutAWindow
         // every one correct, and the window would not say so.
         Assert.NotNull(window.HowTheDiscCameOut);
         Assert.True(window.HowTheDiscCameOut.Good);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -1560,8 +1587,8 @@ public class TheMainWindowWithoutAWindow
         await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.Null(window.HowTheDiscCameOut);
-        Assert.NotNull(window.ItWentWrong);
-        Assert.Contains("not checked", window.ItWentWrong.Headline, StringComparison.Ordinal);
+        Assert.NotNull(window.Work.ItWentWrong);
+        Assert.Contains("not checked", window.Work.ItWentWrong.Headline, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1676,7 +1703,7 @@ public class TheMainWindowWithoutAWindow
         // Whatever is on that disc goes, so it is never assumed.
         Assert.Null(eraser.Erased);
         Assert.Null(burner.WroteTo);
-        Assert.NotNull(window.ItWentWrong);
+        Assert.NotNull(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -1686,7 +1713,7 @@ public class TheMainWindowWithoutAWindow
 
         await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
-        Assert.NotNull(window.ItWentWrong);
+        Assert.NotNull(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -1699,8 +1726,8 @@ public class TheMainWindowWithoutAWindow
 
         // Not a failure of the burn. What is missing is the proof, and saying
         // "done" without it would be claiming something nobody checked.
-        Assert.NotNull(window.ItWentWrong);
-        Assert.Contains("not checked", window.ItWentWrong.Headline, StringComparison.Ordinal);
+        Assert.NotNull(window.Work.ItWentWrong);
+        Assert.Contains("not checked", window.Work.ItWentWrong.Headline, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1869,7 +1896,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard1872 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard1872;
+        window.Work.PropertyChanged += heard1872;
 
         await window.LookAtTheDrives();
 
@@ -1895,13 +1924,15 @@ public class TheMainWindowWithoutAWindow
         // window bound exactly the way the main window is, and this is why
         // a drive chosen before a burn was forgotten the moment a blank went
         // in.
-        window.PropertyChanged += (_, what) =>
+        PropertyChangedEventHandler heard1898 = (_, what) =>
         {
             if (what.PropertyName == nameof(MakeADisc.Drives))
             {
                 window.TheDrive = null;
             }
         };
+        window.PropertyChanged += heard1898;
+        window.Work.PropertyChanged += heard1898;
 
         await window.LookAtTheDrives();
 
@@ -2057,7 +2088,9 @@ public class TheMainWindowWithoutAWindow
         await window.LookAtTheDrives();
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard2060 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard2060;
+        window.Work.PropertyChanged += heard2060;
 
         drive.NowHolds(9, true, 2_298_496);
         await window.LookAtTheDrives();
@@ -2335,7 +2368,9 @@ public class TheMainWindowWithoutAWindow
         await window.LookAtTheDrives();
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard2338 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard2338;
+        window.Work.PropertyChanged += heard2338;
 
         window.TheDrive = window.Drives.First(each => each.Drive == "D:");
 
@@ -2434,7 +2469,9 @@ public class TheMainWindowWithoutAWindow
         Assert.Contains("D:", window.AboutTheDiscInTheDrive, StringComparison.Ordinal);
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard2437 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard2437;
+        window.Work.PropertyChanged += heard2437;
 
         window.TheDrive = window.Drives.First(each => each.Drive == "E:");
 
@@ -2584,7 +2621,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard2587 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard2587;
+        window.Work.PropertyChanged += heard2587;
 
         // On by default, set on again. Nothing changed, so nothing is
         // announced and nothing is worked out again.
@@ -3042,7 +3081,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard3045 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard3045;
+        window.Work.PropertyChanged += heard3045;
 
         window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
@@ -3210,7 +3251,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3213 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3213;
+        window.Work.PropertyChanged += heard3213;
 
         window.Add(AFolderOfFiles("Some Game", candidates: 0));
 
@@ -3281,7 +3324,9 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Hollow Knight", 1000) with { Warning = "INCOMPLETE: something." });
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3284 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3284;
+        window.Work.PropertyChanged += heard3284;
 
         window.StartAgain();
 
@@ -3425,7 +3470,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3428 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3428;
+        window.Work.PropertyChanged += heard3428;
 
         window.Add(AGame("Hollow Knight", 1000));
 
@@ -3458,7 +3505,9 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Hollow Knight", 1000));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3461 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3461;
+        window.Work.PropertyChanged += heard3461;
 
         window.OutputFolder = @"C:\out";
 
@@ -3541,7 +3590,9 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Hollow Knight", 1_000_000_000));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3544 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3544;
+        window.Work.PropertyChanged += heard3544;
 
         window.UseTheLargerDisc();
 
@@ -3620,7 +3671,9 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Hollow Knight", 1000));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3623 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3623;
+        window.Work.PropertyChanged += heard3623;
 
         window.Label = "\u0414\u0430\u043d\u043d\u044b\u0435";
 
@@ -3697,7 +3750,9 @@ public class TheMainWindowWithoutAWindow
         Assert.False(window.CanPreview);
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard3700 = (_, what) => told.Add(what.PropertyName);
+        window.PropertyChanged += heard3700;
+        window.Work.PropertyChanged += heard3700;
 
         window.Medium = Media.Dvd5;
 
@@ -3941,24 +3996,26 @@ public class TheMainWindowWithoutAWindow
 
         window = New(builder: builder);
 
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard3944 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.Doing) && window.Doing.Length > 0)
+            if (about.PropertyName == nameof(TheWork.Doing) && window.Work.Doing.Length > 0)
             {
                 lock (said)
                 {
-                    said.Add(window.Doing);
+                    said.Add(window.Work.Doing);
                 }
             }
 
-            if (about.PropertyName == nameof(MakeADisc.HowFar))
+            if (about.PropertyName == nameof(TheWork.HowFar))
             {
                 lock (far)
                 {
-                    far.Add(window.HowFar);
+                    far.Add(window.Work.HowFar);
                 }
             }
         };
+        window.PropertyChanged += heard3944;
+        window.Work.PropertyChanged += heard3944;
 
         window.Add(AGame("A Game", 1000));
         window.OutputFolder = @"C:\out";
@@ -3976,8 +4033,8 @@ public class TheMainWindowWithoutAWindow
         // the only arithmetic on this window.
         Assert.Contains(0.5, far);
 
-        Assert.Equal(string.Empty, window.Doing);
-        Assert.Equal(0, window.HowFar);
+        Assert.Equal(string.Empty, window.Work.Doing);
+        Assert.Equal(0, window.Work.HowFar);
     }
 
     [Fact]
@@ -4007,7 +4064,7 @@ public class TheMainWindowWithoutAWindow
         // pressed is a window somebody has to read before they can start.
         Assert.Equal(string.Empty, window.WhatItWillMake);
         Assert.Equal(string.Empty, window.WhatSplittingWouldDo);
-        Assert.Equal(string.Empty, window.Doing);
+        Assert.Equal(string.Empty, window.Work.Doing);
         Assert.Equal(string.Empty, window.WhatIsOnIt);
         Assert.Null(window.WhatIsLeftOff);
 
@@ -4025,18 +4082,20 @@ public class TheMainWindowWithoutAWindow
         List<string> happened = [];
         MakeADisc window = New(drives: new ADvdAndAUsedCd());
 
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard4028 = (sender, about) =>
         {
             lock (happened)
             {
                 happened.Add("told: " + about.PropertyName);
 
-                if (about.PropertyName == nameof(MakeADisc.Doing) && window.Doing.Length > 0)
+                if (about.PropertyName == nameof(TheWork.Doing) && window.Work.Doing.Length > 0)
                 {
-                    happened.Add("said: " + window.Doing);
+                    happened.Add("said: " + window.Work.Doing);
                 }
             }
         };
+        window.PropertyChanged += heard4028;
+        window.Work.PropertyChanged += heard4028;
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -4879,7 +4938,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc screen = New();
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard4882 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard4882;
+        screen.Work.PropertyChanged += heard4882;
 
         screen.Add(AGame("Hollow Knight", 1_000_000));
 
@@ -5026,7 +5087,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc screen = Split(ADiscHolding(1000), 2500);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard5029 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard5029;
+        screen.Work.PropertyChanged += heard5029;
 
         screen.Medium = ADiscHolding(3000);
 
@@ -5057,7 +5120,9 @@ public class TheMainWindowWithoutAWindow
         screen.Add(AGame("Too Big", 800_000_000));
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard5060 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard5060;
+        screen.Work.PropertyChanged += heard5060;
 
         screen.CutFiles = true;
 
@@ -5147,7 +5212,9 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.Add(AGame("One", 900));
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard5150 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard5150;
+        window.Work.PropertyChanged += heard5150;
 
         window.WhatGoesOnIt[0]
             .EveryThing()
@@ -5431,7 +5498,7 @@ public class TheMainWindowWithoutAWindow
         // what is in it. Taking the first silence as an answer turns a disc
         // that is merely still spinning up into a refusal.
         Assert.True(slow.Asked > 2, $"it gave up after {slow.Asked} ask(s)");
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
         Assert.Equal("D:", burner.WroteTo);
     }
 
@@ -5459,7 +5526,7 @@ public class TheMainWindowWithoutAWindow
         // is told the drive would not say what is in it, with nothing to do
         // about it. Found exactly that way.
         Assert.True(asked, "it never offered to erase the disc");
-        Assert.DoesNotContain("would not say", window.ItWentWrong?.Headline ?? string.Empty, StringComparison.Ordinal);
+        Assert.DoesNotContain("would not say", window.Work.ItWentWrong?.Headline ?? string.Empty, StringComparison.Ordinal);
     }
 
 
@@ -5495,7 +5562,9 @@ public class TheMainWindowWithoutAWindow
         Assert.False(window.CanErase);
 
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard5498 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard5498;
+        window.Work.PropertyChanged += heard5498;
 
         drive.NowHolds(3, false, 0);
         await window.LookAtTheDrives();
@@ -5525,11 +5594,11 @@ public class TheMainWindowWithoutAWindow
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
 
-        Refusal said = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal said = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Contains("erasing the disc", said.Headline, StringComparison.Ordinal);
 
         // And the window is not left looking busy for the rest of the run.
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
     }
 
     [Fact]
@@ -5694,7 +5763,7 @@ public class TheMainWindowWithoutAWindow
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         Assert.Equal("D:", eraser.Erased);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -5705,10 +5774,12 @@ public class TheMainWindowWithoutAWindow
         await window.LookAtTheDrives();
 
         List<double> bar = [];
-        window.PropertyChanged += (_, what) =>
+        PropertyChangedEventHandler heard5708 = (_, what) =>
         {
-            if (what.PropertyName == nameof(MakeADisc.HowFar)) { bar.Add(window.HowFar); }
+            if (what.PropertyName == nameof(TheWork.HowFar)) { bar.Add(window.Work.HowFar); }
         };
+        window.PropertyChanged += heard5708;
+        window.Work.PropertyChanged += heard5708;
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -5733,9 +5804,9 @@ public class TheMainWindowWithoutAWindow
         // could act on.
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
-        Assert.NotNull(window.ItWentWrong);
-        Assert.Contains("Something went wrong while erasing", window.ItWentWrong!.Headline, StringComparison.Ordinal);
-        Assert.Contains("worth reporting", window.ItWentWrong.Because, StringComparison.Ordinal);
+        Assert.NotNull(window.Work.ItWentWrong);
+        Assert.Contains("Something went wrong while erasing", window.Work.ItWentWrong!.Headline, StringComparison.Ordinal);
+        Assert.Contains("worth reporting", window.Work.ItWentWrong.Because, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -5748,7 +5819,7 @@ public class TheMainWindowWithoutAWindow
 
         // A window left thinking it is working is one where every button
         // stays dead and nothing says why.
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
     }
 
     [Fact]
@@ -5775,7 +5846,7 @@ public class TheMainWindowWithoutAWindow
 
         await window.EraseADisc(could =>
         {
-            workingWhenAsked = window.IsWorking;
+            workingWhenAsked = window.Work.IsWorking;
             couldPressAgain = window.CanErase;
 
             return Task.FromResult<Recorder?>(could[0]);
@@ -5785,7 +5856,7 @@ public class TheMainWindowWithoutAWindow
         Assert.False(couldPressAgain, "the button must be dead while the drives are being asked");
 
         // And it comes back afterwards, or the button is dead for good.
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
     }
 
     [Fact]
@@ -5799,7 +5870,7 @@ public class TheMainWindowWithoutAWindow
 
         await window.EraseADisc(_ => Task.FromResult<Recorder?>(null));
 
-        Assert.False(window.IsWorking);
+        Assert.False(window.Work.IsWorking);
         Assert.True(window.CanErase, "the disc is still there and still worth erasing");
     }
     [Fact]
@@ -5814,7 +5885,7 @@ public class TheMainWindowWithoutAWindow
         // Which disc gets wiped is never a choice to make on somebody's
         // behalf, and saying no has to mean nothing happened at all.
         Assert.Null(eraser.Erased);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -5828,8 +5899,8 @@ public class TheMainWindowWithoutAWindow
 
         // A pressed disc and an empty tray are ordinary. Neither is a fault,
         // and neither may reach somebody as an exception shown raw.
-        Assert.NotNull(window.ItWentWrong);
-        Assert.Contains("erasing would help", window.ItWentWrong!.Headline, StringComparison.Ordinal);
+        Assert.NotNull(window.Work.ItWentWrong);
+        Assert.Contains("erasing would help", window.Work.ItWentWrong!.Headline, StringComparison.Ordinal);
         Assert.Null(eraser.Erased);
     }
 
@@ -5846,7 +5917,7 @@ public class TheMainWindowWithoutAWindow
         // that has not answered yet has no media type, so nothing looks
         // erasable and the honest answer would be wrong.
         Assert.Equal("D:", eraser.Erased);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
 }

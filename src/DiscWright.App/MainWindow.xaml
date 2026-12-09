@@ -1381,13 +1381,13 @@
                     <TextBlock FontSize="14"
                                FontWeight="SemiBold"
                                Text="{Binding WhatItWillMake}"
-                               Visibility="{Binding IsWorking, Converter={StaticResource WhenNot}}"
+                               Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
                                AutomationProperties.AutomationId="WhatItWillMake" />
 
                     <!-- How much that is, the menu and everything else
                          counted, discwright#98, 8 December 2026: the figure
                          under the list is the games alone. -->
-                    <StackPanel Visibility="{Binding IsWorking, Converter={StaticResource WhenNot}}">
+                    <StackPanel Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}">
                         <TextBlock Style="{StaticResource Aside}"
                                    Margin="0,2,0,0"
                                    Text="{Binding HowMuchThatIs}"
@@ -1400,15 +1400,15 @@
                          then. -->
                     <TextBlock FontSize="14"
                                FontWeight="SemiBold"
-                               Text="{Binding Doing}"
-                               Visibility="{Binding IsWorking, Converter={StaticResource WhenSo}}"
+                               Text="{Binding Work.Doing}"
+                               Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
                                AutomationProperties.AutomationId="Doing" />
 
                     <ProgressBar Height="14"
                                  Margin="0,10,0,0"
                                  Maximum="1"
-                                 Value="{Binding HowFar, Mode=OneWay}"
-                                 Visibility="{Binding IsWorking, Converter={StaticResource WhenSo}}"
+                                 Value="{Binding Work.HowFar, Mode=OneWay}"
+                                 Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
                                  AutomationProperties.AutomationId="HowFar" />
 
                     <!-- What the two buttons actually mean. This program made
@@ -1419,7 +1419,7 @@
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
                                Text="Building puts the discs on this PC. Burning writes one to a real disc."
-                               Visibility="{Binding IsWorking, Converter={StaticResource WhenNot}}"
+                               Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
                                AutomationProperties.AutomationId="WhatTheButtonsMean" />
 
                     <!-- The sentence under the list counts what is unticked,

@@ -59,6 +59,10 @@ public sealed class WhatTheLogHears
         // with that area on 9 December 2026; listening to the screen alone
         // would have left every update out of the log without a word.
         screen.Updating.PropertyChanged += ears.HeardTheVersion;
+
+        // What is running and what went wrong are the work's, shared by every
+        // part that runs something, so they are heard from there too.
+        screen.Work.PropertyChanged += ears.HeardTheWork;
     }
 
     private void Heard(object? sender, PropertyChangedEventArgs e)
@@ -67,19 +71,6 @@ public sealed class WhatTheLogHears
         {
             switch (e.PropertyName)
             {
-                case nameof(MakeADisc.Doing):
-                    Doing(_screen.Doing);
-                    break;
-
-                case nameof(MakeADisc.ItWentWrong):
-                    if (_screen.ItWentWrong is Refusal refused && !Equals(refused, _lastRefusal))
-                    {
-                        _log.Write($"Refused: {refused.Headline}. {refused.Because}");
-                    }
-
-                    _lastRefusal = _screen.ItWentWrong;
-                    break;
-
                 case nameof(MakeADisc.HowTheDiscCameOut):
                     if (_screen.HowTheDiscCameOut is DiscCheck came && !ReferenceEquals(came, _lastCheck))
                     {
@@ -114,6 +105,28 @@ public sealed class WhatTheLogHears
                     }
 
                     _lastBurn = burn;
+                    break;
+            }
+        }
+    }
+
+    private void HeardTheWork(object? sender, PropertyChangedEventArgs e)
+    {
+        lock (_oneAtATime)
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(TheWork.Doing):
+                    Doing(_screen.Work.Doing);
+                    break;
+
+                case nameof(TheWork.ItWentWrong):
+                    if (_screen.Work.ItWentWrong is Refusal refused && !Equals(refused, _lastRefusal))
+                    {
+                        _log.Write($"Refused: {refused.Headline}. {refused.Because}");
+                    }
+
+                    _lastRefusal = _screen.Work.ItWentWrong;
                     break;
             }
         }

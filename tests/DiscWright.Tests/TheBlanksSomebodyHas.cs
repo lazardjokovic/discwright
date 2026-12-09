@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -288,7 +289,9 @@ public class TheBlanksSomebodyHas
         screen.Add(AGame("Second", 400 * Mb));
         screen.ChooseTheSizeForMe = true;
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard291 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard291;
+        screen.Work.PropertyChanged += heard291;
 
         screen.TheBlanks[0].Typed = "5";
 
@@ -334,7 +337,9 @@ public class TheBlanksSomebodyHas
     {
         MakeADisc screen = TheScreen(new Paper(kept));
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard337 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard337;
+        screen.Work.PropertyChanged += heard337;
 
         screen.Medium = Media.Cd;
 
@@ -352,7 +357,9 @@ public class TheBlanksSomebodyHas
         screen.Add(AGame("First", 400 * Mb));
         screen.Add(AGame("Second", 400 * Mb));
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard355 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard355;
+        screen.Work.PropertyChanged += heard355;
 
         screen.Medium = Media.Cd;
 
@@ -384,13 +391,15 @@ public class TheBlanksSomebodyHas
         // name alone proves nothing: the line is said once before the plan,
         // when it still has nothing to be short of.
         List<string> read = [];
-        screen.PropertyChanged += (_, moved) =>
+        PropertyChangedEventHandler heard387 = (_, moved) =>
         {
             if (moved.PropertyName == nameof(MakeADisc.WhatThereIsOfThatSize))
             {
                 read.Add(screen.WhatThereIsOfThatSize);
             }
         };
+        screen.PropertyChanged += heard387;
+        screen.Work.PropertyChanged += heard387;
 
         screen.Add(AGame("Second", 400 * Mb));
 

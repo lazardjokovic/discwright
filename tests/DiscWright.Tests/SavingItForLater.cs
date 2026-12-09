@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -83,7 +84,9 @@ public class SavingItForLater
 
         screen.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
-        screen.PropertyChanged += (_, moved) => changed.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard86 = (_, moved) => changed.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard86;
+        screen.Work.PropertyChanged += heard86;
 
         screen.SaveItForLater();
 
@@ -203,7 +206,9 @@ public class SavingItForLater
         Assert.True(screen.IsArranged);
 
         List<string?> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard206 = (_, what) => told.Add(what.PropertyName);
+        screen.PropertyChanged += heard206;
+        screen.Work.PropertyChanged += heard206;
 
         screen.StartAgain();
 
@@ -227,7 +232,9 @@ public class SavingItForLater
         Assert.False(screen.CanStartAgain);
 
         List<string?> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        PropertyChangedEventHandler heard230 = (_, what) => told.Add(what.PropertyName);
+        screen.PropertyChanged += heard230;
+        screen.Work.PropertyChanged += heard230;
 
         screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
 

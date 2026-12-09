@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -209,13 +210,15 @@ public class AskingBeforeBuildingOver
     {
         MakeADisc screen = TheScreen(new ADisk(Out) { Folders = { "disc" } });
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard212 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard212;
+        screen.Work.PropertyChanged += heard212;
 
         _ = screen.WhatBuildingHereReplaces();
 
         Assert.Empty(told);
         Assert.Null(screen.Made);
-        Assert.False(screen.IsWorking);
+        Assert.False(screen.Work.IsWorking);
     }
 
     // --------------------------------------------------------------- the window

@@ -86,7 +86,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
 
         await screen.MakeIt();
 
-        Assert.True(screen.ItWentWrong is null, $"The disc \"{disc}\" was not made: {screen.ItWentWrong?.Headline} {screen.ItWentWrong?.Because}");
+        Assert.True(screen.Work.ItWentWrong is null, $"The disc \"{disc}\" was not made: {screen.Work.ItWentWrong?.Headline} {screen.Work.ItWentWrong?.Because}");
         Assert.NotNull(screen.Made);
 
         string now = WhatCameOut(disc);
@@ -119,7 +119,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
 
         await screen.MakeIt();
 
-        Assert.True(screen.ItWentWrong is null, screen.ItWentWrong?.Headline);
+        Assert.True(screen.Work.ItWentWrong is null, screen.Work.ItWentWrong?.Headline);
 
         string set = File.ReadAllText(Path.Combine(_root, "out", "disc D1", "Disc set.txt"));
         string project = File.ReadAllText(Path.Combine(_root, "out", "discproject.json"));

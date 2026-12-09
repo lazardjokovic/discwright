@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.ViewModels;
 
@@ -45,7 +46,9 @@ public class SeveralGamesOnTheWindow
     {
         MakeADisc screen = With(2500, ("One", 1000, 0), ("Two", 1000, 0), ("Three", 1000, 0));
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard48 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard48;
+        screen.Work.PropertyChanged += heard48;
 
         screen.MoveTheGameTo(screen.WhatGoesOnIt[2], screen.WhatGoesOnIt[0], after: false);
 
@@ -58,7 +61,9 @@ public class SeveralGamesOnTheWindow
     {
         MakeADisc screen = With(2500, ("One", 1000, 0), ("Two", 1000, 0), ("Three", 1000, 0));
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard61 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard61;
+        screen.Work.PropertyChanged += heard61;
 
         screen.ADiscForEachGame = true;
 

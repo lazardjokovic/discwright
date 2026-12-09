@@ -30,8 +30,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
 {
     private readonly TheMachine _machine;
 
-    /// <summary>Held while a build starts or stops, and while a report lands.</summary>
-    private readonly Lock _oneAtATime = new();
     private readonly ObservableCollection<GameFolder> _games = [];
 
     // What was found, before anything was turned off, and the tree of ticks
@@ -175,7 +173,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
-            () => IsWorking);
+            () => Work.IsWorking);
         Look = new TheMenusLook(
             () => Options.LookOrPlain,
             look =>
@@ -232,6 +230,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// extras. An area of its own; see <see cref="TheMusicAndExtras"/>.
     /// </summary>
     public TheMusicAndExtras MusicAndExtras { get; }
+
+    /// <summary>
+    /// Whether something is running, what it says, how far it has got and
+    /// what went wrong. Shared, not an area; see <see cref="TheWork"/>.
+    /// </summary>
+    public TheWork Work { get; } = new();
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -355,7 +359,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// one.
     /// </para>
     /// </remarks>
-    public bool CanPreview => !IsWorking && _thePlanIsSound;
+    public bool CanPreview => !Work.IsWorking && _thePlanIsSound;
 
     /// <summary>
     /// What to call the folder this project's preview goes in.
@@ -402,12 +406,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
 
         ThePreviews = [];
-        ItWentWrong = AChosenFileIsGone();
+        Work.ItWentWrong = AChosenFileIsGone();
 
-        if (ItWentWrong is not null)
+        if (Work.ItWentWrong is not null)
         {
             Tell(nameof(ThePreviews));
-            Tell(nameof(ItWentWrong));
+            Work.Tell(nameof(TheWork.ItWentWrong));
             return;
         }
 
@@ -420,7 +424,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     break;
 
                 case Outcome<IReadOnlyList<string>>.No refused:
-                    ItWentWrong = refused.Refusal;
+                    Work.ItWentWrong = refused.Refusal;
                     break;
             }
         }
@@ -432,12 +436,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // not where it said: the FileNotFoundException went straight out
             // of here, past a window that catches nothing around this, and
             // took the program down with a stack trace in a box.
-            ItWentWrong = Refusals.SomethingNobodyExpected(
+            Work.ItWentWrong = Refusals.SomethingNobodyExpected(
                 "writing the preview", nobodyExpected.Message);
         }
 
         Tell(nameof(ThePreviews));
-        Tell(nameof(ItWentWrong));
+        Work.Tell(nameof(TheWork.ItWentWrong));
     }
 
     /// <summary>
@@ -458,11 +462,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        ItWentWrong = AChosenFileIsGone();
+        Work.ItWentWrong = AChosenFileIsGone();
 
-        if (ItWentWrong is not null)
+        if (Work.ItWentWrong is not null)
         {
-            Tell(nameof(ItWentWrong));
+            Work.Tell(nameof(TheWork.ItWentWrong));
             return null;
         }
 
@@ -478,7 +482,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     break;
 
                 case Outcome<IReadOnlyList<string>>.No refused:
-                    ItWentWrong = refused.Refusal;
+                    Work.ItWentWrong = refused.Refusal;
                     break;
             }
         }
@@ -486,11 +490,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             // The same files as a preview, and the same ways for one of them
             // to have gone since it was chosen.
-            ItWentWrong = Refusals.SomethingNobodyExpected(
+            Work.ItWentWrong = Refusals.SomethingNobodyExpected(
                 "writing the menu to arrange", nobodyExpected.Message);
         }
 
-        Tell(nameof(ItWentWrong));
+        Work.Tell(nameof(TheWork.ItWentWrong));
 
         return page;
     }
@@ -632,7 +636,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // writing disc 2, and two programs asking one busy drive is how the
         // window froze that night. Remembered instead, and looked at once the
         // work is done.
-        if (IsWorking)
+        if (Work.IsWorking)
         {
             _aDiscMovedMeanwhile = true;
             return;
@@ -681,7 +685,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // What is on the window decides the size when that was asked for,
         // and then a blank going into the tray is not a reason to move it.
         if (WhatTheDrivesMean.TheSizeToStartFrom(
-                drives, _medium, _theSizeWasChosen || _theSizeFollowsWhatIsOnIt, IsWorking)
+                drives, _medium, _theSizeWasChosen || _theSizeFollowsWhatIsOnIt, Work.IsWorking)
             is Medium found)
         {
             // Not through the setter, which would count as a person choosing
@@ -895,7 +899,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// on purpose, since somebody who has not added a game yet has not done
     /// anything wrong.
     /// </remarks>
-    public bool CanMakeIt => WhyNot is null && Games.Count > 0 && !IsWorking;
+    public bool CanMakeIt => WhyNot is null && Games.Count > 0 && !Work.IsWorking;
 
     /// <summary>
     /// What the window can do about the refusal it is showing, or nothing.
@@ -1147,7 +1151,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // Nor with nothing on the window, when there is nothing to choose a
         // size for: every size refuses an empty disc, and the answer to that
         // was the largest there is.
-        if (!_theSizeFollowsWhatIsOnIt || IsWorking || _games.Count == 0)
+        if (!_theSizeFollowsWhatIsOnIt || Work.IsWorking || _games.Count == 0)
         {
             return;
         }
@@ -1611,7 +1615,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// used rewritables wants them blank again, and until now the only way to
     /// erase one was to be half way through a burn and be asked.
     /// </remarks>
-    public bool CanErase => !IsWorking && Drives.Any(each => each.ErasingWouldHelp);
+    public bool CanErase => !Work.IsWorking && Drives.Any(each => each.ErasingWouldHelp);
 
     /// <summary>
     /// Erases a disc, and nothing else. No image, no burn, no set.
@@ -1624,8 +1628,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Func<IReadOnlyList<Recorder>, Task<Recorder?>> whichToErase,
         CancellationToken ct = default)
     {
-        ItWentWrong = null;
-        Tell(nameof(ItWentWrong));
+        Work.ItWentWrong = null;
+        Work.Tell(nameof(TheWork.ItWentWrong));
 
         try
         {
@@ -1646,8 +1650,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // never once shown. And CanErase is !IsWorking, so the button stayed
             // live through the whole wait and a second press started a second
             // run of all of it.
-            IsWorking = true;
-            Tell(nameof(IsWorking));
+            Work.IsWorking = true;
+            Work.Tell(nameof(TheWork.IsWorking));
             Tell(nameof(NothingIsRunning));
             Tell(nameof(TheSizeCanBePicked));
             Tell(nameof(CanStartAgain));
@@ -1660,8 +1664,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             if (couldBe is Outcome<IReadOnlyList<Recorder>>.No nothingToErase)
             {
-                ItWentWrong = nothingToErase.Refusal;
-                Tell(nameof(ItWentWrong));
+                Work.ItWentWrong = nothingToErase.Refusal;
+                Work.Tell(nameof(TheWork.ItWentWrong));
                 return;
             }
 
@@ -1679,8 +1683,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // it, because it is the same act.
             if (await _settling.Erase(chosen, ct) is Refusal why)
             {
-                ItWentWrong = why;
-                Tell(nameof(ItWentWrong));
+                Work.ItWentWrong = why;
+                Work.Tell(nameof(TheWork.ItWentWrong));
                 return;
             }
 
@@ -1694,13 +1698,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // message box, which reads as a crash: that is how
             // "Attempt has been made to use a COM object that does not have
             // a backing class factory" reached Lazar.
-            ItWentWrong = Refusals.SomethingNobodyExpected("erasing the disc", nobodyExpected.Message);
-            Tell(nameof(ItWentWrong));
+            Work.ItWentWrong = Refusals.SomethingNobodyExpected("erasing the disc", nobodyExpected.Message);
+            Work.Tell(nameof(TheWork.ItWentWrong));
         }
         finally
         {
-            IsWorking = false;
-            Tell(nameof(IsWorking));
+            Work.IsWorking = false;
+            Work.Tell(nameof(TheWork.IsWorking));
             Tell(nameof(NothingIsRunning));
             Tell(nameof(TheSizeCanBePicked));
             Tell(nameof(CanStartAgain));
@@ -1712,9 +1716,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
             await LookAtTheDrives();
         }
     }
-
-    /// <summary>Whether a build is running right now.</summary>
-    public bool IsWorking { get; private set; }
 
     /// <summary>Whether a disc went in or out while something was running.</summary>
     private bool _aDiscMovedMeanwhile;
@@ -1733,19 +1734,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _aDiscMovedMeanwhile = false;
         await LookAtTheDrives();
     }
-
-    /// <summary>
-    /// What the build is doing, in the words the build itself used.
-    /// </summary>
-    /// <remarks>
-    /// Passed straight through rather than reworded here. The step knows what
-    /// it is doing and this does not, and a window that invents its own account
-    /// of somebody else's work is a window that will one day be wrong about it.
-    /// </remarks>
-    public string Doing { get; private set; } = string.Empty;
-
-    /// <summary>How far along, from nothing to one.</summary>
-    public double HowFar { get; private set; }
 
     /// <summary>What the last build produced, or null when none has.</summary>
     public BuiltDiscs? Made { get; private set; }
@@ -1837,8 +1825,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return;
         }
 
-        Doing = "Deleting the disc folder";
-        Tell(nameof(Doing));
+        Work.Doing = "Deleting the disc folder";
+        Work.Tell(nameof(TheWork.Doing));
 
         List<string> stayed = [];
 
@@ -1910,8 +1898,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return;
         }
 
-        Doing = "Deleting what the earlier build left";
-        Tell(nameof(Doing));
+        Work.Doing = "Deleting what the earlier build left";
+        Work.Tell(nameof(TheWork.Doing));
 
         List<string> stayed = [];
 
@@ -1964,9 +1952,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         AboutTheImage = AboutTheImage is null ? says : AboutTheImage + " " + says;
         Tell(nameof(AboutTheImage));
     }
-
-    /// <summary>Why the last build stopped, or null when it did not.</summary>
-    public Refusal? ItWentWrong { get; private set; }
 
     /// <summary>
     /// Makes the discs.
@@ -2104,12 +2089,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         _stopping!.Cancel();
 
-        lock (_oneAtATime)
+        lock (Work.OneAtATime)
         {
-            Doing = "Stopping, and deleting what was built";
+            Work.Doing = "Stopping, and deleting what was built";
         }
 
-        Tell(nameof(Doing));
+        Work.Tell(nameof(TheWork.Doing));
         Tell(nameof(CanStopTheBuild));
     }
 
@@ -2126,14 +2111,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // named rather than met half way through a build.
         if (AChosenFileIsGone() is Refusal gone)
         {
-            ItWentWrong = gone;
-            Tell(nameof(ItWentWrong));
+            Work.ItWentWrong = gone;
+            Work.Tell(nameof(TheWork.ItWentWrong));
             return;
         }
 
-        IsWorking = true;
+        Work.IsWorking = true;
         Made = null;
-        ItWentWrong = null;
+        Work.ItWentWrong = null;
         AboutTheImage = null;
         TheDiscFoldersWereKept = true;
 
@@ -2146,8 +2131,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         HowTheSetWent = null;
         HowTheSaveWent = null;
         HowTheStopWent = null;
-        HowFar = 0;
-        Doing = "Starting";
+        Work.HowFar = 0;
+        Work.Doing = "Starting";
 
         // Stopped by the Stop button, or by whoever called this and wants
         // it stopped: either is a stop.
@@ -2173,14 +2158,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // looking and the writing happen together.
             bool worth;
 
-            lock (_oneAtATime)
+            lock (Work.OneAtATime)
             {
-                worth = IsWorking;
+                worth = Work.IsWorking;
 
                 if (worth)
                 {
-                    Doing = step.ToString();
-                    HowFar = step.OfSteps == 0 ? 0 : (double)step.Step / step.OfSteps;
+                    Work.Doing = step.ToString();
+                    Work.HowFar = step.OfSteps == 0 ? 0 : (double)step.Step / step.OfSteps;
                 }
             }
 
@@ -2189,8 +2174,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // the build.
             if (worth)
             {
-                Tell(nameof(Doing));
-                Tell(nameof(HowFar));
+                Work.Tell(nameof(TheWork.Doing));
+                Work.Tell(nameof(TheWork.HowFar));
             }
         });
 
@@ -2224,20 +2209,20 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     // one file. Both, every time, because the folder is what
                     // somebody checks and the image is what they burn, and
                     // having to ask for the second one is a step nobody wants.
-                    ItWentWrong = await Images(made, imagesBegun, ct);
+                    Work.ItWentWrong = await Images(made, imagesBegun, ct);
                     Made = made;
 
                     // Only once every image is made, and only then: a
                     // folder deleted before its image was written would be
                     // a build that left nothing.
-                    if (ItWentWrong is null && project.Options.OnlyTheImage)
+                    if (Work.ItWentWrong is null && project.Options.OnlyTheImage)
                     {
                         await LeaveOnlyTheImages(made);
                     }
 
                     // Only once this build is whole. Until then the earlier
                     // one is the only finished disc there is.
-                    if (ItWentWrong is null)
+                    if (Work.ItWentWrong is null)
                     {
                         await ClearAwayWhatWasNotReplaced(before, made);
                     }
@@ -2245,7 +2230,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     break;
 
                 case Outcome<BuiltDiscs>.No stopped:
-                    ItWentWrong = stopped.Refusal;
+                    Work.ItWentWrong = stopped.Refusal;
                     break;
             }
         }
@@ -2273,11 +2258,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             _stopping = null;
 
-            lock (_oneAtATime)
+            lock (Work.OneAtATime)
             {
-                IsWorking = false;
-                Doing = string.Empty;
-                HowFar = 0;
+                Work.IsWorking = false;
+                Work.Doing = string.Empty;
+                Work.HowFar = 0;
             }
 
             Started();
@@ -2359,7 +2344,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// because a disc can be put in after the window opened, and asking the
     /// burning service on every keystroke would make the whole window crawl.
     /// </remarks>
-    public bool CanBurn => TheImages.Count > 0 && !IsWorking;
+    public bool CanBurn => TheImages.Count > 0 && !Work.IsWorking;
 
     /// <summary>Whether pressing Delete would take anything off.</summary>
     /// <remarks>
@@ -2376,7 +2361,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// whatever is picked.
     /// </para>
     /// </remarks>
-    public bool CanTakeSomethingOff => !IsWorking && WhatIsSelected is { IsOnlyToLookAt: false };
+    public bool CanTakeSomethingOff => !Work.IsWorking && WhatIsSelected is { IsOnlyToLookAt: false };
 
     /// <summary>
     /// What the link that clears out the unticked rows says, or nothing when
@@ -2445,7 +2430,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int at = GameOf(_selected);
 
-        if (at < 0 || IsWorking)
+        if (at < 0 || Work.IsWorking)
         {
             return;
         }
@@ -2490,7 +2475,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int at = GameOf(_selected);
 
-        if (at < 0 || IsWorking)
+        if (at < 0 || Work.IsWorking)
         {
             return;
         }
@@ -2533,7 +2518,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int at = GameOf(row);
 
-        if (at < 0 || IsWorking || !row.CanBeEither)
+        if (at < 0 || Work.IsWorking || !row.CanBeEither)
         {
             return;
         }
@@ -2578,7 +2563,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// pointing the output somewhere else mid-burn, is not something to find
     /// out about by trying it.
     /// </remarks>
-    public bool NothingIsRunning => !IsWorking;
+    public bool NothingIsRunning => !Work.IsWorking;
 
     /// <summary>The images sitting in the output folder.</summary>
     public IReadOnlyList<string> TheImages { get; private set; } = [];
@@ -2640,17 +2625,17 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Func<Recorder, Task<bool>> shutTheTray,
         CancellationToken ct = default)
     {
-        if (IsWorking)
+        if (Work.IsWorking)
         {
             return;
         }
 
-        IsWorking = true;
-        ItWentWrong = null;
+        Work.IsWorking = true;
+        Work.ItWentWrong = null;
         HowTheDiscCameOut = null;
         HowTheSetWent = null;
-        Doing = "looking at the drives";
-        HowFar = 0;
+        Work.Doing = "looking at the drives";
+        Work.HowFar = 0;
         Started();
 
         try
@@ -2672,7 +2657,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             switch (await _machine.Burner.Burn(image, onto, saying, ct))
             {
                 case Outcome<BurnedDisc>.No stopped:
-                    ItWentWrong = stopped.Refusal;
+                    Work.ItWentWrong = stopped.Refusal;
                     return;
 
                 case Outcome<BurnedDisc>.Ok(BurnedDisc burned):
@@ -2687,7 +2672,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     if (!await shutTheTray(onto)
                         || await _comingBack.For(onto, said => Say(said, 0), ct) is null)
                     {
-                        ItWentWrong = Refusals.TheDiscWasNotChecked(onto.Drive);
+                        Work.ItWentWrong = Refusals.TheDiscWasNotChecked(onto.Drive);
                         return;
                     }
 
@@ -2714,11 +2699,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
         finally
         {
-            lock (_oneAtATime)
+            lock (Work.OneAtATime)
             {
-                IsWorking = false;
-                Doing = string.Empty;
-                HowFar = 0;
+                Work.IsWorking = false;
+                Work.Doing = string.Empty;
+                Work.HowFar = 0;
             }
 
             Started();
@@ -3050,7 +3035,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         Made = null;
         AboutTheImage = null;
-        ItWentWrong = null;
+        Work.ItWentWrong = null;
         HowTheDiscCameOut = null;
         HowTheSetWent = null;
         HowTheSaveWent = null;
@@ -3061,9 +3046,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // has just gone.
         Notices.Forget();
 
+        Work.Tell(nameof(TheWork.ItWentWrong));
+
         foreach (string gone in new[]
         {
-            nameof(Made), nameof(TheSetToBurn), nameof(AboutTheImage), nameof(ItWentWrong), nameof(HowTheDiscCameOut),
+            nameof(Made), nameof(TheSetToBurn), nameof(AboutTheImage), nameof(HowTheDiscCameOut),
             nameof(HowTheSetWent), nameof(HowTheSaveWent), nameof(WhatDidNotComeBack), nameof(TheImages), nameof(HasAnythingOnIt)
         })
         {
@@ -3125,13 +3112,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Func<int, int, Task<bool>> carryOnFromDisc,
         CancellationToken ct = default)
     {
-        if (IsWorking || images.Count == 0)
+        if (Work.IsWorking || images.Count == 0)
         {
             return;
         }
 
-        IsWorking = true;
-        ItWentWrong = null;
+        Work.IsWorking = true;
+        Work.ItWentWrong = null;
         HowTheDiscCameOut = null;
         HowTheSetWent = null;
         Started();
@@ -3175,7 +3162,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             if (drive is null)
             {
-                stopped = ItWentWrong?.Headline ?? "no drive was chosen";
+                stopped = Work.ItWentWrong?.Headline ?? "no drive was chosen";
                 return;
             }
 
@@ -3217,7 +3204,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                         // not. The sentence somebody reads is the refusal's
                         // own, which names the drive and the disc in it.
                         case Outcome<Recorder>.No refused:
-                            ItWentWrong = refused.Refusal;
+                            Work.ItWentWrong = refused.Refusal;
                             stopped = refused.Refusal.Headline;
                             return;
                     }
@@ -3231,7 +3218,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 switch (await _machine.Burner.Burn(images[at], drive, saying, ct))
                 {
                     case Outcome<BurnedDisc>.No refused:
-                        ItWentWrong = refused.Refusal;
+                        Work.ItWentWrong = refused.Refusal;
                         stopped = refused.Refusal.Headline;
                         return;
                 }
@@ -3249,7 +3236,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 if (!await shutTheTray(drive)
                     || await _comingBack.For(drive, said => Say(where.Saying(said), 0), ct) is null)
                 {
-                    ItWentWrong = Refusals.TheDiscWasNotChecked(drive.Drive);
+                    Work.ItWentWrong = Refusals.TheDiscWasNotChecked(drive.Drive);
                     stopped = "the disc could not be read back";
                     return;
                 }
@@ -3279,11 +3266,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             HowTheSetWent = new TheSetSoFar(written, images.Count, stopped, broughtForward);
 
-            lock (_oneAtATime)
+            lock (Work.OneAtATime)
             {
-                IsWorking = false;
-                Doing = string.Empty;
-                HowFar = 0;
+                Work.IsWorking = false;
+                Work.Doing = string.Empty;
+                Work.HowFar = 0;
             }
 
             TellHowTheBurnWent();
@@ -3350,7 +3337,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         if (settled is Settled.No refused)
         {
-            ItWentWrong = refused.Why;
+            Work.ItWentWrong = refused.Why;
         }
 
         return (settled as Settled.ThisOne)?.Drive;
@@ -3365,7 +3352,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         if (settled is Outcome<Recorder>.No refused)
         {
-            ItWentWrong = refused.Refusal;
+            Work.ItWentWrong = refused.Refusal;
         }
 
         return settled is Outcome<Recorder>.Ok(Recorder ready) ? ready : null;
@@ -3404,7 +3391,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // The disc is written, and that is all that can honestly be
                 // said about it.
                 HowTheDiscCameOut = null;
-                ItWentWrong = refused.Refusal;
+                Work.ItWentWrong = refused.Refusal;
                 break;
         }
 
@@ -3434,21 +3421,21 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         bool worth;
 
-        lock (_oneAtATime)
+        lock (Work.OneAtATime)
         {
-            worth = IsWorking;
+            worth = Work.IsWorking;
 
             if (worth)
             {
-                Doing = doing;
-                HowFar = far;
+                Work.Doing = doing;
+                Work.HowFar = far;
             }
         }
 
         if (worth)
         {
-            Tell(nameof(Doing));
-            Tell(nameof(HowFar));
+            Work.Tell(nameof(TheWork.Doing));
+            Work.Tell(nameof(TheWork.HowFar));
         }
     }
 
@@ -3835,11 +3822,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
 
     /// <summary>Whether the picked row's game can go one place up.</summary>
-    public bool CanMoveTheGameUp => !IsWorking && GameOf(_selected) > 0;
+    public bool CanMoveTheGameUp => !Work.IsWorking && GameOf(_selected) > 0;
 
     /// <summary>Whether the picked row's game can go one place down.</summary>
     public bool CanMoveTheGameDown =>
-        !IsWorking && GameOf(_selected) is int at && at >= 0 && at < _tree.Count - 1;
+        !Work.IsWorking && GameOf(_selected) is int at && at >= 0 && at < _tree.Count - 1;
 
     /// <summary>
     /// Where the picked row is among the things it can change places with,
@@ -3873,11 +3860,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         [.. _tree[game].EveryThing().Where(each => each.What == TheTreeOfWhatGoesOn.AnAddOn)];
 
     /// <summary>Whether what is picked can go one place up.</summary>
-    public bool CanMoveThePickedUp => !IsWorking && WhereThePickedIs().At > 0;
+    public bool CanMoveThePickedUp => !Work.IsWorking && WhereThePickedIs().At > 0;
 
     /// <summary>Whether what is picked can go one place down.</summary>
     public bool CanMoveThePickedDown =>
-        !IsWorking && WhereThePickedIs() is var (at, of) && at >= 0 && at < of - 1;
+        !Work.IsWorking && WhereThePickedIs() is var (at, of) && at >= 0 && at < of - 1;
 
     /// <summary>
     /// Whether anything on the window has an order that could be another
@@ -3915,7 +3902,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         (int from, int of) = WhereThePickedIs();
         int to = from + Math.Sign(by);
 
-        if (IsWorking || by == 0 || from < 0 || to < 0 || to >= of)
+        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= of)
         {
             return null;
         }
@@ -3927,7 +3914,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// Whether there is anything to sort: two games or more, and nothing
     /// running. The list of ways shows only then.
     /// </summary>
-    public bool CanSortTheGames => !IsWorking && _tree.Count > 1;
+    public bool CanSortTheGames => !Work.IsWorking && _tree.Count > 1;
 
     /// <summary>Every way to put the games in order, for the list.</summary>
     public IReadOnlyList<AWayToSort> TheWaysToSort { get; } = AWayToSort.All;
@@ -3948,7 +3935,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// answer is to sort, because that is what was just chosen.
     /// </remarks>
     public AQuestion? WhatSortingWouldLose(HowToSort how) =>
-        !IsWorking && _theOrderIsSomebodysOwn && !InOrder(TheGamesInOrder(how))
+        !Work.IsWorking && _theOrderIsSomebodysOwn && !InOrder(TheGamesInOrder(how))
             ? new AQuestion(
                 "Sort the games, and lose the order you put them in?",
                 "You moved games into an order of your own. Sorting replaces it, and the only way back is to "
@@ -3969,7 +3956,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int from = GameOf(moved);
 
-        if (IsWorking || TheOrderWith(from, GameOf(onto), after) is not int[] order)
+        if (Work.IsWorking || TheOrderWith(from, GameOf(onto), after) is not int[] order)
         {
             return null;
         }
@@ -4086,7 +4073,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         // Only what has an order is carried at all. The window never starts
         // a drag from anything else, and this does not lean on that.
-        if (IsWorking || !HasAnOrder(carried) || over is null || GameOf(carried) < 0 || GameOf(over) < 0)
+        if (Work.IsWorking || !HasAnOrder(carried) || over is null || GameOf(carried) < 0 || GameOf(over) < 0)
         {
             return false;
         }
@@ -4146,7 +4133,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         int from = GameOf(_selected);
         int to = from + Math.Sign(by);
 
-        if (IsWorking || by == 0 || from < 0 || to < 0 || to >= _tree.Count)
+        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= _tree.Count)
         {
             return null;
         }
@@ -4169,7 +4156,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int[] order = TheGamesInOrder(how);
 
-        if (IsWorking || InOrder(order))
+        if (Work.IsWorking || InOrder(order))
         {
             return null;
         }
@@ -4688,21 +4675,21 @@ public sealed class MakeADisc : INotifyPropertyChanged
             {
                 bool worth;
 
-                lock (_oneAtATime)
+                lock (Work.OneAtATime)
                 {
-                    worth = IsWorking;
+                    worth = Work.IsWorking;
 
                     if (worth)
                     {
-                        Doing = TheImageOf.BeingWritten(disc, step);
-                        HowFar = step.HowFar;
+                        Work.Doing = TheImageOf.BeingWritten(disc, step);
+                        Work.HowFar = step.HowFar;
                     }
                 }
 
                 if (worth)
                 {
-                    Tell(nameof(Doing));
-                    Tell(nameof(HowFar));
+                    Work.Tell(nameof(TheWork.Doing));
+                    Work.Tell(nameof(TheWork.HowFar));
                 }
             });
 
@@ -4771,7 +4758,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(CanErase));
         LookForImages();
 
-        Tell(nameof(IsWorking));
+        Work.Tell(nameof(TheWork.IsWorking));
         Tell(nameof(NothingIsRunning));
         Tell(nameof(TheSizeCanBePicked));
         Tell(nameof(CanStartAgain));
@@ -4779,11 +4766,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(HowTheSaveWent));
         Tell(nameof(CanTakeSomethingOff));
         TellHowTheOrderCanChange();
-        Tell(nameof(Doing));
-        Tell(nameof(HowFar));
+        Work.Tell(nameof(TheWork.Doing));
+        Work.Tell(nameof(TheWork.HowFar));
         Tell(nameof(Made));
         Tell(nameof(TheSetToBurn));
-        Tell(nameof(ItWentWrong));
+        Work.Tell(nameof(TheWork.ItWentWrong));
         Tell(nameof(CanMakeIt));
         Tell(nameof(CanBurn));
         Tell(nameof(CanPreview));

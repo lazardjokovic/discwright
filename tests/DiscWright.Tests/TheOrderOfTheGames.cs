@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -697,7 +698,9 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[1];
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard700 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard700;
+        screen.Work.PropertyChanged += heard700;
 
         screen.MoveTheGame(-1);
 
@@ -717,7 +720,9 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard720 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard720;
+        screen.Work.PropertyChanged += heard720;
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
 
@@ -873,7 +878,9 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = HollowKnightWithItsUpdates();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard876 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard876;
+        screen.Work.PropertyChanged += heard876;
 
         screen.WhatIsSelected = TheAddOnRows(screen)[0];
 
@@ -888,13 +895,15 @@ public class TheOrderOfTheGames
         // What a window would read when told, after the move: it went down
         // one, so now it can go up.
         List<bool> read = [];
-        screen.PropertyChanged += (_, moved) =>
+        PropertyChangedEventHandler heard891 = (_, moved) =>
         {
             if (moved.PropertyName == nameof(MakeADisc.CanMoveThePickedUp))
             {
                 read.Add(screen.CanMoveThePickedUp);
             }
         };
+        screen.PropertyChanged += heard891;
+        screen.Work.PropertyChanged += heard891;
 
         screen.MoveThePicked(1);
 
@@ -1185,7 +1194,9 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
         List<string> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName!);
+        PropertyChangedEventHandler heard1188 = (_, changed) => told.Add(changed.PropertyName!);
+        screen.PropertyChanged += heard1188;
+        screen.Work.PropertyChanged += heard1188;
 
         Assert.Null(screen.MoveTheGameTo(screen.WhatGoesOnIt[moved], screen.WhatGoesOnIt[onto], after));
 

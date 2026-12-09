@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Menu;
@@ -277,7 +278,9 @@ public class SeeingTheMenuFirst
         screen.Add(AGame("Hollow Knight"));
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard280 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard280;
+        screen.Work.PropertyChanged += heard280;
 
         screen.PreviewTheMenu(Look);
 
@@ -299,19 +302,21 @@ public class SeeingTheMenuFirst
         screen.Artwork.DiscIcon = icon;
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard302 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard302;
+        screen.Work.PropertyChanged += heard302;
 
         screen.PreviewTheMenu(Look);
 
-        Assert.Equal(Refusals.ThatChosenFileIsNotThere("disc icon", icon), screen.ItWentWrong, new SameWords());
-        Assert.Equal("The disc icon is not where it was chosen from", screen.ItWentWrong?.Headline);
-        Assert.Contains(icon + " is not there any more.", screen.ItWentWrong?.Because, StringComparison.Ordinal);
-        Assert.DoesNotContain("not accounted for", screen.ItWentWrong?.Because, StringComparison.Ordinal);
+        Assert.Equal(Refusals.ThatChosenFileIsNotThere("disc icon", icon), screen.Work.ItWentWrong, new SameWords());
+        Assert.Equal("The disc icon is not where it was chosen from", screen.Work.ItWentWrong?.Headline);
+        Assert.Contains(icon + " is not there any more.", screen.Work.ItWentWrong?.Because, StringComparison.Ordinal);
+        Assert.DoesNotContain("not accounted for", screen.Work.ItWentWrong?.Because, StringComparison.Ordinal);
 
         // Nothing written, and the window told both ways.
         Assert.Equal(0, preview.Written);
         Assert.Empty(screen.ThePreviews);
-        Assert.Contains(nameof(MakeADisc.ItWentWrong), told);
+        Assert.Contains(nameof(TheWork.ItWentWrong), told);
         Assert.Contains(nameof(MakeADisc.ThePreviews), told);
     }
 
@@ -326,15 +331,42 @@ public class SeeingTheMenuFirst
         screen.MusicAndExtras.Manual = manual;
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard329 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard329;
+        screen.Work.PropertyChanged += heard329;
 
         await screen.MakeIt();
 
-        Assert.Equal("The manual is not where it was chosen from", screen.ItWentWrong?.Headline);
+        Assert.Equal("The manual is not where it was chosen from", screen.Work.ItWentWrong?.Headline);
         Assert.Null(screen.Made);
-        Assert.False(screen.IsWorking);
-        Assert.DoesNotContain(nameof(MakeADisc.IsWorking), told);
-        Assert.Contains(nameof(MakeADisc.ItWentWrong), told);
+        Assert.False(screen.Work.IsWorking);
+        Assert.DoesNotContain(nameof(TheWork.IsWorking), told);
+        Assert.Contains(nameof(TheWork.ItWentWrong), told);
+    }
+
+    [Fact]
+    public async Task Starting_a_new_disc_takes_the_refusal_away_and_the_window_hears()
+    {
+        // Found by the faults on 9 December 2026, when what went wrong moved
+        // into the work: nothing checked that Start a new disc said the
+        // refusal had gone, so the window would have gone on showing a
+        // reason about a disc that no longer existed.
+        const string manual = @"D:\Old place\Manual.pdf";
+        MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(manual));
+        screen.OutputFolder = @"C:\out";
+        screen.Add(AGame("Hollow Knight"));
+        screen.Label = "HOLLOW KNIGHT";
+        screen.MusicAndExtras.Manual = manual;
+        await screen.MakeIt();
+        Assert.NotNull(screen.Work.ItWentWrong);
+
+        List<string> told = [];
+        screen.Work.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+
+        screen.StartAgain();
+
+        Assert.Null(screen.Work.ItWentWrong);
+        Assert.Contains(nameof(TheWork.ItWentWrong), told);
     }
 
     [Fact]
@@ -383,7 +415,9 @@ public class SeeingTheMenuFirst
         Assert.Null(game.Inside[0].WhatItCouldBe);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard386 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard386;
+        screen.Work.PropertyChanged += heard386;
 
         screen.SwapWhatItIs(manual);
 
@@ -571,7 +605,7 @@ public class SeeingTheMenuFirst
         screen.PreviewTheMenu(Look);
 
         Assert.Empty(screen.ThePreviews);
-        Assert.NotNull(screen.ItWentWrong);
+        Assert.NotNull(screen.Work.ItWentWrong);
     }
 
     /// <summary>A preview that works once and refuses after that.</summary>
@@ -614,7 +648,7 @@ public class SeeingTheMenuFirst
 
         screen.PreviewTheMenu(Look);
 
-        Refusal said = Assert.IsType<Refusal>(screen.ItWentWrong);
+        Refusal said = Assert.IsType<Refusal>(screen.Work.ItWentWrong);
         Assert.Contains("writing the preview", said.Headline, StringComparison.Ordinal);
         Assert.Empty(screen.ThePreviews);
     }
@@ -937,7 +971,9 @@ public class SeeingTheMenuFirst
     {
         MakeADisc screen = TheScreen();
         List<string> changed = [];
-        screen.PropertyChanged += (_, what) => changed.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard940 = (_, what) => changed.Add(what.PropertyName ?? string.Empty);
+        screen.PropertyChanged += heard940;
+        screen.Work.PropertyChanged += heard940;
 
         Assert.False(screen.CanPreview);
 

@@ -845,7 +845,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_screen.ItWentWrong is Refusal refusal)
+        if (_screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
         }
@@ -1047,7 +1047,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_screen.ItWentWrong is Refusal refusal)
+        if (_screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
             return;
@@ -1109,7 +1109,7 @@ public partial class MainWindow : Window
         // the buttons that stays, rather than a box that is gone at OK. A
         // set's line already carries the reason it stopped, so a refusal is
         // explained on its own only for a disc burned on its own.
-        if (_screen.HowTheSetWent is null && _screen.ItWentWrong is Refusal refusal)
+        if (_screen.HowTheSetWent is null && _screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
         }
@@ -1223,7 +1223,7 @@ public partial class MainWindow : Window
             System.Windows.Input.Mouse.OverrideCursor = null;
         }
 
-        if (_screen.ItWentWrong is Refusal refusal)
+        if (_screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
             return;
@@ -1347,7 +1347,7 @@ public partial class MainWindow : Window
             System.Windows.Input.Mouse.OverrideCursor = null;
         }
 
-        if (_screen.ItWentWrong is Refusal refusal)
+        if (_screen.Work.ItWentWrong is Refusal refusal)
         {
             Explain(refusal);
             return;

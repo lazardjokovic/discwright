@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Xml.Linq;
 
 using DiscWright.Core;
@@ -84,7 +85,7 @@ public class StoppingFromTheWindow
         screen.StopTheBuild();
 
         Assert.Null(screen.HowTheStopWent);
-        Assert.False(screen.IsWorking);
+        Assert.False(screen.Work.IsWorking);
     }
 
     // ------------------------------------------------- stopped in the building
@@ -96,15 +97,17 @@ public class StoppingFromTheWindow
         MakeADisc screen = TheScreen(builder);
         List<string> doing = [];
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) =>
+        PropertyChangedEventHandler heard99 = (_, moved) =>
         {
             told.Add(moved.PropertyName!);
 
-            if (moved.PropertyName == nameof(MakeADisc.Doing))
+            if (moved.PropertyName == nameof(TheWork.Doing))
             {
-                doing.Add(screen.Doing);
+                doing.Add(screen.Work.Doing);
             }
         };
+        screen.PropertyChanged += heard99;
+        screen.Work.PropertyChanged += heard99;
 
         Task building = screen.MakeIt();
         await builder.Started.Task;
@@ -112,7 +115,7 @@ public class StoppingFromTheWindow
         screen.StopTheBuild();
 
         // At once, before the build has answered: the press was heard.
-        Assert.Equal("Stopping, and deleting what was built", screen.Doing);
+        Assert.Equal("Stopping, and deleting what was built", screen.Work.Doing);
         Assert.False(screen.CanStopTheBuild);
         Assert.Null(screen.WhatStoppingWouldLose());
 
@@ -120,12 +123,12 @@ public class StoppingFromTheWindow
 
         Assert.Equal("The build was stopped, and what it had written was deleted.", screen.HowTheStopWent);
         Assert.Null(screen.Made);
-        Assert.Null(screen.ItWentWrong);
-        Assert.False(screen.IsWorking);
+        Assert.Null(screen.Work.ItWentWrong);
+        Assert.False(screen.Work.IsWorking);
         Assert.True(screen.CanMakeIt);
         Assert.Contains("Stopping, and deleting what was built", doing);
 
-        foreach (string named in new[] { nameof(MakeADisc.CanStopTheBuild), nameof(MakeADisc.HowTheStopWent), nameof(MakeADisc.Doing) })
+        foreach (string named in new[] { nameof(MakeADisc.CanStopTheBuild), nameof(MakeADisc.HowTheStopWent), nameof(TheWork.Doing) })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
         }
@@ -214,7 +217,7 @@ public class StoppingFromTheWindow
 
         Assert.Equal("The build was stopped, and what it had written was deleted.", screen.HowTheStopWent);
         Assert.Null(screen.Made);
-        Assert.False(screen.IsWorking);
+        Assert.False(screen.Work.IsWorking);
     }
 
     [Fact]
@@ -268,7 +271,7 @@ public class StoppingFromTheWindow
 
         await Ended(screen.MakeIt());
 
-        Assert.NotNull(screen.ItWentWrong);
+        Assert.NotNull(screen.Work.ItWentWrong);
         Assert.Null(screen.HowTheStopWent);
         Assert.Empty(remover.Folders);
         Assert.Empty(remover.Images);
@@ -287,7 +290,7 @@ public class StoppingFromTheWindow
         await Ended(building);
 
         Assert.NotNull(screen.HowTheStopWent);
-        Assert.False(screen.IsWorking);
+        Assert.False(screen.Work.IsWorking);
     }
 
     // ---------------------------------------------------------------- the window
