@@ -30,6 +30,23 @@ public sealed class DiscBuilder(
     : IBuildDiscs
 {
     /// <summary>
+    /// The one time every file of a build is stamped with.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// One clock for both files that carry a time, so that a test which fixes
+    /// it fixes both. Until December 2026 the set file read the wall clock
+    /// itself, and no test could pin down what a set comes out with.
+    /// </para>
+    /// <para>
+    /// The machine's own time is right for both. The set file prints it as
+    /// given, because a person reads it; the project file turns it into UTC
+    /// itself, whatever it is handed.
+    /// </para>
+    /// </remarks>
+    private DateTimeOffset Now() => (now ?? (() => DateTimeOffset.Now))();
+
+    /// <summary>
     /// The steps, in the order they have to run.
     /// </summary>
     /// <remarks>
@@ -244,7 +261,7 @@ public sealed class DiscBuilder(
 
         writer.WriteText(
             System.IO.Path.Combine(outputFolder, TheProjectAsJson.FileName),
-            TheProjectAsJson.Of(project, madeBy, medium.Key, outputFolder, (now ?? (() => DateTimeOffset.UtcNow))()));
+            TheProjectAsJson.Of(project, madeBy, medium.Key, outputFolder, Now()));
     }
 
     private async Task<Outcome<BuiltDiscs>> Make(
@@ -355,7 +372,7 @@ public sealed class DiscBuilder(
             writer.WriteText(
                 System.IO.Path.Combine(disc.Folder, SetManifest.FileName),
                 SetManifest.For(
-                    project.Label, entries, disc.Number, made.Count, medium.Name, DateTimeOffset.Now, joins,
+                    project.Label, entries, disc.Number, made.Count, medium.Name, Now(), joins,
                     WhatWouldBeMade.TheGamesOnASet(project, layout)));
         }
     }

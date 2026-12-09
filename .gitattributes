@@ -23,3 +23,5 @@
 *.pdf  binary
 *.iso  binary
 *.ttf  binary
+*.wav  binary
+*.mp3  binary
