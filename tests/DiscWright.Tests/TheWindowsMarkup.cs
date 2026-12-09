@@ -1672,7 +1672,7 @@ public class TheWindowsMarkup
     }
 
     [Theory]
-    [InlineData("EraseADisc", "{Binding CanErase}")]
+    [InlineData("EraseADisc", "{Binding Erasing.CanErase}")]
     [InlineData("BurnIt", "{Binding CanBurn}")]
     [InlineData("PreviewTheMenu", "{Binding CanPreview}")]
     public void A_button_that_touches_a_disc_is_dead_when_it_cannot_be_pressed(string id, string bound)
