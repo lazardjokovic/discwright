@@ -1365,7 +1365,7 @@ public class TheWindowChecksItself
                 : Screen.InTheDrives.Drives[(which - 1) % Screen.InTheDrives.Drives.Count];
 
         internal void EraseOne() =>
-            Screen.EraseADisc(WhicheverCouldBeErased).GetAwaiter().GetResult();
+            Screen.Erasing.EraseADisc(WhicheverCouldBeErased).GetAwaiter().GetResult();
 
         /// <summary>
         /// Opens a project file, with everything a project file can carry on

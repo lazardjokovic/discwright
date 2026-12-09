@@ -144,9 +144,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => _medium,
             () => _theSizeWasChosen || _theSizeFollowsWhatIsOnIt,
             TheDrivesSay,
-            () => Tell(nameof(CanErase)),
+            // Made just below, and never asked before the window opens and
+            // looks at the drives, so it is always there by then.
+            () => Erasing!.TellCanErase(),
             Reconsider,
             TheDrivesSaid);
+        Erasing = new ErasingADisc(Work, _settling, () => InTheDrives.Drives, Say, TheRunChanged, InTheDrives.LookAgainNow);
         Blanks = new TheBlanksOwned(machine.Blanks, () => Medium, () => _discsItWillTake, Reconsider);
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
@@ -225,6 +228,26 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <see cref="TheDrives"/>.
     /// </summary>
     public TheDrives InTheDrives { get; }
+
+    /// <summary>
+    /// Erasing a disc on its own. An area of its own; see
+    /// <see cref="ErasingADisc"/>.
+    /// </summary>
+    public ErasingADisc Erasing { get; }
+
+    /// <summary>
+    /// What the screen says when an erase starts or stops: every button a
+    /// run holds back is judged again.
+    /// </summary>
+    private void TheRunChanged()
+    {
+        Tell(nameof(NothingIsRunning));
+        Tell(nameof(TheSizeCanBePicked));
+        Tell(nameof(CanStartAgain));
+        Tell(nameof(CanSaveItForLater));
+        Tell(nameof(CanTakeSomethingOff));
+        TellHowTheOrderCanChange();
+    }
 
     /// <summary>
     /// The size the discs in the drives suggest, taken while nobody has
@@ -1243,116 +1266,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         get => Options.StartHere;
         set => Switch(Options with { StartHere = value });
-    }
-
-    /// <summary>
-    /// Whether there is a disc that erasing would make usable, and nothing
-    /// else going on.
-    /// </summary>
-    /// <remarks>
-    /// Nothing to do with having a disc to write. Somebody with a drawer of
-    /// used rewritables wants them blank again, and until now the only way to
-    /// erase one was to be half way through a burn and be asked.
-    /// </remarks>
-    public bool CanErase => !Work.IsWorking && InTheDrives.Drives.Any(each => each.ErasingWouldHelp);
-
-    /// <summary>
-    /// Erases a disc, and nothing else. No image, no burn, no set.
-    /// </summary>
-    /// <remarks>
-    /// The disc is named by whoever asks, because which disc gets wiped is
-    /// never a choice to make on somebody's behalf.
-    /// </remarks>
-    public async Task EraseADisc(
-        Func<IReadOnlyList<Recorder>, Task<Recorder?>> whichToErase,
-        CancellationToken ct = default)
-    {
-        Work.ItWentWrong = null;
-        Work.Tell(nameof(TheWork.ItWentWrong));
-
-        try
-        {
-            // Inside the catch-all, and that is the fix rather than a tidy-up.
-            //
-            // Asking the drives what they are holding is a pile of COM calls,
-            // and it sat out here where nothing caught anything. So the box
-            // reading "Attempt has been made to use a COM object that does not
-            // have a backing class factory" arrived before a single thing had
-            // been erased, from the sentence below rather than from the erase
-            // the catch-all was written for.
-            // BEFORE THE ASKING, NOT AFTER THE CHOOSING, and that is two
-            // faults rather than tidiness.
-            //
-            // Say drops anything said while this is false, so the
-            // "waiting for the drive" that the settling says on the line below was
-            // thrown away every time: the one sentence written for this moment,
-            // never once shown. And CanErase is !IsWorking, so the button stayed
-            // live through the whole wait and a second press started a second
-            // run of all of it.
-            Work.IsWorking = true;
-            Work.Tell(nameof(TheWork.IsWorking));
-            Tell(nameof(NothingIsRunning));
-            Tell(nameof(TheSizeCanBePicked));
-            Tell(nameof(CanStartAgain));
-            Tell(nameof(CanSaveItForLater));
-            Tell(nameof(CanTakeSomethingOff));
-            TellHowTheOrderCanChange();
-            Tell(nameof(CanErase));
-
-            Outcome<IReadOnlyList<Recorder>> couldBe = await _settling.WhichCouldBeErased(ct);
-
-            if (couldBe is Outcome<IReadOnlyList<Recorder>>.No nothingToErase)
-            {
-                Work.ItWentWrong = nothingToErase.Refusal;
-                Work.Tell(nameof(TheWork.ItWentWrong));
-                return;
-            }
-
-            // Either there was nothing to choose between, which cannot happen
-            // past the refusal above, or somebody closed the question, which
-            // erases nothing. Closing it is an answer and not a fault, so
-            // there is nothing to say about it.
-            if (couldBe is not Outcome<IReadOnlyList<Recorder>>.Ok(IReadOnlyList<Recorder> could)
-                || await whichToErase(could) is not Recorder chosen)
-            {
-                return;
-            }
-
-            // The same erase a burn offers, with the same words in front of
-            // it, because it is the same act.
-            if (await _settling.Erase(chosen, ct) is Refusal why)
-            {
-                Work.ItWentWrong = why;
-                Work.Tell(nameof(TheWork.ItWentWrong));
-                return;
-            }
-
-            Say($"{chosen.Drive} is blank again", 1);
-        }
-        catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
-        {
-            // Anything that gets this far is something nobody wrote a
-            // sentence for, and it still has to reach the window as an
-            // answer. Letting it out turns into raw exception text in a
-            // message box, which reads as a crash: that is how
-            // "Attempt has been made to use a COM object that does not have
-            // a backing class factory" reached Lazar.
-            Work.ItWentWrong = Refusals.SomethingNobodyExpected("erasing the disc", nobodyExpected.Message);
-            Work.Tell(nameof(TheWork.ItWentWrong));
-        }
-        finally
-        {
-            Work.IsWorking = false;
-            Work.Tell(nameof(TheWork.IsWorking));
-            Tell(nameof(NothingIsRunning));
-            Tell(nameof(TheSizeCanBePicked));
-            Tell(nameof(CanStartAgain));
-            Tell(nameof(CanSaveItForLater));
-            Tell(nameof(CanTakeSomethingOff));
-            TellHowTheOrderCanChange();
-            Tell(nameof(CanErase));
-            await InTheDrives.LookAgainNow();
-        }
     }
 
     /// <summary>What the last build produced, or null when none has.</summary>
@@ -4374,7 +4287,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     private void Started()
     {
-        Tell(nameof(CanErase));
+        Erasing.TellCanErase();
         LookForImages();
 
         Work.Tell(nameof(TheWork.IsWorking));

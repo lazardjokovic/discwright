@@ -831,7 +831,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            await _screen.EraseADisc(WhichToErase);
+            await _screen.Erasing.EraseADisc(WhichToErase);
         }
         catch (Exception wrong)
         {

@@ -1627,7 +1627,7 @@
                     <Button Content="Erase a disc"
                             Style="{StaticResource Ordinary}"
                             Margin="0,0,10,0"
-                            IsEnabled="{Binding CanErase}"
+                            IsEnabled="{Binding Erasing.CanErase}"
                             Click="EraseADisc"
                             AutomationProperties.AutomationId="EraseADisc" />
 

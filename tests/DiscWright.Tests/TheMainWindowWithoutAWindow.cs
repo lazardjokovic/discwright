@@ -131,7 +131,7 @@ public class TheMainWindowWithoutAWindow
         Assert.True(window.CanStartAgain);
 
         await window.InTheDrives.LookAtTheDrives();
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // StartAgain refuses while something is running, so a button left lit
         // here is the exact complaint this came from: pressed, and nothing
@@ -1002,7 +1002,7 @@ public class TheMainWindowWithoutAWindow
         Assert.True(window.NothingIsRunning);
 
         await window.InTheDrives.LookAtTheDrives();
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // Adding a game to a disc part way through being written, or pointing
         // the output somewhere else mid-burn, is not a thing to find out
@@ -2443,6 +2443,39 @@ public class TheMainWindowWithoutAWindow
     }
 
     [Fact]
+    public async Task A_build_starting_kills_the_erase_button()
+    {
+        // Found by a planted fault on 9 December 2026, when erasing moved into
+        // its own area: nothing noticed a build starting without the erase
+        // button being judged again, so it stayed lit over a running build.
+        MakeADisc window = New(drives: new ADvdAndAUsedCd());
+        await window.InTheDrives.LookAtTheDrives();
+        Assert.True(window.Erasing.CanErase);
+        window.OutputFolder = @"C:\out";
+        window.Add(AGame("Hollow Knight", 1000));
+        window.Label = "HOLLOW KNIGHT";
+
+        List<(string Name, bool Live)> heard = [];
+        window.Erasing.PropertyChanged += (_, about) =>
+        {
+            if (window.Work.IsWorking)
+            {
+                lock (heard)
+                {
+                    heard.Add((about.PropertyName ?? string.Empty, window.Erasing.CanErase));
+                }
+            }
+        };
+
+        await window.MakeIt();
+
+        lock (heard)
+        {
+            Assert.Contains((nameof(ErasingADisc.CanErase), false), heard);
+        }
+    }
+
+    [Fact]
     public async Task Warns_about_the_disc_in_the_drive_that_would_take_the_burn()
     {
         MakeADisc window = New(drives: new ADvdAndAUsedCd());
@@ -2911,7 +2944,7 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal(amber.Length > 0, window.InTheDrives.TheDiscIsADifferentSize);
 
         // And erasing is offered only for something erasing would help.
-        Assert.Equal(holding == "a used CD-RW", window.CanErase);
+        Assert.Equal(holding == "a used CD-RW", window.Erasing.CanErase);
     }
 
     /// <summary>
@@ -3971,7 +4004,7 @@ public class TheMainWindowWithoutAWindow
 
         await window.InTheDrives.LookAtTheDrives();
 
-        Assert.True(window.CanErase);
+        Assert.True(window.Erasing.CanErase);
     }
 
     [Fact]
@@ -4123,7 +4156,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard4028;
         window.Work.PropertyChanged += heard4028;
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // Erasing takes most of a minute. The buttons have to be dead for that
         // minute, which means saying so before the erase starts rather than
@@ -5566,16 +5599,16 @@ public class TheMainWindowWithoutAWindow
         await window.InTheDrives.LookAtTheDrives();
 
         // A blank one needs no erasing.
-        Assert.False(window.CanErase);
+        Assert.False(window.Erasing.CanErase);
 
         drive.NowHolds(3, false, 0);
         await window.InTheDrives.LookAtTheDrives();
-        Assert.True(window.CanErase);
+        Assert.True(window.Erasing.CanErase);
 
         // A pressed disc cannot be erased however much somebody wants it to.
         drive.NowHolds(1, false, 0);
         await window.InTheDrives.LookAtTheDrives();
-        Assert.False(window.CanErase);
+        Assert.False(window.Erasing.CanErase);
     }
 
     [Fact]
@@ -5585,12 +5618,13 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: drive);
         await window.InTheDrives.LookAtTheDrives();
 
-        Assert.False(window.CanErase);
+        Assert.False(window.Erasing.CanErase);
 
         List<string> told = [];
         PropertyChangedEventHandler heard5498 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         window.PropertyChanged += heard5498;
         window.Work.PropertyChanged += heard5498;
+        window.Erasing.PropertyChanged += heard5498;
 
         drive.NowHolds(3, false, 0);
         await window.InTheDrives.LookAtTheDrives();
@@ -5600,8 +5634,8 @@ public class TheMainWindowWithoutAWindow
         // dead for the rest of the run, with a disc sitting in the drive that
         // it could have erased. Reading the property in a test works without
         // any notification at all, which is why that test passed.
-        Assert.True(window.CanErase);
-        Assert.Contains(nameof(MakeADisc.CanErase), told);
+        Assert.True(window.Erasing.CanErase);
+        Assert.Contains(nameof(ErasingADisc.CanErase), told);
     }
 
     [Fact]
@@ -5618,7 +5652,7 @@ public class TheMainWindowWithoutAWindow
         // code was catching, and that is the whole reason it got out.
         MakeADisc window = New(drives: new ADriveThatComesApart());
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
 
         Refusal said = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Contains("erasing the disc", said.Headline, StringComparison.Ordinal);
@@ -5786,7 +5820,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
         await window.InTheDrives.LookAtTheDrives();
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         Assert.Equal("D:", eraser.Erased);
         Assert.Null(window.Work.ItWentWrong);
@@ -5807,7 +5841,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard5708;
         window.Work.PropertyChanged += heard5708;
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // Strictly between nought and one, which is the only thing that
         // shows the bar moving WHILE it erases. "Greater than nought" was
@@ -5828,7 +5862,7 @@ public class TheMainWindowWithoutAWindow
         // backing class factory" in a message box at the end of an erase:
         // raw exception text, which reads as a crash and says nothing he
         // could act on.
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         Assert.NotNull(window.Work.ItWentWrong);
         Assert.Contains("Something went wrong while erasing", window.Work.ItWentWrong!.Headline, StringComparison.Ordinal);
@@ -5841,7 +5875,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: new AnEraserThatFallsOver());
         await window.InTheDrives.LookAtTheDrives();
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // A window left thinking it is working is one where every button
         // stays dead and nothing says why.
@@ -5865,15 +5899,15 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
         await window.InTheDrives.LookAtTheDrives();
 
-        Assert.True(window.CanErase, "there is a used rewritable in the drive");
+        Assert.True(window.Erasing.CanErase, "there is a used rewritable in the drive");
 
         bool workingWhenAsked = false;
         bool couldPressAgain = true;
 
-        await window.EraseADisc(could =>
+        await window.Erasing.EraseADisc(could =>
         {
             workingWhenAsked = window.Work.IsWorking;
-            couldPressAgain = window.CanErase;
+            couldPressAgain = window.Erasing.CanErase;
 
             return Task.FromResult<Recorder?>(could[0]);
         });
@@ -5894,10 +5928,10 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: new AnEraserThatWorks());
         await window.InTheDrives.LookAtTheDrives();
 
-        await window.EraseADisc(_ => Task.FromResult<Recorder?>(null));
+        await window.Erasing.EraseADisc(_ => Task.FromResult<Recorder?>(null));
 
         Assert.False(window.Work.IsWorking);
-        Assert.True(window.CanErase, "the disc is still there and still worth erasing");
+        Assert.True(window.Erasing.CanErase, "the disc is still there and still worth erasing");
     }
     [Fact]
     public async Task Erases_nothing_when_the_question_is_answered_no()
@@ -5906,7 +5940,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
         await window.InTheDrives.LookAtTheDrives();
 
-        await window.EraseADisc(_ => Task.FromResult<Recorder?>(null));
+        await window.Erasing.EraseADisc(_ => Task.FromResult<Recorder?>(null));
 
         // Which disc gets wiped is never a choice to make on somebody's
         // behalf, and saying no has to mean nothing happened at all.
@@ -5921,7 +5955,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(1, false, 0), eraser: eraser);
         await window.InTheDrives.LookAtTheDrives();
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
 
         // A pressed disc and an empty tray are ordinary. Neither is a fault,
         // and neither may reach somebody as an exception shown raw.
@@ -5937,7 +5971,7 @@ public class TheMainWindowWithoutAWindow
         AnEraserThatWorks eraser = new();
         MakeADisc window = New(drives: slow, eraser: eraser);
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // The same fault as the one that ended a set a disc short: a drive
         // that has not answered yet has no media type, so nothing looks

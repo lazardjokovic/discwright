@@ -236,7 +236,7 @@ public sealed class KeepingALog : IDisposable
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         WhatTheLogHears.Listen(screen, new Into(log));
 
-        await screen.EraseADisc(could => Task.FromResult<Recorder?>(null));
+        await screen.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(null));
 
         // No drives, so nothing to erase: the sentence the window showed,
         // and why.
@@ -250,7 +250,7 @@ public sealed class KeepingALog : IDisposable
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         WhatTheLogHears.Listen(screen, new Into(log));
 
-        await screen.EraseADisc(could => Task.FromResult<Recorder?>(null));
+        await screen.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(null));
 
         // The settling says it is waiting, once, however many times it asks.
         Assert.Equal(1, log.Count(each => each == "Doing: waiting for the drive"));

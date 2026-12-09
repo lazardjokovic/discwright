@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -31,7 +32,7 @@ public class ErasingADiscOnItsOwn
     {
         MakeADisc window = AWindow(new OneBlankDisc());
 
-        await window.EraseADisc(NobodyIsAsked);
+        await window.Erasing.EraseADisc(NobodyIsAsked);
 
         // Which drives were asked, because "there is nothing to erase" about a
         // machine with drives in it is a sentence somebody will argue with.
@@ -67,7 +68,7 @@ public class ErasingADiscOnItsOwn
         // to the pool, a late report from the drive could land on top of
         // "D: is blank again" between its announcement and this listener
         // reading it, which is what happened once in a full suite.
-        await OnTheWindowsThread.Run(() => window.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
+        await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
         List<string> said;
 
@@ -119,7 +120,7 @@ public class ErasingADiscOnItsOwn
         window.PropertyChanged += heard106;
         window.Work.PropertyChanged += heard106;
 
-        await OnTheWindowsThread.Run(() => window.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
+        await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
         List<double> far;
 
@@ -171,7 +172,7 @@ public class ErasingADiscOnItsOwn
         window.PropertyChanged += heard156;
         window.Work.PropertyChanged += heard156;
 
-        await OnTheWindowsThread.Run(() => window.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
+        await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
         List<string> counting;
 
@@ -189,7 +190,7 @@ public class ErasingADiscOnItsOwn
         AnEraserThatWorks eraser = new();
         MakeADisc window = AWindow(new OneUsedRewritable(), eraser);
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(null));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(null));
 
         // Closing the question is an answer. Whatever is on that disc is still
         // on it, and there is nothing to tell anybody.
@@ -202,7 +203,7 @@ public class ErasingADiscOnItsOwn
     {
         MakeADisc window = AWindow(new OneUsedRewritable(), new AnEraserThatRefuses());
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Contains("let go of", why.Headline, StringComparison.Ordinal);
@@ -213,7 +214,7 @@ public class ErasingADiscOnItsOwn
     {
         MakeADisc window = AWindow(new OneUsedRewritable(), new AnEraserThatThrows());
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // Letting it out turns into raw exception text in a message box, which
         // reads as a crash. This is the sentence Lazar got instead.
@@ -227,7 +228,7 @@ public class ErasingADiscOnItsOwn
     {
         MakeADisc window = AWindow(new ADriveThatWillNotAnswer(), new AnEraserThatWorks());
 
-        await window.EraseADisc(NobodyIsAsked);
+        await window.Erasing.EraseADisc(NobodyIsAsked);
 
         // Asking the drives what they are holding is a pile of COM calls, and
         // it used to sit outside the catch-all: the box arrived before a single
@@ -258,7 +259,7 @@ public class ErasingADiscOnItsOwn
         window.PropertyChanged += heard244;
         window.Work.PropertyChanged += heard244;
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         List<string> said;
 
@@ -275,7 +276,13 @@ public class ErasingADiscOnItsOwn
             nameof(TheWork.IsWorking),
             nameof(MakeADisc.NothingIsRunning),
             nameof(MakeADisc.CanStartAgain),
-            nameof(MakeADisc.CanTakeSomethingOff)
+            nameof(MakeADisc.CanTakeSomethingOff),
+
+            // And the two more a run holds back, found missing from this list
+            // by planted faults on 9 December 2026, when erasing moved into
+            // its own area.
+            nameof(MakeADisc.TheSizeCanBePicked),
+            nameof(MakeADisc.CanSaveItForLater)
         ])
         {
             Assert.True(
@@ -287,6 +294,65 @@ public class ErasingADiscOnItsOwn
     }
 
     [Fact]
+    public async Task Judges_its_own_button_as_it_starts_and_as_it_stops()
+    {
+        // Found by planted faults on 9 December 2026, when erasing moved into
+        // its own area: nothing noticed the button not being judged again at
+        // either end. At the start it has to go dead before the question is
+        // asked, or a second press starts a second erase. At the end the look
+        // at the drives usually says it anyway, so this uses drives that will
+        // not answer, where the erase's own word is the only one.
+        List<(string Name, bool Running)> heard = [];
+        MakeADisc window = AWindow(new ADriveThatWillNotAnswer(), new AnEraserThatWorks());
+        window.Erasing.PropertyChanged += (_, about) =>
+        {
+            lock (heard)
+            {
+                heard.Add((about.PropertyName ?? string.Empty, window.Work.IsWorking));
+            }
+        };
+
+        await window.Erasing.EraseADisc(NobodyIsAsked);
+
+        lock (heard)
+        {
+            Assert.Contains((nameof(ErasingADisc.CanErase), true), heard);
+            Assert.Equal((nameof(ErasingADisc.CanErase), false), heard[^1]);
+        }
+    }
+
+    [Fact]
+    public async Task Takes_the_last_refusal_away_as_it_starts()
+    {
+        // Found by a planted fault on 9 December 2026: nothing noticed an
+        // erase leaving the last refusal in place. Here the first erase is
+        // refused, a used disc goes in, and the second is closed without
+        // choosing, which is an answer and says nothing. The refusal about
+        // the blank that was there before has to be gone.
+        ADrawerThatChanges drives = new();
+        MakeADisc window = AWindow(drives, new AnEraserThatWorks());
+        await window.Erasing.EraseADisc(NobodyIsAsked);
+        Assert.NotNull(window.Work.ItWentWrong);
+
+        drives.Used = true;
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(null));
+
+        Assert.Null(window.Work.ItWentWrong);
+    }
+
+    private sealed class ADrawerThatChanges : IFindRecorders
+    {
+        internal bool Used { get; set; }
+
+        public IReadOnlyList<Recorder> All() =>
+        [
+            Used
+                ? new Recorder("id-D", "D:", "A Drive", 3, false, 0, [750])
+                : new Recorder("id-D", "D:", "A Drive", 2, true, 360_000, [750])
+        ];
+    }
+
+    [Fact]
     public async Task Looks_at_the_drives_again_once_the_disc_is_blank()
     {
         // The disc really is blank afterwards, the way a drive that erased it
@@ -294,12 +360,12 @@ public class ErasingADiscOnItsOwn
         ADiscThatIsBlankOnceErased drives = new();
         MakeADisc window = AWindow(drives, new AnEraserThatWorks(() => drives.Erased = true));
 
-        await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // There is nothing left to erase, so the button that offers it is dead
         // again. Without the look it stays lit over a drawer of blanks, and
         // pressing it says there is nothing to erase.
-        Assert.False(window.CanErase);
+        Assert.False(window.Erasing.CanErase);
         Assert.True(drives.AskedAgain, "it never asked the drives what they hold now");
     }
 
@@ -309,7 +375,7 @@ public class ErasingADiscOnItsOwn
         IReadOnlyList<Recorder>? offered = null;
         MakeADisc window = AWindow(new OneOfEach());
 
-        await window.EraseADisc(could =>
+        await window.Erasing.EraseADisc(could =>
         {
             offered = could;
             return Task.FromResult<Recorder?>(null);
