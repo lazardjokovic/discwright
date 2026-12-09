@@ -2,6 +2,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -370,8 +371,8 @@ public class BurningOneDiscAndWatchingIt
         window.Music = string.Empty;
         Assert.Null(window.Music);
 
-        window.DiscIcon = "  ";
-        Assert.Null(window.DiscIcon);
+        window.Artwork.DiscIcon = "  ";
+        Assert.Null(window.Artwork.DiscIcon);
     }
 
     [Fact]
@@ -379,11 +380,11 @@ public class BurningOneDiscAndWatchingIt
     {
         MakeADisc window = new AWindowWatched().Window;
 
-        window.BackgroundAsIs = true;
-        Assert.True(window.BackgroundAsIs);
+        window.Artwork.BackgroundAsIs = true;
+        Assert.True(window.Artwork.BackgroundAsIs);
 
-        window.BackgroundAsIs = false;
-        Assert.False(window.BackgroundAsIs);
+        window.Artwork.BackgroundAsIs = false;
+        Assert.False(window.Artwork.BackgroundAsIs);
     }
 
     [Fact]
@@ -391,14 +392,14 @@ public class BurningOneDiscAndWatchingIt
     {
         AWindowWatched watched = new(picturesRefuse: "Windows cannot read that file.");
 
-        Assert.False(watched.Window.ThatPictureIsUsable(@"C:\art\broken.png"));
-        Assert.Equal("Windows cannot read that file.", watched.Window.WhyNotThatPicture);
+        Assert.False(watched.Window.Artwork.ThatPictureIsUsable(@"C:\art\broken.png"));
+        Assert.Equal("Windows cannot read that file.", watched.Window.Artwork.WhyNotThatPicture);
 
         // Said, and not only known. The line under the picker reads whatever
         // it read the first time until something tells it otherwise, which is
         // how a file Windows cannot decode sailed through the whole window and
         // failed at the end as "A generic error occurred in GDI+".
-        Assert.Contains(nameof(MakeADisc.WhyNotThatPicture), watched.WhatWasAnnounced());
+        Assert.Contains(nameof(TheArtwork.WhyNotThatPicture), watched.WhatWasAnnounced());
     }
 
     [Fact]
@@ -406,9 +407,9 @@ public class BurningOneDiscAndWatchingIt
     {
         AWindowWatched watched = new();
 
-        Assert.True(watched.Window.ThatPictureIsUsable(@"C:\art\icon.png"));
-        Assert.Null(watched.Window.WhyNotThatPicture);
-        Assert.Contains(nameof(MakeADisc.WhyNotThatPicture), watched.WhatWasAnnounced());
+        Assert.True(watched.Window.Artwork.ThatPictureIsUsable(@"C:\art\icon.png"));
+        Assert.Null(watched.Window.Artwork.WhyNotThatPicture);
+        Assert.Contains(nameof(TheArtwork.WhyNotThatPicture), watched.WhatWasAnnounced());
     }
 
     // ------------------------------------------------------------- the rig
@@ -487,6 +488,15 @@ public class BurningOneDiscAndWatchingIt
                     {
                         Far.Add(Window.HowFar);
                     }
+                }
+            };
+
+            // The artwork is an area of its own and says its own changes.
+            Window.Artwork.PropertyChanged += (_, about) =>
+            {
+                lock (Announced)
+                {
+                    Announced.Add(about.PropertyName ?? string.Empty);
                 }
             };
 

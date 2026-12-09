@@ -197,11 +197,11 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.Look.TheMusicsLoudness = screen.Look.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Quieter);
         screen.Look.TheSoundsLoudness = screen.Look.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Louder);
 
-        screen.DiscIcon = Fixture("icon.png");
-        screen.Background = Fixture("background.png");
-        screen.BackgroundColourText = "#101830";
-        screen.Cover = Fixture("background.png");
-        screen.DiscFace = Fixture("icon.png");
+        screen.Artwork.DiscIcon = Fixture("icon.png");
+        screen.Artwork.Background = Fixture("background.png");
+        screen.Artwork.BackgroundColourText = "#101830";
+        screen.Artwork.Cover = Fixture("background.png");
+        screen.Artwork.DiscFace = Fixture("icon.png");
 
         screen.Manual = Fixture("manual.pdf");
         screen.Look.DiscManualAsASmallButton = true;

@@ -49,18 +49,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
     // them already set; either way they are kept rather than dropped, because
     // rebuilding a disc without the cover somebody picked is the one outcome
     // nobody wants.
-    private DiscArtwork? _artwork;
     private string? _manual;
     private string? _extrasFolder;
     private string? _music;
     private string? _moveSound;
     private string? _pressSound;
-
-    /// <summary>
-    /// The colour box's raw text, kept apart from the artwork so the box
-    /// never fights the person typing in it.
-    /// </summary>
-    private string _backgroundColourText = string.Empty;
 
     private string _label = string.Empty;
     private string _outputFolder = string.Empty;
@@ -195,8 +188,18 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 Switch(Options with { Look = look }, nameof(Options));
                 Tell(nameof(WhichFontTheMenuWears));
             },
-            () => MenuFontFile,
+            // The artwork is made just below. The look and the artwork each
+            // name the other, so whichever is made first names one not made
+            // yet, and neither is asked anything before both exist.
+            () => Artwork!.MenuFontFile,
             machine.Fonts);
+        Artwork = new TheArtwork(machine.Pictures, machine.Fonts, machine.InstalledFonts,
+            Reconsider, Told,
+            () =>
+            {
+                Tell(nameof(WhichFontTheMenuWears));
+                Look.TheFontFileChanged();
+            });
         _reading = new ReadingBackWhatWasWritten(machine.Disk, machine.Hasher, Say);
         _comingBack = new WaitingForTheDiscToComeBack(
             machine.Tray,
@@ -221,6 +224,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// updating to it. An area of its own; see <see cref="UpdatingThisCopy"/>.
     /// </summary>
     public UpdatingThisCopy Updating { get; }
+
+    /// <summary>
+    /// The icon, the background, the cover, the disc face and the menu's
+    /// font file. An area of its own; see <see cref="TheArtwork"/>.
+    /// </summary>
+    public TheArtwork Artwork { get; }
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -1986,17 +1995,17 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         (string What, string? Path, bool AFolder)[] chosen =
         [
-            ("disc icon", DiscIcon, false),
-            ("menu background", Background, false),
-            ("menu font", MenuFontFile, false),
+            ("disc icon", Artwork.DiscIcon, false),
+            ("menu background", Artwork.Background, false),
+            ("menu font", Artwork.MenuFontFile, false),
             ("music", Music, false),
             ("menu's moving sound", MoveSound, false),
             ("menu's pressing sound", PressSound, false),
             ("manual", Manual, false),
             ("extras folder", ExtrasFolder, true),
             .. _loose.Select(loose => ("extra", (string?)loose, false)),
-            ("cover", Cover, false),
-            ("disc face", DiscFace, false)
+            ("cover", Artwork.Cover, false),
+            ("disc face", Artwork.DiscFace, false)
         ];
 
         foreach ((string what, string? path, bool aFolder) in chosen)
@@ -2722,498 +2731,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
     // was simply no way in from the window, so a disc made here could never
     // have a background, an icon, music, a manual or extras on it.
 
-    /// <summary>The picture the disc wears in This PC and on the menu.</summary>
-    public string? DiscIcon
-    {
-        get => _artwork?.IconPath;
-        set => ChangeTheArtwork(Art() with { IconPath = Tidy(value) });
-    }
-
-    /// <summary>The picture the menu is drawn on.</summary>
-    /// <remarks>
-    /// A picture and a colour cannot both be the backdrop, so choosing one
-    /// takes the other off, in both directions, rather than leaving two
-    /// choices on the window and letting the build pick quietly.
-    /// </remarks>
-    public string? Background
-    {
-        get => _artwork?.BackgroundPath;
-        set
-        {
-            string? path = Tidy(value);
-
-            if (path is not null)
-            {
-                _backgroundColourText = string.Empty;
-            }
-
-            // Which part is kept belongs to the picture it was framed on.
-            // Another picture starts in the middle, as every picture does.
-            bool theSamePicture = string.Equals(path, Art().BackgroundPath, StringComparison.OrdinalIgnoreCase);
-
-            ChangeTheArtwork(Art() with
-            {
-                BackgroundPath = path,
-                BackgroundColour = path is null ? Art().BackgroundColour : null,
-                Kept = theSamePicture ? Art().Kept : null,
-            });
-
-            Tell(nameof(BackgroundColourText));
-            Tell(nameof(WhatTheColourSays));
-        }
-    }
-
-    /// <summary>
-    /// The colour the menu is drawn on instead of a picture, as typed,
-    /// discwright#98: "a solid color option by choosing a hex value".
-    /// </summary>
-    /// <remarks>
-    /// The raw text, so the box never fights the person typing in it. What
-    /// actually reaches the disc is only ever what <see cref="SolidColour"/>
-    /// makes of it: a colour, or nothing while the text is half typed or
-    /// wrong, with <see cref="WhatTheColourSays"/> saying so.
-    /// </remarks>
-    public string BackgroundColourText
-    {
-        get => _backgroundColourText;
-        set
-        {
-            _backgroundColourText = value ?? string.Empty;
-
-            string? colour = SolidColour.Tidied(_backgroundColourText);
-
-            ChangeTheArtwork(Art() with
-            {
-                BackgroundColour = colour,
-                BackgroundPath = colour is null ? Art().BackgroundPath : null,
-
-                // The part kept goes with the picture it was framed on.
-                Kept = colour is null ? Art().Kept : null,
-            });
-
-            Tell(nameof(BackgroundColourText));
-            Tell(nameof(WhatTheColourSays));
-        }
-    }
-
-    /// <summary>The colour as the disc will get it, or nothing.</summary>
-    public string? BackgroundColour => _artwork?.BackgroundColour;
-
-    /// <summary>
-    /// Why the typed text is not a colour yet, or nothing while it is one or
-    /// there is none.
-    /// </summary>
-    public string? WhatTheColourSays =>
-        _backgroundColourText.Trim().Length > 0 && !SolidColour.Fits(_backgroundColourText)
-            ? "Not a colour yet. Six hex figures name one, like 1B3A4B."
-            : null;
-
-    /// <summary>
-    /// A handful of colours that suit the menu's panel, for the swatches
-    /// beside the box. Every one of them must satisfy SolidColour, which a
-    /// test holds.
-    /// </summary>
-    public IReadOnlyList<string> TheColoursOffered { get; } =
-        ["#0e2430", "#1b3a4b", "#2e1f3a", "#143321", "#3a2a1b", "#3a1b24"];
-
-    /// <summary>
-    /// Whether the background is stretched to fit exactly rather than cropped.
-    /// </summary>
-    public bool BackgroundAsIs
-    {
-        get => _artwork?.BackgroundAsIs == true;
-        set => ChangeTheArtwork(Art().Fitting(value ? BackgroundFit.Stretch : BackgroundFit.Fill));
-    }
-
-    /// <summary>
-    /// Every way a background can be made to cover the menu, for the list.
-    /// </summary>
-    public IReadOnlyList<AWayToFit> TheWaysABackgroundFits { get; } = WaysToFit.All;
-
-    /// <summary>
-    /// How the background covers the menu, as the row of the list that
-    /// stands for it: fill, fit, stretch or tile, discwright#98.
-    /// </summary>
-    public AWayToFit? HowTheBackgroundFits
-    {
-        get => WaysToFit.For(Art().HowItFits);
-        set
-        {
-            // A list empties its choice for a moment whenever its rows are
-            // read again, and that is not somebody choosing nothing.
-            if (value is not null)
-            {
-                ChangeTheArtwork(Art().Fitting(value.How));
-            }
-        }
-    }
-
-    /// <summary>What the way chosen does, in a sentence for under the list.</summary>
-    public string WhatThatFitDoes => WaysToFit.For(Art().HowItFits).WhatItDoes;
-
-    /// <summary>
-    /// How the small picture in the dialog is drawn, so it looks like the
-    /// way chosen: all of it inside for Fit, pulled for Stretch, at its own
-    /// size for Tile.
-    /// </summary>
-    /// <remarks>
-    /// It was filled and cropped whatever the list said, and from the left
-    /// at that, so a wide picture fitted inside showed its left third in
-    /// the dialog and all of itself on the disc. Seen in the real window on
-    /// 2026-11-20. Filled, the frame draws it instead, and this is not read.
-    /// </remarks>
-    public string HowTheSmallPictureIsDrawn => Art().HowItFits switch
-    {
-        BackgroundFit.Fit => "Uniform",
-        BackgroundFit.Stretch => "Fill",
-        BackgroundFit.Tile => "None",
-        _ => "UniformToFill",
-    };
-
-    /// <summary>
-    /// Whether the small picture is drawn as a picture in one piece: fitted
-    /// inside or stretched. Filled, the frame draws it, and tiled, the tiles do.
-    /// </summary>
-    public bool TheSmallPictureIsInOnePiece =>
-        Art().BackgroundPath is not null && Art().HowItFits is BackgroundFit.Fit or BackgroundFit.Stretch;
-
-    /// <summary>Whether the small picture is drawn as tiles.</summary>
-    public bool TheSmallPictureIsTiled =>
-        Art().BackgroundPath is not null && Art().HowItFits == BackgroundFit.Tile;
-
-    /// <summary>
-    /// One tile of the small picture, in the small picture's own pixels: the
-    /// background at a quarter of its size, from the top left, which is the
-    /// menu's 760 by 480 drawn at 190 by 120.
-    /// </summary>
-    /// <remarks>
-    /// The small picture showed one copy of a tiled background, at whatever
-    /// size it had been read at, while the menu repeated it. The owner, on
-    /// the recording of the four ways to fit, 2026-11-20: what the list is
-    /// changed to should show here as well as in the preview. A picture
-    /// that cannot be read is one tile the size of the frame.
-    /// </remarks>
-    public Kept TheTileInTheSmallPicture
-    {
-        get
-        {
-            (int width, int height) = TheSizeOfTheBackground();
-
-            return width > 0 && height > 0
-                ? new Kept(0, 0, width / TheSmallPictureIsThisMuchSmaller, height / TheSmallPictureIsThisMuchSmaller)
-                : new Kept(0, 0, CopyTheArtworkStep.MenuWidth / TheSmallPictureIsThisMuchSmaller, CopyTheArtworkStep.MenuHeight / TheSmallPictureIsThisMuchSmaller);
-        }
-    }
-
-    /// <summary>The menu is 760 by 480 and the small picture of it 190 by 120.</summary>
-    public const double TheSmallPictureIsThisMuchSmaller = 4.0;
-
-    /// <summary>
-    /// Whether there is a part to choose: a picture, filled and cropped.
-    /// Every other way to fit shows all of the picture or none of the
-    /// choice, and a colour has no parts.
-    /// </summary>
-    public bool TheBackgroundCanBeFramed =>
-        Art().BackgroundPath is not null && Art().HowItFits == BackgroundFit.Fill;
-
-    /// <summary>
-    /// How far into the background the menu is zoomed, from 1, which is the
-    /// least that covers it, to <see cref="KeptPart.MostZoom"/>. Reddit, 20
-    /// November 2026: "the option to select the area that gets cropped".
-    /// </summary>
-    public double BackgroundZoom
-    {
-        get => Art().WhatIsKept.Zoom;
-        set => Keep(Art().WhatIsKept with { Zoom = value });
-    }
-
-    /// <summary>
-    /// Where the menu's frame sits across the background, 0 for its left
-    /// edge to 1 for its right.
-    /// </summary>
-    public double BackgroundAcross
-    {
-        get => Art().WhatIsKept.Across;
-        set => Keep(Art().WhatIsKept with { Across = value });
-    }
-
-    /// <summary>The same from the top, 0, to the bottom, 1.</summary>
-    public double BackgroundDown
-    {
-        get => Art().WhatIsKept.Down;
-        set => Keep(Art().WhatIsKept with { Down = value });
-    }
-
-    /// <summary>
-    /// The part of the background the menu will show, as four fractions of
-    /// the picture, for the small frame to show the same part.
-    /// </summary>
-    /// <remarks>
-    /// Worked out from the picture's real size by the same sum the disc is
-    /// drawn with, so what the frame shows is what the menu gets. All of it
-    /// when the picture cannot be read: the picker has already said why.
-    /// </remarks>
-    public Kept WhatTheMenuKeeps
-    {
-        get
-        {
-            (int width, int height) = TheSizeOfTheBackground();
-
-            return Art().WhatIsKept
-                .In(width, height, CopyTheArtworkStep.MenuWidth, CopyTheArtworkStep.MenuHeight)
-                .AsFractionsOf(width, height);
-        }
-    }
-
-    /// <summary>Whether the part kept is anything but the middle, which is when there is something to put back.</summary>
-    public bool TheBackgroundIsFramed => Art().Kept is not null;
-
-    /// <summary>
-    /// The picture dragged under the frame, by a fraction of the frame each
-    /// way. A drag in a direction with nothing more to show changes nothing.
-    /// </summary>
-    public void DragTheBackground(double across, double down)
-    {
-        if (!TheBackgroundCanBeFramed)
-        {
-            return;
-        }
-
-        (int width, int height) = TheSizeOfTheBackground();
-
-        Keep(Art().WhatIsKept.Dragged(
-            across, down, width, height, CopyTheArtworkStep.MenuWidth, CopyTheArtworkStep.MenuHeight));
-    }
-
-    /// <summary>The middle of the picture at no zoom again.</summary>
-    public void KeepTheMiddleOfTheBackground() => Keep(null);
-
-    private void Keep(KeptPart? part)
-    {
-        // Nothing to frame, nothing kept: a slider moved over a colour or a
-        // tiled picture must not leave a crop waiting for the next picture.
-        ChangeTheArtwork(Art().Keeping(TheBackgroundCanBeFramed ? part : null));
-    }
-
-    private (string Path, int Width, int Height)? _theBackgroundMeasured;
-
-    /// <summary>
-    /// How big the background really is, asked once for each picture. A
-    /// drag asks for it on every move of the pointer, and reading a file
-    /// each time would make the picture trail the hand.
-    /// </summary>
-    private (int Width, int Height) TheSizeOfTheBackground()
-    {
-        string? path = Art().BackgroundPath;
-
-        if (path is null)
-        {
-            return (0, 0);
-        }
-
-        if (_theBackgroundMeasured is not { } measured
-            || !string.Equals(measured.Path, path, StringComparison.OrdinalIgnoreCase))
-        {
-            ImageFacts facts = _machine.Pictures.Read(path);
-
-            measured = facts.Readable ? (path, facts.Width, facts.Height) : (path, 0, 0);
-            _theBackgroundMeasured = measured;
-        }
-
-        return (measured.Width, measured.Height);
-    }
-
-    /// <summary>The picture for the printed cover.</summary>
-    public string? Cover
-    {
-        get => _artwork?.CoverPath;
-        set => ChangeTheArtwork(Art() with { CoverPath = Tidy(value) });
-    }
-
-    /// <summary>The picture for the printed disc face.</summary>
-    public string? DiscFace
-    {
-        get => _artwork?.DiscFacePath;
-        set => ChangeTheArtwork(Art() with { DiscFacePath = Tidy(value) });
-    }
-
-    /// <summary>
-    /// A font file of somebody's own for the menu, or nothing. The owner,
-    /// 2026-11-20: the list of faces stays, and this goes beside it.
-    /// </summary>
-    /// <remarks>
-    /// It goes onto the disc, so the menu wears it on a machine that has
-    /// never had it. The face chosen in the list is what a machine too old
-    /// to load it falls back to.
-    /// </remarks>
-    public string? MenuFontFile
-    {
-        get => _artwork?.MenuFontPath;
-        set
-        {
-            ChangeTheArtwork(Art() with { MenuFontPath = Tidy(value) });
-
-            // What was said about a font that was turned away is about a
-            // choice that is over once another is made, or none.
-            NothingIsSaidAboutAFont();
-            Tell(nameof(WhichFontTheMenuWears));
-            Look.TheFontFileChanged();
-        }
-    }
-
     /// <summary>
     /// Which font the menu wears, said in a line under the three places one
     /// can be chosen: see <see cref="Core.WhichFontTheMenuWears"/>.
     /// </summary>
     public string WhichFontTheMenuWears =>
         Core.WhichFontTheMenuWears.InWords(
-            Look.TheMenusFont?.InWords ?? string.Empty, MenuFontFile, TheInstalledFont?.Name);
-
-    private IReadOnlyList<AnInstalledFont>? _installedFonts;
-
-    /// <summary>
-    /// The fonts installed on this machine that the menu can wear, this
-    /// user's own first. Read once, when the list is first shown.
-    /// </summary>
-    /// <remarks>
-    /// xniwo, discwright#98, 26 November 2026: "an option to select from
-    /// installed system fonts. This would prevent someone who has a system
-    /// font they wish to use having to download and select it externally."
-    /// One chosen is a font file of one's own like any other: it goes onto
-    /// the disc, and the face from the list is the fallback.
-    /// </remarks>
-    public IReadOnlyList<AnInstalledFont> TheInstalledFonts =>
-        _installedFonts ??= _machine.InstalledFonts?.List() ?? [];
-
-    private string _fontSought = string.Empty;
-
-    private (string Sought, IReadOnlyList<AnInstalledFont> Found)? _fontsFound;
-
-    /// <summary>
-    /// What somebody typed to find an installed font by, which is any part
-    /// of its name: see <see cref="TheFontsFound"/>. It chooses nothing. The
-    /// list beside it holds what was found, and the menu wears what it wore.
-    /// </summary>
-    public string TheFontSought
-    {
-        get => _fontSought;
-        set
-        {
-            string now = value ?? string.Empty;
-
-            if (string.Equals(now, _fontSought, StringComparison.Ordinal))
-            {
-                return;
-            }
-
-            _fontSought = now;
-            Tell(nameof(TheFontSought));
-            Tell(nameof(TheInstalledFontsFound));
-            Tell(nameof(HowManyFontsWereFound));
-
-            // The list has new rows, and has to be told again which of them
-            // the menu wears, or that none of them is.
-            Tell(nameof(TheInstalledFont));
-        }
-    }
-
-    /// <summary>
-    /// The installed fonts found by what was typed, and all of them when
-    /// nothing was. The same list until what was typed changes, so the
-    /// window's list is not emptied and filled again each time it looks.
-    /// </summary>
-    public IReadOnlyList<AnInstalledFont> TheInstalledFontsFound
-    {
-        get
-        {
-            if (_fontsFound is not { } found || !string.Equals(found.Sought, _fontSought, StringComparison.Ordinal))
-            {
-                found = (_fontSought, TheFontsFound.Among(TheInstalledFonts, _fontSought));
-                _fontsFound = found;
-            }
-
-            return found.Found;
-        }
-    }
-
-    /// <summary>How many that is, for beside the box.</summary>
-    public string HowManyFontsWereFound =>
-        TheFontsFound.InWords(TheInstalledFontsFound.Count, TheInstalledFonts.Count, _fontSought);
-
-    /// <summary>
-    /// The installed font the menu wears, or nothing when it wears none, or
-    /// a file that is not one of them.
-    /// </summary>
-    public AnInstalledFont? TheInstalledFont
-    {
-        get => MenuFontFile is string chosen
-            ? TheInstalledFonts.FirstOrDefault(each => string.Equals(each.Path, chosen, StringComparison.OrdinalIgnoreCase))
-            : null;
-        set
-        {
-            // The one the menu wears already, shown again by a list that
-            // was put back to it: nothing is chosen, and what was said about
-            // the font that was turned away stays said.
-            if (value is not null && string.Equals(value.Path, MenuFontFile, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            // A list empties its choice for a moment whenever its rows are
-            // read again, and that is not somebody choosing nothing. A file
-            // that cannot be the menu's font says why, as one picked does.
-            if (value is not null && ThatFontIsUsable(value.Path))
-            {
-                MenuFontFile = value.Path;
-            }
-            else
-            {
-                Tell(nameof(TheInstalledFont));
-            }
-        }
-    }
-
-    /// <summary>
-    /// What the chosen font's maker says about putting it on a disc, when
-    /// that is no, or nothing: see <see cref="AFontForTheMenu.WhatItsMakerSays"/>.
-    /// </summary>
-    public string? WhatThatFontsMakerSays =>
-        MenuFontFile is string chosen ? _machine.Fonts?.WhatItsMakerSays(chosen) : null;
-
-    /// <summary>
-    /// Looks at a font file before it is accepted, and says why not if not.
-    /// </summary>
-    public bool ThatFontIsUsable(string path)
-    {
-        WhyNotThatFont = _machine.Fonts?.WhyNot(path);
-        Tell(nameof(WhyNotThatFont));
-
-        return WhyNotThatFont is null;
-    }
-
-    /// <summary>Why the last font file picked was turned away, or nothing.</summary>
-    public string? WhyNotThatFont { get; private set; }
-
-    /// <summary>
-    /// Takes down what was said about a font that was turned away.
-    /// </summary>
-    /// <remarks>
-    /// xniwo, discwright#98, 8 December 2026: "When changing disc count
-    /// (coincidence, possibly unrelated) I received a font related error".
-    /// It was said once and never taken down: it outlived Clear, and the
-    /// window being closed and opened again, so it was read long after the
-    /// font it was about, beside a row that said nothing was chosen.
-    /// </remarks>
-    public void NothingIsSaidAboutAFont()
-    {
-        if (WhyNotThatFont is null)
-        {
-            return;
-        }
-
-        WhyNotThatFont = null;
-        Tell(nameof(WhyNotThatFont));
-    }
+            Look.TheMenusFont?.InWords ?? string.Empty, Artwork.MenuFontFile, Artwork.TheInstalledFont?.Name);
 
     /// <summary>What plays behind the menu.</summary>
     public string? Music
@@ -3308,8 +2832,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             List<string> got = [];
 
-            if (DiscIcon is not null) { got.Add("an icon"); }
-            if (Background is not null) { got.Add("a background"); }
+            if (Artwork.DiscIcon is not null) { got.Add("an icon"); }
+            if (Artwork.Background is not null) { got.Add("a background"); }
             if (Music is not null) { got.Add("music"); }
             if (MoveSound is not null || PressSound is not null) { got.Add("sounds for the menu"); }
             if (Manual is not null) { got.Add("a manual"); }
@@ -3327,7 +2851,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     : $"{_loose.Count} files sitting loose");
             }
 
-            if (Cover is not null || DiscFace is not null) { got.Add("artwork to print"); }
+            if (Artwork.Cover is not null || Artwork.DiscFace is not null) { got.Add("artwork to print"); }
 
             return got.Count == 0
                 ? "Nothing chosen. A disc with none of it is still a disc."
@@ -3340,78 +2864,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// Why a picture cannot be used, or nothing.
-    /// </summary>
-    /// <remarks>
-    /// Asked the moment a file is picked rather than at build time. The icon
-    /// used to be checked when it was chosen and the background never was, so
-    /// a file Windows cannot decode sailed through the whole window and failed
-    /// at the end as "A generic error occurred in GDI+", which tells somebody
-    /// nothing about which file is at fault.
-    /// </remarks>
-    public string? WhyNotThatPicture { get; private set; }
-
-    private DiscArtwork Art() => _artwork ?? new DiscArtwork();
-
     private static string? Tidy(string? path) =>
         string.IsNullOrWhiteSpace(path) ? null : path;
-
-    /// <summary>
-    /// Everything a picture can be chosen for, which is announced together.
-    /// </summary>
-    /// <remarks>
-    /// One record holds all five, so any change to it moves all five as far as
-    /// the window is concerned. Named here rather than in each place that has
-    /// to say so, because the second place that had to say so did not.
-    /// </remarks>
-    private static readonly string[] ThePicturesOnIt =
-        [nameof(DiscIcon), nameof(Background), nameof(BackgroundAsIs), nameof(Cover), nameof(DiscFace),
-         nameof(BackgroundColour), nameof(BackgroundColourText), nameof(WhatTheColourSays),
-         nameof(HowTheBackgroundFits), nameof(WhatThatFitDoes),
-         nameof(TheBackgroundCanBeFramed), nameof(BackgroundZoom), nameof(BackgroundAcross),
-         nameof(BackgroundDown), nameof(WhatTheMenuKeeps), nameof(TheBackgroundIsFramed),
-         nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays),
-         nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),
-         nameof(TheSmallPictureIsTiled), nameof(TheTileInTheSmallPicture)];
-
-    private void ChangeTheArtwork(DiscArtwork now)
-    {
-        DiscArtwork before = Art();
-
-        _artwork = now.IsAnything || now.HowItFits != BackgroundFit.Fill ? now : null;
-
-        foreach (string named in ThePicturesOnIt)
-        {
-            Tell(named);
-        }
-
-        // Another file is another size, and the plan is made again for it. A
-        // background being dragged is the same file, many times a second.
-        if (before.IconPath != now.IconPath || before.BackgroundPath != now.BackgroundPath
-            || before.CoverPath != now.CoverPath || before.DiscFacePath != now.DiscFacePath
-            || before.MenuFontPath != now.MenuFontPath)
-        {
-            Reconsider();
-        }
-        else
-        {
-            Told();
-        }
-    }
-
-    /// <summary>
-    /// Looks at a picture before it is accepted, and says why not if not.
-    /// </summary>
-    public bool ThatPictureIsUsable(string path)
-    {
-        ImageFacts facts = _machine.Pictures.Read(path);
-
-        WhyNotThatPicture = facts.Readable ? null : facts.Why;
-        Tell(nameof(WhyNotThatPicture));
-
-        return facts.Readable;
-    }
 
     /// <summary>
     /// What to ask before building, when the folder chosen already holds an
@@ -3524,7 +2978,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </para>
     /// </remarks>
     public bool HasAnythingOnIt =>
-        _games.Count > 0 || Label.Length > 0 || Made is not null || _artwork is not null
+        _games.Count > 0 || Label.Length > 0 || Made is not null || Artwork.Current is not null
         || _manual is not null || _extrasFolder is not null || _music is not null
         || _moveSound is not null || _pressSound is not null
         || _loose.Count > 0
@@ -3637,8 +3091,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Music = null;
         MoveSound = null;
         PressSound = null;
-        _backgroundColourText = string.Empty;
-        ChangeTheArtwork(new DiscArtwork());
+        Artwork.StartAgain();
 
         // What the menu is headed with is this disc's. The rest of its look is
         // how this person likes their menus, and stays.
@@ -4976,9 +4429,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             // Whether the background moves is the file's to say, asked here
             // so the plan, the preview and the build all hear the same.
-            Artwork: _artwork is { BackgroundPath: string background }
-                ? _artwork with { BackgroundMoves = _machine.Pictures.MotionOf(background) is not null }
-                : _artwork,
+            Artwork: Artwork.Current is { BackgroundPath: string background }
+                ? Artwork.Current with { BackgroundMoves = _machine.Pictures.MotionOf(background) is not null }
+                : Artwork.Current,
             Extras: _manual is null && _extrasFolder is null && _loose.Count == 0 && _music is null
                 && _moveSound is null && _pressSound is null
                 ? null
@@ -5033,11 +4486,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 TakeTheTicksAsTheAnswer));
         }
         _loose.AddRange(was.Extras?.Loose ?? []);
-        _artwork = was.Artwork;
-
-        // The box shows the colour the project carries, so a project opened
-        // and saved again keeps it without anybody retyping it.
-        _backgroundColourText = was.Artwork?.BackgroundColour ?? string.Empty;
+        Artwork.TakeBack(was.Artwork);
 
         _manual = was.Extras?.ManualPath;
         _extrasFolder = was.Extras?.ExtrasFolderPath;
@@ -5102,10 +4551,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // then believes what it read.
         //
         // Found by the walk, the first time it was taught to open a project.
-        foreach (string named in ThePicturesOnIt)
-        {
-            Tell(named);
-        }
+        Artwork.TellEverything();
 
         Tell(nameof(Manual));
         Tell(nameof(ExtrasFolder));

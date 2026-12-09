@@ -458,10 +458,10 @@ public sealed class AMovingBackground : IDisposable
         PicturesThatMove pictures = new() { Moving = @"C:\art\moving.webp" };
         MakeADisc window = TheMainWindowWithoutAWindow.New(pictures: pictures);
 
-        window.Background = @"C:\art\still.png";
+        window.Artwork.Background = @"C:\art\still.png";
         Assert.False(window.AsAProject().Artwork!.BackgroundMoves);
 
-        window.Background = @"C:\art\moving.webp";
+        window.Artwork.Background = @"C:\art\moving.webp";
         Assert.True(window.AsAProject().Artwork!.BackgroundMoves);
     }
 

@@ -3,6 +3,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -27,13 +28,13 @@ public class HowTheBackgroundFits
 
         Assert.Equal(
             ["Fill and crop", "Fit inside", "Stretch", "Tile"],
-            screen.TheWaysABackgroundFits.Select(each => each.InWords));
+            screen.Artwork.TheWaysABackgroundFits.Select(each => each.InWords));
         Assert.Equal(
             [BackgroundFit.Fill, BackgroundFit.Fit, BackgroundFit.Stretch, BackgroundFit.Tile],
-            screen.TheWaysABackgroundFits.Select(each => each.How));
+            screen.Artwork.TheWaysABackgroundFits.Select(each => each.How));
 
         // What a reader says for a row, and what a list with no template shows.
-        Assert.All(screen.TheWaysABackgroundFits, each => Assert.Equal(each.InWords, each.ToString()));
+        Assert.All(screen.Artwork.TheWaysABackgroundFits, each => Assert.Equal(each.InWords, each.ToString()));
     }
 
     [Fact]
@@ -56,8 +57,8 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(BackgroundFit.Fill, screen.HowTheBackgroundFits?.How);
-        Assert.Equal(WaysToFit.For(BackgroundFit.Fill).WhatItDoes, screen.WhatThatFitDoes);
+        Assert.Equal(BackgroundFit.Fill, screen.Artwork.HowTheBackgroundFits?.How);
+        Assert.Equal(WaysToFit.For(BackgroundFit.Fill).WhatItDoes, screen.Artwork.WhatThatFitDoes);
         Assert.Null(screen.AsAProject().Artwork);
     }
 
@@ -70,9 +71,9 @@ public class HowTheBackgroundFits
         BackgroundFit how, bool asIs, BackgroundFit? shape)
     {
         MakeADisc screen = TheScreen();
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
-        screen.HowTheBackgroundFits = WaysToFit.For(how);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
         DiscArtwork art = screen.AsAProject().Artwork!;
 
@@ -82,9 +83,9 @@ public class HowTheBackgroundFits
         // stretched and for nothing else.
         Assert.Equal(asIs, art.BackgroundAsIs);
         Assert.Equal(shape, art.Shape);
-        Assert.Equal(asIs, screen.BackgroundAsIs);
-        Assert.Equal(how, screen.HowTheBackgroundFits?.How);
-        Assert.Equal(WaysToFit.For(how).WhatItDoes, screen.WhatThatFitDoes);
+        Assert.Equal(asIs, screen.Artwork.BackgroundAsIs);
+        Assert.Equal(how, screen.Artwork.HowTheBackgroundFits?.How);
+        Assert.Equal(WaysToFit.For(how).WhatItDoes, screen.Artwork.WhatThatFitDoes);
     }
 
     [Fact]
@@ -92,13 +93,13 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
         Assert.Equal(BackgroundFit.Tile, screen.AsAProject().Artwork?.HowItFits);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Stretch);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Stretch);
         Assert.Equal(new DiscArtwork(BackgroundAsIs: true), screen.AsAProject().Artwork);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
         Assert.Null(screen.AsAProject().Artwork);
     }
 
@@ -106,14 +107,14 @@ public class HowTheBackgroundFits
     public void The_old_tick_still_means_stretched_and_takes_a_shape_off()
     {
         MakeADisc screen = TheScreen();
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
 
-        screen.BackgroundAsIs = true;
-        Assert.Equal(BackgroundFit.Stretch, screen.HowTheBackgroundFits?.How);
+        screen.Artwork.BackgroundAsIs = true;
+        Assert.Equal(BackgroundFit.Stretch, screen.Artwork.HowTheBackgroundFits?.How);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
-        screen.BackgroundAsIs = false;
-        Assert.Equal(BackgroundFit.Fill, screen.HowTheBackgroundFits?.How);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
+        screen.Artwork.BackgroundAsIs = false;
+        Assert.Equal(BackgroundFit.Fill, screen.Artwork.HowTheBackgroundFits?.How);
         Assert.Null(screen.AsAProject().Artwork);
     }
 
@@ -121,11 +122,11 @@ public class HowTheBackgroundFits
     public void A_list_emptying_its_choice_for_a_moment_changes_nothing()
     {
         MakeADisc screen = TheScreen();
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
 
-        screen.HowTheBackgroundFits = null;
+        screen.Artwork.HowTheBackgroundFits = null;
 
-        Assert.Equal(BackgroundFit.Tile, screen.HowTheBackgroundFits?.How);
+        Assert.Equal(BackgroundFit.Tile, screen.Artwork.HowTheBackgroundFits?.How);
     }
 
     [Fact]
@@ -134,24 +135,25 @@ public class HowTheBackgroundFits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
 
-        Assert.Contains(nameof(MakeADisc.HowTheBackgroundFits), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhatThatFitDoes), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.BackgroundAsIs), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.HowTheBackgroundFits), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.WhatThatFitDoes), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.BackgroundAsIs), told, StringComparer.Ordinal);
     }
 
     [Fact]
     public void Choosing_a_picture_or_a_colour_keeps_the_way_it_fits()
     {
         MakeADisc screen = TheScreen();
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
 
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
         Assert.Equal(BackgroundFit.Tile, screen.AsAProject().Artwork?.HowItFits);
 
-        screen.BackgroundColourText = "#1B3A4B";
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
         Assert.Equal(BackgroundFit.Tile, screen.AsAProject().Artwork?.HowItFits);
     }
 
@@ -167,8 +169,8 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
-        screen.HowTheBackgroundFits = WaysToFit.For(how);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
         string written = Saved(screen);
 
@@ -188,8 +190,8 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundAsIs = asIs;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundAsIs = asIs;
 
         string written = System.Text.RegularExpressions.Regex.Replace(
             Saved(screen), ",\\s*\"BgFit\": \"[A-Za-z]+\"", string.Empty);
@@ -212,8 +214,8 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundAsIs = true;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundAsIs = true;
 
         string written = Saved(screen).Replace("\"BgFit\": \"Stretch\"", doctored, StringComparison.Ordinal);
 
@@ -240,8 +242,8 @@ public class HowTheBackgroundFits
         // newer and the more exact, and what opens agrees with itself.
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundAsIs = true;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundAsIs = true;
 
         string written = Saved(screen).Replace("\"BgFit\": \"Stretch\"", "\"BgFit\": \"Tile\"", StringComparison.Ordinal);
 
@@ -260,6 +262,7 @@ public class HowTheBackgroundFits
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -274,9 +277,9 @@ public class HowTheBackgroundFits
             [],
             []));
 
-        Assert.Equal(BackgroundFit.Fit, screen.HowTheBackgroundFits?.How);
-        Assert.Contains(nameof(MakeADisc.HowTheBackgroundFits), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhatThatFitDoes), told, StringComparer.Ordinal);
+        Assert.Equal(BackgroundFit.Fit, screen.Artwork.HowTheBackgroundFits?.How);
+        Assert.Contains(nameof(TheArtwork.HowTheBackgroundFits), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.WhatThatFitDoes), told, StringComparer.Ordinal);
     }
 
     // ------------------------------------------------------------- the dialog
@@ -292,8 +295,8 @@ public class HowTheBackgroundFits
             dialog.Descendants(xaml + "ComboBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "BackgroundFit");
 
-        Assert.Equal("{Binding TheWaysABackgroundFits}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding HowTheBackgroundFits}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Artwork.TheWaysABackgroundFits}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Artwork.HowTheBackgroundFits}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("InWords", (string?)list.Attribute("DisplayMemberPath"));
 
         // Each row says its words to a reader, and not what the row prints as.
@@ -306,7 +309,7 @@ public class HowTheBackgroundFits
             dialog.Descendants(xaml + "TextBlock"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "WhatThatFitDoes");
 
-        Assert.Equal("{Binding WhatThatFitDoes}", (string?)line.Attribute("Text"));
+        Assert.Equal("{Binding Artwork.WhatThatFitDoes}", (string?)line.Attribute("Text"));
 
         // And the tick box is gone, not left beside it to disagree.
         Assert.DoesNotContain(

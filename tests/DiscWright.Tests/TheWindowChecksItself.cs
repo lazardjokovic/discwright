@@ -342,9 +342,9 @@ public class TheWindowChecksItself
     /// <summary>Everything the cases above really put back.</summary>
     private static readonly HashSet<string> TheThingsThatCanBePutBack =
     [
-        nameof(MakeADisc.Background), nameof(MakeADisc.BackgroundColourText), nameof(MakeADisc.BackgroundAsIs),
-        nameof(MakeADisc.DiscIcon),
-        nameof(MakeADisc.Cover), nameof(MakeADisc.DiscFace), nameof(MakeADisc.Manual),
+        nameof(TheArtwork.Background), nameof(TheArtwork.BackgroundColourText), nameof(TheArtwork.BackgroundAsIs),
+        nameof(TheArtwork.DiscIcon),
+        nameof(TheArtwork.Cover), nameof(TheArtwork.DiscFace), nameof(MakeADisc.Manual),
         nameof(MakeADisc.ExtrasFolder), nameof(MakeADisc.Music), nameof(MakeADisc.Label),
         nameof(MakeADisc.MoveSound), nameof(MakeADisc.PressSound),
         nameof(MakeADisc.OutputFolder), nameof(MakeADisc.Medium), nameof(MakeADisc.TheSizeChosen),
@@ -354,10 +354,10 @@ public class TheWindowChecksItself
         nameof(TheMenusLook.ListOnTheLeft), nameof(TheMenusLook.CornerAtTheBottom),
         nameof(TheMenusLook.DiscsOwnAsSmallButtons), nameof(TheMenusLook.OpenTheDiscButton),
         nameof(TheMenusLook.DiscManualAsASmallButton), nameof(TheMenusLook.DiscExtrasAsASmallButton),
-        nameof(TheMenusLook.MenuHeading), nameof(TheMenusLook.MenuHeadingHidden), nameof(TheMenusLook.TheMenusFont), nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth), nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking), nameof(TheMenusLook.TheMusicsLoudness), nameof(TheMenusLook.TheSoundsLoudness), nameof(MakeADisc.TheFontSought), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.TheInstalledFont), nameof(TheMenusLook.MenuInkText),
+        nameof(TheMenusLook.MenuHeading), nameof(TheMenusLook.MenuHeadingHidden), nameof(TheMenusLook.TheMenusFont), nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth), nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking), nameof(TheMenusLook.TheMusicsLoudness), nameof(TheMenusLook.TheSoundsLoudness), nameof(TheArtwork.TheFontSought), nameof(TheArtwork.MenuFontFile), nameof(TheArtwork.TheInstalledFont), nameof(TheMenusLook.MenuInkText),
         nameof(TheMenusLook.MenuWithoutAFrame),
-        nameof(MakeADisc.HowTheBackgroundFits),
-        nameof(MakeADisc.BackgroundZoom), nameof(MakeADisc.BackgroundAcross), nameof(MakeADisc.BackgroundDown),
+        nameof(TheArtwork.HowTheBackgroundFits),
+        nameof(TheArtwork.BackgroundZoom), nameof(TheArtwork.BackgroundAcross), nameof(TheArtwork.BackgroundDown),
     ];
 
     /// <summary>The row of the dropdown that stands for this size.</summary>
@@ -367,20 +367,20 @@ public class TheWindowChecksItself
     {
         switch (what)
         {
-            case "the menu background": screen.Background = @"C:\art\back.png"; break;
-            case "the menu colour": screen.BackgroundColourText = "#1B3A4B"; break;
-            case "stretch the background to fit": screen.BackgroundAsIs = true; break;
-            case "the background fitted inside": screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit); break;
-            case "the background tiled": screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile); break;
+            case "the menu background": screen.Artwork.Background = @"C:\art\back.png"; break;
+            case "the menu colour": screen.Artwork.BackgroundColourText = "#1B3A4B"; break;
+            case "stretch the background to fit": screen.Artwork.BackgroundAsIs = true; break;
+            case "the background fitted inside": screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit); break;
+            case "the background tiled": screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile); break;
             case "the part of the background kept":
-                screen.Background = @"C:\art\back.png";
-                screen.BackgroundZoom = 2;
-                screen.BackgroundAcross = 0.2;
-                screen.BackgroundDown = 0.9;
+                screen.Artwork.Background = @"C:\art\back.png";
+                screen.Artwork.BackgroundZoom = 2;
+                screen.Artwork.BackgroundAcross = 0.2;
+                screen.Artwork.BackgroundDown = 0.9;
                 break;
-            case "the disc icon": screen.DiscIcon = @"C:\art\icon.png"; break;
-            case "the cover": screen.Cover = @"C:\art\cover.png"; break;
-            case "the disc face": screen.DiscFace = @"C:\art\face.png"; break;
+            case "the disc icon": screen.Artwork.DiscIcon = @"C:\art\icon.png"; break;
+            case "the cover": screen.Artwork.Cover = @"C:\art\cover.png"; break;
+            case "the disc face": screen.Artwork.DiscFace = @"C:\art\face.png"; break;
             case "the manual": screen.Manual = @"C:\extras\how.txt"; break;
             case "the folder of extras": screen.ExtrasFolder = @"C:\extras"; break;
             case "the tune": screen.Music = @"C:\music\tune.mp3"; break;
@@ -405,13 +405,13 @@ public class TheWindowChecksItself
             case "the menu's font": screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia); break;
             case "the menu's text size": screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest); break;
             case "the menu's column width": screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest); break;
-            case "the font looked for": screen.TheFontSought = "sans"; break;
+            case "the font looked for": screen.Artwork.TheFontSought = "sans"; break;
             case "how loud the music is": screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest); break;
             case "how loud the menu's sounds are": screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quietest); break;
             case "the small buttons' shape": screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Round); break;
             case "what is behind the small buttons": screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.None); break;
-            case "a font file of one's own": screen.MenuFontFile = @"C:\fonts\mine.ttf"; break;
-            case "an installed font": screen.TheInstalledFont = new AnInstalledFont("Georgia", @"C:\Windows\Fonts\georgia.ttf", false); break;
+            case "a font file of one's own": screen.Artwork.MenuFontFile = @"C:\fonts\mine.ttf"; break;
+            case "an installed font": screen.Artwork.TheInstalledFont = new AnInstalledFont("Georgia", @"C:\Windows\Fonts\georgia.ttf", false); break;
             case "the menu's text colour": screen.Look.MenuInkText = "#FFE9B0"; break;
             case "a menu with no frame": screen.Look.MenuWithoutAFrame = true; break;
             case "no heading on the menu": screen.Look.MenuHeadingHidden = true; break;
@@ -423,20 +423,20 @@ public class TheWindowChecksItself
     {
         switch (what)
         {
-            case "the menu background": screen.Background = null; break;
-            case "the menu colour": screen.BackgroundColourText = string.Empty; break;
-            case "stretch the background to fit": screen.BackgroundAsIs = false; break;
+            case "the menu background": screen.Artwork.Background = null; break;
+            case "the menu colour": screen.Artwork.BackgroundColourText = string.Empty; break;
+            case "stretch the background to fit": screen.Artwork.BackgroundAsIs = false; break;
             case "the background fitted inside":
-            case "the background tiled": screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill); break;
+            case "the background tiled": screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill); break;
             case "the part of the background kept":
-                screen.BackgroundZoom = 1;
-                screen.BackgroundAcross = 0.5;
-                screen.BackgroundDown = 0.5;
-                screen.Background = null;
+                screen.Artwork.BackgroundZoom = 1;
+                screen.Artwork.BackgroundAcross = 0.5;
+                screen.Artwork.BackgroundDown = 0.5;
+                screen.Artwork.Background = null;
                 break;
-            case "the disc icon": screen.DiscIcon = null; break;
-            case "the cover": screen.Cover = null; break;
-            case "the disc face": screen.DiscFace = null; break;
+            case "the disc icon": screen.Artwork.DiscIcon = null; break;
+            case "the cover": screen.Artwork.Cover = null; break;
+            case "the disc face": screen.Artwork.DiscFace = null; break;
             case "the manual": screen.Manual = null; break;
             case "the folder of extras": screen.ExtrasFolder = null; break;
             case "the tune": screen.Music = null; break;
@@ -461,13 +461,13 @@ public class TheWindowChecksItself
             case "the menu's font": screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Tahoma); break;
             case "the menu's text size": screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs); break;
             case "the menu's column width": screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs); break;
-            case "the font looked for": screen.TheFontSought = string.Empty; break;
+            case "the font looked for": screen.Artwork.TheFontSought = string.Empty; break;
             case "how loud the music is": screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
             case "how loud the menu's sounds are": screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
             case "the small buttons' shape": screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square); break;
             case "what is behind the small buttons": screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs); break;
-            case "a font file of one's own": screen.MenuFontFile = null; break;
-            case "an installed font": screen.MenuFontFile = null; break;
+            case "a font file of one's own": screen.Artwork.MenuFontFile = null; break;
+            case "an installed font": screen.Artwork.MenuFontFile = null; break;
             case "the menu's text colour": screen.Look.MenuInkText = string.Empty; break;
             case "a menu with no frame": screen.Look.MenuWithoutAFrame = false; break;
             case "no heading on the menu": screen.Look.MenuHeadingHidden = false; break;
@@ -567,7 +567,7 @@ public class TheWindowChecksItself
                 desk => desk.Screen.OutputFolder = string.Empty),
 
             16 => new("choose a background, or clear it",
-                desk => desk.Screen.Background = desk.Screen.Background is null ? @"C:\art\back.png" : null),
+                desk => desk.Screen.Artwork.Background = desk.Screen.Artwork.Background is null ? @"C:\art\back.png" : null),
 
             17 => new("choose a manual, or clear it",
                 desk => desk.Screen.Manual = desk.Screen.Manual is null ? @"C:\extras\how.txt" : null),

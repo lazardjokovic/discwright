@@ -296,7 +296,7 @@ public class SeeingTheMenuFirst
         APreviewThatCounts preview = new();
         MakeADisc screen = TheScreen(preview, new ADiskWhereSomethingMoved(icon));
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscIcon = icon;
+        screen.Artwork.DiscIcon = icon;
 
         List<string> told = [];
         screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
@@ -501,7 +501,7 @@ public class SeeingTheMenuFirst
     {
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(@"C:\gone\face.png", @"C:\gone\extras", @"C:\gone\tune.mp3"));
         screen.Add(AGame("Hollow Knight"));
-        screen.DiscFace = @"C:\gone\face.png";
+        screen.Artwork.DiscFace = @"C:\gone\face.png";
         screen.ExtrasFolder = @"C:\gone\extras";
         screen.Music = @"C:\gone\tune.mp3";
 
@@ -513,7 +513,7 @@ public class SeeingTheMenuFirst
         screen.ExtrasFolder = null;
         Assert.Equal("The disc face is not where it was chosen from", screen.AChosenFileIsGone()?.Headline);
 
-        screen.DiscFace = null;
+        screen.Artwork.DiscFace = null;
         Assert.Null(screen.AChosenFileIsGone());
     }
 
@@ -524,16 +524,16 @@ public class SeeingTheMenuFirst
         // words, so none of them can quietly go unchecked.
         (string What, Action<MakeADisc, string> Choose)[] every =
         [
-            ("disc icon", (s, p) => s.DiscIcon = p),
-            ("menu background", (s, p) => s.Background = p),
+            ("disc icon", (s, p) => s.Artwork.DiscIcon = p),
+            ("menu background", (s, p) => s.Artwork.Background = p),
             ("music", (s, p) => s.Music = p),
             ("menu's moving sound", (s, p) => s.MoveSound = p),
             ("menu's pressing sound", (s, p) => s.PressSound = p),
             ("manual", (s, p) => s.Manual = p),
             ("extras folder", (s, p) => s.ExtrasFolder = p),
             ("extra", (s, p) => s.AlsoOnTheDisc([p])),
-            ("cover", (s, p) => s.Cover = p),
-            ("disc face", (s, p) => s.DiscFace = p)
+            ("cover", (s, p) => s.Artwork.Cover = p),
+            ("disc face", (s, p) => s.Artwork.DiscFace = p)
         ];
 
         foreach ((string what, Action<MakeADisc, string> choose) in every)

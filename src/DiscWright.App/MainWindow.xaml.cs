@@ -875,16 +875,16 @@ public partial class MainWindow : Window
     /// </para>
     /// </remarks>
     private void ChooseTheDiscIcon(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The icon the disc wears", path => _screen.DiscIcon = path);
+        TakeAPicture("The icon the disc wears", path => _screen.Artwork.DiscIcon = path);
 
     private void ChooseTheBackground(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture the menu is drawn on", path => _screen.Background = path);
+        TakeAPicture("The picture the menu is drawn on", path => _screen.Artwork.Background = path);
 
     private void ChooseTheCover(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed cover", path => _screen.Cover = path);
+        TakeAPicture("The picture for the printed cover", path => _screen.Artwork.Cover = path);
 
     private void ChooseTheDiscFace(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed disc face", path => _screen.DiscFace = path);
+        TakeAPicture("The picture for the printed disc face", path => _screen.Artwork.DiscFace = path);
 
     private void ChooseTheMusic(object sender, RoutedEventArgs e) =>
         TakeAFile(
@@ -917,7 +917,7 @@ public partial class MainWindow : Window
             {
                 // Said now, with the file named, rather than at the end of a
                 // build in somebody else's words.
-                if (_screen.ThatPictureIsUsable(path))
+                if (_screen.Artwork.ThatPictureIsUsable(path))
                 {
                     keep(path);
                 }

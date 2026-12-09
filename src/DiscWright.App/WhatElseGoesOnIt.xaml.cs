@@ -40,7 +40,7 @@ public partial class WhatElseGoesOnIt : Window
 
         // What was said about a font the last time this was open was about
         // a choice made then.
-        screen.NothingIsSaidAboutAFont();
+        screen.Artwork.NothingIsSaidAboutAFont();
 
         // Drawn 700 tall, which is more than an older laptop has once the
         // taskbar has its share. What is in it scrolls, so shorter loses
@@ -49,14 +49,14 @@ public partial class WhatElseGoesOnIt : Window
     }
 
     private void ChooseTheDiscIcon(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The icon the disc wears", path => _screen.DiscIcon = path);
+        TakeAPicture("The icon the disc wears", path => _screen.Artwork.DiscIcon = path);
 
-    private void ClearTheDiscIcon(object sender, RoutedEventArgs e) => _screen.DiscIcon = null;
+    private void ClearTheDiscIcon(object sender, RoutedEventArgs e) => _screen.Artwork.DiscIcon = null;
 
     private void ChooseTheBackground(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture the menu is drawn on", path => _screen.Background = path);
+        TakeAPicture("The picture the menu is drawn on", path => _screen.Artwork.Background = path);
 
-    private void ClearTheBackground(object sender, RoutedEventArgs e) => _screen.Background = null;
+    private void ClearTheBackground(object sender, RoutedEventArgs e) => _screen.Artwork.Background = null;
 
     // ---------------------------------------- the part of the picture kept
     //
@@ -83,7 +83,7 @@ public partial class WhatElseGoesOnIt : Window
 
         Point now = e.GetPosition(TheFrame);
 
-        _screen.DragTheBackground(
+        _screen.Artwork.DragTheBackground(
             (now.X - from.X) / TheFrame.ActualWidth,
             (now.Y - from.Y) / TheFrame.ActualHeight);
 
@@ -99,7 +99,7 @@ public partial class WhatElseGoesOnIt : Window
 
     private void ZoomWithTheWheel(object sender, MouseWheelEventArgs e)
     {
-        _screen.BackgroundZoom += e.Delta > 0 ? 0.1 : -0.1;
+        _screen.Artwork.BackgroundZoom += e.Delta > 0 ? 0.1 : -0.1;
 
         // Or the dialog scrolls under a pointer that is zooming.
         e.Handled = true;
@@ -121,15 +121,15 @@ public partial class WhatElseGoesOnIt : Window
 
         if (across != 0 || down != 0)
         {
-            _screen.DragTheBackground(across, down);
+            _screen.Artwork.DragTheBackground(across, down);
             e.Handled = true;
         }
     }
 
-    private void KeepTheMiddle(object sender, RoutedEventArgs e) => _screen.KeepTheMiddleOfTheBackground();
+    private void KeepTheMiddle(object sender, RoutedEventArgs e) => _screen.Artwork.KeepTheMiddleOfTheBackground();
 
     private void PickAColour(object sender, RoutedEventArgs e) =>
-        _screen.BackgroundColourText = (string)((FrameworkElement)sender).DataContext;
+        _screen.Artwork.BackgroundColourText = (string)((FrameworkElement)sender).DataContext;
 
     private void PickAnInk(object sender, RoutedEventArgs e) =>
         _screen.Look.MenuInkText = (string)((FrameworkElement)sender).DataContext;
@@ -139,11 +139,11 @@ public partial class WhatElseGoesOnIt : Window
     private void PickAnyBackgroundColour(object sender, RoutedEventArgs e)
     {
         string? picked = DiscWright.Platform.WindowsColourDialog.Ask(
-            new System.Windows.Interop.WindowInteropHelper(this).Handle, _screen.BackgroundColourText);
+            new System.Windows.Interop.WindowInteropHelper(this).Handle, _screen.Artwork.BackgroundColourText);
 
         if (picked is not null)
         {
-            _screen.BackgroundColourText = picked;
+            _screen.Artwork.BackgroundColourText = picked;
         }
     }
 
@@ -159,14 +159,14 @@ public partial class WhatElseGoesOnIt : Window
     }
 
     private void ChooseTheCover(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed cover", path => _screen.Cover = path);
+        TakeAPicture("The picture for the printed cover", path => _screen.Artwork.Cover = path);
 
-    private void ClearTheCover(object sender, RoutedEventArgs e) => _screen.Cover = null;
+    private void ClearTheCover(object sender, RoutedEventArgs e) => _screen.Artwork.Cover = null;
 
     private void ChooseTheDiscFace(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed disc face", path => _screen.DiscFace = path);
+        TakeAPicture("The picture for the printed disc face", path => _screen.Artwork.DiscFace = path);
 
-    private void ClearTheDiscFace(object sender, RoutedEventArgs e) => _screen.DiscFace = null;
+    private void ClearTheDiscFace(object sender, RoutedEventArgs e) => _screen.Artwork.DiscFace = null;
 
     private void ChooseTheMenuFont(object sender, RoutedEventArgs e) =>
         TakeAFile(
@@ -176,13 +176,13 @@ public partial class WhatElseGoesOnIt : Window
             {
                 // Said now, with the reason, rather than a menu that turns
                 // up on the disc in another face.
-                if (_screen.ThatFontIsUsable(path))
+                if (_screen.Artwork.ThatFontIsUsable(path))
                 {
-                    _screen.MenuFontFile = path;
+                    _screen.Artwork.MenuFontFile = path;
                 }
             });
 
-    private void ClearTheMenuFont(object sender, RoutedEventArgs e) => _screen.MenuFontFile = null;
+    private void ClearTheMenuFont(object sender, RoutedEventArgs e) => _screen.Artwork.MenuFontFile = null;
 
     // ------------------------------------- the keys in the installed fonts
     //
@@ -206,7 +206,7 @@ public partial class WhatElseGoesOnIt : Window
 
         _lastTypedIntoTheFonts = now;
         _typedIntoTheFonts.Typed(
-            [.. _screen.TheInstalledFontsFound.Select(each => each.Name)],
+            [.. _screen.Artwork.TheInstalledFontsFound.Select(each => each.Name)],
             list.SelectedIndex,
             e.Text,
             afterAPause,
@@ -226,7 +226,7 @@ public partial class WhatElseGoesOnIt : Window
         }
 
         TypedIntoAList.Stepped(
-            _screen.TheInstalledFontsFound.Count,
+            _screen.Artwork.TheInstalledFontsFound.Count,
             list.SelectedIndex,
             e.Key == Key.Down ? 1 : -1,
             row => TheMenuTakes(list, row));
@@ -237,7 +237,7 @@ public partial class WhatElseGoesOnIt : Window
     {
         list.SelectedIndex = row;
 
-        return Equals(_screen.TheInstalledFont, _screen.TheInstalledFontsFound[row]);
+        return Equals(_screen.Artwork.TheInstalledFont, _screen.Artwork.TheInstalledFontsFound[row]);
     }
 
     // The list shows the font the menu wears and no other. A font that was
@@ -288,10 +288,10 @@ public partial class WhatElseGoesOnIt : Window
 
     private int TheRowOfTheFontWorn()
     {
-        AnInstalledFont? worn = _screen.TheInstalledFont;
+        AnInstalledFont? worn = _screen.Artwork.TheInstalledFont;
         // The rows the list has, which are the fonts found when somebody is
         // looking for one, and the font worn may not be among them.
-        IReadOnlyList<AnInstalledFont> fonts = _screen.TheInstalledFontsFound;
+        IReadOnlyList<AnInstalledFont> fonts = _screen.Artwork.TheInstalledFontsFound;
 
         for (int row = 0; worn is not null && row < fonts.Count; row++)
         {
@@ -385,7 +385,7 @@ public partial class WhatElseGoesOnIt : Window
             {
                 // Said now, with the file named, rather than at the end of a
                 // build in somebody else's words.
-                if (_screen.ThatPictureIsUsable(path))
+                if (_screen.Artwork.ThatPictureIsUsable(path))
                 {
                     keep(path);
                 }

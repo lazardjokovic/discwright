@@ -296,7 +296,7 @@ public class TheFontsTogether
                 screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
                 break;
             case "a font file chosen":
-                screen.MenuFontFile = @"D:\fonts\mine.ttf";
+                screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
                 break;
             default:
                 screen.OpenThis(new Reopened(

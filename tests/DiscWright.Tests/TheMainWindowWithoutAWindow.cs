@@ -1655,13 +1655,13 @@ public class TheMainWindowWithoutAWindow
         // else had made. The pipeline has handled all of it from the start and
         // there was no way in from the window, so a disc made here could never
         // have had a background, an icon, music, a manual or extras.
-        window.DiscIcon = @"C:\art\icon.png";
-        window.Background = @"C:\art\bg.png";
+        window.Artwork.DiscIcon = @"C:\art\icon.png";
+        window.Artwork.Background = @"C:\art\bg.png";
         window.Music = @"C:\sound\theme.mp3";
         window.Manual = @"C:\things\manual.pdf";
         window.ExtrasFolder = @"C:\things\extras";
-        window.Cover = @"C:\art\cover.png";
-        window.DiscFace = @"C:\art\face.png";
+        window.Artwork.Cover = @"C:\art\cover.png";
+        window.Artwork.DiscFace = @"C:\art\face.png";
 
         DiscProject project = window.AsAProject();
 
@@ -1691,9 +1691,9 @@ public class TheMainWindowWithoutAWindow
     public void Forgets_a_picture_that_is_cleared_rather_than_keeping_an_empty_one()
     {
         MakeADisc window = New();
-        window.DiscIcon = @"C:\art\icon.png";
+        window.Artwork.DiscIcon = @"C:\art\icon.png";
 
-        window.DiscIcon = null;
+        window.Artwork.DiscIcon = null;
 
         // An artwork record holding nothing but empty strings is not the same
         // as no artwork, and the steps ask whether there IS any.
@@ -1705,8 +1705,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(pictures: new PicturesThatRead { Refuse = "Windows cannot read that file." });
 
-        Assert.False(window.ThatPictureIsUsable(@"C:\art\broken.png"));
-        Assert.Equal("Windows cannot read that file.", window.WhyNotThatPicture);
+        Assert.False(window.Artwork.ThatPictureIsUsable(@"C:\art\broken.png"));
+        Assert.Equal("Windows cannot read that file.", window.Artwork.WhyNotThatPicture);
     }
 
     [Fact]
@@ -1714,21 +1714,21 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        Assert.True(window.ThatPictureIsUsable(@"C:\art\icon.png"));
-        Assert.Null(window.WhyNotThatPicture);
+        Assert.True(window.Artwork.ThatPictureIsUsable(@"C:\art\icon.png"));
+        Assert.Null(window.Artwork.WhyNotThatPicture);
     }
 
     [Fact]
     public void Starting_a_new_disc_forgets_the_artwork_and_the_extras()
     {
         MakeADisc window = New();
-        window.DiscIcon = @"C:\art\icon.png";
+        window.Artwork.DiscIcon = @"C:\art\icon.png";
         window.Music = @"C:\sound\theme.mp3";
         window.Manual = @"C:\things\manual.pdf";
 
         window.StartAgain();
 
-        Assert.Null(window.DiscIcon);
+        Assert.Null(window.Artwork.DiscIcon);
         Assert.Null(window.Music);
         Assert.Null(window.Manual);
         Assert.False(window.HasAnythingOnIt);
@@ -2643,16 +2643,16 @@ public class TheMainWindowWithoutAWindow
 
         Assert.Equal("Nothing chosen. A disc with none of it is still a disc.", window.WhatElseIsChosen);
 
-        window.DiscIcon = @"C:\art\icon.png";
+        window.Artwork.DiscIcon = @"C:\art\icon.png";
         Assert.Contains("an icon", window.WhatElseIsChosen, StringComparison.Ordinal);
 
-        window.Cover = @"C:\art\cover.png";
+        window.Artwork.Cover = @"C:\art\cover.png";
         Assert.Contains("artwork to print", window.WhatElseIsChosen, StringComparison.Ordinal);
 
         // And the disc face on its own says the same thing, because what is
         // being said is that something will be printed, not which of them.
-        window.Cover = null;
-        window.DiscFace = @"C:\art\face.png";
+        window.Artwork.Cover = null;
+        window.Artwork.DiscFace = @"C:\art\face.png";
         Assert.Contains("artwork to print", window.WhatElseIsChosen, StringComparison.Ordinal);
     }
 
@@ -2817,7 +2817,7 @@ public class TheMainWindowWithoutAWindow
                 case "music": window.Music = path; break;
                 case "move": window.MoveSound = path; break;
                 case "press": window.PressSound = path; break;
-                default: window.Background = path; break;
+                default: window.Artwork.Background = path; break;
             }
         }
     }
@@ -2882,15 +2882,15 @@ public class TheMainWindowWithoutAWindow
 
         switch (chosen)
         {
-            case "icon": window.DiscIcon = @"C:\art\icon.png"; break;
-            case "background": window.Background = @"C:\art\back.png"; break;
+            case "icon": window.Artwork.DiscIcon = @"C:\art\icon.png"; break;
+            case "background": window.Artwork.Background = @"C:\art\back.png"; break;
             case "manual": window.Manual = @"C:\extras\how.txt"; break;
             case "extras": window.ExtrasFolder = @"C:\extras"; break;
             case "music": window.Music = @"C:\music\tune.mp3"; break;
             case "move": window.MoveSound = @"C:\sounds\move.wav"; break;
             case "press": window.PressSound = @"C:\sounds\press.wav"; break;
-            case "cover": window.Cover = @"C:\art\cover.png"; break;
-            case "face": window.DiscFace = @"C:\art\face.png"; break;
+            case "cover": window.Artwork.Cover = @"C:\art\cover.png"; break;
+            case "face": window.Artwork.DiscFace = @"C:\art\face.png"; break;
         }
 
         Assert.Contains(says, window.WhatElseIsChosen, StringComparison.Ordinal);
@@ -2899,15 +2899,15 @@ public class TheMainWindowWithoutAWindow
         // that keeps being reported: chosen, cleared, and still named.
         switch (chosen)
         {
-            case "icon": window.DiscIcon = null; break;
-            case "background": window.Background = null; break;
+            case "icon": window.Artwork.DiscIcon = null; break;
+            case "background": window.Artwork.Background = null; break;
             case "manual": window.Manual = null; break;
             case "extras": window.ExtrasFolder = null; break;
             case "music": window.Music = null; break;
             case "move": window.MoveSound = null; break;
             case "press": window.PressSound = null; break;
-            case "cover": window.Cover = null; break;
-            case "face": window.DiscFace = null; break;
+            case "cover": window.Artwork.Cover = null; break;
+            case "face": window.Artwork.DiscFace = null; break;
         }
 
         Assert.Equal("Nothing chosen. A disc with none of it is still a disc.", window.WhatElseIsChosen);
@@ -2953,7 +2953,7 @@ public class TheMainWindowWithoutAWindow
 
         window.Manual = @"C:\extras\how.txt";
         window.ExtrasFolder = @"C:\extras";
-        window.Cover = @"C:\art\cover.png";
+        window.Artwork.Cover = @"C:\art\cover.png";
         window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         // Before the artwork, because the artwork is the one thing named in

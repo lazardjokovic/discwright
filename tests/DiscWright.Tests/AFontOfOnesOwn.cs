@@ -519,16 +519,17 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(new FontsThatSay(null));
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        Assert.Null(screen.MenuFontFile);
+        Assert.Null(screen.Artwork.MenuFontFile);
 
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 
         Assert.Equal(@"D:\fonts\mine.ttf", screen.AsAProject().Artwork?.MenuFontPath);
-        Assert.Contains(nameof(MakeADisc.MenuFontFile), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.MenuFontFile), told, StringComparer.Ordinal);
 
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
         Assert.Null(screen.AsAProject().Artwork);
     }
@@ -540,17 +541,18 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        Assert.False(screen.ThatFontIsUsable(@"D:\notes.txt"));
-        Assert.Equal("It is not a TrueType, OpenType or WOFF font.", screen.WhyNotThatFont);
-        Assert.Contains(nameof(MakeADisc.WhyNotThatFont), told, StringComparer.Ordinal);
+        Assert.False(screen.Artwork.ThatFontIsUsable(@"D:\notes.txt"));
+        Assert.Equal("It is not a TrueType, OpenType or WOFF font.", screen.Artwork.WhyNotThatFont);
+        Assert.Contains(nameof(TheArtwork.WhyNotThatFont), told, StringComparer.Ordinal);
         Assert.Equal([@"D:\notes.txt"], fonts.Asked);
 
         fonts.Why = null;
 
-        Assert.True(screen.ThatFontIsUsable(@"D:\fonts\mine.ttf"));
-        Assert.Null(screen.WhyNotThatFont);
+        Assert.True(screen.Artwork.ThatFontIsUsable(@"D:\fonts\mine.ttf"));
+        Assert.Null(screen.Artwork.WhyNotThatFont);
     }
 
     [Fact]
@@ -558,8 +560,8 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         MakeADisc screen = TheScreen(null);
 
-        Assert.True(screen.ThatFontIsUsable(@"D:\anything.ttf"));
-        Assert.Null(screen.WhyNotThatFont);
+        Assert.True(screen.Artwork.ThatFontIsUsable(@"D:\anything.ttf"));
+        Assert.Null(screen.Artwork.WhyNotThatFont);
     }
 
     [Fact]
@@ -569,7 +571,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         ListedFile only = new("setup_a_game.exe", 1000);
         screen.Add(new GameFolder(@"C:\games\A Game", GameKind.GogInstaller, "A Game", "A Game", only, [only], [], null));
         screen.OutputFolder = @"C:\out";
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 
         Refusal gone = Assert.IsType<Refusal>(screen.AChosenFileIsGone());
 
@@ -876,36 +878,37 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(fonts, installed: installed);
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        Assert.Equal([trajan, georgia], screen.TheInstalledFonts);
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Equal([trajan, georgia], screen.Artwork.TheInstalledFonts);
+        Assert.Null(screen.Artwork.TheInstalledFont);
 
-        screen.TheInstalledFont = trajan;
+        screen.Artwork.TheInstalledFont = trajan;
 
-        Assert.Equal(trajan.Path, screen.MenuFontFile);
+        Assert.Equal(trajan.Path, screen.Artwork.MenuFontFile);
         Assert.Equal(trajan.Path, screen.AsAProject().Artwork?.MenuFontPath);
-        Assert.Equal(trajan, screen.TheInstalledFont);
+        Assert.Equal(trajan, screen.Artwork.TheInstalledFont);
         Assert.Equal([trajan.Path], fonts.Asked);
-        Assert.Contains(nameof(MakeADisc.TheInstalledFont), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.MenuFontFile), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.TheInstalledFont), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.MenuFontFile), told, StringComparer.Ordinal);
         Assert.Contains(nameof(TheMenusLook.TheSampleFont), told, StringComparer.Ordinal);
 
         // Read off the machine once, however often the list is shown.
-        _ = screen.TheInstalledFonts;
-        _ = screen.TheInstalledFont;
+        _ = screen.Artwork.TheInstalledFonts;
+        _ = screen.Artwork.TheInstalledFont;
 
         Assert.Equal(1, installed.Asked);
 
         // A list emptying its choice for a moment is not somebody choosing.
-        screen.TheInstalledFont = null;
+        screen.Artwork.TheInstalledFont = null;
 
-        Assert.Equal(trajan.Path, screen.MenuFontFile);
+        Assert.Equal(trajan.Path, screen.Artwork.MenuFontFile);
 
         // Cleared the way any font of one's own is, the list shows none.
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Null(screen.Artwork.TheInstalledFont);
     }
 
     [Fact]
@@ -914,13 +917,13 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
 
-        screen.MenuFontFile = @"c:\windows\fonts\GEORGIA.TTF";
+        screen.Artwork.MenuFontFile = @"c:\windows\fonts\GEORGIA.TTF";
 
-        Assert.Equal(georgia, screen.TheInstalledFont);
+        Assert.Equal(georgia, screen.Artwork.TheInstalledFont);
 
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Null(screen.Artwork.TheInstalledFont);
     }
 
     [Fact]
@@ -929,19 +932,20 @@ public sealed class AFontOfOnesOwn : IDisposable
         FontsThatSay fonts = new("The font file is damaged: its list of tables runs past its end.");
         AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
         MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(broken));
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheInstalledFont = broken;
+        screen.Artwork.TheInstalledFont = broken;
 
-        Assert.Equal(@"D:\fonts\mine.ttf", screen.MenuFontFile);
-        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+        Assert.Equal(@"D:\fonts\mine.ttf", screen.Artwork.MenuFontFile);
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.Artwork.WhyNotThatFont);
 
         // Told, so the list goes back to showing what is chosen.
-        Assert.Contains(nameof(MakeADisc.TheInstalledFont), told, StringComparer.Ordinal);
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Contains(nameof(TheArtwork.TheInstalledFont), told, StringComparer.Ordinal);
+        Assert.Null(screen.Artwork.TheInstalledFont);
     }
 
     [Fact]
@@ -949,11 +953,11 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         MakeADisc screen = TheScreen(new FontsThatSay(null));
 
-        Assert.Empty(screen.TheInstalledFonts);
+        Assert.Empty(screen.Artwork.TheInstalledFonts);
 
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Null(screen.Artwork.TheInstalledFont);
         Assert.Equal(@"D:\fonts\mine.ttf", screen.AsAProject().Artwork?.MenuFontPath);
     }
 
@@ -964,18 +968,19 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        Assert.Null(screen.WhatThatFontsMakerSays);
+        Assert.Null(screen.Artwork.WhatThatFontsMakerSays);
 
-        screen.MenuFontFile = @"D:\fonts\restricted.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\restricted.ttf";
 
-        Assert.Equal(AFontForTheMenu.ItsMakerSaysNotToEmbedIt, screen.WhatThatFontsMakerSays);
-        Assert.Contains(nameof(MakeADisc.WhatThatFontsMakerSays), told, StringComparer.Ordinal);
+        Assert.Equal(AFontForTheMenu.ItsMakerSaysNotToEmbedIt, screen.Artwork.WhatThatFontsMakerSays);
+        Assert.Contains(nameof(TheArtwork.WhatThatFontsMakerSays), told, StringComparer.Ordinal);
 
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
-        Assert.Null(screen.WhatThatFontsMakerSays);
+        Assert.Null(screen.Artwork.WhatThatFontsMakerSays);
     }
 
     // -------------------------------------------------------------- the dialog
@@ -987,12 +992,13 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         Assert.Equal(7.5, screen.Look.TheSampleButtonSize, 3);
         Assert.Empty(fonts.AskedForCapitals);
 
-        screen.MenuFontFile = @"D:\fonts\mine.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 
         Assert.Equal(7.5 * 13 / 11, screen.Look.TheSampleButtonSize, 3);
         Assert.Equal(9.0 * 18 / 15, screen.Look.TheSampleHeadingSize, 3);
@@ -1002,7 +1008,7 @@ public sealed class AFontOfOnesOwn : IDisposable
 
         // Another file is read in its turn.
         fonts.Capitals = null;
-        screen.MenuFontFile = @"D:\fonts\other.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\other.ttf";
 
         Assert.Equal(7.5, screen.Look.TheSampleButtonSize, 3);
         Assert.Equal([@"D:\fonts\mine.ttf", @"D:\fonts\other.ttf"], fonts.AskedForCapitals);
@@ -1020,10 +1026,10 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Equal("ChooseTheMenuFont", (string?)Assert.Single(dialog.Descendants(xaml + "Button"), each => Id(each) == "ChooseTheMenuFont").Attribute("Click"));
         Assert.Equal("ClearTheMenuFont", (string?)Assert.Single(dialog.Descendants(xaml + "Button"), each => Id(each) == "ClearTheMenuFont").Attribute("Click"));
         Assert.Equal(
-            "{Binding MenuFontFile, TargetNullValue=Nothing chosen}",
+            "{Binding Artwork.MenuFontFile, TargetNullValue=Nothing chosen}",
             (string?)Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheMenuFontFile").Attribute("Text"));
         Assert.Equal(
-            "{Binding WhyNotThatFont}",
+            "{Binding Artwork.WhyNotThatFont}",
             (string?)Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "WhyNotThatFont").Attribute("Text"));
 
         // The list of faces is still there, and above it.
@@ -1046,8 +1052,8 @@ public sealed class AFontOfOnesOwn : IDisposable
 
         Assert.Contains("AFontForTheMenu.ForThePicker", choosing, StringComparison.Ordinal);
         Assert.True(
-            choosing.IndexOf("if (_screen.ThatFontIsUsable(path))", StringComparison.Ordinal)
-                < choosing.IndexOf("_screen.MenuFontFile = path;", StringComparison.Ordinal));
+            choosing.IndexOf("if (_screen.Artwork.ThatFontIsUsable(path))", StringComparison.Ordinal)
+                < choosing.IndexOf("_screen.Artwork.MenuFontFile = path;", StringComparison.Ordinal));
         Assert.Contains("*.ttf;*.otf;*.woff", AFontForTheMenu.ForThePicker, StringComparison.Ordinal);
     }
 
@@ -1061,12 +1067,13 @@ public sealed class AFontOfOnesOwn : IDisposable
         (MakeADisc screen, _, AnInstalledFont good, AnInstalledFont broken) = AScreenThatTurnedAFontAway();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
-        Assert.Null(screen.WhyNotThatFont);
-        Assert.Contains(nameof(MakeADisc.WhyNotThatFont), told, StringComparer.Ordinal);
+        Assert.Null(screen.Artwork.WhyNotThatFont);
+        Assert.Contains(nameof(TheArtwork.WhyNotThatFont), told, StringComparer.Ordinal);
         Assert.NotNull(good);
         Assert.NotNull(broken);
     }
@@ -1076,9 +1083,9 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         (MakeADisc screen, _, _, _) = AScreenThatTurnedAFontAway();
 
-        screen.MenuFontFile = @"D:\fonts\another.ttf";
+        screen.Artwork.MenuFontFile = @"D:\fonts\another.ttf";
 
-        Assert.Null(screen.WhyNotThatFont);
+        Assert.Null(screen.Artwork.WhyNotThatFont);
     }
 
     [Fact]
@@ -1087,13 +1094,14 @@ public sealed class AFontOfOnesOwn : IDisposable
         (MakeADisc screen, _, _, _) = AScreenThatTurnedAFontAway();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.NothingIsSaidAboutAFont();
-        screen.NothingIsSaidAboutAFont();
+        screen.Artwork.NothingIsSaidAboutAFont();
+        screen.Artwork.NothingIsSaidAboutAFont();
 
-        Assert.Null(screen.WhyNotThatFont);
-        Assert.Equal([nameof(MakeADisc.WhyNotThatFont)], told);
+        Assert.Null(screen.Artwork.WhyNotThatFont);
+        Assert.Equal([nameof(TheArtwork.WhyNotThatFont)], told);
     }
 
     // The list is put back to the font the menu wears after one is turned
@@ -1105,14 +1113,15 @@ public sealed class AFontOfOnesOwn : IDisposable
         int asked = fonts.Asked.Count;
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.TheInstalledFont = good;
+        screen.Artwork.TheInstalledFont = good;
 
-        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.Artwork.WhyNotThatFont);
         Assert.Equal(asked, fonts.Asked.Count);
         Assert.Empty(told);
-        Assert.Equal(good, screen.TheInstalledFont);
+        Assert.Equal(good, screen.Artwork.TheInstalledFont);
     }
 
     [Fact]
@@ -1122,7 +1131,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         string opening = code[code.IndexOf("public WhatElseGoesOnIt(MakeADisc screen)", StringComparison.Ordinal)..];
         opening = opening[..opening.IndexOf("private void ChooseTheDiscIcon(", StringComparison.Ordinal)];
 
-        Assert.Contains("screen.NothingIsSaidAboutAFont();", opening, StringComparison.Ordinal);
+        Assert.Contains("screen.Artwork.NothingIsSaidAboutAFont();", opening, StringComparison.Ordinal);
     }
 
     // The window's half, held to its words here and proved in the real
@@ -1157,7 +1166,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         string taking = code[code.IndexOf("private bool TheMenuTakes(", StringComparison.Ordinal)..];
         taking = taking[..taking.IndexOf("private void ShowTheFontTheMenuWears(", StringComparison.Ordinal)];
         Assert.Contains("list.SelectedIndex = row;", taking, StringComparison.Ordinal);
-        Assert.Contains("return Equals(_screen.TheInstalledFont, _screen.TheInstalledFontsFound[row]);", taking, StringComparison.Ordinal);
+        Assert.Contains("return Equals(_screen.Artwork.TheInstalledFont, _screen.Artwork.TheInstalledFontsFound[row]);", taking, StringComparison.Ordinal);
 
         string wheel = code[code.IndexOf("private void TheWheelScrollsTheWindow(", StringComparison.Ordinal)..];
         Assert.Contains("if (!list.IsDropDownOpen)", wheel, StringComparison.Ordinal);
@@ -1204,6 +1213,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         screen.Look.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Look.TheMenusFont = face;
@@ -1222,9 +1232,10 @@ public sealed class AFontOfOnesOwn : IDisposable
         screen.Look.TheMenusFont = face;
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
 
         Assert.Equal(
             $"The menu wears Georgia, the font of your own. A PC too old to load it wears {face.InWords}.",
@@ -1238,10 +1249,11 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
         screen.Look.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Look.TheMenusFont = MenuFonts.All[which];
@@ -1259,9 +1271,10 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.MenuFontFile = @"C:\fonts\Trajan Pro.otf";
+        screen.Artwork.MenuFontFile = @"C:\fonts\Trajan Pro.otf";
 
         Assert.Equal(
             "The menu wears Trajan Pro.otf, the font of your own. A PC too old to load it wears Tahoma.",
@@ -1275,7 +1288,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
 
-        screen.MenuFontFile = @"c:\WINDOWS\fonts\GEORGIA.TTF";
+        screen.Artwork.MenuFontFile = @"c:\WINDOWS\fonts\GEORGIA.TTF";
 
         Assert.Equal(
             "The menu wears Georgia, the font of your own. A PC too old to load it wears Tahoma.",
@@ -1288,12 +1301,13 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
         screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Verdana);
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
         Assert.Equal("The menu wears Verdana.", screen.WhichFontTheMenuWears);
         Assert.Contains(nameof(MakeADisc.WhichFontTheMenuWears), told);
@@ -1317,7 +1331,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
         MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(broken));
 
-        screen.TheInstalledFont = broken;
+        screen.Artwork.TheInstalledFont = broken;
 
         Assert.Equal("The menu wears Tahoma.", screen.WhichFontTheMenuWears);
     }
@@ -1329,12 +1343,12 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont alien = new("Alien League", @"C:\Users\someone\AppData\Local\Microsoft\Windows\Fonts\alien.ttf", true);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia, alien));
 
-        screen.TheInstalledFont = georgia;
-        screen.TheInstalledFont = alien;
+        screen.Artwork.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = alien;
 
         Assert.StartsWith("The menu wears Alien League, the font of your own.", screen.WhichFontTheMenuWears, StringComparison.Ordinal);
 
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
 
         Assert.StartsWith("The menu wears Georgia, the font of your own.", screen.WhichFontTheMenuWears, StringComparison.Ordinal);
     }
@@ -1346,12 +1360,12 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont broken = new("Broken", @"C:\Windows\Fonts\broken.ttf", false);
         MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(good, broken));
 
-        screen.TheInstalledFont = good;
+        screen.Artwork.TheInstalledFont = good;
         fonts.Why = "The font file is damaged: its list of tables runs past its end.";
-        screen.TheInstalledFont = broken;
+        screen.Artwork.TheInstalledFont = broken;
 
-        Assert.Equal(@"C:\Windows\Fonts\georgia.ttf", screen.MenuFontFile);
-        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.WhyNotThatFont);
+        Assert.Equal(@"C:\Windows\Fonts\georgia.ttf", screen.Artwork.MenuFontFile);
+        Assert.Equal("The font file is damaged: its list of tables runs past its end.", screen.Artwork.WhyNotThatFont);
 
         return (screen, fonts, good, broken);
     }

@@ -155,8 +155,8 @@ public class TheFontsInstalledHere
 
         System.Xml.Linq.XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == "AnInstalledFont");
 
-        Assert.Equal("{Binding TheInstalledFontsFound}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Artwork.TheInstalledFontsFound}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Artwork.TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("Name", (string?)list.Attribute("DisplayMemberPath"));
 
         // The keys in it are the window's own, and the list's are off: see
@@ -168,7 +168,7 @@ public class TheFontsInstalledHere
 
         System.Xml.Linq.XElement maker = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "WhatThatFontsMakerSays");
 
-        Assert.Equal("{Binding WhatThatFontsMakerSays}", (string?)maker.Attribute("Text"));
+        Assert.Equal("{Binding Artwork.WhatThatFontsMakerSays}", (string?)maker.Attribute("Text"));
 
         Assert.Equal(
             ["MenuFont", "ChooseTheMenuFont", "AnInstalledFont", "WhyNotThatFont", "WhatThatFontsMakerSays"],

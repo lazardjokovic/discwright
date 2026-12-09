@@ -347,15 +347,15 @@ public class EveryKindOfDisc
 
         switch (wanted.Artwork)
         {
-            case "icon": screen.DiscIcon = @"C:\art\icon.png"; break;
-            case "background": screen.Background = @"C:\art\back.png"; break;
-            case "cover": screen.Cover = @"C:\art\cover.png"; break;
-            case "discFace": screen.DiscFace = @"C:\art\face.png"; break;
+            case "icon": screen.Artwork.DiscIcon = @"C:\art\icon.png"; break;
+            case "background": screen.Artwork.Background = @"C:\art\back.png"; break;
+            case "cover": screen.Artwork.Cover = @"C:\art\cover.png"; break;
+            case "discFace": screen.Artwork.DiscFace = @"C:\art\face.png"; break;
             case "allOfIt":
-                screen.DiscIcon = @"C:\art\icon.png";
-                screen.Background = @"C:\art\back.png";
-                screen.Cover = @"C:\art\cover.png";
-                screen.DiscFace = @"C:\art\face.png";
+                screen.Artwork.DiscIcon = @"C:\art\icon.png";
+                screen.Artwork.Background = @"C:\art\back.png";
+                screen.Artwork.Cover = @"C:\art\cover.png";
+                screen.Artwork.DiscFace = @"C:\art\face.png";
                 break;
         }
 
