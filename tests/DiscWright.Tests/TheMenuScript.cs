@@ -1946,9 +1946,23 @@ public sealed class TheMenuScript : IDisposable
     {
         // Since 2.0.6, the owner's request: a set's copy could not be stopped
         // once it began. A real robocopy of a 2 GB file, stopped on the first
-        // look after it starts. robocopy sizes the file to its full length
+        // look once it is running. robocopy sizes the file to its full length
         // before it writes it, so the half file left behind would be the
         // right size, and the next Install would take it as copied.
+        //
+        // Until 9 December 2026 it was stopped on the first look after the
+        // copy began, and on this PC robocopy was never running yet then:
+        // the stop ended the command before it had started anything, so the
+        // test never ended a robocopy at all, and a stop that left robocopy
+        // running passed it. A stop that comes before robocopy is listed is
+        // Stop_ends_what_the_command_had_just_started_as_it_was_ended.
+        //
+        // What this cannot prove on a fast disk is that robocopy itself is
+        // ended: one left running holds the file, the stop goes on trying to
+        // take it away for two seconds, and on this PC's disk robocopy
+        // writes all 2 GB inside those two and leaves, so the file goes all
+        // the same. Measured by planting exactly that. The ending is proved
+        // against a stand-in for WMI in the two tests after this one.
         string disc = Path.Combine(_folder, "stop disc");
         string dest = Path.Combine(_folder, "stop put back");
         Directory.CreateDirectory(disc);
@@ -1968,9 +1982,11 @@ public sealed class TheMenuScript : IDisposable
             // happen here, one at a time, as they would in the menu.
             + " var queue = []; window = { setTimeout: function (go) { queue.push(go); } };"
             + " var stopNow = false;"
+            + " function robocopies() { var n = 0, all = new Enumerator(wmiFor('cimv2').ExecQuery(\"SELECT CommandLine FROM Win32_Process WHERE Name = 'robocopy.exe'\"));"
+            + "   for (; !all.atEnd(); all.moveNext()) { if (String(all.item().CommandLine).indexOf('stop disc') >= 0) { n++; } } return n; }"
             + " var work = {files: f, discRoot: " + AsJScript(disc) + ", dir: " + AsJScript(dest) + ", rows: " + rows + ", discIn: 1,"
             + "   say: function (p) { if (p.copying === '2 of 2') { stopNow = true; } },"
-            + "   stop: function () { return stopNow; },"
+            + "   stop: function () { if (stopNow && robocopies() > 0) { out.push('robocopy running'); return true; } return false; },"
             + "   stopped: function () { out.push('stopped'); },"
             + "   after: function (bad) { out.push('finished bad=' + bad); }};"
             + " copyTheSetDisc(work);"
@@ -1978,16 +1994,20 @@ public sealed class TheMenuScript : IDisposable
             + " out.push('waiting=' + queue.length);"
             + " out.push('running=' + (work.running ? 'yes' : 'no'));"
             + " out.push('small=' + (f.FileExists(" + AsJScript(Path.Combine(dest, "small.dat")) + ") ? f.GetFile(" + AsJScript(Path.Combine(dest, "small.dat")) + ").Size : 'gone'));"
-            + " out.push('big=' + (f.FileExists(" + AsJScript(Path.Combine(dest, "big.bin")) + ") ? 'still there' : 'gone'));"
 
             // And nothing is left copying: no robocopy with this disc in its
-            // command line, half a second on.
-            + " WScript.Sleep(500); var left = 0, all = new Enumerator(wmiFor('cimv2').ExecQuery(\"SELECT CommandLine FROM Win32_Process WHERE Name = 'robocopy.exe'\"));"
-            + " for (; !all.atEnd(); all.moveNext()) { if (String(all.item().CommandLine).indexOf('stop disc') >= 0) { left++; } }"
+            // command line, within five seconds. A process told to end can
+            // still be listed for a moment after, so it is waited for. One
+            // that was never ended is still there at five, or has finished
+            // and left the whole file behind, which is why the half file is
+            // looked for only after.
+            + " var left = -1, looks = 0;"
+            + " while (left !== 0 && looks < 50) { WScript.Sleep(100); looks++; left = robocopies(); }"
             + " out.push('robocopy left=' + left);"
+            + " out.push('big=' + (f.FileExists(" + AsJScript(Path.Combine(dest, "big.bin")) + ") ? 'still there' : 'gone'));"
             + " return out.join(' | '); })()");
 
-        Assert.Equal("stopped | waiting=0 | running=no | small=5 | big=gone | robocopy left=0", went);
+        Assert.Equal("robocopy running | stopped | waiting=0 | running=no | small=5 | robocopy left=0 | big=gone", went);
 
     }
 
@@ -2004,6 +2024,31 @@ public sealed class TheMenuScript : IDisposable
                 + " Enumerator = function (list) { return list; };"
                 + " wmiFor = function () { return { ExecQuery: function (q) {"
                 + "   return q.indexOf('ParentProcessId = 7') >= 0 ? listOf([aProcess('robocopy', 8)]) : listOf([aProcess('cmd', 7)]); } }; };"
+                + " var n = stopAJob({ flag: 'C:/temp/dwjob1_2_3.done' });"
+                + " return ended.join(' | ') + ' | ended=' + n; })()"));
+    }
+
+    [Fact]
+    public void Stop_ends_what_the_command_had_just_started_as_it_was_ended()
+    {
+        // A Stop pressed as a copy begins can find the command before its
+        // robocopy is listed: the command has asked for it and Windows has
+        // not finished making it. Ended then, the command leaves a robocopy
+        // with no command around it, which goes on and writes the file the
+        // stop takes away. A child keeps its parent's id after the parent
+        // has gone, and a command that has gone starts nothing more, so the
+        // children are looked for once the command has been ended. Seen as
+        // a robocopy still running after a stop on a hosted runner, on
+        // 9 December 2026.
+        Assert.Equal(
+            "cmd 7 | robocopy 8 | ended=2",
+            Ask("(function () { var ended = [];"
+                + " function aProcess(name, id) { return { Name: name, ProcessId: id, Terminate: function () { ended.push(name + ' ' + id); } }; }"
+                + " function listOf(items) { var i = 0; return { atEnd: function () { return i >= items.length; }, moveNext: function () { i++; }, item: function () { return items[i]; } }; }"
+                + " Enumerator = function (list) { return list; };"
+                + " wmiFor = function () { return { ExecQuery: function (q) {"
+                + "   if (q.indexOf('ParentProcessId = 7') < 0) { return listOf([aProcess('cmd', 7)]); }"
+                + "   return listOf(ended.length ? [aProcess('robocopy', 8)] : []); } }; };"
                 + " var n = stopAJob({ flag: 'C:/temp/dwjob1_2_3.done' });"
                 + " return ended.join(' | ') + ' | ended=' + n; })()"));
     }
