@@ -2171,7 +2171,16 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         + "    documentElement: { clientWidth: 760, clientHeight: 480 },\n"
         + "    body: {},\n"
         + "    getElementById: function (id) {\n"
-        + "        if (!this.elements[id]) { this.elements[id] = { id: id, style: {}, innerText: '', innerHTML: '', title: '', parentNode: { className: '' } }; }\n"
+        + "        if (!this.elements[id]) { this.elements[id] = { id: id, style: {}, innerText: '', innerHTML: '', title: '', parentNode: { className: '' }, attributes: {},\n"
+
+        // Attributes, kept and given back and taken away as a page's own
+        // elements do them. An add-on's name remembers its whole and its
+        // cut in two of them since a name too long for its button runs
+        // along it, see rememberTheWholeName, and an element here with no
+        // attributes stopped every set test that showed a game's screen.
+        + "            setAttribute: function (name, value) { this.attributes[name] = String(value); },\n"
+        + "            getAttribute: function (name) { return this.attributes.hasOwnProperty(name) ? this.attributes[name] : null; },\n"
+        + "            removeAttribute: function (name) { delete this.attributes[name]; } }; }\n"
         + "        return this.elements[id];\n"
         + "    }\n"
         + "};\n"

@@ -572,6 +572,13 @@ function theKeysGoTo(button, heard) {
         keys.at.removeAttribute("data-keys");
     }
 
+    // The name that was running goes back where it was. A name runs only on
+    // a button somebody went to, with the pointer or the arrows: not on the
+    // one the keys are put on after a press.
+    if (button !== keys.at || !heard) {
+        aNameRuns.stop();
+    }
+
     if (heard && button && button !== keys.at && canBePressed(button)) {
         sound(sounds.move);
     }
@@ -581,7 +588,18 @@ function theKeysGoTo(button, heard) {
     if (button && keys.shown) {
         button.setAttribute("data-keys", "here");
     }
+
+    if (heard && button) {
+        aNameRuns.start(button);
+    }
 }
+
+// What runs a name too long for its button: see aNameRunner.
+var aNameRuns = aNameRunner(
+    function (does, ms) { return window.setInterval(does, ms); },
+    function (timer) { window.clearInterval(timer); },
+    function () { return new Date().getTime(); },
+    function (words) { return { wide: words.scrollWidth, room: words.clientWidth }; });
 
 // Where the pointer last was, to tell a pointer that moved from a page that
 // changed under a pointer standing still.
@@ -608,8 +626,18 @@ function theMouseIsOver(element) {
         element = element.parentNode;
     }
 
-    if (element && element.tagName && element !== keys.at) {
+    // Off every button, a name that was running goes back where it was. The
+    // keys stay where they were, for the arrows to carry on from.
+    if (!element || !element.tagName) {
+        aNameRuns.stop();
+        return;
+    }
+
+    // Back on the button the keys never left, its name runs again.
+    if (element !== keys.at) {
         theKeysGoTo(element, true);
+    } else {
+        aNameRuns.start(element);
     }
 }
 
@@ -1173,6 +1201,7 @@ function showAddOnsOf(game) {
     if (chain.length > 0) {
         document.getElementById("theUpdate").innerText =
             shortEnoughForAButton(whatTheUpdateButtonSays(game.addOns || []), lettersAButtonHolds(DISC.look));
+        rememberTheWholeName(document.getElementById("theUpdate"), whatTheUpdateButtonSays(game.addOns || []));
         document.getElementById("theUpdate").parentNode.title = whatTheUpdateChainIs(game.addOns || []);
     }
 
@@ -1188,6 +1217,9 @@ function showAddOnsOf(game) {
             addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i
             ? "Installing\u2026"
             : shortEnoughForAButton(says[i], lettersAButtonHolds(DISC.look));
+        rememberTheWholeName(
+            document.getElementById("addOn" + i),
+            addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i ? null : says[i]);
         document.getElementById("addOn" + i).parentNode.title = others[i].name;
     }
 
