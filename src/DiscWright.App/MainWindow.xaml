@@ -1472,13 +1472,13 @@
                          given beside that one. -->
                     <TextBlock Margin="0,6,0,0"
                                TextWrapping="Wrap"
-                               Text="{Binding HowTheBurnWent}"
-                               Visibility="{Binding HowTheBurnWent, Converter={StaticResource WhenAnything}}"
+                               Text="{Binding Burning.HowTheBurnWent}"
+                               Visibility="{Binding Burning.HowTheBurnWent, Converter={StaticResource WhenAnything}}"
                                AutomationProperties.AutomationId="HowTheBurnWent">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding TheBurnWentBadly}" Value="True">
+                                    <DataTrigger Binding="{Binding Burning.TheBurnWentBadly}" Value="True">
                                         <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -1634,7 +1634,7 @@
                     <Button Content="Burn to a disc"
                             Style="{StaticResource Ordinary}"
                             Margin="0,0,10,0"
-                            IsEnabled="{Binding CanBurn}"
+                            IsEnabled="{Binding Burning.CanBurn}"
                             Click="BurnIt"
                             AutomationProperties.AutomationId="BurnIt" />
 

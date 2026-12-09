@@ -53,7 +53,13 @@ public sealed class WhatTheLogHears
     public static void Listen(MakeADisc screen, IKeepALog log)
     {
         WhatTheLogHears ears = new(screen, log);
-        screen.PropertyChanged += ears.Heard;
+
+        // How a disc came out, how far a set got and the line about the burn
+        // are burning's, and since 9 December 2026 they are all the log ever
+        // wrote from the screen itself, so it hears burning rather than the
+        // screen. Listening to the screen alone would have left every burn
+        // out of the log without a word.
+        screen.Burning.PropertyChanged += ears.HeardTheBurning;
 
         // The version line is its own area's, so it is heard from there. Moved
         // with that area on 9 December 2026; listening to the screen alone
@@ -65,34 +71,34 @@ public sealed class WhatTheLogHears
         screen.Work.PropertyChanged += ears.HeardTheWork;
     }
 
-    private void Heard(object? sender, PropertyChangedEventArgs e)
+    private void HeardTheBurning(object? sender, PropertyChangedEventArgs e)
     {
         lock (_oneAtATime)
         {
             switch (e.PropertyName)
             {
-                case nameof(MakeADisc.HowTheDiscCameOut):
-                    if (_screen.HowTheDiscCameOut is DiscCheck came && !ReferenceEquals(came, _lastCheck))
+                case nameof(BurningADisc.HowTheDiscCameOut):
+                    if (_screen.Burning.HowTheDiscCameOut is DiscCheck came && !ReferenceEquals(came, _lastCheck))
                     {
                         _log.Write(AboutTheCheck(came));
                     }
 
-                    _lastCheck = _screen.HowTheDiscCameOut;
+                    _lastCheck = _screen.Burning.HowTheDiscCameOut;
                     break;
 
-                case nameof(MakeADisc.HowTheSetWent):
-                    if (_screen.HowTheSetWent is TheSetSoFar set && !Equals(set, _lastSet))
+                case nameof(BurningADisc.HowTheSetWent):
+                    if (_screen.Burning.HowTheSetWent is TheSetSoFar set && !Equals(set, _lastSet))
                     {
                         _log.Write($"The set: {set.Written} of {set.OfDiscs} written"
                             + (set.BroughtForward > 0 ? $", {set.BroughtForward} of them before this run" : string.Empty)
                             + (set.WhyItStopped is string why ? $", stopped because {why}." : "."));
                     }
 
-                    _lastSet = _screen.HowTheSetWent;
+                    _lastSet = _screen.Burning.HowTheSetWent;
                     break;
 
-                case nameof(MakeADisc.HowTheBurnWent):
-                    string burn = _screen.HowTheBurnWent;
+                case nameof(BurningADisc.HowTheBurnWent):
+                    string burn = _screen.Burning.HowTheBurnWent;
 
                     // Stryker's "burn == _lastBurn" survives here and no test
                     // can kill it. The window announces a new result twice,

@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -22,12 +23,12 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         Assert.Equal([@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso", @"C:\out\A SET D3.iso"], burner.Wrote);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.True(went.Whole);
         Assert.Contains("All 3 discs", went.InWords, StringComparison.Ordinal);
     }
@@ -45,10 +46,10 @@ public class WalkingThroughASet
         int before = BlanksOwned.FromText(kept.Text).Of(size);
         Assert.True(before >= 3, $"The test has too few blank {size.Key} to spend.");
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
-        Assert.True(window.HowTheSetWent?.Whole, window.HowTheSetWent?.InWords);
+        Assert.True(window.Burning.HowTheSetWent?.Whole, window.Burning.HowTheSetWent?.InWords);
         Assert.Equal(before - 3, BlanksOwned.FromText(kept.Text).Of(size));
         Assert.Equal(
             (before - 3).ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -83,11 +84,12 @@ public class WalkingThroughASet
         };
         window.PropertyChanged += heard41;
         window.Work.PropertyChanged += heard41;
+        window.Burning.PropertyChanged += heard41;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
-        Assert.True(window.HowTheSetWent?.Whole, window.HowTheSetWent?.InWords);
+        Assert.True(window.Burning.HowTheSetWent?.Whole, window.Burning.HowTheSetWent?.InWords);
 
         lock (said)
         {
@@ -103,13 +105,13 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner, tray: new ADriveSlowToReadItBack(-1));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Disc 2 is no use at all if disc 1 could not be checked.
         Assert.Equal([@"C:\out\A SET D1.iso"], burner.Wrote);
-        Assert.False(window.HowTheSetWent?.Whole);
-        Assert.Contains("the disc could not be read back", window.HowTheSetWent?.InWords, StringComparison.Ordinal);
+        Assert.False(window.Burning.HowTheSetWent?.Whole);
+        Assert.Contains("the disc could not be read back", window.Burning.HowTheSetWent?.InWords, StringComparison.Ordinal);
         Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, window.Work.ItWentWrong?.Because);
     }
 
@@ -121,17 +123,70 @@ public class WalkingThroughASet
         PropertyChangedEventHandler heard86 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
         window.PropertyChanged += heard86;
         window.Work.PropertyChanged += heard86;
+        window.Burning.PropertyChanged += heard86;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Over the last disc's own result, because the set's is about all of
         // them. It arrived in a message box and was gone at OK.
-        Assert.Equal(window.HowTheSetWent?.InWords, window.HowTheBurnWent);
-        Assert.StartsWith("All 3 discs", window.HowTheBurnWent, StringComparison.Ordinal);
-        Assert.False(window.TheBurnWentBadly);
-        Assert.Contains(nameof(MakeADisc.HowTheBurnWent), announced);
-        Assert.Contains(nameof(MakeADisc.TheBurnWentBadly), announced);
+        Assert.Equal(window.Burning.HowTheSetWent?.InWords, window.Burning.HowTheBurnWent);
+        Assert.StartsWith("All 3 discs", window.Burning.HowTheBurnWent, StringComparison.Ordinal);
+        Assert.False(window.Burning.TheBurnWentBadly);
+        Assert.Contains(nameof(BurningADisc.HowTheBurnWent), announced);
+        Assert.Contains(nameof(BurningADisc.TheBurnWentBadly), announced);
+    }
+
+    [Fact]
+    public async Task Burns_every_disc_of_the_set_to_the_chosen_drive_without_asking_which()
+    {
+        // Found by a planted fault on 9 December 2026, when burning moved into
+        // its own area: only one disc was ever burned to a chosen drive in the
+        // tests, so a set that ignored the choice and took whichever drive was
+        // ready went unnoticed. With two ready, that is a question asked.
+        ABurnerThatRemembers burner = new();
+        MakeADisc window = await ASetOf(3, burner, drives: new TwoBlankDrives());
+        await window.InTheDrives.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
+
+        await window.Burning.BurnTheSet(
+            ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
+
+        Assert.Equal(["E:", "E:", "E:"], burner.Onto);
+    }
+
+    [Fact]
+    public async Task Building_again_takes_the_sets_sentence_with_it()
+    {
+        // Found by a planted fault on 9 December 2026, when burning moved into
+        // its own area: the tests only ever built again after one disc, so
+        // nothing noticed the set's sentence surviving a build of the discs
+        // it was about.
+        MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
+        await window.Burning.BurnTheSet(
+            ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
+        Assert.NotNull(window.Burning.HowTheSetWent);
+
+        await window.MakeIt();
+
+        Assert.Null(window.Burning.HowTheSetWent);
+        Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
+    }
+
+    [Fact]
+    public async Task Starting_a_new_disc_takes_the_sets_sentence_with_it()
+    {
+        // The same gap, found the same day, on the way to an empty window.
+        MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
+        await window.Burning.BurnTheSet(
+            ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
+        Assert.NotNull(window.Burning.HowTheSetWent);
+
+        window.StartAgain();
+
+        Assert.Null(window.Burning.HowTheSetWent);
+        Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
+        Assert.False(window.Burning.TheBurnWentBadly);
     }
 
     [Fact]
@@ -139,15 +194,15 @@ public class WalkingThroughASet
     {
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
-        await window.BurnIt(ThreeImages[1], OnlyOneDrive, NeverErases, Closes);
+        await window.Burning.BurnIt(ThreeImages[1], OnlyOneDrive, NeverErases, Closes);
 
         // The set's sentence would otherwise sit over a disc it says nothing
         // about, because only walking a set ever cleared it.
-        Assert.Null(window.HowTheSetWent);
-        Assert.Equal(window.HowTheDiscCameOut?.InWords, window.HowTheBurnWent);
-        Assert.StartsWith("All ", window.HowTheBurnWent, StringComparison.Ordinal);
+        Assert.Null(window.Burning.HowTheSetWent);
+        Assert.Equal(window.Burning.HowTheDiscCameOut?.InWords, window.Burning.HowTheBurnWent);
+        Assert.StartsWith("All ", window.Burning.HowTheBurnWent, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -155,12 +210,12 @@ public class WalkingThroughASet
     {
         MakeADisc window = await ASetOf(2, new ABurnerThatRemembers(), disk: new ADiskWithNothingLeftBesideIt());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
-        Assert.Contains("stopped at disc 1 of 2", window.HowTheBurnWent, StringComparison.Ordinal);
-        Assert.True(window.TheBurnWentBadly);
+        Assert.Contains("stopped at disc 1 of 2", window.Burning.HowTheBurnWent, StringComparison.Ordinal);
+        Assert.True(window.Burning.TheBurnWentBadly);
     }
 
     [Fact]
@@ -169,7 +224,7 @@ public class WalkingThroughASet
         List<int> askedFor = [];
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages,
             OnlyOneDrive,
             NeverErases,
@@ -194,11 +249,11 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
         WhatTheLogHears.Listen(window, log);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         Assert.Equal(["The set: 3 of 3 written."], log.Lines.Where(each => each.StartsWith("The set:", StringComparison.Ordinal)));
-        Assert.Single(log.Lines, each => each == "Shown: " + window.HowTheBurnWent);
+        Assert.Single(log.Lines, each => each == "Shown: " + window.Burning.HowTheBurnWent);
 
         // The line clears as each burn starts, and an empty line is not news.
         Assert.DoesNotContain("Shown: ", log.Lines);
@@ -211,13 +266,13 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
         WhatTheLogHears.Listen(window, log);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes,
             (number, of, drive) => Task.FromResult(number < 3),
             NeverAsksToCarryOn);
 
         Assert.Equal(
-            [$"The set: 2 of 3 written, stopped because {window.HowTheSetWent?.WhyItStopped}."],
+            [$"The set: 2 of 3 written, stopped because {window.Burning.HowTheSetWent?.WhyItStopped}."],
             log.Lines.Where(each => each.StartsWith("The set:", StringComparison.Ordinal)));
     }
 
@@ -227,13 +282,13 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes,
             (number, of, drive) => Task.FromResult(number < 3),
             NeverAsksToCarryOn);
 
         // A decision, not a failure, and it says exactly where to carry on.
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.False(went.Whole);
         Assert.Equal(2, went.Written);
         Assert.Equal(3, went.CarryOnFrom);
@@ -251,14 +306,14 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner, checksOut: false);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Disc 2 is no use at all if disc 1 came out wrong, and carrying on
         // would spend the rest of somebody's blanks on a broken set.
         Assert.Single(burner.Wrote);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Equal(0, went.Written);
 
         // Not "nothing was written", which is what it used to say and is
@@ -281,8 +336,9 @@ public class WalkingThroughASet
         PropertyChangedEventHandler heard244 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
         window.PropertyChanged += heard244;
         window.Work.PropertyChanged += heard244;
+        window.Burning.PropertyChanged += heard244;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
@@ -290,8 +346,8 @@ public class WalkingThroughASet
         // and tell nobody, so a window showing the previous disc's result went
         // on showing it over a disc nothing had looked at. Nothing caught it
         // because nothing in the suite can press Burn.
-        Assert.Contains(nameof(MakeADisc.HowTheDiscCameOut), announced);
-        Assert.Null(window.HowTheDiscCameOut);
+        Assert.Contains(nameof(BurningADisc.HowTheDiscCameOut), announced);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
 
         Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Equal("The disc was written but not checked", why.Headline);
@@ -305,15 +361,15 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(
             2, new ABurnerThatRemembers(), disk: new ADiskThatKeptOnlyTheFirstDiscsFolder());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Leaving disc 1's answer in place puts a tick beside a disc nothing
         // ever looked at, which is the worst way for this program to be wrong.
-        Assert.Null(window.HowTheDiscCameOut);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Equal(1, went.Written);
     }
 
@@ -334,8 +390,9 @@ public class WalkingThroughASet
         };
         window.PropertyChanged += heard289;
         window.Work.PropertyChanged += heard289;
+        window.Burning.PropertyChanged += heard289;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
@@ -357,8 +414,9 @@ public class WalkingThroughASet
         PropertyChangedEventHandler heard316 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
         window.PropertyChanged += heard316;
         window.Work.PropertyChanged += heard316;
+        window.Burning.PropertyChanged += heard316;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
@@ -370,7 +428,7 @@ public class WalkingThroughASet
 
         // Said, and not only true. Twice over: once when it started and once
         // when it stopped.
-        Assert.Contains(nameof(MakeADisc.HowTheSetWent), announced);
+        Assert.Contains(nameof(BurningADisc.HowTheSetWent), announced);
         Assert.True(
             announced.Count(each => each == nameof(TheWork.IsWorking)) >= 2,
             "it did not say both that it had started and that it had stopped");
@@ -387,7 +445,7 @@ public class WalkingThroughASet
         // and the next has not begun.
         MakeADisc window = await ASetOf(3, burner, note: new ANoteThatCancels(stop));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn, stop.Token);
 
         // One blank spent, not two. Somebody who presses stop between discs
@@ -395,7 +453,7 @@ public class WalkingThroughASet
         // ask for.
         Assert.Single(burner.Wrote);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Equal(1, went.Written);
         Assert.Contains("It stopped at disc 2 of 3: it was stopped", went.InWords, StringComparison.Ordinal);
     }
@@ -406,7 +464,7 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner, drives: new TwoDrives());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages,
             ready => Task.FromResult<Recorder?>(null),
             NeverErases,
@@ -418,7 +476,7 @@ public class WalkingThroughASet
         // is a decision rather than a fault, and nothing was written.
         Assert.Empty(burner.Wrote);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Contains("It stopped at disc 1 of 3: no drive was chosen", went.InWords, StringComparison.Ordinal);
         Assert.Null(window.Work.ItWentWrong);
     }
@@ -431,7 +489,7 @@ public class WalkingThroughASet
 
         int asked = 0;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages,
             ready =>
             {
@@ -459,10 +517,10 @@ public class WalkingThroughASet
     {
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [], OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
-        Assert.Null(window.HowTheSetWent);
+        Assert.Null(window.Burning.HowTheSetWent);
     }
 
     // ------------------------------------------------- coming back to a set
@@ -473,7 +531,7 @@ public class WalkingThroughASet
         ANoteInMemory note = new();
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), note: note);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Once per disc, not once at the end: the run that needs this is the
@@ -491,7 +549,7 @@ public class WalkingThroughASet
         ANoteInMemory note = new();
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), checksOut: false, note: note);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Written is not the same as readable, and a note that counted a
@@ -509,7 +567,7 @@ public class WalkingThroughASet
 
         int askedAbout = 0;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother,
             (number, of) =>
             {
@@ -522,7 +580,7 @@ public class WalkingThroughASet
         Assert.Equal([@"C:\out\A SET D3.iso"], burner.Wrote);
         Assert.Equal(3, askedAbout);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.True(went.Whole);
         Assert.Equal(3, went.Written);
         Assert.Equal(2, went.BroughtForward);
@@ -535,7 +593,7 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), note: new ANoteInMemory(NoteSaying(2, 3)));
         WhatTheLogHears.Listen(window, log);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, (number, of) => Task.FromResult(true));
 
         Assert.Equal(
@@ -551,7 +609,7 @@ public class WalkingThroughASet
 
         List<string> order = [];
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages,
             ready =>
             {
@@ -579,7 +637,7 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(
             3, new ABurnerThatRemembers(), note: new ANoteInMemory(NoteSaying(2, 3)));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes,
             (number, of, drive) =>
             {
@@ -617,12 +675,12 @@ public class WalkingThroughASet
             drives: new OneSmallDrive(),
             howBig: HowBig);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother,
             (number, of) => Task.FromResult(true));
 
         Assert.Equal([@"C:\out\A SET D3.iso"], burner.Wrote);
-        Assert.True(Assert.IsType<TheSetSoFar>(window.HowTheSetWent).Whole);
+        Assert.True(Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent).Whole);
     }
 
     [Fact]
@@ -632,7 +690,7 @@ public class WalkingThroughASet
         ANoteInMemory note = new(NoteSaying(2, 3));
         MakeADisc window = await ASetOf(3, burner, note: note);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother,
             (number, of) => Task.FromResult(false));
 
@@ -640,7 +698,7 @@ public class WalkingThroughASet
         // copy. Both are ordinary, so the answer is theirs.
         Assert.Equal(3, burner.Wrote.Count);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Equal(0, went.BroughtForward);
     }
 
@@ -650,10 +708,10 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
 
         // NeverAsksToCarryOn throws if it is called at all.
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
-        Assert.True(Assert.IsType<TheSetSoFar>(window.HowTheSetWent).Whole);
+        Assert.True(Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent).Whole);
     }
 
     [Fact]
@@ -670,7 +728,7 @@ public class WalkingThroughASet
 
         MakeADisc window = await ASetOf(3, burner, note: new ANoteInMemory(rebuilt));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Ignoring a good note costs one disc. Trusting a stale one puts
@@ -684,7 +742,7 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner, note: new ANoteInMemory(NoteSaying(3, 3)));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
 
         // Pressing burn on a finished set is how a second copy gets made, and
@@ -698,7 +756,7 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(
             3, new ABurnerThatRemembers(), note: new ANoteInMemory(NoteSaying(2, 3)));
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother,
             (number, of) => Task.FromResult(true));
 
@@ -706,7 +764,7 @@ public class WalkingThroughASet
         // never saw would be claiming more than it knows.
         Assert.Equal(
             "All 3 discs are written and checked. Disc 3 was written just now, and discs 1 to 2 earlier.",
-            Assert.IsType<TheSetSoFar>(window.HowTheSetWent).InWords);
+            Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent).InWords);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -723,10 +781,10 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(3, burner);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, ShutsUntilDisc(2), AlwaysAnother, NeverAsksToCarryOn);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
 
         Assert.False(went.Whole);
         Assert.Equal(1, went.Written);
@@ -745,11 +803,11 @@ public class WalkingThroughASet
         ABurnerThatStopsEverything burner = new(stopping);
         MakeADisc window = await ASetOf(3, burner);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn,
             stopping.Token);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
 
         // Stopped is not the same as broken, and a set that was stopped has
         // to say so rather than name a disc as the thing that went wrong.
@@ -768,13 +826,13 @@ public class WalkingThroughASet
 
         MakeADisc window = await ASetOf(2, burner, drives: drive, eraser: eraser);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [.. ThreeImages.Take(2)], OnlyOneDrive, ErasesWhatIsOffered, Closes,
             AlwaysAnother, NeverAsksToCarryOn);
 
         Assert.Equal(1, eraser.Erased);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.True(went.Whole);
     }
 
@@ -787,11 +845,11 @@ public class WalkingThroughASet
 
         MakeADisc window = await ASetOf(2, burner, drives: drive);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [.. ThreeImages.Take(2)], OnlyOneDrive, SaysNoToErasing, Closes,
             AlwaysAnother, NeverAsksToCarryOn);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
 
         Assert.False(went.Whole);
         Assert.Equal(0, went.Written);
@@ -816,9 +874,10 @@ public class WalkingThroughASet
         };
         window.PropertyChanged += heard767;
         window.Work.PropertyChanged += heard767;
+        window.Burning.PropertyChanged += heard767;
 
         // Heard on one thread, in order, the way the window hears it.
-        await OnTheWindowsThread.Run(() => window.BurnTheSet(
+        await OnTheWindowsThread.Run(() => window.Burning.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn));
 
         lock (said)
@@ -1176,6 +1235,13 @@ public class WalkingThroughASet
             [new("id-E", "E:", "A Drive", 2, true, 360_000, [750])];
     }
 
+    /// <summary>Two drives, each with a blank in it, so a set has to be told which.</summary>
+    private sealed class TwoBlankDrives : IFindRecorders
+    {
+        public IReadOnlyList<Recorder> All() =>
+            [new("id-D", "D:", "A Drive", 2, true, 360_000, [750]), new("id-E", "E:", "Another Drive", 2, true, 360_000, [750])];
+    }
+
     /// <summary>A drive with a disc in it that almost nothing would fit on.</summary>
     private sealed class OneSmallDrive : IFindRecorders
     {
@@ -1287,7 +1353,7 @@ public class WalkingThroughASet
         ABurnerThatRemembers burner = new();
         MakeADisc window = await ASetOf(2, burner, drives: drives);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive,
             could => Task.FromResult<Recorder?>(null),
@@ -1300,7 +1366,7 @@ public class WalkingThroughASet
         // standing at the drive nothing they can act on.
         Assert.Single(burner.Wrote);
 
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Equal(1, went.Written);
         Assert.Contains(
             "It stopped at disc 2 of 2: The CD-RW in D: has something on it",
@@ -1318,7 +1384,7 @@ public class WalkingThroughASet
         AClockThatMovesItself clock = new();
         MakeADisc window = await ASetOf(2, burner, drives: slow, clock: clock);
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive,
             NeverErases,
@@ -1329,7 +1395,7 @@ public class WalkingThroughASet
         // The second disc is asked for the moment somebody says they have put
         // it in, and a drive takes seconds to read it. Taking the first
         // silence as an answer ends the set one disc short.
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.True(went.Whole, $"the set stopped: {window.Work.ItWentWrong?.Headline}");
         Assert.Equal([@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"], burner.Wrote);
 
@@ -1348,7 +1414,7 @@ public class WalkingThroughASet
 
         bool offered = false;
 
-        await window.BurnTheSet(
+        await window.Burning.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
             OnlyOneDrive,
             could => { offered = true; return Task.FromResult<Recorder?>(null); },
@@ -1371,7 +1437,7 @@ public class WalkingThroughASet
         // general line about no drive being chosen. Somebody who declined to
         // erase a disc knows they declined; what they need told is that the
         // disc in the drive is the thing in the way.
-        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
+        TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.Burning.HowTheSetWent);
         Assert.Contains("The CD-RW in D: has something on it", went.InWords, StringComparison.Ordinal);
     }
 

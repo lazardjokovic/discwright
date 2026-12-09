@@ -648,13 +648,13 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Big Game", 1000));
 
-        Assert.Empty(window.TheSetToBurn);
+        Assert.Empty(window.Burning.TheSetToBurn);
 
         await window.MakeIt();
 
         Assert.Equal(
             [@"C:\out\A BIG GAME D1.iso", @"C:\out\A BIG GAME D2.iso", @"C:\out\A BIG GAME D3.iso"],
-            window.TheSetToBurn);
+            window.Burning.TheSetToBurn);
     }
 
     [Fact]
@@ -672,7 +672,7 @@ public class TheMainWindowWithoutAWindow
         // as "disc 1 of 3, disc 2 of 3", and read the second one back against
         // the first game's folder, which called a perfect disc wrong.
         Assert.Equal(3, window.Made!.Discs.Count);
-        Assert.Empty(window.TheSetToBurn);
+        Assert.Empty(window.Burning.TheSetToBurn);
     }
 
     [Fact]
@@ -685,7 +685,7 @@ public class TheMainWindowWithoutAWindow
 
         await window.MakeIt();
 
-        Assert.Equal([@"C:\out\Big\Big D1.iso", @"C:\out\Big\Big D2.iso"], window.TheSetToBurn);
+        Assert.Equal([@"C:\out\Big\Big D1.iso", @"C:\out\Big\Big D2.iso"], window.Burning.TheSetToBurn);
     }
 
     [Fact]
@@ -699,14 +699,15 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard686 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard686;
         window.Work.PropertyChanged += heard686;
+        window.Burning.PropertyChanged += heard686;
 
         await window.MakeIt();
-        Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
+        Assert.Contains(nameof(BurningADisc.TheSetToBurn), told);
 
         told.Clear();
         window.StartAgain();
-        Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
-        Assert.Empty(window.TheSetToBurn);
+        Assert.Contains(nameof(BurningADisc.TheSetToBurn), told);
+        Assert.Empty(window.Burning.TheSetToBurn);
     }
 
     [Fact]
@@ -716,7 +717,7 @@ public class TheMainWindowWithoutAWindow
         // decision about what counts as a set was in the window and wrong.
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("IReadOnlyList<string> set = _screen.TheSetToBurn;", code, StringComparison.Ordinal);
+        Assert.Contains("IReadOnlyList<string> set = _screen.Burning.TheSetToBurn;", code, StringComparison.Ordinal);
         Assert.DoesNotContain("Discs.Count: > 1", code, StringComparison.Ordinal);
     }
 
@@ -836,8 +837,8 @@ public class TheMainWindowWithoutAWindow
         // point of being able to open one. It set the output folder behind
         // the property rather than through it, so nothing went looking, and
         // Burn to a disc sat there dead on a project ready to write.
-        Assert.NotEmpty(window.TheImages);
-        Assert.True(window.CanBurn);
+        Assert.NotEmpty(window.Burning.TheImages);
+        Assert.True(window.Burning.CanBurn);
     }
 
     [Fact]
@@ -855,7 +856,7 @@ public class TheMainWindowWithoutAWindow
         }
 
         Assert.Equal(4, disk.LookedHere);
-        Assert.Equal([Path.Combine(@"C:\Discs", "AN OLD DISC.iso")], window.TheImages);
+        Assert.Equal([Path.Combine(@"C:\Discs", "AN OLD DISC.iso")], window.Burning.TheImages);
     }
 
     // -------------------------------------------- a button that cannot act
@@ -1204,7 +1205,7 @@ public class TheMainWindowWithoutAWindow
         // An image on disk is the only thing worth checking. Whether a drive
         // exists and what is in it is asked when the button is pressed, because
         // a disc can be put in after the window opened.
-        Assert.False(New().CanBurn);
+        Assert.False(New().Burning.CanBurn);
     }
 
     [Fact]
@@ -1213,7 +1214,7 @@ public class TheMainWindowWithoutAWindow
         ABurnerThatWorks burner = new();
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")), burner: burner);
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.Equal("E:", burner.WroteTo);
         Assert.Null(window.Work.ItWentWrong);
@@ -1232,7 +1233,7 @@ public class TheMainWindowWithoutAWindow
         burner.Window = window;
         burner.Drives = drives;
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.Equal(burner.AskedBeforeTheLook, burner.AskedAfterTheLook);
         Assert.True(drives.Asked > burner.AskedAfterTheLook, "the look put off during the burn never happened");
@@ -1246,7 +1247,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = await Built(drives: drives, burner: burner);
         burner.Drives = drives;
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.Equal(burner.AskedAfterTheLook, drives.Asked);
     }
@@ -1256,12 +1257,12 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         // Written is not the same as readable. This is the part that answers
         // the question somebody actually has, holding the disc.
-        Assert.NotNull(window.HowTheDiscCameOut);
-        Assert.True(window.HowTheDiscCameOut.Good);
+        Assert.NotNull(window.Burning.HowTheDiscCameOut);
+        Assert.True(window.Burning.HowTheDiscCameOut.Good);
     }
 
     // ------------------------------------- the line about the last burn
@@ -1271,13 +1272,43 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         // The one sentence somebody holding the disc wants to look at twice,
         // so it is a line that stays rather than a box that is gone at OK.
-        Assert.Equal(window.HowTheDiscCameOut?.InWords, window.HowTheBurnWent);
-        Assert.StartsWith("All ", window.HowTheBurnWent, StringComparison.Ordinal);
-        Assert.False(window.TheBurnWentBadly);
+        Assert.Equal(window.Burning.HowTheDiscCameOut?.InWords, window.Burning.HowTheBurnWent);
+        Assert.StartsWith("All ", window.Burning.HowTheBurnWent, StringComparison.Ordinal);
+        Assert.False(window.Burning.TheBurnWentBadly);
+    }
+
+    [Fact]
+    public async Task A_build_starting_kills_the_burn_button()
+    {
+        // Found by a planted fault on 9 December 2026, when burning moved into
+        // its own area: nothing noticed a build starting without Burn being
+        // judged again, so it stayed lit over a build rewriting its images.
+        MakeADisc window = New(disk: new ADiskWithAnImageOnIt());
+        window.OpenThis(AReopenedDisc());
+        Assert.True(window.Burning.CanBurn);
+
+        List<(string Name, bool Live)> heard = [];
+        window.Burning.PropertyChanged += (_, about) =>
+        {
+            if (window.Work.IsWorking)
+            {
+                lock (heard)
+                {
+                    heard.Add((about.PropertyName ?? string.Empty, window.Burning.CanBurn));
+                }
+            }
+        };
+
+        await window.MakeIt();
+
+        lock (heard)
+        {
+            Assert.Contains((nameof(BurningADisc.CanBurn), false), heard);
+        }
     }
 
     [Fact]
@@ -1285,46 +1316,48 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
 
-        Assert.Equal(string.Empty, window.HowTheBurnWent);
-        Assert.False(window.TheBurnWentBadly);
+        Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
+        Assert.False(window.Burning.TheBurnWentBadly);
     }
 
     [Fact]
     public async Task Starting_a_new_disc_takes_the_line_about_the_last_burn_with_it()
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         List<string> told = [];
         PropertyChangedEventHandler heard1278 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         window.PropertyChanged += heard1278;
         window.Work.PropertyChanged += heard1278;
+        window.Burning.PropertyChanged += heard1278;
 
         window.StartAgain();
 
-        Assert.Equal(string.Empty, window.HowTheBurnWent);
-        Assert.Contains(nameof(MakeADisc.HowTheBurnWent), told);
+        Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
+        Assert.Contains(nameof(BurningADisc.HowTheBurnWent), told);
     }
 
     [Fact]
     public async Task Building_again_takes_the_line_about_the_last_burn_with_it()
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         List<string> told = [];
         PropertyChangedEventHandler heard1293 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         window.PropertyChanged += heard1293;
         window.Work.PropertyChanged += heard1293;
+        window.Burning.PropertyChanged += heard1293;
 
         // The discs this line was about are about to be built again, so it
         // goes the way the drive's note goes, and says so.
         await window.MakeIt();
 
-        Assert.Equal(string.Empty, window.HowTheBurnWent);
-        Assert.Null(window.HowTheDiscCameOut);
-        Assert.Contains(nameof(MakeADisc.HowTheBurnWent), told);
-        Assert.Contains(nameof(MakeADisc.HowTheDiscCameOut), told);
+        Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
+        Assert.Contains(nameof(BurningADisc.HowTheBurnWent), told);
+        Assert.Contains(nameof(BurningADisc.HowTheDiscCameOut), told);
     }
 
     [Fact]
@@ -1379,7 +1412,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("A Game", 1000));
         await window.MakeIt();
 
-        await window.BurnIt(@"C:\out\A Game D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A Game D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         // This took the first disc of the set every time, so burning disc 2
         // compared it against disc 1 and called every file on it wrong. That
@@ -1407,9 +1440,9 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Label = "A GAME";
 
-        await window.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
-        Assert.True(window.HowTheDiscCameOut?.Good);
+        Assert.True(window.Burning.HowTheDiscCameOut?.Good);
 
         // Only walking a set through from the beginning ever moved this note
         // on. Finishing one over two evenings, which is how anybody finishes
@@ -1429,7 +1462,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(disk: new ASetOfTwoWithADiscInTheDrive());
 
         window.OutputFolder = @"C:\out";
-        Assert.Empty(window.TheSetToBurn);
+        Assert.Empty(window.Burning.TheSetToBurn);
 
         window.Label = "A GAME";
 
@@ -1437,7 +1470,7 @@ public class TheMainWindowWithoutAWindow
         // finish a set. It got one image at a time from a list that did not
         // say which were done, and the note beside the discs was never
         // offered, because the window knew a set only from a build.
-        Assert.Equal([@"C:\out\A GAME D1.iso", @"C:\out\A GAME D2.iso"], window.TheSetToBurn);
+        Assert.Equal([@"C:\out\A GAME D1.iso", @"C:\out\A GAME D2.iso"], window.Burning.TheSetToBurn);
     }
 
     [Fact]
@@ -1448,13 +1481,14 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard1423 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard1423;
         window.Work.PropertyChanged += heard1423;
+        window.Burning.PropertyChanged += heard1423;
 
         window.OutputFolder = @"C:\out";
-        Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
+        Assert.Contains(nameof(BurningADisc.TheSetToBurn), told);
 
         told.Clear();
         window.Label = "A GAME";
-        Assert.Contains(nameof(MakeADisc.TheSetToBurn), told);
+        Assert.Contains(nameof(BurningADisc.TheSetToBurn), told);
     }
 
     [Fact]
@@ -1479,8 +1513,8 @@ public class TheMainWindowWithoutAWindow
 
         (int number, int of) asked = (0, 0);
 
-        await window.BurnTheSet(
-            window.TheSetToBurn, NeverAsked, NeverAskedAboutErasing, Closes,
+        await window.Burning.BurnTheSet(
+            window.Burning.TheSetToBurn, NeverAsked, NeverAskedAboutErasing, Closes,
             (number, of, drive) => Task.FromResult(true),
             (number, of) =>
             {
@@ -1492,8 +1526,8 @@ public class TheMainWindowWithoutAWindow
         // the set is then whole.
         Assert.Equal((2, 2), asked);
         Assert.Equal("E:", burner.WroteTo);
-        Assert.True(window.HowTheSetWent?.Whole);
-        Assert.Equal(1, window.HowTheSetWent?.BroughtForward);
+        Assert.True(window.Burning.HowTheSetWent?.Whole);
+        Assert.Equal(1, window.Burning.HowTheSetWent?.BroughtForward);
     }
 
     [Fact]
@@ -1516,13 +1550,13 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Label = "A GAME";
 
-        await window.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
-        Assert.False(window.HowTheDiscCameOut?.Good);
+        Assert.False(window.Burning.HowTheDiscCameOut?.Good);
 
         // And the line that stays says so, in worry ink.
-        Assert.Contains("came back different", window.HowTheBurnWent, StringComparison.Ordinal);
-        Assert.True(window.TheBurnWentBadly);
+        Assert.Contains("came back different", window.Burning.HowTheBurnWent, StringComparison.Ordinal);
+        Assert.True(window.Burning.TheBurnWentBadly);
 
         // The whole point of the note is that it is believed later. One
         // written for a disc that did not read back would send somebody away
@@ -1551,9 +1585,9 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Label = "A GAME";
 
-        await window.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
-        Assert.True(window.HowTheDiscCameOut?.Good);
+        Assert.True(window.Burning.HowTheDiscCameOut?.Good);
         Assert.Equal(1, TheNoteBesideTheDiscs.Read(note.Note)!.Written);
     }
 
@@ -1565,15 +1599,15 @@ public class TheMainWindowWithoutAWindow
             disk: new ADiscCarryingItsOwnList(),
             hasher: new AHasherThatAgrees());
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         // Opening a finished project and pressing Burn is the ordinary way to
         // finish a set, and it left nothing built in this sitting to compare
         // against. A disc that read back perfectly was reported as written
         // but not checked, and Lazar's disc 2 was exactly that: eleven files,
         // every one correct, and the window would not say so.
-        Assert.NotNull(window.HowTheDiscCameOut);
-        Assert.True(window.HowTheDiscCameOut.Good);
+        Assert.NotNull(window.Burning.HowTheDiscCameOut);
+        Assert.True(window.Burning.HowTheDiscCameOut.Good);
         Assert.Null(window.Work.ItWentWrong);
     }
 
@@ -1584,9 +1618,9 @@ public class TheMainWindowWithoutAWindow
         // perfect, and nothing here can say so.
         MakeADisc window = New(drives: new TheseDrives(ABlankIn("E:")));
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
-        Assert.Null(window.HowTheDiscCameOut);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
         Assert.NotNull(window.Work.ItWentWrong);
         Assert.Contains("not checked", window.Work.ItWentWrong.Headline, StringComparison.Ordinal);
     }
@@ -1599,7 +1633,7 @@ public class TheMainWindowWithoutAWindow
 
         bool asked = false;
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso",
             ready =>
             {
@@ -1622,7 +1656,7 @@ public class TheMainWindowWithoutAWindow
         ABurnerThatWorks burner = new();
         MakeADisc window = New(drives: new TheseDrives(ABlankIn("D:"), ABlankIn("E:")), burner: burner);
 
-        await window.BurnIt(@"C:\out\A GAME.iso", _ => Task.FromResult<Recorder?>(null), NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", _ => Task.FromResult<Recorder?>(null), NeverAskedAboutErasing, Closes);
 
         Assert.Null(burner.WroteTo);
     }
@@ -1641,7 +1675,7 @@ public class TheMainWindowWithoutAWindow
 
         bool asked = false;
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso",
             NeverAsked,
             could =>
@@ -1670,7 +1704,7 @@ public class TheMainWindowWithoutAWindow
 
         IReadOnlyList<Recorder>? offered = null;
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso",
             NeverAsked,
             could =>
@@ -1697,7 +1731,7 @@ public class TheMainWindowWithoutAWindow
 
         MakeADisc window = New(drives: new TheseDrives(AUsedCdRwIn("E:")), burner: burner, eraser: eraser);
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso", NeverAsked, _ => Task.FromResult<Recorder?>(null), Closes);
 
         // Whatever is on that disc goes, so it is never assumed.
@@ -1711,7 +1745,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new NoDrives());
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         Assert.NotNull(window.Work.ItWentWrong);
     }
@@ -1722,7 +1756,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new TheseDrives(ABlankIn("E:")));
 
         // The tray never shuts, so nothing can be read back.
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, _ => Task.FromResult(false));
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, _ => Task.FromResult(false));
 
         // Not a failure of the burn. What is missing is the proof, and saying
         // "done" without it would be claiming something nobody checked.
@@ -1735,7 +1769,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new TheseDrives(ABlankIn("E:")), burner: new ABurnerThatWorks());
 
-        await window.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
+        await window.Burning.BurnIt(@"C:\out\A GAME.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
         // Said after every burn, not only the bad ones: a quiet drive and a
         // listener that never worked look the same on screen.
@@ -1986,7 +2020,7 @@ public class TheMainWindowWithoutAWindow
         await window.InTheDrives.LookAtTheDrives();
         window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso",
             _ => throw new InvalidOperationException("It should not have had to ask which drive."),
             NeverAskedAboutErasing,
@@ -2630,7 +2664,7 @@ public class TheMainWindowWithoutAWindow
         Task building = window.MakeIt();
         await waits.Started.Task;
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\A GAME.iso",
             could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null),
             _ => Task.FromResult<Recorder?>(null),
@@ -2638,7 +2672,7 @@ public class TheMainWindowWithoutAWindow
 
         // Nothing was burned and nothing was said about burning, because it
         // never started.
-        Assert.Null(window.HowTheDiscCameOut);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
 
         waits.LetGo.SetResult();
         await building;
@@ -3893,10 +3927,10 @@ public class TheMainWindowWithoutAWindow
         // Left lying about, the last build's discs are what the burn button
         // would reach for next.
         Assert.Null(window.Made);
-        Assert.Empty(window.TheImages);
-        Assert.Null(window.HowTheSetWent);
-        Assert.Null(window.HowTheDiscCameOut);
-        Assert.False(window.CanBurn);
+        Assert.Empty(window.Burning.TheImages);
+        Assert.Null(window.Burning.HowTheSetWent);
+        Assert.Null(window.Burning.HowTheDiscCameOut);
+        Assert.False(window.Burning.CanBurn);
     }
 
     [Fact]
@@ -5547,7 +5581,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("One", 500));
         await window.MakeIt();
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\ONE.iso",
             _ => Task.FromResult<Recorder?>(null),
             _ => Task.FromResult<Recorder?>(null),
@@ -5573,7 +5607,7 @@ public class TheMainWindowWithoutAWindow
 
         bool asked = false;
 
-        await window.BurnIt(
+        await window.Burning.BurnIt(
             @"C:\out\ONE.iso",
             _ => Task.FromResult<Recorder?>(null),
             _ => { asked = true; return Task.FromResult<Recorder?>(null); },
