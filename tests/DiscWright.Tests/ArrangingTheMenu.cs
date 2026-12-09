@@ -801,6 +801,11 @@ public sealed class ArrangingTheMenu : IDisposable
                 showGame = function () { drawn++; show("game"); };
                 wearTheDesign();
 
+                // The checks draw every screen when they first look, to
+                // measure it, and put back the one showing. That is not the
+                // drawing counted here, so they have looked already.
+                arranging.checked = { chooser: null, games: [] };
+
                 edShow("game"); was.push(drawn);
                 edDo(function (design) { design.list.width = 230; }); was.push(drawn);
                 edDo(function (design) { design.list.top = 60; }); was.push(drawn);
@@ -2597,6 +2602,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // What the page has that editor.js leans on.
         document = { getElementById: function (id) { return things[id] || null; } };
         window = { event: null, setTimeout: function () { return 0; }, clearTimeout: function () {} };
+        SET = null;
         CORNER_BUTTONS = ["mute", "sums", "discManual", "discExtras", "openDisc"];
         DISC = { games: [{}, {}], look: {}, design: %DESIGN% };
         showChooser = function () { show("chooser"); };
