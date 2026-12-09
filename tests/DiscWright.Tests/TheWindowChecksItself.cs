@@ -344,9 +344,9 @@ public class TheWindowChecksItself
     [
         nameof(TheArtwork.Background), nameof(TheArtwork.BackgroundColourText), nameof(TheArtwork.BackgroundAsIs),
         nameof(TheArtwork.DiscIcon),
-        nameof(TheArtwork.Cover), nameof(TheArtwork.DiscFace), nameof(MakeADisc.Manual),
-        nameof(MakeADisc.ExtrasFolder), nameof(MakeADisc.Music), nameof(MakeADisc.Label),
-        nameof(MakeADisc.MoveSound), nameof(MakeADisc.PressSound),
+        nameof(TheArtwork.Cover), nameof(TheArtwork.DiscFace), nameof(TheMusicAndExtras.Manual),
+        nameof(TheMusicAndExtras.ExtrasFolder), nameof(TheMusicAndExtras.Music), nameof(MakeADisc.Label),
+        nameof(TheMusicAndExtras.MoveSound), nameof(TheMusicAndExtras.PressSound),
         nameof(MakeADisc.OutputFolder), nameof(MakeADisc.Medium), nameof(MakeADisc.TheSizeChosen),
         nameof(MakeADisc.CutFiles),
         nameof(MakeADisc.Checksums), nameof(MakeADisc.LegacyFileSystems),
@@ -381,11 +381,11 @@ public class TheWindowChecksItself
             case "the disc icon": screen.Artwork.DiscIcon = @"C:\art\icon.png"; break;
             case "the cover": screen.Artwork.Cover = @"C:\art\cover.png"; break;
             case "the disc face": screen.Artwork.DiscFace = @"C:\art\face.png"; break;
-            case "the manual": screen.Manual = @"C:\extras\how.txt"; break;
-            case "the folder of extras": screen.ExtrasFolder = @"C:\extras"; break;
-            case "the tune": screen.Music = @"C:\music\tune.mp3"; break;
-            case "the menu's moving sound": screen.MoveSound = @"C:\sounds\move.wav"; break;
-            case "the menu's pressing sound": screen.PressSound = @"C:\sounds\press.mp3"; break;
+            case "the manual": screen.MusicAndExtras.Manual = @"C:\extras\how.txt"; break;
+            case "the folder of extras": screen.MusicAndExtras.ExtrasFolder = @"C:\extras"; break;
+            case "the tune": screen.MusicAndExtras.Music = @"C:\music\tune.mp3"; break;
+            case "the menu's moving sound": screen.MusicAndExtras.MoveSound = @"C:\sounds\move.wav"; break;
+            case "the menu's pressing sound": screen.MusicAndExtras.PressSound = @"C:\sounds\press.mp3"; break;
             case "the name": screen.Label = "SOMETHING ELSE"; break;
             case "where the discs go": screen.OutputFolder = @"D:\elsewhere"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Bd25); break;
@@ -437,11 +437,11 @@ public class TheWindowChecksItself
             case "the disc icon": screen.Artwork.DiscIcon = null; break;
             case "the cover": screen.Artwork.Cover = null; break;
             case "the disc face": screen.Artwork.DiscFace = null; break;
-            case "the manual": screen.Manual = null; break;
-            case "the folder of extras": screen.ExtrasFolder = null; break;
-            case "the tune": screen.Music = null; break;
-            case "the menu's moving sound": screen.MoveSound = null; break;
-            case "the menu's pressing sound": screen.PressSound = null; break;
+            case "the manual": screen.MusicAndExtras.Manual = null; break;
+            case "the folder of extras": screen.MusicAndExtras.ExtrasFolder = null; break;
+            case "the tune": screen.MusicAndExtras.Music = null; break;
+            case "the menu's moving sound": screen.MusicAndExtras.MoveSound = null; break;
+            case "the menu's pressing sound": screen.MusicAndExtras.PressSound = null; break;
             case "the name": screen.Label = "HOLLOW KNIGHT"; break;
             case "where the discs go": screen.OutputFolder = @"C:\out"; break;
             case "the size of disc": screen.TheSizeChosen = ASizeFor(Media.Dvd5); break;
@@ -570,13 +570,13 @@ public class TheWindowChecksItself
                 desk => desk.Screen.Artwork.Background = desk.Screen.Artwork.Background is null ? @"C:\art\back.png" : null),
 
             17 => new("choose a manual, or clear it",
-                desk => desk.Screen.Manual = desk.Screen.Manual is null ? @"C:\extras\how.txt" : null),
+                desk => desk.Screen.MusicAndExtras.Manual = desk.Screen.MusicAndExtras.Manual is null ? @"C:\extras\how.txt" : null),
 
             18 => new("choose a tune, or clear it",
-                desk => desk.Screen.Music = desk.Screen.Music is null ? @"C:\music\tune.mp3" : null),
+                desk => desk.Screen.MusicAndExtras.Music = desk.Screen.MusicAndExtras.Music is null ? @"C:\music\tune.mp3" : null),
 
             19 => new("choose a folder of extras, or clear it",
-                desk => desk.Screen.ExtrasFolder = desk.Screen.ExtrasFolder is null ? @"C:\extras" : null),
+                desk => desk.Screen.MusicAndExtras.ExtrasFolder = desk.Screen.MusicAndExtras.ExtrasFolder is null ? @"C:\extras" : null),
 
             20 => new("put a loose file on the disc",
                 desk => desk.Screen.AlsoOnTheDisc([@"C:\loose\a note.txt"])),

@@ -361,15 +361,15 @@ public class EveryKindOfDisc
 
         switch (wanted.Extras)
         {
-            case "manual": screen.Manual = @"C:\extras\how.txt"; break;
-            case "extrasFolder": screen.ExtrasFolder = @"C:\extras"; break;
+            case "manual": screen.MusicAndExtras.Manual = @"C:\extras\how.txt"; break;
+            case "extrasFolder": screen.MusicAndExtras.ExtrasFolder = @"C:\extras"; break;
             case "loose": screen.AlsoOnTheDisc([@"C:\loose\note.txt"]); break;
-            case "music": screen.Music = @"C:\music\tune.mp3"; break;
+            case "music": screen.MusicAndExtras.Music = @"C:\music\tune.mp3"; break;
             case "allOfIt":
-                screen.Manual = @"C:\extras\how.txt";
-                screen.ExtrasFolder = @"C:\extras";
+                screen.MusicAndExtras.Manual = @"C:\extras\how.txt";
+                screen.MusicAndExtras.ExtrasFolder = @"C:\extras";
                 screen.AlsoOnTheDisc([@"C:\loose\note.txt"]);
-                screen.Music = @"C:\music\tune.mp3";
+                screen.MusicAndExtras.Music = @"C:\music\tune.mp3";
                 break;
         }
 

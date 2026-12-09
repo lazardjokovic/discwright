@@ -6,6 +6,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -57,9 +58,9 @@ public class TheMainWindowWithoutAWindow
         {
             case "a game": window.Add(AGame("A Game", 1000)); break;
             case "a name": window.Label = "MY COMPILATION"; break;
-            case "a manual": window.Manual = @"C:\somewhere\how to play.txt"; break;
-            case "a folder of extras": window.ExtrasFolder = @"C:\somewhere\extras"; break;
-            case "a tune": window.Music = @"C:\somewhere\tune.mp3"; break;
+            case "a manual": window.MusicAndExtras.Manual = @"C:\somewhere\how to play.txt"; break;
+            case "a folder of extras": window.MusicAndExtras.ExtrasFolder = @"C:\somewhere\extras"; break;
+            case "a tune": window.MusicAndExtras.Music = @"C:\somewhere\tune.mp3"; break;
         }
 
         // Every one of these is something somebody would lose, so every one
@@ -78,7 +79,7 @@ public class TheMainWindowWithoutAWindow
         // A tune and nothing else, so the name never changes. Adding a game
         // names the disc, and clearing that name is its own announcement,
         // which told this one for free and hid whether anything here does.
-        window.Music = @"C:\somewhere\tune.mp3";
+        window.MusicAndExtras.Music = @"C:\somewhere\tune.mp3";
         Assert.True(window.CanStartAgain);
         Assert.Equal(string.Empty, window.Label);
 
@@ -1028,6 +1029,79 @@ public class TheMainWindowWithoutAWindow
     }
 
     [Fact]
+    public void An_opened_project_brings_back_all_five_files_says_each_and_saves_them_again()
+    {
+        // Found by a planted fault on 9 December 2026, moving the music and
+        // extras into their own area: a project opened without its pressing
+        // sound left every test green, because the project opened in tests
+        // carried a manual and nothing else of the five.
+        MakeADisc window = New();
+        List<string> told = [];
+        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.MusicAndExtras.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+
+        DiscProject was = new(
+            "FIVE FILES",
+            [AGame("The Witcher", 1000)],
+            new DiscOptions(),
+            Artwork: null,
+            Extras: new DiscExtras(
+                @"D:\manual.pdf", @"D:\extras", null, @"D:\tune.mp3", @"D:\move.wav", @"D:\press.wav"),
+            AddOns: []);
+
+        window.OpenThis(new Reopened(was, Media.Dvd5, @"D:\out", [], []));
+
+        Assert.Equal(@"D:\manual.pdf", window.MusicAndExtras.Manual);
+        Assert.Equal(@"D:\extras", window.MusicAndExtras.ExtrasFolder);
+        Assert.Equal(@"D:\tune.mp3", window.MusicAndExtras.Music);
+        Assert.Equal(@"D:\move.wav", window.MusicAndExtras.MoveSound);
+        Assert.Equal(@"D:\press.wav", window.MusicAndExtras.PressSound);
+
+        foreach (string named in new[]
+        {
+            nameof(TheMusicAndExtras.Manual), nameof(TheMusicAndExtras.ExtrasFolder), nameof(TheMusicAndExtras.Music),
+            nameof(TheMusicAndExtras.MoveSound), nameof(TheMusicAndExtras.PressSound),
+        })
+        {
+            Assert.Contains(named, told);
+        }
+
+        DiscExtras? again = window.AsAProject().Extras;
+        Assert.Equal(@"D:\manual.pdf", again?.ManualPath);
+        Assert.Equal(@"D:\extras", again?.ExtrasFolderPath);
+        Assert.Equal(@"D:\tune.mp3", again?.MusicPath);
+        Assert.Equal(@"D:\move.wav", again?.MoveSoundPath);
+        Assert.Equal(@"D:\press.wav", again?.PressSoundPath);
+    }
+
+    [Theory]
+    [InlineData("music")]
+    [InlineData("moving sound")]
+    [InlineData("pressing sound")]
+    [InlineData("manual")]
+    [InlineData("extras")]
+    public void Any_one_of_the_five_alone_is_something_on_the_disc(string which)
+    {
+        // Found the same day: leaving the pressing sound out of "is there
+        // anything on it" left every test green, so a disc with only that on
+        // it could not be started again.
+        MakeADisc window = New();
+        Assert.False(window.HasAnythingOnIt);
+
+        switch (which)
+        {
+            case "music": window.MusicAndExtras.Music = "D:/tune.mp3"; break;
+            case "moving sound": window.MusicAndExtras.MoveSound = "D:/move.wav"; break;
+            case "pressing sound": window.MusicAndExtras.PressSound = "D:/press.wav"; break;
+            case "manual": window.MusicAndExtras.Manual = "D:/manual.pdf"; break;
+            default: window.MusicAndExtras.ExtrasFolder = "D:/extras"; break;
+        }
+
+        Assert.True(window.HasAnythingOnIt);
+        Assert.True(window.CanStartAgain);
+    }
+
+    [Fact]
     public void Moves_the_dropdown_when_an_opened_project_names_a_size()
     {
         MakeADisc window = New();
@@ -1657,9 +1731,9 @@ public class TheMainWindowWithoutAWindow
         // have had a background, an icon, music, a manual or extras.
         window.Artwork.DiscIcon = @"C:\art\icon.png";
         window.Artwork.Background = @"C:\art\bg.png";
-        window.Music = @"C:\sound\theme.mp3";
-        window.Manual = @"C:\things\manual.pdf";
-        window.ExtrasFolder = @"C:\things\extras";
+        window.MusicAndExtras.Music = @"C:\sound\theme.mp3";
+        window.MusicAndExtras.Manual = @"C:\things\manual.pdf";
+        window.MusicAndExtras.ExtrasFolder = @"C:\things\extras";
         window.Artwork.Cover = @"C:\art\cover.png";
         window.Artwork.DiscFace = @"C:\art\face.png";
 
@@ -1682,7 +1756,7 @@ public class TheMainWindowWithoutAWindow
         // It did not. AsAProject built its extras without the music, so a
         // project saved with music lost it the moment it was opened again,
         // and nothing could have put any there in the first place.
-        window.Music = @"C:\sound\theme.mp3";
+        window.MusicAndExtras.Music = @"C:\sound\theme.mp3";
 
         Assert.Equal(@"C:\sound\theme.mp3", window.AsAProject().Extras?.MusicPath);
     }
@@ -1723,14 +1797,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Artwork.DiscIcon = @"C:\art\icon.png";
-        window.Music = @"C:\sound\theme.mp3";
-        window.Manual = @"C:\things\manual.pdf";
+        window.MusicAndExtras.Music = @"C:\sound\theme.mp3";
+        window.MusicAndExtras.Manual = @"C:\things\manual.pdf";
 
         window.StartAgain();
 
         Assert.Null(window.Artwork.DiscIcon);
-        Assert.Null(window.Music);
-        Assert.Null(window.Manual);
+        Assert.Null(window.MusicAndExtras.Music);
+        Assert.Null(window.MusicAndExtras.Manual);
         Assert.False(window.HasAnythingOnIt);
     }
 
@@ -2812,11 +2886,11 @@ public class TheMainWindowWithoutAWindow
         {
             switch (what)
             {
-                case "manual": window.Manual = path; break;
-                case "extras": window.ExtrasFolder = path; break;
-                case "music": window.Music = path; break;
-                case "move": window.MoveSound = path; break;
-                case "press": window.PressSound = path; break;
+                case "manual": window.MusicAndExtras.Manual = path; break;
+                case "extras": window.MusicAndExtras.ExtrasFolder = path; break;
+                case "music": window.MusicAndExtras.Music = path; break;
+                case "move": window.MusicAndExtras.MoveSound = path; break;
+                case "press": window.MusicAndExtras.PressSound = path; break;
                 default: window.Artwork.Background = path; break;
             }
         }
@@ -2843,24 +2917,24 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Add(AGame("Hollow Knight", 1000));
-        window.MoveSound = @"C:\sounds\move.wav";
-        window.PressSound = @"C:\sounds\press.mp3";
+        window.MusicAndExtras.MoveSound = @"C:\sounds\move.wav";
+        window.MusicAndExtras.PressSound = @"C:\sounds\press.mp3";
 
         DiscExtras? extras = window.AsAProject().Extras;
         Assert.Equal(@"C:\sounds\move.wav", extras?.MoveSoundPath);
         Assert.Equal(@"C:\sounds\press.mp3", extras?.PressSoundPath);
 
         // Only sounds is still something to keep, so the project has extras.
-        window.MoveSound = null;
+        window.MusicAndExtras.MoveSound = null;
         Assert.NotNull(window.AsAProject().Extras);
 
         Assert.True(window.HasAnythingOnIt);
 
-        window.MoveSound = @"C:\sounds\move.wav";
+        window.MusicAndExtras.MoveSound = @"C:\sounds\move.wav";
         window.StartAgain();
 
-        Assert.Null(window.MoveSound);
-        Assert.Null(window.PressSound);
+        Assert.Null(window.MusicAndExtras.MoveSound);
+        Assert.Null(window.MusicAndExtras.PressSound);
         Assert.Null(window.AsAProject().Extras?.MoveSoundPath);
     }
 
@@ -2884,11 +2958,11 @@ public class TheMainWindowWithoutAWindow
         {
             case "icon": window.Artwork.DiscIcon = @"C:\art\icon.png"; break;
             case "background": window.Artwork.Background = @"C:\art\back.png"; break;
-            case "manual": window.Manual = @"C:\extras\how.txt"; break;
-            case "extras": window.ExtrasFolder = @"C:\extras"; break;
-            case "music": window.Music = @"C:\music\tune.mp3"; break;
-            case "move": window.MoveSound = @"C:\sounds\move.wav"; break;
-            case "press": window.PressSound = @"C:\sounds\press.wav"; break;
+            case "manual": window.MusicAndExtras.Manual = @"C:\extras\how.txt"; break;
+            case "extras": window.MusicAndExtras.ExtrasFolder = @"C:\extras"; break;
+            case "music": window.MusicAndExtras.Music = @"C:\music\tune.mp3"; break;
+            case "move": window.MusicAndExtras.MoveSound = @"C:\sounds\move.wav"; break;
+            case "press": window.MusicAndExtras.PressSound = @"C:\sounds\press.wav"; break;
             case "cover": window.Artwork.Cover = @"C:\art\cover.png"; break;
             case "face": window.Artwork.DiscFace = @"C:\art\face.png"; break;
         }
@@ -2901,11 +2975,11 @@ public class TheMainWindowWithoutAWindow
         {
             case "icon": window.Artwork.DiscIcon = null; break;
             case "background": window.Artwork.Background = null; break;
-            case "manual": window.Manual = null; break;
-            case "extras": window.ExtrasFolder = null; break;
-            case "music": window.Music = null; break;
-            case "move": window.MoveSound = null; break;
-            case "press": window.PressSound = null; break;
+            case "manual": window.MusicAndExtras.Manual = null; break;
+            case "extras": window.MusicAndExtras.ExtrasFolder = null; break;
+            case "music": window.MusicAndExtras.Music = null; break;
+            case "move": window.MusicAndExtras.MoveSound = null; break;
+            case "press": window.MusicAndExtras.PressSound = null; break;
             case "cover": window.Artwork.Cover = null; break;
             case "face": window.Artwork.DiscFace = null; break;
         }
@@ -2951,8 +3025,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.Manual = @"C:\extras\how.txt";
-        window.ExtrasFolder = @"C:\extras";
+        window.MusicAndExtras.Manual = @"C:\extras\how.txt";
+        window.MusicAndExtras.ExtrasFolder = @"C:\extras";
         window.Artwork.Cover = @"C:\art\cover.png";
         window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 

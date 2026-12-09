@@ -836,8 +836,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding Music}"
-                               Text="{Binding Music, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding MusicAndExtras.Music}"
+                               Text="{Binding MusicAndExtras.Music, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheMusic" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"
@@ -891,8 +891,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding MoveSound}"
-                               Text="{Binding MoveSound, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding MusicAndExtras.MoveSound}"
+                               Text="{Binding MusicAndExtras.MoveSound, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheMoveSound" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"
@@ -920,8 +920,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding PressSound}"
-                               Text="{Binding PressSound, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding MusicAndExtras.PressSound}"
+                               Text="{Binding MusicAndExtras.PressSound, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="ThePressSound" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"
@@ -971,8 +971,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding Manual}"
-                               Text="{Binding Manual, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding MusicAndExtras.Manual}"
+                               Text="{Binding MusicAndExtras.Manual, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheManual" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"
@@ -999,8 +999,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding ExtrasFolder}"
-                               Text="{Binding ExtrasFolder, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding MusicAndExtras.ExtrasFolder}"
+                               Text="{Binding MusicAndExtras.ExtrasFolder, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheExtrasFolder" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"

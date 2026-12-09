@@ -202,7 +202,7 @@ public class TheWholeOfWhatGoesOn
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.Music = @"C:\music\tune.wav";
+        screen.MusicAndExtras.Music = @"C:\music\tune.wav";
 
         Assert.Contains(nameof(MakeADisc.HowMuchThatIs), told);
     }
