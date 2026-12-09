@@ -33,6 +33,38 @@ public class WalkingThroughASet
     }
 
     [Fact]
+    public async Task Every_disc_of_a_set_burned_takes_a_blank_of_its_size_off_the_count()
+    {
+        // Found by a planted fault on 9 December 2026, when the blanks moved
+        // into their own area: one disc burned on its own was proved to take
+        // a blank off, and a set of them was not, so a set could have spent
+        // three discs and left the count where it was.
+        BlanksOfTheSet kept = new("CD=4;DVD5=5;BD25=1");
+        MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), blanks: kept);
+        Medium size = window.Medium;
+        int before = BlanksOwned.FromText(kept.Text).Of(size);
+        Assert.True(before >= 3, $"The test has too few blank {size.Key} to spend.");
+
+        await window.BurnTheSet(
+            ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
+
+        Assert.True(window.HowTheSetWent?.Whole, window.HowTheSetWent?.InWords);
+        Assert.Equal(before - 3, BlanksOwned.FromText(kept.Text).Of(size));
+        Assert.Equal(
+            (before - 3).ToString(System.Globalization.CultureInfo.InvariantCulture),
+            window.Blanks.TheBlanks.Single(each => each.Medium == size).Typed);
+    }
+
+    private sealed class BlanksOfTheSet(string? text) : IKeepTheBlanks
+    {
+        public string? Text { get; private set; } = text;
+
+        public string? Recalled() => Text;
+
+        public void Keep(string kept) => Text = kept;
+    }
+
+    [Fact]
     public async Task Says_which_disc_is_waiting_for_the_drive_to_read_it_back_in()
     {
         // An older laptop's window said "flushing the drive's buffer" for ten
@@ -986,7 +1018,8 @@ public class WalkingThroughASet
         Func<string, long>? howBig = null,
         IEraseDiscs? eraser = null,
         AClockThatMovesItself? clock = null,
-        IWorkTheTray? tray = null)
+        IWorkTheTray? tray = null,
+        IKeepTheBlanks? blanks = null)
     {
         MakeADisc window = new(new TheMachine(
             new NoEncoding(),
@@ -1009,7 +1042,8 @@ public class WalkingThroughASet
             // disc just pushed in is waited for without the suite sitting
             // through the seconds. The two tests below used to spend three
             // real ones each.
-            Patience: (clock ?? new AClockThatMovesItself()).Patience));
+            Patience: (clock ?? new AClockThatMovesItself()).Patience,
+            Blanks: blanks));
 
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Big Game"));

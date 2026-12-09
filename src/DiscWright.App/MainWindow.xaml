@@ -1054,8 +1054,8 @@
                 <TextBlock Style="{StaticResource Aside}"
                            Margin="0,4,0,0"
                            TextWrapping="Wrap"
-                           Text="{Binding WhatThereIsOfThatSize}"
-                           Visibility="{Binding WhatThereIsOfThatSize, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Blanks.WhatThereIsOfThatSize}"
+                           Visibility="{Binding Blanks.WhatThereIsOfThatSize, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatThereIsOfThatSize" />
 
                 <CheckBox Margin="0,8,0,0"
@@ -1305,7 +1305,7 @@
                                    Margin="0,2,0,6"
                                    TextWrapping="Wrap"
                                    Text="With any counted, Choose the smallest that fits picks from these, whichever wastes least. Burning a disc takes one off." />
-                        <ItemsControl ItemsSource="{Binding TheBlanks}"
+                        <ItemsControl ItemsSource="{Binding Blanks.TheBlanks}"
                                       IsEnabled="{Binding NothingIsRunning}"
                                       IsTabStop="False"
                                       AutomationProperties.AutomationId="TheBlanks">

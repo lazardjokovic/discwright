@@ -92,7 +92,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     // there is no plan to say.
     private PlannedBuild? _whatItWouldMake;
 
-    private BlanksOwned _blanks;
     private AChoiceFromTheBlanks? _fromTheBlanks;
     private bool _lookingAtTheDrives;
 
@@ -165,12 +164,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public MakeADisc(TheMachine machine)
     {
         _machine = machine;
-        _blanks = BlanksOwned.FromText(machine.Blanks?.Recalled());
-        TheBlanks =
-        [
-            .. Media.All.Select(medium => new ABlankCount(medium, _blanks.Of(medium), ThereAreNow))
-        ];
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
+        Blanks = new TheBlanksOwned(machine.Blanks, () => Medium, () => _discsItWillTake, Reconsider);
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
             () => Work.IsWorking);
@@ -236,6 +231,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// what went wrong. Shared, not an area; see <see cref="TheWork"/>.
     /// </summary>
     public TheWork Work { get; } = new();
+
+    /// <summary>
+    /// How many blank discs of each size somebody has. An area of its own;
+    /// see <see cref="TheBlanksOwned"/>.
+    /// </summary>
+    public TheBlanksOwned Blanks { get; }
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -1059,87 +1060,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
             ? string.Empty
             : _fromTheBlanks is not null
                 ? _fromTheBlanks.InWords
-                : (_blanks.IsAnything ? "None of the blanks you have holds it. " : string.Empty)
+                : (Blanks.Owned.IsAnything ? "None of the blanks you have holds it. " : string.Empty)
                     + (_someSizeHoldsItAll
                         ? "The smallest that holds all of it on one disc."
                         : "No size holds all of it on one disc, so the largest, which takes the fewest.");
-
-    /// <summary>
-    /// How many blank discs of each size somebody has, one small box for
-    /// each. discwright#98, the first thing asked for in it.
-    /// </summary>
-    /// <remarks>
-    /// With any of them filled in, "Choose the smallest that fits" chooses
-    /// out of these and no others, the one that wastes least, and a disc
-    /// burned takes one off. Kept with the program and never in a project.
-    /// </remarks>
-    public IReadOnlyList<ABlankCount> TheBlanks { get; }
-
-    /// <summary>
-    /// How many blanks of the size chosen there are, in words, or nothing
-    /// while no blanks have been counted at all.
-    /// </summary>
-    public string WhatThereIsOfThatSize
-    {
-        get
-        {
-            if (!_blanks.IsAnything)
-            {
-                return string.Empty;
-            }
-
-            int have = _blanks.Of(Medium);
-
-            // More discs than there are blanks for. discwright#98, 3
-            // October: "a yes or no to continue if you were running out of
-            // inventory discs to use to complete a backup". Said here,
-            // before anything is pressed, where the count already is.
-            if (have > 0 && _discsItWillTake > have)
-            {
-                return $"This takes {_discsItWillTake} {Medium.Key} and you have {have} counted.";
-            }
-
-            return have switch
-            {
-                0 => $"You have no blank {Medium.Key} counted.",
-                _ => $"You have {have} blank {Medium.Key}.",
-            };
-        }
-    }
-
-    /// <summary>A box was typed in: there are now so many of one size.</summary>
-    private void ThereAreNow(Medium medium, int count)
-    {
-        _blanks = _blanks.With(medium, count);
-        _machine.Blanks?.Keep(_blanks.AsText());
-        Tell(nameof(WhatThereIsOfThatSize));
-
-        // The size may be one chosen out of them.
-        Reconsider();
-    }
-
-    /// <summary>
-    /// A disc was written to, so there is one blank fewer of the size
-    /// chosen. Written, whether or not it read back well: a disc that
-    /// failed its check is not a blank any more either.
-    /// </summary>
-    private void ABlankWasUsed()
-    {
-        if (_blanks.Of(Medium) == 0)
-        {
-            return;
-        }
-
-        _blanks = _blanks.Spending(Medium);
-        _machine.Blanks?.Keep(_blanks.AsText());
-
-        foreach (ABlankCount box in TheBlanks)
-        {
-            box.Show(_blanks.Of(box.Medium));
-        }
-
-        Tell(nameof(WhatThereIsOfThatSize));
-    }
 
     /// <summary>
     /// Moves the size to the one that suits what is on the window, when that
@@ -1158,8 +1082,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // Out of the blanks somebody has, when they have said, and
         // otherwise, or when none of those would do, the smallest there is.
-        _fromTheBlanks = _blanks.IsAnything
-            ? ChoosingASize.FromTheBlanksOwned(AsAProject(), _machine.HowBigIs, _blanks)
+        _fromTheBlanks = Blanks.Owned.IsAnything
+            ? ChoosingASize.FromTheBlanksOwned(AsAProject(), _machine.HowBigIs, Blanks.Owned)
             : null;
 
         Medium? holdsItAll = ChoosingASize.TheSmallestThatHoldsItOnOneDisc(AsAProject(), _machine.HowBigIs);
@@ -2663,7 +2587,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 case Outcome<BurnedDisc>.Ok(BurnedDisc burned):
                     AboutTheImage = burned.AboutTheReporting;
                     Tell(nameof(AboutTheImage));
-                    ABlankWasUsed();
+                    Blanks.ABlankWasUsed();
 
                     // Written is not the same as readable. The drive ejected so
                     // that whatever reads it next sees a freshly mounted volume.
@@ -3225,7 +3149,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
                 // Written, so a blank of that size is gone, however the
                 // disc reads back.
-                ABlankWasUsed();
+                Blanks.ABlankWasUsed();
 
                 // Said before the tray, which may wait for a hand, so the
                 // window stops repeating the last thing the burn reported.
@@ -4527,7 +4451,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // game does.
         FollowWhatIsOnIt();
         Tell(nameof(WhyThatSize));
-        Tell(nameof(WhatThereIsOfThatSize));
+        Blanks.TellWhatThereIs();
 
         if (_games.Count == 0)
         {
@@ -4574,7 +4498,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 WhatItWillMake = planned.InWords;
                 _discsItWillTake = planned.Discs;
                 _whatItWouldMake = planned;
-                Tell(nameof(WhatThereIsOfThatSize));
+                Blanks.TellWhatThereIs();
 
                 // A plan, whether or not there is anywhere to put what it
                 // would make. A preview writes to a temporary folder of its
