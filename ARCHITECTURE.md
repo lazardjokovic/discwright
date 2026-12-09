@@ -28,6 +28,31 @@ Your example is exactly right. Burning a disc is the messiest thing this program
 
 The reason this is worth the layering: most of what this program gets wrong is arithmetic and judgement, not COM. Does it fit, where does the cut fall, is this folder a GOG download, should this be refused, what does the refusal say. All of that goes in `Core`, and all of it can then be tested with no disc, no drive and no machine.
 
+## The areas, and how code is added, changed and removed
+
+Decided 2026-12-09, and binding on every change since. "The one rule" keeps the edges apart. Nothing kept the window's side of each feature apart, and every feature was added to one class: `MakeADisc` reached 6,262 lines, 70 of the 187 merges since 1 November touched it, and one menu setting took nine files. The owner wants to change, add or remove one part without touching the others, and to be able to read the code and hold the whole of it in mind.
+
+**The shape.** Ports and adapters stay underneath, as above. On top, the screen is a set of **areas**, which is the pattern usually called vertical slices: one per feature, each a folder under `src/DiscWright.ViewModels/Areas/<Name>`, with one class named after the folder, its own panel in the window and its own test files. `MakeADisc` is the **main piece**, the composition root of the screen. It makes the areas, hands each what it needs, and joins them. `READING-THE-CODE.md`, "Where each feature lives", is the map of which area holds which feature, and says which have not moved yet.
+
+**The rules, each held by a test in `TheAreasStayApart`:**
+
+- **Nothing new goes into a main piece.** `MakeADisc`, `MainWindow.xaml` and its code-behind are held to the number of lines they have in `tests/fixtures/the-main-pieces.txt`. The number is lowered in the same change that moves code out, and never raised, so space freed by a move cannot fill up again. Neither may be carried on in a second `partial` file.
+- **An area never reaches into another area, nor into the main piece.** What two areas share is a value in `Core`, or something the main piece hands to both. Saying in a comment what an area never touches is fine and encouraged.
+- **Every area is on the map**, and the map names no area that is not there.
+- **Every area's own file opens by saying, in plain words, what it is for, what it owns, what it reads and what it never does**, in that order, as the first four paragraphs of its remarks, each starting with those words in bold. Every other file in an area says in a summary why it is there. The why and the history come after the four, following "Comments" below.
+
+**Adding, changing and removing.**
+
+- **A new feature** goes in the area it belongs to: its code, its panel and its tests. If it belongs to none, it is a new area, with a row on the map.
+- **A change** stays inside its area. If it seems to need two areas, what they share moves to `Core` or is handed to both by the main piece.
+- **Removing a feature** is deleting its area's folder, its panel, its tests and its row, and the one line in the main piece that makes it.
+
+**A move is never a change.** Code moving between places changes nothing it does, and a pull request that moves code changes nothing else. Two tests went in before the first move to prove it: `TheWindowStaysJoinedUp` follows every one of the window's bindings to a property that exists and holds every control's name, and `TheDiscsAsTheyComeOut` builds four discs through the screen and compares every file on them byte for byte.
+
+**The window binds to the area, not through the main piece.** Forwarding a property from `MakeADisc` to an area would compile and show the right value once, then go stale without a word, because the area's change notification names its own property and not the forwarded one. So when an area moves, the window's bindings move to its path, `Look.TheFont` rather than `TheMenusFont`, and `TheWindowStaysJoinedUp` proves every one of them resolves.
+
+**Not yet.** The menu's page, `menu.hta.template` and `menu.js`, stays one file per side for now, because the Linux port lifts the template word for word. Declaring each menu setting once, in one table, comes after the areas.
+
 ## The projects
 
 | Project | May reference | Must never contain |
