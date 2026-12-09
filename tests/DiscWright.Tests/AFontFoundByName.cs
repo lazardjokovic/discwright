@@ -2,6 +2,7 @@ using System.Xml.Linq;
 
 using DiscWright.Core;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -175,9 +176,9 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        Assert.Equal(string.Empty, screen.TheFontSought);
-        Assert.Same(screen.TheInstalledFonts, screen.TheInstalledFontsFound);
-        Assert.Equal(string.Empty, screen.HowManyFontsWereFound);
+        Assert.Equal(string.Empty, screen.Artwork.TheFontSought);
+        Assert.Same(screen.Artwork.TheInstalledFonts, screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal(string.Empty, screen.Artwork.HowManyFontsWereFound);
     }
 
     [Fact]
@@ -186,13 +187,14 @@ public class AFontFoundByName
         (MakeADisc screen, _) = AScreen();
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.TheFontSought = "sans";
+        screen.Artwork.TheFontSought = "sans";
 
-        Assert.Equal(["Comic Sans MS", "Lucida Sans Unicode", "Microsoft Sans Serif"], screen.TheInstalledFontsFound.Select(each => each.Name));
-        Assert.Equal("3 of 36, in the list.", screen.HowManyFontsWereFound);
+        Assert.Equal(["Comic Sans MS", "Lucida Sans Unicode", "Microsoft Sans Serif"], screen.Artwork.TheInstalledFontsFound.Select(each => each.Name));
+        Assert.Equal("3 of 36, in the list.", screen.Artwork.HowManyFontsWereFound);
         Assert.Equal(
-            [nameof(MakeADisc.TheFontSought), nameof(MakeADisc.TheInstalledFontsFound), nameof(MakeADisc.HowManyFontsWereFound), nameof(MakeADisc.TheInstalledFont)],
+            [nameof(TheArtwork.TheFontSought), nameof(TheArtwork.TheInstalledFontsFound), nameof(TheArtwork.HowManyFontsWereFound), nameof(TheArtwork.TheInstalledFont)],
             told);
     }
 
@@ -202,10 +204,11 @@ public class AFontFoundByName
         (MakeADisc screen, _) = AScreen();
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.TheFontSought = "a";
+        screen.Artwork.TheFontSought = "a";
 
-        Assert.True(told.IndexOf(nameof(MakeADisc.TheInstalledFontsFound)) < told.IndexOf(nameof(MakeADisc.TheInstalledFont)));
+        Assert.True(told.IndexOf(nameof(TheArtwork.TheInstalledFontsFound)) < told.IndexOf(nameof(TheArtwork.TheInstalledFont)));
     }
 
     [Theory]
@@ -214,15 +217,15 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        screen.TheFontSought = name.ToLowerInvariant();
+        screen.Artwork.TheFontSought = name.ToLowerInvariant();
 
-        AnInstalledFont found = Assert.Single(screen.TheInstalledFontsFound, each => each.Name == name);
+        AnInstalledFont found = Assert.Single(screen.Artwork.TheInstalledFontsFound, each => each.Name == name);
 
-        screen.TheInstalledFont = found;
+        screen.Artwork.TheInstalledFont = found;
 
-        Assert.Equal(found.Path, screen.MenuFontFile);
-        Assert.Equal(found, screen.TheInstalledFont);
-        Assert.Contains(found, screen.TheInstalledFontsFound);
+        Assert.Equal(found.Path, screen.Artwork.MenuFontFile);
+        Assert.Equal(found, screen.Artwork.TheInstalledFont);
+        Assert.Contains(found, screen.Artwork.TheInstalledFontsFound);
     }
 
     [Fact]
@@ -230,15 +233,15 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
         AnInstalledFont georgia = Fonts[Array.IndexOf(Names, "Georgia")];
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
         DiscProject before = screen.AsAProject();
 
         foreach (string sought in new[] { "impact", "zzz", "sans", "geo", string.Empty })
         {
-            screen.TheFontSought = sought;
+            screen.Artwork.TheFontSought = sought;
 
-            Assert.Equal(georgia.Path, screen.MenuFontFile);
-            Assert.Equal(georgia, screen.TheInstalledFont);
+            Assert.Equal(georgia.Path, screen.Artwork.MenuFontFile);
+            Assert.Equal(georgia, screen.Artwork.TheInstalledFont);
             Assert.Equal(before.Options, screen.AsAProject().Options);
         }
     }
@@ -248,11 +251,11 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        screen.TheFontSought = "impact";
+        screen.Artwork.TheFontSought = "impact";
 
-        Assert.Single(screen.TheInstalledFontsFound);
-        Assert.Null(screen.MenuFontFile);
-        Assert.Null(screen.TheInstalledFont);
+        Assert.Single(screen.Artwork.TheInstalledFontsFound);
+        Assert.Null(screen.Artwork.MenuFontFile);
+        Assert.Null(screen.Artwork.TheInstalledFont);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -261,12 +264,12 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
         AnInstalledFont georgia = Fonts[Array.IndexOf(Names, "Georgia")];
-        screen.TheInstalledFont = georgia;
+        screen.Artwork.TheInstalledFont = georgia;
 
-        screen.TheFontSought = "impact";
+        screen.Artwork.TheFontSought = "impact";
 
-        Assert.DoesNotContain(georgia, screen.TheInstalledFontsFound);
-        Assert.Equal(georgia, screen.TheInstalledFont);
+        Assert.DoesNotContain(georgia, screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal(georgia, screen.Artwork.TheInstalledFont);
     }
 
     [Fact]
@@ -274,13 +277,13 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
         AnInstalledFont georgia = Fonts[Array.IndexOf(Names, "Georgia")];
-        screen.TheInstalledFont = georgia;
-        screen.TheFontSought = "impact";
+        screen.Artwork.TheInstalledFont = georgia;
+        screen.Artwork.TheFontSought = "impact";
 
         // What a list does when the font it showed is not in its new rows.
-        screen.TheInstalledFont = null;
+        screen.Artwork.TheInstalledFont = null;
 
-        Assert.Equal(georgia.Path, screen.MenuFontFile);
+        Assert.Equal(georgia.Path, screen.Artwork.MenuFontFile);
     }
 
     [Fact]
@@ -288,25 +291,25 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        screen.TheFontSought = "no such font";
+        screen.Artwork.TheFontSought = "no such font";
 
-        Assert.Empty(screen.TheInstalledFontsFound);
-        Assert.Equal("None by that name.", screen.HowManyFontsWereFound);
+        Assert.Empty(screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal("None by that name.", screen.Artwork.HowManyFontsWereFound);
     }
 
     [Fact]
     public void The_box_emptied_is_every_font_again_and_the_same_list_as_before()
     {
         (MakeADisc screen, _) = AScreen();
-        IReadOnlyList<AnInstalledFont> all = screen.TheInstalledFontsFound;
+        IReadOnlyList<AnInstalledFont> all = screen.Artwork.TheInstalledFontsFound;
 
-        screen.TheFontSought = "sans";
-        Assert.NotSame(all, screen.TheInstalledFontsFound);
+        screen.Artwork.TheFontSought = "sans";
+        Assert.NotSame(all, screen.Artwork.TheInstalledFontsFound);
 
-        screen.TheFontSought = string.Empty;
+        screen.Artwork.TheFontSought = string.Empty;
 
-        Assert.Same(all, screen.TheInstalledFontsFound);
-        Assert.Equal(string.Empty, screen.HowManyFontsWereFound);
+        Assert.Same(all, screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal(string.Empty, screen.Artwork.HowManyFontsWereFound);
     }
 
     [Fact]
@@ -314,11 +317,11 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        screen.TheFontSought = "   ";
+        screen.Artwork.TheFontSought = "   ";
 
-        Assert.Same(screen.TheInstalledFonts, screen.TheInstalledFontsFound);
-        Assert.Equal(string.Empty, screen.HowManyFontsWereFound);
-        Assert.Equal("   ", screen.TheFontSought);
+        Assert.Same(screen.Artwork.TheInstalledFonts, screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal(string.Empty, screen.Artwork.HowManyFontsWereFound);
+        Assert.Equal("   ", screen.Artwork.TheFontSought);
     }
 
     [Fact]
@@ -326,28 +329,29 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
 
-        screen.TheFontSought = "segoe";
-        IReadOnlyList<AnInstalledFont> first = screen.TheInstalledFontsFound;
+        screen.Artwork.TheFontSought = "segoe";
+        IReadOnlyList<AnInstalledFont> first = screen.Artwork.TheInstalledFontsFound;
 
-        Assert.Same(first, screen.TheInstalledFontsFound);
-        _ = screen.HowManyFontsWereFound;
-        Assert.Same(first, screen.TheInstalledFontsFound);
+        Assert.Same(first, screen.Artwork.TheInstalledFontsFound);
+        _ = screen.Artwork.HowManyFontsWereFound;
+        Assert.Same(first, screen.Artwork.TheInstalledFontsFound);
 
-        screen.TheFontSought = "segoe ui";
+        screen.Artwork.TheFontSought = "segoe ui";
 
-        Assert.NotSame(first, screen.TheInstalledFontsFound);
-        Assert.Equal(3, screen.TheInstalledFontsFound.Count);
+        Assert.NotSame(first, screen.Artwork.TheInstalledFontsFound);
+        Assert.Equal(3, screen.Artwork.TheInstalledFontsFound.Count);
     }
 
     [Fact]
     public void The_same_thing_typed_again_tells_nobody_anything()
     {
         (MakeADisc screen, _) = AScreen();
-        screen.TheFontSought = "sans";
+        screen.Artwork.TheFontSought = "sans";
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.TheFontSought = "sans";
+        screen.Artwork.TheFontSought = "sans";
 
         Assert.Empty(told);
     }
@@ -356,12 +360,12 @@ public class AFontFoundByName
     public void Nothing_at_all_is_an_empty_box()
     {
         (MakeADisc screen, _) = AScreen();
-        screen.TheFontSought = "sans";
+        screen.Artwork.TheFontSought = "sans";
 
-        screen.TheFontSought = null!;
+        screen.Artwork.TheFontSought = null!;
 
-        Assert.Equal(string.Empty, screen.TheFontSought);
-        Assert.Same(screen.TheInstalledFonts, screen.TheInstalledFontsFound);
+        Assert.Equal(string.Empty, screen.Artwork.TheFontSought);
+        Assert.Same(screen.Artwork.TheInstalledFonts, screen.Artwork.TheInstalledFontsFound);
     }
 
     [Fact]
@@ -371,9 +375,9 @@ public class AFontFoundByName
 
         foreach (string sought in new[] { "s", "se", "seg", "sego", "segoe", string.Empty, "arial" })
         {
-            screen.TheFontSought = sought;
-            _ = screen.TheInstalledFontsFound.Count;
-            _ = screen.HowManyFontsWereFound;
+            screen.Artwork.TheFontSought = sought;
+            _ = screen.Artwork.TheInstalledFontsFound.Count;
+            _ = screen.Artwork.HowManyFontsWereFound;
         }
 
         Assert.Equal(1, machine.Asked);
@@ -385,7 +389,7 @@ public class AFontFoundByName
         (MakeADisc screen, _) = AScreen();
         DiscProject before = screen.AsAProject();
 
-        screen.TheFontSought = "sans";
+        screen.Artwork.TheFontSought = "sans";
 
         Assert.Equal(before.Options, screen.AsAProject().Options);
     }
@@ -405,7 +409,7 @@ public class AFontFoundByName
         XElement box = Assert.Single(Dialog.Descendants(Xaml + "TextBox"), each => Id(each) == "FindAFont");
         XElement list = Assert.Single(Dialog.Descendants(Xaml + "ComboBox"), each => Id(each) == "AnInstalledFont");
 
-        Assert.Equal("{Binding TheFontSought, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
+        Assert.Equal("{Binding Artwork.TheFontSought, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
         Assert.Same(list.Parent, box.Parent);
         Assert.Equal("Horizontal", (string?)box.Parent!.Attribute("Orientation"));
         Assert.Equal("Find an installed font by name", (string?)box.Attribute("AutomationProperties.Name"));
@@ -444,8 +448,8 @@ public class AFontFoundByName
     {
         XElement list = Assert.Single(Dialog.Descendants(Xaml + "ComboBox"), each => Id(each) == "AnInstalledFont");
 
-        Assert.Equal("{Binding TheInstalledFontsFound}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Artwork.TheInstalledFontsFound}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Artwork.TheInstalledFont}", (string?)list.Attribute("SelectedItem"));
 
         // A width of its own, or the box beside it would slide about as the
         // longest name found changed.
@@ -458,7 +462,7 @@ public class AFontFoundByName
     {
         XElement says = Assert.Single(Dialog.Descendants(Xaml + "TextBlock"), each => Id(each) == "HowManyFontsWereFound");
 
-        Assert.Equal("{Binding HowManyFontsWereFound}", (string?)says.Attribute("Text"));
+        Assert.Equal("{Binding Artwork.HowManyFontsWereFound}", (string?)says.Attribute("Text"));
         Assert.Equal("Polite", (string?)says.Attribute("AutomationProperties.LiveSetting"));
         Assert.Equal("FindAFont", Id(says.ElementsBeforeSelf().Last()));
     }
@@ -468,14 +472,14 @@ public class AFontFoundByName
     {
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs"));
 
-        Assert.Contains("[.. _screen.TheInstalledFontsFound.Select(each => each.Name)],", window, StringComparison.Ordinal);
-        Assert.Contains("_screen.TheInstalledFontsFound.Count,", window, StringComparison.Ordinal);
-        Assert.Contains("return Equals(_screen.TheInstalledFont, _screen.TheInstalledFontsFound[row]);", window, StringComparison.Ordinal);
-        Assert.Contains("IReadOnlyList<AnInstalledFont> fonts = _screen.TheInstalledFontsFound;", window, StringComparison.Ordinal);
+        Assert.Contains("[.. _screen.Artwork.TheInstalledFontsFound.Select(each => each.Name)],", window, StringComparison.Ordinal);
+        Assert.Contains("_screen.Artwork.TheInstalledFontsFound.Count,", window, StringComparison.Ordinal);
+        Assert.Contains("return Equals(_screen.Artwork.TheInstalledFont, _screen.Artwork.TheInstalledFontsFound[row]);", window, StringComparison.Ordinal);
+        Assert.Contains("IReadOnlyList<AnInstalledFont> fonts = _screen.Artwork.TheInstalledFontsFound;", window, StringComparison.Ordinal);
 
         // And nowhere by all the fonts, whose rows are other rows.
-        Assert.DoesNotContain("_screen.TheInstalledFonts.", window, StringComparison.Ordinal);
-        Assert.DoesNotContain("_screen.TheInstalledFonts[", window, StringComparison.Ordinal);
-        Assert.DoesNotContain("_screen.TheInstalledFonts;", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("_screen.Artwork.TheInstalledFonts.", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("_screen.Artwork.TheInstalledFonts[", window, StringComparison.Ordinal);
+        Assert.DoesNotContain("_screen.Artwork.TheInstalledFonts;", window, StringComparison.Ordinal);
     }
 }

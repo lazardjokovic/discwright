@@ -59,7 +59,7 @@
                             BorderBrush="{DynamicResource Edge}"
                             BorderThickness="1"
                             CornerRadius="4">
-                        <Image Source="{Binding DiscIcon, Converter={StaticResource APicture}}"
+                        <Image Source="{Binding Artwork.DiscIcon, Converter={StaticResource APicture}}"
                                Stretch="Uniform"
                                Margin="3"
                                AutomationProperties.AutomationId="TheDiscIconPicture" />
@@ -70,8 +70,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding DiscIcon}"
-                               Text="{Binding DiscIcon, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding Artwork.DiscIcon}"
+                               Text="{Binding Artwork.DiscIcon, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheDiscIcon" />
 
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -119,20 +119,20 @@
                                  test can ever reach. Checked by eye. -->
                             <Border Margin="2"
                                     CornerRadius="3"
-                                    Background="{Binding BackgroundColour, Converter={StaticResource AsABrush}}"
-                                    Visibility="{Binding BackgroundColour, Converter={StaticResource WhenAnything}}" />
+                                    Background="{Binding Artwork.BackgroundColour, Converter={StaticResource AsABrush}}"
+                                    Visibility="{Binding Artwork.BackgroundColour, Converter={StaticResource WhenAnything}}" />
                             <!-- The menu's own dark behind a picture,
                                  which is what shows on the disc where a
                                  picture fitted inside does not reach. -->
                             <Border Margin="2"
                                     Background="{DynamicResource TheMenusOwnDark}"
-                                    Visibility="{Binding Background, Converter={StaticResource WhenAnything}}" />
+                                    Visibility="{Binding Artwork.Background, Converter={StaticResource WhenAnything}}" />
 
                             <!-- Fitted inside or stretched: one picture. -->
-                            <Image Source="{Binding Background, Converter={StaticResource APicture}, ConverterParameter=480}"
-                                   Stretch="{Binding HowTheSmallPictureIsDrawn}"
+                            <Image Source="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                   Stretch="{Binding Artwork.HowTheSmallPictureIsDrawn}"
                                    Margin="2"
-                                   Visibility="{Binding TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}"
+                                   Visibility="{Binding Artwork.TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}"
                                    AutomationProperties.AutomationId="TheBackgroundPicture" />
 
                             <!-- Tiled: repeated from the top left at a
@@ -140,14 +140,14 @@
                                  at the whole of it. It showed one copy. -->
                             <Border Margin="2"
                                     ClipToBounds="True"
-                                    Visibility="{Binding TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}">
+                                    Visibility="{Binding Artwork.TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                    <ImageBrush ImageSource="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
                                                 TileMode="Tile"
                                                 Stretch="Fill"
                                                 AlignmentX="Left"
                                                 AlignmentY="Top"
-                                                Viewport="{Binding TheTileInTheSmallPicture, Converter={StaticResource AsARect}}"
+                                                Viewport="{Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}}"
                                                 ViewportUnits="Absolute" />
                                 </Border.Background>
                             </Border>
@@ -167,7 +167,7 @@
                                     Focusable="True"
                                     FocusVisualStyle="{x:Null}"
                                     ToolTip="Drag the picture to choose the part the menu keeps"
-                                    Visibility="{Binding TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}"
+                                    Visibility="{Binding Artwork.TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}"
                                     MouseLeftButtonDown="TakeHoldOfThePicture"
                                     MouseMove="DragThePicture"
                                     MouseLeftButtonUp="LetGoOfThePicture"
@@ -175,8 +175,8 @@
                                     MouseWheel="ZoomWithTheWheel"
                                     KeyDown="NudgeThePicture">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Background, Converter={StaticResource APicture}, ConverterParameter=480}"
-                                                Viewbox="{Binding WhatTheMenuKeeps, Converter={StaticResource AsARect}}"
+                                    <ImageBrush ImageSource="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                                Viewbox="{Binding Artwork.WhatTheMenuKeeps, Converter={StaticResource AsARect}}"
                                                 ViewboxUnits="RelativeToBoundingBox"
                                                 Stretch="Fill" />
                                 </Border.Background>
@@ -240,8 +240,8 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0">
                         <TextBlock TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding Background}"
-                                   Text="{Binding Background, TargetNullValue=Nothing chosen}"
+                                   ToolTip="{Binding Artwork.Background}"
+                                   Text="{Binding Artwork.Background, TargetNullValue=Nothing chosen}"
                                    AutomationProperties.AutomationId="TheBackground" />
 
                         <!-- Four ways and not a tick box, discwright#98,
@@ -250,8 +250,8 @@
                         <ComboBox Margin="0,8,0,0"
                                   HorizontalAlignment="Left"
                                   MinWidth="150"
-                                  ItemsSource="{Binding TheWaysABackgroundFits}"
-                                  SelectedItem="{Binding HowTheBackgroundFits}"
+                                  ItemsSource="{Binding Artwork.TheWaysABackgroundFits}"
+                                  SelectedItem="{Binding Artwork.HowTheBackgroundFits}"
                                   DisplayMemberPath="InWords"
                                   AutomationProperties.AutomationId="BackgroundFit">
                             <ComboBox.ItemContainerStyle>
@@ -267,14 +267,14 @@
                         <TextBlock Style="{StaticResource Aside}"
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap"
-                                   Text="{Binding WhatThatFitDoes}"
+                                   Text="{Binding Artwork.WhatThatFitDoes}"
                                    AutomationProperties.AutomationId="WhatThatFitDoes" />
 
                         <!-- Which part is kept, for a picture filled and
                              cropped. Gone for the other three ways and for
                              a colour, where there is no part to choose. -->
                         <StackPanel Margin="0,8,0,0"
-                                    Visibility="{Binding TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}">
+                                    Visibility="{Binding Artwork.TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}">
                             <TextBlock Style="{StaticResource Aside}"
                                        TextWrapping="Wrap"
                                        Text="Drag the picture to choose the part that is kept." />
@@ -297,14 +297,14 @@
                                         Maximum="{x:Static core:KeptPart.MostZoom}"
                                         SmallChange="0.1"
                                         LargeChange="0.5"
-                                        Value="{Binding BackgroundZoom}"
+                                        Value="{Binding Artwork.BackgroundZoom}"
                                         AutomationProperties.Name="Zoom into the background"
                                         AutomationProperties.AutomationId="BackgroundZoom" />
                                 <Button Grid.Column="2"
                                         Content="Centre"
                                         Style="{StaticResource Ordinary}"
                                         Margin="10,0,0,0"
-                                        IsEnabled="{Binding TheBackgroundIsFramed}"
+                                        IsEnabled="{Binding Artwork.TheBackgroundIsFramed}"
                                         Click="KeepTheMiddle"
                                         AutomationProperties.AutomationId="CentreTheBackground" />
                             </Grid>
@@ -333,7 +333,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                     <TextBlock VerticalAlignment="Center" Text="Or a colour instead" />
 
-                    <ItemsControl ItemsSource="{Binding TheColoursOffered}"
+                    <ItemsControl ItemsSource="{Binding Artwork.TheColoursOffered}"
                                   Margin="12,0,0,0"
                                   VerticalAlignment="Center"
                                   AutomationProperties.AutomationId="TheColoursOffered">
@@ -402,7 +402,7 @@
                     <TextBox Width="86"
                              Margin="6,0,0,0"
                              VerticalAlignment="Center"
-                             Text="{Binding BackgroundColourText, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding Artwork.BackgroundColourText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Six hex figures, with or without the #."
                              AutomationProperties.AutomationId="BackgroundColourText" />
                 </StackPanel>
@@ -410,8 +410,8 @@
                 <TextBlock Margin="0,4,0,0"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource WorryInk}"
-                           Text="{Binding WhatTheColourSays}"
-                           Visibility="{Binding WhatTheColourSays, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Artwork.WhatTheColourSays}"
+                           Visibility="{Binding Artwork.WhatTheColourSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatTheColourSays" />
 
                 <!-- ============================================== the layout -->
@@ -487,8 +487,8 @@
                                Margin="0,0,10,0"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
-                               ToolTip="{Binding MenuFontFile}"
-                               Text="{Binding MenuFontFile, TargetNullValue=Nothing chosen}"
+                               ToolTip="{Binding Artwork.MenuFontFile}"
+                               Text="{Binding Artwork.MenuFontFile, TargetNullValue=Nothing chosen}"
                                AutomationProperties.AutomationId="TheMenuFontFile" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Button Content="Choose"
@@ -524,8 +524,8 @@
                               PreviewTextInput="TypeInTheInstalledFonts"
                               PreviewKeyDown="StepThroughTheInstalledFonts"
                               SelectionChanged="ShowTheFontTheMenuWears"
-                              ItemsSource="{Binding TheInstalledFontsFound}"
-                              SelectedItem="{Binding TheInstalledFont}"
+                              ItemsSource="{Binding Artwork.TheInstalledFontsFound}"
+                              SelectedItem="{Binding Artwork.TheInstalledFont}"
                               DisplayMemberPath="Name"
                               ToolTip="A font installed on this PC, the ones you installed for yourself first. Fonts that come several to a file are not offered."
                               AutomationProperties.AutomationId="AnInstalledFont">
@@ -545,14 +545,14 @@
                     <TextBox Width="110"
                              VerticalAlignment="Center"
                              MaxLength="60"
-                             Text="{Binding TheFontSought, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding Artwork.TheFontSought, UpdateSourceTrigger=PropertyChanged}"
                              TextChanged="ShowTheFontWornAmongThoseFound"
                              ToolTip="Any part of a font's name, or several parts. The list then holds only the fonts found."
                              AutomationProperties.Name="Find an installed font by name"
                              AutomationProperties.AutomationId="FindAFont" />
                     <TextBlock Margin="8,0,0,0"
                                VerticalAlignment="Center"
-                               Text="{Binding HowManyFontsWereFound}"
+                               Text="{Binding Artwork.HowManyFontsWereFound}"
                                AutomationProperties.LiveSetting="Polite"
                                AutomationProperties.AutomationId="HowManyFontsWereFound" />
                     </StackPanel>
@@ -575,14 +575,14 @@
                 <TextBlock Margin="110,2,0,0"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource WorryInk}"
-                           Text="{Binding WhyNotThatFont}"
-                           Visibility="{Binding WhyNotThatFont, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Artwork.WhyNotThatFont}"
+                           Visibility="{Binding Artwork.WhyNotThatFont, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhyNotThatFont" />
                 <TextBlock Margin="110,2,0,0"
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource WorryInk}"
-                           Text="{Binding WhatThatFontsMakerSays}"
-                           Visibility="{Binding WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Artwork.WhatThatFontsMakerSays}"
+                           Visibility="{Binding Artwork.WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatThatFontsMakerSays" />
 
                 <!-- How large the heading and the buttons are, discwright#98,
@@ -1039,7 +1039,7 @@
                             BorderBrush="{DynamicResource Edge}"
                             BorderThickness="1"
                             CornerRadius="4">
-                        <Image Source="{Binding Cover, Converter={StaticResource APicture}}"
+                        <Image Source="{Binding Artwork.Cover, Converter={StaticResource APicture}}"
                                Stretch="Uniform"
                                Margin="2"
                                AutomationProperties.AutomationId="TheCoverPicture" />
@@ -1050,8 +1050,8 @@
                         <TextBlock Style="{StaticResource Aside}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding Cover}"
-                                   Text="{Binding Cover, TargetNullValue=Nothing chosen}"
+                                   ToolTip="{Binding Artwork.Cover}"
+                                   Text="{Binding Artwork.Cover, TargetNullValue=Nothing chosen}"
                                    AutomationProperties.AutomationId="TheCover" />
                     </StackPanel>
 
@@ -1092,7 +1092,7 @@
                             BorderThickness="1"
                             CornerRadius="36">
                         <Grid Width="66" Height="66">
-                            <Image Source="{Binding DiscFace, Converter={StaticResource APicture}}"
+                            <Image Source="{Binding Artwork.DiscFace, Converter={StaticResource APicture}}"
                                    Stretch="UniformToFill"
                                    AutomationProperties.AutomationId="TheDiscFacePicture">
                                 <Image.Clip>
@@ -1112,8 +1112,8 @@
                         <TextBlock Style="{StaticResource Aside}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding DiscFace}"
-                                   Text="{Binding DiscFace, TargetNullValue=Nothing chosen}"
+                                   ToolTip="{Binding Artwork.DiscFace}"
+                                   Text="{Binding Artwork.DiscFace, TargetNullValue=Nothing chosen}"
                                    AutomationProperties.AutomationId="TheDiscFace" />
                     </StackPanel>
 
@@ -1134,8 +1134,8 @@
                            FontSize="12"
                            Margin="0,14,0,0"
                            TextWrapping="Wrap"
-                           Text="{Binding WhyNotThatPicture}"
-                           Visibility="{Binding WhyNotThatPicture, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Artwork.WhyNotThatPicture}"
+                           Visibility="{Binding Artwork.WhyNotThatPicture, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhyNotThatPicture" />
             </StackPanel>
         </ScrollViewer>

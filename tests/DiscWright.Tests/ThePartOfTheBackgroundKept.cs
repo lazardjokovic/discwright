@@ -2,6 +2,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -172,22 +173,22 @@ public class ThePartOfTheBackgroundKept
     {
         MakeADisc screen = TheScreen(1520, 480);
 
-        Assert.False(screen.TheBackgroundCanBeFramed);
+        Assert.False(screen.Artwork.TheBackgroundCanBeFramed);
 
-        screen.Background = @"C:\art\back.png";
-        Assert.True(screen.TheBackgroundCanBeFramed);
+        screen.Artwork.Background = @"C:\art\back.png";
+        Assert.True(screen.Artwork.TheBackgroundCanBeFramed);
 
         foreach (BackgroundFit other in new[] { BackgroundFit.Fit, BackgroundFit.Stretch, BackgroundFit.Tile })
         {
-            screen.HowTheBackgroundFits = WaysToFit.For(other);
-            Assert.False(screen.TheBackgroundCanBeFramed, $"{other} offered a part to choose.");
+            screen.Artwork.HowTheBackgroundFits = WaysToFit.For(other);
+            Assert.False(screen.Artwork.TheBackgroundCanBeFramed, $"{other} offered a part to choose.");
         }
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
-        Assert.True(screen.TheBackgroundCanBeFramed);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
+        Assert.True(screen.Artwork.TheBackgroundCanBeFramed);
 
-        screen.BackgroundColourText = "#1B3A4B";
-        Assert.False(screen.TheBackgroundCanBeFramed);
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
+        Assert.False(screen.Artwork.TheBackgroundCanBeFramed);
     }
 
     [Theory]
@@ -200,14 +201,15 @@ public class ThePartOfTheBackgroundKept
         // Fitted inside, a wide picture showed its left third in the
         // dialog and all of itself on the disc.
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(how);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
-        Assert.Equal(drawn, screen.HowTheSmallPictureIsDrawn);
-        Assert.Contains(nameof(MakeADisc.HowTheSmallPictureIsDrawn), told, StringComparer.Ordinal);
+        Assert.Equal(drawn, screen.Artwork.HowTheSmallPictureIsDrawn);
+        Assert.Contains(nameof(TheArtwork.HowTheSmallPictureIsDrawn), told, StringComparer.Ordinal);
 
         // And every word is one WPF can draw by.
         Assert.Contains(drawn, TheWaysWpfDraws);
@@ -224,25 +226,26 @@ public class ThePartOfTheBackgroundKept
         // The owner, on the recording of the four ways to fit: what the list
         // is changed to should show in the dialog as well as in the preview.
         MakeADisc screen = TheScreen(400, 100);
-        screen.Background = @"C:\art\banner.png";
+        screen.Artwork.Background = @"C:\art\banner.png";
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.HowTheBackgroundFits = WaysToFit.For(how);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
-        Assert.Equal(inOnePiece, screen.TheSmallPictureIsInOnePiece);
-        Assert.Equal(tiled, screen.TheSmallPictureIsTiled);
-        Assert.Equal(how == BackgroundFit.Fill, screen.TheBackgroundCanBeFramed);
+        Assert.Equal(inOnePiece, screen.Artwork.TheSmallPictureIsInOnePiece);
+        Assert.Equal(tiled, screen.Artwork.TheSmallPictureIsTiled);
+        Assert.Equal(how == BackgroundFit.Fill, screen.Artwork.TheBackgroundCanBeFramed);
 
         // One of the three, and never two at once or none.
         Assert.Single(
-            new[] { screen.TheSmallPictureIsInOnePiece, screen.TheSmallPictureIsTiled, screen.TheBackgroundCanBeFramed },
+            new[] { screen.Artwork.TheSmallPictureIsInOnePiece, screen.Artwork.TheSmallPictureIsTiled, screen.Artwork.TheBackgroundCanBeFramed },
             each => each);
 
         foreach (string named in new[]
                  {
-                     nameof(MakeADisc.TheSmallPictureIsInOnePiece), nameof(MakeADisc.TheSmallPictureIsTiled),
-                     nameof(MakeADisc.TheTileInTheSmallPicture),
+                     nameof(TheArtwork.TheSmallPictureIsInOnePiece), nameof(TheArtwork.TheSmallPictureIsTiled),
+                     nameof(TheArtwork.TheTileInTheSmallPicture),
                  })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
@@ -256,11 +259,11 @@ public class ThePartOfTheBackgroundKept
 
         foreach (BackgroundFit how in Enum.GetValues<BackgroundFit>())
         {
-            screen.HowTheBackgroundFits = WaysToFit.For(how);
+            screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
-            Assert.False(screen.TheSmallPictureIsInOnePiece);
-            Assert.False(screen.TheSmallPictureIsTiled);
-            Assert.False(screen.TheBackgroundCanBeFramed);
+            Assert.False(screen.Artwork.TheSmallPictureIsInOnePiece);
+            Assert.False(screen.Artwork.TheSmallPictureIsTiled);
+            Assert.False(screen.Artwork.TheBackgroundCanBeFramed);
         }
     }
 
@@ -276,22 +279,22 @@ public class ThePartOfTheBackgroundKept
         // corner. A 400 by 100 banner is seen nearly twice across and nearly
         // five times down in both.
         MakeADisc screen = TheScreen(wide, tall);
-        screen.Background = @"C:\art\banner.png";
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.Background = @"C:\art\banner.png";
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
 
-        Assert.Equal(new Kept(0, 0, tileWide, tileTall), screen.TheTileInTheSmallPicture);
-        Assert.Equal(CopyTheArtworkStep.MenuWidth / 190.0, MakeADisc.TheSmallPictureIsThisMuchSmaller);
-        Assert.Equal(CopyTheArtworkStep.MenuHeight / 120.0, MakeADisc.TheSmallPictureIsThisMuchSmaller);
+        Assert.Equal(new Kept(0, 0, tileWide, tileTall), screen.Artwork.TheTileInTheSmallPicture);
+        Assert.Equal(CopyTheArtworkStep.MenuWidth / 190.0, TheArtwork.TheSmallPictureIsThisMuchSmaller);
+        Assert.Equal(CopyTheArtworkStep.MenuHeight / 120.0, TheArtwork.TheSmallPictureIsThisMuchSmaller);
     }
 
     [Fact]
     public void A_picture_that_cannot_be_read_is_one_tile_and_divides_by_nothing()
     {
         MakeADisc screen = TheScreen(new PicturesOfOneSize(0, 0, readable: false));
-        screen.Background = @"C:\art\broken.png";
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.Background = @"C:\art\broken.png";
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
 
-        Assert.Equal(new Kept(0, 0, 190, 120), screen.TheTileInTheSmallPicture);
+        Assert.Equal(new Kept(0, 0, 190, 120), screen.Artwork.TheTileInTheSmallPicture);
     }
 
     [Fact]
@@ -305,7 +308,7 @@ public class ThePartOfTheBackgroundKept
             dialog.Descendants(xaml + "ImageBrush"), each => each.Attribute("Viewport") is not null);
 
         Assert.Equal("Tile", (string?)tiles.Attribute("TileMode"));
-        Assert.Equal("{Binding TheTileInTheSmallPicture, Converter={StaticResource AsARect}}", (string?)tiles.Attribute("Viewport"));
+        Assert.Equal("{Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}}", (string?)tiles.Attribute("Viewport"));
 
         // In the small picture's own pixels, or a tile would be a fraction
         // of the frame whatever size the picture is.
@@ -316,7 +319,7 @@ public class ThePartOfTheBackgroundKept
         System.Xml.Linq.XElement holder = tiles.Ancestors(xaml + "Border").First();
 
         Assert.Equal(
-            "{Binding TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}",
+            "{Binding Artwork.TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}",
             (string?)holder.Attribute("Visibility"));
         Assert.Equal("True", (string?)holder.Attribute("ClipToBounds"));
 
@@ -325,7 +328,7 @@ public class ThePartOfTheBackgroundKept
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "TheBackgroundPicture");
 
         Assert.Equal(
-            "{Binding TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}",
+            "{Binding Artwork.TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}",
             (string?)picture.Attribute("Visibility"));
 
         // What a picture fitted inside leaves showing is the menu's dark,
@@ -344,42 +347,42 @@ public class ThePartOfTheBackgroundKept
                 .Root!.Descendants(xaml + "Image"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "TheBackgroundPicture");
 
-        Assert.Equal("{Binding HowTheSmallPictureIsDrawn}", (string?)picture.Attribute("Stretch"));
+        Assert.Equal("{Binding Artwork.HowTheSmallPictureIsDrawn}", (string?)picture.Attribute("Stretch"));
     }
 
     [Fact]
     public void Zooming_and_sliding_reach_the_disc_and_the_frame_shows_the_same_part()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
-        Assert.False(screen.TheBackgroundIsFramed);
-        Assert.Equal(new Kept(0.25, 0, 0.5, 1), screen.WhatTheMenuKeeps);
+        Assert.False(screen.Artwork.TheBackgroundIsFramed);
+        Assert.Equal(new Kept(0.25, 0, 0.5, 1), screen.Artwork.WhatTheMenuKeeps);
 
-        screen.BackgroundZoom = 2;
-        screen.BackgroundAcross = 0;
-        screen.BackgroundDown = 1;
+        screen.Artwork.BackgroundZoom = 2;
+        screen.Artwork.BackgroundAcross = 0;
+        screen.Artwork.BackgroundDown = 1;
 
         Assert.Equal(new KeptPart(0, 1, 2), screen.AsAProject().Artwork!.Kept);
-        Assert.True(screen.TheBackgroundIsFramed);
-        Assert.Equal(2, screen.BackgroundZoom);
-        Assert.Equal(0, screen.BackgroundAcross);
-        Assert.Equal(1, screen.BackgroundDown);
+        Assert.True(screen.Artwork.TheBackgroundIsFramed);
+        Assert.Equal(2, screen.Artwork.BackgroundZoom);
+        Assert.Equal(0, screen.Artwork.BackgroundAcross);
+        Assert.Equal(1, screen.Artwork.BackgroundDown);
 
         // The left quarter of the width, the bottom half of the height.
-        Assert.Equal(new Kept(0, 0.5, 0.25, 0.5), screen.WhatTheMenuKeeps);
+        Assert.Equal(new Kept(0, 0.5, 0.25, 0.5), screen.Artwork.WhatTheMenuKeeps);
     }
 
     [Fact]
     public void Dragging_on_the_screen_uses_the_pictures_real_size()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
-        screen.DragTheBackground(0.25, 0);
+        screen.Artwork.DragTheBackground(0.25, 0);
 
-        Assert.Equal(0.25, screen.BackgroundAcross, 6);
-        Assert.Equal(0.125, screen.WhatTheMenuKeeps.X, 6);
+        Assert.Equal(0.25, screen.Artwork.BackgroundAcross, 6);
+        Assert.Equal(0.125, screen.Artwork.WhatTheMenuKeeps.X, 6);
     }
 
     [Fact]
@@ -387,13 +390,13 @@ public class ThePartOfTheBackgroundKept
     {
         PicturesOfOneSize pictures = new(1520, 480);
         MakeADisc screen = TheScreen(pictures);
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
         int before = pictures.TimesAsked;
 
         for (int move = 0; move < 50; move++)
         {
-            screen.DragTheBackground(0.001, 0);
-            _ = screen.WhatTheMenuKeeps;
+            screen.Artwork.DragTheBackground(0.001, 0);
+            _ = screen.Artwork.WhatTheMenuKeeps;
         }
 
         Assert.True(pictures.TimesAsked - before <= 1, $"Asked {pictures.TimesAsked - before} times in one drag.");
@@ -403,42 +406,42 @@ public class ThePartOfTheBackgroundKept
     public void Centre_puts_the_middle_back_and_leaves_nothing_behind()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundZoom = 3;
-        screen.DragTheBackground(0.4, 0.4);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 3;
+        screen.Artwork.DragTheBackground(0.4, 0.4);
 
-        screen.KeepTheMiddleOfTheBackground();
+        screen.Artwork.KeepTheMiddleOfTheBackground();
 
-        Assert.False(screen.TheBackgroundIsFramed);
+        Assert.False(screen.Artwork.TheBackgroundIsFramed);
         Assert.Null(screen.AsAProject().Artwork!.Kept);
-        Assert.Equal(1, screen.BackgroundZoom);
+        Assert.Equal(1, screen.Artwork.BackgroundZoom);
     }
 
     [Fact]
     public void Sliding_back_to_the_middle_by_hand_is_the_middle_too()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundAcross = 0.1;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundAcross = 0.1;
 
-        screen.BackgroundAcross = 0.5;
+        screen.Artwork.BackgroundAcross = 0.5;
 
         Assert.Null(screen.AsAProject().Artwork!.Kept);
-        Assert.False(screen.TheBackgroundIsFramed);
+        Assert.False(screen.Artwork.TheBackgroundIsFramed);
     }
 
     [Fact]
     public void Another_picture_starts_in_the_middle_and_the_same_one_chosen_again_does_not()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundZoom = 2;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2;
 
-        screen.Background = @"C:\art\back.png";
-        Assert.Equal(2, screen.BackgroundZoom);
+        screen.Artwork.Background = @"C:\art\back.png";
+        Assert.Equal(2, screen.Artwork.BackgroundZoom);
 
-        screen.Background = @"C:\art\another.png";
-        Assert.Equal(1, screen.BackgroundZoom);
+        screen.Artwork.Background = @"C:\art\another.png";
+        Assert.Equal(1, screen.Artwork.BackgroundZoom);
         Assert.Null(screen.AsAProject().Artwork!.Kept);
     }
 
@@ -446,15 +449,15 @@ public class ThePartOfTheBackgroundKept
     public void Clearing_the_picture_or_choosing_a_colour_takes_the_part_off()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundZoom = 2;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2;
 
-        screen.Background = null;
+        screen.Artwork.Background = null;
         Assert.Null(screen.AsAProject().Artwork);
 
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundZoom = 2;
-        screen.BackgroundColourText = "#1B3A4B";
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2;
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
 
         Assert.Null(screen.AsAProject().Artwork!.Kept);
     }
@@ -465,15 +468,15 @@ public class ThePartOfTheBackgroundKept
         MakeADisc screen = TheScreen(1520, 480);
 
         // No picture at all.
-        screen.BackgroundZoom = 3;
-        screen.DragTheBackground(0.5, 0.5);
+        screen.Artwork.BackgroundZoom = 3;
+        screen.Artwork.DragTheBackground(0.5, 0.5);
         Assert.Null(screen.AsAProject().Artwork);
 
         // A picture, tiled.
-        screen.Background = @"C:\art\back.png";
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
-        screen.BackgroundZoom = 3;
-        screen.DragTheBackground(0.5, 0.5);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+        screen.Artwork.BackgroundZoom = 3;
+        screen.Artwork.DragTheBackground(0.5, 0.5);
 
         Assert.Null(screen.AsAProject().Artwork!.Kept);
     }
@@ -483,42 +486,43 @@ public class ThePartOfTheBackgroundKept
     {
         // Somebody trying Fit and coming back should find their framing.
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundAcross = 0.1;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundAcross = 0.1;
 
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
-        screen.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fill);
 
-        Assert.Equal(0.1, screen.BackgroundAcross);
+        Assert.Equal(0.1, screen.Artwork.BackgroundAcross);
     }
 
     [Fact]
     public void A_picture_that_cannot_be_read_shows_all_of_itself_and_breaks_nothing()
     {
         MakeADisc screen = TheScreen(new PicturesOfOneSize(0, 0, readable: false));
-        screen.Background = @"C:\art\broken.png";
+        screen.Artwork.Background = @"C:\art\broken.png";
 
-        screen.DragTheBackground(0.3, 0.3);
-        screen.BackgroundZoom = 2;
+        screen.Artwork.DragTheBackground(0.3, 0.3);
+        screen.Artwork.BackgroundZoom = 2;
 
-        Assert.Equal(new Kept(0, 0, 1, 1), screen.WhatTheMenuKeeps);
+        Assert.Equal(new Kept(0, 0, 1, 1), screen.Artwork.WhatTheMenuKeeps);
     }
 
     [Fact]
     public void The_window_hears_about_everything_the_frame_shows()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.DragTheBackground(0.1, 0);
+        screen.Artwork.DragTheBackground(0.1, 0);
 
         foreach (string named in new[]
                  {
-                     nameof(MakeADisc.WhatTheMenuKeeps), nameof(MakeADisc.BackgroundAcross),
-                     nameof(MakeADisc.BackgroundDown), nameof(MakeADisc.BackgroundZoom),
-                     nameof(MakeADisc.TheBackgroundIsFramed), nameof(MakeADisc.TheBackgroundCanBeFramed),
+                     nameof(TheArtwork.WhatTheMenuKeeps), nameof(TheArtwork.BackgroundAcross),
+                     nameof(TheArtwork.BackgroundDown), nameof(TheArtwork.BackgroundZoom),
+                     nameof(TheArtwork.TheBackgroundIsFramed), nameof(TheArtwork.TheBackgroundCanBeFramed),
                  })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
@@ -541,10 +545,10 @@ public class ThePartOfTheBackgroundKept
     {
         MakeADisc screen = TheScreen(1520, 480);
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
-        screen.BackgroundZoom = 2.5;
-        screen.BackgroundAcross = 0.125;
-        screen.BackgroundDown = 1;
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2.5;
+        screen.Artwork.BackgroundAcross = 0.125;
+        screen.Artwork.BackgroundDown = 1;
 
         string written = Saved(screen);
 
@@ -563,7 +567,7 @@ public class ThePartOfTheBackgroundKept
     {
         MakeADisc screen = TheScreen(1520, 480);
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
         string written = Saved(screen);
 
@@ -612,9 +616,9 @@ public class ThePartOfTheBackgroundKept
             [],
             []));
 
-        Assert.True(screen.TheBackgroundIsFramed);
-        Assert.Equal(2, screen.BackgroundZoom);
-        Assert.Equal(new Kept(0, 0.25, 0.25, 0.5), screen.WhatTheMenuKeeps);
+        Assert.True(screen.Artwork.TheBackgroundIsFramed);
+        Assert.Equal(2, screen.Artwork.BackgroundZoom);
+        Assert.Equal(new Kept(0, 0.25, 0.25, 0.5), screen.Artwork.WhatTheMenuKeeps);
     }
 
     // ------------------------------------------------------------- the dialog
@@ -631,7 +635,7 @@ public class ThePartOfTheBackgroundKept
         System.Xml.Linq.XElement brush = Assert.Single(
             dialog.Descendants(xaml + "ImageBrush"), each => each.Attribute("Viewbox") is not null);
 
-        Assert.Equal("{Binding WhatTheMenuKeeps, Converter={StaticResource AsARect}}", (string?)brush.Attribute("Viewbox"));
+        Assert.Equal("{Binding Artwork.WhatTheMenuKeeps, Converter={StaticResource AsARect}}", (string?)brush.Attribute("Viewbox"));
         Assert.Equal("RelativeToBoundingBox", (string?)brush.Attribute("ViewboxUnits"));
 
         // Fill, because the part kept is the frame's shape already. Anything
@@ -642,7 +646,7 @@ public class ThePartOfTheBackgroundKept
             dialog.Descendants(xaml + "Slider"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "BackgroundZoom");
 
-        Assert.Equal("{Binding BackgroundZoom}", (string?)slider.Attribute("Value"));
+        Assert.Equal("{Binding Artwork.BackgroundZoom}", (string?)slider.Attribute("Value"));
         Assert.Equal("1", (string?)slider.Attribute("Minimum"));
         Assert.Equal("{x:Static core:KeptPart.MostZoom}", (string?)slider.Attribute("Maximum"));
         Assert.False(string.IsNullOrWhiteSpace((string?)slider.Attribute("AutomationProperties.Name")));
@@ -651,7 +655,7 @@ public class ThePartOfTheBackgroundKept
             dialog.Descendants(xaml + "Button"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "CentreTheBackground");
 
-        Assert.Equal("{Binding TheBackgroundIsFramed}", (string?)centre.Attribute("IsEnabled"));
+        Assert.Equal("{Binding Artwork.TheBackgroundIsFramed}", (string?)centre.Attribute("IsEnabled"));
 
         // The slider has no width of its own. At 120 wide, in a row of
         // fixed widths, it pushed Centre off the edge of the column, which
@@ -683,7 +687,7 @@ public class ThePartOfTheBackgroundKept
     {
         MakeADisc screen = TheScreen(1520, 480);
         screen.Add(AGame("Hollow Knight"));
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
         string written = Saved(screen).TrimEnd();
 

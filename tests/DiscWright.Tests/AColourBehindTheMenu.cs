@@ -3,6 +3,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -46,12 +47,12 @@ public class AColourBehindTheMenu
     public void Typing_a_colour_dresses_the_disc_and_takes_the_picture_off()
     {
         MakeADisc screen = TheScreen();
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
-        screen.BackgroundColourText = "1B3A4B";
+        screen.Artwork.BackgroundColourText = "1B3A4B";
 
-        Assert.Equal("#1b3a4b", screen.BackgroundColour);
-        Assert.Null(screen.Background);
+        Assert.Equal("#1b3a4b", screen.Artwork.BackgroundColour);
+        Assert.Null(screen.Artwork.Background);
         Assert.Equal("#1b3a4b", screen.AsAProject().Artwork?.BackgroundColour);
     }
 
@@ -59,13 +60,13 @@ public class AColourBehindTheMenu
     public void Choosing_a_picture_takes_the_colour_off_and_empties_the_box()
     {
         MakeADisc screen = TheScreen();
-        screen.BackgroundColourText = "#1B3A4B";
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
 
-        screen.Background = @"C:\art\back.png";
+        screen.Artwork.Background = @"C:\art\back.png";
 
-        Assert.Null(screen.BackgroundColour);
-        Assert.Equal(string.Empty, screen.BackgroundColourText);
-        Assert.Equal(@"C:\art\back.png", screen.Background);
+        Assert.Null(screen.Artwork.BackgroundColour);
+        Assert.Equal(string.Empty, screen.Artwork.BackgroundColourText);
+        Assert.Equal(@"C:\art\back.png", screen.Artwork.Background);
     }
 
     [Fact]
@@ -73,15 +74,15 @@ public class AColourBehindTheMenu
     {
         MakeADisc screen = TheScreen();
 
-        screen.BackgroundColourText = "1B3A";
+        screen.Artwork.BackgroundColourText = "1B3A";
 
-        Assert.Null(screen.BackgroundColour);
-        Assert.NotNull(screen.WhatTheColourSays);
+        Assert.Null(screen.Artwork.BackgroundColour);
+        Assert.NotNull(screen.Artwork.WhatTheColourSays);
 
-        screen.BackgroundColourText = "1B3A4B";
+        screen.Artwork.BackgroundColourText = "1B3A4B";
 
-        Assert.Null(screen.WhatTheColourSays);
-        Assert.Equal("#1b3a4b", screen.BackgroundColour);
+        Assert.Null(screen.Artwork.WhatTheColourSays);
+        Assert.Equal("#1b3a4b", screen.Artwork.BackgroundColour);
     }
 
     [Fact]
@@ -89,10 +90,10 @@ public class AColourBehindTheMenu
     {
         MakeADisc screen = TheScreen();
 
-        Assert.True(screen.TheColoursOffered.Count >= 4, "a swatch row of fewer than four is a poor offer");
-        Assert.Equal(screen.TheColoursOffered.Count, screen.TheColoursOffered.Distinct(StringComparer.Ordinal).Count());
+        Assert.True(screen.Artwork.TheColoursOffered.Count >= 4, "a swatch row of fewer than four is a poor offer");
+        Assert.Equal(screen.Artwork.TheColoursOffered.Count, screen.Artwork.TheColoursOffered.Distinct(StringComparer.Ordinal).Count());
 
-        foreach (string offered in screen.TheColoursOffered)
+        foreach (string offered in screen.Artwork.TheColoursOffered)
         {
             Assert.Equal(offered, SolidColour.Tidied(offered));
         }
@@ -104,12 +105,57 @@ public class AColourBehindTheMenu
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.BackgroundColourText = "#1B3A4B";
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
 
-        Assert.Contains(nameof(MakeADisc.BackgroundColour), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.BackgroundColourText), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.WhatTheColourSays), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.BackgroundColour), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.BackgroundColourText), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheArtwork.WhatTheColourSays), told, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void A_colour_alone_is_something_on_the_disc_and_the_window_hears_it_can_start_again()
+    {
+        // Found by planted faults on 9 December 2026, moving the artwork into
+        // its own area. Every test that chose a colour had a game on the
+        // window already, so a colour on an empty one was never asked about:
+        // with the artwork left out of "is there anything on it", or with a
+        // change of colour no longer saying so, every test stayed green and
+        // Start a new disc stayed dead beside a disc that had a colour.
+        MakeADisc screen = TheScreen();
+        Assert.False(screen.HasAnythingOnIt);
+
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
+
+        Assert.True(screen.HasAnythingOnIt);
+        Assert.True(screen.CanStartAgain);
+        Assert.Contains(nameof(MakeADisc.HasAnythingOnIt), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(MakeADisc.CanStartAgain), told, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void Starting_a_new_disc_empties_the_colour_box_and_the_window_hears()
+    {
+        // Found the same day by the same faults: Start a new disc cleared the
+        // colour and nothing checked that it cleared the box as typed, which
+        // the box reads once and then believes.
+        MakeADisc screen = TheScreen();
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
+
+        List<string> told = [];
+        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.StartAgain();
+
+        Assert.Equal(string.Empty, screen.Artwork.BackgroundColourText);
+        Assert.Null(screen.Artwork.BackgroundColour);
+        Assert.Contains(nameof(TheArtwork.BackgroundColourText), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -147,7 +193,7 @@ public class AColourBehindTheMenu
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.BackgroundColourText = "#1B3A4B";
+        screen.Artwork.BackgroundColourText = "#1B3A4B";
 
         string written = TheProjectAsJson.Of(
             screen.AsAProject(), "2.0.0", "DVD5", @"C:\out", DateTimeOffset.UtcNow);
@@ -181,8 +227,8 @@ public class AColourBehindTheMenu
             [],
             []));
 
-        Assert.Equal("#1b3a4b", screen.BackgroundColourText);
-        Assert.Equal("#1b3a4b", screen.BackgroundColour);
+        Assert.Equal("#1b3a4b", screen.Artwork.BackgroundColourText);
+        Assert.Equal("#1b3a4b", screen.Artwork.BackgroundColour);
     }
 
     // ------------------------------------------------------------- helpers

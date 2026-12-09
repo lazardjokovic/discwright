@@ -528,12 +528,12 @@ public class WhereTheMenusListSits
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuFontFile = @"C:\Fonts\Mine.ttf";
+        screen.Artwork.MenuFontFile = @"C:\Fonts\Mine.ttf";
 
         Assert.Equal(@"C:\Fonts\Mine.ttf", screen.Look.TheSampleFont);
         Assert.Contains(nameof(TheMenusLook.TheSampleFont), told, StringComparer.Ordinal);
 
-        screen.MenuFontFile = null;
+        screen.Artwork.MenuFontFile = null;
 
         Assert.Equal("Tahoma", screen.Look.TheSampleFont);
     }
