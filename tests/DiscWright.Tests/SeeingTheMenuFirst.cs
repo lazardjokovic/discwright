@@ -323,7 +323,7 @@ public class SeeingTheMenuFirst
         screen.OutputFolder = @"C:\out";
         screen.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
-        screen.Manual = manual;
+        screen.MusicAndExtras.Manual = manual;
 
         List<string> told = [];
         screen.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
@@ -502,15 +502,15 @@ public class SeeingTheMenuFirst
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(@"C:\gone\face.png", @"C:\gone\extras", @"C:\gone\tune.mp3"));
         screen.Add(AGame("Hollow Knight"));
         screen.Artwork.DiscFace = @"C:\gone\face.png";
-        screen.ExtrasFolder = @"C:\gone\extras";
-        screen.Music = @"C:\gone\tune.mp3";
+        screen.MusicAndExtras.ExtrasFolder = @"C:\gone\extras";
+        screen.MusicAndExtras.Music = @"C:\gone\tune.mp3";
 
         Assert.Equal("The music is not where it was chosen from", screen.AChosenFileIsGone()?.Headline);
 
-        screen.Music = null;
+        screen.MusicAndExtras.Music = null;
         Assert.Equal("The extras folder is not where it was chosen from", screen.AChosenFileIsGone()?.Headline);
 
-        screen.ExtrasFolder = null;
+        screen.MusicAndExtras.ExtrasFolder = null;
         Assert.Equal("The disc face is not where it was chosen from", screen.AChosenFileIsGone()?.Headline);
 
         screen.Artwork.DiscFace = null;
@@ -526,11 +526,11 @@ public class SeeingTheMenuFirst
         [
             ("disc icon", (s, p) => s.Artwork.DiscIcon = p),
             ("menu background", (s, p) => s.Artwork.Background = p),
-            ("music", (s, p) => s.Music = p),
-            ("menu's moving sound", (s, p) => s.MoveSound = p),
-            ("menu's pressing sound", (s, p) => s.PressSound = p),
-            ("manual", (s, p) => s.Manual = p),
-            ("extras folder", (s, p) => s.ExtrasFolder = p),
+            ("music", (s, p) => s.MusicAndExtras.Music = p),
+            ("menu's moving sound", (s, p) => s.MusicAndExtras.MoveSound = p),
+            ("menu's pressing sound", (s, p) => s.MusicAndExtras.PressSound = p),
+            ("manual", (s, p) => s.MusicAndExtras.Manual = p),
+            ("extras folder", (s, p) => s.MusicAndExtras.ExtrasFolder = p),
             ("extra", (s, p) => s.AlsoOnTheDisc([p])),
             ("cover", (s, p) => s.Artwork.Cover = p),
             ("disc face", (s, p) => s.Artwork.DiscFace = p)

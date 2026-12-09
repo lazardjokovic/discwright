@@ -365,11 +365,11 @@ public class BurningOneDiscAndWatchingIt
         // A picker answers with an empty string when somebody clears it, and
         // somewhere between the dialog and here it can arrive as spaces. Kept,
         // it becomes a manual the build cannot find.
-        window.Manual = "   ";
-        Assert.Null(window.Manual);
+        window.MusicAndExtras.Manual = "   ";
+        Assert.Null(window.MusicAndExtras.Manual);
 
-        window.Music = string.Empty;
-        Assert.Null(window.Music);
+        window.MusicAndExtras.Music = string.Empty;
+        Assert.Null(window.MusicAndExtras.Music);
 
         window.Artwork.DiscIcon = "  ";
         Assert.Null(window.Artwork.DiscIcon);

@@ -49,11 +49,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     // them already set; either way they are kept rather than dropped, because
     // rebuilding a disc without the cover somebody picked is the one outcome
     // nobody wants.
-    private string? _manual;
-    private string? _extrasFolder;
-    private string? _music;
-    private string? _moveSound;
-    private string? _pressSound;
 
     private string _label = string.Empty;
     private string _outputFolder = string.Empty;
@@ -193,6 +188,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // yet, and neither is asked anything before both exist.
             () => Artwork!.MenuFontFile,
             machine.Fonts);
+        MusicAndExtras = new TheMusicAndExtras(Reconsider);
         Artwork = new TheArtwork(machine.Pictures, machine.Fonts, machine.InstalledFonts,
             Reconsider, Told,
             () =>
@@ -230,6 +226,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// font file. An area of its own; see <see cref="TheArtwork"/>.
     /// </summary>
     public TheArtwork Artwork { get; }
+
+    /// <summary>
+    /// The music, the menu's two sounds, the manual and the folder of
+    /// extras. An area of its own; see <see cref="TheMusicAndExtras"/>.
+    /// </summary>
+    public TheMusicAndExtras MusicAndExtras { get; }
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -1998,11 +2000,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
             ("disc icon", Artwork.DiscIcon, false),
             ("menu background", Artwork.Background, false),
             ("menu font", Artwork.MenuFontFile, false),
-            ("music", Music, false),
-            ("menu's moving sound", MoveSound, false),
-            ("menu's pressing sound", PressSound, false),
-            ("manual", Manual, false),
-            ("extras folder", ExtrasFolder, true),
+            ("music", MusicAndExtras.Music, false),
+            ("menu's moving sound", MusicAndExtras.MoveSound, false),
+            ("menu's pressing sound", MusicAndExtras.PressSound, false),
+            ("manual", MusicAndExtras.Manual, false),
+            ("extras folder", MusicAndExtras.ExtrasFolder, true),
             .. _loose.Select(loose => ("extra", (string?)loose, false)),
             ("cover", Artwork.Cover, false),
             ("disc face", Artwork.DiscFace, false)
@@ -2739,73 +2741,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Core.WhichFontTheMenuWears.InWords(
             Look.TheMenusFont?.InWords ?? string.Empty, Artwork.MenuFontFile, Artwork.TheInstalledFont?.Name);
 
-    /// <summary>What plays behind the menu.</summary>
-    public string? Music
-    {
-        get => _music;
-        set
-        {
-            _music = Tidy(value);
-            Tell(nameof(Music));
-
-            // Everything chosen for the disc takes room on it, so the plan is
-            // made again. It was not, and a manual too big for the disc left
-            // Build live, and clearing one left the refusal up and Build dead.
-            Reconsider();
-        }
-    }
-
-    /// <summary>
-    /// The sound the menu plays on moving to another button, or nothing for
-    /// silence. xniwo, discwright#98, 30 November 2026.
-    /// </summary>
-    public string? MoveSound
-    {
-        get => _moveSound;
-        set
-        {
-            _moveSound = Tidy(value);
-            Tell(nameof(MoveSound));
-            Reconsider();
-        }
-    }
-
-    /// <summary>The sound the menu plays on pressing a button, or nothing for silence.</summary>
-    public string? PressSound
-    {
-        get => _pressSound;
-        set
-        {
-            _pressSound = Tidy(value);
-            Tell(nameof(PressSound));
-            Reconsider();
-        }
-    }
-
-    /// <summary>The manual, which the menu offers a button for.</summary>
-    public string? Manual
-    {
-        get => _manual;
-        set
-        {
-            _manual = Tidy(value);
-            Tell(nameof(Manual));
-            Reconsider();
-        }
-    }
-
-    /// <summary>A folder of extras that rides one disc of a set.</summary>
-    public string? ExtrasFolder
-    {
-        get => _extrasFolder;
-        set
-        {
-            _extrasFolder = Tidy(value);
-            Tell(nameof(ExtrasFolder));
-            Reconsider();
-        }
-    }
-
     /// <summary>
     /// What has been chosen, in a line, for the window that does not show it.
     /// </summary>
@@ -2834,10 +2769,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             if (Artwork.DiscIcon is not null) { got.Add("an icon"); }
             if (Artwork.Background is not null) { got.Add("a background"); }
-            if (Music is not null) { got.Add("music"); }
-            if (MoveSound is not null || PressSound is not null) { got.Add("sounds for the menu"); }
-            if (Manual is not null) { got.Add("a manual"); }
-            if (ExtrasFolder is not null) { got.Add("extras"); }
+            if (MusicAndExtras.Music is not null) { got.Add("music"); }
+            if (MusicAndExtras.MoveSound is not null || MusicAndExtras.PressSound is not null) { got.Add("sounds for the menu"); }
+            if (MusicAndExtras.Manual is not null) { got.Add("a manual"); }
+            if (MusicAndExtras.ExtrasFolder is not null) { got.Add("extras"); }
 
             // His own words for them, from the question that asks about taking
             // a folder apart: "The one file sitting loose in it goes on the
@@ -2863,9 +2798,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
                     : string.Join(", ", items.Take(items.Count - 1)) + " and " + items[^1];
         }
     }
-
-    private static string? Tidy(string? path) =>
-        string.IsNullOrWhiteSpace(path) ? null : path;
 
     /// <summary>
     /// What to ask before building, when the folder chosen already holds an
@@ -2979,8 +2911,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public bool HasAnythingOnIt =>
         _games.Count > 0 || Label.Length > 0 || Made is not null || Artwork.Current is not null
-        || _manual is not null || _extrasFolder is not null || _music is not null
-        || _moveSound is not null || _pressSound is not null
+        || MusicAndExtras.Manual is not null || MusicAndExtras.ExtrasFolder is not null || MusicAndExtras.Music is not null
+        || MusicAndExtras.MoveSound is not null || MusicAndExtras.PressSound is not null
         || _loose.Count > 0
 
         // An arrangement is somebody's afternoon as much as a cover is, and
@@ -3086,11 +3018,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // to announce is a list that drifts from the first, which is how this
         // was missed: every one of these has a setter that announces, and
         // none of them was in the list below.
-        Manual = null;
-        ExtrasFolder = null;
-        Music = null;
-        MoveSound = null;
-        PressSound = null;
+        MusicAndExtras.Manual = null;
+        MusicAndExtras.ExtrasFolder = null;
+        MusicAndExtras.Music = null;
+        MusicAndExtras.MoveSound = null;
+        MusicAndExtras.PressSound = null;
         Artwork.StartAgain();
 
         // What the menu is headed with is this disc's. The rest of its look is
@@ -4432,10 +4364,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Artwork: Artwork.Current is { BackgroundPath: string background }
                 ? Artwork.Current with { BackgroundMoves = _machine.Pictures.MotionOf(background) is not null }
                 : Artwork.Current,
-            Extras: _manual is null && _extrasFolder is null && _loose.Count == 0 && _music is null
-                && _moveSound is null && _pressSound is null
+            Extras: MusicAndExtras.Manual is null && MusicAndExtras.ExtrasFolder is null && _loose.Count == 0 && MusicAndExtras.Music is null
+                && MusicAndExtras.MoveSound is null && MusicAndExtras.PressSound is null
                 ? null
-                : new DiscExtras(_manual, _extrasFolder, _loose, _music, _moveSound, _pressSound),
+                : new DiscExtras(MusicAndExtras.Manual, MusicAndExtras.ExtrasFolder, _loose, MusicAndExtras.Music, MusicAndExtras.MoveSound, MusicAndExtras.PressSound),
             AddOns: _addOns);
 
     /// <summary>
@@ -4488,11 +4420,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         _loose.AddRange(was.Extras?.Loose ?? []);
         Artwork.TakeBack(was.Artwork);
 
-        _manual = was.Extras?.ManualPath;
-        _extrasFolder = was.Extras?.ExtrasFolderPath;
-        _music = was.Extras?.MusicPath;
-        _moveSound = was.Extras?.MoveSoundPath;
-        _pressSound = was.Extras?.PressSoundPath;
+        MusicAndExtras.TakeBack(was.Extras);
 
         _label = was.Label;
         _options = was.Options;
@@ -4553,11 +4481,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // Found by the walk, the first time it was taught to open a project.
         Artwork.TellEverything();
 
-        Tell(nameof(Manual));
-        Tell(nameof(ExtrasFolder));
-        Tell(nameof(Music));
-        Tell(nameof(MoveSound));
-        Tell(nameof(PressSound));
+        MusicAndExtras.TellEverything();
 
         // The sentence about the last save was about the project this one
         // has just replaced.

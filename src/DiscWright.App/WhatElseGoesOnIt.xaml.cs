@@ -335,33 +335,33 @@ public partial class WhatElseGoesOnIt : Window
         TakeAFile(
             "What plays behind the menu",
             MusicForTheMenu.ForThePicker,
-            path => _screen.Music = path);
+            path => _screen.MusicAndExtras.Music = path);
 
-    private void ClearTheMusic(object sender, RoutedEventArgs e) => _screen.Music = null;
+    private void ClearTheMusic(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.Music = null;
 
     private void ChooseTheMoveSound(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The sound of moving to another button",
             SoundsForTheMenu.ForThePicker,
-            path => _screen.MoveSound = path);
+            path => _screen.MusicAndExtras.MoveSound = path);
 
-    private void ClearTheMoveSound(object sender, RoutedEventArgs e) => _screen.MoveSound = null;
+    private void ClearTheMoveSound(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.MoveSound = null;
 
     private void ChooseThePressSound(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The sound of pressing a button",
             SoundsForTheMenu.ForThePicker,
-            path => _screen.PressSound = path);
+            path => _screen.MusicAndExtras.PressSound = path);
 
-    private void ClearThePressSound(object sender, RoutedEventArgs e) => _screen.PressSound = null;
+    private void ClearThePressSound(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.PressSound = null;
 
     private void ChooseTheManual(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The manual",
             AManual.ForThePicker,
-            path => _screen.Manual = path);
+            path => _screen.MusicAndExtras.Manual = path);
 
-    private void ClearTheManual(object sender, RoutedEventArgs e) => _screen.Manual = null;
+    private void ClearTheManual(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.Manual = null;
 
     private void ChooseTheExtras(object sender, RoutedEventArgs e)
     {
@@ -369,11 +369,11 @@ public partial class WhatElseGoesOnIt : Window
 
         if (asking.ShowDialog(this) == true)
         {
-            _screen.ExtrasFolder = asking.FolderName;
+            _screen.MusicAndExtras.ExtrasFolder = asking.FolderName;
         }
     }
 
-    private void ClearTheExtras(object sender, RoutedEventArgs e) => _screen.ExtrasFolder = null;
+    private void ClearTheExtras(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.ExtrasFolder = null;
 
     private void Done(object sender, RoutedEventArgs e) => Close();
 

@@ -203,11 +203,11 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.Artwork.Cover = Fixture("background.png");
         screen.Artwork.DiscFace = Fixture("icon.png");
 
-        screen.Manual = Fixture("manual.pdf");
+        screen.MusicAndExtras.Manual = Fixture("manual.pdf");
         screen.Look.DiscManualAsASmallButton = true;
-        screen.Music = Fixture("music.mp3");
-        screen.MoveSound = Fixture("move.wav");
-        screen.PressSound = Fixture("press.wav");
+        screen.MusicAndExtras.Music = Fixture("music.mp3");
+        screen.MusicAndExtras.MoveSound = Fixture("move.wav");
+        screen.MusicAndExtras.PressSound = Fixture("press.wav");
 
         // What the editor writes when the heading and the list are given
         // boxes of their own.

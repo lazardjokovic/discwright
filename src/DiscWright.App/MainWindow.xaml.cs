@@ -890,13 +890,13 @@ public partial class MainWindow : Window
         TakeAFile(
             "What plays behind the menu",
             MusicForTheMenu.ForThePicker,
-            path => _screen.Music = path);
+            path => _screen.MusicAndExtras.Music = path);
 
     private void ChooseTheManual(object sender, RoutedEventArgs e) =>
         TakeAFile(
             "The manual",
             AManual.ForThePicker,
-            path => _screen.Manual = path);
+            path => _screen.MusicAndExtras.Manual = path);
 
     private void ChooseTheExtras(object sender, RoutedEventArgs e)
     {
@@ -904,7 +904,7 @@ public partial class MainWindow : Window
 
         if (asking.ShowDialog(this) == true)
         {
-            _screen.ExtrasFolder = asking.FolderName;
+            _screen.MusicAndExtras.ExtrasFolder = asking.FolderName;
         }
     }
 
