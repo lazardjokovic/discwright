@@ -21,6 +21,23 @@
 // How near an edge or the middle a dragged thing is pulled onto it.
 var SNAP_WITHIN = 6;
 
+// How far apart the lines of the grid are, in the menu's own pixels, when
+// the grid is on. 760 and 480 are whole tens and so are their halves, so the
+// grid has a line along every edge of the menu and through its middle both
+// ways, which are the lines a part is pulled onto already.
+//
+// xniwo, discwright#98, 8 December 2026: "Object grid snap alignment might
+// help avoid object overlap issues". Parts put down by eye a pixel or two
+// apart sat a pixel or two over each other, and nothing showed it.
+var GRID_EVERY = 10;
+
+// The line of a grid nearest a point, with a point halfway between two going
+// to the further one along. No grid, every of 0 or none given, leaves the
+// point where it is.
+function onTheGrid(at, every) {
+    return every > 0 ? Math.round(at / every) * every : at;
+}
+
 // The better of the best pull so far and one more: a line, and the point of
 // the box that would be put on it, so far along from where the box starts.
 // Only a nearer one takes over, so of two as near the one tried first wins.
@@ -72,7 +89,10 @@ function aSidePulled(start, size, stageSize, theirs) {
 // middle and onto the edges of the other parts. Never onto a middle of
 // theirs. Stretching pulled to nothing at all before, so a panel could not
 // be made exactly as wide as the picture over it except by typing numbers.
-function anEdgePulled(at, stageSize, theirs) {
+//
+// With a grid, an edge no line pulls goes to the grid's nearest line: a line
+// of the stage or of another part is the one somebody can see, so it wins.
+function anEdgePulled(at, stageSize, theirs, grid) {
     var best = { far: SNAP_WITHIN + 1, start: at, line: null }, t;
 
     best = theNearerOf(best, 0, at, 0);
@@ -84,7 +104,7 @@ function anEdgePulled(at, stageSize, theirs) {
         best = theNearerOf(best, theirs[t].start + theirs[t].size, at, 0);
     }
 
-    return best.start;
+    return best.line === null ? onTheGrid(at, grid) : best.start;
 }
 
 // Other parts' boxes as one side sees them: where each begins and how far it
@@ -105,15 +125,19 @@ function theirSides(others, across) {
 // Which lines it took are said. What the page draws it asks whatLinesUp for,
 // which finds every line the box ends up sharing and not only the one that
 // pulled it.
-function aBoxMoved(box, dx, dy, snapping, others) {
+//
+// With a grid as well, a side that no line pulls starts on the grid's
+// nearest line. Its start and not its end, so that a box moved along keeps
+// the same side on the grid and does not hop from one to the other.
+function aBoxMoved(box, dx, dy, snapping, others, grid) {
     var left = box.left + dx, top = box.top + dy;
     var across = { line: null }, down = { line: null };
 
     if (snapping) {
         across = aSidePulled(left, box.width, STAGE_WIDE, theirSides(others, true));
         down = aSidePulled(top, box.height, STAGE_HIGH, theirSides(others, false));
-        left = across.start;
-        top = down.start;
+        left = across.line === null ? onTheGrid(left, grid) : across.start;
+        top = down.line === null ? onTheGrid(top, grid) : down.start;
     }
 
     left = Math.round(left);
@@ -133,9 +157,10 @@ function aBoxMoved(box, dx, dy, snapping, others) {
 // which is what a picture wants from a corner.
 //
 // Given the other parts' boxes, even none, the edges being pulled are pulled
-// onto lines as a moved box is: see anEdgePulled. Not a corner that keeps
-// its shape, where a pull one way would be undone by the shape the other.
-function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others) {
+// onto lines as a moved box is, and onto the grid when one is given: see
+// anEdgePulled. Not a corner that keeps its shape, where a pull one way would
+// be undone by the shape the other.
+function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others, grid) {
     var left = box.left, top = box.top, right = box.left + box.width, bottom = box.top + box.height;
     var shape = box.width / box.height, wide, high;
 
@@ -145,10 +170,10 @@ function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, oth
     if (handle.indexOf("s") >= 0) { bottom += dy; }
 
     if (others && !(keepShape && handle.length === 2)) {
-        if (handle.indexOf("w") >= 0) { left = anEdgePulled(left, STAGE_WIDE, theirSides(others, true)); }
-        if (handle.indexOf("e") >= 0) { right = anEdgePulled(right, STAGE_WIDE, theirSides(others, true)); }
-        if (handle.indexOf("n") >= 0) { top = anEdgePulled(top, STAGE_HIGH, theirSides(others, false)); }
-        if (handle.indexOf("s") >= 0) { bottom = anEdgePulled(bottom, STAGE_HIGH, theirSides(others, false)); }
+        if (handle.indexOf("w") >= 0) { left = anEdgePulled(left, STAGE_WIDE, theirSides(others, true), grid); }
+        if (handle.indexOf("e") >= 0) { right = anEdgePulled(right, STAGE_WIDE, theirSides(others, true), grid); }
+        if (handle.indexOf("n") >= 0) { top = anEdgePulled(top, STAGE_HIGH, theirSides(others, false), grid); }
+        if (handle.indexOf("s") >= 0) { bottom = anEdgePulled(bottom, STAGE_HIGH, theirSides(others, false), grid); }
     }
 
     if (left < 0) { left = 0; }
@@ -1020,6 +1045,7 @@ var arranging = {
     outsideOf: "",     // which border the cut-away drawing was made from
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
+    grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
 };
 
@@ -1045,12 +1071,13 @@ function theDesign() {
 function startArranging() {
     var sheet = document.createStyleSheet();
     var stage = el("stage");
-    var glass, tools, says, pick, at, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
+    var glass, tools, says, pick, grid, at, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
 
     sheet.cssText =
         "body { background: #23272E; }"
         + "#edGlass { position: absolute; left: 0; top: 0; width: 760px; height: 480px; z-index: 50; background: url(about:blank); cursor: default; }"
         + "#edOutside { position: absolute; left: 0; top: 0; z-index: 40; display: none; }"
+        + "#edGrid { position: absolute; left: 0; top: 0; z-index: 45; display: none; }"
         + "#edChosen { position: absolute; border: 1px dashed #FFD24A; display: none; box-sizing: border-box; }"
         + ".edHandle { position: absolute; width: 9px; height: 9px; background: #FFD24A; border: 1px solid #23272E; font-size: 1px; }"
         + "#edChosen.edLinedUp { border-color: #FF4AD2; }"
@@ -1101,6 +1128,13 @@ function startArranging() {
     pick.width = STAGE_WIDE;
     pick.height = STAGE_HIGH;
     stage.appendChild(pick);
+
+    // The grid, over the menu and under the sheet that takes the presses.
+    grid = document.createElement("canvas");
+    grid.id = "edGrid";
+    grid.width = STAGE_WIDE;
+    grid.height = STAGE_HIGH;
+    stage.appendChild(grid);
 
     // A sheet over the whole menu that takes every press, so a button being
     // arranged is not a button being pressed. It needs something behind it:
@@ -1185,6 +1219,48 @@ function edPlaceTheDesk(size) {
     }
 
     fitTheWindow();
+}
+
+// The grid turned on, every so many pixels, or off with 0. It is how the
+// menu is arranged and not how it looks, so it is kept while arranging and
+// nothing of it goes into the design.
+function edGrid(every) {
+    arranging.grid = every;
+    edDrawTheGrid();
+    edDrawTools();
+    edSay();
+}
+
+// The grid drawn as a point wherever two of its lines cross. Lines across
+// the whole menu every ten pixels hid the menu under them, and a point is
+// enough to see where a part will land. Each is a light pixel in a ring of
+// dark, which shows on a bright picture and a dark one alike. Drawn on the
+// menu's own pixels, so it is drawn bigger with the menu.
+function edDrawTheGrid() {
+    var grid = el("edGrid"), pen = grid.getContext("2d"), every = arranging.grid, x, y;
+
+    pen.clearRect(0, 0, STAGE_WIDE, STAGE_HIGH);
+    grid.style.display = every > 0 ? "block" : "none";
+
+    if (!(every > 0)) {
+        return;
+    }
+
+    pen.fillStyle = "rgba(0, 0, 0, 0.5)";
+
+    for (x = 0; x <= STAGE_WIDE; x += every) {
+        for (y = 0; y <= STAGE_HIGH; y += every) {
+            pen.fillRect(x - 1, y - 1, 3, 3);
+        }
+    }
+
+    pen.fillStyle = "rgba(255, 255, 255, 0.9)";
+
+    for (x = 0; x <= STAGE_WIDE; x += every) {
+        for (y = 0; y <= STAGE_HIGH; y += every) {
+            pen.fillRect(x, y, 1, 1);
+        }
+    }
 }
 
 // Another size chosen: the part chosen is drawn round again where it now is.
@@ -1852,10 +1928,10 @@ function edMoved() {
         // A picture by its corner keeps its shape, and is pulled to nothing.
         at = part.indexOf("picture") === 0 && !window.event.shiftKey;
         box = part === "panel"
-            ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others))
+            ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)
             : part === "list"
-                ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others))
-                : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others));
+                ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)
+                : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid);
 
         // The list ends on a whole button, unless Alt is held, which leaves
         // every part exactly where it is put. And it keeps clear of its
@@ -1868,7 +1944,7 @@ function edMoved() {
 
         lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;
     } else {
-        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others));
+        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid);
 
         if (part === "list") {
             box = aListsBoxClearOfItsBar(box, "");
@@ -2571,6 +2647,14 @@ function edDrawTools() {
         html += "</div>";
     }
 
+    html += "<div class=\"edRow edSizes\"><label>Grid</label>" + edB("Off", "edGrid(0)", !(arranging.grid > 0))
+        + edB("On", "edGrid(" + GRID_EVERY + ")", arranging.grid > 0) + "</div>";
+
+    if (arranging.grid > 0) {
+        html += "<div class=\"edNote\">Every " + arranging.grid + " pixels. A part dragged or stretched lands on it, unless an edge"
+            + " or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>";
+    }
+
     html += "<h3>Its parts</h3>";
     html += edPartRow("border", "The border", design.border ? "" : "none");
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
@@ -2846,7 +2930,8 @@ function edSay(box, lines, others) {
         words = "<b>" + edNameOf(part) + "</b> &nbsp; " + at.left + ", " + at.top + " &nbsp; " + at.width + " by " + at.height
             + (part === "list" ? ", room for " + edHowManyItWouldShow(at) : "")
             + (sharing ? " &nbsp; &nbsp; <span class=\"edLinedUpWith\">Lined up with " + sharing + ".</span>"
-                : edMoves(part) ? " &nbsp; &nbsp; Alt: no pull to edges or to other parts. Shift with an arrow: ten at a time." : "");
+                : edMoves(part) ? " &nbsp; &nbsp; Alt: no pull to " + (arranging.grid > 0 ? "the grid, to " : "") + "edges or to other parts."
+                    + " Shift with an arrow: ten at a time." : "");
     }
 
     el("edSays").innerHTML = words;

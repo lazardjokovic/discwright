@@ -1362,7 +1362,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // Stretched, it is no smaller than a button, ends on a whole one
         // unless Alt is held, and keeps clear of its bar. Moved, it keeps
         // clear of it too. Only a picture keeps its shape by a corner.
-        Assert.Contains("? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others))", editor, StringComparison.Ordinal);
+        Assert.Contains("? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", editor, StringComparison.Ordinal);
         Assert.Contains("others ? aListsBoxOfWholeButtons(box, held.handle, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN)) : box,", editor, StringComparison.Ordinal);
         Assert.Matches(@"box = aBoxMoved\([^\n]*\s*if \(part === ""list""\) \{\s*box = aListsBoxClearOfItsBar\(box, """"\);", editor);
         Assert.Contains("at = part.indexOf(\"picture\") === 0 && !window.event.shiftKey;", editor, StringComparison.Ordinal);
@@ -2252,10 +2252,10 @@ public sealed class ArrangingTheMenu : IDisposable
         string moving = editor[editor.IndexOf("function edMoved()", StringComparison.Ordinal)..editor.IndexOf("function edLetGo()", StringComparison.Ordinal)];
 
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
-        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others));", moving, StringComparison.Ordinal);
+        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid);", moving, StringComparison.Ordinal);
         Assert.Contains("lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;", moving, StringComparison.Ordinal);
-        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others))", moving, StringComparison.Ordinal);
-        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others))", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
 
         // A picture by its corner, keeping its shape, was pulled to nothing and is shown nothing.
         Assert.Contains("lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;", moving, StringComparison.Ordinal);
