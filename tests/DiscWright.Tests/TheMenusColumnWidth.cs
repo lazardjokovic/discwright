@@ -156,8 +156,8 @@ public class TheMenusColumnWidth
 
         System.Xml.Linq.XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == "MenuColumnWidth");
 
-        Assert.Equal("{Binding TheMenusColumnWidths}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding TheMenusColumnWidth}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Look.TheMenusColumnWidths}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Look.TheMenusColumnWidth}", (string?)list.Attribute("SelectedItem"));
         Assert.Equal("InWords", (string?)list.Attribute("DisplayMemberPath"));
         Assert.Equal(
             ["MenuTextSize", "MenuColumnWidth"],
@@ -167,7 +167,7 @@ public class TheMenusColumnWidth
         System.Xml.Linq.XElement heading = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "TheSampleHeading");
         System.Xml.Linq.XElement panel = heading.Ancestors(xaml + "Border").First();
 
-        Assert.Equal("{Binding TheSamplePanelWidth}", (string?)panel.Attribute("Width"));
+        Assert.Equal("{Binding Look.TheSamplePanelWidth}", (string?)panel.Attribute("Width"));
     }
 
     // ---------------------------------------------------------------- helpers

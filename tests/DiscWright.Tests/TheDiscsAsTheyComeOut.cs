@@ -183,19 +183,19 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.WhatIsSelected = Row(screen, "Lanternhold");
         screen.MoveTheGame(-1);
 
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
-        screen.OpenTheDiscButton = true;
-        screen.MenuHeading = "Three Tales";
-        screen.MenuWithoutAFrame = true;
-        screen.MenuInkText = "#E8C070";
-        screen.TheMenusFont = screen.TheMenusFonts.First(each => each.Which == MenuFont.Georgia);
-        screen.TheMenusTextSize = screen.TheMenusTextSizes.First(each => each.Which == MenuTextSize.Larger);
-        screen.TheMenusColumnWidth = screen.TheMenusColumnWidths.First(each => each.Which == MenuColumnWidth.Wider);
-        screen.TheSmallButtonsShape = screen.TheSmallButtonsShapes.First(each => each.Which == MenuButtonShape.Round);
-        screen.TheSmallButtonsBacking = screen.TheSmallButtonsBackings.First(each => each.Which == MenuButtonBacking.SeeThrough);
-        screen.TheMusicsLoudness = screen.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Quieter);
-        screen.TheSoundsLoudness = screen.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Louder);
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
+        screen.Look.OpenTheDiscButton = true;
+        screen.Look.MenuHeading = "Three Tales";
+        screen.Look.MenuWithoutAFrame = true;
+        screen.Look.MenuInkText = "#E8C070";
+        screen.Look.TheMenusFont = screen.Look.TheMenusFonts.First(each => each.Which == MenuFont.Georgia);
+        screen.Look.TheMenusTextSize = screen.Look.TheMenusTextSizes.First(each => each.Which == MenuTextSize.Larger);
+        screen.Look.TheMenusColumnWidth = screen.Look.TheMenusColumnWidths.First(each => each.Which == MenuColumnWidth.Wider);
+        screen.Look.TheSmallButtonsShape = screen.Look.TheSmallButtonsShapes.First(each => each.Which == MenuButtonShape.Round);
+        screen.Look.TheSmallButtonsBacking = screen.Look.TheSmallButtonsBackings.First(each => each.Which == MenuButtonBacking.SeeThrough);
+        screen.Look.TheMusicsLoudness = screen.Look.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Quieter);
+        screen.Look.TheSoundsLoudness = screen.Look.TheMenusLoudnesses.First(each => each.Which == MenuLoudness.Louder);
 
         screen.DiscIcon = Fixture("icon.png");
         screen.Background = Fixture("background.png");
@@ -204,7 +204,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.DiscFace = Fixture("icon.png");
 
         screen.Manual = Fixture("manual.pdf");
-        screen.DiscManualAsASmallButton = true;
+        screen.Look.DiscManualAsASmallButton = true;
         screen.Music = Fixture("music.mp3");
         screen.MoveSound = Fixture("move.wav");
         screen.PressSound = Fixture("press.wav");

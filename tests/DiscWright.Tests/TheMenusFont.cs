@@ -214,8 +214,8 @@ public class TheMenusFont
                 .Root!.Descendants(xaml + "ComboBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "MenuFont");
 
-        Assert.Equal("{Binding TheMenusFonts}", (string?)list.Attribute("ItemsSource"));
-        Assert.Equal("{Binding TheMenusFont}", (string?)list.Attribute("SelectedItem"));
+        Assert.Equal("{Binding Look.TheMenusFonts}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Look.TheMenusFont}", (string?)list.Attribute("SelectedItem"));
 
         System.Xml.Linq.XElement row = Assert.Single(list.Descendants(xaml + "TextBlock"));
 
@@ -364,15 +364,15 @@ public class TheMenusFont
 
         System.Xml.Linq.XElement box = Assert.Single(dialog.Descendants(xaml + "TextBox"), each => Id(each) == "MenuInkText");
 
-        Assert.Equal("{Binding MenuInkText, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
+        Assert.Equal("{Binding Look.MenuInkText, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
         Assert.False(string.IsNullOrWhiteSpace((string?)box.Attribute("AutomationProperties.Name")));
 
         System.Xml.Linq.XElement swatches = Assert.Single(dialog.Descendants(xaml + "ItemsControl"), each => Id(each) == "TheInksOffered");
 
-        Assert.Equal("{Binding TheInksOffered}", (string?)swatches.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Look.TheInksOffered}", (string?)swatches.Attribute("ItemsSource"));
         Assert.Equal("PickAnInk", (string?)Assert.Single(swatches.Descendants(xaml + "Button")).Attribute("Click"));
         Assert.Equal(
-            "{Binding WhatTheInkSays}",
+            "{Binding Look.WhatTheInkSays}",
             (string?)Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "WhatTheInkSays").Attribute("Text"));
     }
 

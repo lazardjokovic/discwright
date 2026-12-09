@@ -5,6 +5,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -50,9 +51,9 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
 
-        Assert.Equal(string.Empty, screen.MenuHeading);
-        Assert.False(screen.MenuHeadingHidden);
-        Assert.True(screen.MenuHeadingCanBeTyped);
+        Assert.Equal(string.Empty, screen.Look.MenuHeading);
+        Assert.False(screen.Look.MenuHeadingHidden);
+        Assert.True(screen.Look.MenuHeadingCanBeTyped);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -64,12 +65,12 @@ public class TheMenusHeading
         // The space between two words is typed before the second word is,
         // and a box that tidied it away would never let the second arrive
         // after a space.
-        screen.MenuHeading = "GOG ";
+        screen.Look.MenuHeading = "GOG ";
 
-        Assert.Equal("GOG ", screen.MenuHeading);
+        Assert.Equal("GOG ", screen.Look.MenuHeading);
         Assert.Equal("GOG", screen.AsAProject().Options.Look?.Heading);
 
-        screen.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeading = "GOG Collection";
 
         Assert.Equal("GOG Collection", screen.AsAProject().Options.Look?.Heading);
     }
@@ -78,9 +79,9 @@ public class TheMenusHeading
     public void Emptying_the_box_again_is_a_disc_nobody_touched()
     {
         MakeADisc screen = TheScreen();
-        screen.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeading = "GOG Collection";
 
-        screen.MenuHeading = "  ";
+        screen.Look.MenuHeading = "  ";
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -89,20 +90,20 @@ public class TheMenusHeading
     public void Ticking_the_box_takes_the_heading_off_and_greys_where_it_is_typed()
     {
         MakeADisc screen = TheScreen();
-        screen.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeading = "GOG Collection";
 
-        screen.MenuHeadingHidden = true;
+        screen.Look.MenuHeadingHidden = true;
 
         Assert.True(screen.AsAProject().Options.Look?.HeadingHidden);
-        Assert.False(screen.MenuHeadingCanBeTyped);
+        Assert.False(screen.Look.MenuHeadingCanBeTyped);
 
         // What was typed is kept for when the box is unticked again.
-        Assert.Equal("GOG Collection", screen.MenuHeading);
+        Assert.Equal("GOG Collection", screen.Look.MenuHeading);
         Assert.Equal("GOG Collection", screen.AsAProject().Options.Look?.Heading);
 
-        screen.MenuHeadingHidden = false;
+        screen.Look.MenuHeadingHidden = false;
 
-        Assert.True(screen.MenuHeadingCanBeTyped);
+        Assert.True(screen.Look.MenuHeadingCanBeTyped);
         Assert.Equal(new MenuLook(Heading: "GOG Collection"), screen.AsAProject().Options.Look);
     }
 
@@ -110,13 +111,13 @@ public class TheMenusHeading
     public void It_keeps_the_side_the_corner_and_the_small_buttons()
     {
         MakeADisc screen = TheScreen();
-        screen.ListOnTheLeft = true;
-        screen.CornerAtTheBottom = true;
-        screen.DiscsOwnAsSmallButtons = true;
-        screen.OpenTheDiscButton = true;
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.CornerAtTheBottom = true;
+        screen.Look.DiscsOwnAsSmallButtons = true;
+        screen.Look.OpenTheDiscButton = true;
 
-        screen.MenuHeading = "GOG Collection";
-        screen.MenuHeadingHidden = true;
+        screen.Look.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeadingHidden = true;
 
         Assert.Equal(
             new MenuLook(MenuSide.Left, true, true, true, true, "GOG Collection", true),
@@ -129,16 +130,17 @@ public class TheMenusHeading
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.MenuHeading = "GOG";
+        screen.Look.MenuHeading = "GOG";
 
-        Assert.Contains(nameof(MakeADisc.MenuHeading), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuHeading), told, StringComparer.Ordinal);
 
         told.Clear();
-        screen.MenuHeadingHidden = true;
+        screen.Look.MenuHeadingHidden = true;
 
-        Assert.Contains(nameof(MakeADisc.MenuHeadingHidden), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.MenuHeadingCanBeTyped), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuHeadingHidden), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuHeadingCanBeTyped), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -147,6 +149,7 @@ public class TheMenusHeading
         MakeADisc screen = TheScreen();
         List<string> told = [];
         screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -161,19 +164,19 @@ public class TheMenusHeading
             [],
             []));
 
-        Assert.Equal("GOG Collection", screen.MenuHeading);
-        Assert.True(screen.MenuHeadingHidden);
-        Assert.False(screen.MenuHeadingCanBeTyped);
-        Assert.Contains(nameof(MakeADisc.MenuHeading), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.MenuHeadingHidden), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.MenuHeadingCanBeTyped), told, StringComparer.Ordinal);
+        Assert.Equal("GOG Collection", screen.Look.MenuHeading);
+        Assert.True(screen.Look.MenuHeadingHidden);
+        Assert.False(screen.Look.MenuHeadingCanBeTyped);
+        Assert.Contains(nameof(TheMenusLook.MenuHeading), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuHeadingHidden), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheMenusLook.MenuHeadingCanBeTyped), told, StringComparer.Ordinal);
     }
 
     [Fact]
     public void A_project_opened_after_one_with_a_heading_does_not_keep_it()
     {
         MakeADisc screen = TheScreen();
-        screen.MenuHeading = "The last disc";
+        screen.Look.MenuHeading = "The last disc";
 
         screen.OpenThis(new Reopened(
             new DiscProject("OPENED", [AGame("Hollow Knight")], new DiscOptions(), Artwork: null, Extras: null, AddOns: []),
@@ -182,7 +185,7 @@ public class TheMenusHeading
             [],
             []));
 
-        Assert.Equal(string.Empty, screen.MenuHeading);
+        Assert.Equal(string.Empty, screen.Look.MenuHeading);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -193,8 +196,8 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.MenuHeading = " GOG Collection ";
-        screen.MenuHeadingHidden = true;
+        screen.Look.MenuHeading = " GOG Collection ";
+        screen.Look.MenuHeadingHidden = true;
 
         string written = Saved(screen);
 
@@ -228,7 +231,7 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeading = "GOG Collection";
 
         string written = Saved(screen).Replace("\"Heading\": \"GOG Collection\"", doctored, StringComparison.Ordinal);
 
@@ -241,7 +244,7 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.MenuHeading = "GOG Collection";
+        screen.Look.MenuHeading = "GOG Collection";
 
         string written = Saved(screen).Replace(
             "\"Heading\": \"GOG Collection\"",
@@ -258,7 +261,7 @@ public class TheMenusHeading
     {
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Hollow Knight"));
-        screen.ListOnTheLeft = true;
+        screen.Look.ListOnTheLeft = true;
 
         string written = Regex.Replace(
             Saved(screen),
@@ -372,11 +375,11 @@ public class TheMenusHeading
             Dialog().Descendants(Xaml + "TextBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "MenuHeading");
 
-        Assert.Equal("{Binding MenuHeading, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
+        Assert.Equal("{Binding Look.MenuHeading, UpdateSourceTrigger=PropertyChanged}", (string?)box.Attribute("Text"));
         Assert.Equal(
             MenuLook.LongestHeading.ToString(System.Globalization.CultureInfo.InvariantCulture),
             (string?)box.Attribute("MaxLength"));
-        Assert.Equal("{Binding MenuHeadingCanBeTyped}", (string?)box.Attribute("IsEnabled"));
+        Assert.Equal("{Binding Look.MenuHeadingCanBeTyped}", (string?)box.Attribute("IsEnabled"));
     }
 
     [Fact]
@@ -386,7 +389,7 @@ public class TheMenusHeading
             Dialog().Descendants(Xaml + "CheckBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "MenuHeadingHidden");
 
-        Assert.Equal("{Binding MenuHeadingHidden}", (string?)tick.Attribute("IsChecked"));
+        Assert.Equal("{Binding Look.MenuHeadingHidden}", (string?)tick.Attribute("IsChecked"));
     }
 
     private static readonly System.Xml.Linq.XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";

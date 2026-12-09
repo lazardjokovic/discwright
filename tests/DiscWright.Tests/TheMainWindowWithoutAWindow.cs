@@ -2828,14 +2828,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Add(AGame("Hollow Knight", 1000));
-        window.MenuHeading = "Hallownest";
-        window.ListOnTheLeft = true;
+        window.Look.MenuHeading = "Hallownest";
+        window.Look.ListOnTheLeft = true;
 
         window.StartAgain();
 
-        Assert.Equal(string.Empty, window.MenuHeading);
+        Assert.Equal(string.Empty, window.Look.MenuHeading);
         Assert.Null(window.Options.LookOrPlain.Heading);
-        Assert.True(window.ListOnTheLeft);
+        Assert.True(window.Look.ListOnTheLeft);
     }
 
     [Fact]

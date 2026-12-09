@@ -1,10 +1,12 @@
 using System.Collections;
+using System.ComponentModel;
 using System.Reflection;
 
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -206,17 +208,31 @@ public class TheWindowChecksItself
         screen.OutputFolder = @"C:\out";
 
         Dictionary<string, string> before = Everything(screen);
+        desk.Told.Clear();
 
         Choose(screen, what);
 
         // It has to do something, or the case is proving nothing at all.
-        Assert.NotNull(WhatMoved(before, Everything(screen), $"choosing {what}"));
+        Dictionary<string, string> chosen = Everything(screen);
+        Assert.NotNull(WhatMoved(before, chosen, $"choosing {what}"));
 
+        // And everything it moved has to have been said, by the screen or by
+        // the area it belongs to. Added on 9 December 2026, when the walk
+        // turned out never to change the menu's look: with the self-check no
+        // longer listening to the areas, every case here still passed.
+        string? quietly = WhatMovedWithoutSayingSo(before, chosen, desk.Told);
+        Assert.True(quietly is null, $"Choosing {what}:{Environment.NewLine}{quietly}");
+
+        desk.Told.Clear();
         PutItBack(screen, what);
 
-        string? left = WhatMoved(before, Everything(screen), $"{what} was put back and");
+        Dictionary<string, string> back = Everything(screen);
+        string? left = WhatMoved(before, back, $"{what} was put back and");
 
         Assert.True(left is null, left);
+
+        quietly = WhatMovedWithoutSayingSo(chosen, back, desk.Told);
+        Assert.True(quietly is null, $"Putting back {what}:{Environment.NewLine}{quietly}");
     }
 
     [Fact]
@@ -261,6 +277,24 @@ public class TheWindowChecksItself
     }
 
     [Fact]
+    public void No_name_is_both_the_screens_and_an_areas()
+    {
+        // Both guards here name what moved by its plain name. Were a name the
+        // screen's and an area's at once, the one would answer for the other,
+        // and a property that went stale could hide behind its twin.
+        string[] twice =
+        [
+            .. TheWholeWindow()
+                .GroupBy(each => each.Property.Name, StringComparer.Ordinal)
+                .Where(group => group.Count() > 1)
+                .Select(group => group.Key)
+        ];
+
+        Assert.True(twice.Length == 0, "Both the screen's and an area's: " + string.Join(", ", twice));
+        Assert.Contains(TheWholeWindow(), each => each.Property.Name == nameof(TheMenusLook.TheMenusFont));
+    }
+
+    [Fact]
     public void Every_choosable_thing_is_in_that_list()
     {
         // The list above is only exhaustive while it is. Anything a person can
@@ -268,8 +302,8 @@ public class TheWindowChecksItself
         // cannot quietly arrive without a case saying it can be put back.
         string[] settable =
         [
-            .. typeof(MakeADisc)
-                .GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance)
+            .. TheWholeWindow()
+                .Select(each => each.Property)
                 // A public setter, which is what a window can write to. A
                 // private one is the screen telling itself something.
                 .Where(each => each.SetMethod?.IsPublic == true && each.GetIndexParameters().Length == 0)
@@ -317,11 +351,11 @@ public class TheWindowChecksItself
         nameof(MakeADisc.CutFiles),
         nameof(MakeADisc.Checksums), nameof(MakeADisc.LegacyFileSystems),
         nameof(MakeADisc.StartHere), nameof(MakeADisc.OnlyTheImage), nameof(MakeADisc.ADiscForEachGame),
-        nameof(MakeADisc.ListOnTheLeft), nameof(MakeADisc.CornerAtTheBottom),
-        nameof(MakeADisc.DiscsOwnAsSmallButtons), nameof(MakeADisc.OpenTheDiscButton),
-        nameof(MakeADisc.DiscManualAsASmallButton), nameof(MakeADisc.DiscExtrasAsASmallButton),
-        nameof(MakeADisc.MenuHeading), nameof(MakeADisc.MenuHeadingHidden), nameof(MakeADisc.TheMenusFont), nameof(MakeADisc.TheMenusTextSize), nameof(MakeADisc.TheMenusColumnWidth), nameof(MakeADisc.TheSmallButtonsShape), nameof(MakeADisc.TheSmallButtonsBacking), nameof(MakeADisc.TheMusicsLoudness), nameof(MakeADisc.TheSoundsLoudness), nameof(MakeADisc.TheFontSought), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.TheInstalledFont), nameof(MakeADisc.MenuInkText),
-        nameof(MakeADisc.MenuWithoutAFrame),
+        nameof(TheMenusLook.ListOnTheLeft), nameof(TheMenusLook.CornerAtTheBottom),
+        nameof(TheMenusLook.DiscsOwnAsSmallButtons), nameof(TheMenusLook.OpenTheDiscButton),
+        nameof(TheMenusLook.DiscManualAsASmallButton), nameof(TheMenusLook.DiscExtrasAsASmallButton),
+        nameof(TheMenusLook.MenuHeading), nameof(TheMenusLook.MenuHeadingHidden), nameof(TheMenusLook.TheMenusFont), nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth), nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking), nameof(TheMenusLook.TheMusicsLoudness), nameof(TheMenusLook.TheSoundsLoudness), nameof(MakeADisc.TheFontSought), nameof(MakeADisc.MenuFontFile), nameof(MakeADisc.TheInstalledFont), nameof(TheMenusLook.MenuInkText),
+        nameof(TheMenusLook.MenuWithoutAFrame),
         nameof(MakeADisc.HowTheBackgroundFits),
         nameof(MakeADisc.BackgroundZoom), nameof(MakeADisc.BackgroundAcross), nameof(MakeADisc.BackgroundDown),
     ];
@@ -361,26 +395,26 @@ public class TheWindowChecksItself
             case "a Start Here file": screen.StartHere = false; break;
             case "keeping only the image": screen.OnlyTheImage = true; break;
             case "a disc for each game": screen.ADiscForEachGame = true; break;
-            case "the menu's list on the left": screen.ListOnTheLeft = true; break;
-            case "the small buttons in the bottom corner": screen.CornerAtTheBottom = true; break;
-            case "the disc's own as small buttons": screen.DiscsOwnAsSmallButtons = true; break;
-            case "the disc's manual as a small button": screen.DiscManualAsASmallButton = true; break;
-            case "the disc's extras as a small button": screen.DiscExtrasAsASmallButton = true; break;
-            case "a button that opens the disc": screen.OpenTheDiscButton = true; break;
-            case "the menu's heading": screen.MenuHeading = "GOG COLLECTION"; break;
-            case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Georgia); break;
-            case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest); break;
-            case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest); break;
+            case "the menu's list on the left": screen.Look.ListOnTheLeft = true; break;
+            case "the small buttons in the bottom corner": screen.Look.CornerAtTheBottom = true; break;
+            case "the disc's own as small buttons": screen.Look.DiscsOwnAsSmallButtons = true; break;
+            case "the disc's manual as a small button": screen.Look.DiscManualAsASmallButton = true; break;
+            case "the disc's extras as a small button": screen.Look.DiscExtrasAsASmallButton = true; break;
+            case "a button that opens the disc": screen.Look.OpenTheDiscButton = true; break;
+            case "the menu's heading": screen.Look.MenuHeading = "GOG COLLECTION"; break;
+            case "the menu's font": screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia); break;
+            case "the menu's text size": screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest); break;
+            case "the menu's column width": screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest); break;
             case "the font looked for": screen.TheFontSought = "sans"; break;
-            case "how loud the music is": screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest); break;
-            case "how loud the menu's sounds are": screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quietest); break;
-            case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Round); break;
-            case "what is behind the small buttons": screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.None); break;
+            case "how loud the music is": screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest); break;
+            case "how loud the menu's sounds are": screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quietest); break;
+            case "the small buttons' shape": screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Round); break;
+            case "what is behind the small buttons": screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.None); break;
             case "a font file of one's own": screen.MenuFontFile = @"C:\fonts\mine.ttf"; break;
             case "an installed font": screen.TheInstalledFont = new AnInstalledFont("Georgia", @"C:\Windows\Fonts\georgia.ttf", false); break;
-            case "the menu's text colour": screen.MenuInkText = "#FFE9B0"; break;
-            case "a menu with no frame": screen.MenuWithoutAFrame = true; break;
-            case "no heading on the menu": screen.MenuHeadingHidden = true; break;
+            case "the menu's text colour": screen.Look.MenuInkText = "#FFE9B0"; break;
+            case "a menu with no frame": screen.Look.MenuWithoutAFrame = true; break;
+            case "no heading on the menu": screen.Look.MenuHeadingHidden = true; break;
             default: throw new ArgumentOutOfRangeException(nameof(what), what, "No such thing to choose.");
         }
     }
@@ -417,26 +451,26 @@ public class TheWindowChecksItself
             case "a Start Here file": screen.StartHere = true; break;
             case "keeping only the image": screen.OnlyTheImage = false; break;
             case "a disc for each game": screen.ADiscForEachGame = false; break;
-            case "the menu's list on the left": screen.ListOnTheLeft = false; break;
-            case "the small buttons in the bottom corner": screen.CornerAtTheBottom = false; break;
-            case "the disc's own as small buttons": screen.DiscsOwnAsSmallButtons = false; break;
-            case "the disc's manual as a small button": screen.DiscManualAsASmallButton = false; break;
-            case "the disc's extras as a small button": screen.DiscExtrasAsASmallButton = false; break;
-            case "a button that opens the disc": screen.OpenTheDiscButton = false; break;
-            case "the menu's heading": screen.MenuHeading = string.Empty; break;
-            case "the menu's font": screen.TheMenusFont = MenuFonts.For(MenuFont.Tahoma); break;
-            case "the menu's text size": screen.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs); break;
-            case "the menu's column width": screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs); break;
+            case "the menu's list on the left": screen.Look.ListOnTheLeft = false; break;
+            case "the small buttons in the bottom corner": screen.Look.CornerAtTheBottom = false; break;
+            case "the disc's own as small buttons": screen.Look.DiscsOwnAsSmallButtons = false; break;
+            case "the disc's manual as a small button": screen.Look.DiscManualAsASmallButton = false; break;
+            case "the disc's extras as a small button": screen.Look.DiscExtrasAsASmallButton = false; break;
+            case "a button that opens the disc": screen.Look.OpenTheDiscButton = false; break;
+            case "the menu's heading": screen.Look.MenuHeading = string.Empty; break;
+            case "the menu's font": screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Tahoma); break;
+            case "the menu's text size": screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.AsItIs); break;
+            case "the menu's column width": screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.AsItIs); break;
             case "the font looked for": screen.TheFontSought = string.Empty; break;
-            case "how loud the music is": screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
-            case "how loud the menu's sounds are": screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
-            case "the small buttons' shape": screen.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square); break;
-            case "what is behind the small buttons": screen.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs); break;
+            case "how loud the music is": screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
+            case "how loud the menu's sounds are": screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs); break;
+            case "the small buttons' shape": screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Square); break;
+            case "what is behind the small buttons": screen.Look.TheSmallButtonsBacking = MenuButtonBackings.For(MenuButtonBacking.AsItIs); break;
             case "a font file of one's own": screen.MenuFontFile = null; break;
             case "an installed font": screen.MenuFontFile = null; break;
-            case "the menu's text colour": screen.MenuInkText = string.Empty; break;
-            case "a menu with no frame": screen.MenuWithoutAFrame = false; break;
-            case "no heading on the menu": screen.MenuHeadingHidden = false; break;
+            case "the menu's text colour": screen.Look.MenuInkText = string.Empty; break;
+            case "a menu with no frame": screen.Look.MenuWithoutAFrame = false; break;
+            case "no heading on the menu": screen.Look.MenuHeadingHidden = false; break;
             default: throw new ArgumentOutOfRangeException(nameof(what), what, "No such thing to put back.");
         }
     }
@@ -717,19 +751,19 @@ public class TheWindowChecksItself
     {
         Dictionary<string, string> said = [];
 
-        foreach (PropertyInfo property in Readable())
+        foreach (APartOfTheWindow part in Readable())
         {
-            said[property.Name] = AsText(Value(property, screen));
+            said[part.Property.Name] = AsText(Value(part, screen));
         }
 
         return said;
     }
 
-    private static object? Value(PropertyInfo property, MakeADisc screen)
+    private static object? Value(APartOfTheWindow part, MakeADisc screen)
     {
         try
         {
-            return property.GetValue(screen);
+            return part.Property.GetValue(part.Holder(screen));
         }
         catch (Exception wrong)
         {
@@ -737,16 +771,62 @@ public class TheWindowChecksItself
         }
     }
 
-    private static PropertyInfo[]? _readable;
+    /// <summary>
+    /// One property the window can reach, and how to reach what holds it:
+    /// the screen itself, or one of its areas.
+    /// </summary>
+    private sealed record APartOfTheWindow(PropertyInfo Property, Func<MakeADisc, object?> Holder);
 
-    private static PropertyInfo[] Readable() =>
+    /// <summary>
+    /// Every public property the window can reach: the screen's own, and each
+    /// area's through the property of the screen that holds it.
+    /// </summary>
+    /// <remarks>
+    /// Since 9 December 2026 the screen is being taken apart into areas, and
+    /// the window binds to an area's properties through the screen, as
+    /// <c>Look.TheMenusFont</c>. Read off the screen alone, every property that
+    /// moved into an area would quietly leave both guards that use this: what
+    /// moved without saying so, and what can be chosen with no case putting
+    /// it back. An area is anything in <c>DiscWright.ViewModels.Areas</c>, so a
+    /// new one is watched the day it arrives. Names are kept plain, which is
+    /// only safe while no name is both the screen's and an area's, and
+    /// <see cref="No_name_is_both_the_screens_and_an_areas"/> holds that.
+    /// </remarks>
+    private static IEnumerable<APartOfTheWindow> TheWholeWindow()
+    {
+        foreach (PropertyInfo property in typeof(MakeADisc).GetProperties(BindingFlags.Public | BindingFlags.Instance))
+        {
+            if (IsAnArea(property.PropertyType))
+            {
+                foreach (PropertyInfo inner in property.PropertyType.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    yield return new(inner, screen => property.GetValue(screen));
+                }
+            }
+            else
+            {
+                yield return new(property, screen => screen);
+            }
+        }
+    }
+
+    private static bool IsAnArea(Type type) => type.Namespace == "DiscWright.ViewModels.Areas";
+
+    /// <summary>Each area the screen holds, to be listened to as the screen is.</summary>
+    private static IEnumerable<INotifyPropertyChanged> TheAreasOf(MakeADisc screen) =>
+        typeof(MakeADisc).GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .Where(each => IsAnArea(each.PropertyType))
+            .Select(each => (INotifyPropertyChanged)each.GetValue(screen)!);
+
+    private static APartOfTheWindow[]? _readable;
+
+    private static APartOfTheWindow[] Readable() =>
         _readable ??=
         [
-            .. typeof(MakeADisc)
-                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                .Where(each => each.CanRead && each.GetIndexParameters().Length == 0)
-                .Where(each => !NotBoundToAnything.Contains(each.Name))
-                .OrderBy(each => each.Name, StringComparer.Ordinal)
+            .. TheWholeWindow()
+                .Where(each => each.Property.CanRead && each.Property.GetIndexParameters().Length == 0)
+                .Where(each => !NotBoundToAnything.Contains(each.Property.Name))
+                .OrderBy(each => each.Property.Name, StringComparer.Ordinal)
         ];
 
     /// <summary>
@@ -1146,6 +1226,13 @@ public class TheWindowChecksItself
         {
             Screen = TheScreen();
             Screen.PropertyChanged += (_, what) => Told.Add(what.PropertyName ?? string.Empty);
+
+            // An area says what changed about itself, and the window hears it
+            // there, through the binding's path.
+            foreach (INotifyPropertyChanged area in TheAreasOf(Screen))
+            {
+                area.PropertyChanged += (_, what) => Told.Add(what.PropertyName ?? string.Empty);
+            }
         }
 
         internal MakeADisc Screen { get; }

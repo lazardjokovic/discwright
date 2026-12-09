@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.ViewModels;
 
@@ -60,12 +61,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// never fights the person typing in it.
     /// </summary>
     private string _backgroundColourText = string.Empty;
-
-    /// <summary>
-    /// The menu's heading as it sits in its box, spaces and all, so a space
-    /// typed between two words is still there when the second word arrives.
-    /// </summary>
-    private string _menuHeadingText = string.Empty;
 
     private string _label = string.Empty;
     private string _outputFolder = string.Empty;
@@ -196,6 +191,15 @@ public sealed class MakeADisc : INotifyPropertyChanged
             .. Media.All.Select(medium => new ABlankCount(medium, _blanks.Of(medium), ThereAreNow))
         ];
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
+        Look = new TheMenusLook(
+            () => Options.LookOrPlain,
+            look =>
+            {
+                Switch(Options with { Look = look }, nameof(Options));
+                Tell(nameof(WhichFontTheMenuWears));
+            },
+            () => MenuFontFile,
+            machine.Fonts);
         _reading = new ReadingBackWhatWasWritten(machine.Disk, machine.Hasher, Say);
         _comingBack = new WaitingForTheDiscToComeBack(
             machine.Tray,
@@ -207,6 +211,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// The menu's look: its list, heading, colour, face, sizes, small
+    /// buttons and loudness. An area of its own; see
+    /// <see cref="TheMenusLook"/>.
+    /// </summary>
+    public TheMenusLook Look { get; }
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -1858,403 +1869,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Whether the menu's list of buttons sits against the left edge rather
-    /// than the right, discwright#98.
-    /// </summary>
-    public bool ListOnTheLeft
-    {
-        get => Options.LookOrPlain.ListOn == MenuSide.Left;
-        set => SwitchTheLook(Options.LookOrPlain with { ListOn = value ? MenuSide.Left : MenuSide.Right });
-    }
-
-    /// <summary>
-    /// Whether the menu's small buttons sit in the bottom corner rather than
-    /// the top one.
-    /// </summary>
-    public bool CornerAtTheBottom
-    {
-        get => Options.LookOrPlain.CornerAtTheBottom;
-        set => SwitchTheLook(Options.LookOrPlain with { CornerAtTheBottom = value });
-    }
-
-    /// <summary>
-    /// Where the small buttons will be, in words, because the side they take
-    /// is decided by the list and nobody should have to work that out.
-    /// </summary>
-    public string WhereTheCornerButtonsSit =>
-        "The small buttons, music and the disc check among them, sit "
-        + (CornerAtTheBottom ? "bottom " : "top ")
-        + (ListOnTheLeft ? "right" : "left")
-        + ", away from the list.";
-
-    /// <summary>
-    /// Whether the disc's own manual and extras are small buttons in the
-    /// corner of the main menu rather than rows in its list.
-    /// </summary>
-    public bool DiscsOwnAsSmallButtons
-    {
-        get => Options.LookOrPlain.DiscsOwnAsSmallButtons;
-        set
-        {
-            SwitchTheLook(Options.LookOrPlain with { DiscManualAsASmallButton = value, DiscExtrasAsASmallButton = value });
-            Tell(nameof(DiscManualAsASmallButton));
-            Tell(nameof(DiscExtrasAsASmallButton));
-        }
-    }
-
-    /// <summary>
-    /// Whether the disc's own manual is a small button in the corner of the
-    /// main menu rather than a row in its list. A tick of its own since the
-    /// owner asked on 2026-11-20.
-    /// </summary>
-    public bool DiscManualAsASmallButton
-    {
-        get => Options.LookOrPlain.DiscManualAsASmallButton;
-        set
-        {
-            SwitchTheLook(Options.LookOrPlain with { DiscManualAsASmallButton = value });
-            Tell(nameof(DiscsOwnAsSmallButtons));
-        }
-    }
-
-    /// <summary>The same for the disc's own extras folder.</summary>
-    public bool DiscExtrasAsASmallButton
-    {
-        get => Options.LookOrPlain.DiscExtrasAsASmallButton;
-        set
-        {
-            SwitchTheLook(Options.LookOrPlain with { DiscExtrasAsASmallButton = value });
-            Tell(nameof(DiscsOwnAsSmallButtons));
-        }
-    }
-
-    /// <summary>Whether the corner has a button that opens the disc in Explorer.</summary>
-    public bool OpenTheDiscButton
-    {
-        get => Options.LookOrPlain.OpenTheDiscButton;
-        set => SwitchTheLook(Options.LookOrPlain with { OpenTheDiscButton = value });
-    }
-
-    /// <summary>
-    /// What the main menu is headed with, as typed. Empty for the disc's own
-    /// name, discwright#98.
-    /// </summary>
-    public string MenuHeading
-    {
-        get => _menuHeadingText;
-        set
-        {
-            _menuHeadingText = value ?? string.Empty;
-            SwitchTheLook(Options.LookOrPlain with { Heading = MenuLook.TidiedHeading(_menuHeadingText) });
-        }
-    }
-
-    /// <summary>Whether the main menu has no heading at all.</summary>
-    public bool MenuHeadingHidden
-    {
-        get => Options.LookOrPlain.HeadingHidden;
-        set
-        {
-            SwitchTheLook(Options.LookOrPlain with { HeadingHidden = value });
-            Tell(nameof(MenuHeadingCanBeTyped));
-        }
-    }
-
-    /// <summary>
-    /// Whether the heading's box is live: not while the menu is to have no
-    /// heading, when whatever is typed in it goes nowhere.
-    /// </summary>
-    public bool MenuHeadingCanBeTyped => !MenuHeadingHidden;
-
-    /// <summary>
-    /// Whether the menu's window has no title bar and no edge, discwright#98.
-    /// </summary>
-    /// <remarks>
-    /// For a menu that is all picture. It gets a cross of its own in the
-    /// top right corner and is moved by dragging its picture, so nothing a
-    /// window is for is lost with the frame.
-    /// </remarks>
-    public bool MenuWithoutAFrame
-    {
-        get => Options.LookOrPlain.NoFrame;
-        set => SwitchTheLook(Options.LookOrPlain with { NoFrame = value });
-    }
-
-    private string _menuInkText = string.Empty;
-
-    /// <summary>
-    /// The colour the menu's heading and buttons are written in, as typed.
-    /// discwright#98: "more menu themes (layout / font / font colour)".
-    /// </summary>
-    /// <remarks>
-    /// The raw text, so the box never fights the person typing in it. What
-    /// reaches the disc is only ever a colour, or nothing while the text is
-    /// half typed or wrong, with <see cref="WhatTheInkSays"/> saying so.
-    /// Emptied, the menu is written in its own colours again.
-    /// </remarks>
-    public string MenuInkText
-    {
-        get => _menuInkText;
-        set
-        {
-            _menuInkText = value ?? string.Empty;
-            SwitchTheLook(Options.LookOrPlain with { Ink = SolidColour.Tidied(_menuInkText) });
-            Tell(nameof(MenuInkText));
-            Tell(nameof(MenuInk));
-            Tell(nameof(WhatTheInkSays));
-        }
-    }
-
-    /// <summary>The colour as the disc will get it, or nothing.</summary>
-    public string? MenuInk => Options.LookOrPlain.Ink;
-
-    /// <summary>Why the typed text is not a colour yet, or nothing.</summary>
-    public string? WhatTheInkSays =>
-        _menuInkText.Trim().Length > 0 && !SolidColour.Fits(_menuInkText)
-            ? "Not a colour yet. Six hex figures name one, like FFE9B0."
-            : null;
-
-    /// <summary>
-    /// A handful of colours that read on a dark menu, for the swatches
-    /// beside the box. Every one of them must satisfy SolidColour, which a
-    /// test holds.
-    /// </summary>
-    public IReadOnlyList<string> TheInksOffered { get; } =
-        ["#ffffff", "#ffe9b0", "#ffc46b", "#9fe3e8", "#c8f0b4", "#f6b6c8"];
-
-    /// <summary>Every face the menu can be written in, for the list.</summary>
-    public IReadOnlyList<AMenuFont> TheMenusFonts { get; } = MenuFonts.All;
-
-    /// <summary>
-    /// The face the menu is written in, as the row of the list that stands
-    /// for it. discwright#98: "more menu themes (layout / font / font
-    /// colour)".
-    /// </summary>
-    public AMenuFont? TheMenusFont
-    {
-        get => MenuFonts.For(Options.LookOrPlain.Font);
-        set
-        {
-            // A list empties its choice for a moment whenever its rows are
-            // read again, and that is not somebody choosing nothing.
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { Font = value.Which });
-            }
-        }
-    }
-
-    /// <summary>Every size the menu's words can be, for the list.</summary>
-    public IReadOnlyList<AMenuTextSize> TheMenusTextSizes { get; } = MenuTextSizes.All;
-
-    /// <summary>
-    /// How large the menu's heading and buttons are written. xniwo,
-    /// discwright#98, 23 November 2026: some fonts come out "quite small".
-    /// </summary>
-    public AMenuTextSize? TheMenusTextSize
-    {
-        get => MenuTextSizes.For(Options.LookOrPlain.TextSize);
-        set
-        {
-            // As with the face: a list empties its choice for a moment
-            // whenever its rows are read again.
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { TextSize = value.Which });
-            }
-        }
-    }
-
-    /// <summary>Every width the menu's column can be, for the list.</summary>
-    public IReadOnlyList<AMenuColumnWidth> TheMenusColumnWidths { get; } = MenuColumnWidths.All;
-
-    /// <summary>
-    /// How wide the menu's column is. xniwo, discwright#98, 26 November
-    /// 2026: "Being able to choose column width on the disc menu ... would
-    /// be useful to suit the change in font size."
-    /// </summary>
-    public AMenuColumnWidth? TheMenusColumnWidth
-    {
-        get => MenuColumnWidths.For(Options.LookOrPlain.ColumnWidth);
-        set
-        {
-            // As with the size: a list empties its choice for a moment.
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { ColumnWidth = value.Which });
-            }
-        }
-    }
-
-    /// <summary>Every step of how loud the menu can play, for both lists.</summary>
-    public IReadOnlyList<AMenuLoudness> TheMenusLoudnesses { get; } = MenuLoudnesses.All;
-
-    /// <summary>
-    /// How loud what plays behind the menu is. xniwo, discwright#98, 8
-    /// December 2026: "Volume control for music/menu effects within
-    /// settings ... so external volume editing isn't necessary."
-    /// </summary>
-    public AMenuLoudness? TheMusicsLoudness
-    {
-        get => MenuLoudnesses.For(Options.LookOrPlain.MusicLoudness);
-        set
-        {
-            // As with the width: a list empties its choice for a moment.
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { MusicLoudness = value.Which });
-            }
-        }
-    }
-
-    /// <summary>How loud the menu's own sounds are, for moving and for pressing alike.</summary>
-    public AMenuLoudness? TheSoundsLoudness
-    {
-        get => MenuLoudnesses.For(Options.LookOrPlain.SoundsLoudness);
-        set
-        {
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { SoundsLoudness = value.Which });
-            }
-        }
-    }
-
-    /// <summary>Every shape the small buttons can be, for the list.</summary>
-    public IReadOnlyList<AMenuButtonShape> TheSmallButtonsShapes { get; } = MenuButtonShapes.All;
-
-    /// <summary>
-    /// The corners of the small buttons, the cross and the dash included.
-    /// xniwo, discwright#98, 26 November 2026: "optional rounded corners".
-    /// </summary>
-    public AMenuButtonShape? TheSmallButtonsShape
-    {
-        get => MenuButtonShapes.For(Options.LookOrPlain.ButtonShape);
-        set
-        {
-            // As with the size: a list empties its choice for a moment.
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { ButtonShape = value.Which });
-            }
-        }
-    }
-
-    /// <summary>Every backing the small buttons can have, for the list.</summary>
-    public IReadOnlyList<AMenuButtonBacking> TheSmallButtonsBackings { get; } = MenuButtonBackings.All;
-
-    /// <summary>
-    /// How much of the picture shows behind the small buttons. xniwo,
-    /// discwright#98, 26 November 2026: "or custom transparency".
-    /// </summary>
-    public AMenuButtonBacking? TheSmallButtonsBacking
-    {
-        get => MenuButtonBackings.For(Options.LookOrPlain.ButtonBacking);
-        set
-        {
-            if (value is not null)
-            {
-                SwitchTheLook(Options.LookOrPlain with { ButtonBacking = value.Which });
-            }
-        }
-    }
-
-    private void SwitchTheLook(MenuLook now, [CallerMemberName] string? name = null)
-    {
-        Switch(Options with { Look = now.OrNothingWhenPlain() }, name);
-        Tell(nameof(WhereTheCornerButtonsSit));
-        TellTheSample();
-    }
-
-    // ------------------------------------------- the menu's words, in small
-
-    /// <summary>
-    /// The colour the small picture's heading is written in: the one chosen,
-    /// or the menu's own for a heading.
-    /// </summary>
-    /// <remarks>
-    /// xniwo, discwright#98, 23 November 2026: a colour typed for the
-    /// backdrop showed in the dialog at once and one typed for the text
-    /// showed nowhere until the menu was previewed. The small picture now
-    /// carries the list's panel with a heading and two buttons in it,
-    /// written as the menu will write them.
-    /// </remarks>
-    public string TheSampleHeadingInk => MenuInk ?? MenuLook.TheHeadingsOwnInk;
-
-    /// <summary>The same for a button, which has a colour of its own.</summary>
-    public string TheSampleButtonInk => MenuInk ?? MenuLook.TheButtonsOwnInk;
-
-    /// <summary>
-    /// What the sample is written in: the font file somebody chose, by its
-    /// path, or else the name of the face chosen in the list.
-    /// </summary>
-    public string TheSampleFont => MenuFontFile ?? MenuFonts.For(Options.LookOrPlain.Font).Family;
-
-    /// <summary>The side of the small picture the list's panel takes.</summary>
-    public string TheSampleSide => ListOnTheLeft ? "Left" : "Right";
-
-    /// <summary>Whether the sample has a heading, which the menu may not.</summary>
-    public bool TheSampleHasAHeading => !MenuHeadingHidden;
-
-    /// <summary>
-    /// The sample heading's size: 9 at the menu's own 15, and as much larger
-    /// or smaller as the menu's will be.
-    /// </summary>
-    /// <remarks>
-    /// In the face's own pixels, as the menu's are, so a face with short
-    /// capitals is drawn larger here too and the sample does not show a
-    /// difference the menu no longer has.
-    /// </remarks>
-    public double TheSampleHeadingSize => 9.0 * TheMenusOwnSize.HeadingPixels / 15;
-
-    /// <summary>The same for a button: 7.5 at the menu's own 11.</summary>
-    public double TheSampleButtonSize => 7.5 * TheMenusOwnSize.ButtonPixels / 11;
-
-    /// <summary>
-    /// How wide the sample's panel is: a quarter of the menu's, as the
-    /// small picture is a quarter of the menu each way, and the margin of 2
-    /// the sample sits inside. 62 at the menu's own 240.
-    /// </summary>
-    public double TheSamplePanelWidth => (MenuColumnWidths.For(Options.LookOrPlain.ColumnWidth).Pixels / 4.0) + 2;
-
-    /// <summary>The step as the menu will write it, in the face it will wear.</summary>
-    private AMenuTextSize TheMenusOwnSize =>
-        MenuTextSizes.ForTheLetters(Options.LookOrPlain, MenuFontFile is string own ? CapHeightOf(own) : null);
-
-    private (string Path, double? CapHeight)? _capitalsRead;
-
-    /// <summary>A font file's capitals, read once for each file chosen rather than on every look.</summary>
-    private double? CapHeightOf(string path)
-    {
-        if (_capitalsRead is not { } read || read.Path != path)
-        {
-            read = (path, _machine.Fonts?.CapHeight(path));
-            _capitalsRead = read;
-        }
-
-        return read.CapHeight;
-    }
-
-    private void TellTheSample()
-    {
-        Tell(nameof(TheSampleHeadingInk));
-        Tell(nameof(TheSampleButtonInk));
-        Tell(nameof(TheSampleFont));
-        Tell(nameof(WhichFontTheMenuWears));
-        Tell(nameof(TheSampleSide));
-        Tell(nameof(TheSampleHasAHeading));
-        Tell(nameof(TheSampleHeadingSize));
-        Tell(nameof(TheSampleButtonSize));
-        Tell(nameof(TheMenusTextSize));
-        Tell(nameof(TheSamplePanelWidth));
-        Tell(nameof(TheMenusColumnWidth));
-        Tell(nameof(TheSmallButtonsShape));
-        Tell(nameof(TheSmallButtonsBacking));
-        Tell(nameof(TheMusicsLoudness));
-        Tell(nameof(TheSoundsLoudness));
-    }
-
-    /// <summary>
     /// Everything worth knowing about the drives, for the picker to hover
     /// with: what it does when nobody chooses, and any tray that needs a push.
     /// </summary>
@@ -3748,10 +3362,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // What was said about a font that was turned away is about a
             // choice that is over once another is made, or none.
             NothingIsSaidAboutAFont();
-            Tell(nameof(TheSampleFont));
             Tell(nameof(WhichFontTheMenuWears));
-            Tell(nameof(TheSampleHeadingSize));
-            Tell(nameof(TheSampleButtonSize));
+            Look.TheFontFileChanged();
         }
     }
 
@@ -3761,7 +3373,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     public string WhichFontTheMenuWears =>
         Core.WhichFontTheMenuWears.InWords(
-            TheMenusFont?.InWords ?? string.Empty, MenuFontFile, TheInstalledFont?.Name);
+            Look.TheMenusFont?.InWords ?? string.Empty, MenuFontFile, TheInstalledFont?.Name);
 
     private IReadOnlyList<AnInstalledFont>? _installedFonts;
 
@@ -4336,8 +3948,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // What the menu is headed with is this disc's. The rest of its look is
         // how this person likes their menus, and stays.
-        MenuHeading = string.Empty;
-        Tell(nameof(MenuHeading));
+        Look.MenuHeading = string.Empty;
 
         // What was arranged goes with the artwork it was arranged around. It
         // stayed, the way the look's ticks stay, and the next disc was built
@@ -5785,25 +5396,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(LegacyFileSystems));
         Tell(nameof(CutFiles));
         Tell(nameof(StartHere));
-        Tell(nameof(ListOnTheLeft));
-        Tell(nameof(CornerAtTheBottom));
-        Tell(nameof(DiscsOwnAsSmallButtons));
-        Tell(nameof(DiscManualAsASmallButton));
-        Tell(nameof(DiscExtrasAsASmallButton));
-        Tell(nameof(OpenTheDiscButton));
-
-        // The box shows the heading the project carries, so a project
-        // opened and saved again keeps it without anybody retyping it.
-        _menuHeadingText = _options.LookOrPlain.Heading ?? string.Empty;
-        _menuInkText = _options.LookOrPlain.Ink ?? string.Empty;
-        Tell(nameof(MenuInkText));
-        Tell(nameof(MenuInk));
-        Tell(nameof(WhatTheInkSays));
-        Tell(nameof(MenuHeading));
-        Tell(nameof(MenuHeadingHidden));
-        Tell(nameof(MenuHeadingCanBeTyped));
-        Tell(nameof(WhereTheCornerButtonsSit));
-        TellTheSample();
+        Look.TakeBack();
+        Tell(nameof(WhichFontTheMenuWears));
 
         // The artwork, the manual, the tune and the folder of extras, which a
         // project file carries and which nothing here announced.

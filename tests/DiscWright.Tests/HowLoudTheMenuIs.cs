@@ -5,6 +5,7 @@ using System.Xml.Linq;
 using DiscWright.Core;
 using DiscWright.Menu;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -316,9 +317,9 @@ public partial class HowLoudTheMenuIs
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
 
-        Assert.Equal(MenuLoudnesses.All, screen.TheMenusLoudnesses);
-        Assert.Equal(MenuLoudness.AsItIs, screen.TheMusicsLoudness!.Which);
-        Assert.Equal(MenuLoudness.AsItIs, screen.TheSoundsLoudness!.Which);
+        Assert.Equal(MenuLoudnesses.All, screen.Look.TheMenusLoudnesses);
+        Assert.Equal(MenuLoudness.AsItIs, screen.Look.TheMusicsLoudness!.Which);
+        Assert.Equal(MenuLoudness.AsItIs, screen.Look.TheSoundsLoudness!.Which);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
@@ -328,17 +329,17 @@ public partial class HowLoudTheMenuIs
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
 
-        screen.TheMusicsLoudness = MenuLoudnesses.For(music);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(music);
 
         Assert.Equal(music, screen.AsAProject().Options.LookOrPlain.MusicLoudness);
         Assert.Equal(MenuLoudness.AsItIs, screen.AsAProject().Options.LookOrPlain.SoundsLoudness);
 
-        screen.TheSoundsLoudness = MenuLoudnesses.For(sounds);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(sounds);
 
         Assert.Equal(music, screen.AsAProject().Options.LookOrPlain.MusicLoudness);
         Assert.Equal(sounds, screen.AsAProject().Options.LookOrPlain.SoundsLoudness);
-        Assert.Equal(music, screen.TheMusicsLoudness!.Which);
-        Assert.Equal(sounds, screen.TheSoundsLoudness!.Which);
+        Assert.Equal(music, screen.Look.TheMusicsLoudness!.Which);
+        Assert.Equal(sounds, screen.Look.TheSoundsLoudness!.Which);
     }
 
     [Theory]
@@ -347,46 +348,47 @@ public partial class HowLoudTheMenuIs
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         MenuLoudness from = step == MenuLoudness.Loudest ? MenuLoudness.Quietest : MenuLoudness.Loudest;
-        screen.TheMusicsLoudness = MenuLoudnesses.For(from);
-        screen.TheSoundsLoudness = MenuLoudnesses.For(from);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(from);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(from);
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
-        screen.TheMusicsLoudness = MenuLoudnesses.For(step);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(step);
 
-        Assert.Contains(nameof(MakeADisc.TheMusicsLoudness), told);
+        Assert.Contains(nameof(TheMenusLook.TheMusicsLoudness), told);
 
         told.Clear();
-        screen.TheSoundsLoudness = MenuLoudnesses.For(step);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(step);
 
-        Assert.Contains(nameof(MakeADisc.TheSoundsLoudness), told);
+        Assert.Contains(nameof(TheMenusLook.TheSoundsLoudness), told);
     }
 
     [Fact]
     public void A_list_emptying_its_choice_for_a_moment_is_not_somebody_choosing_nothing()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Louder);
-        screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quieter);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Louder);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quieter);
 
-        screen.TheMusicsLoudness = null;
-        screen.TheSoundsLoudness = null;
+        screen.Look.TheMusicsLoudness = null;
+        screen.Look.TheSoundsLoudness = null;
 
-        Assert.Equal(MenuLoudness.Louder, screen.TheMusicsLoudness!.Which);
-        Assert.Equal(MenuLoudness.Quieter, screen.TheSoundsLoudness!.Which);
+        Assert.Equal(MenuLoudness.Louder, screen.Look.TheMusicsLoudness!.Which);
+        Assert.Equal(MenuLoudness.Quieter, screen.Look.TheSoundsLoudness!.Which);
     }
 
     [Fact]
     public void Put_back_to_as_it_is_the_project_has_no_look_at_all()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Louder);
-        screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quieter);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Louder);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.Quieter);
 
         Assert.NotNull(screen.AsAProject().Options.Look);
 
-        screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs);
-        screen.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs);
+        screen.Look.TheSoundsLoudness = MenuLoudnesses.For(MenuLoudness.AsItIs);
 
         Assert.Null(screen.AsAProject().Options.Look);
     }
@@ -395,10 +397,10 @@ public partial class HowLoudTheMenuIs
     public void How_loud_does_not_move_the_rest_of_the_look_and_the_rest_does_not_move_it()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.ListOnTheLeft = true;
-        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
+        screen.Look.ListOnTheLeft = true;
+        screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
 
-        screen.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest);
+        screen.Look.TheMusicsLoudness = MenuLoudnesses.For(MenuLoudness.Loudest);
 
         MenuLook look = screen.AsAProject().Options.LookOrPlain;
 
@@ -406,7 +408,7 @@ public partial class HowLoudTheMenuIs
         Assert.Equal(MenuColumnWidth.Widest, look.ColumnWidth);
         Assert.Equal(MenuLoudness.Loudest, look.MusicLoudness);
 
-        screen.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Narrower);
+        screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Narrower);
 
         Assert.Equal(MenuLoudness.Loudest, screen.AsAProject().Options.LookOrPlain.MusicLoudness);
     }
@@ -422,6 +424,7 @@ public partial class HowLoudTheMenuIs
         ListedFile only = new("setup_hollow_knight.exe", 1000);
         List<string?> told = [];
         screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.OpenThis(new Reopened(
             new DiscProject(
@@ -436,17 +439,17 @@ public partial class HowLoudTheMenuIs
             [],
             []));
 
-        Assert.Equal(music, screen.TheMusicsLoudness!.Which);
-        Assert.Equal(sounds, screen.TheSoundsLoudness!.Which);
-        Assert.Contains(nameof(MakeADisc.TheMusicsLoudness), told);
-        Assert.Contains(nameof(MakeADisc.TheSoundsLoudness), told);
+        Assert.Equal(music, screen.Look.TheMusicsLoudness!.Which);
+        Assert.Equal(sounds, screen.Look.TheSoundsLoudness!.Which);
+        Assert.Contains(nameof(TheMenusLook.TheMusicsLoudness), told);
+        Assert.Contains(nameof(TheMenusLook.TheSoundsLoudness), told);
     }
 
     // ------------------------------------------------------------ the dialog
 
     [Theory]
-    [InlineData("MusicLoudness", "{Binding TheMusicsLoudness}", "Music volume", "ClearTheMusic", "TheMoveSound")]
-    [InlineData("SoundsLoudness", "{Binding TheSoundsLoudness}", "Sound volume", "ClearThePressSound", "TheManual")]
+    [InlineData("MusicLoudness", "{Binding Look.TheMusicsLoudness}", "Music volume", "ClearTheMusic", "TheMoveSound")]
+    [InlineData("SoundsLoudness", "{Binding Look.TheSoundsLoudness}", "Sound volume", "ClearThePressSound", "TheManual")]
     public void The_dialog_has_a_list_for_each_under_what_it_is_the_loudness_of(
         string id, string bound, string label, string after, string before)
     {
@@ -457,7 +460,7 @@ public partial class HowLoudTheMenuIs
 
         XElement list = Assert.Single(dialog.Descendants(xaml + "ComboBox"), each => Id(each) == id);
 
-        Assert.Equal("{Binding TheMenusLoudnesses}", (string?)list.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Look.TheMenusLoudnesses}", (string?)list.Attribute("ItemsSource"));
         Assert.Equal(bound, (string?)list.Attribute("SelectedItem"));
         Assert.Equal("InWords", (string?)list.Attribute("DisplayMemberPath"));
         Assert.Equal(label, (string?)list.Parent!.Elements(xaml + "TextBlock").Single().Attribute("Text"));

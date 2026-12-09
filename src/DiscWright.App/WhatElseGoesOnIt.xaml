@@ -198,38 +198,38 @@
                                  shrinks to fit, as the menu's own do: in
                                  Courier New, INSTALL broke in two. -->
                             <Border Margin="2"
-                                    Width="{Binding TheSamplePanelWidth}"
-                                    HorizontalAlignment="{Binding TheSampleSide}"
+                                    Width="{Binding Look.TheSamplePanelWidth}"
+                                    HorizontalAlignment="{Binding Look.TheSampleSide}"
                                     Background="{DynamicResource TheMenusPanel}"
                                     IsHitTestVisible="False">
                                 <StackPanel Margin="5,7,5,0">
                                     <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
                                         <TextBlock Text="TITLE"
                                                    Margin="0,0,0,6"
-                                                   FontSize="{Binding TheSampleHeadingSize}"
+                                                   FontSize="{Binding Look.TheSampleHeadingSize}"
                                                    FontWeight="Bold"
-                                                   FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                                   Foreground="{Binding TheSampleHeadingInk, Converter={StaticResource AsABrush}}"
-                                                   Visibility="{Binding TheSampleHasAHeading, Converter={StaticResource WhenSo}}"
+                                                   FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                   Foreground="{Binding Look.TheSampleHeadingInk, Converter={StaticResource AsABrush}}"
+                                                   Visibility="{Binding Look.TheSampleHasAHeading, Converter={StaticResource WhenSo}}"
                                                    AutomationProperties.AutomationId="TheSampleHeading" />
                                     </Viewbox>
                                     <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2" Margin="0,0,0,3">
                                         <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
                                             <TextBlock Text="INSTALL"
-                                                       FontSize="{Binding TheSampleButtonSize}"
+                                                       FontSize="{Binding Look.TheSampleButtonSize}"
                                                        FontWeight="Bold"
-                                                       FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                                       Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}"
+                                                       FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding Look.TheSampleButtonInk, Converter={StaticResource AsABrush}}"
                                                        AutomationProperties.AutomationId="TheSampleButton" />
                                         </Viewbox>
                                     </Border>
                                     <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2">
                                         <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
                                             <TextBlock Text="EXIT"
-                                                       FontSize="{Binding TheSampleButtonSize}"
+                                                       FontSize="{Binding Look.TheSampleButtonSize}"
                                                        FontWeight="Bold"
-                                                       FontFamily="{Binding TheSampleFont, Converter={StaticResource AsAFace}}"
-                                                       Foreground="{Binding TheSampleButtonInk, Converter={StaticResource AsABrush}}" />
+                                                       FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding Look.TheSampleButtonInk, Converter={StaticResource AsABrush}}" />
                                         </Viewbox>
                                     </Border>
                                 </StackPanel>
@@ -434,8 +434,8 @@
                     <TextBox Grid.Column="1"
                              VerticalAlignment="Center"
                              MaxLength="60"
-                             Text="{Binding MenuHeading, UpdateSourceTrigger=PropertyChanged}"
-                             IsEnabled="{Binding MenuHeadingCanBeTyped}"
+                             Text="{Binding Look.MenuHeading, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding Look.MenuHeadingCanBeTyped}"
                              ToolTip="What the main menu is headed with. Left empty, it is the disc's name, or the game's on a disc of one."
                              AutomationProperties.AutomationId="MenuHeading" />
                 </Grid>
@@ -452,8 +452,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheMenusFonts}"
-                              SelectedItem="{Binding TheMenusFont}"
+                              ItemsSource="{Binding Look.TheMenusFonts}"
+                              SelectedItem="{Binding Look.TheMenusFont}"
                               ToolTip="The face the menu is written in. Every one of these came with Windows itself, so the disc reads the same on any PC."
                               AutomationProperties.AutomationId="MenuFont">
                         <ComboBox.ItemTemplate>
@@ -598,8 +598,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheMenusTextSizes}"
-                              SelectedItem="{Binding TheMenusTextSize}"
+                              ItemsSource="{Binding Look.TheMenusTextSizes}"
+                              SelectedItem="{Binding Look.TheMenusTextSize}"
                               DisplayMemberPath="InWords"
                               ToolTip="How large the heading and the buttons are written. A word too long for its button at any size is drawn closer to fit."
                               AutomationProperties.AutomationId="MenuTextSize">
@@ -618,7 +618,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                     <TextBlock VerticalAlignment="Center" Width="110" Text="Text colour" />
 
-                    <ItemsControl ItemsSource="{Binding TheInksOffered}"
+                    <ItemsControl ItemsSource="{Binding Look.TheInksOffered}"
                                   VerticalAlignment="Center"
                                   AutomationProperties.AutomationId="TheInksOffered">
                         <ItemsControl.ItemsPanel>
@@ -683,7 +683,7 @@
                     <TextBox Width="86"
                              Margin="6,0,0,0"
                              VerticalAlignment="Center"
-                             Text="{Binding MenuInkText, UpdateSourceTrigger=PropertyChanged}"
+                             Text="{Binding Look.MenuInkText, UpdateSourceTrigger=PropertyChanged}"
                              ToolTip="Six hex figures, with or without the #. Left empty, the menu is written in its own colours."
                              AutomationProperties.Name="The menu's text colour"
                              AutomationProperties.AutomationId="MenuInkText" />
@@ -693,8 +693,8 @@
                            TextWrapping="Wrap"
                            Foreground="{DynamicResource WorryInk}"
                            FontSize="12"
-                           Text="{Binding WhatTheInkSays}"
-                           Visibility="{Binding WhatTheInkSays, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Look.WhatTheInkSays}"
+                           Visibility="{Binding Look.WhatTheInkSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatTheInkSays" />
 
                 <!-- How wide the column of the heading and the buttons is,
@@ -710,8 +710,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheMenusColumnWidths}"
-                              SelectedItem="{Binding TheMenusColumnWidth}"
+                              ItemsSource="{Binding Look.TheMenusColumnWidths}"
+                              SelectedItem="{Binding Look.TheMenusColumnWidth}"
                               DisplayMemberPath="InWords"
                               ToolTip="How wide the column of the heading and the buttons is, on every screen of the menu. A wider one has room for longer names and larger text."
                               AutomationProperties.AutomationId="MenuColumnWidth">
@@ -725,25 +725,25 @@
 
                 <CheckBox Margin="0,8,0,0"
                           Content="No heading on the main menu"
-                          IsChecked="{Binding MenuHeadingHidden}"
+                          IsChecked="{Binding Look.MenuHeadingHidden}"
                           ToolTip="For a picture that already has the title in it. A game's own screen on a disc of several keeps the game's name."
                           AutomationProperties.AutomationId="MenuHeadingHidden" />
 
                 <CheckBox Margin="0,8,0,0"
                           Content="List of buttons on the left"
-                          IsChecked="{Binding ListOnTheLeft}"
+                          IsChecked="{Binding Look.ListOnTheLeft}"
                           ToolTip="The list covers a third of the picture. Put it on the side the picture can spare."
                           AutomationProperties.AutomationId="ListOnTheLeft" />
 
                 <CheckBox Margin="0,8,0,0"
                           Content="No window frame around the menu"
-                          IsChecked="{Binding MenuWithoutAFrame}"
+                          IsChecked="{Binding Look.MenuWithoutAFrame}"
                           ToolTip="The menu without Windows' title bar and edge, all picture. It gets a close button of its own in the top right corner, and is moved by dragging the picture."
                           AutomationProperties.AutomationId="MenuWithoutAFrame" />
 
                 <CheckBox Margin="0,8,0,0"
                           Content="Small buttons in the bottom corner"
-                          IsChecked="{Binding CornerAtTheBottom}"
+                          IsChecked="{Binding Look.CornerAtTheBottom}"
                           ToolTip="The music and disc check buttons, and the two below. They sit on the side away from the list, top or bottom."
                           AutomationProperties.AutomationId="CornerAtTheBottom" />
 
@@ -751,19 +751,19 @@
                      a click away in the list and the extras out of it. -->
                 <CheckBox Margin="0,8,0,0"
                           Content="Disc manual as a small button"
-                          IsChecked="{Binding DiscManualAsASmallButton}"
+                          IsChecked="{Binding Look.DiscManualAsASmallButton}"
                           ToolTip="The manual chosen below, as a small button on the main menu and not a row in its list. A game's own manual stays on that game's screen."
                           AutomationProperties.AutomationId="DiscManualAsASmallButton" />
 
                 <CheckBox Margin="0,8,0,0"
                           Content="Disc extras as a small button"
-                          IsChecked="{Binding DiscExtrasAsASmallButton}"
+                          IsChecked="{Binding Look.DiscExtrasAsASmallButton}"
                           ToolTip="The extras folder chosen below, as a small button on the main menu and not a row in its list. A game's own extras stay on that game's screen."
                           AutomationProperties.AutomationId="DiscExtrasAsASmallButton" />
 
                 <CheckBox Margin="0,8,0,0"
                           Content="A small button that opens the disc"
-                          IsChecked="{Binding OpenTheDiscButton}"
+                          IsChecked="{Binding Look.OpenTheDiscButton}"
                           ToolTip="Opens the disc in Explorer, for looking at what is on it without leaving the menu."
                           AutomationProperties.AutomationId="OpenTheDiscButton" />
 
@@ -780,8 +780,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheSmallButtonsShapes}"
-                              SelectedItem="{Binding TheSmallButtonsShape}"
+                              ItemsSource="{Binding Look.TheSmallButtonsShapes}"
+                              SelectedItem="{Binding Look.TheSmallButtonsShape}"
                               DisplayMemberPath="InWords"
                               ToolTip="The corners of the small buttons, and of the close and minimise buttons of a menu with no frame."
                               AutomationProperties.AutomationId="SmallButtonShape">
@@ -802,8 +802,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheSmallButtonsBackings}"
-                              SelectedItem="{Binding TheSmallButtonsBacking}"
+                              ItemsSource="{Binding Look.TheSmallButtonsBackings}"
+                              SelectedItem="{Binding Look.TheSmallButtonsBacking}"
                               DisplayMemberPath="InWords"
                               ToolTip="How much of the picture shows through behind the same buttons. On a pale picture, keep them as they are, or they can be hard to see."
                               AutomationProperties.AutomationId="SmallButtonBacking">
@@ -818,7 +818,7 @@
                 <TextBlock Style="{StaticResource Aside}"
                            Margin="0,4,0,0"
                            TextWrapping="Wrap"
-                           Text="{Binding WhereTheCornerButtonsSit}"
+                           Text="{Binding Look.WhereTheCornerButtonsSit}"
                            AutomationProperties.AutomationId="WhereTheCornerButtonsSit" />
 
                 <!-- ============================================ music, manual -->
@@ -865,8 +865,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheMenusLoudnesses}"
-                              SelectedItem="{Binding TheMusicsLoudness}"
+                              ItemsSource="{Binding Look.TheMenusLoudnesses}"
+                              SelectedItem="{Binding Look.TheMusicsLoudness}"
                               DisplayMemberPath="InWords"
                               ToolTip="How loud the music plays behind the menu. See what it will look like plays it as the disc will."
                               AutomationProperties.AutomationId="MusicLoudness">
@@ -946,8 +946,8 @@
                     <ComboBox Grid.Column="1"
                               HorizontalAlignment="Left"
                               MinWidth="190"
-                              ItemsSource="{Binding TheMenusLoudnesses}"
-                              SelectedItem="{Binding TheSoundsLoudness}"
+                              ItemsSource="{Binding Look.TheMenusLoudnesses}"
+                              SelectedItem="{Binding Look.TheSoundsLoudness}"
                               DisplayMemberPath="InWords"
                               ToolTip="How loud the menu's own sounds are, for moving to a button and for pressing one."
                               AutomationProperties.AutomationId="SoundsLoudness">

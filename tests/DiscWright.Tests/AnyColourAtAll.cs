@@ -62,7 +62,7 @@ public class AnyColourAtAll
 
     [Theory]
     [InlineData("AnyBackgroundColour", "PickAnyBackgroundColour", "BackgroundColourText", "TheColoursOffered")]
-    [InlineData("AnyInk", "PickAnyInk", "MenuInkText", "TheInksOffered")]
+    [InlineData("AnyInk", "PickAnyInk", "Look.MenuInkText", "TheInksOffered")]
     public void Each_row_of_swatches_ends_with_one_that_opens_the_dialog_for_its_own_box(
         string id, string click, string box, string swatches)
     {
