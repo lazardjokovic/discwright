@@ -33,7 +33,7 @@ public sealed class TheNotices : INotifyPropertyChanged
         nameof(MakeADisc.WhoWearsTheSameName),
         nameof(MakeADisc.WhatDidNotComeBack),
         nameof(MakeADisc.WhyThatMatters),
-        nameof(MakeADisc.AboutTheDiscInTheDrive),
+        nameof(Areas.TheDrives.AboutTheDiscInTheDrive),
         nameof(MakeADisc.Worry),
     ];
 

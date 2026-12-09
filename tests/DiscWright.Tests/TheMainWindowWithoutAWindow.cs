@@ -130,7 +130,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("A Game", 1000));
         Assert.True(window.CanStartAgain);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // StartAgain refuses while something is running, so a button left lit
@@ -947,7 +947,7 @@ public class TheMainWindowWithoutAWindow
         ABuilderThatWaits waits = new();
         MakeADisc window = New(drives: drive, builder: waits);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.Equal("CD", window.Medium.Key);
 
         window.OutputFolder = @"C:\out";
@@ -961,7 +961,7 @@ public class TheMainWindowWithoutAWindow
         // going in would otherwise move the size the window is describing out
         // from under a run of the old one.
         drive.NowHolds(9, true, 2_297_888);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.Equal("CD", window.Medium.Key);
 
@@ -969,7 +969,7 @@ public class TheMainWindowWithoutAWindow
         await building;
 
         // And the moment it is over, the drives decide again.
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.Equal("DVD5", window.Medium.Key);
     }
 
@@ -1001,7 +1001,7 @@ public class TheMainWindowWithoutAWindow
 
         Assert.True(window.NothingIsRunning);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
         // Adding a game to a disc part way through being written, or pointing
@@ -1147,7 +1147,7 @@ public class TheMainWindowWithoutAWindow
         window.OpenThis(AReopenedDisc());
         Assert.Equal(Media.Dvd9, window.Medium);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // The size it was saved with was somebody's answer once, so the
         // drives only comment on it. Without this the next disc to go in or
@@ -1162,7 +1162,7 @@ public class TheMainWindowWithoutAWindow
 
         window.OpenThis(AReopenedDisc() with { Medium = null });
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // A project saved on automatic chose nothing, so a disc in the drive
         // is still the best answer.
@@ -1879,16 +1879,16 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new TwoDrives());
 
-        Assert.Empty(window.Drives);
+        Assert.Empty(window.InTheDrives.Drives);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        Assert.Equal(["D:", "E:"], window.Drives.Select(each => each.Drive));
+        Assert.Equal(["D:", "E:"], window.InTheDrives.Drives.Select(each => each.Drive));
 
         // Nothing chosen is the right start. A machine with one writer has no
         // question to answer, and asking somebody to pick the only drive they
         // own is a decision shaped like a chore.
-        Assert.Null(window.TheDrive);
+        Assert.Null(window.InTheDrives.TheDrive);
     }
 
     [Fact]
@@ -1900,7 +1900,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard1872;
         window.Work.PropertyChanged += heard1872;
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // A CD in the drive settles the size on its own, behind the setter so
         // that it does not count as a person choosing. The dropdown still has
@@ -1914,8 +1914,8 @@ public class TheMainWindowWithoutAWindow
     public async Task Keeps_the_chosen_drive_when_the_window_drops_it_as_the_list_is_replaced()
     {
         MakeADisc window = New(drives: new TwoDrives());
-        await window.LookAtTheDrives();
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
+        await window.InTheDrives.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
         // What the real picker does. It is bound two ways to the drive and
         // to the list, and a fresh look hands it fresh records, none equal to
@@ -1926,17 +1926,17 @@ public class TheMainWindowWithoutAWindow
         // in.
         PropertyChangedEventHandler heard1898 = (_, what) =>
         {
-            if (what.PropertyName == nameof(MakeADisc.Drives))
+            if (what.PropertyName == nameof(TheDrives.Drives))
             {
-                window.TheDrive = null;
+                window.InTheDrives.TheDrive = null;
             }
         };
         window.PropertyChanged += heard1898;
         window.Work.PropertyChanged += heard1898;
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        Assert.Equal("E:", window.TheDrive?.Drive);
+        Assert.Equal("E:", window.InTheDrives.TheDrive?.Drive);
     }
 
     [Fact]
@@ -1945,16 +1945,16 @@ public class TheMainWindowWithoutAWindow
         ADriveHolding one = new(3, true, 359_847);
         MakeADisc window = New(drives: one);
 
-        await window.LookAtTheDrives();
-        window.TheDrive = window.Drives[0];
+        await window.InTheDrives.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives[0];
 
         one.NowHolds(0, false, 0);
         one.Vanish();
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // The slim writer here lives on a USB cable, and a drive that is not
         // there is not a choice.
-        Assert.Null(window.TheDrive);
+        Assert.Null(window.InTheDrives.TheDrive);
     }
 
     [Fact]
@@ -1963,16 +1963,16 @@ public class TheMainWindowWithoutAWindow
         ADriveHolding one = new(0, false, 0);
         MakeADisc window = New(drives: one);
 
-        await window.LookAtTheDrives();
-        window.TheDrive = window.Drives[0];
-        Assert.False(window.TheDrive!.Ready);
+        await window.InTheDrives.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives[0];
+        Assert.False(window.InTheDrives.TheDrive!.Ready);
 
         one.NowHolds(3, true, 359_847);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Kept by letter rather than by the record, because what is in a drive
         // has almost certainly changed since it was picked.
-        Assert.True(window.TheDrive!.Ready);
+        Assert.True(window.InTheDrives.TheDrive!.Ready);
     }
 
     [Fact]
@@ -1983,8 +1983,8 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("Hollow Knight", 1000));
 
-        await window.LookAtTheDrives();
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
+        await window.InTheDrives.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
         await window.BurnIt(
             @"C:\out\A GAME.iso",
@@ -2001,14 +2001,14 @@ public class TheMainWindowWithoutAWindow
         ATrayThatNeedsAPush tray = new();
         MakeADisc window = New(drives: new TwoDrives(), tray: tray);
 
-        await window.LookAtTheDrives();
-        Assert.StartsWith("D: and E:", window.AboutTheTray, StringComparison.Ordinal);
+        await window.InTheDrives.LookAtTheDrives();
+        Assert.StartsWith("D: and E:", window.InTheDrives.AboutTheTray, StringComparison.Ordinal);
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
-        await window.LookAtTheDrives();
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
+        await window.InTheDrives.LookAtTheDrives();
 
         // A sentence about the drive somebody is not using is noise.
-        Assert.Equal("E: needs the tray pushed in", window.AboutTheTray);
+        Assert.Equal("E: needs the tray pushed in", window.InTheDrives.AboutTheTray);
     }
 
     // --------------------------------------------- the disc that is in there
@@ -2021,13 +2021,13 @@ public class TheMainWindowWithoutAWindow
         // Before anything is asked, the default is the old one for everybody.
         Assert.Equal("DVD5", window.Medium.Key);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // A 700 MB disc in the tray planned as one 4.7 GB disc is how a set
         // came to be built as a single disc nothing would fit on.
         Assert.Equal("CD", window.Medium.Key);
-        Assert.Equal(string.Empty, window.AboutTheDiscInTheDrive);
-        Assert.False(window.TheDiscIsADifferentSize);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.False(window.InTheDrives.TheDiscIsADifferentSize);
     }
 
     [Fact]
@@ -2036,11 +2036,11 @@ public class TheMainWindowWithoutAWindow
         ADriveHolding drive = new(3, true, 359_847);
         MakeADisc window = New(drives: drive);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.Equal("CD", window.Medium.Key);
 
         drive.NowHolds(9, true, 2_298_496);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Still nobody has chosen a size, so taking a CD out and putting a DVD
         // in is still the drives answering the question.
@@ -2055,7 +2055,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("Big", 1_000_000_000));
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.Equal("CD", window.Medium.Key);
 
         // A gigabyte will not go on a CD at all, and the box that would cut
@@ -2064,7 +2064,7 @@ public class TheMainWindowWithoutAWindow
         string onACd = window.WhatItWillMake;
 
         drive.NowHolds(9, true, 2_298_496);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.Equal("DVD5", window.Medium.Key);
 
@@ -2085,7 +2085,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("Big", 1_000_000_000));
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         List<string?> told = [];
         PropertyChangedEventHandler heard2060 = (_, what) => told.Add(what.PropertyName);
@@ -2093,7 +2093,7 @@ public class TheMainWindowWithoutAWindow
         window.Work.PropertyChanged += heard2060;
 
         drive.NowHolds(9, true, 2_298_496);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Asking the properties is not enough. Nothing asks them twice: the
         // red line and the count of discs are drawn once and redrawn only
@@ -2110,7 +2110,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
 
         window.Medium = Media.Bd25;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Somebody planning a Blu-ray with last week's CD still in the drive
         // is doing something perfectly ordinary.
@@ -2123,12 +2123,12 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
 
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        Assert.True(window.TheDiscIsADifferentSize);
+        Assert.True(window.InTheDrives.TheDiscIsADifferentSize);
         Assert.Equal(
             "The disc in D: is a CD-RW, and this is being built for DVD5 4.7 GB.",
-            window.AboutTheDiscInTheDrive);
+            window.InTheDrives.AboutTheDiscInTheDrive);
     }
 
     [Fact]
@@ -2136,14 +2136,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
 
-        await window.LookAtTheDrives();
-        Assert.Equal(string.Empty, window.AboutTheDiscInTheDrive);
+        await window.InTheDrives.LookAtTheDrives();
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheDiscInTheDrive);
 
         window.Medium = Media.Bd50;
 
         // Without looking at a drive again, because the disc has not moved and
         // asking one is not free.
-        Assert.True(window.TheDiscIsADifferentSize);
+        Assert.True(window.InTheDrives.TheDiscIsADifferentSize);
     }
 
     [Fact]
@@ -2159,7 +2159,7 @@ public class TheMainWindowWithoutAWindow
 
         Assert.True(window.CanStartAgain);
         window.StartAgain();
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // A new disc is a new question.
         Assert.Equal("CD", window.Medium.Key);
@@ -2170,10 +2170,10 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(0, false, 0));
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.Equal("DVD5", window.Medium.Key);
-        Assert.Equal(string.Empty, window.AboutTheDiscInTheDrive);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheDiscInTheDrive);
     }
 
     // ------------------------------------------- an amber line, put aside with its cross
@@ -2183,33 +2183,33 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        string said = window.AboutTheDiscInTheDrive;
+        string said = window.InTheDrives.AboutTheDiscInTheDrive;
         Assert.NotEmpty(said);
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
-        window.Notices.PutAside(nameof(MakeADisc.AboutTheDiscInTheDrive));
+        window.Notices.PutAside(nameof(TheDrives.AboutTheDiscInTheDrive));
 
         // Hidden, and only hidden: what it says is still what it says, and
         // nothing that reads it to decide anything sees a difference.
-        Assert.False(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
-        Assert.Equal(said, window.AboutTheDiscInTheDrive);
-        Assert.True(window.TheDiscIsADifferentSize);
+        Assert.False(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
+        Assert.Equal(said, window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.True(window.InTheDrives.TheDiscIsADifferentSize);
 
         // Another look at the same disc says the same thing, and stays hidden.
-        await window.LookAtTheDrives();
-        Assert.False(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        await window.InTheDrives.LookAtTheDrives();
+        Assert.False(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
         // Something else to say, and it is back.
         window.Medium = Media.Bd25;
-        Assert.NotEqual(said, window.AboutTheDiscInTheDrive);
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.NotEqual(said, window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
         // And going back to the first words is a second time, not the first.
         window.Medium = Media.Dvd5;
-        Assert.Equal(said, window.AboutTheDiscInTheDrive);
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.Equal(said, window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
     }
 
     [Fact]
@@ -2220,15 +2220,15 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Hollow Knight", 1000));
         window.Label = new string([(char)0x0414, (char)0x0430, (char)0x043d, (char)0x043d, (char)0x044b, (char)0x0435]);
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.True(window.Notices[nameof(MakeADisc.Worry)]);
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
         window.Notices.PutAside(nameof(MakeADisc.Worry));
 
         Assert.False(window.Notices[nameof(MakeADisc.Worry)]);
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
         // A line with nothing to say is not shown, and putting it aside does
         // nothing that comes back to bite: once it has words, it shows them.
@@ -2247,16 +2247,16 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
         window.Add(AGame("A Game", 1000));
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        window.Notices.PutAside(nameof(MakeADisc.AboutTheDiscInTheDrive));
-        Assert.False(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        window.Notices.PutAside(nameof(TheDrives.AboutTheDiscInTheDrive));
+        Assert.False(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
 
         window.StartAgain();
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        Assert.True(window.Notices[nameof(MakeADisc.AboutTheDiscInTheDrive)]);
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
     }
 
     [Fact]
@@ -2264,12 +2264,12 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
         window.Medium = Media.Dvd5;
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         List<string?> told = [];
         window.Notices.PropertyChanged += (_, about) => told.Add(about.PropertyName);
 
-        window.Notices.PutAside(nameof(MakeADisc.AboutTheDiscInTheDrive));
+        window.Notices.PutAside(nameof(TheDrives.AboutTheDiscInTheDrive));
         Assert.Equal(["Item[]"], told);
 
         told.Clear();
@@ -2323,19 +2323,19 @@ public class TheMainWindowWithoutAWindow
         OnlyOneOfThemShuts tray = new();
         MakeADisc window = New(drives: new TwoDrives(), tray: tray);
 
-        await window.LookAtTheDrives();
-        Assert.Equal("E: needs the tray pushed in", window.AboutTheTray);
+        await window.InTheDrives.LookAtTheDrives();
+        Assert.Equal("E: needs the tray pushed in", window.InTheDrives.AboutTheTray);
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "D:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "D:");
 
         // D: shuts its own tray, so there is nobody to keep in the room. Left
         // over from the drive chosen a moment ago, this would have somebody
         // standing by a drive that is never going to ask for them.
-        Assert.Equal(string.Empty, window.AboutTheTray);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheTray);
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
-        Assert.Equal("E: needs the tray pushed in", window.AboutTheTray);
+        Assert.Equal("E: needs the tray pushed in", window.InTheDrives.AboutTheTray);
     }
 
     [Fact]
@@ -2344,14 +2344,14 @@ public class TheMainWindowWithoutAWindow
         OnlyOneOfThemShuts tray = new();
         MakeADisc window = New(drives: new TwoDrives(), tray: tray);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Every drive worth asking is asked once, while the window is not
         // waiting on it.
         Assert.Equal(["D:", "E:"], tray.Asked);
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "D:");
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "D:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
         // Choosing is a click, and a drive that has spun down takes seconds
         // to answer. Whether a drive can shut its own tray is about the
@@ -2365,19 +2365,20 @@ public class TheMainWindowWithoutAWindow
         OnlyOneOfThemShuts tray = new();
         MakeADisc window = New(drives: new TwoDrives(), tray: tray);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         List<string?> told = [];
         PropertyChangedEventHandler heard2338 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard2338;
         window.Work.PropertyChanged += heard2338;
+        window.InTheDrives.PropertyChanged += heard2338;
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "D:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "D:");
 
         // The warning and the tooltip that carries the reason both move, and
         // a binding never told stays on the sentence before last.
-        Assert.Contains(nameof(MakeADisc.AboutTheTray), told);
-        Assert.Contains(nameof(MakeADisc.WhatTheDrivesAreDoing), told);
+        Assert.Contains(nameof(TheDrives.AboutTheTray), told);
+        Assert.Contains(nameof(TheDrives.WhatTheDrivesAreDoing), told);
     }
 
     /// <summary>One drive, with whatever is said to be in it at the moment.</summary>
@@ -2446,7 +2447,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADvdAndAUsedCd());
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         window.Medium = Media.Cd;
 
         // The reported case. A used CD-RW in the other drive was the size
@@ -2454,9 +2455,9 @@ public class TheMainWindowWithoutAWindow
         // would actually take the burn held a DVD.
         Assert.Equal(
             "The disc in D: is a DVD-R, and this is being built for CD-R 700 MB.",
-            window.AboutTheDiscInTheDrive);
+            window.InTheDrives.AboutTheDiscInTheDrive);
 
-        Assert.True(window.TheDiscIsADifferentSize);
+        Assert.True(window.InTheDrives.TheDiscIsADifferentSize);
     }
 
     [Fact]
@@ -2464,24 +2465,49 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADvdAndAUsedCd());
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         window.Medium = Media.Cd;
-        Assert.Contains("D:", window.AboutTheDiscInTheDrive, StringComparison.Ordinal);
+        Assert.Contains("D:", window.InTheDrives.AboutTheDiscInTheDrive, StringComparison.Ordinal);
 
         List<string?> told = [];
         PropertyChangedEventHandler heard2437 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard2437;
         window.Work.PropertyChanged += heard2437;
+        window.InTheDrives.PropertyChanged += heard2437;
 
-        window.TheDrive = window.Drives.First(each => each.Drive == "E:");
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
 
         // E: holds a CD-RW and a CD is what is being built for, so there is
         // nothing left to say. Said about the drive somebody is not using,
         // this sentence is noise, and left over from the drive they were
         // using a moment ago it is worse than noise.
-        Assert.Equal(string.Empty, window.AboutTheDiscInTheDrive);
-        Assert.False(window.TheDiscIsADifferentSize);
-        Assert.Contains(nameof(MakeADisc.AboutTheDiscInTheDrive), told);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.False(window.InTheDrives.TheDiscIsADifferentSize);
+        Assert.Contains(nameof(TheDrives.AboutTheDiscInTheDrive), told);
+    }
+
+    [Fact]
+    public async Task Choosing_a_drive_tells_the_amber_lines_to_look_again()
+    {
+        // Found by a planted fault on 9 December 2026, when the drives moved
+        // into their own area. The line about the disc in the drive is an
+        // amber one, and an amber line put aside comes back once its words
+        // change. Every other change that moves it also makes the plan again,
+        // which looks at the amber lines anyway, so losing the look after
+        // the drives spoke went unseen. Choosing a drive makes no plan, so
+        // here the window would have gone on hiding a line with new words.
+        MakeADisc window = New(drives: new ADvdAndAUsedCd());
+        await window.InTheDrives.LookAtTheDrives();
+        window.Medium = Media.Cd;
+        Assert.True(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
+
+        List<string?> told = [];
+        window.Notices.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+
+        window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
+
+        Assert.False(window.Notices[nameof(TheDrives.AboutTheDiscInTheDrive)]);
+        Assert.Contains("Item[]", told);
     }
 
     [Fact]
@@ -2490,12 +2516,12 @@ public class TheMainWindowWithoutAWindow
         ATrayThatNeedsAPush tray = new();
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847), tray: tray);
 
-        Assert.Equal(string.Empty, window.AboutTheTray);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheTray);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Told afterwards is told to an empty chair.
-        Assert.Equal("D: needs the tray pushed in", window.AboutTheTray);
+        Assert.Equal("D: needs the tray pushed in", window.InTheDrives.AboutTheTray);
         Assert.Equal(["D:"], tray.Asked);
     }
 
@@ -2504,9 +2530,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
-        Assert.Equal(string.Empty, window.AboutTheTray);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheTray);
     }
 
     [Fact]
@@ -2514,14 +2540,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // It read ". Every disc has to come out to be checked..." under the
         // answer: a full stop joined to nothing, a space after it, and a
         // paragraph warning about a tray that is perfectly fine.
         Assert.Equal(
             "Leave this alone and DiscWright works it out, and asks only if there is something to ask.",
-            window.WhatTheDrivesAreDoing);
+            window.InTheDrives.WhatTheDrivesAreDoing);
     }
 
     [Fact]
@@ -2529,7 +2555,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847), tray: new ATrayThatNeedsAPush());
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // Whole, and joined exactly as it is joined. Contains() let a fault
         // that ran the two paragraphs into one line straight through: the
@@ -2539,7 +2565,7 @@ public class TheMainWindowWithoutAWindow
             "Leave this alone and DiscWright works it out, and asks only if there is something to ask."
                 + "\n\nD: needs the tray pushed in. Every disc has to come out to be checked after "
                 + "it is written, so this will stop and wait for you to push it back in.",
-            window.WhatTheDrivesAreDoing);
+            window.InTheDrives.WhatTheDrivesAreDoing);
     }
 
     [Fact]
@@ -2548,10 +2574,10 @@ public class TheMainWindowWithoutAWindow
         ATrayThatNeedsAPush tray = new();
         MakeADisc window = New(drives: new ADriveHolding(0, false, 0), tray: tray);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.Empty(tray.Asked);
-        Assert.Equal(string.Empty, window.AboutTheTray);
+        Assert.Equal(string.Empty, window.InTheDrives.AboutTheTray);
     }
 
     // ------------------------------------ the guards a second press reaches
@@ -2876,13 +2902,13 @@ public class TheMainWindowWithoutAWindow
 
         MakeADisc window = New(drives: drive);
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         window.Medium = aimingAt == "CD" ? Media.Cd : Media.Dvd5;
 
-        Assert.Equal(amber, window.AboutTheDiscInTheDrive);
+        Assert.Equal(amber, window.InTheDrives.AboutTheDiscInTheDrive);
 
         // The ink it is drawn in follows the words, never separately.
-        Assert.Equal(amber.Length > 0, window.TheDiscIsADifferentSize);
+        Assert.Equal(amber.Length > 0, window.InTheDrives.TheDiscIsADifferentSize);
 
         // And erasing is offered only for something erasing would help.
         Assert.Equal(holding == "a used CD-RW", window.CanErase);
@@ -3943,7 +3969,7 @@ public class TheMainWindowWithoutAWindow
         // worth erasing, and one is all it takes.
         MakeADisc window = New(drives: new ADvdAndAUsedCd());
 
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.True(window.CanErase);
     }
@@ -4613,7 +4639,7 @@ public class TheMainWindowWithoutAWindow
 
             if (HearsOne)
             {
-                await Window!.LookAtTheDrives();
+                await Window!.InTheDrives.LookAtTheDrives();
             }
 
             AskedAfterTheLook = Drives.Asked;
@@ -5537,18 +5563,18 @@ public class TheMainWindowWithoutAWindow
     {
         ADriveHolding drive = new(3, true, 359_847);
         MakeADisc window = New(drives: drive);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // A blank one needs no erasing.
         Assert.False(window.CanErase);
 
         drive.NowHolds(3, false, 0);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.True(window.CanErase);
 
         // A pressed disc cannot be erased however much somebody wants it to.
         drive.NowHolds(1, false, 0);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
         Assert.False(window.CanErase);
     }
 
@@ -5557,7 +5583,7 @@ public class TheMainWindowWithoutAWindow
     {
         ADriveHolding drive = new(3, true, 359_847);
         MakeADisc window = New(drives: drive);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.False(window.CanErase);
 
@@ -5567,7 +5593,7 @@ public class TheMainWindowWithoutAWindow
         window.Work.PropertyChanged += heard5498;
 
         drive.NowHolds(3, false, 0);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // The property alone was already right. Nothing announced it, so the
         // button was judged once at startup with no drives yet and stayed
@@ -5714,7 +5740,7 @@ public class TheMainWindowWithoutAWindow
         hook = hook[..hook.IndexOf("return IntPtr.Zero", StringComparison.Ordinal)];
 
         Assert.Contains("if (message == ADeviceChanged)", hook, StringComparison.Ordinal);
-        Assert.Contains("_screen.LookAtTheDrives()", hook, StringComparison.Ordinal);
+        Assert.Contains("_screen.InTheDrives.LookAtTheDrives()", hook, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -5758,7 +5784,7 @@ public class TheMainWindowWithoutAWindow
     {
         AnEraserThatWorks eraser = new();
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -5771,7 +5797,7 @@ public class TheMainWindowWithoutAWindow
     {
         AnEraserThatCounts eraser = new();
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         List<double> bar = [];
         PropertyChangedEventHandler heard5708 = (_, what) =>
@@ -5795,7 +5821,7 @@ public class TheMainWindowWithoutAWindow
     public async Task Turns_something_nobody_expected_into_an_answer()
     {
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: new AnEraserThatFallsOver());
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         // No exception out of here. This is the shape of what reached Lazar
         // as "Attempt has been made to use a COM object that does not have a
@@ -5813,7 +5839,7 @@ public class TheMainWindowWithoutAWindow
     public async Task Stops_working_even_when_something_nobody_expected_happens()
     {
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: new AnEraserThatFallsOver());
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -5837,7 +5863,7 @@ public class TheMainWindowWithoutAWindow
         // it and a second press started the whole thing again underneath.
         AnEraserThatWorks eraser = new();
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         Assert.True(window.CanErase, "there is a used rewritable in the drive");
 
@@ -5866,7 +5892,7 @@ public class TheMainWindowWithoutAWindow
         // closing the question has to turn it all off again. Without this the
         // window sits working for ever over an erase nobody asked for.
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: new AnEraserThatWorks());
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         await window.EraseADisc(_ => Task.FromResult<Recorder?>(null));
 
@@ -5878,7 +5904,7 @@ public class TheMainWindowWithoutAWindow
     {
         AnEraserThatWorks eraser = new();
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         await window.EraseADisc(_ => Task.FromResult<Recorder?>(null));
 
@@ -5893,7 +5919,7 @@ public class TheMainWindowWithoutAWindow
     {
         AnEraserThatWorks eraser = new();
         MakeADisc window = New(drives: new ADriveHolding(1, false, 0), eraser: eraser);
-        await window.LookAtTheDrives();
+        await window.InTheDrives.LookAtTheDrives();
 
         await window.EraseADisc(could => Task.FromResult<Recorder?>(could.Count > 0 ? could[0] : null));
 

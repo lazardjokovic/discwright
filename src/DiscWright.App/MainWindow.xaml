@@ -991,7 +991,7 @@
                             AutomationProperties.Name="Hide this until it says something else"
                             AutomationProperties.AutomationId="PutAsideAboutTheDiscInTheDrive" />
                     <TextBlock TextWrapping="Wrap"
-                               Text="{Binding AboutTheDiscInTheDrive}"
+                               Text="{Binding InTheDrives.AboutTheDiscInTheDrive}"
                                AutomationProperties.AutomationId="AboutTheDiscInTheDrive">
                         <!-- The style goes here and not in Resources, and there is
                              no Style attribute as well. An implicit style sitting
@@ -1002,7 +1002,7 @@
                         <TextBlock.Style>
                             <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding TheDiscIsADifferentSize}" Value="True">
+                                    <DataTrigger Binding="{Binding InTheDrives.TheDiscIsADifferentSize}" Value="True">
                                         <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -1134,9 +1134,9 @@
                      whether the run needs a hand at all. -->
                 <TextBlock Style="{StaticResource Step}" Margin="0,16,0,6" Text="WHICH DRIVE" />
                 <Grid>
-                    <ComboBox ItemsSource="{Binding Drives}"
-                              SelectedItem="{Binding TheDrive}"
-                              ToolTip="{Binding WhatTheDrivesAreDoing}"
+                    <ComboBox ItemsSource="{Binding InTheDrives.Drives}"
+                              SelectedItem="{Binding InTheDrives.TheDrive}"
+                              ToolTip="{Binding InTheDrives.WhatTheDrivesAreDoing}"
                               IsEnabled="{Binding NothingIsRunning}"
                               AutomationProperties.AutomationId="WhichDrive">
                     <!-- A row answers to whatever is in it prints as, and a
@@ -1164,7 +1164,7 @@
                                IsHitTestVisible="False"
                                Opacity="{Binding NothingIsRunning, Converter={StaticResource HeldBack}}"
                                Text="Whichever one is ready"
-                               Visibility="{Binding TheDrive, Converter={StaticResource WhenNothing}}"
+                               Visibility="{Binding InTheDrives.TheDrive, Converter={StaticResource WhenNothing}}"
                                AutomationProperties.AutomationId="NoDriveChosen" />
                 </Grid>
 

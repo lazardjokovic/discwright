@@ -49,7 +49,8 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | Artwork: icon, background, cover, disc face, the menu's font file | `Areas/TheArtwork` | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
 | Music, sounds, the manual and extras | `Areas/TheMusicAndExtras` | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |
 | The blanks somebody owns, and the line under the size | `Areas/TheBlanksOwned` | `MainWindow`, More options and the size | `TheBlanksSomebodyHas` |
-| Drives, burning and erasing | `MakeADisc` and `SettlingOnADrive`, until it moves | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `ErasingADiscOnItsOwn` |
+| The drives as the window sees them: which writer, what is in it, the trays | `Areas/TheDrives` | `MainWindow`, Which drive and the line under the size | `TheDiscThatIsActuallyIn`, `WhatTheDrivesMeanToTheWindow`, `TheMainWindowWithoutAWindow` |
+| Burning and erasing | `MakeADisc` and `SettlingOnADrive`, until it moves | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `ErasingADiscOnItsOwn` |
 | Building, sets, stopping, checking the disc | `MakeADisc`, until it moves | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
 | The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
 | Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |

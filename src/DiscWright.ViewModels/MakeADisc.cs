@@ -93,7 +93,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     private PlannedBuild? _whatItWouldMake;
 
     private AChoiceFromTheBlanks? _fromTheBlanks;
-    private bool _lookingAtTheDrives;
 
     /// <summary>Whether the last look worked out a set of discs at all.</summary>
     /// <remarks>
@@ -102,36 +101,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// redraws a button.
     /// </remarks>
     private bool _thePlanIsSound;
-    private Recorder? _theDrive;
-    private IReadOnlyList<Recorder> _lastSeen = [];
-
-    /// <summary>
-    /// The drive that holds the disc just written, until a look at the drives
-    /// finds it empty or holding a blank.
-    /// </summary>
-    /// <remarks>
-    /// A disc just written is read only, so the line under the size said "The
-    /// disc in D: is a DVD-ROM, read only" the moment a burn had gone well,
-    /// in amber, about the very disc the window had just made. The owner saw
-    /// it after the real three-DVD set on 25 November 2026. That disc is not
-    /// a blank somebody has put in by mistake, so it is not worth a word.
-    /// </remarks>
-    private string? _justWritten;
 
     private TheNotices? _notices;
 
-    /// <summary>
-    /// What each drive said about shutting its own tray, by letter.
-    /// </summary>
-    /// <remarks>
-    /// Remembered because the answer costs a call to the drive and belongs
-    /// nowhere near the thread the window is drawn on, and because it is
-    /// about the drive rather than about the disc in it: D: shuts its own
-    /// tray and the Blu-ray writer here never does, whatever is loaded.
-    /// Keeping it means choosing a different drive can narrow the warning
-    /// straight away instead of waiting for the next disc to go in.
-    /// </remarks>
-    private Dictionary<string, bool> _traysThatShut = new(StringComparer.OrdinalIgnoreCase);
     private DiscOptions _options = new();
     private ReadOnlyObservableCollection<GameFolder>? _view;
 
@@ -165,6 +137,16 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         _machine = machine;
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
+        InTheDrives = new TheDrives(
+            machine.Drives,
+            machine.Tray,
+            Work,
+            () => _medium,
+            () => _theSizeWasChosen || _theSizeFollowsWhatIsOnIt,
+            TheDrivesSay,
+            () => Tell(nameof(CanErase)),
+            Reconsider,
+            TheDrivesSaid);
         Blanks = new TheBlanksOwned(machine.Blanks, () => Medium, () => _discsItWillTake, Reconsider);
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
@@ -237,6 +219,37 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// see <see cref="TheBlanksOwned"/>.
     /// </summary>
     public TheBlanksOwned Blanks { get; }
+
+    /// <summary>
+    /// The drives as the window sees them. An area of its own; see
+    /// <see cref="TheDrives"/>.
+    /// </summary>
+    public TheDrives InTheDrives { get; }
+
+    /// <summary>
+    /// The size the discs in the drives suggest, taken while nobody has
+    /// settled one. Not through the setter, which would count as a person
+    /// choosing and stop the drives mattering ever again.
+    /// </summary>
+    private void TheDrivesSay(Medium found)
+    {
+        _medium = found;
+        Tell(nameof(Medium));
+        Tell(nameof(TheSizeChosen));
+    }
+
+    /// <summary>
+    /// After the drives said something: the line about the disc in the
+    /// drive is an amber one, and is looked at again as the screen's own
+    /// are, the moment it changes.
+    /// </summary>
+    private void TheDrivesSaid(string name)
+    {
+        if (_notices is not null && TheNotices.Names.Contains(name))
+        {
+            _notices.Look();
+        }
+    }
 
     /// <summary>The games, in the order they were added.</summary>
     /// <remarks>
@@ -314,15 +327,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // The row of the list under it moves as well, and a dropdown only
             // redraws for a property it was told about.
             Tell(nameof(TheSizeChosen));
-            SayWhatIsInTheDrives();
+            InTheDrives.SayWhatIsInTheDrives();
         }
     }
-
-    /// <summary>
-    /// What the discs in the drives have to say about that size, or nothing
-    /// when they have nothing to say.
-    /// </summary>
-    public string AboutTheDiscInTheDrive { get; private set; } = string.Empty;
 
     /// <summary>
     /// Whether there is anything to preview.
@@ -539,269 +546,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public AQuestion? WhatThePreviewAsks(int menus) => WhatAPreviewAsks.For(_whatItWouldMake, menus);
 
     public string ThisBuild => _machine.ThisBuild;
-
-    /// <summary>
-    /// Every writer on the machine, as of the last look.
-    /// </summary>
-    /// <remarks>
-    /// For choosing one BEFORE pressing burn. Being asked in the middle of a
-    /// burn is being asked at the worst moment: the question arrives after
-    /// somebody has walked away, and on a machine with two writers the answer
-    /// decides whether the run needs a hand at all.
-    /// </remarks>
-    public IReadOnlyList<Recorder> Drives { get; private set; } = [];
-
-    /// <summary>
-    /// The one to write to, or nothing to let it work that out.
-    /// </summary>
-    /// <remarks>
-    /// Nothing is the right default. A machine with one writer has no question
-    /// to answer, and asking somebody to pick the only drive they own is a
-    /// decision shaped like a chore.
-    /// </remarks>
-    public Recorder? TheDrive
-    {
-        get => _theDrive;
-        set
-        {
-            _theDrive = value;
-            Tell(nameof(TheDrive));
-            SayWhatTheTraysNeed();
-
-            // The sentence under the size is about the drive being written
-            // to, so choosing a different drive asks it again. Off what was
-            // last seen rather than off the drives themselves: this is the
-            // thread the window is drawn on, and asking a drive that has
-            // spun down costs seconds of a window that has stopped moving.
-            SayWhatIsInTheDrives();
-        }
-    }
-
-    /// <summary>
-    /// What is worth saying about trays, or nothing when no drive needs a hand.
-    /// </summary>
-    /// <remarks>
-    /// Said before anything is written, because the point of saying it is that
-    /// somebody can decide whether to stay in the room.
-    /// </remarks>
-    public string AboutTheTray { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// Whether what is in the drives is a different size from the one chosen.
-    /// </summary>
-    /// <remarks>
-    /// For the window to pick an ink with. It is a worry and never a refusal:
-    /// somebody planning a DVD with last week's CD still in the drive is doing
-    /// something perfectly ordinary, and the disc gets built for what was asked
-    /// for either way.
-    /// </remarks>
-    public bool TheDiscIsADifferentSize { get; private set; }
-
-    /// <summary>
-    /// Looks at what is in the drives, and takes the size from it while nobody
-    /// has chosen one.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Called when the window opens and whenever a disc goes in or comes out,
-    /// and nowhere else. Asking a drive is not free, and asking one on every
-    /// keystroke would spin a disc up to answer a question nobody asked.
-    /// </para>
-    /// <para>
-    /// <strong>Off the thread the window is drawn on.</strong> Asking two
-    /// drives with discs in them took thirteen seconds here, because a drive
-    /// that has spun down has to spin up to answer, and done in front of the
-    /// window that is thirteen seconds of nothing on screen at all. It was
-    /// exactly that on the first go at this.
-    /// </para>
-    /// <para>
-    /// <strong>It never overrules a person.</strong> The default was DVD5 for
-    /// everybody always, which is how a 700 MB disc in the tray came to be
-    /// planned as one 4.7 GB disc, so now it starts from what is actually
-    /// there. The moment somebody picks a size themselves, this stops moving
-    /// it and only comments.
-    /// </para>
-    /// </remarks>
-    public async Task LookAtTheDrives()
-    {
-        if (_lookingAtTheDrives)
-        {
-            return;
-        }
-
-        // NEVER WHILE A DRIVE IS AT WORK. Windows says a device changed every
-        // time a tray opens or a disc goes in, a burn's own included, and
-        // answering it asked every drive what it held while one of them was
-        // writing. The burning drive answered "this drive cannot write data
-        // discs" in the log of the owner's set on 2026-11-10, a second into
-        // writing disc 2, and two programs asking one busy drive is how the
-        // window froze that night. Remembered instead, and looked at once the
-        // work is done.
-        if (Work.IsWorking)
-        {
-            _aDiscMovedMeanwhile = true;
-            return;
-        }
-
-        _lookingAtTheDrives = true;
-
-        IReadOnlyList<Recorder> drives;
-        Dictionary<string, bool> shut;
-
-        try
-        {
-            // The trays are asked about out here too. Each answer costs a
-            // call to a drive, and doing it in front of the window is how the
-            // window came to take thirteen seconds to open.
-            //
-            // Every drive worth asking, not only the chosen one. Narrowing
-            // happens afterwards, where it is free, and asking about all of
-            // them is what lets choosing a different drive narrow to it
-            // without going near a drive again.
-            (drives, shut) = await Task.Run(() =>
-            {
-                IReadOnlyList<Recorder> found = _machine.Drives.All();
-
-                Dictionary<string, bool> said = new(StringComparer.OrdinalIgnoreCase);
-
-                foreach (Recorder drive in found.Where(each => each.Ready || each.ErasingWouldHelp))
-                {
-                    said[drive.Drive] = _machine.Tray.CanShutItsOwnTray(drive);
-                }
-
-                return (found, said);
-            });
-        }
-        catch (Exception)
-        {
-            // A drive that will not answer is not a reason to fail: the size
-            // simply stays whatever it was, which is where it started anyway.
-            return;
-        }
-        finally
-        {
-            _lookingAtTheDrives = false;
-        }
-
-        // What is on the window decides the size when that was asked for,
-        // and then a blank going into the tray is not a reason to move it.
-        if (WhatTheDrivesMean.TheSizeToStartFrom(
-                drives, _medium, _theSizeWasChosen || _theSizeFollowsWhatIsOnIt, Work.IsWorking)
-            is Medium found)
-        {
-            // Not through the setter, which would count as a person choosing
-            // and stop the drives mattering ever again.
-            _medium = found;
-            Tell(nameof(Medium));
-            Tell(nameof(TheSizeChosen));
-        }
-
-        SayWhatIsInTheDrives(drives);
-
-        // Remembered BEFORE the list is replaced, because replacing the list
-        // is what loses it. The picker is bound two ways to the drive and to
-        // the list, and a fresh look hands it a list of fresh records: a
-        // record is a photograph of a drive at a moment, so none of them is
-        // equal to the one that was picked, the picker finds its selection
-        // gone and writes null straight back into TheDrive. All of that
-        // happens inside the announcement below, before anything after it
-        // runs, which is how a drive chosen before a burn was forgotten the
-        // moment a blank went in. Measured with a window bound exactly this
-        // way: the setter was called with null during Tell(Drives) every
-        // time the list changed.
-        Recorder? chosen = _theDrive;
-
-        Drives = drives;
-        Tell(nameof(Drives));
-
-        // Whether there is anything to erase changes with them, and a button
-        // nobody tells about is judged once at startup, when there are no
-        // drives yet, and stays dead for the rest of the run.
-        Tell(nameof(CanErase));
-        Tell(nameof(WhatTheDrivesAreDoing));
-
-        if (chosen is not null)
-        {
-            // Through the setter, after the list, so that the choice is put
-            // back over whatever the picker did to it. The same drive again
-            // when it is still there, which is a fresher photograph of the
-            // drive somebody picked, and nothing when it has gone, because
-            // losing the drive changes the tray warning and the line about
-            // the disc in it, and the setter is what says all of that.
-            TheDrive = WhatTheDrivesMean.TheSameDriveAgain(chosen, drives);
-        }
-
-        _traysThatShut = shut;
-        SayWhatTheTraysNeed();
-
-        // Last, and the whole point of the ones above it. A disc swapped for
-        // a bigger one moves the size this is aiming at, and the size decides
-        // how many discs it will take, whether anything has to be cut and
-        // whether any of it fits at all. None of that was worked out again,
-        // so the window went on showing the answer to the question the
-        // previous disc had asked: "a set of 3 discs" over a drive now
-        // holding a DVD, and a refusal about a file too big for a disc it is
-        // no longer being written to.
-        //
-        // It is here rather than in the window because every path into this
-        // method is a drive changing, and a drive changing is exactly when
-        // all of it stops being true.
-        Reconsider();
-    }
-
-    /// <summary>
-    /// Works out the tray warning for the drive this would be written to.
-    /// </summary>
-    /// <remarks>
-    /// Off what the drives last said rather than off the drives, so it can
-    /// run on the thread the window is drawn on. Only drives that were asked
-    /// are in the question at all, so there is no drive to guess about: a
-    /// default either way would be a rule nothing could reach, and one of
-    /// them would have somebody standing by a drive that never wanted them.
-    /// </remarks>
-    private void SayWhatTheTraysNeed()
-    {
-        IReadOnlyList<Recorder> asking = WhatTheDrivesMean.TheOnesToAskAboutTrays(
-            _lastSeen, _traysThatShut, _theDrive?.Drive);
-
-        AboutTheTray = TheDiscsThatAreIn.WhatToSayAboutTheTray(
-            asking, drive => _traysThatShut[drive.Drive]) ?? string.Empty;
-
-        Tell(nameof(AboutTheTray));
-        Tell(nameof(WhatTheDrivesAreDoing));
-    }
-
-    private void SayWhatIsInTheDrives(IReadOnlyList<Recorder>? drives = null)
-    {
-        IReadOnlyList<Recorder> seen = drives ?? _lastSeen;
-
-        bool TheOneJustWritten(Recorder drive) =>
-            string.Equals(drive.Drive, _justWritten, StringComparison.OrdinalIgnoreCase);
-
-        // Only a fresh look can say the disc has gone: what was seen before
-        // the burn still has the blank in it.
-        if (drives is not null && _justWritten is not null
-            && drives.FirstOrDefault(TheOneJustWritten) is not Recorder { NothingInIt: false, MediaType: not 0, Blank: false })
-        {
-            _justWritten = null;
-        }
-
-        string said = TheDiscsThatAreIn.WhatIsWorthSaying(
-            _justWritten is null ? seen : [.. seen.Where(drive => !TheOneJustWritten(drive))],
-            _medium,
-            _theDrive?.Drive) ?? string.Empty;
-
-        if (drives is not null)
-        {
-            _lastSeen = drives;
-        }
-
-        AboutTheDiscInTheDrive = said;
-        TheDiscIsADifferentSize = said.Length > 0;
-
-        Tell(nameof(AboutTheDiscInTheDrive));
-        Tell(nameof(TheDiscIsADifferentSize));
-    }
 
     /// <summary>Everything that has an answer already.</summary>
     public DiscOptions Options
@@ -1502,35 +1246,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Everything worth knowing about the drives, for the picker to hover
-    /// with: what it does when nobody chooses, and any tray that needs a push.
-    /// </summary>
-    /// <remarks>
-    /// The tray warning had a line of its own and that was still a line, on a
-    /// window where every row was being counted. It belongs on the picker:
-    /// the warning is about a drive, the picker is where a drive is chosen,
-    /// and hovering it is where somebody already goes to ask what the drives
-    /// are doing.
-    ///
-    /// Nothing is lost by moving it. A burn stops and asks when a tray needs
-    /// a push, so the fact still reaches whoever is standing there, and this
-    /// is the part that reaches them beforehand.
-    /// </remarks>
-    public string WhatTheDrivesAreDoing =>
-        WhatTheDrivesMean.WhatThePickerSays(AboutTheTray, WhyTheTrayMatters);
-
-    /// <summary>
-    /// Why a tray that needs pushing matters, for the window to hover with.
-    /// </summary>
-    /// <remarks>
-    /// The warning itself is short enough not to wrap, because it has to be
-    /// read before an unattended run is started. This is the reason behind
-    /// it, which only has to be findable by somebody who wonders.
-    /// </remarks>
-    [SuppressMessage("Performance", "CA1822", Justification = "A binding cannot reach a static property.")]
-    public string WhyTheTrayMatters => TheDiscsThatAreIn.WhyTheTrayMatters;
-
-    /// <summary>
     /// Whether there is a disc that erasing would make usable, and nothing
     /// else going on.
     /// </summary>
@@ -1539,7 +1254,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// used rewritables wants them blank again, and until now the only way to
     /// erase one was to be half way through a burn and be asked.
     /// </remarks>
-    public bool CanErase => !Work.IsWorking && Drives.Any(each => each.ErasingWouldHelp);
+    public bool CanErase => !Work.IsWorking && InTheDrives.Drives.Any(each => each.ErasingWouldHelp);
 
     /// <summary>
     /// Erases a disc, and nothing else. No image, no burn, no set.
@@ -1636,27 +1351,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Tell(nameof(CanTakeSomethingOff));
             TellHowTheOrderCanChange();
             Tell(nameof(CanErase));
-            _aDiscMovedMeanwhile = false;
-            await LookAtTheDrives();
+            await InTheDrives.LookAgainNow();
         }
-    }
-
-    /// <summary>Whether a disc went in or out while something was running.</summary>
-    private bool _aDiscMovedMeanwhile;
-
-    /// <summary>
-    /// The look a run put off, once the run is over, and nothing when no disc
-    /// moved: a build that touched no drive must not spin one up afterwards.
-    /// </summary>
-    private async Task LookAgainIfADiscMovedMeanwhile()
-    {
-        if (!_aDiscMovedMeanwhile)
-        {
-            return;
-        }
-
-        _aDiscMovedMeanwhile = false;
-        await LookAtTheDrives();
     }
 
     /// <summary>What the last build produced, or null when none has.</summary>
@@ -2193,7 +1889,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Tell(nameof(CanStopTheBuild));
             Tell(nameof(HowTheStopWent));
             Tell(nameof(Made));
-            await LookAgainIfADiscMovedMeanwhile();
+            await InTheDrives.LookAgainIfADiscMovedMeanwhile();
         }
     }
 
@@ -2565,7 +2261,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         try
         {
             // A drive chosen in the window is the answer, so nothing is asked.
-            Recorder? onto = _theDrive is Recorder picked
+            Recorder? onto = InTheDrives.TheDrive is Recorder picked
                 ? TheDriveIn(await _settling.OnThatOne(
                     picked.Drive, _machine.HowBigIs(image), whichToErase, ct))
                 : TheDriveIn(await _settling.OnWhicheverIsReady(
@@ -2631,7 +2327,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             }
 
             Started();
-            await LookAgainIfADiscMovedMeanwhile();
+            await InTheDrives.LookAgainIfADiscMovedMeanwhile();
         }
     }
 
@@ -3078,7 +2774,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             // Once, before the first disc this run writes, and not at all
             // when the window already says which drive.
-            Recorder? drive = _theDrive is Recorder picked
+            Recorder? drive = InTheDrives.TheDrive is Recorder picked
                 ? TheDriveIn(await _settling.OnThatOne(
                     picked.Drive, _machine.HowBigIs(images[broughtForward]), whichToErase, ct))
                 : TheDriveIn(await _settling.OnWhicheverIsReady(
@@ -3199,7 +2895,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             TellHowTheBurnWent();
             Started();
-            await LookAgainIfADiscMovedMeanwhile();
+            await InTheDrives.LookAgainIfADiscMovedMeanwhile();
         }
     }
 
@@ -3301,9 +2997,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     private async Task HowTheDiscCameBack(Recorder onto, WhichDisc which, CancellationToken ct)
     {
-        // Written, and back in the drive: see _justWritten.
-        _justWritten = onto.Drive;
-        SayWhatIsInTheDrives();
+        // Written, and back in the drive: see TheDrives.JustWrittenTo.
+        InTheDrives.JustWrittenTo(onto.Drive);
 
         switch (await _reading.HowItCameOut(onto, which, Made, ct))
         {
@@ -4820,7 +4515,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         nameof(WhoWearsTheSameName) => WhoWearsTheSameName,
         nameof(WhatDidNotComeBack) => WhatDidNotComeBack,
         nameof(WhyThatMatters) => WhyThatMatters,
-        nameof(AboutTheDiscInTheDrive) => AboutTheDiscInTheDrive,
+        nameof(TheDrives.AboutTheDiscInTheDrive) => InTheDrives.AboutTheDiscInTheDrive,
         // With its figures, because the headline is the same for every name
         // Windows cannot show, and a different name is a different worry.
         nameof(Worry) => Worry is Refusal worry

@@ -332,7 +332,7 @@ public class TheWindowsMarkup
             .Descendants(Xaml + "ComboBox")
             .Single(each => IdOf(each) == "WhichDrive");
 
-        Assert.Equal("{Binding WhatTheDrivesAreDoing}", (string?)picker.Attribute("ToolTip"));
+        Assert.Equal("{Binding InTheDrives.WhatTheDrivesAreDoing}", (string?)picker.Attribute("ToolTip"));
     }
 
     [Fact]

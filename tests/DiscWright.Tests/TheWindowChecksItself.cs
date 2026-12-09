@@ -343,7 +343,7 @@ public class TheWindowChecksItself
         // Which drive, which is a choice but has no "put it back" that leaves
         // the window as it was: choosing none is its own state and the
         // warnings that follow it are different, not absent.
-        nameof(MakeADisc.TheDrive),
+        nameof(TheDrives.TheDrive),
 
         // Having the size chosen, which is a choice with no "put it back":
         // unticked, the size stays where it arrived and counts as chosen.
@@ -622,7 +622,7 @@ public class TheWindowChecksItself
                 desk => desk.Screen.Updating.CheckForANewVersion().GetAwaiter().GetResult()),
 
             33 => new("look at the drives again",
-                desk => desk.Screen.LookAtTheDrives().GetAwaiter().GetResult()),
+                desk => desk.Screen.InTheDrives.LookAtTheDrives().GetAwaiter().GetResult()),
 
             34 => new($"pick drive {row}, or none", desk => desk.PickTheDrive(row)),
 
@@ -1107,7 +1107,7 @@ public class TheWindowChecksItself
         }
 
         // The amber line and the ink it is drawn in have to agree.
-        if (screen.TheDiscIsADifferentSize != (screen.AboutTheDiscInTheDrive.Length > 0))
+        if (screen.InTheDrives.TheDiscIsADifferentSize != (screen.InTheDrives.AboutTheDiscInTheDrive.Length > 0))
         {
             return "The line about the disc in the drive and the colour it is drawn in disagree.";
         }
@@ -1360,9 +1360,9 @@ public class TheWindowChecksItself
         /// than the absence of one: the warnings that follow are different.
         /// </summary>
         internal void PickTheDrive(int which) =>
-            Screen.TheDrive = Screen.Drives.Count == 0 || which % (Screen.Drives.Count + 1) == 0
+            Screen.InTheDrives.TheDrive = Screen.InTheDrives.Drives.Count == 0 || which % (Screen.InTheDrives.Drives.Count + 1) == 0
                 ? null
-                : Screen.Drives[(which - 1) % Screen.Drives.Count];
+                : Screen.InTheDrives.Drives[(which - 1) % Screen.InTheDrives.Drives.Count];
 
         internal void EraseOne() =>
             Screen.EraseADisc(WhicheverCouldBeErased).GetAwaiter().GetResult();
