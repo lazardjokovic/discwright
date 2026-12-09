@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Menu;
@@ -158,7 +159,9 @@ public class TheSizeChosenForMe
         screen.Add(AGame("Small", 300 * Mb));
         screen.ChooseTheSizeForMe = true;
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard161 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard161;
+        screen.Work.PropertyChanged += heard161;
 
         screen.TakeOff(screen.WhatGoesOnIt[0]);
 
@@ -191,7 +194,9 @@ public class TheSizeChosenForMe
         MakeADisc screen = TheScreen();
         screen.Add(AGame("Small", 300 * Mb));
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard194 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard194;
+        screen.Work.PropertyChanged += heard194;
 
         screen.ChooseTheSizeForMe = true;
 
@@ -224,7 +229,9 @@ public class TheSizeChosenForMe
         MakeADisc screen = TheScreen();
         screen.ChooseTheSizeForMe = true;
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard227 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard227;
+        screen.Work.PropertyChanged += heard227;
 
         screen.OpenThis(new Reopened(
             new DiscProject("OPENED", [AGame("Small", 300 * Mb)], new DiscOptions(), Artwork: null, Extras: null, AddOns: []),

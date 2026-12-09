@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Xml.Linq;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
@@ -145,7 +146,9 @@ public class RenamingAGameOnTheList
         List<string> rowSaid = [];
         row.PropertyChanged += (_, moved) => rowSaid.Add(moved.PropertyName!);
         List<string> screenSaid = [];
-        screen.PropertyChanged += (_, moved) => screenSaid.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard148 = (_, moved) => screenSaid.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard148;
+        screen.Work.PropertyChanged += heard148;
 
         screen.BeginRenaming(row);
         screen.FinishRenaming(row, "Hollow Knight");

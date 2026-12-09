@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Xml.Linq;
 
 using DiscWright.Core;
@@ -288,7 +289,9 @@ public class TheFontsTogether
         List<string?> look = [];
         List<string?> said = [];
         screen.Look.PropertyChanged += (_, moved) => look.Add(moved.PropertyName);
-        screen.PropertyChanged += (_, moved) => said.Add(moved.PropertyName);
+        PropertyChangedEventHandler heard291 = (_, moved) => said.Add(moved.PropertyName);
+        screen.PropertyChanged += heard291;
+        screen.Work.PropertyChanged += heard291;
 
         switch (how)
         {

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 using DiscWright.Core;
@@ -139,7 +140,9 @@ public class TheDiscsOwnInTheCorner
         MakeADisc screen = TheScreen();
         screen.Look.DiscExtrasAsASmallButton = true;
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard142 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard142;
+        screen.Work.PropertyChanged += heard142;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.DiscManualAsASmallButton = true;
@@ -204,7 +207,9 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard207 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard207;
+        screen.Work.PropertyChanged += heard207;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.DiscsOwnAsSmallButtons = true;
@@ -219,7 +224,9 @@ public class TheDiscsOwnInTheCorner
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard222 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard222;
+        screen.Work.PropertyChanged += heard222;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
@@ -249,7 +256,9 @@ public class TheDiscsOwnInTheCorner
         // told goes on showing what it showed before.
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard252 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard252;
+        screen.Work.PropertyChanged += heard252;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(

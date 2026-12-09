@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -203,7 +204,9 @@ public class ThePartOfTheBackgroundKept
         MakeADisc screen = TheScreen(1520, 480);
         screen.Artwork.Background = @"C:\art\back.png";
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard206 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard206;
+        screen.Work.PropertyChanged += heard206;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
@@ -228,7 +231,9 @@ public class ThePartOfTheBackgroundKept
         MakeADisc screen = TheScreen(400, 100);
         screen.Artwork.Background = @"C:\art\banner.png";
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard231 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard231;
+        screen.Work.PropertyChanged += heard231;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
@@ -513,7 +518,9 @@ public class ThePartOfTheBackgroundKept
         MakeADisc screen = TheScreen(1520, 480);
         screen.Artwork.Background = @"C:\art\back.png";
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard516 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard516;
+        screen.Work.PropertyChanged += heard516;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.DragTheBackground(0.1, 0);

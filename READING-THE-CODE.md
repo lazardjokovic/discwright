@@ -55,6 +55,8 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `MainWindow`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |
 | Updating the app | `Areas/UpdatingThisCopy` | `MainWindow`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |
 
+One thing is shared and is not an area: **the work**, `TheWork`, beside `MakeADisc`. It holds whether something is running, what it says it is doing, how far it has got and what went wrong, because the window shows one run at a time in one bar and one line. The window binds to it as `Work.Doing`, and the parts that run things are handed it. Its tests are `TheWorkIsShared`.
+
 ## How a change is made
 
 - **Adding a feature:** find its row above. It goes in that area, its panel and its tests. If it belongs to no row, it is a new area: a folder under `Areas`, a panel, tests, and a row here. Nothing new goes into `MakeADisc` or `MainWindow`, and a test holds their sizes so they can only shrink.

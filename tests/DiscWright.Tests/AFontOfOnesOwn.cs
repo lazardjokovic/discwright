@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Buffers.Binary;
 using System.IO.Compression;
 
@@ -518,7 +519,9 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         MakeADisc screen = TheScreen(new FontsThatSay(null));
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard521 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard521;
+        screen.Work.PropertyChanged += heard521;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -540,7 +543,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         FontsThatSay fonts = new("It is not a TrueType, OpenType or WOFF font.");
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard543 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard543;
+        screen.Work.PropertyChanged += heard543;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -877,7 +882,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         TheseFontsAreInstalled installed = new(trajan, georgia);
         MakeADisc screen = TheScreen(fonts, installed: installed);
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard880 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard880;
+        screen.Work.PropertyChanged += heard880;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -934,7 +941,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         MakeADisc screen = TheScreen(fonts, installed: new TheseFontsAreInstalled(broken));
         screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard937 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard937;
+        screen.Work.PropertyChanged += heard937;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -967,7 +976,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         FontsThatSay fonts = new(null) { MakerSays = AFontForTheMenu.ItsMakerSaysNotToEmbedIt };
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard970 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard970;
+        screen.Work.PropertyChanged += heard970;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -991,7 +1002,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         FontsThatSay fonts = new(null) { Capitals = 0.6 };
         MakeADisc screen = TheScreen(fonts);
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard994 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard994;
+        screen.Work.PropertyChanged += heard994;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -1066,7 +1079,9 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         (MakeADisc screen, _, AnInstalledFont good, AnInstalledFont broken) = AScreenThatTurnedAFontAway();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard1069 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard1069;
+        screen.Work.PropertyChanged += heard1069;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -1093,7 +1108,9 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         (MakeADisc screen, _, _, _) = AScreenThatTurnedAFontAway();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard1096 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard1096;
+        screen.Work.PropertyChanged += heard1096;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -1112,7 +1129,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         (MakeADisc screen, FontsThatSay fonts, AnInstalledFont good, _) = AScreenThatTurnedAFontAway();
         int asked = fonts.Asked.Count;
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard1115 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard1115;
+        screen.Work.PropertyChanged += heard1115;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
@@ -1212,7 +1231,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         // From another, so that it is a change.
         screen.Look.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard1215 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard1215;
+        screen.Work.PropertyChanged += heard1215;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
@@ -1231,7 +1252,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         AMenuFont face = MenuFonts.All[which];
         screen.Look.TheMenusFont = face;
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard1234 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard1234;
+        screen.Work.PropertyChanged += heard1234;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
@@ -1252,7 +1275,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         screen.Artwork.TheInstalledFont = georgia;
         screen.Look.TheMenusFont = MenuFonts.All[(which + 1) % MenuFonts.All.Count];
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard1255 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard1255;
+        screen.Work.PropertyChanged += heard1255;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
@@ -1270,7 +1295,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         AnInstalledFont georgia = new("Georgia", @"C:\Windows\Fonts\georgia.ttf", false);
         MakeADisc screen = TheScreen(new FontsThatSay(null), installed: new TheseFontsAreInstalled(georgia));
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard1273 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard1273;
+        screen.Work.PropertyChanged += heard1273;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
@@ -1303,7 +1330,9 @@ public sealed class AFontOfOnesOwn : IDisposable
         screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Verdana);
         screen.Artwork.TheInstalledFont = georgia;
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard1306 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard1306;
+        screen.Work.PropertyChanged += heard1306;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 

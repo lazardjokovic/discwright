@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Platform;
@@ -50,7 +51,9 @@ public sealed class KeepingOnlyTheImage : IDisposable
     {
         MakeADisc screen = TheScreen(new ARemover());
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard53 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard53;
+        screen.Work.PropertyChanged += heard53;
 
         screen.OnlyTheImage = true;
 
@@ -110,7 +113,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         await screen.MakeIt();
 
         Assert.Equal([Path.Combine(Out, "disc")], remover.Asked);
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.False(screen.TheDiscFoldersWereKept);
 
         // The image first, and the folder only after it.
@@ -158,7 +161,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         await screen.MakeIt();
 
-        Assert.NotNull(screen.ItWentWrong);
+        Assert.NotNull(screen.Work.ItWentWrong);
         Assert.Empty(remover.Asked);
         Assert.True(screen.TheDiscFoldersWereKept);
     }
@@ -172,7 +175,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         await screen.MakeIt();
 
-        Assert.NotNull(screen.ItWentWrong);
+        Assert.NotNull(screen.Work.ItWentWrong);
         Assert.Empty(remover.Asked);
         Assert.Null(screen.WhatToSayOfWhatWasMade());
     }
@@ -187,7 +190,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         await screen.MakeIt();
 
         // The image is made and is what was asked for.
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.NotNull(screen.Made);
         Assert.True(screen.TheDiscFoldersWereKept);
         Assert.Contains(Path.Combine(Out, "disc"), screen.AboutTheImage, StringComparison.Ordinal);
@@ -233,7 +236,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         await screen.MakeIt();
 
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.True(screen.TheDiscFoldersWereKept);
     }
 

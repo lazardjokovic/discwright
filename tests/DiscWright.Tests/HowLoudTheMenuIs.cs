@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
@@ -351,7 +352,9 @@ public partial class HowLoudTheMenuIs
         screen.Look.TheMusicsLoudness = MenuLoudnesses.For(from);
         screen.Look.TheSoundsLoudness = MenuLoudnesses.For(from);
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard354 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard354;
+        screen.Work.PropertyChanged += heard354;
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Look.TheMusicsLoudness = MenuLoudnesses.For(step);
@@ -423,7 +426,9 @@ public partial class HowLoudTheMenuIs
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         ListedFile only = new("setup_hollow_knight.exe", 1000);
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard426 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard426;
+        screen.Work.PropertyChanged += heard426;
         screen.Look.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.OpenThis(new Reopened(

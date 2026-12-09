@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -88,7 +89,9 @@ public class TheNewsAfterOpening
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard91 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard91;
+        screen.Work.PropertyChanged += heard91;
 
         screen.OpenThis(Opened(gone: [@"C:\games\one"]));
 
@@ -103,7 +106,9 @@ public class TheNewsAfterOpening
         Assert.NotNull(screen.WhatDidNotComeBack);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard106 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard106;
+        screen.Work.PropertyChanged += heard106;
         screen.StartAgain();
 
         Assert.Null(screen.WhatDidNotComeBack);

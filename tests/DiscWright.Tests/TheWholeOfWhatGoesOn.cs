@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
@@ -200,7 +201,9 @@ public class TheWholeOfWhatGoesOn
             screen.HowMuchThatIs);
 
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard203 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard203;
+        screen.Work.PropertyChanged += heard203;
 
         screen.MusicAndExtras.Music = @"C:\music\tune.wav";
 
@@ -238,7 +241,7 @@ public class TheWholeOfWhatGoesOn
 
         Assert.Equal("{Binding HowMuchThatIs}", (string?)line.Attribute("Text"));
         Assert.Equal("{Binding HowMuchThatIs, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
-        Assert.Equal("{Binding IsWorking, Converter={StaticResource WhenNot}}", (string?)line.Parent!.Attribute("Visibility"));
+        Assert.Equal("{Binding Work.IsWorking, Converter={StaticResource WhenNot}}", (string?)line.Parent!.Attribute("Visibility"));
 
         List<string?> order = [.. window.Descendants().Select(Id).Where(each => each is "WhatItWillMake" or "HowMuchThatIs" or "Doing")];
 

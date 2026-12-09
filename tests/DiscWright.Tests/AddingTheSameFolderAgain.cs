@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.ViewModels;
 
@@ -234,7 +235,9 @@ public class AddingTheSameFolderAgain
         TakeOff(window, "patch_1.1.exe");
 
         List<string> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard237 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard237;
+        window.Work.PropertyChanged += heard237;
 
         window.PutBack(Assert.IsType<TheSameFolderAgain>(window.WhatIsMissingFrom(AGame(), [APatch("patch_1.1.exe")])));
 

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -215,7 +216,7 @@ public class BurningOneDiscAndWatchingIt
         // A quarter of an hour of the fake clock, said the whole way.
         Assert.Contains("waiting for E: to read the disc back in, 14 min 59 sec", watched.Said);
         Assert.Null(watched.Window.HowTheDiscCameOut);
-        Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, watched.Window.ItWentWrong?.Because);
+        Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, watched.Window.Work.ItWentWrong?.Because);
     }
 
     [Fact]
@@ -282,14 +283,14 @@ public class BurningOneDiscAndWatchingIt
         await watched.Burn();
 
         Assert.True(watched.Window.NothingIsRunning);
-        Assert.Equal(string.Empty, watched.Window.Doing);
-        Assert.Equal(0, watched.Window.HowFar);
+        Assert.Equal(string.Empty, watched.Window.Work.Doing);
+        Assert.Equal(0, watched.Window.Work.HowFar);
 
         // Twice over: once when it started and once when it stopped. A window
         // told only at the end has every button dead for the whole burn and
         // then lit afterwards, which is right by accident.
         Assert.True(
-            watched.WhatWasAnnounced().Count(each => each == nameof(MakeADisc.IsWorking)) >= 2,
+            watched.WhatWasAnnounced().Count(each => each == nameof(TheWork.IsWorking)) >= 2,
             "it did not say both that it had started and that it had stopped");
 
         Assert.Contains(nameof(MakeADisc.HowTheDiscCameOut), watched.WhatWasAnnounced());
@@ -307,7 +308,7 @@ public class BurningOneDiscAndWatchingIt
 
         DiscCheck how = Assert.IsType<DiscCheck>(watched.Window.HowTheDiscCameOut);
         Assert.True(how.Good, how.InWords);
-        Assert.Null(watched.Window.ItWentWrong);
+        Assert.Null(watched.Window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -453,7 +454,7 @@ public class BurningOneDiscAndWatchingIt
             // carries on.
             Burner.Watching = this;
 
-            Window.PropertyChanged += (sender, about) =>
+            PropertyChangedEventHandler heard456 = (sender, about) =>
             {
                 // Everything in here is written under a lock, because the
                 // drive's own progress reports arrive on the thread pool and a
@@ -468,28 +469,30 @@ public class BurningOneDiscAndWatchingIt
                 {
                     Happened.Add("told: " + about.PropertyName);
 
-                    if (about.PropertyName == nameof(MakeADisc.Doing) && Window.Doing.Length > 0)
+                    if (about.PropertyName == nameof(TheWork.Doing) && Window.Work.Doing.Length > 0)
                     {
-                        Happened.Add("said: " + Window.Doing);
+                        Happened.Add("said: " + Window.Work.Doing);
                     }
                 }
 
-                if (about.PropertyName == nameof(MakeADisc.Doing) && Window.Doing.Length > 0)
+                if (about.PropertyName == nameof(TheWork.Doing) && Window.Work.Doing.Length > 0)
                 {
                     lock (Said)
                     {
-                        Said.Add(Window.Doing);
+                        Said.Add(Window.Work.Doing);
                     }
                 }
 
-                if (about.PropertyName == nameof(MakeADisc.HowFar))
+                if (about.PropertyName == nameof(TheWork.HowFar))
                 {
                     lock (Far)
                     {
-                        Far.Add(Window.HowFar);
+                        Far.Add(Window.Work.HowFar);
                     }
                 }
             };
+            Window.PropertyChanged += heard456;
+            Window.Work.PropertyChanged += heard456;
 
             // The artwork is an area of its own and says its own changes.
             Window.Artwork.PropertyChanged += (_, about) =>

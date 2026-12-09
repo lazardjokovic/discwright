@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.RegularExpressions;
 
 using DiscWright.Core;
@@ -92,7 +93,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard95 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard95;
+        screen.Work.PropertyChanged += heard95;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.ListOnTheLeft = true;
@@ -112,7 +115,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard115 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard115;
+        screen.Work.PropertyChanged += heard115;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
@@ -147,7 +152,9 @@ public class WhereTheMenusListSits
         // opened with the dialog's box already read would show the last one.
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard150 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard150;
+        screen.Work.PropertyChanged += heard150;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
@@ -175,7 +182,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard178 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard178;
+        screen.Work.PropertyChanged += heard178;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(
@@ -239,7 +248,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard242 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard242;
+        screen.Work.PropertyChanged += heard242;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.TheMenusFont = MenuFonts.For(MenuFont.Georgia);
@@ -304,7 +315,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard307 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard307;
+        screen.Work.PropertyChanged += heard307;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.MenuInkText = "FFE9B0";
@@ -342,7 +355,9 @@ public class WhereTheMenusListSits
         // showed in the dialog as it was typed and the text's did not.
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard345 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard345;
+        screen.Work.PropertyChanged += heard345;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.MenuInkText = "FFE9B0";
@@ -367,7 +382,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard370 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard370;
+        screen.Work.PropertyChanged += heard370;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.ListOnTheLeft = true;
@@ -394,7 +411,9 @@ public class WhereTheMenusListSits
         Assert.Equal(MenuButtonBackings.All, screen.Look.TheSmallButtonsBackings);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard397 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard397;
+        screen.Work.PropertyChanged += heard397;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.TheSmallButtonsShape = MenuButtonShapes.For(MenuButtonShape.Rounded);
@@ -435,7 +454,9 @@ public class WhereTheMenusListSits
         Assert.Equal(62, screen.Look.TheSamplePanelWidth, 3);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard438 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard438;
+        screen.Work.PropertyChanged += heard438;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.TheMenusColumnWidth = MenuColumnWidths.For(MenuColumnWidth.Widest);
@@ -466,7 +487,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard469 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard469;
+        screen.Work.PropertyChanged += heard469;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.TheMenusFont = MenuFonts.For(MenuFont.CourierNew);
@@ -494,7 +517,9 @@ public class WhereTheMenusListSits
         Assert.Equal(7.5, screen.Look.TheSampleButtonSize, 3);
 
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard497 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard497;
+        screen.Work.PropertyChanged += heard497;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.TheMenusTextSize = MenuTextSizes.For(MenuTextSize.Largest);
@@ -525,7 +550,9 @@ public class WhereTheMenusListSits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard528 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard528;
+        screen.Work.PropertyChanged += heard528;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.MenuFontFile = @"C:\Fonts\Mine.ttf";
@@ -664,7 +691,9 @@ public class WhereTheMenusListSits
         // script to ask, so this is decided when the page is written.
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard667 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard667;
+        screen.Work.PropertyChanged += heard667;
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Look.MenuWithoutAFrame = true;

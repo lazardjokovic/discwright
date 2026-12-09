@@ -295,6 +295,21 @@ public class TheWindowChecksItself
     }
 
     [Fact]
+    public void Watches_the_work_as_it_watches_an_area()
+    {
+        // The work is not an area, so nothing about its namespace brings it
+        // into the guards. Left out, whether something is running, what it
+        // says, how far and what went wrong could all go stale unseen.
+        foreach (string named in new[] { nameof(TheWork.IsWorking), nameof(TheWork.Doing), nameof(TheWork.HowFar), nameof(TheWork.ItWentWrong) })
+        {
+            Assert.Contains(TheWholeWindow(), each => each.Property.Name == named && each.Property.DeclaringType == typeof(TheWork));
+        }
+
+        MakeADisc screen = TheScreen();
+        Assert.Contains(TheAreasOf(screen), each => ReferenceEquals(each, screen.Work));
+    }
+
+    [Fact]
     public void Every_choosable_thing_is_in_that_list()
     {
         // The list above is only exhaustive while it is. Anything a person can
@@ -788,7 +803,7 @@ public class TheWindowChecksItself
     /// moved into an area would quietly leave both guards that use this: what
     /// moved without saying so, and what can be chosen with no case putting
     /// it back. An area is anything in <c>DiscWright.ViewModels.Areas</c>, so a
-    /// new one is watched the day it arrives. Names are kept plain, which is
+    /// new one is watched the day it arrives, and so is <see cref="TheWork"/>. Names are kept plain, which is
     /// only safe while no name is both the screen's and an area's, and
     /// <see cref="No_name_is_both_the_screens_and_an_areas"/> holds that.
     /// </remarks>
@@ -810,7 +825,11 @@ public class TheWindowChecksItself
         }
     }
 
-    private static bool IsAnArea(Type type) => type.Namespace == "DiscWright.ViewModels.Areas";
+    // The work is not an area, but the window reads it and hears it just as
+    // it does an area: what is running, what it says, how far, what went
+    // wrong. Left out, all four would leave both guards on 9 December 2026.
+    private static bool IsAnArea(Type type) =>
+        type.Namespace == "DiscWright.ViewModels.Areas" || type == typeof(TheWork);
 
     /// <summary>Each area the screen holds, to be listened to as the screen is.</summary>
     private static IEnumerable<INotifyPropertyChanged> TheAreasOf(MakeADisc screen) =>
@@ -1094,7 +1113,7 @@ public class TheWindowChecksItself
         }
 
         // Starting again is only worth offering when it would take something.
-        if (screen.CanStartAgain != (screen.HasAnythingOnIt && !screen.IsWorking))
+        if (screen.CanStartAgain != (screen.HasAnythingOnIt && !screen.Work.IsWorking))
         {
             return $"Start a new disc is {(screen.CanStartAgain ? "live" : "dead")} with "
                 + $"{(screen.HasAnythingOnIt ? "something" : "nothing")} on the window.";

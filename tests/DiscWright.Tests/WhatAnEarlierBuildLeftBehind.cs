@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Platform;
@@ -154,7 +155,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
         await screen.MakeIt();
 
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.Null(screen.AboutTheImage);
 
         // The set, and Two's folder only because of what was put in it.
@@ -250,7 +251,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         screen.ADiscForEachGame = false;
         await screen.MakeIt();
 
-        Assert.NotNull(screen.ItWentWrong);
+        Assert.NotNull(screen.Work.ItWentWrong);
 
         // The earlier one is the only finished disc there is.
         Assert.True(Directory.Exists(At(@"One\disc")));
@@ -287,7 +288,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         screen.ADiscForEachGame = false;
         await screen.MakeIt();
 
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.NotNull(screen.Made);
         Assert.Equal(
             $"An earlier build left {At(@"One\disc")}, which could not be deleted because something has it open. "
@@ -328,7 +329,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         screen.OnlyTheImage = true;
         await screen.MakeIt();
 
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.Equal(["TWO D1.iso", "TWO D2.iso", "discproject.json"], Under(_out));
     }
 
@@ -342,7 +343,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         screen.ADiscForEachGame = false;
         await screen.MakeIt();
 
-        Assert.Null(screen.ItWentWrong);
+        Assert.Null(screen.Work.ItWentWrong);
         Assert.Null(screen.AboutTheImage);
         Assert.True(Directory.Exists(At(@"One\disc")));
         Assert.True(Directory.Exists(At("disc D1")));
@@ -356,16 +357,18 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         await screen.MakeIt();
 
         List<string> said = [];
-        screen.PropertyChanged += (_, changed) =>
+        PropertyChangedEventHandler heard359 = (_, changed) =>
         {
-            if (changed.PropertyName == nameof(MakeADisc.Doing))
+            if (changed.PropertyName == nameof(TheWork.Doing))
             {
                 lock (said)
                 {
-                    said.Add(screen.Doing);
+                    said.Add(screen.Work.Doing);
                 }
             }
         };
+        screen.PropertyChanged += heard359;
+        screen.Work.PropertyChanged += heard359;
 
         // Each image waits until the window has said the line about it.
         _images!.Heard = disc =>

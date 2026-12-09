@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Menu;
@@ -134,7 +135,9 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard137 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard137;
+        screen.Work.PropertyChanged += heard137;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Fit);
@@ -261,7 +264,9 @@ public class HowTheBackgroundFits
     {
         MakeADisc screen = TheScreen();
         List<string> told = [];
-        screen.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard264 = (_, moved) => told.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard264;
+        screen.Work.PropertyChanged += heard264;
         screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
         screen.OpenThis(new Reopened(

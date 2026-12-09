@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -82,7 +83,9 @@ public class TwoGamesWearingOneName
         MakeADisc screen = TheScreen();
         List<string> changed = [];
         screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.PropertyChanged += (_, moved) => changed.Add(moved.PropertyName!);
+        PropertyChangedEventHandler heard85 = (_, moved) => changed.Add(moved.PropertyName!);
+        screen.PropertyChanged += heard85;
+        screen.Work.PropertyChanged += heard85;
 
         screen.Add(AGame("Hollow Knight", @"C:\games\two"));
 

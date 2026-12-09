@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -38,16 +39,18 @@ public class WalkingThroughASet
         // minutes between disc 2's burn and its check.
         List<string> said = [];
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), tray: new ADriveSlowToReadItBack(2));
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard41 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.Doing))
+            if (about.PropertyName == nameof(TheWork.Doing))
             {
                 lock (said)
                 {
-                    said.Add(window.Doing);
+                    said.Add(window.Work.Doing);
                 }
             }
         };
+        window.PropertyChanged += heard41;
+        window.Work.PropertyChanged += heard41;
 
         await window.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
@@ -75,7 +78,7 @@ public class WalkingThroughASet
         Assert.Equal([@"C:\out\A SET D1.iso"], burner.Wrote);
         Assert.False(window.HowTheSetWent?.Whole);
         Assert.Contains("the disc could not be read back", window.HowTheSetWent?.InWords, StringComparison.Ordinal);
-        Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, window.ItWentWrong?.Because);
+        Assert.Equal(Refusals.TheDiscWasNotChecked("E:").Because, window.Work.ItWentWrong?.Because);
     }
 
     [Fact]
@@ -83,7 +86,9 @@ public class WalkingThroughASet
     {
         List<string> announced = [];
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers());
-        window.PropertyChanged += (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard86 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard86;
+        window.Work.PropertyChanged += heard86;
 
         await window.BurnTheSet(
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
@@ -241,7 +246,9 @@ public class WalkingThroughASet
         List<string> announced = [];
         MakeADisc window = await ASetOf(2, new ABurnerThatRemembers(), disk: new ADiskWithNothingLeftBesideIt());
 
-        window.PropertyChanged += (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard244 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard244;
+        window.Work.PropertyChanged += heard244;
 
         await window.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
@@ -254,7 +261,7 @@ public class WalkingThroughASet
         Assert.Contains(nameof(MakeADisc.HowTheDiscCameOut), announced);
         Assert.Null(window.HowTheDiscCameOut);
 
-        Refusal why = Assert.IsType<Refusal>(window.ItWentWrong);
+        Refusal why = Assert.IsType<Refusal>(window.Work.ItWentWrong);
         Assert.Equal("The disc was written but not checked", why.Headline);
     }
 
@@ -286,13 +293,15 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(2, new ABurnerThatRemembers());
         List<string> said = [];
 
-        window.PropertyChanged += (sender, about) =>
+        PropertyChangedEventHandler heard289 = (sender, about) =>
         {
-            if (about.PropertyName == nameof(MakeADisc.Doing) && window.Doing.Length > 0)
+            if (about.PropertyName == nameof(TheWork.Doing) && window.Work.Doing.Length > 0)
             {
-                said.Add(window.Doing);
+                said.Add(window.Work.Doing);
             }
         };
+        window.PropertyChanged += heard289;
+        window.Work.PropertyChanged += heard289;
 
         await window.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
@@ -313,7 +322,9 @@ public class WalkingThroughASet
         MakeADisc window = await ASetOf(2, new ABurnerThatRemembers());
         List<string> announced = [];
 
-        window.PropertyChanged += (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        PropertyChangedEventHandler heard316 = (sender, about) => announced.Add(about.PropertyName ?? string.Empty);
+        window.PropertyChanged += heard316;
+        window.Work.PropertyChanged += heard316;
 
         await window.BurnTheSet(
             [@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"],
@@ -322,14 +333,14 @@ public class WalkingThroughASet
         // A window left saying it is working is a window with every button
         // dead and a bar part way across, over a set that finished.
         Assert.True(window.NothingIsRunning);
-        Assert.Equal(string.Empty, window.Doing);
-        Assert.Equal(0, window.HowFar);
+        Assert.Equal(string.Empty, window.Work.Doing);
+        Assert.Equal(0, window.Work.HowFar);
 
         // Said, and not only true. Twice over: once when it started and once
         // when it stopped.
         Assert.Contains(nameof(MakeADisc.HowTheSetWent), announced);
         Assert.True(
-            announced.Count(each => each == nameof(MakeADisc.IsWorking)) >= 2,
+            announced.Count(each => each == nameof(TheWork.IsWorking)) >= 2,
             "it did not say both that it had started and that it had stopped");
     }
 
@@ -377,7 +388,7 @@ public class WalkingThroughASet
 
         TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
         Assert.Contains("It stopped at disc 1 of 3: no drive was chosen", went.InWords, StringComparison.Ordinal);
-        Assert.Null(window.ItWentWrong);
+        Assert.Null(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -692,7 +703,7 @@ public class WalkingThroughASet
         // Disc 2 was written and never checked, so the set stops there rather
         // than spending a third blank on a set that is already broken.
         Assert.Equal(2, burner.Wrote.Count);
-        Assert.NotNull(window.ItWentWrong);
+        Assert.NotNull(window.Work.ItWentWrong);
     }
 
     [Fact]
@@ -764,13 +775,15 @@ public class WalkingThroughASet
         List<string> said = [];
         ABurnerThatReportsItsProgress burner = new(said);
         MakeADisc window = await ASetOf(3, burner);
-        window.PropertyChanged += (_, what) =>
+        PropertyChangedEventHandler heard767 = (_, what) =>
         {
-            if (what.PropertyName == nameof(MakeADisc.Doing))
+            if (what.PropertyName == nameof(TheWork.Doing))
             {
-                lock (said) { said.Add(window.Doing); }
+                lock (said) { said.Add(window.Work.Doing); }
             }
         };
+        window.PropertyChanged += heard767;
+        window.Work.PropertyChanged += heard767;
 
         // Heard on one thread, in order, the way the window hears it.
         await OnTheWindowsThread.Run(() => window.BurnTheSet(
@@ -1283,7 +1296,7 @@ public class WalkingThroughASet
         // it in, and a drive takes seconds to read it. Taking the first
         // silence as an answer ends the set one disc short.
         TheSetSoFar went = Assert.IsType<TheSetSoFar>(window.HowTheSetWent);
-        Assert.True(went.Whole, $"the set stopped: {window.ItWentWrong?.Headline}");
+        Assert.True(went.Whole, $"the set stopped: {window.Work.ItWentWrong?.Headline}");
         Assert.Equal([@"C:\out\A SET D1.iso", @"C:\out\A SET D2.iso"], burner.Wrote);
 
         // Through the clock it was handed, which is the only proof that the
@@ -1317,7 +1330,7 @@ public class WalkingThroughASet
         Assert.True(offered, "it never offered to erase the disc");
         Assert.DoesNotContain(
             "would not say",
-            window.ItWentWrong?.Headline ?? string.Empty,
+            window.Work.ItWentWrong?.Headline ?? string.Empty,
             StringComparison.Ordinal);
 
         // And the set's own sentence carries that refusal rather than a

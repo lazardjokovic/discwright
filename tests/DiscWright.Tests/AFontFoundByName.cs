@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Xml.Linq;
 
 using DiscWright.Core;
@@ -186,7 +187,9 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard189 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard189;
+        screen.Work.PropertyChanged += heard189;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Artwork.TheFontSought = "sans";
@@ -203,7 +206,9 @@ public class AFontFoundByName
     {
         (MakeADisc screen, _) = AScreen();
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard206 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard206;
+        screen.Work.PropertyChanged += heard206;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Artwork.TheFontSought = "a";
@@ -348,7 +353,9 @@ public class AFontFoundByName
         (MakeADisc screen, _) = AScreen();
         screen.Artwork.TheFontSought = "sans";
         List<string?> told = [];
-        screen.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        PropertyChangedEventHandler heard351 = (_, changed) => told.Add(changed.PropertyName);
+        screen.PropertyChanged += heard351;
+        screen.Work.PropertyChanged += heard351;
         screen.Artwork.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
 
         screen.Artwork.TheFontSought = "sans";
