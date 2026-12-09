@@ -2041,6 +2041,223 @@ function shortEnoughForAButton(name, room) {
     return cut + "...";
 }
 
+// ------------------------------------------- a name too long for its button
+//
+// The owner, 9 December 2026: "if game name is to long maybe it should
+// start moving on hover". A name too long for its button is drawn closer,
+// and what still does not fit is cut: by the button's dots for a game, by
+// shortEnoughForAButton for an add-on. On the button the pointer or the keys
+// are on, the whole name now runs along the button and back, so all of it
+// can be read. Everywhere else it is cut as it was, and a name that fits
+// never moves.
+
+// Still at its start a moment, so the start can be read; along at a reading
+// pace until its end shows; still there a little longer; then back to the
+// start to go round again.
+var A_NAME_RESTS_FIRST = 900;
+var A_NAME_RESTS_AT_ITS_END = 1500;
+var A_NAME_RUNS_PIXELS_A_SECOND = 40;
+
+// How often a running name is moved on, in milliseconds.
+var A_NAME_IS_MOVED_EVERY = 40;
+
+// The room left after a name's end once it has run, so its last letter is
+// not against the button's edge.
+var A_NAME_ENDS_CLEAR_BY = 10;
+
+// How far a name has run, in whole pixels, so many milliseconds after it
+// began, when it has so far to run.
+function howFarANameHasRun(ms, far) {
+    var running, round, at;
+
+    if (!(far > 0) || !(ms > 0)) {
+        return 0;
+    }
+
+    running = far / A_NAME_RUNS_PIXELS_A_SECOND * 1000;
+    round = A_NAME_RESTS_FIRST + running + A_NAME_RESTS_AT_ITS_END;
+    at = ms % round;
+
+    if (at < A_NAME_RESTS_FIRST) {
+        return 0;
+    }
+
+    if (at < A_NAME_RESTS_FIRST + running) {
+        return Math.round((at - A_NAME_RESTS_FIRST) / 1000 * A_NAME_RUNS_PIXELS_A_SECOND);
+    }
+
+    return far;
+}
+
+// How far a name has to run for its end to show, with room after it, or
+// nothing when it fits: the name is wide, and its box shows room of it.
+// Two pixels over is a name that fits: the dots of a cut name are wider
+// than that, and nobody reads a run of two pixels.
+function howFarANameMustRun(wide, room) {
+    var over = Math.ceil(wide - room);
+
+    return over > 2 ? over + A_NAME_ENDS_CLEAR_BY : 0;
+}
+
+// Whether an element's words are a name that may run: a game's on the
+// list, an add-on's, or the patches' one button. Nothing else on a button
+// is a name, and the words of the big button are fitted another way.
+function isANameThatMayRun(id) {
+    return /^(gameRow\d+|addOn\d+|theUpdate)$/.test(String(id || ""));
+}
+
+// The words that run: the whole name, when the button shows it cut and
+// nothing has been written over the cut since.
+function whatARunningNameSays(shows, cut, whole) {
+    return whole && cut === shows ? whole : shows;
+}
+
+// Written on a name that was cut to fit its button: the whole of it, and
+// what it was cut to, so the whole can run and the cut come back. A name
+// shown whole, or a button saying something else for the moment, has
+// neither.
+function rememberTheWholeName(words, whole) {
+    if (!words) {
+        return;
+    }
+
+    if (whole && words.innerText !== whole) {
+        words.setAttribute("data-whole", whole);
+        words.setAttribute("data-cut", words.innerText);
+    } else {
+        words.removeAttribute("data-whole");
+        words.removeAttribute("data-cut");
+    }
+}
+
+// What runs a name along its button. One at a time: starting on one button
+// puts the last one back first. every(does, ms) repeats does and gives
+// something stopEvery stops; now() is the time in milliseconds; and
+// measure(words) says how wide a name is and how wide the box it is in, as
+// { wide, room }. Handed in, so the page gives it the window's and its
+// box's own, and cscript a clock and a ruler of its own.
+//
+// The name runs in a box of its own, as wide as the inside of its button
+// and cutting off what it does not show, so its start goes out of sight
+// where every name on the list starts. Seen on the test machine on 9
+// December 2026: run along the button itself, a name went right up to the
+// button's left edge and stopped ten pixels short of its right one.
+//
+// Measured in that box too. Without it, on a button that cuts with its
+// dots, a name says it is only as wide as what shows: seen in the real menu
+// the same day, a name 256 wide answered 169, and never ran.
+//
+// It puts everything back as it was when it stops, and stops by itself
+// when its button goes, or when somebody else writes on the button: a name
+// running when the screen was drawn again would otherwise put back words
+// from before.
+//
+// The pointer starts it again at every pixel it moves on its button, so a
+// name found to fit is not measured again while the button still shows it:
+// an add-on's whole name would otherwise be written in and taken out again
+// under the pointer at every pixel.
+function aNameRunner(every, stopEvery, now, measure) {
+    var on = null, fits = null;
+
+    function theNameOn(button) {
+        var all = button && button.getElementsByTagName ? button.getElementsByTagName("span") : null;
+
+        return all && all.length > 0 && isANameThatMayRun(all[0].id) ? all[0] : null;
+    }
+
+    // Top, so its words sit on the line where they sat: a box that cuts
+    // what it holds otherwise stands on the line by its bottom edge.
+    function boxedIn(words, boxed) {
+        words.style.display = boxed ? "inline-block" : "";
+        words.style.width = boxed ? "100%" : "";
+        words.style.overflow = boxed ? "hidden" : "";
+        words.style.verticalAlign = boxed ? "top" : "";
+        words.style.textIndent = "";
+    }
+
+    function stop() {
+        var was = on;
+
+        fits = null;
+
+        if (!was) {
+            return;
+        }
+
+        on = null;
+        stopEvery(was.timer);
+        boxedIn(was.words, false);
+
+        if (was.says !== was.shows && was.words.innerText === was.says) {
+            was.words.innerText = was.shows;
+        }
+    }
+
+    function moveOn() {
+        if (!on) {
+            return;
+        }
+
+        if (!(on.button.offsetWidth > 0) || on.words.innerText !== on.says) {
+            stop();
+            return;
+        }
+
+        on.words.style.textIndent = -howFarANameHasRun(now() - on.began, on.far) + "px";
+    }
+
+    function start(button) {
+        var words, shows, says, size, far;
+
+        if (on && on.button === button) {
+            return;
+        }
+
+        if (fits && fits.button === button && fits.words.innerText === fits.shows) {
+            return;
+        }
+
+        stop();
+        words = theNameOn(button);
+
+        if (!words || !(button.offsetWidth > 0)) {
+            return;
+        }
+
+        shows = words.innerText;
+        says = whatARunningNameSays(shows, words.getAttribute("data-cut"), words.getAttribute("data-whole"));
+
+        if (says !== shows) {
+            words.innerText = says;
+        }
+
+        boxedIn(words, true);
+        size = measure(words);
+        far = howFarANameMustRun(size.wide, size.room);
+
+        if (!(far > 0)) {
+            boxedIn(words, false);
+
+            if (says !== shows) {
+                words.innerText = shows;
+            }
+
+            fits = { button: button, words: words, shows: shows };
+            return;
+        }
+
+        on = { button: button, words: words, shows: shows, says: says, far: far, began: now(), timer: null };
+        on.timer = every(moveOn, A_NAME_IS_MOVED_EVERY);
+    }
+
+    return {
+        start: start,
+        stop: stop,
+        moveOn: moveOn,
+        running: function () { return on ? on.button : null; }
+    };
+}
+
 // How a button's words are made to fit it, loosest first: as the page is
 // drawn, then with the letters closer, then touching, then a size smaller.
 //
