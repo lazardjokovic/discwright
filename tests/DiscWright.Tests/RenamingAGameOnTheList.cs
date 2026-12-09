@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
@@ -170,6 +171,392 @@ public class RenamingAGameOnTheList
         Assert.Contains("Sword of Doom", written, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------------- finding out it can
+    //
+    // The owner, 9 December 2026: "option to rename each game in the menu,
+    // does that make sense?" A double click had renamed a game since the
+    // first version, and nothing on the window said so. F2 and a right click
+    // do it now too, and a game's hover says how.
+
+    [Fact]
+    public void F2_and_the_right_click_are_for_a_games_own_row_and_nothing_else()
+    {
+        MakeADisc screen = TheScreen();
+        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Add(AGame("Celeste", @"C:\games\two"));
+        AThingOnTheDisc game = screen.WhatGoesOnIt[1];
+
+        MakeADisc another = TheScreen();
+        another.Add(AGame("Hollow Knight", @"C:\games\one"));
+
+        Assert.True(screen.CanRename(screen.WhatGoesOnIt[0]));
+        Assert.True(screen.CanRename(game));
+        Assert.False(screen.CanRename(game.Inside[0]));
+        Assert.False(screen.CanRename(game.Inside[^1]));
+        Assert.False(screen.CanRename(null));
+        Assert.False(screen.CanRename(another.WhatGoesOnIt[0]));
+
+        // And what it says is what opening does, for the game, every row
+        // under it, and another disc's game, so both answers are held.
+        List<bool> answers = [];
+
+        foreach (AThingOnTheDisc each in new[] { game }.Concat(Under(game)).Append(another.WhatGoesOnIt[0]))
+        {
+            bool may = screen.CanRename(each);
+            answers.Add(may);
+
+            screen.BeginRenaming(each);
+            Assert.Equal(may, each.IsBeingRenamed);
+            screen.CancelRenaming(each);
+            another.CancelRenaming(each);
+        }
+
+        Assert.Contains(true, answers);
+        Assert.Contains(false, answers);
+    }
+
+    [Fact]
+    public async Task Nothing_is_renamed_while_a_disc_is_being_made()
+    {
+        ABuilderThatWaits waits = new();
+        MakeADisc screen = TheScreen(waits);
+        screen.OutputFolder = @"C:\out";
+        screen.Add(AGame("Hollow Knight"));
+        AThingOnTheDisc row = screen.WhatGoesOnIt[0];
+
+        Task building = screen.MakeIt();
+        await waits.Started.Task;
+
+        Assert.False(screen.CanRename(row));
+        screen.BeginRenaming(row);
+        Assert.False(row.IsBeingRenamed);
+
+        waits.LetGo.SetResult();
+        await building;
+
+        Assert.True(screen.CanRename(row));
+        screen.BeginRenaming(row);
+        Assert.True(row.IsBeingRenamed);
+    }
+
+    [Fact]
+    public void A_games_hover_says_how_to_rename_it_and_nothing_under_it_does()
+    {
+        MakeADisc screen = TheScreen();
+        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        AThingOnTheDisc game = screen.WhatGoesOnIt[0];
+
+        Assert.Equal(
+            "Hollow Knight" + (char)10 + @"C:\games\one" + (char)10 + (char)10
+                + "Double-click it, press F2 or right-click it to rename it on the menu. Its files keep their own names.",
+            game.OnHover);
+        Assert.Equal(game.InFull + (char)10 + (char)10 + AThingOnTheDisc.HowAGameIsRenamed, game.OnHover);
+
+        // Every row under it, at every depth, and there is one: EveryThing
+        // gives only the rows at the ends, which under a game of one
+        // installer is that installer, and skipping the game's own place in
+        // it left nothing to look at. A rename line planted on every row
+        // passed.
+        AThingOnTheDisc[] under = [.. Under(game)];
+        Assert.NotEmpty(under);
+        Assert.All(under, each => Assert.False(each.IsAWholeGame));
+        Assert.All(under, each => Assert.Equal(each.InFull, each.OnHover));
+        Assert.All(under, each => Assert.DoesNotContain("F2", each.OnHover, StringComparison.Ordinal));
+    }
+
+    private static IEnumerable<AThingOnTheDisc> Under(AThingOnTheDisc row) =>
+        row.Inside.SelectMany(each => new[] { each }.Concat(Under(each)));
+
+    [Fact]
+    public void After_a_rename_the_hover_says_the_new_name()
+    {
+        // Pointed at after a rename, the row went on saying the old name:
+        // only the name itself was said to have changed.
+        MakeADisc screen = TheScreen();
+        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        AThingOnTheDisc row = screen.WhatGoesOnIt[0];
+
+        List<string> rowSaid = [];
+        row.PropertyChanged += (_, moved) => rowSaid.Add(moved.PropertyName!);
+
+        screen.BeginRenaming(row);
+        screen.FinishRenaming(row, "Sword of Doom");
+
+        Assert.StartsWith("Sword of Doom" + (char)10 + @"C:\games\one", row.InFull, StringComparison.Ordinal);
+        Assert.StartsWith("Sword of Doom" + (char)10, row.OnHover, StringComparison.Ordinal);
+        Assert.Contains(nameof(AThingOnTheDisc.InFull), rowSaid, StringComparer.Ordinal);
+        Assert.Contains(nameof(AThingOnTheDisc.OnHover), rowSaid, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public void A_rename_that_changes_nothing_says_nothing()
+    {
+        MakeADisc screen = TheScreen();
+        screen.Add(AGame("Hollow Knight"));
+        AThingOnTheDisc row = screen.WhatGoesOnIt[0];
+
+        List<string> rowSaid = [];
+        row.PropertyChanged += (_, moved) => rowSaid.Add(moved.PropertyName!);
+
+        screen.BeginRenaming(row);
+        screen.FinishRenaming(row, " Hollow Knight ");
+
+        Assert.Equal([nameof(AThingOnTheDisc.IsBeingRenamed), nameof(AThingOnTheDisc.IsBeingRenamed)], rowSaid);
+    }
+
+    // ---------------------------------------------------------- the window
+
+    private static readonly System.Xml.Linq.XNamespace Wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly System.Xml.Linq.XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+    private static System.Xml.Linq.XDocument Markup(string file) =>
+        System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", file));
+
+    private static string TheWindowsCode =>
+        File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+    [Fact]
+    public void A_right_click_on_a_games_row_offers_Rename_with_its_key()
+    {
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        System.Xml.Linq.XElement menu = Assert.Single(tree.Elements(Wpf + "TreeView.Resources").Elements(Wpf + "ContextMenu"));
+
+        Assert.Equal("WhatAGameOffers", (string?)menu.Attribute(X + "Key"));
+        Assert.Equal("False", (string?)menu.Attribute(X + "Shared"));
+
+        System.Xml.Linq.XElement item = Assert.Single(menu.Elements());
+        Assert.Equal(Wpf + "MenuItem", item.Name);
+        Assert.Equal("_Rename", (string?)item.Attribute("Header"));
+        Assert.Equal("F2", (string?)item.Attribute("InputGestureText"));
+        Assert.Equal("RenameThisGame", (string?)item.Attribute("Click"));
+        Assert.Equal("RenameThisGame", (string?)item.Attribute("AutomationProperties.AutomationId"));
+
+        // Before the rows that use it, which is where a StaticResource looks.
+        Assert.Same(tree.Elements().First(), menu.Parent);
+    }
+
+    [Fact]
+    public void Only_a_games_own_row_carries_the_menu_and_a_file_under_it_cannot_reach_it()
+    {
+        // On the row's content, and not on the tree's row: the tree's row
+        // holds the rows under it, and a right click looks upward for a
+        // menu, so a file would have found its game's.
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        System.Xml.Linq.XElement row = tree.Descendants(Wpf + "HierarchicalDataTemplate").Single().Elements(Wpf + "StackPanel").Single();
+
+        System.Xml.Linq.XElement trigger = Assert.Single(row.Elements(Wpf + "StackPanel.Style").Descendants(Wpf + "DataTrigger"));
+        Assert.Equal("{Binding IsAWholeGame}", (string?)trigger.Attribute("Binding"));
+        Assert.Equal("True", (string?)trigger.Attribute("Value"));
+
+        System.Xml.Linq.XElement setter = Assert.Single(trigger.Elements(Wpf + "Setter"));
+        Assert.Equal("ContextMenu", (string?)setter.Attribute("Property"));
+        Assert.Equal("{StaticResource WhatAGameOffers}", (string?)setter.Attribute("Value"));
+
+        // And the menu is put nowhere else.
+        Assert.Single(
+            Markup("MainWindow.xaml").Descendants(),
+            each => each.Attributes().Any(a => a.Value.Contains("WhatAGameOffers", StringComparison.Ordinal))
+                && each.Name != Wpf + "ContextMenu");
+        Assert.DoesNotContain(
+            tree.Descendants(Wpf + "Setter"),
+            each => (string?)each.Attribute("Property") == "ContextMenu" && each != setter);
+        Assert.DoesNotContain(tree.Descendants(), each => each.Name.LocalName.EndsWith(".ContextMenu", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_name_on_the_row_says_the_hover_and_a_reader_hears_it()
+    {
+        System.Xml.Linq.XElement name = Markup("MainWindow.xaml")
+            .Descendants(Wpf + "HierarchicalDataTemplate").Single()
+            .Descendants(Wpf + "TextBlock")
+            .First(each => (string?)each.Attribute("Text") == "{Binding Name}");
+
+        Assert.Equal("{Binding OnHover}", (string?)name.Attribute("ToolTip"));
+        Assert.Equal("{Binding OnHover}", (string?)name.Attribute("AutomationProperties.HelpText"));
+    }
+
+    [Fact]
+    public void Rename_on_the_right_click_opens_the_row_once_the_menu_has_gone()
+    {
+        string code = TheWindowsCode;
+        int start = code.IndexOf("private void RenameThisGame(object sender, RoutedEventArgs e)", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string body = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        Assert.Contains("(sender as FrameworkElement)?.DataContext is not AThingOnTheDisc row", body, StringComparison.Ordinal);
+        Assert.Contains("_ = Dispatcher.InvokeAsync(", body, StringComparison.Ordinal);
+        Assert.Contains("System.Windows.Threading.DispatcherPriority.Background);", body, StringComparison.Ordinal);
+
+        // Picked first, so the line under the list names the game being
+        // renamed, as a double click's first press would have.
+        int picked = body.IndexOf("KeepPicked(row);", StringComparison.Ordinal);
+        int opened = body.IndexOf("_screen.BeginRenaming(row);", StringComparison.Ordinal);
+        Assert.True(picked > body.IndexOf("InvokeAsync", StringComparison.Ordinal) && opened > picked);
+    }
+
+    [Fact]
+    public void F2_opens_the_picked_games_row_from_the_list_and_never_from_the_box()
+    {
+        string code = TheWindowsCode;
+
+        Assert.Contains(
+            "        if (e.Key == System.Windows.Input.Key.F2\n"
+            + "            && e.OriginalSource is not System.Windows.Controls.TextBox\n"
+            + "            && _screen.CanRename(_screen.WhatIsSelected))\n"
+            + "        {\n"
+            + "            _screen.BeginRenaming(_screen.WhatIsSelected);\n"
+            + "            e.Handled = true;\n"
+            + "            return;\n"
+            + "        }",
+            code,
+            StringComparison.Ordinal);
+
+        int keys = code.IndexOf("private void TheListKeys(", StringComparison.Ordinal);
+        int f2 = code.IndexOf("System.Windows.Input.Key.F2", StringComparison.Ordinal);
+        Assert.True(keys >= 0 && f2 > keys && f2 < code.IndexOf("private void TakeOffWhatIsLeftOff(", StringComparison.Ordinal));
+    }
+
+    // Seen on the test machine, 9 December 2026: Shift and F10 on a picked
+    // game opened nothing. WPF looks for a menu on the focused row and what
+    // holds it, and the game's is on its line inside the row.
+    [Fact]
+    public void Shift_F10_opens_the_picked_games_menu_on_its_way_down()
+    {
+        string code = TheWindowsCode;
+
+        Assert.Contains(
+            "        if (IsShiftAndF10(e) && OpenWhatThePickedGameOffers(e))\n"
+            + "        {\n"
+            + "            e.Handled = true;\n"
+            + "            return;\n"
+            + "        }",
+            code,
+            StringComparison.Ordinal);
+
+        // F10 with Shift arrives as a System key, with F10 in SystemKey, and
+        // only Shift: Ctrl and Shift and F10 is something else.
+        Assert.Contains(
+            "        e.Key == System.Windows.Input.Key.System\n"
+            + "        && e.SystemKey == System.Windows.Input.Key.F10\n"
+            + "        && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Shift;",
+            code,
+            StringComparison.Ordinal);
+
+        int keys = code.IndexOf("private void TheListKeys(", StringComparison.Ordinal);
+        int asked = code.IndexOf("if (IsShiftAndF10(e)", StringComparison.Ordinal);
+        Assert.True(keys >= 0 && asked > keys && asked < code.IndexOf("private void TakeOffWhatIsLeftOff(", StringComparison.Ordinal));
+    }
+
+    // Seen on the test machine, 9 December 2026: opened as the menu key went
+    // down, the menu was gone again by the time anybody looked.
+    [Fact]
+    public void The_menu_key_opens_it_on_its_way_up_and_only_there()
+    {
+        string code = TheWindowsCode;
+        int start = code.IndexOf("private void TheListKeysLetGo(object sender, System.Windows.Input.KeyEventArgs e)", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string body = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        Assert.Contains("if (e.Key == System.Windows.Input.Key.Apps && OpenWhatThePickedGameOffers(e))", body, StringComparison.Ordinal);
+        Assert.Contains("e.Handled = true;", body, StringComparison.Ordinal);
+
+        // And nowhere on the way down.
+        int keys = code.IndexOf("private void TheListKeys(", StringComparison.Ordinal);
+        string down = code[keys..code.IndexOf("private void TakeOffWhatIsLeftOff(", StringComparison.Ordinal)];
+        Assert.DoesNotContain("Key.Apps", down, StringComparison.Ordinal);
+
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        Assert.Equal("TheListKeysLetGo", (string?)tree.Attribute("KeyUp"));
+        Assert.Equal("TheListKeys", (string?)tree.Attribute("KeyDown"));
+    }
+
+    [Fact]
+    public void The_keys_open_the_menu_of_the_focused_row_under_its_line_and_nothing_for_a_file()
+    {
+        string code = TheWindowsCode;
+        int start = code.IndexOf("private bool OpenWhatThePickedGameOffers(System.Windows.Input.KeyEventArgs e)", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string body = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        Assert.Contains(
+            "        if (e.OriginalSource is not System.Windows.Controls.TreeViewItem picked\n"
+            + "            || TheLineWithAMenu(picked) is not { ContextMenu: { } menu } line)\n"
+            + "        {\n"
+            + "            return false;\n"
+            + "        }",
+            body,
+            StringComparison.Ordinal);
+
+        int target = body.IndexOf("menu.PlacementTarget = line;", StringComparison.Ordinal);
+        int under = body.IndexOf("menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;", StringComparison.Ordinal);
+        int putBack = body.IndexOf("menu.Closed += PutBackWhereAMenuOpens;", StringComparison.Ordinal);
+        int open = body.IndexOf("menu.IsOpen = true;", StringComparison.Ordinal);
+        Assert.True(target > 0 && under > target && putBack > under && open > putBack);
+        Assert.EndsWith("return true;", body.TrimEnd(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_keys_find_a_games_own_line_and_never_walk_into_the_rows_under_it()
+    {
+        string code = TheWindowsCode;
+        int start = code.IndexOf("private static FrameworkElement? TheLineWithAMenu(DependencyObject row)", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string body = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        // A row under it is passed over before anything else is asked of it,
+        // so a file's line is never found for its game, and a file's own row
+        // has no menu to find.
+        int skipped = body.IndexOf("if (child is System.Windows.Controls.TreeViewItem)", StringComparison.Ordinal);
+        int found = body.IndexOf("if (child is FrameworkElement { ContextMenu: not null } line)", StringComparison.Ordinal);
+        int deeper = body.IndexOf("if (TheLineWithAMenu(child) is { } found)", StringComparison.Ordinal);
+        Assert.True(skipped > 0 && found > skipped && deeper > found);
+        Assert.Contains("continue;", body[skipped..found], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_menu_the_keys_opened_opens_at_the_pointer_again_on_the_next_right_click()
+    {
+        string code = TheWindowsCode;
+        int start = code.IndexOf("private void PutBackWhereAMenuOpens(object? sender, RoutedEventArgs e)", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string body = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        Assert.Contains("menu.Closed -= PutBackWhereAMenuOpens;", body, StringComparison.Ordinal);
+        Assert.Contains("menu.ClearValue(System.Windows.Controls.ContextMenu.PlacementProperty);", body, StringComparison.Ordinal);
+        Assert.Contains("menu.ClearValue(System.Windows.Controls.ContextMenu.PlacementTargetProperty);", body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_right_click_menu_wears_the_palette_in_both_looks()
+    {
+        System.Xml.Linq.XDocument look = Markup("Look.xaml");
+
+        System.Xml.Linq.XElement menu = Assert.Single(
+            look.Root!.Elements(Wpf + "Style"), each => (string?)each.Attribute("TargetType") == "ContextMenu");
+        System.Xml.Linq.XElement item = Assert.Single(
+            look.Root!.Elements(Wpf + "Style"), each => (string?)each.Attribute("TargetType") == "MenuItem");
+
+        string Set(System.Xml.Linq.XElement style, string property) =>
+            (string)style.Elements(Wpf + "Setter").Single(each => (string?)each.Attribute("Property") == property).Attribute("Value")!;
+
+        Assert.Equal("{DynamicResource Panel}", Set(menu, "Background"));
+        Assert.Equal("{DynamicResource Edge}", Set(menu, "BorderBrush"));
+        Assert.Equal("{DynamicResource Ink}", Set(menu, "Foreground"));
+        Assert.Equal("{StaticResource Face}", Set(menu, "FontFamily"));
+        Assert.Equal("{DynamicResource Ink}", Set(item, "Foreground"));
+
+        string template = item.ToString();
+        Assert.Contains("Value=\"{DynamicResource Page}\"", template, StringComparison.Ordinal);
+        Assert.Contains("Value=\"{DynamicResource Dead}\"", template, StringComparison.Ordinal);
+        Assert.Contains("Foreground=\"{DynamicResource Quiet}\"", template, StringComparison.Ordinal);
+        Assert.Contains("Text=\"{TemplateBinding InputGestureText}\"", template, StringComparison.Ordinal);
+        Assert.Contains("RecognizesAccessKey=\"True\"", template, StringComparison.Ordinal);
+
+        // Nothing in either drawn from the palette once and for ever.
+        Assert.DoesNotContain("{StaticResource Panel}", menu.ToString() + template, StringComparison.Ordinal);
+        Assert.DoesNotContain("{StaticResource Ink}", menu.ToString() + template, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------------------- helpers
 
     private static GameFolder AGame(string name, string path = @"C:\games\somewhere")
@@ -180,10 +567,10 @@ public class RenamingAGameOnTheList
         return new GameFolder(path, GameKind.GogInstaller, name, name, setup, [setup, part], [], null);
     }
 
-    private static MakeADisc TheScreen() =>
+    private static MakeADisc TheScreen(IBuildDiscs? builder = null) =>
         new(new TheMachine(
             new NoEncoding(),
-            new ABuilderThatDoesNothing(),
+            builder ?? new ABuilderThatDoesNothing(),
             new ImagesThatDoNothing(),
             new NoDrives(),
             new ABurnerThatDoesNothing(),
@@ -210,6 +597,23 @@ public class RenamingAGameOnTheList
             DiscProject project, Medium medium, string outputFolder,
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+    }
+
+    /// <summary>A build that does not finish until it is let go.</summary>
+    private sealed class ABuilderThatWaits : IBuildDiscs
+    {
+        internal TaskCompletionSource Started { get; } = new();
+
+        internal TaskCompletionSource LetGo { get; } = new();
+
+        public async Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            await LetGo.Task;
+            return new BuiltDiscs([]);
+        }
     }
 
     private sealed class NoDrives : IFindRecorders
