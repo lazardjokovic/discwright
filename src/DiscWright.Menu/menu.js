@@ -4139,18 +4139,20 @@ function stopAJob(job) {
 
         for (; !commands.atEnd(); commands.moveNext()) {
             var command = commands.item();
-            var started = [];
+
+            try { command.Terminate(); ended++; } catch (goneAlready) { }
+
+            // What it started is looked for once it has gone, not before: a
+            // Stop pressed as a copy begins found the command before its
+            // robocopy was listed, and the robocopy it had just asked for
+            // went on alone and wrote the file the stop takes away. A child
+            // keeps its parent's id after the parent has gone, and a command
+            // that has gone starts nothing more.
             var children = new Enumerator(wmi.ExecQuery(
                 "SELECT * FROM Win32_Process WHERE ParentProcessId = " + command.ProcessId));
 
             for (; !children.atEnd(); children.moveNext()) {
-                started.push(children.item());
-            }
-
-            try { command.Terminate(); ended++; } catch (goneAlready) { }
-
-            for (var i = 0; i < started.length; i++) {
-                try { started[i].Terminate(); ended++; } catch (goneToo) { }
+                try { children.item().Terminate(); ended++; } catch (goneToo) { }
             }
         }
     } catch (cannotAsk) {
