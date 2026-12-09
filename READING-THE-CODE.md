@@ -45,13 +45,14 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 |---|---|---|---|
 | The games list: adding folders, what else was in them | `MakeADisc`, until it moves | `MainWindow`, the list; `WhatElseIsInThere` | `TakingFoldersOnTests`, `AddingTheSameFolderAgain`, `TheTreeOfWhatGoesOnIt`, `WhatADropMeans` |
 | Renaming, the order of the games, add-ons | `MakeADisc`, until it moves | `MainWindow`, the list | `RenamingAGameOnTheList`, `TheOrderOfTheGames`, `TheAddOns`, `AttachingAnAddOnByHand` |
-| The menu's look: list side, font, text size, column, frame, small buttons, loudness | `MakeADisc` and `ChoosingTheLook`, until it moves | `WhatElseGoesOnIt`, `HowItDresses` | `TheLookSomebodyChose`, `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
+| The menu's look: list side, font, text size, column, frame, small buttons, loudness | `MakeADisc`, until it moves | `WhatElseGoesOnIt`, the menu's part | `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
 | Artwork: icon, background, cover, disc face | `MakeADisc`, until it moves | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
 | Music, sounds, the manual and extras | `MakeADisc`, until it moves | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |
 | Drives, blanks, burning and erasing | `MakeADisc` and `SettlingOnADrive`, until it moves | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `ErasingADiscOnItsOwn`, `TheBlanksSomebodyHas` |
 | Building, sets, stopping, checking the disc | `MakeADisc`, until it moves | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
 | The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
 | Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |
+| The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `MainWindow`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |
 | Updating the app | `MakeADisc`, until it moves | `MainWindow`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |
 
 ## How a change is made
