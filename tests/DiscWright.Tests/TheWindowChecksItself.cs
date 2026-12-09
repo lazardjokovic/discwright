@@ -604,7 +604,7 @@ public class TheWindowChecksItself
             31 => new("look at the menu it would make", desk => desk.PreviewIt()),
 
             32 => new("ask whether there is a newer version",
-                desk => desk.Screen.CheckForANewVersion().GetAwaiter().GetResult()),
+                desk => desk.Screen.Updating.CheckForANewVersion().GetAwaiter().GetResult()),
 
             33 => new("look at the drives again",
                 desk => desk.Screen.LookAtTheDrives().GetAwaiter().GetResult()),
@@ -643,7 +643,7 @@ public class TheWindowChecksItself
             // updater below writes down what it would do and takes turns at
             // going right and going wrong, so the walk meets the line saying
             // every one of them, and holds each to being announced.
-            40 => new("press Update", desk => desk.Screen.UpdateThisCopy().GetAwaiter().GetResult()),
+            40 => new("press Update", desk => desk.Screen.Updating.UpdateThisCopy().GetAwaiter().GetResult()),
 
             // A game's own manual and extras, 2.0.4: added to whichever game
             // the picked row belongs to, and one of them swapped between
@@ -1117,19 +1117,19 @@ public class TheWindowChecksItself
 
         // Update is offered beside the page it came from, and the link says
         // Update, Updating or Install exactly while it is.
-        if (screen.TheUpdateOnOffer && screen.TheVersionPage is null)
+        if (screen.Updating.TheUpdateOnOffer && screen.Updating.TheVersionPage is null)
         {
             return "Update is on offer with no release page beside it.";
         }
 
         bool linkIsAboutAnUpdate =
-            screen.WhatTheVersionLinkSays.StartsWith("Update", StringComparison.Ordinal)
-            || screen.WhatTheVersionLinkSays.StartsWith("Install ", StringComparison.Ordinal);
+            screen.Updating.WhatTheVersionLinkSays.StartsWith("Update", StringComparison.Ordinal)
+            || screen.Updating.WhatTheVersionLinkSays.StartsWith("Install ", StringComparison.Ordinal);
 
-        if (screen.TheUpdateOnOffer != linkIsAboutAnUpdate)
+        if (screen.Updating.TheUpdateOnOffer != linkIsAboutAnUpdate)
         {
-            return $"The version link says '{screen.WhatTheVersionLinkSays}' while an update is "
-                + $"{(screen.TheUpdateOnOffer ? string.Empty : "not ")}on offer.";
+            return $"The version link says '{screen.Updating.WhatTheVersionLinkSays}' while an update is "
+                + $"{(screen.Updating.TheUpdateOnOffer ? string.Empty : "not ")}on offer.";
         }
 
         return null;

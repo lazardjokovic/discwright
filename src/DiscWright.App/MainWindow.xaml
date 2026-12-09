@@ -94,7 +94,7 @@
                              would be a capability that works once. What it says
                              is the screen's decision, so the window cannot word
                              it differently. -->
-                        <Button Content="{Binding WhatTheVersionLinkSays}"
+                        <Button Content="{Binding Updating.WhatTheVersionLinkSays}"
                                 Style="{StaticResource Quietly}"
                                 Click="CheckForANewVersion"
                                 AutomationProperties.AutomationId="CheckForANewVersion" />
@@ -104,12 +104,12 @@
                              so this is only there when it would otherwise be
                              lost. -->
                         <TextBlock Text="·" Style="{StaticResource Aside}" Margin="7,0" VerticalAlignment="Center"
-                                   Visibility="{Binding TheUpdateOnOffer, Converter={StaticResource WhenSo}}" />
+                                   Visibility="{Binding Updating.TheUpdateOnOffer, Converter={StaticResource WhenSo}}" />
 
                         <Button Content="What's new"
                                 Style="{StaticResource Quietly}"
                                 Click="OpenWhatsNew"
-                                Visibility="{Binding TheUpdateOnOffer, Converter={StaticResource WhenSo}}"
+                                Visibility="{Binding Updating.TheUpdateOnOffer, Converter={StaticResource WhenSo}}"
                                 AutomationProperties.AutomationId="WhatsNew" />
 
                         <TextBlock Text="·" Style="{StaticResource Aside}" Margin="7,0" VerticalAlignment="Center" />
@@ -149,8 +149,8 @@
                     <TextBlock Style="{StaticResource Aside}"
                                Margin="0,4,0,0"
                                TextWrapping="Wrap"
-                               Text="{Binding WhatTheVersionSays}"
-                               Visibility="{Binding WhatTheVersionSays, Converter={StaticResource WhenAnything}}"
+                               Text="{Binding Updating.WhatTheVersionSays}"
+                               Visibility="{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}"
                                AutomationProperties.AutomationId="WhatTheVersionSays" />
                 </StackPanel>
 

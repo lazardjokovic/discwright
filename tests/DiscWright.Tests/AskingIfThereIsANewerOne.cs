@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using DiscWright.Core;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -125,12 +126,12 @@ public class AskingIfThereIsANewerOne
         // A network call nobody made, from a program whose whole point is
         // putting things on a disc so they work with no network at all.
         Assert.Equal(0, asker.Asked);
-        Assert.Null(window.AboutTheVersion);
+        Assert.Null(window.Updating.AboutTheVersion);
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Assert.Equal(1, asker.Asked);
-        Assert.True(Assert.IsType<HowThisBuildCompares>(window.AboutTheVersion).WorthGetting);
+        Assert.True(Assert.IsType<HowThisBuildCompares>(window.Updating.AboutTheVersion).WorthGetting);
     }
 
     [Fact]
@@ -138,11 +139,11 @@ public class AskingIfThereIsANewerOne
     {
         MakeADisc window = TheScreen(new AnAskerThatThrows());
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         // A button that takes the program down because a web request
         // misbehaved would be a poor trade for a version number.
-        HowThisBuildCompares how = Assert.IsType<HowThisBuildCompares>(window.AboutTheVersion);
+        HowThisBuildCompares how = Assert.IsType<HowThisBuildCompares>(window.Updating.AboutTheVersion);
         Assert.False(how.WorthGetting);
         Assert.Contains("went wrong", how.InWords, StringComparison.Ordinal);
     }
@@ -156,9 +157,9 @@ public class AskingIfThereIsANewerOne
 
         // Nothing to report yet, so nothing is said. An empty line would take
         // the height of a line and look like something had gone missing.
-        Assert.Equal(string.Empty, window.WhatTheVersionSays);
-        Assert.Equal("Check for new version", window.WhatTheVersionLinkSays);
-        Assert.Null(window.TheVersionPage);
+        Assert.Equal(string.Empty, window.Updating.WhatTheVersionSays);
+        Assert.Equal("Check for new version", window.Updating.WhatTheVersionLinkSays);
+        Assert.Null(window.Updating.TheVersionPage);
     }
 
     [Fact]
@@ -167,11 +168,11 @@ public class AskingIfThereIsANewerOne
         MakeADisc window = TheScreen(
             new ARecordingAsker(new WhatWasReleased("v2.1.0", "https://example.invalid/x")));
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.Equal("There is a newer DiscWright: 2.1.0. This one is 2.0.0.", window.WhatTheVersionSays);
-        Assert.Equal("Get it", window.WhatTheVersionLinkSays);
-        Assert.Equal("https://example.invalid/x", window.TheVersionPage);
+        Assert.Equal("There is a newer DiscWright: 2.1.0. This one is 2.0.0.", window.Updating.WhatTheVersionSays);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal("https://example.invalid/x", window.Updating.TheVersionPage);
     }
 
     [Fact]
@@ -180,17 +181,17 @@ public class AskingIfThereIsANewerOne
         MakeADisc window = TheScreen(
             new ARecordingAsker(new WhatWasReleased("v2.0.0", "https://example.invalid/x")));
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.Equal("This is the newest one, 2.0.0.", window.WhatTheVersionSays);
+        Assert.Equal("This is the newest one, 2.0.0.", window.Updating.WhatTheVersionSays);
 
         // The line is the only way in. One that went quiet after its first
         // press would be a capability that works once a session.
-        Assert.Equal("Check again", window.WhatTheVersionLinkSays);
+        Assert.Equal("Check again", window.Updating.WhatTheVersionLinkSays);
 
         // There is a page, and it is this version's own. Offering it would be
         // offering somebody what they are already running.
-        Assert.Null(window.TheVersionPage);
+        Assert.Null(window.Updating.TheVersionPage);
     }
 
     [Fact]
@@ -198,11 +199,11 @@ public class AskingIfThereIsANewerOne
     {
         MakeADisc window = TheScreen(new AnAskerThatThrows());
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.Contains("went wrong", window.WhatTheVersionSays, StringComparison.Ordinal);
-        Assert.Equal("Check again", window.WhatTheVersionLinkSays);
-        Assert.Null(window.TheVersionPage);
+        Assert.Contains("went wrong", window.Updating.WhatTheVersionSays, StringComparison.Ordinal);
+        Assert.Equal("Check again", window.Updating.WhatTheVersionLinkSays);
+        Assert.Null(window.Updating.TheVersionPage);
     }
 
     [Fact]
@@ -212,24 +213,24 @@ public class AskingIfThereIsANewerOne
         MakeADisc window = TheScreen(asker);
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        window.Updating.PropertyChanged += (_, what) => told.Add(what.PropertyName);
 
-        Task asking = window.CheckForANewVersion();
+        Task asking = window.Updating.CheckForANewVersion();
         await asker.Started.Task;
 
         // It crosses a network and can take a second or two. A link that
         // looks untouched after a press reads as a link that did nothing.
-        Assert.Equal("Asking GitHub", window.WhatTheVersionLinkSays);
+        Assert.Equal("Asking GitHub", window.Updating.WhatTheVersionLinkSays);
 
         // And saying so to nobody is the same as not saying it. The binding
         // only redraws when it is told, and the telling here happens before
         // the answer rather than with it.
-        Assert.Contains(nameof(MakeADisc.WhatTheVersionLinkSays), told);
+        Assert.Contains(nameof(UpdatingThisCopy.WhatTheVersionLinkSays), told);
 
         asker.Answer.SetResult(new WhatWasReleased("v2.1.0", "https://example.invalid/x"));
         await asking;
 
-        Assert.Equal("Get it", window.WhatTheVersionLinkSays);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -239,16 +240,16 @@ public class AskingIfThereIsANewerOne
             new ARecordingAsker(new WhatWasReleased("v2.1.0", "https://example.invalid/x")));
 
         List<string?> told = [];
-        window.PropertyChanged += (_, what) => told.Add(what.PropertyName);
+        window.Updating.PropertyChanged += (_, what) => told.Add(what.PropertyName);
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         // All four change together, and a binding never told about one of
         // them shows the answer to the question before last.
-        Assert.Contains(nameof(MakeADisc.AboutTheVersion), told);
-        Assert.Contains(nameof(MakeADisc.WhatTheVersionSays), told);
-        Assert.Contains(nameof(MakeADisc.WhatTheVersionLinkSays), told);
-        Assert.Contains(nameof(MakeADisc.TheVersionPage), told);
+        Assert.Contains(nameof(UpdatingThisCopy.AboutTheVersion), told);
+        Assert.Contains(nameof(UpdatingThisCopy.WhatTheVersionSays), told);
+        Assert.Contains(nameof(UpdatingThisCopy.WhatTheVersionLinkSays), told);
+        Assert.Contains(nameof(UpdatingThisCopy.TheVersionPage), told);
     }
 
     [Fact]
@@ -314,17 +315,17 @@ public class AskingIfThereIsANewerOne
         AnUpdaterThatMustNotBeUsed updater = new();
         MakeADisc window = TheScreen(asker, updater, TheStorePage);
 
-        Assert.Equal("See it in the Store", window.WhatTheVersionLinkSays);
-        Assert.Equal(TheStorePage, window.TheVersionPage);
+        Assert.Equal("See it in the Store", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal(TheStorePage, window.Updating.TheVersionPage);
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Assert.Equal(0, asker.Asked);
         Assert.Equal(0, updater.Asked);
-        Assert.False(window.TheUpdateOnOffer);
-        Assert.Equal("See it in the Store", window.WhatTheVersionLinkSays);
-        Assert.Equal(TheStorePage, window.TheVersionPage);
-        Assert.Equal(string.Empty, window.WhatTheVersionSays);
+        Assert.False(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("See it in the Store", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal(TheStorePage, window.Updating.TheVersionPage);
+        Assert.Equal(string.Empty, window.Updating.WhatTheVersionSays);
     }
 
     [Fact]
@@ -333,13 +334,13 @@ public class AskingIfThereIsANewerOne
         ARecordingAsker asker = new(new WhatWasReleased("v2.1.0", "https://example.invalid/x"));
         MakeADisc window = TheScreen(asker, null, storePage: null);
 
-        Assert.Equal("Check for new version", window.WhatTheVersionLinkSays);
-        Assert.Null(window.TheVersionPage);
+        Assert.Equal("Check for new version", window.Updating.WhatTheVersionLinkSays);
+        Assert.Null(window.Updating.TheVersionPage);
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Assert.Equal(1, asker.Asked);
-        Assert.Equal("https://example.invalid/x", window.TheVersionPage);
+        Assert.Equal("https://example.invalid/x", window.Updating.TheVersionPage);
     }
 
     [Fact]

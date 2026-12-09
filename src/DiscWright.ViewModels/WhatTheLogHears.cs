@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using DiscWright.Core;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.ViewModels;
 
@@ -53,6 +54,11 @@ public sealed class WhatTheLogHears
     {
         WhatTheLogHears ears = new(screen, log);
         screen.PropertyChanged += ears.Heard;
+
+        // The version line is its own area's, so it is heard from there. Moved
+        // with that area on 9 December 2026; listening to the screen alone
+        // would have left every update out of the log without a word.
+        screen.Updating.PropertyChanged += ears.HeardTheVersion;
     }
 
     private void Heard(object? sender, PropertyChangedEventArgs e)
@@ -109,10 +115,17 @@ public sealed class WhatTheLogHears
 
                     _lastBurn = burn;
                     break;
+            }
+        }
+    }
 
-                case nameof(MakeADisc.WhatTheVersionSays):
-                    Version(_screen.WhatTheVersionSays);
-                    break;
+    private void HeardTheVersion(object? sender, PropertyChangedEventArgs e)
+    {
+        lock (_oneAtATime)
+        {
+            if (e.PropertyName == nameof(UpdatingThisCopy.WhatTheVersionSays))
+            {
+                Version(_screen.Updating.WhatTheVersionSays);
             }
         }
     }
