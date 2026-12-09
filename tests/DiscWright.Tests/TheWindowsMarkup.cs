@@ -1119,12 +1119,12 @@ public class TheWindowsMarkup
             .First(each => (string?)each.Attribute("Text") == "{Binding Name}");
 
         Assert.Equal("CharacterEllipsis", (string?)name.Attribute("TextTrimming"));
-        Assert.Equal("{Binding InFull}", (string?)name.Attribute("ToolTip"));
+        Assert.Equal("{Binding OnHover}", (string?)name.Attribute("ToolTip"));
 
         // And a screen reader gets the same thing, which a tooltip alone
         // does not give it.
         Assert.Equal(
-            "{Binding InFull}",
+            "{Binding OnHover}",
             (string?)name.Attribute(AutomationHelpText));
     }
 

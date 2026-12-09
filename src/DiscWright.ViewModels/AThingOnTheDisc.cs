@@ -120,6 +120,11 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     {
         Name = name;
         Announce(nameof(Name));
+
+        // And everything that says the name: pointed at after a rename, the
+        // row went on saying the old one.
+        Announce(nameof(InFull));
+        Announce(nameof(OnHover));
     }
 
     private void Announce(string what) =>
@@ -181,6 +186,24 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
             return _aside is null ? said : said + (char)10 + _aside;
         }
     }
+
+    /// <summary>
+    /// What the row says when pointed at: <see cref="InFull"/>, and on a
+    /// game's own row how to rename it.
+    /// </summary>
+    /// <remarks>
+    /// A double click has renamed a game since the first version, and
+    /// nothing on the window said so. The owner, 9 December 2026: "option to
+    /// rename each game in the menu, does that make sense?"
+    /// </remarks>
+    public string OnHover => IsAWholeGame ? InFull + (char)10 + (char)10 + HowAGameIsRenamed : InFull;
+
+    /// <summary>
+    /// The line on a game's hover that says how to rename it, and what a new
+    /// name does not touch.
+    /// </summary>
+    public const string HowAGameIsRenamed =
+        "Double-click it, press F2 or right-click it to rename it on the menu. Its files keep their own names.";
 
     /// <summary>Everything directly under it.</summary>
     public ReadOnlyCollection<AThingOnTheDisc> Inside { get; }

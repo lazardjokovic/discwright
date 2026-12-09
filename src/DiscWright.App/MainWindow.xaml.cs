@@ -65,13 +65,122 @@ public partial class MainWindow : Window
 
     // --------------------------------------------- renaming a game in place
     //
-    // The window's share is only the gestures: a double click opens the row
-    // the screen allows, Enter and Escape close it, and wandering off
-    // commits like Enter does. Who may rename and what a name is are the
-    // screen's decisions.
+    // The window's share is only the gestures: a double click, F2 or Rename
+    // on a game's right click opens the row the screen allows, Enter and
+    // Escape close it, and wandering off commits like Enter does. Who may
+    // rename and what a name is are the screen's decisions.
+    //
+    // F2 and the right click since 9 December 2026, when the owner asked for
+    // a way to rename a game on the menu: the double click had done it all
+    // along, and nothing on the window said so.
 
     private void RenameWhatIsPicked(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
         _screen.BeginRenaming(_screen.WhatIsSelected);
+
+    /// <summary>Rename, on a game's right click.</summary>
+    private void RenameThisGame(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is not AThingOnTheDisc row)
+        {
+            return;
+        }
+
+        // After the menu has gone. Closing, it hands the focus back to where
+        // it was, and a rename box that had already taken it would lose it at
+        // once and shut as if Enter had been pressed.
+        _ = Dispatcher.InvokeAsync(
+            () =>
+            {
+                KeepPicked(row);
+                _screen.BeginRenaming(row);
+            },
+            System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    /// <summary>
+    /// The menu key, on its way up. Opened on its way down, the menu was
+    /// gone again by the time anybody looked, on the test machine, and the
+    /// key coming up is when Windows opens a menu for it.
+    /// </summary>
+    private void TheListKeysLetGo(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.Key == System.Windows.Input.Key.Apps && OpenWhatThePickedGameOffers(e))
+        {
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>The keyboard's other way of asking for a right click.</summary>
+    private static bool IsShiftAndF10(System.Windows.Input.KeyEventArgs e) =>
+        e.Key == System.Windows.Input.Key.System
+        && e.SystemKey == System.Windows.Input.Key.F10
+        && System.Windows.Input.Keyboard.Modifiers == System.Windows.Input.ModifierKeys.Shift;
+
+    /// <summary>
+    /// What a right click on the picked game opens, opened from the keys,
+    /// under the game's line. WPF looks for a menu on the row that has the
+    /// focus and on what holds it, and a game's menu is on its own line
+    /// inside the row, where a file's right click cannot reach it, so on
+    /// the test machine the keys opened nothing at all. A file has no menu,
+    /// and nothing opens for it.
+    /// </summary>
+    private bool OpenWhatThePickedGameOffers(System.Windows.Input.KeyEventArgs e)
+    {
+        if (e.OriginalSource is not System.Windows.Controls.TreeViewItem picked
+            || TheLineWithAMenu(picked) is not { ContextMenu: { } menu } line)
+        {
+            return false;
+        }
+
+        menu.PlacementTarget = line;
+        menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        menu.Closed += PutBackWhereAMenuOpens;
+        menu.IsOpen = true;
+        return true;
+    }
+
+    /// <summary>
+    /// The line of a row that carries a menu: a game's own, and never one of
+    /// the rows under it, which are not walked into.
+    /// </summary>
+    private static FrameworkElement? TheLineWithAMenu(DependencyObject row)
+    {
+        for (int at = 0; at < System.Windows.Media.VisualTreeHelper.GetChildrenCount(row); at++)
+        {
+            DependencyObject child = System.Windows.Media.VisualTreeHelper.GetChild(row, at);
+
+            if (child is System.Windows.Controls.TreeViewItem)
+            {
+                continue;
+            }
+
+            if (child is FrameworkElement { ContextMenu: not null } line)
+            {
+                return line;
+            }
+
+            if (TheLineWithAMenu(child) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// A menu the keys opened, put back to open where the pointer is, so the
+    /// next right click on the row does not open it under the row instead.
+    /// </summary>
+    private void PutBackWhereAMenuOpens(object? sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.ContextMenu menu)
+        {
+            menu.Closed -= PutBackWhereAMenuOpens;
+            menu.ClearValue(System.Windows.Controls.ContextMenu.PlacementProperty);
+            menu.ClearValue(System.Windows.Controls.ContextMenu.PlacementTargetProperty);
+        }
+    }
 
     /// <summary>
     /// The box waking up: it takes the name as it stands, so a rename
@@ -600,6 +709,26 @@ public partial class MainWindow : Window
             && e.OriginalSource is not System.Windows.Controls.TextBox)
         {
             KeepPicked(_screen.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));
+            e.Handled = true;
+            return;
+        }
+
+        // F2 renames the picked game, as it renames a file in Explorer. Only
+        // a game's row claims it, and never from inside the rename box.
+        if (e.Key == System.Windows.Input.Key.F2
+            && e.OriginalSource is not System.Windows.Controls.TextBox
+            && _screen.CanRename(_screen.WhatIsSelected))
+        {
+            _screen.BeginRenaming(_screen.WhatIsSelected);
+            e.Handled = true;
+            return;
+        }
+
+        // Shift and F10 opens what a right click on the picked game opens, on
+        // its way down, and the menu key does on its way up, in
+        // TheListKeysLetGo: when Windows opens a menu for each of them.
+        if (IsShiftAndF10(e) && OpenWhatThePickedGameOffers(e))
+        {
             e.Handled = true;
             return;
         }

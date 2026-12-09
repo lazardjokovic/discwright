@@ -5580,12 +5580,25 @@ public sealed class MakeADisc : INotifyPropertyChanged
     // does not change when somebody retitles a menu button.
 
     /// <summary>
-    /// Opens a game's row for renaming, when there is nothing running and
+    /// Whether a row may be opened for renaming: there is nothing running and
     /// the row really is a game of this disc.
+    /// </summary>
+    /// <remarks>
+    /// Asked by F2 before it claims the key, so F2 pressed on a file's row is
+    /// left for whatever else wants it, and asked again by
+    /// <see cref="BeginRenaming"/> itself. The right click needs no asking:
+    /// the list is grey while anything runs, and a file's row has no menu.
+    /// </remarks>
+    public bool CanRename([NotNullWhen(true)] AThingOnTheDisc? row) =>
+        row is not null && NothingIsRunning && _tree.IndexOf(row) >= 0;
+
+    /// <summary>
+    /// Opens a game's row for renaming, when <see cref="CanRename"/> says it
+    /// may be.
     /// </summary>
     public void BeginRenaming(AThingOnTheDisc? row)
     {
-        if (row is null || !NothingIsRunning || _tree.IndexOf(row) < 0)
+        if (!CanRename(row))
         {
             return;
         }

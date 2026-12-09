@@ -33,7 +33,8 @@ public class TheTestMatrix
     private static readonly string[] Operated =
     [
         "Button", "CheckBox", "ComboBox", "TextBox", "TreeView",
-        "ListBox", "Expander", "RadioButton", "Slider", "ToggleButton"
+        "ListBox", "Expander", "RadioButton", "Slider", "ToggleButton",
+        "MenuItem"
     ];
 
     [Fact]
@@ -87,7 +88,7 @@ public class TheTestMatrix
         // boxes and the dropdowns to anything, which is what a mutation run
         // walked straight through.
         //
-        // Seven kinds and 46 of them today. Both figures go up when a window
+        // Nine kinds and 103 of them today. Both figures go up when a window
         // gains something, and changing them is the moment to look at the
         // matrix rather than a number to bump.
         //
@@ -95,8 +96,13 @@ public class TheTestMatrix
         // out, which is the other direction and worth saying: a window can
         // lose a control on purpose, and then this number comes down with it
         // rather than the guard being left loose.
+        //
+        // And it was left at 46 and seven while the windows grew to 102 of
+        // eight, so for a while it held far less than it said. Counted again
+        // on 9 December 2026, when menu items joined the kinds with Rename on
+        // a game's right click.
         Assert.True(
-            held >= 46 && kinds.Count >= 7,
+            held >= 103 && kinds.Count >= 9,
             $"This held {held} controls of {kinds.Count} kinds to the matrix, which is fewer than it did. "
                 + "Either a window has lost controls, or this guard has stopped looking at some of them.");
     }

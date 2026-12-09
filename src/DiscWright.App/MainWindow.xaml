@@ -496,6 +496,7 @@
                                   SelectedItemChanged="WhatIsPickedChanged"
                                   MouseDoubleClick="RenameWhatIsPicked"
                                   KeyDown="TheListKeys"
+                                  KeyUp="TheListKeysLetGo"
                                   ItemsSource="{Binding WhatGoesOnIt}"
                                   BorderThickness="0"
                                   Background="Transparent"
@@ -509,6 +510,19 @@
                                   PreviewMouseMove="AGameIsDragged"
                                   GiveFeedback="WearTheMovingPointer"
                                   AutomationProperties.AutomationId="Games">
+                            <!-- What a game's row offers on a right click.
+                                 Its own for each row, so one row's menu is
+                                 never another's still open. -->
+                            <TreeView.Resources>
+                                <ContextMenu x:Key="WhatAGameOffers"
+                                             x:Shared="False"
+                                             AutomationProperties.AutomationId="WhatAGameOffers">
+                                    <MenuItem Header="_Rename"
+                                              InputGestureText="F2"
+                                              Click="RenameThisGame"
+                                              AutomationProperties.AutomationId="RenameThisGame" />
+                                </ContextMenu>
+                            </TreeView.Resources>
                             <!-- Without this a row answers to whatever the
                                  thing in it prints as, which here is the whole
                                  record: every file, every size. A reader would
@@ -561,6 +575,22 @@
                                          the row cannot outgrow the panel
                                          whatever is in it. -->
                                     <StackPanel Orientation="Horizontal" Margin="0,3">
+                                        <!-- The right click on a game's own
+                                             row, and on no other: on the row's
+                                             content and not the tree's row,
+                                             which holds the rows under it, so
+                                             a file's right click does not find
+                                             its game's menu above it. -->
+                                        <StackPanel.Style>
+                                            <Style TargetType="StackPanel">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsAWholeGame}" Value="True">
+                                                        <Setter Property="ContextMenu" Value="{StaticResource WhatAGameOffers}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+
                                         <!-- No tick on a row that is only there
                                              to be looked at, a part of an
                                              installer: leaving one off would
@@ -598,8 +628,8 @@
                                                    TextWrapping="NoWrap"
                                                    TextTrimming="CharacterEllipsis"
                                                    Visibility="{Binding IsBeingRenamed, Converter={StaticResource WhenNot}}"
-                                                   AutomationProperties.HelpText="{Binding InFull}"
-                                                   ToolTip="{Binding InFull}" />
+                                                   AutomationProperties.HelpText="{Binding OnHover}"
+                                                   ToolTip="{Binding OnHover}" />
 
                                         <!-- The name again, open for typing,
                                              only while the row is being

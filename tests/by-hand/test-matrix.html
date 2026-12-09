@@ -562,10 +562,18 @@
         game, and the same questions appear as for Add a game. <span class="grey">Refused during a
         run</span>, the pointer wearing no-entry over the list.</span></label>
       <label class="case"><input type="checkbox" id="c5c" data-controls="RenameBox"><span class="id">C5c</span>
-        <span class="what">Double click a game's row to rename it</span>
-        <span class="look">The name becomes a box with all of it selected. Enter or clicking away takes the new
-        name, Escape keeps the old, blank keeps the old, and the duplicate name notice follows at once. A file's
-        row never opens; a game's files keep their names on disk.</span></label>
+        <span class="what">Rename a game: double click its row, press F2, or Rename on its right click</span>
+        <span class="look">Each makes the name a box with all of it selected. After Rename on the right click the box
+        still has the focus once the menu has gone, so typing goes into it. Enter or clicking away takes the new
+        name, Escape keeps the old, blank keeps the old, and the duplicate name notice follows at once. On a file's
+        row a double click and F2 open nothing and a right click offers nothing; a game's files keep their names on disk.</span></label>
+      <label class="case"><input type="checkbox" id="c5d" data-controls="RenameThisGame"><span class="id">C5d</span>
+        <span class="what">A game's hover, and its right click from the keyboard</span>
+        <span class="look">Rest the pointer on a game's name: its name, where it is, and a line saying how to rename it.
+        On a file's name, no such line. Rename a game and rest on it again: the new name. Pick a game and press Shift and
+        F10, or the menu key: its menu opens under its line, R renames that game, Escape closes it and changes nothing.
+        On a file neither key opens anything, and a right click afterwards opens at the pointer again. In both looks the
+        menu wears the window's colours, with F2 quieter than Rename and the row under the pointer lit.</span></label>
       <label class="case"><input type="checkbox" id="c6" data-controls="AddAGame"><span class="id">C6</span>
         <span class="what">Add a game</span>
         <span class="look"><span class="grey">Grey</span> during a run only.</span></label>
