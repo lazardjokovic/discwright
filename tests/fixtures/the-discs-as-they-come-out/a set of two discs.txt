@@ -1,0 +1,122 @@
+# a set of two discs: every file as it came out, its size, and its SHA-256.
+# Written by TheDiscsAsTheyComeOut. Read the change before committing one.
+disc D1\01 - Emberfall\setup_emberfall.exe.dwpart01	3145728	758412689e541313fdaa3771899dbc4b2c1dfbff725ca61d2a125171b3186977
+disc D1\AUTORUN\menu.hta	126677	4f217f06ef3433efb220336c671a62d6f2c1c063662f96528dcc86be6740c2e4
+disc D1\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
+disc D1\AUTORUN\menu.js	169948	53ed576aed05857221a7e3cd9150a9a159b3f032caaf768e9eb75485b8dcde70
+disc D1\Disc set.txt	4962	0021033f0121fc509004586c17275933bc7305f3d643106c470b24535e44c0bf
+disc D1\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
+disc D1\autorun.inf	177	b8f0b81a0d7234c33dc60fd9ccf6a0ab7afda3b07f4f93cc001bf98d53217205
+disc D1\checksums.sha256	992	0e5f974f204f847434b16b958eb44197b85b6556fb4b5e3d2935449ea9e6121f
+disc D2\01 - Emberfall\setup_emberfall.exe.dwpart02	1048576	fd862fc23e03997c6ad35c06b9faa2d8f364c31d64ef6758fb7f7f24d46bb52a
+disc D2\02 - Lanternhold\setup_lanternhold.exe	1048576	755efb1a6a4a6d59849ec0f51598260bb1cc55c2d17fc58729f5c00633cc8bac
+disc D2\AUTORUN\menu.hta	126677	9efb0088c6d33aee82b05dca914f010a4a2517922ed7c9cb3882d30f45dbc69e
+disc D2\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
+disc D2\AUTORUN\menu.js	169948	53ed576aed05857221a7e3cd9150a9a159b3f032caaf768e9eb75485b8dcde70
+disc D2\Disc set.txt	4962	f0a093687b7ca81df997bc884ccbc2e5f8fc22ccc0a6937519dc18946c6df489
+disc D2\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
+disc D2\autorun.inf	177	61e75587582c2312cdb0949c5215624f1e8a772511c97171f901005904c6b9f1
+disc D2\checksums.sha256	1097	f2d88d28b220cc86654b0086a53a9ee1ff92178c0fe9449f77a26fe3a9a7d1b3
+discproject.json	1875	3985fcb5bfd959bfad261b4247b370d209d31139d88d53687e0874daf914bade
+image asked for: disc D1 as TWO DISCS D1.iso, labelled TWO DISCS, disc 1 of 2, older file systems off
+image asked for: disc D2 as TWO DISCS D2.iso, labelled TWO DISCS, disc 2 of 2, older file systems off
+--- disc D1\autorun.inf, in full:
+[autorun]
+shellexecute=AUTORUN\menu.hta
+icon=AUTORUN\menu.ico
+label=TWO DISCS 1
+action=Run TWO DISCS 1
+
+[Content]
+MusicFiles=false
+PictureFiles=false
+VideoFiles=false
+--- disc D2\autorun.inf, in full:
+[autorun]
+shellexecute=AUTORUN\menu.hta
+icon=AUTORUN\menu.ico
+label=TWO DISCS 2
+action=Run TWO DISCS 2
+
+[Content]
+MusicFiles=false
+PictureFiles=false
+VideoFiles=false
+--- discproject.json, in full:
+{
+  "Version": 14,
+  "AppVersion": "",
+  "SavedUtc": "2026-12-09T12:00:00",
+  "SourceFolder": "«here»\\src\\Emberfall",
+  "GameName": "Emberfall",
+  "Games": [
+    {
+      "Folder": "«here»\\src\\Emberfall",
+      "GameName": "Emberfall",
+      "MatchName": "Emberfall",
+      "Setup": "«here»\\src\\Emberfall\\setup_emberfall.exe",
+      "Kind": "Game",
+      "Source": "GOG",
+      "Parent": -1,
+      "Manual": null,
+      "Extras": null,
+      "OwnManuals": [],
+      "OwnExtras": []
+    },
+    {
+      "Folder": "«here»\\src\\Lanternhold",
+      "GameName": "Lanternhold",
+      "MatchName": "Lanternhold",
+      "Setup": "«here»\\src\\Lanternhold\\setup_lanternhold.exe",
+      "Kind": "Game",
+      "Source": "GOG",
+      "Parent": -1,
+      "Manual": null,
+      "Extras": null,
+      "OwnManuals": [],
+      "OwnExtras": []
+    }
+  ],
+  "Label": "TWO DISCS",
+  "IconPath": null,
+  "IconIsIco": false,
+  "Menu": true,
+  "BgPath": null,
+  "BgAsIs": false,
+  "BgColour": null,
+  "CoverPath": null,
+  "DiscArtPath": null,
+  "MusicFile": null,
+  "ManualPath": null,
+  "ExtrasPath": null,
+  "ExtraItems": [],
+  "MediaKey": "TEST",
+  "LinuxInfo": false,
+  "LegacyFs": false,
+  "Checksums": true,
+  "ArtworkOnDisc": true,
+  "DiscSet": false,
+  "CutFiles": true,
+  "StartHere": true,
+  "OutDir": "«here»\\out",
+  "MenuLook": {
+    "ListOn": "Right",
+    "Corner": "Top",
+    "DiscsOwn": "InTheList",
+    "OpenTheDisc": false,
+    "Heading": null,
+    "HeadingHidden": false,
+    "Font": "Tahoma",
+    "Frame": "Window",
+    "Ink": null,
+    "TextSize": "AsItIs",
+    "ColumnWidth": "AsItIs",
+    "ButtonShape": "Square",
+    "ButtonBacking": "AsItIs",
+    "MusicLoudness": "AsItIs",
+    "SoundsLoudness": "AsItIs"
+  },
+  "BgFit": "Fill",
+  "IsoOnly": false,
+  "ADiscForEachGame": false
+}
