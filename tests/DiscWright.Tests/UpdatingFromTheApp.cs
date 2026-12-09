@@ -174,12 +174,12 @@ public sealed class UpdatingFromTheApp : IDisposable
         AnUpdater updater = new();
         MakeADisc window = AWindow(updater);
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.True(window.TheUpdateOnOffer);
-        Assert.Equal("Update to 2.0.1", window.WhatTheVersionLinkSays);
-        Assert.Equal("There is a newer DiscWright: 2.0.1. This one is 2.0.0.", window.WhatTheVersionSays);
-        Assert.Equal(Page, window.TheVersionPage);
+        Assert.True(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("Update to 2.0.1", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal("There is a newer DiscWright: 2.0.1. This one is 2.0.0.", window.Updating.WhatTheVersionSays);
+        Assert.Equal(Page, window.Updating.TheVersionPage);
 
         // Asking is not updating. Nothing has been fetched by the first press.
         Assert.Empty(updater.Read);
@@ -191,11 +191,11 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         MakeADisc window = AWindow(new AnUpdater { CanUpdate = false });
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.False(window.TheUpdateOnOffer);
-        Assert.Equal("Get it", window.WhatTheVersionLinkSays);
-        Assert.Equal(Page, window.TheVersionPage);
+        Assert.False(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal(Page, window.Updating.TheVersionPage);
     }
 
     [Fact]
@@ -203,10 +203,10 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         MakeADisc window = TheMainWindowWithoutAWindow.New(releases: new ARelease(Released()));
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.False(window.TheUpdateOnOffer);
-        Assert.Equal("Get it", window.WhatTheVersionLinkSays);
+        Assert.False(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -214,10 +214,10 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         MakeADisc window = AWindow(new AnUpdater(), Released([TheInstaller()]));
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.False(window.TheUpdateOnOffer);
-        Assert.Equal("Get it", window.WhatTheVersionLinkSays);
+        Assert.False(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -225,10 +225,10 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         MakeADisc window = AWindow(new AnUpdater(), new WhatWasReleased("v2.0.0", Page, Files: TheFiles("v2.0.0")));
 
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Assert.False(window.TheUpdateOnOffer);
-        Assert.Equal("Check again", window.WhatTheVersionLinkSays);
+        Assert.False(window.Updating.TheUpdateOnOffer);
+        Assert.Equal("Check again", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -236,17 +236,17 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new();
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Equal([From + "SHA256SUMS.txt"], updater.Read);
         Assert.Equal([From + Setup], updater.Downloaded);
         Assert.Equal([updater.WhereTheDownloadGoes(Setup)], updater.Installed);
         Assert.Empty(updater.ThrownAway);
 
-        Assert.Equal("Updating", window.WhatTheVersionLinkSays);
-        Assert.Equal("DiscWright closes now, updates to 2.0.1 and opens again by itself.", window.WhatTheVersionSays);
+        Assert.Equal("Updating", window.Updating.WhatTheVersionLinkSays);
+        Assert.Equal("DiscWright closes now, updates to 2.0.1 and opens again by itself.", window.Updating.WhatTheVersionSays);
     }
 
     [Fact]
@@ -254,17 +254,17 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new();
         MakeADisc window = AWindow(updater, hasher: new AHasher(new string('d', 64)));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Empty(updater.Installed);
         Assert.Equal([updater.WhereTheDownloadGoes(Setup)], updater.ThrownAway);
-        Assert.StartsWith("The download did not match the checksum", window.WhatTheVersionSays, StringComparison.Ordinal);
+        Assert.StartsWith("The download did not match the checksum", window.Updating.WhatTheVersionSays, StringComparison.Ordinal);
 
         // And it can be tried again, with the page still there.
-        Assert.Equal("Update to 2.0.1", window.WhatTheVersionLinkSays);
-        Assert.True(window.TheUpdateOnOffer);
+        Assert.Equal("Update to 2.0.1", window.Updating.WhatTheVersionLinkSays);
+        Assert.True(window.Updating.TheUpdateOnOffer);
     }
 
     [Fact]
@@ -272,13 +272,13 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new() { Sums = $"{TheHash}  something-else.exe\n" };
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Empty(updater.Downloaded);
         Assert.Empty(updater.Installed);
-        Assert.StartsWith("The release's checksums do not list its installer", window.WhatTheVersionSays, StringComparison.Ordinal);
+        Assert.StartsWith("The release's checksums do not list its installer", window.Updating.WhatTheVersionSays, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -286,14 +286,14 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new() { DownloadFails = true };
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Empty(updater.Installed);
         Assert.Equal([updater.WhereTheDownloadGoes(Setup)], updater.ThrownAway);
-        Assert.Equal("The download did not finish. Try again, or get it from What's new.", window.WhatTheVersionSays);
-        Assert.Equal("Update to 2.0.1", window.WhatTheVersionLinkSays);
+        Assert.Equal("The download did not finish. Try again, or get it from What's new.", window.Updating.WhatTheVersionSays);
+        Assert.Equal("Update to 2.0.1", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -301,13 +301,13 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new() { ReadFails = true };
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Empty(updater.Downloaded);
         Assert.Empty(updater.Installed);
-        Assert.Equal("The download did not finish. Try again, or get it from What's new.", window.WhatTheVersionSays);
+        Assert.Equal("The download did not finish. Try again, or get it from What's new.", window.Updating.WhatTheVersionSays);
     }
 
     [Fact]
@@ -315,14 +315,14 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new() { InstallFails = true };
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Equal(
             "The installer would not start, so this is still 2.0.0. Try again, or get it from What's new.",
-            window.WhatTheVersionSays);
-        Assert.Equal("Update to 2.0.1", window.WhatTheVersionLinkSays);
+            window.Updating.WhatTheVersionSays);
+        Assert.Equal("Update to 2.0.1", window.Updating.WhatTheVersionLinkSays);
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         AnUpdater updater = new();
         MakeADisc window = AWindow(updater);
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Empty(updater.Read);
         Assert.Empty(updater.Downloaded);
@@ -349,8 +349,8 @@ public sealed class UpdatingFromTheApp : IDisposable
             WhileDownloading = sofar =>
             {
                 sofar.Report(TheInstaller().Size / 2);
-                OnTheWindowsThread.WaitUntil(() => window!.WhatTheVersionSays.Contains("50%", StringComparison.Ordinal));
-                heard = window!.WhatTheVersionSays;
+                OnTheWindowsThread.WaitUntil(() => window!.Updating.WhatTheVersionSays.Contains("50%", StringComparison.Ordinal));
+                heard = window!.Updating.WhatTheVersionSays;
             },
         };
 
@@ -358,8 +358,8 @@ public sealed class UpdatingFromTheApp : IDisposable
 
         await OnTheWindowsThread.Run(async () =>
         {
-            await window.CheckForANewVersion();
-            await window.UpdateThisCopy();
+            await window.Updating.CheckForANewVersion();
+            await window.Updating.UpdateThisCopy();
         });
 
         Assert.Equal("Downloading DiscWright 2.0.1, 50%.", heard);
@@ -371,13 +371,13 @@ public sealed class UpdatingFromTheApp : IDisposable
         TaskCompletionSource letGo = new();
         AnUpdater updater = new() { Holding = letGo.Task };
         MakeADisc window = AWindow(updater);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Task first = window.UpdateThisCopy();
+        Task first = window.Updating.UpdateThisCopy();
         await updater.StartedDownloading.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
-        Task second = window.UpdateThisCopy();
-        Task asking = window.CheckForANewVersion();
+        Task second = window.Updating.UpdateThisCopy();
+        Task asking = window.Updating.CheckForANewVersion();
 
         // Let go before asserting, so nothing is left pending however it ends.
         letGo.SetResult();
@@ -395,21 +395,21 @@ public sealed class UpdatingFromTheApp : IDisposable
         AnUpdater updater = new();
         ABuildThatWaits building = new();
         MakeADisc window = AWindow(updater, builder: building);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Task made = StartABuild(window, building);
         await building.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         try
         {
-            await window.UpdateThisCopy();
+            await window.Updating.UpdateThisCopy();
 
             Assert.Empty(updater.Read);
             Assert.Empty(updater.Downloaded);
             Assert.Empty(updater.Installed);
             Assert.Equal(
                 "Something is running. Updating closes DiscWright, so press Update to 2.0.1 once it is done.",
-                window.WhatTheVersionSays);
+                window.Updating.WhatTheVersionSays);
         }
         finally
         {
@@ -418,7 +418,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         }
 
         // Once it is done, the same press updates.
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
         Assert.Single(updater.Installed);
     }
 
@@ -429,9 +429,9 @@ public sealed class UpdatingFromTheApp : IDisposable
         AnUpdater updater = new() { Holding = letTheDownloadGo.Task };
         ABuildThatWaits building = new();
         MakeADisc window = AWindow(updater, builder: building);
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        Task updating = window.UpdateThisCopy();
+        Task updating = window.Updating.UpdateThisCopy();
         await updater.StartedDownloading.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         Task made = StartABuild(window, building);
@@ -443,11 +443,11 @@ public sealed class UpdatingFromTheApp : IDisposable
             await updating.WaitAsync(TimeSpan.FromSeconds(10));
 
             Assert.Empty(updater.Installed);
-            Assert.Equal("Install 2.0.1", window.WhatTheVersionLinkSays);
-            Assert.Contains("it waits until nothing is running", window.WhatTheVersionSays, StringComparison.Ordinal);
+            Assert.Equal("Install 2.0.1", window.Updating.WhatTheVersionLinkSays);
+            Assert.Contains("it waits until nothing is running", window.Updating.WhatTheVersionSays, StringComparison.Ordinal);
 
             // Pressed again while it still runs, it still waits.
-            await window.UpdateThisCopy();
+            await window.Updating.UpdateThisCopy();
             Assert.Empty(updater.Installed);
         }
         finally
@@ -457,7 +457,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         }
 
         // Nothing running: the installer already checked runs, without a second download.
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Single(updater.Downloaded);
         Assert.Equal([updater.WhereTheDownloadGoes(Setup)], updater.Installed);
@@ -637,15 +637,15 @@ public sealed class UpdatingFromTheApp : IDisposable
         Match handler = Regex.Match(window, @"(?s)private async void CheckForANewVersion\(.*?\r?\n    }\r?\n");
         Assert.True(handler.Success, "MainWindow.xaml.cs has no CheckForANewVersion handler.");
 
-        int offer = handler.Value.IndexOf("if (_screen.TheUpdateOnOffer)", StringComparison.Ordinal);
-        int update = handler.Value.IndexOf("await _screen.UpdateThisCopy();", StringComparison.Ordinal);
-        int ask = handler.Value.IndexOf("await _screen.CheckForANewVersion();", StringComparison.Ordinal);
+        int offer = handler.Value.IndexOf("if (_screen.Updating.TheUpdateOnOffer)", StringComparison.Ordinal);
+        int update = handler.Value.IndexOf("await _screen.Updating.UpdateThisCopy();", StringComparison.Ordinal);
+        int ask = handler.Value.IndexOf("await _screen.Updating.CheckForANewVersion();", StringComparison.Ordinal);
 
         Assert.True(offer >= 0 && update > offer && ask > update, handler.Value);
 
         Match whatsNew = Regex.Match(window, @"(?s)private void OpenWhatsNew\(.*?\r?\n    }\r?\n");
         Assert.True(whatsNew.Success, "MainWindow.xaml.cs has no OpenWhatsNew handler.");
-        Assert.Contains("_screen.TheVersionPage", whatsNew.Value, StringComparison.Ordinal);
+        Assert.Contains("_screen.Updating.TheVersionPage", whatsNew.Value, StringComparison.Ordinal);
 
         // And the real program can update itself: without this the screen is
         // handed no updater and every copy behaves as a portable one.
@@ -703,10 +703,10 @@ public sealed class UpdatingFromTheApp : IDisposable
         string? whileChecking = null;
         MakeADisc? window = null;
 
-        window = AWindow(new AnUpdater(), hasher: new AHasherThatLooks(TheHash, () => whileChecking = window!.WhatTheVersionLinkSays));
-        await window.CheckForANewVersion();
+        window = AWindow(new AnUpdater(), hasher: new AHasherThatLooks(TheHash, () => whileChecking = window!.Updating.WhatTheVersionLinkSays));
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Equal("Updating", whileChecking);
     }
@@ -722,8 +722,8 @@ public sealed class UpdatingFromTheApp : IDisposable
             WhileDownloading = sofar =>
             {
                 sofar.Report(1_000);
-                OnTheWindowsThread.WaitUntil(() => window!.WhatTheVersionSays.StartsWith("Downloading", StringComparison.Ordinal));
-                heard = window!.WhatTheVersionSays;
+                OnTheWindowsThread.WaitUntil(() => window!.Updating.WhatTheVersionSays.StartsWith("Downloading", StringComparison.Ordinal));
+                heard = window!.Updating.WhatTheVersionSays;
             },
         };
 
@@ -731,12 +731,12 @@ public sealed class UpdatingFromTheApp : IDisposable
 
         await OnTheWindowsThread.Run(async () =>
         {
-            await window.CheckForANewVersion();
-            await window.UpdateThisCopy();
+            await window.Updating.CheckForANewVersion();
+            await window.Updating.UpdateThisCopy();
         });
 
         Assert.Equal("Downloading DiscWright 2.0.1, 0%.", heard);
-        Assert.Equal("DiscWright closes now, updates to 2.0.1 and opens again by itself.", window.WhatTheVersionSays);
+        Assert.Equal("DiscWright closes now, updates to 2.0.1 and opens again by itself.", window.Updating.WhatTheVersionSays);
     }
 
     [Fact]
@@ -744,14 +744,14 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         AnUpdater updater = new() { ThrowAwayFails = true };
         MakeADisc window = AWindow(updater, hasher: new AHasher(new string('d', 64)));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         // Windows tidies its temporary folder; what matters is that it never ran.
         Assert.Empty(updater.Installed);
-        Assert.StartsWith("The download did not match the checksum", window.WhatTheVersionSays, StringComparison.Ordinal);
-        Assert.Equal("Update to 2.0.1", window.WhatTheVersionLinkSays);
+        Assert.StartsWith("The download did not match the checksum", window.Updating.WhatTheVersionSays, StringComparison.Ordinal);
+        Assert.Equal("Update to 2.0.1", window.Updating.WhatTheVersionLinkSays);
     }
 
     // ---- What the log says -----------------------------------------------------
@@ -767,7 +767,7 @@ public sealed class UpdatingFromTheApp : IDisposable
             WhileDownloading = sofar =>
             {
                 sofar.Report(TheInstaller().Size);
-                OnTheWindowsThread.WaitUntil(() => window!.WhatTheVersionSays.Contains("100%", StringComparison.Ordinal));
+                OnTheWindowsThread.WaitUntil(() => window!.Updating.WhatTheVersionSays.Contains("100%", StringComparison.Ordinal));
             },
         };
 
@@ -776,8 +776,8 @@ public sealed class UpdatingFromTheApp : IDisposable
 
         await OnTheWindowsThread.Run(async () =>
         {
-            await window.CheckForANewVersion();
-            await window.UpdateThisCopy();
+            await window.Updating.CheckForANewVersion();
+            await window.Updating.UpdateThisCopy();
         });
 
         string into = updater.WhereTheDownloadGoes(Setup);
@@ -806,9 +806,9 @@ public sealed class UpdatingFromTheApp : IDisposable
         AnUpdater updater = new();
         MakeADisc window = AWindow(new TheUpdateWrittenDown(updater, new Into(log)), hasher: new AHasher(new string('d', 64)));
         WhatTheLogHears.Listen(window, new Into(log));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Contains(log, each => each.StartsWith("Version: The download did not match the checksum", StringComparison.Ordinal));
         Assert.Contains($"Update: threw away {updater.WhereTheDownloadGoes(Setup)}", log);
@@ -826,9 +826,9 @@ public sealed class UpdatingFromTheApp : IDisposable
         };
 
         MakeADisc window = AWindow(new TheUpdateWrittenDown(updater, new Into(log)));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Contains("Update: the download stopped after 1234567 bytes, IOException: the line dropped", log);
         Assert.DoesNotContain(log, each => each.StartsWith("Update: downloaded", StringComparison.Ordinal));
@@ -839,9 +839,9 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         List<string> log = [];
         MakeADisc window = AWindow(new TheUpdateWrittenDown(new AnUpdater { ReadFails = true }, new Into(log)));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         Assert.Contains("Update: reading the checksums failed, HttpRequestException: no way out", log);
         Assert.DoesNotContain(log, each => each.StartsWith("Update: downloading", StringComparison.Ordinal));
@@ -852,9 +852,9 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         List<string> log = [];
         MakeADisc window = AWindow(new TheUpdateWrittenDown(new AnUpdater { InstallFails = true }, new Into(log)));
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
-        await window.UpdateThisCopy();
+        await window.Updating.UpdateThisCopy();
 
         // Windows' own words, which are in the language of the machine.
         Assert.Contains(log, each => each.StartsWith("Update: the installer would not start, Win32Exception: ", StringComparison.Ordinal));
@@ -868,8 +868,8 @@ public sealed class UpdatingFromTheApp : IDisposable
         List<string> log = [];
         MakeADisc window = AWindow(new TheUpdateWrittenDown(new AnUpdater { CanUpdate = installed }, new Into(log)));
 
-        await window.CheckForANewVersion();
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Assert.Equal([line], log.Where(each => each.StartsWith("Update: this copy", StringComparison.Ordinal)));
     }
@@ -890,7 +890,7 @@ public sealed class UpdatingFromTheApp : IDisposable
                     sofar.Report(size * percent / 100);
                 }
 
-                OnTheWindowsThread.WaitUntil(() => window!.WhatTheVersionSays.Contains("100%", StringComparison.Ordinal));
+                OnTheWindowsThread.WaitUntil(() => window!.Updating.WhatTheVersionSays.Contains("100%", StringComparison.Ordinal));
             },
         };
 
@@ -899,8 +899,8 @@ public sealed class UpdatingFromTheApp : IDisposable
 
         await OnTheWindowsThread.Run(async () =>
         {
-            await window.CheckForANewVersion();
-            await window.UpdateThisCopy();
+            await window.Updating.CheckForANewVersion();
+            await window.Updating.UpdateThisCopy();
         });
 
         Assert.Equal(
@@ -919,9 +919,9 @@ public sealed class UpdatingFromTheApp : IDisposable
             new WhatWasReleased("v2.0.2", Page)));
         WhatTheLogHears.Listen(window, new Into(log));
 
-        await window.CheckForANewVersion();
-        await window.CheckForANewVersion();
-        await window.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
+        await window.Updating.CheckForANewVersion();
 
         Assert.Equal(
             [

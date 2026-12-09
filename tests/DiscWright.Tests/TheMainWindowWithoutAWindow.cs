@@ -2480,12 +2480,12 @@ public class TheMainWindowWithoutAWindow
         AnAskerThatWaitsToAnswer asker = new();
         MakeADisc window = New(releases: asker);
 
-        Task first = window.CheckForANewVersion();
+        Task first = window.Updating.CheckForANewVersion();
         await asker.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // The second press arrives while the first is still out. One question
         // to GitHub, not two, and the second press is simply nothing.
-        Task second = window.CheckForANewVersion();
+        Task second = window.Updating.CheckForANewVersion();
 
         // Answered before anything is asserted, and both presses waited for
         // with a deadline, so that this test leaves nothing pending however

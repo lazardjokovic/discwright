@@ -398,7 +398,7 @@ public class TheWindowsMarkup
         // links to one page side by side would be one too many.
         XElement[] whatsNew = [.. links.Elements().Skip(1).Take(2)];
         Assert.All(whatsNew, each => Assert.Equal(
-            "{Binding TheUpdateOnOffer, Converter={StaticResource WhenSo}}", (string?)each.Attribute("Visibility")));
+            "{Binding Updating.TheUpdateOnOffer, Converter={StaticResource WhenSo}}", (string?)each.Attribute("Visibility")));
         Assert.Equal("OpenWhatsNew", (string?)whatsNew[1].Attribute("Click"));
         Assert.Equal("What's new", (string?)whatsNew[1].Attribute("Content"));
 
@@ -465,7 +465,7 @@ public class TheWindowsMarkup
             .Descendants(Xaml + "Button")
             .Single(each => IdOf(each) == "CheckForANewVersion");
 
-        Assert.Equal("{Binding WhatTheVersionLinkSays}", (string?)link.Attribute("Content"));
+        Assert.Equal("{Binding Updating.WhatTheVersionLinkSays}", (string?)link.Attribute("Content"));
     }
 
     [Fact]
@@ -479,7 +479,7 @@ public class TheWindowsMarkup
             .Single(each => IdOf(each) == "WhatTheVersionSays");
 
         Assert.Equal(
-            "{Binding WhatTheVersionSays, Converter={StaticResource WhenAnything}}",
+            "{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}",
             (string?)said.Attribute("Visibility"));
     }
 

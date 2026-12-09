@@ -1420,15 +1420,15 @@ public partial class MainWindow : Window
         // Once asking has found an update this copy can take, the same link
         // fetches it. What it does is the screen's decision, including
         // refusing while a burn runs, so the window only routes the press.
-        if (_screen.TheUpdateOnOffer)
+        if (_screen.Updating.TheUpdateOnOffer)
         {
-            await _screen.UpdateThisCopy();
+            await _screen.Updating.UpdateThisCopy();
             return;
         }
 
-        if (_screen.TheVersionPage is not string page)
+        if (_screen.Updating.TheVersionPage is not string page)
         {
-            await _screen.CheckForANewVersion();
+            await _screen.Updating.CheckForANewVersion();
             return;
         }
 
@@ -1438,7 +1438,7 @@ public partial class MainWindow : Window
     /// <summary>What's new, beside Update, so the release page is never lost to the button.</summary>
     private void OpenWhatsNew(object sender, RoutedEventArgs e)
     {
-        if (_screen.TheVersionPage is string page)
+        if (_screen.Updating.TheVersionPage is string page)
         {
             OpenTheReleasePage(page);
         }
