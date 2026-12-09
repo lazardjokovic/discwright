@@ -68,26 +68,26 @@ public class BurningOneDiscAndWatchingIt
         // What it says about that disc in a window that did not write it.
         AWindowWatched other = new();
         other.Drives.Holds = written;
-        await other.Window.LookAtTheDrives();
-        Assert.StartsWith("The disc in E: is a CD-ROM", other.Window.AboutTheDiscInTheDrive, StringComparison.Ordinal);
+        await other.Window.InTheDrives.LookAtTheDrives();
+        Assert.StartsWith("The disc in E: is a CD-ROM", other.Window.InTheDrives.AboutTheDiscInTheDrive, StringComparison.Ordinal);
 
         AWindowWatched watched = new();
         await watched.Burn();
         watched.Drives.Holds = written;
-        await watched.Window.LookAtTheDrives();
+        await watched.Window.InTheDrives.LookAtTheDrives();
 
-        Assert.Equal(string.Empty, watched.Window.AboutTheDiscInTheDrive);
-        Assert.False(watched.Window.TheDiscIsADifferentSize);
+        Assert.Equal(string.Empty, watched.Window.InTheDrives.AboutTheDiscInTheDrive);
+        Assert.False(watched.Window.InTheDrives.TheDiscIsADifferentSize);
         Assert.True(watched.Window.HowTheDiscCameOut?.Good);
 
         // Out of the drive, and a disc like it put back in: one somebody chose
         // to put there, and worth the word again.
         watched.Drives.Holds = new("id-E", "E:", "A Drive", 0, false, 0, [750], NothingInIt: true);
-        await watched.Window.LookAtTheDrives();
+        await watched.Window.InTheDrives.LookAtTheDrives();
         watched.Drives.Holds = written;
-        await watched.Window.LookAtTheDrives();
+        await watched.Window.InTheDrives.LookAtTheDrives();
 
-        Assert.Equal(other.Window.AboutTheDiscInTheDrive, watched.Window.AboutTheDiscInTheDrive);
+        Assert.Equal(other.Window.InTheDrives.AboutTheDiscInTheDrive, watched.Window.InTheDrives.AboutTheDiscInTheDrive);
     }
 
     [Fact]
@@ -100,11 +100,11 @@ public class BurningOneDiscAndWatchingIt
         // next disc, and the wrong size for the one being made.
         watched.Window.Medium = Media.Cd;
         watched.Drives.Holds = new("id-E", "E:", "A Drive", 9, true, 2_295_104, [750]);
-        await watched.Window.LookAtTheDrives();
+        await watched.Window.InTheDrives.LookAtTheDrives();
 
         Assert.Equal("CD", watched.Window.Medium.Key);
 
-        Assert.NotEqual(string.Empty, watched.Window.AboutTheDiscInTheDrive);
+        Assert.NotEqual(string.Empty, watched.Window.InTheDrives.AboutTheDiscInTheDrive);
     }
 
     [Fact]

@@ -1149,7 +1149,7 @@ public partial class MainWindow : Window
             source.AddHook(WhenSomethingChanged);
         }
 
-        await _screen.LookAtTheDrives();
+        await _screen.InTheDrives.LookAtTheDrives();
     }
 
     private IntPtr WhenSomethingChanged(IntPtr hwnd, int message, IntPtr big, IntPtr small, ref bool handled)
@@ -1159,7 +1159,7 @@ public partial class MainWindow : Window
             // Not handled: this is listening in, and the rest of Windows is
             // still entitled to hear about it. Not waited for either, because
             // this is Windows' thread and it wants it back.
-            _ = _screen.LookAtTheDrives();
+            _ = _screen.InTheDrives.LookAtTheDrives();
         }
 
         return IntPtr.Zero;
@@ -1611,7 +1611,7 @@ public partial class MainWindow : Window
         // is no "which" to answer. With two, naming the drive in a sentence
         // is not the same as being asked to choose one: Lazar pressed Erase a
         // second time and it went to E: without him feeling he had picked it.
-        if (could.Count == 1 && _screen.Drives.Count <= 1)
+        if (could.Count == 1 && _screen.InTheDrives.Drives.Count <= 1)
         {
             Recorder only = could[0];
 
