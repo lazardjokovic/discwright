@@ -551,7 +551,7 @@ public class ThePartOfTheBackgroundKept
     public void A_saved_project_carries_the_part_and_comes_back_with_it()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
         screen.Artwork.BackgroundZoom = 2.5;
         screen.Artwork.BackgroundAcross = 0.125;
@@ -573,7 +573,7 @@ public class ThePartOfTheBackgroundKept
     public void A_project_with_the_middle_kept_says_nothing_about_it()
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
 
         string written = Saved(screen);
@@ -693,7 +693,7 @@ public class ThePartOfTheBackgroundKept
     private static string Doctored(string with)
     {
         MakeADisc screen = TheScreen(1520, 480);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
 
         string written = Saved(screen).TrimEnd();

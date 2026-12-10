@@ -23,7 +23,7 @@ public class TheInstallerIsOneRow
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         game = TheMainWindowWithoutAWindow.AGame("witcher", Each, parts);
-        screen.Add(game);
+        screen.Adding.Add(game);
 
         return screen;
     }
@@ -96,7 +96,7 @@ public class TheInstallerIsOneRow
         // three files with a DLC in three was "4 files", seen in the real
         // window the day the game's own parts became one row.
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(
+        screen.Adding.Add(
             TheMainWindowWithoutAWindow.AGame("witcher", Each, parts: 2),
             [
                 new LeftBehind(
@@ -150,7 +150,7 @@ public class TheInstallerIsOneRow
         ];
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\witcher", GameKind.GogInstaller, "witcher", "witcher", installer, [installer, part, .. others], [], null));
 
         AThingOnTheDisc[] rows = [.. screen.WhatGoesOnIt[0].EveryThing()];
@@ -173,7 +173,7 @@ public class TheInstallerIsOneRow
         ListedFile[] files = [new("Game.exe", 10), new("Game-1.bin", 20), new("Game-2.bin", 30)];
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(@"C:\games\loose", GameKind.FilesWithLauncher, "loose", "loose", null, files, [], null));
+        screen.Adding.Add(new GameFolder(@"C:\games\loose", GameKind.FilesWithLauncher, "loose", "loose", null, files, [], null));
 
         Assert.Equal(3, screen.WhatGoesOnIt[0].EveryThing().Count());
         Assert.All(screen.WhatGoesOnIt[0].EveryThing(), row => Assert.Null(row.What));
@@ -187,10 +187,10 @@ public class TheInstallerIsOneRow
         ListedFile other = new("soundtrack.zip", 10);
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\witcher", GameKind.GogInstaller, "witcher", "witcher", installer, [installer, .. parts, other], [], null));
 
-        screen.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.What == TheTreeOfWhatGoesOn.TheInstaller));
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.What == TheTreeOfWhatGoesOn.TheInstaller));
 
         Assert.Equal(["soundtrack.zip"], WhatGoesOn(screen));
         Assert.Equal("soundtrack.zip", Assert.Single(screen.WhatGoesOnIt[0].EveryThing()).Name);
@@ -201,7 +201,7 @@ public class TheInstallerIsOneRow
     {
         MakeADisc screen = WithAGameInParts(3, out _);
 
-        screen.TakeOff(Assert.Single(screen.WhatGoesOnIt[0].EveryThing()));
+        screen.Adding.TakeOff(Assert.Single(screen.WhatGoesOnIt[0].EveryThing()));
 
         Assert.Empty(screen.Games);
         Assert.Empty(screen.WhatGoesOnIt);
@@ -215,13 +215,13 @@ public class TheInstallerIsOneRow
         ListedFile[] others = [new("soundtrack.zip", 10), new("wallpapers.zip", 20)];
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\witcher", GameKind.GogInstaller, "witcher", "witcher", installer, [installer, part, .. others], [], null));
 
         screen.WhatGoesOnIt[0].EveryThing().Single(row => row.What == TheTreeOfWhatGoesOn.TheInstaller).IsOn = false;
 
         // Taking another row off builds the branch again from what is left.
-        screen.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "wallpapers.zip"));
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "wallpapers.zip"));
 
         Assert.Equal(false, screen.WhatGoesOnIt[0].EveryThing().Single(row => row.What == TheTreeOfWhatGoesOn.TheInstaller).IsOn);
         Assert.Equal(["soundtrack.zip"], WhatGoesOn(screen));
@@ -308,7 +308,7 @@ public class TheInstallerIsOneRow
         ListedFile[] parts = [new("setup_witcher-1.bin", 4000), new("setup_witcher-2.bin", 3000), new("setup_witcher-3.bin", 250)];
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\witcher", GameKind.GogInstaller, "witcher", "witcher", installer, [installer, .. parts], [], null));
 
         AThingOnTheDisc row = TheInstallerRow(screen);
@@ -352,7 +352,7 @@ public class TheInstallerIsOneRow
         Assert.False(TheOrder.HasAnOrder(part));
         Assert.Null(TheOrder.WhatADragCarries(part));
 
-        screen.TakeOff(part);
+        screen.Adding.TakeOff(part);
 
         Assert.Equal(game.Files.Select(file => file.RelativePath), WhatGoesOn(screen));
         Assert.Equal(3, TheInstallerRow(screen).ShownUnderIt.Count);
@@ -366,7 +366,7 @@ public class TheInstallerIsOneRow
     public void A_game_let_go_over_a_part_of_another_game_takes_that_games_place()
     {
         MakeADisc screen = WithAGameInParts(2, out _);
-        screen.Add(TheMainWindowWithoutAWindow.AGame("gothic", Each, parts: 2));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("gothic", Each, parts: 2));
 
         AThingOnTheDisc first = screen.WhatGoesOnIt[0];
         AThingOnTheDisc aPartOfTheSecond = TheInstallerRow(screen, 1).ShownUnderIt[1];
@@ -388,20 +388,20 @@ public class TheInstallerIsOneRow
         ListedFile[] others = [new("soundtrack.zip", 10), new("wallpapers.zip", 20), new("manual.pdf", 30)];
 
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\witcher", GameKind.GogInstaller, "witcher", "witcher", installer, [installer, part, .. others], [], null));
 
         TheInstallerRow(screen).IsOpened = true;
 
         // Taking another row off builds the branch again from what is left.
-        screen.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "wallpapers.zip"));
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "wallpapers.zip"));
 
         Assert.True(TheInstallerRow(screen).IsOpened);
         Assert.Equal(true, TheInstallerRow(screen).IsOn);
 
         TheInstallerRow(screen).IsOpened = false;
         TheInstallerRow(screen).IsOn = false;
-        screen.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "manual.pdf"));
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0].EveryThing().Single(row => row.Name == "manual.pdf"));
 
         Assert.False(TheInstallerRow(screen).IsOpened);
         Assert.Equal(false, TheInstallerRow(screen).IsOn);

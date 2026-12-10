@@ -24,7 +24,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
         screen.Medium = Media.Dvd5;
         screen.OutputFolder = @"C:\out\hollow";
@@ -65,7 +65,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = "   ";
 
         Assert.False(screen.CanSaveItForLater);
@@ -82,7 +82,7 @@ public class SavingItForLater
         MakeADisc screen = TheScreen(builder);
         List<string> changed = [];
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
         PropertyChangedEventHandler heard86 = (_, moved) => changed.Add(moved.PropertyName!);
         screen.PropertyChanged += heard86;
@@ -105,7 +105,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
         screen.SaveItForLater();
         Assert.NotNull(screen.HowTheSaveWent);
@@ -122,7 +122,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
         screen.SaveItForLater();
         Assert.NotNull(screen.HowTheSaveWent);
@@ -191,7 +191,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
         screen.OutputFolder = @"C:\out\hollow";
 
@@ -221,7 +221,7 @@ public class SavingItForLater
         ABuilderThatKeepsTheRecipe builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
         screen.Look.MenuWithoutAFrame = true;
         Assert.True(screen.IsArranged);

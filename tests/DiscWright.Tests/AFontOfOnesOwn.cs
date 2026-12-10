@@ -574,7 +574,7 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         MakeADisc screen = TheScreen(new FontsThatSay(null), new ADiskWhereThisIsGone(@"D:\fonts\mine.ttf"));
         ListedFile only = new("setup_a_game.exe", 1000);
-        screen.Add(new GameFolder(@"C:\games\A Game", GameKind.GogInstaller, "A Game", "A Game", only, [only], [], null));
+        screen.Adding.Add(new GameFolder(@"C:\games\A Game", GameKind.GogInstaller, "A Game", "A Game", only, [only], [], null));
         screen.OutputFolder = @"C:\out";
         screen.Artwork.MenuFontFile = @"D:\fonts\mine.ttf";
 

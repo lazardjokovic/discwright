@@ -199,7 +199,7 @@ public class AColourBehindTheMenu
     public void A_saved_project_carries_the_colour_and_a_doctored_one_cannot()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.BackgroundColourText = "#1B3A4B";
 
         string written = TheProjectAsJson.Of(

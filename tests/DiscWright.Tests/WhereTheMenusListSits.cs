@@ -744,7 +744,7 @@ public class WhereTheMenusListSits
     public void A_saved_project_says_whether_the_menu_has_a_frame_and_comes_back_saying_it(bool none, string written)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.MenuWithoutAFrame = none;
 
         string saved = Saved(screen);
@@ -765,7 +765,7 @@ public class WhereTheMenusListSits
     public void Only_the_one_word_in_a_file_takes_the_frame_off(string doctored, bool none)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
 
         string saved = Saved(screen).Replace("\"Frame\": \"Window\"", doctored, StringComparison.Ordinal);
@@ -804,7 +804,7 @@ public class WhereTheMenusListSits
         bool left, bool bottom, string side, string corner)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = left;
         screen.Look.CornerAtTheBottom = bottom;
 
@@ -827,7 +827,7 @@ public class WhereTheMenusListSits
         // files by, and refuses. A file of its own carrying it would be
         // turned away by the program that wrote it.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
 
         string written = Saved(screen);
@@ -840,7 +840,7 @@ public class WhereTheMenusListSits
     public void A_file_from_before_there_was_a_choice_is_the_menu_as_it_comes()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         string written = Regex.Replace(
             Saved(screen), ",\\s*\"MenuLook\": \\{[^}]*\\}", string.Empty, RegexOptions.CultureInvariant);
@@ -862,7 +862,7 @@ public class WhereTheMenusListSits
     public void A_file_edited_into_nonsense_picks_no_side(string nonsense)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
         screen.Look.CornerAtTheBottom = true;
 
@@ -880,7 +880,7 @@ public class WhereTheMenusListSits
     public void The_words_are_read_whatever_their_capitals()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
         screen.Look.CornerAtTheBottom = true;
 

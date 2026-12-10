@@ -204,7 +204,7 @@ public class TheWindowChecksItself
 
         // On a window with something on it, because an empty one hides most
         // of what could go stale.
-        screen.Add(AGogGame("Hollow Knight", 1000));
+        screen.Adding.Add(AGogGame("Hollow Knight", 1000));
         screen.OutputFolder = @"C:\out";
 
         Dictionary<string, string> before = Everything(screen);
@@ -243,8 +243,8 @@ public class TheWindowChecksItself
 
         Dictionary<string, string> before = Everything(screen);
 
-        screen.Add(AGogGame("Hollow Knight", 1000));
-        screen.TakeOff(screen.WhatGoesOnIt[0]);
+        screen.Adding.Add(AGogGame("Hollow Knight", 1000));
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0]);
 
         string? left = WhatMoved(before, Everything(screen), "a game added and taken off");
 
@@ -531,13 +531,13 @@ public class TheWindowChecksItself
         return which switch
         {
             0 => new($"add the GOG game {name} at {bytes} bytes",
-                desk => desk.Screen.Add(AGogGame(name, bytes))),
+                desk => desk.Screen.Adding.Add(AGogGame(name, bytes))),
 
             1 => new($"add the folder of files {name} with {row} worth running",
-                desk => desk.Screen.Add(AFolderOfFiles(name, row))),
+                desk => desk.Screen.Adding.Add(AFolderOfFiles(name, row))),
 
             2 or 21 => new($"add the GOG game {name} with two add-ons",
-                desk => desk.Screen.Add(AGogGame(name, bytes), [AnAddOn(1), AnAddOn(2)])),
+                desk => desk.Screen.Adding.Add(AGogGame(name, bytes), [AnAddOn(1), AnAddOn(2)])),
 
             3 => new($"pick row {row}", desk => desk.PickTheRow(row)),
 
@@ -546,7 +546,7 @@ public class TheWindowChecksItself
             5 => new($"untick row {row}", desk => desk.TickTheRow(row, false)),
 
             6 => new("take off whatever Remove would take",
-                desk => desk.Screen.TakeOff(desk.Screen.WhatIsSelected)),
+                desk => desk.Screen.Adding.TakeOff(desk.Screen.WhatIsSelected)),
 
             // Its own doing rather than something picking a row and hoping.
             // Rows are mostly files, so a walk that only picks rows takes a
@@ -594,7 +594,7 @@ public class TheWindowChecksItself
                 desk => desk.Screen.MusicAndExtras.ExtrasFolder = desk.Screen.MusicAndExtras.ExtrasFolder is null ? @"C:\extras" : null),
 
             20 => new("put a loose file on the disc",
-                desk => desk.Screen.AlsoOnTheDisc([@"C:\loose\a note.txt"])),
+                desk => desk.Screen.Adding.AlsoOnTheDisc([@"C:\loose\a note.txt"])),
 
             // The four buttons the walk could not press, and the reason it
             // could not was the machine under it rather than the walk itself.
@@ -614,7 +614,7 @@ public class TheWindowChecksItself
             // any of them, because every one of these decides something and
             // has to say so.
             30 => new("clear out everything turned off",
-                desk => desk.Screen.TakeOffWhatIsLeftOff()),
+                desk => desk.Screen.Adding.TakeOffWhatIsLeftOff()),
 
             31 => new("look at the menu it would make", desk => desk.PreviewIt()),
 
@@ -1194,7 +1194,7 @@ public class TheWindowChecksItself
             if (!screen.CanTakeSomethingOff)
             {
                 Dictionary<string, string> was = Everything(screen);
-                screen.TakeOff(screen.WhatIsSelected);
+                screen.Adding.TakeOff(screen.WhatIsSelected);
 
                 string? moved = WhatMoved(was, Everything(screen), "Remove is dead and it still");
 
@@ -1300,7 +1300,7 @@ public class TheWindowChecksItself
         {
             if (Screen.WhatGoesOnIt.Count > 0)
             {
-                Screen.TakeOff(Screen.WhatGoesOnIt[which % Screen.WhatGoesOnIt.Count]);
+                Screen.Adding.TakeOff(Screen.WhatGoesOnIt[which % Screen.WhatGoesOnIt.Count]);
             }
         }
 
@@ -1320,10 +1320,10 @@ public class TheWindowChecksItself
             GameFolder known = Screen.Games[which % Screen.Games.Count];
             GameFolder fresh = known with { Files = [.. known.Files, new ListedFile("one more.txt", 10)] };
 
-            if (Screen.WhatIsMissingFrom(fresh, [AnAddOn(9)]) is TheSameFolderAgain missing
+            if (Screen.Adding.WhatIsMissingFrom(fresh, [AnAddOn(9)]) is TheSameFolderAgain missing
                 && !missing.NothingIsMissing)
             {
-                Screen.PutBack(missing);
+                Screen.Adding.PutBack(missing);
             }
         }
 

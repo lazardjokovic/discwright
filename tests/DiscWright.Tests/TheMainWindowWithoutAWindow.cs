@@ -57,7 +57,7 @@ public class TheMainWindowWithoutAWindow
 
         switch (put)
         {
-            case "a game": window.Add(AGame("A Game", 1000)); break;
+            case "a game": window.Adding.Add(AGame("A Game", 1000)); break;
             case "a name": window.Label = "MY COMPILATION"; break;
             case "a manual": window.MusicAndExtras.Manual = @"C:\somewhere\how to play.txt"; break;
             case "a folder of extras": window.MusicAndExtras.ExtrasFolder = @"C:\somewhere\extras"; break;
@@ -109,7 +109,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard105;
         window.Work.PropertyChanged += heard105;
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         // Asking the property is not enough: nothing asks it twice. The
         // button is drawn once and redrawn only when it is told, so a fault
@@ -127,7 +127,7 @@ public class TheMainWindowWithoutAWindow
             drives: new ADriveHolding(3, false, 0),
             eraser: new AnEraserThatAsks(() => couldStartAgainMidWay = window!.CanStartAgain));
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         Assert.True(window.CanStartAgain);
 
         await window.InTheDrives.LookAtTheDrives();
@@ -145,10 +145,10 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         Assert.Equal("HOLLOW KNIGHT", window.Label);
 
-        window.Add(AGame("Gothic", 1000));
+        window.Adding.Add(AGame("Gothic", 1000));
 
         // Renaming it is their decision, and a second game must not undo it.
         Assert.Equal("HOLLOW KNIGHT", window.Label);
@@ -160,7 +160,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.Label = "MY COMPILATION";
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Equal("MY COMPILATION", window.Label);
     }
@@ -170,7 +170,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Equal("one disc", window.Plan.WhatItWillMake);
         Assert.True(window.CanMakeIt);
@@ -182,7 +182,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
         window.Medium = ADiscHolding(3000);
-        window.Add(AGame("Big", 1200, parts: 4));
+        window.Adding.Add(AGame("Big", 1200, parts: 4));
 
         // A sentence somebody reads, not a figure they compare, so "a set of"
         // rather than a bare number.
@@ -196,8 +196,8 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Medium = ADiscHolding(1500);
         window.ADiscForEachGame = true;
-        window.Add(AGame("One", 1000));
-        window.Add(AGame("Two", 1000));
+        window.Adding.Add(AGame("One", 1000));
+        window.Adding.Add(AGame("Two", 1000));
 
         Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
     }
@@ -209,8 +209,8 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Medium = ADiscHolding(1500);
         window.ADiscForEachGame = true;
-        window.Add(AGame("Big", 1000, parts: 2));
-        window.Add(AGame("Two", 1000));
+        window.Adding.Add(AGame("Big", 1000, parts: 2));
+        window.Adding.Add(AGame("Two", 1000));
 
         // "A disc each" only when it is true. Big is three files of 1000
         // bytes on a disc holding 1500, so it is a set of three beside Two's
@@ -225,8 +225,8 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Medium = ADiscHolding(1500);
         window.ADiscForEachGame = true;
-        window.Add(AGame("One", 1000));
-        window.Add(AGame("Two", 1000));
+        window.Adding.Add(AGame("One", 1000));
+        window.Adding.Add(AGame("Two", 1000));
 
         Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
 
@@ -242,7 +242,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = string.Empty;
 
         Assert.NotNull(window.WhyNot);
@@ -253,7 +253,7 @@ public class TheMainWindowWithoutAWindow
     public void Will_not_build_without_somewhere_to_put_it()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // Saying nothing used to be the expected answer here, written down
         // as Assert.Null. A sound plan, a named disc, and the one button on
@@ -272,7 +272,7 @@ public class TheMainWindowWithoutAWindow
     public void Stops_saying_there_is_nowhere_to_put_it_once_there_is()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.NotNull(window.WhyNot);
 
@@ -290,7 +290,7 @@ public class TheMainWindowWithoutAWindow
         // has to be the one somebody can actually act on.
         MakeADisc window = New();
         window.Medium = ADiscHolding(500);
-        window.Add(AGame("Too Big", 4000));
+        window.Adding.Add(AGame("Too Big", 4000));
 
         Assert.NotNull(window.WhyNot);
         Assert.Contains("bigger than a whole disc", window.WhyNot.Headline, StringComparison.OrdinalIgnoreCase);
@@ -314,7 +314,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
         window.Medium = ADiscHolding(500);
-        window.Add(AGame("Too Big", 4000));
+        window.Adding.Add(AGame("Too Big", 4000));
 
         // A refusal that arrives after a click is one somebody has already
         // committed to. The same refusal beforehand is just a sentence.
@@ -329,7 +329,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
         window.Medium = Media.Cd;
-        window.Add(AGame("Too Big", 800_000_000));
+        window.Adding.Add(AGame("Too Big", 800_000_000));
 
         Assert.NotNull(window.WhyNot);
 
@@ -372,7 +372,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = "\u0414\u0430\u043d\u043d\u044b\u0435";
 
         // The disc still works, still installs, and somebody may genuinely not
@@ -392,7 +392,7 @@ public class TheMainWindowWithoutAWindow
         window.Work.PropertyChanged += heard383;
         window.Plan.PropertyChanged += heard383;
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // Without this the window shows the answer to a question somebody has
         // already changed, which is worse than showing nothing.
@@ -410,11 +410,11 @@ public class TheMainWindowWithoutAWindow
         window.ADiscForEachGame = true;
 
         GameFolder one = AGame("One", 1000);
-        window.Add(one);
-        window.Add(AGame("Two", 1000));
+        window.Adding.Add(one);
+        window.Adding.Add(AGame("Two", 1000));
         Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
 
-        window.Remove(one);
+        window.Adding.Remove(one);
 
         Assert.Equal("one disc", window.Plan.WhatItWillMake);
     }
@@ -425,7 +425,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         GameFolder game = AGame("The Witcher", 1000);
 
-        window.Add(game, [APatch("patch_the_witcher_2_3.3_to_3.4_(21034).exe")]);
+        window.Adding.Add(game, [APatch("patch_the_witcher_2_3.3_to_3.4_(21034).exe")]);
 
         AddOn attached = Assert.Single(window.AsAProject().AddOnsOrNone);
         Assert.Equal(0, attached.BelongsTo);
@@ -439,10 +439,10 @@ public class TheMainWindowWithoutAWindow
         GameFolder first = AGame("First", 1000);
         GameFolder second = AGame("Second", 1000);
 
-        window.Add(first);
-        window.Add(second, [APatch("patch_second_1_to_2.exe")]);
+        window.Adding.Add(first);
+        window.Adding.Add(second, [APatch("patch_second_1_to_2.exe")]);
 
-        window.Remove(first);
+        window.Adding.Remove(first);
 
         // An add-on remembers its game by where that game sits in the list, so
         // taking one out moves every game after it. Without this, a patch for
@@ -458,8 +458,8 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         GameFolder game = AGame("The Witcher", 1000);
 
-        window.Add(game, [APatch("patch_the_witcher_2_3.3_to_3.4_(21034).exe")]);
-        window.Remove(game);
+        window.Adding.Add(game, [APatch("patch_the_witcher_2_3.3_to_3.4_(21034).exe")]);
+        window.Adding.Remove(game);
 
         Assert.Empty(window.AsAProject().AddOnsOrNone);
     }
@@ -468,9 +468,9 @@ public class TheMainWindowWithoutAWindow
     public void Carries_things_that_belong_to_the_disc_rather_than_to_a_game()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 1000));
+        window.Adding.Add(AGame("One", 1000));
 
-        window.AlsoOnTheDisc([@"C:\downloads\READ ME.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\READ ME.txt"]);
 
         // A README sitting loose in a folder of games belongs to none of them,
         // so it belongs to the disc, and taking the folder apart must not cost
@@ -483,7 +483,7 @@ public class TheMainWindowWithoutAWindow
     public void Has_no_extras_at_all_when_nothing_was_put_there()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 1000));
+        window.Adding.Add(AGame("One", 1000));
 
         Assert.Null(window.AsAProject().Extras);
     }
@@ -509,8 +509,8 @@ public class TheMainWindowWithoutAWindow
         ((INotifyCollectionChanged)window.Games).CollectionChanged += (_, e) => changes.Add(e.Action);
 
         GameFolder game = AGame("Hollow Knight", 1000);
-        window.Add(game);
-        window.Remove(game);
+        window.Adding.Add(game);
+        window.Adding.Remove(game);
 
         // The property returns the same object every time, so a list bound to
         // it cannot tell that what is inside has changed. The window built the
@@ -630,7 +630,7 @@ public class TheMainWindowWithoutAWindow
         ImagesThatWork images = new();
         MakeADisc window = New(builder: new ABuilderThatMakesASet(), images: images);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Big Game", 1000));
+        window.Adding.Add(AGame("A Big Game", 1000));
 
         await window.Building.MakeIt();
 
@@ -647,7 +647,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(builder: new ABuilderThatMakesASet(), images: new ImagesThatWork());
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Big Game", 1000));
+        window.Adding.Add(AGame("A Big Game", 1000));
 
         Assert.Empty(window.Burning.TheSetToBurn);
 
@@ -663,8 +663,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(builder: new ABuilderThatMakesADiscEach(), images: new ImagesThatWork());
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("One", 1000));
-        window.Add(AGame("Two", 1000));
+        window.Adding.Add(AGame("One", 1000));
+        window.Adding.Add(AGame("Two", 1000));
 
         await window.Building.MakeIt();
 
@@ -681,8 +681,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(builder: new ABuilderThatMakesADiscEachAndOneSet(), images: new ImagesThatWork());
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Small", 1000));
-        window.Add(AGame("Big", 1000));
+        window.Adding.Add(AGame("Small", 1000));
+        window.Adding.Add(AGame("Big", 1000));
 
         await window.Building.MakeIt();
 
@@ -694,7 +694,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(builder: new ABuilderThatMakesASet(), images: new ImagesThatWork());
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Big Game", 1000));
+        window.Adding.Add(AGame("A Big Game", 1000));
 
         List<string?> told = [];
         PropertyChangedEventHandler heard686 = (_, what) => told.Add(what.PropertyName);
@@ -870,7 +870,7 @@ public class TheMainWindowWithoutAWindow
         Assert.False(window.CanTakeSomethingOff);
 
         // Everything on and nothing picked: pressing it would do nothing.
-        window.Add(AGame("The Witcher", 500));
+        window.Adding.Add(AGame("The Witcher", 500));
         Assert.False(window.CanTakeSomethingOff);
     }
 
@@ -878,7 +878,7 @@ public class TheMainWindowWithoutAWindow
     public void Remove_wakes_up_for_a_picked_row_and_for_nothing_else()
     {
         MakeADisc window = New();
-        window.Add(AGame("The Witcher", 500));
+        window.Adding.Add(AGame("The Witcher", 500));
 
         window.WhatIsSelected = window.WhatGoesOnIt[0];
         Assert.True(window.CanTakeSomethingOff);
@@ -899,7 +899,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         Assert.Null(window.WhatTakingTheLeftOffOnesSays);
 
-        window.Add(AGameOfSeveralFiles("The Witcher", 500, 3));
+        window.Adding.Add(AGameOfSeveralFiles("The Witcher", 500, 3));
         Assert.Null(window.WhatTakingTheLeftOffOnesSays);
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
@@ -921,7 +921,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_when_the_button_for_what_is_left_off_should_come_and_go()
     {
         MakeADisc window = New();
-        window.Add(AGame("The Witcher", 500, parts: 2));
+        window.Adding.Add(AGame("The Witcher", 500, parts: 2));
 
         List<string> told = [];
         PropertyChangedEventHandler heard910 = (_, which) =>
@@ -953,7 +953,7 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal("CD", window.Medium.Key);
 
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         Task building = window.Building.MakeIt();
         await waits.Started.Task;
@@ -1018,7 +1018,7 @@ public class TheMainWindowWithoutAWindow
     public void Fills_itself_in_from_a_disc_that_was_made_before()
     {
         MakeADisc window = New();
-        window.Add(AGame("Something Else", 500));
+        window.Adding.Add(AGame("Something Else", 500));
 
         window.OpenThis(AReopenedDisc());
 
@@ -1188,9 +1188,9 @@ public class TheMainWindowWithoutAWindow
     public void Takes_away_what_was_on_the_window_before()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 500));
-        window.Add(AGame("Two", 500));
-        window.AlsoOnTheDisc([@"C:\something.txt"]);
+        window.Adding.Add(AGame("One", 500));
+        window.Adding.Add(AGame("Two", 500));
+        window.Adding.AlsoOnTheDisc([@"C:\something.txt"]);
 
         window.OpenThis(AReopenedDisc());
 
@@ -1252,7 +1252,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(builder: builder, drives: drives);
         builder.Window = window;
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         await window.Building.MakeIt();
 
@@ -1268,7 +1268,7 @@ public class TheMainWindowWithoutAWindow
         ABuilderThatHearsADiscMove builder = new() { Drives = drives, HearsOne = false };
         MakeADisc window = New(builder: builder, drives: drives);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         await window.Building.MakeIt();
 
@@ -1285,7 +1285,7 @@ public class TheMainWindowWithoutAWindow
         // the window offering the old discs under a bar that had started again.
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         await window.Building.MakeIt();
         Assert.NotNull(window.Building.Made);
 
@@ -1316,11 +1316,11 @@ public class TheMainWindowWithoutAWindow
         // as something to lose, and no test held a window with that alone.
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         await window.Building.MakeIt();
         Assert.NotNull(window.Building.Made);
 
-        window.Remove(window.Games[0]);
+        window.Adding.Remove(window.Games[0]);
         window.Label = string.Empty;
 
         Assert.NotNull(window.Building.Made);
@@ -1527,7 +1527,7 @@ public class TheMainWindowWithoutAWindow
 
         window.OutputFolder = @"C:\out";
         window.Label = "A Game";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         await window.Building.MakeIt();
 
         await window.Burning.BurnIt(@"C:\out\A Game D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
@@ -2133,7 +2133,7 @@ public class TheMainWindowWithoutAWindow
         ABurnerThatWorks burner = new();
         MakeADisc window = New(drives: new TwoDrives(), burner: burner);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         await window.InTheDrives.LookAtTheDrives();
         window.InTheDrives.TheDrive = window.InTheDrives.Drives.First(each => each.Drive == "E:");
@@ -2205,7 +2205,7 @@ public class TheMainWindowWithoutAWindow
         ADriveHolding drive = new(3, true, 359_847);
         MakeADisc window = New(drives: drive);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Big", 1_000_000_000));
+        window.Adding.Add(AGame("Big", 1_000_000_000));
 
         await window.InTheDrives.LookAtTheDrives();
         Assert.Equal("CD", window.Medium.Key);
@@ -2235,7 +2235,7 @@ public class TheMainWindowWithoutAWindow
         ADriveHolding drive = new(3, true, 359_847);
         MakeADisc window = New(drives: drive);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Big", 1_000_000_000));
+        window.Adding.Add(AGame("Big", 1_000_000_000));
 
         await window.InTheDrives.LookAtTheDrives();
 
@@ -2307,7 +2307,7 @@ public class TheMainWindowWithoutAWindow
         // On a window with something on it, because Start again is dead on an
         // empty one and a dead button does nothing. Choosing a size is not
         // something on the disc: it is how this person works.
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         window.Medium = Media.Bd25;
 
         Assert.True(window.CanStartAgain);
@@ -2370,7 +2370,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = new string([(char)0x0414, (char)0x0430, (char)0x043d, (char)0x043d, (char)0x044b, (char)0x0435]);
         window.Medium = Media.Dvd5;
         await window.InTheDrives.LookAtTheDrives();
@@ -2398,7 +2398,7 @@ public class TheMainWindowWithoutAWindow
     public async Task Starting_a_new_disc_brings_every_line_back()
     {
         MakeADisc window = New(drives: new ADriveHolding(3, true, 359_847));
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         window.Medium = Media.Dvd5;
         await window.InTheDrives.LookAtTheDrives();
 
@@ -2605,7 +2605,7 @@ public class TheMainWindowWithoutAWindow
         await window.InTheDrives.LookAtTheDrives();
         Assert.True(window.Erasing.CanErase);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = "HOLLOW KNIGHT";
 
         List<(string Name, bool Live)> heard = [];
@@ -2778,7 +2778,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(builder: waits, drives: new ADriveHolding(3, true, 359_847));
 
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         Task building = window.Building.MakeIt();
         await waits.Started.Task;
@@ -2850,7 +2850,7 @@ public class TheMainWindowWithoutAWindow
     public void Takes_off_every_turned_off_row_of_one_game_and_not_just_the_first()
     {
         MakeADisc window = New();
-        window.Add(AGameOfSeveralFiles("Hollow Knight", 1000, 2));
+        window.Adding.Add(AGameOfSeveralFiles("Hollow Knight", 1000, 2));
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
         Assert.Equal(3, rows.Length);
@@ -2862,7 +2862,7 @@ public class TheMainWindowWithoutAWindow
         // take two. Taking a row off rebuilds the branch it was in, so every
         // row gathered before the first one went is a row that is no longer
         // in the tree.
-        window.TakeOffWhatIsLeftOff();
+        window.Adding.TakeOffWhatIsLeftOff();
 
         Assert.Single(window.Games);
         Assert.Single(window.Games[0].Files);
@@ -2872,13 +2872,13 @@ public class TheMainWindowWithoutAWindow
     public void Takes_off_only_the_rows_that_are_turned_off()
     {
         MakeADisc window = New();
-        window.Add(AGameOfSeveralFiles("Hollow Knight", 1000, 2));
+        window.Adding.Add(AGameOfSeveralFiles("Hollow Knight", 1000, 2));
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
         Assert.Equal(3, rows.Length);
 
         rows[1].IsOn = false;
-        window.TakeOffWhatIsLeftOff();
+        window.Adding.TakeOffWhatIsLeftOff();
 
         // One row off the disc, and the other two still on it. Taking off the
         // ones somebody kept is the same gesture with the opposite meaning,
@@ -2892,9 +2892,9 @@ public class TheMainWindowWithoutAWindow
     public void Takes_two_games_off_at_once_without_moving_the_rest_under_them()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 1000), [APatch("setup_one_patch.exe")]);
-        window.Add(AGame("Two", 1000), [APatch("setup_two_patch.exe")]);
-        window.Add(AGame("Three", 1000), [APatch("setup_three_patch.exe")]);
+        window.Adding.Add(AGame("One", 1000), [APatch("setup_one_patch.exe")]);
+        window.Adding.Add(AGame("Two", 1000), [APatch("setup_two_patch.exe")]);
+        window.Adding.Add(AGame("Three", 1000), [APatch("setup_three_patch.exe")]);
 
         foreach (int which in (int[])[0, 1])
         {
@@ -2904,7 +2904,7 @@ public class TheMainWindowWithoutAWindow
             }
         }
 
-        window.TakeOffWhatIsLeftOff();
+        window.Adding.TakeOffWhatIsLeftOff();
 
         // Highest first, or taking the first one off moves the second one
         // under the hand reaching for it and the wrong game comes off.
@@ -2923,7 +2923,7 @@ public class TheMainWindowWithoutAWindow
     public void Takes_a_game_off_when_every_row_under_it_is_unticked()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Single(window.Games);
 
@@ -2935,7 +2935,7 @@ public class TheMainWindowWithoutAWindow
         // A game with nothing of it on the disc is not on the disc. Taking
         // off what is left off takes the whole branch rather than leaving an
         // empty one behind.
-        window.TakeOffWhatIsLeftOff();
+        window.Adding.TakeOffWhatIsLeftOff();
 
         Assert.Empty(window.Games);
         Assert.Empty(window.WhatGoesOnIt);
@@ -2945,17 +2945,17 @@ public class TheMainWindowWithoutAWindow
     public void Shrugs_at_being_asked_to_take_off_a_row_that_is_not_there_any_more()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         AThingOnTheDisc stale = window.WhatGoesOnIt[0];
 
         window.StartAgain();
-        window.Add(AGame("Gothic", 1000));
+        window.Adding.Add(AGame("Gothic", 1000));
 
         // The window holds a row from the tree as it was, and the tree has
         // been rebuilt since. Taking off something that is not on the list is
         // nothing rather than an exception or somebody else's game.
-        window.TakeOff(stale);
+        window.Adding.TakeOff(stale);
 
         Assert.Single(window.Games);
         Assert.Equal("Gothic", window.Games[0].Name);
@@ -3040,12 +3040,12 @@ public class TheMainWindowWithoutAWindow
 
         switch (whatIsOnIt)
         {
-            case "a small game": window.Add(AGame("Hollow Knight", 400_000_000)); break;
-            case "a big game": window.Add(AGame("Hollow Knight", 1_000_000_000)); break;
+            case "a small game": window.Adding.Add(AGame("Hollow Knight", 400_000_000)); break;
+            case "a big game": window.Adding.Add(AGame("Hollow Knight", 1_000_000_000)); break;
 
             // Dead Space on a DVD5 on 2026-11-12, made small: no file bigger
             // than the disc, the two together bigger, so a set of whole files.
-            case "a game in two files": window.Add(AGame("Hollow Knight", 400_000_000, parts: 1)); break;
+            case "a game in two files": window.Adding.Add(AGame("Hollow Knight", 400_000_000, parts: 1)); break;
         }
 
         window.Medium = size == "CD" ? Media.Cd : Media.Dvd5;
@@ -3115,7 +3115,7 @@ public class TheMainWindowWithoutAWindow
     public void Whatever_else_goes_on_the_disc_is_planned_for_at_once(string what)
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 2500));
+        window.Adding.Add(AGame("Hollow Knight", 2500));
         window.Medium = ADiscHolding(3000);
 
         string before = Said();
@@ -3152,7 +3152,7 @@ public class TheMainWindowWithoutAWindow
     public void Start_again_takes_the_menus_heading_and_leaves_the_rest_of_its_look()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Look.MenuHeading = "Hallownest";
         window.Look.ListOnTheLeft = true;
 
@@ -3167,7 +3167,7 @@ public class TheMainWindowWithoutAWindow
     public void The_menus_sounds_go_into_the_project_and_Start_again_takes_them_away()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.MusicAndExtras.MoveSound = @"C:\sounds\move.wav";
         window.MusicAndExtras.PressSound = @"C:\sounds\press.mp3";
 
@@ -3253,7 +3253,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         Assert.Equal("This disc has a file sitting loose.", window.WhatElseIsChosen);
     }
@@ -3266,7 +3266,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.AlsoOnTheDisc(Enumerable.Range(0, many).Select(at => $@"C:\downloads\{at}.txt"));
+        window.Adding.AlsoOnTheDisc(Enumerable.Range(0, many).Select(at => $@"C:\downloads\{at}.txt"));
 
         Assert.Equal(says, window.WhatElseIsChosen);
     }
@@ -3279,7 +3279,7 @@ public class TheMainWindowWithoutAWindow
         window.MusicAndExtras.Manual = @"C:\extras\how.txt";
         window.MusicAndExtras.ExtrasFolder = @"C:\extras";
         window.Artwork.Cover = @"C:\art\cover.png";
-        window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         // Before the artwork, because the artwork is the one thing named in
         // this line that gets printed rather than going on the disc.
@@ -3297,7 +3297,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard3045;
         window.Work.PropertyChanged += heard3045;
 
-        window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         // A line nobody is told about keeps whatever the window read out of it
         // the first time, which for this one is the sentence about an empty
@@ -3310,7 +3310,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         // Every other extra was in HasAnythingOnIt and these were not, so a
         // window holding nothing but a loose file had Start a new disc grey,
@@ -3325,7 +3325,7 @@ public class TheMainWindowWithoutAWindow
     public void Starting_again_takes_the_loose_files_with_it()
     {
         MakeADisc window = New();
-        window.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
+        window.Adding.AlsoOnTheDisc([@"C:\downloads\read me.txt"]);
 
         window.StartAgain();
 
@@ -3354,7 +3354,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_so_when_a_folder_has_nothing_in_it_to_start()
     {
         MakeADisc window = New();
-        window.Add(AFolderOfFiles("Some Game", candidates: 0));
+        window.Adding.Add(AFolderOfFiles("Some Game", candidates: 0));
 
         Assert.Equal(
             "The menu will copy Some Game and open the folder, because nothing in it was picked to "
@@ -3366,7 +3366,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_so_when_a_folder_has_more_than_one_and_nobody_picked()
     {
         MakeADisc window = New();
-        window.Add(AFolderOfFiles("Some Game", candidates: 3));
+        window.Adding.Add(AFolderOfFiles("Some Game", candidates: 3));
 
         // Two behaved exactly like none, and nothing anywhere said so. Two
         // folders that look identical on this window made two discs that
@@ -3382,7 +3382,7 @@ public class TheMainWindowWithoutAWindow
 
         // Which is what the window does with the answer: the candidates are
         // narrowed to the one chosen, and that is all the menu looks at.
-        window.Add(many with { LauncherCandidates = [many.LauncherCandidates[1]] });
+        window.Adding.Add(many with { LauncherCandidates = [many.LauncherCandidates[1]] });
 
         Assert.Null(window.WhatWillNotStartItself);
     }
@@ -3391,7 +3391,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_nothing_about_a_folder_that_already_had_exactly_one()
     {
         MakeADisc window = New();
-        window.Add(AFolderOfFiles("Some Game", candidates: 1));
+        window.Adding.Add(AFolderOfFiles("Some Game", candidates: 1));
 
         Assert.Null(window.WhatWillNotStartItself);
     }
@@ -3400,7 +3400,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_nothing_about_an_installer()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // A GOG download has an installer to run and no candidates at all,
         // so counting candidates alone would have called it uncopyable.
@@ -3411,7 +3411,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_nothing_about_a_download_whose_installer_was_left_off()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         window.WhatGoesOnIt[0].EveryThing()
             .First(each => each.What == TheTreeOfWhatGoesOn.TheInstaller).IsOn = false;
@@ -3447,9 +3447,9 @@ public class TheMainWindowWithoutAWindow
     public void Names_all_of_them_when_several_will_only_be_copied()
     {
         MakeADisc window = New();
-        window.Add(AFolderOfFiles("One", candidates: 0));
-        window.Add(AFolderOfFiles("Two", candidates: 2));
-        window.Add(AFolderOfFiles("Three", candidates: 0));
+        window.Adding.Add(AFolderOfFiles("One", candidates: 0));
+        window.Adding.Add(AFolderOfFiles("Two", candidates: 2));
+        window.Adding.Add(AFolderOfFiles("Three", candidates: 0));
 
         Assert.Equal(
             "The menu will copy One, Two and Three and open their folders, because nothing in them "
@@ -3467,7 +3467,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard3213;
         window.Work.PropertyChanged += heard3213;
 
-        window.Add(AFolderOfFiles("Some Game", candidates: 0));
+        window.Adding.Add(AFolderOfFiles("Some Game", candidates: 0));
 
         Assert.Contains(nameof(MakeADisc.WhatWillNotStartItself), told);
     }
@@ -3479,7 +3479,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.Add(AGame("Hollow Knight", 1000) with
+        window.Adding.Add(AGame("Hollow Knight", 1000) with
         {
             Warning = "INCOMPLETE: installer part(s) -3 are missing, so the download looks unfinished."
         });
@@ -3496,7 +3496,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_nothing_about_a_folder_there_was_nothing_to_say_about()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Null(window.WhatTheDownloadsSay);
     }
@@ -3506,8 +3506,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.Add(AGame("Hollow Knight", 1000));
-        window.Add(AGame("Gothic", 1000) with { Warning = "2 installers in this folder, using the largest, a.exe." });
+        window.Adding.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Gothic", 1000) with { Warning = "2 installers in this folder, using the largest, a.exe." });
 
         // One game needs no name in front of it. Two do, or the sentence is
         // about whichever one the reader happens to be looking at.
@@ -3521,8 +3521,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
 
-        window.Add(AGame("Hollow Knight", 1000) with { Warning = "INCOMPLETE: one." });
-        window.Add(AGame("Gothic", 1000) with { Warning = "INCOMPLETE: two." });
+        window.Adding.Add(AGame("Hollow Knight", 1000) with { Warning = "INCOMPLETE: one." });
+        window.Adding.Add(AGame("Gothic", 1000) with { Warning = "INCOMPLETE: two." });
 
         Assert.Equal(
             "Hollow Knight: INCOMPLETE: one. Gothic: INCOMPLETE: two.",
@@ -3533,7 +3533,7 @@ public class TheMainWindowWithoutAWindow
     public void Stops_saying_it_once_the_game_comes_off()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000) with { Warning = "INCOMPLETE: something." });
+        window.Adding.Add(AGame("Hollow Knight", 1000) with { Warning = "INCOMPLETE: something." });
 
         List<string?> told = [];
         PropertyChangedEventHandler heard3284 = (_, what) => told.Add(what.PropertyName);
@@ -3556,7 +3556,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // v1 filled this in and so "There is nowhere to put it" never
         // happened to anybody. Three reports of it as a stale message about
@@ -3572,7 +3572,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
         window.OutputFolder = @"D:\my discs";
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // The same rule the name follows. They said where, so that is where.
         Assert.Equal(@"D:\my discs", window.OutputFolder);
@@ -3583,8 +3583,8 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
 
-        window.Add(AGame("Hollow Knight", 1000));
-        window.Add(AGame("Gothic", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Gothic", 1000));
 
         Assert.Equal(@"C:\d\Hollow Knight Disc", window.OutputFolder);
     }
@@ -3594,10 +3594,10 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
 
-        window.Add(AGame(":", 1000));
+        window.Adding.Add(AGame(":", 1000));
         Assert.Equal(string.Empty, window.OutputFolder);
 
-        window.Add(AGame("Gothic", 1000));
+        window.Adding.Add(AGame("Gothic", 1000));
 
         // Nothing is left of a game called ":" once what Windows will not
         // take in a folder name is out of it, so the box stayed empty and
@@ -3609,7 +3609,7 @@ public class TheMainWindowWithoutAWindow
     public void A_folder_that_was_only_suggested_goes_with_the_disc_it_was_suggested_for()
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         Assert.Equal(@"C:\d\Hollow Knight Disc", window.OutputFolder);
 
         window.StartAgain();
@@ -3619,7 +3619,7 @@ public class TheMainWindowWithoutAWindow
         // two images left for Burn to ask about.
         Assert.Equal(string.Empty, window.OutputFolder);
 
-        window.Add(AGame("Gothic", 1000));
+        window.Adding.Add(AGame("Gothic", 1000));
         Assert.Equal(@"C:\d\Gothic Disc", window.OutputFolder);
     }
 
@@ -3628,7 +3628,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
         window.OutputFolder = @"D:\all my discs";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         window.StartAgain();
 
@@ -3641,7 +3641,7 @@ public class TheMainWindowWithoutAWindow
     public void A_folder_chosen_over_a_suggestion_stays_too()
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(@"C:\d", @"C:\h", []));
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.OutputFolder = @"D:\all my discs";
 
         window.StartAgain();
@@ -3667,7 +3667,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(places: new WhereDiscsWouldGo(string.Empty, string.Empty, []));
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // Better an empty box and a line saying to choose a folder than a
         // guess at somewhere gigabytes should not go.
@@ -3686,7 +3686,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard3428;
         window.Work.PropertyChanged += heard3428;
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // The box is bound to it, and a box never told stays empty over a
         // window that has already decided where the discs are going.
@@ -3699,7 +3699,7 @@ public class TheMainWindowWithoutAWindow
     public void Offers_a_way_out_of_having_nowhere_to_put_it()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         // Correct, current and reported twice as a stale message, because a
         // red line on its own reads as the program complaining. The refusal
@@ -3714,7 +3714,7 @@ public class TheMainWindowWithoutAWindow
     public void Takes_the_way_out_away_once_it_has_been_taken()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         List<string?> told = [];
         PropertyChangedEventHandler heard3461 = (_, what) => told.Add(what.PropertyName);
@@ -3749,7 +3749,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
         window.Medium = Media.Cd;
-        window.Add(AGame("Hollow Knight", 1_000_000_000));
+        window.Adding.Add(AGame("Hollow Knight", 1_000_000_000));
 
         // "Use a larger disc" carried no subject, so nothing could act on it
         // and the red line stood alone. The screen has the plan, so it can
@@ -3769,7 +3769,7 @@ public class TheMainWindowWithoutAWindow
 
         // Bigger than a DVD5 as well, so that is no answer.
         ListedFile huge = new("setup_big.exe", 5_000_000_000L);
-        window.Add(new GameFolder(@"C:\games\Big", GameKind.GogInstaller, "Big", "Big", huge, [huge], [], null));
+        window.Adding.Add(new GameFolder(@"C:\games\Big", GameKind.GogInstaller, "Big", "Big", huge, [huge], [], null));
 
         Assert.Equal(Media.Dvd9, window.TheLargerDiscThatWouldDo);
         Assert.Equal("Use DVD9 8.5 GB (dual layer) instead", window.WhatTheWayOutIsCalled);
@@ -3782,7 +3782,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
 
         ListedFile vast = new("setup_vast.exe", 200_000_000_000L);
-        window.Add(new GameFolder(@"C:\games\Vast", GameKind.GogInstaller, "Vast", "Vast", vast, [vast], [], null));
+        window.Adding.Add(new GameFolder(@"C:\games\Vast", GameKind.GogInstaller, "Vast", "Vast", vast, [vast], [], null));
 
         // A word that did nothing when pressed would be worse than the red
         // line on its own.
@@ -3799,7 +3799,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
         window.Medium = Media.Cd;
-        window.Add(AGame("Hollow Knight", 1_000_000_000));
+        window.Adding.Add(AGame("Hollow Knight", 1_000_000_000));
 
         List<string?> told = [];
         PropertyChangedEventHandler heard3544 = (_, what) => told.Add(what.PropertyName);
@@ -3822,7 +3822,7 @@ public class TheMainWindowWithoutAWindow
     public void Taking_the_larger_disc_does_nothing_when_none_is_offered()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         window.UseTheLargerDisc();
 
@@ -3836,7 +3836,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = string.Empty;
 
         Assert.Equal("The disc needs a name", window.WhyNot?.Headline);
@@ -3855,7 +3855,7 @@ public class TheMainWindowWithoutAWindow
         // shows a name does not stand in for that refusal.
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = blank;
 
         Assert.Equal("The disc needs a name", window.WhyNot?.Headline);
@@ -3870,7 +3870,7 @@ public class TheMainWindowWithoutAWindow
         // holding a space has none.
         MakeADisc window = New();
         window.Label = " ";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Equal("HOLLOW KNIGHT", window.Label);
     }
@@ -3880,7 +3880,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         List<string?> told = [];
         PropertyChangedEventHandler heard3623 = (_, what) => told.Add(what.PropertyName);
@@ -3906,7 +3906,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Medium = Media.Cd;
-        window.Add(AGame("Hollow Knight", 1_000_000_000));
+        window.Adding.Add(AGame("Hollow Knight", 1_000_000_000));
 
         // A preview is a menu written for every disc of the set, and with a
         // file too big for the disc there is no set. The button stayed lit
@@ -3930,7 +3930,7 @@ public class TheMainWindowWithoutAWindow
     public void Offers_a_preview_whatever_the_options_say()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         window.StartHere = false;
         window.Checksums = false;
@@ -3942,7 +3942,7 @@ public class TheMainWindowWithoutAWindow
     public void Offers_a_preview_even_with_nowhere_to_put_the_iso()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.Equal(string.Empty, window.OutputFolder);
 
@@ -3958,7 +3958,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Medium = Media.Cd;
-        window.Add(AGame("Hollow Knight", 1_000_000_000));
+        window.Adding.Add(AGame("Hollow Knight", 1_000_000_000));
         Assert.False(window.Preview.CanPreview);
 
         List<string?> told = [];
@@ -3977,7 +3977,7 @@ public class TheMainWindowWithoutAWindow
     public void Will_not_offer_a_preview_of_a_disc_with_no_name()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         Assert.True(window.Preview.CanPreview);
 
         window.Label = string.Empty;
@@ -3999,7 +3999,7 @@ public class TheMainWindowWithoutAWindow
         // matters.
         Assert.False(window.HasAnythingOnIt);
 
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         Assert.True(window.HasAnythingOnIt);
     }
@@ -4008,7 +4008,7 @@ public class TheMainWindowWithoutAWindow
     public void Starting_a_new_disc_clears_the_games_and_the_name()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
         window.Label = "MY COMPILATION";
 
         window.StartAgain();
@@ -4024,7 +4024,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.OutputFolder = @"C:\somewhere\of\mine";
         window.Checksums = false;
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         window.StartAgain();
 
@@ -4081,7 +4081,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(builder, images);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("Hollow Knight", 1000));
+        window.Adding.Add(AGame("Hollow Knight", 1000));
 
         return window;
     }
@@ -4103,13 +4103,13 @@ public class TheMainWindowWithoutAWindow
         // menu, which tells somebody less than the button being dead.
         Assert.False(window.Preview.CanPreview);
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         Assert.True(window.Preview.CanPreview);
 
         // And a plan that cannot be made at all. One file bigger than the
         // disc it is being written to is a refusal, not a menu.
         window.Medium = Media.Cd;
-        window.Add(AGame("Far Too Big", 900_000_000));
+        window.Adding.Add(AGame("Far Too Big", 900_000_000));
 
         Assert.NotNull(window.WhyNot);
         Assert.False(window.Preview.CanPreview);
@@ -4123,7 +4123,7 @@ public class TheMainWindowWithoutAWindow
 
         window = New(builder: new ABuilderThatLooksAtTheWindow(() => offeredDuring = window.Preview.CanPreview));
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         window.OutputFolder = @"C:\out";
 
         await window.Building.MakeIt();
@@ -4138,7 +4138,7 @@ public class TheMainWindowWithoutAWindow
     public void Will_not_make_it_without_somewhere_to_put_it()
     {
         MakeADisc window = New();
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         // An empty folder box is not a folder.
         Assert.Equal(string.Empty, window.OutputFolder);
@@ -4165,11 +4165,11 @@ public class TheMainWindowWithoutAWindow
     public void Says_a_patch_has_nothing_to_patch_when_its_game_is_turned_off()
     {
         MakeADisc window = New();
-        window.Add(AGame("Hollow Knight", 1000), [APatch("setup_hollow_knight_hidden_dreams.exe")]);
+        window.Adding.Add(AGame("Hollow Knight", 1000), [APatch("setup_hollow_knight_hidden_dreams.exe")]);
 
         // A second game with an add-on of its own, which is what makes this
         // about the right game rather than about add-ons in general.
-        window.Add(AGame("Gothic", 1000), [APatch("setup_gothic_patch.exe")]);
+        window.Adding.Add(AGame("Gothic", 1000), [APatch("setup_gothic_patch.exe")]);
 
         Assert.Null(window.APatchWithNothingToPatch);
 
@@ -4230,7 +4230,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard3944;
         window.Work.PropertyChanged += heard3944;
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
         window.OutputFolder = @"C:\out";
 
         // Heard on one thread, in order, the way the window hears it.
@@ -4262,7 +4262,7 @@ public class TheMainWindowWithoutAWindow
         Assert.Same(window.Games, window.Games);
         Assert.Same(window.WhatGoesOnIt, window.WhatGoesOnIt);
 
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         Assert.Same(window.Games, window.Games);
         Assert.Single(window.Games);
@@ -4718,7 +4718,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New(drives: drives, burner: burner, eraser: eraser);
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Game", 1000));
+        window.Adding.Add(AGame("A Game", 1000));
 
         await window.Building.MakeIt();
 
@@ -5136,8 +5136,8 @@ public class TheMainWindowWithoutAWindow
     public void Adds_the_whole_list_up()
     {
         MakeADisc screen = New();
-        screen.Add(AGame("Hollow Knight", 1_000_000));
-        screen.Add(AGame("Gothic", 3_000_000));
+        screen.Adding.Add(AGame("Hollow Knight", 1_000_000));
+        screen.Adding.Add(AGame("Gothic", 3_000_000));
 
         // Every row showed its own size and a game showed the sum of what was
         // under it. Nothing said what the lot came to, so with four games on
@@ -5149,7 +5149,7 @@ public class TheMainWindowWithoutAWindow
     public void The_total_follows_the_ticks()
     {
         MakeADisc screen = New();
-        screen.Add(AGameOfSeveralFiles("Hollow Knight", 1_000_000, 1));
+        screen.Adding.Add(AGameOfSeveralFiles("Hollow Knight", 1_000_000, 1));
 
         Assert.Equal("1.9 MB in 2 files", screen.WhatIsOnIt);
 
@@ -5167,7 +5167,7 @@ public class TheMainWindowWithoutAWindow
 
         Assert.Equal(string.Empty, screen.WhatIsOnIt);
 
-        screen.Add(AGame("Hollow Knight", 1_000_000));
+        screen.Adding.Add(AGame("Hollow Knight", 1_000_000));
         screen.WhatGoesOnIt[0].IsOn = false;
 
         // Everything turned off is something somebody has just done on
@@ -5185,7 +5185,7 @@ public class TheMainWindowWithoutAWindow
         screen.PropertyChanged += heard4882;
         screen.Work.PropertyChanged += heard4882;
 
-        screen.Add(AGame("Hollow Knight", 1_000_000));
+        screen.Adding.Add(AGame("Hollow Knight", 1_000_000));
 
         // Adding a game ends at Reconsider rather than at the ticks, which is
         // why this is told from there: a total nobody is told about keeps
@@ -5245,7 +5245,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc screen = New();
         screen.OutputFolder = @"C:\out";
         screen.Medium = Media.Dvd5;
-        screen.Add(AGame("Dead Space", 2_000_000_000, parts: 2));
+        screen.Adding.Add(AGame("Dead Space", 2_000_000_000, parts: 2));
 
         Assert.Equal("a set of 2 discs", screen.Plan.WhatItWillMake);
         Assert.Null(screen.WhyNot);
@@ -5266,8 +5266,8 @@ public class TheMainWindowWithoutAWindow
         screen.OutputFolder = @"C:\out";
         screen.Medium = ADiscHolding(1000);
         screen.CutFiles = true;
-        screen.Add(AGame("Big", 2500));
-        screen.Add(AGame("Huge", 2500));
+        screen.Adding.Add(AGame("Big", 2500));
+        screen.Adding.Add(AGame("Huge", 2500));
 
         Assert.Equal("Needs 6 discs. 2 files will be cut, into 6 pieces between them.", screen.Plan.WhatSplittingWouldDo);
     }
@@ -5299,7 +5299,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc screen = New();
         screen.OutputFolder = @"C:\out";
         screen.Medium = ADiscHolding(1000);
-        screen.Add(AGame("Small", 100));
+        screen.Adding.Add(AGame("Small", 100));
 
         Assert.Null(screen.WhyNot);
         Assert.False(screen.CutFiles);
@@ -5350,7 +5350,7 @@ public class TheMainWindowWithoutAWindow
         screen.OutputFolder = @"C:\out";
         screen.Medium = medium;
         screen.CutFiles = true;
-        screen.Add(AGame("Big", bytes));
+        screen.Adding.Add(AGame("Big", bytes));
 
         return screen;
     }
@@ -5361,7 +5361,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc screen = New();
         screen.OutputFolder = @"C:\out";
         screen.Medium = Media.Cd;
-        screen.Add(AGame("Too Big", 800_000_000));
+        screen.Adding.Add(AGame("Too Big", 800_000_000));
 
         List<string> told = [];
         PropertyChangedEventHandler heard5060 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
@@ -5390,8 +5390,8 @@ public class TheMainWindowWithoutAWindow
     public void Grows_a_branch_of_the_tree_for_every_game()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 500));
-        window.Add(AGame("Two", 500));
+        window.Adding.Add(AGame("One", 500));
+        window.Adding.Add(AGame("Two", 500));
 
         Assert.Equal(["One", "Two"], window.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -5401,7 +5401,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("One", 900, parts: 2));
+        window.Adding.Add(AGame("One", 900, parts: 2));
 
         long whole = window.Games[0].Bytes;
         AThingOnTheDisc thing = window.WhatGoesOnIt[0].EveryThing().Last();
@@ -5419,7 +5419,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_what_is_being_left_off_and_how_much_of_it()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900, parts: 2));
+        window.Adding.Add(AGame("One", 900, parts: 2));
 
         Assert.Null(window.WhatIsLeftOff);
 
@@ -5432,7 +5432,7 @@ public class TheMainWindowWithoutAWindow
     public void Says_plainly_when_a_disc_will_no_longer_install_the_game()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900));
+        window.Adding.Add(AGame("One", 900));
 
         AThingOnTheDisc installer = window.WhatGoesOnIt[0]
             .EveryThing()
@@ -5455,7 +5455,7 @@ public class TheMainWindowWithoutAWindow
     public void Tells_the_window_about_every_line_when_a_tick_changes()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900));
+        window.Adding.Add(AGame("One", 900));
         List<string> told = [];
         PropertyChangedEventHandler heard5150 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         window.PropertyChanged += heard5150;
@@ -5482,13 +5482,13 @@ public class TheMainWindowWithoutAWindow
     public void Remove_takes_the_one_file_that_was_chosen_and_leaves_the_game()
     {
         MakeADisc window = New();
-        window.Add(AGameOfSeveralFiles("One", 900, 2));
-        window.Add(AGame("Two", 500));
+        window.Adding.Add(AGameOfSeveralFiles("One", 900, 2));
+        window.Adding.Add(AGame("Two", 500));
 
         AThingOnTheDisc aFile = window.WhatGoesOnIt[0].EveryThing().First();
         int was = window.WhatGoesOnIt[0].EveryThing().Count();
 
-        window.TakeOff(aFile);
+        window.Adding.TakeOff(aFile);
 
         // The first version took the whole game whatever was selected, so
         // clicking a file and pressing Remove emptied the window.
@@ -5500,12 +5500,12 @@ public class TheMainWindowWithoutAWindow
     public void The_cross_on_the_add_ons_folder_takes_every_add_on()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900), [APatch("patch_one_1_to_2.exe"), APatch("patch_one_2_to_3.exe")]);
+        window.Adding.Add(AGame("One", 900), [APatch("patch_one_1_to_2.exe"), APatch("patch_one_2_to_3.exe")]);
 
         AThingOnTheDisc addOns = window.WhatGoesOnIt[0].Inside
             .Single(each => each.Name == TheTreeOfWhatGoesOn.AddOnsAreUnder);
 
-        window.TakeOff(addOns);
+        window.Adding.TakeOff(addOns);
 
         // The folder's cross used to do nothing at all: it handed the
         // folder's own path to a removal that matches files by their
@@ -5523,14 +5523,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         ListedFile installer = new("setup_deep.exe", 500);
-        window.Add(new GameFolder(
+        window.Adding.Add(new GameFolder(
             @"C:\games\Deep", GameKind.GogInstaller, "Deep", "Deep", installer,
             [installer, new ListedFile(@"data\one.pak", 100), new ListedFile(@"data\two.pak", 100)],
             [], null));
 
         AThingOnTheDisc data = window.WhatGoesOnIt[0].Inside.Single(each => each.Name == "data");
 
-        window.TakeOff(data);
+        window.Adding.TakeOff(data);
 
         // Both files under it, not a file called "data" that never existed.
         Assert.Equal(["setup_deep.exe"], window.Games[0].Files.Select(file => file.RelativePath));
@@ -5541,13 +5541,13 @@ public class TheMainWindowWithoutAWindow
     public void A_game_emptied_by_its_crosses_comes_off_the_list_whole()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900));
-        window.Add(AGame("Two", 500));
+        window.Adding.Add(AGame("One", 900));
+        window.Adding.Add(AGame("Two", 500));
 
         // The only file One has, taken off by its own cross. A game with
         // nothing left in it is not on the disc, so it does not stay on
         // the list as a name with no files and no size.
-        window.TakeOff(window.WhatGoesOnIt[0].EveryThing().Single());
+        window.Adding.TakeOff(window.WhatGoesOnIt[0].EveryThing().Single());
 
         Assert.Equal(["Two"], window.Games.Select(game => game.Name));
         Assert.Equal(["Two"], window.WhatGoesOnIt.Select(each => each.Name));
@@ -5557,12 +5557,12 @@ public class TheMainWindowWithoutAWindow
     public void Taking_a_row_off_leaves_the_other_ticks_alone()
     {
         MakeADisc window = New();
-        window.Add(AGameOfSeveralFiles("One", 900, 2));
+        window.Adding.Add(AGameOfSeveralFiles("One", 900, 2));
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
         rows[1].IsOn = false;
 
-        window.TakeOff(rows[2]);
+        window.Adding.TakeOff(rows[2]);
 
         // Taking a row off rebuilds the branch it was in, and the rebuilt
         // rows were born ticked whether or not they were: one press of a
@@ -5579,14 +5579,14 @@ public class TheMainWindowWithoutAWindow
     public void Taking_a_row_off_does_not_shut_the_folder_it_was_in()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900), [APatch("patch_one_1_to_2.exe"), APatch("patch_one_2_to_3.exe")]);
+        window.Adding.Add(AGame("One", 900), [APatch("patch_one_1_to_2.exe"), APatch("patch_one_2_to_3.exe")]);
 
         AThingOnTheDisc addOns = window.WhatGoesOnIt[0].Inside
             .Single(each => each.Name == TheTreeOfWhatGoesOn.AddOnsAreUnder);
         Assert.False(addOns.IsOpened);
         addOns.IsOpened = true;
 
-        window.TakeOff(addOns.Inside[0]);
+        window.Adding.TakeOff(addOns.Inside[0]);
 
         // The cross only shows under the mouse, so it is pressed inside an
         // open folder every time, and the folder snapped shut under the
@@ -5601,10 +5601,10 @@ public class TheMainWindowWithoutAWindow
     public void Remove_takes_the_whole_game_when_the_game_is_what_was_chosen()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900));
-        window.Add(AGame("Two", 500));
+        window.Adding.Add(AGame("One", 900));
+        window.Adding.Add(AGame("Two", 500));
 
-        window.TakeOff(window.WhatGoesOnIt[0]);
+        window.Adding.TakeOff(window.WhatGoesOnIt[0]);
 
         Assert.Equal(["Two"], window.Games.Select(game => game.Name));
         Assert.Equal(["Two"], window.WhatGoesOnIt.Select(each => each.Name));
@@ -5614,13 +5614,13 @@ public class TheMainWindowWithoutAWindow
     public void The_other_button_clears_out_everything_left_off()
     {
         MakeADisc window = New();
-        window.Add(AGameOfSeveralFiles("One", 900, 2));
+        window.Adding.Add(AGameOfSeveralFiles("One", 900, 2));
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
         rows[0].IsOn = false;
         int was = rows.Length;
 
-        window.TakeOffWhatIsLeftOff();
+        window.Adding.TakeOffWhatIsLeftOff();
 
         // The tidying-up gesture after deciding what is not going on.
         // Unticked is "not on this disc, still listed"; removed is gone.
@@ -5632,7 +5632,7 @@ public class TheMainWindowWithoutAWindow
     public void Remove_with_nothing_picked_takes_nothing_off()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 900, parts: 2));
+        window.Adding.Add(AGame("One", 900, parts: 2));
 
         AThingOnTheDisc[] rows = [.. window.WhatGoesOnIt[0].EveryThing()];
         rows[0].IsOn = false;
@@ -5641,7 +5641,7 @@ public class TheMainWindowWithoutAWindow
         // This used to clear out everything unticked, which is a different
         // thing wearing the same button. It is still one press away, on a
         // button that says what it will take.
-        window.TakeOff(null);
+        window.Adding.TakeOff(null);
 
         Assert.Equal(was, window.WhatGoesOnIt[0].EveryThing().Count());
         Assert.False(window.WhatGoesOnIt[0].EveryThing().First().IsOn);
@@ -5657,7 +5657,7 @@ public class TheMainWindowWithoutAWindow
         // end is "there is nowhere to put it", which is true and is not what
         // is being asked.
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("One", 900), [AnExtra("patch.exe", 70)]);
+        window.Adding.Add(AGame("One", 900), [AnExtra("patch.exe", 70)]);
 
         Assert.Null(window.APatchWithNothingToPatch);
 
@@ -5709,7 +5709,7 @@ public class TheMainWindowWithoutAWindow
     public void Starting_again_empties_the_tree_as_well_as_the_list()
     {
         MakeADisc window = New();
-        window.Add(AGame("One", 500));
+        window.Adding.Add(AGame("One", 500));
 
         window.StartAgain();
 
@@ -5730,7 +5730,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(builder: builder, drives: slow, burner: burner);
 
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("One", 500));
+        window.Adding.Add(AGame("One", 500));
         await window.Building.MakeIt();
 
         await window.Burning.BurnIt(
@@ -5754,7 +5754,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New(drives: slow, builder: new BuilderThatWorks());
 
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("One", 500));
+        window.Adding.Add(AGame("One", 500));
         await window.Building.MakeIt();
 
         bool asked = false;

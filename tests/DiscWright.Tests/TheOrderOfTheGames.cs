@@ -38,7 +38,7 @@ public class TheOrderOfTheGames
     private static MakeADisc HollowKnightWithItsUpdates()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"), [.. HollowKnightsUpdatesAsTheyAreListed.Select(AnUpdate)]);
+        screen.Adding.Add(AGame("Hollow Knight"), [.. HollowKnightsUpdatesAsTheyAreListed.Select(AnUpdate)]);
 
         return screen;
     }
@@ -191,7 +191,7 @@ public class TheOrderOfTheGames
     public void An_add_on_moves_among_its_own_games_add_ons_and_nowhere_else()
     {
         MakeADisc screen = HollowKnightWithItsUpdates();
-        screen.Add(AGame("Celeste"), [ADlc("setup_celeste_dlc.exe"), ADlc("setup_celeste_more.exe")]);
+        screen.Adding.Add(AGame("Celeste"), [ADlc("setup_celeste_dlc.exe"), ADlc("setup_celeste_more.exe")]);
 
         AThingOnTheDisc[] its = TheAddOnRows(screen);
         AThingOnTheDisc[] others = TheAddOnRows(screen, 1);
@@ -232,7 +232,7 @@ public class TheOrderOfTheGames
         Assert.All(game.EveryRow(), over => Assert.False(screen.Order.MayBeLetGoOver(game, over)));
         Assert.False(screen.Order.MayBeLetGoOver(game, null));
 
-        screen.Add(AGame("Celeste"));
+        screen.Adding.Add(AGame("Celeste"));
 
         // With another game there is: over that game, or anything of its.
         Assert.All(screen.WhatGoesOnIt[1].EveryRow(), over => Assert.True(screen.Order.MayBeLetGoOver(game, over)));
@@ -361,7 +361,7 @@ public class TheOrderOfTheGames
     public void Nothing_moves_where_nothing_may_be_let_go()
     {
         MakeADisc screen = HollowKnightWithItsUpdates();
-        screen.Add(AGame("Celeste"), [ADlc("setup_celeste_dlc.exe")]);
+        screen.Adding.Add(AGame("Celeste"), [ADlc("setup_celeste_dlc.exe")]);
         AThingOnTheDisc update = TheAddOnRows(screen)[0];
         AThingOnTheDisc game = screen.WhatGoesOnIt[0];
         string[] addOns = TheAddOnsOnTheDisc(screen);
@@ -905,14 +905,14 @@ public class TheOrderOfTheGames
         Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // One game with nothing under it, or with one add-on: no order.
-        screen.Add(AGame("Alone"), [ADlc("setup_alone_dlc.exe")]);
+        screen.Adding.Add(AGame("Alone"), [ADlc("setup_alone_dlc.exe")]);
         Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // A second game is an order.
-        screen.Add(AGame("Another"));
+        screen.Adding.Add(AGame("Another"));
         Assert.True(screen.Order.ThereIsAnOrderToChange);
 
-        screen.Remove(screen.Games[1]);
+        screen.Adding.Remove(screen.Games[1]);
         Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // And so is one game with two add-ons, with no second game at all.
@@ -965,9 +965,9 @@ public class TheOrderOfTheGames
     public void Sorting_puts_the_games_in_order_by_name_with_their_add_ons()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Witcher"), [ADlc("setup_witcher_dlc.exe")]);
-        screen.Add(AGame("alan wake"));
-        screen.Add(AGame("Hollow Knight"), [ADlc("patch_hollow_1_to_2.exe")]);
+        screen.Adding.Add(AGame("Witcher"), [ADlc("setup_witcher_dlc.exe")]);
+        screen.Adding.Add(AGame("alan wake"));
+        screen.Adding.Add(AGame("Hollow Knight"), [ADlc("patch_hollow_1_to_2.exe")]);
 
         Assert.True(screen.Order.CanSortTheGames);
 
@@ -994,7 +994,7 @@ public class TheOrderOfTheGames
 
         foreach (string name in new[] { "Gothic 10", "Gothic 2", "Gothic" })
         {
-            screen.Add(AGame(name));
+            screen.Adding.Add(AGame(name));
         }
 
         screen.Order.SortTheGames();
@@ -1006,9 +1006,9 @@ public class TheOrderOfTheGames
     public void Two_games_of_one_name_stay_in_the_order_they_were_in()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Zork"));
-        screen.Add(AGame("Doom", @"C:\games\first"));
-        screen.Add(AGame("doom", @"C:\games\second"));
+        screen.Adding.Add(AGame("Zork"));
+        screen.Adding.Add(AGame("Doom", @"C:\games\first"));
+        screen.Adding.Add(AGame("doom", @"C:\games\second"));
 
         screen.Order.SortTheGames();
 
@@ -1037,12 +1037,12 @@ public class TheOrderOfTheGames
         Assert.False(screen.Order.CanSortTheGames);
         Assert.Null(screen.Order.SortTheGames());
 
-        screen.Add(AGame("Beta"));
+        screen.Adding.Add(AGame("Beta"));
         Assert.False(screen.Order.CanSortTheGames);
 
         // Two games: the list of ways is offered, and a way that changes
         // nothing does nothing.
-        screen.Add(AGame("Gamma"));
+        screen.Adding.Add(AGame("Gamma"));
         Assert.True(screen.Order.CanSortTheGames);
         Assert.Null(screen.Order.SortTheGames());
         Assert.NotNull(screen.Order.SortTheGames(HowToSort.ByNameZToA));
@@ -1070,9 +1070,9 @@ public class TheOrderOfTheGames
     public void Each_way_puts_them_in_its_order_with_what_is_theirs(HowToSort how, string order)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Gamma", bytes: 3000), [ADlc("patch_gamma_1_to_2.exe")]);
-        screen.Add(AGame("Alpha", bytes: 1000), [ADlc("setup_alpha_dlc.exe")]);
-        screen.Add(AGame("Beta", bytes: 9000));
+        screen.Adding.Add(AGame("Gamma", bytes: 3000), [ADlc("patch_gamma_1_to_2.exe")]);
+        screen.Adding.Add(AGame("Alpha", bytes: 1000), [ADlc("setup_alpha_dlc.exe")]);
+        screen.Adding.Add(AGame("Beta", bytes: 9000));
 
         screen.Order.SortTheGames(how);
 
@@ -1094,8 +1094,8 @@ public class TheOrderOfTheGames
         // bigger of the two on the disc, which is what somebody is looking
         // at when they ask for the biggest first.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Large", bytes: 5000));
-        screen.Add(AGame("Small", bytes: 1000), [new LeftBehind(new ListedFile("setup_small_dlc.exe", 90_000), LeftBehindKind.LooksLikeAnAddOn)]);
+        screen.Adding.Add(AGame("Large", bytes: 5000));
+        screen.Adding.Add(AGame("Small", bytes: 1000), [new LeftBehind(new ListedFile("setup_small_dlc.exe", 90_000), LeftBehindKind.LooksLikeAnAddOn)]);
 
         screen.Order.SortTheGames(HowToSort.BiggestFirst);
 
@@ -1107,9 +1107,9 @@ public class TheOrderOfTheGames
     public void Two_of_one_size_stay_in_the_order_they_were_in_either_way()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Second", bytes: 500));
-        screen.Add(AGame("First", bytes: 500));
-        screen.Add(AGame("Big", bytes: 9000));
+        screen.Adding.Add(AGame("Second", bytes: 500));
+        screen.Adding.Add(AGame("First", bytes: 500));
+        screen.Adding.Add(AGame("Big", bytes: 9000));
 
         screen.Order.SortTheGames(HowToSort.SmallestFirst);
         Assert.Equal(["Second", "First", "Big"], screen.WhatGoesOnIt.Select(each => each.Name));
@@ -1190,9 +1190,9 @@ public class TheOrderOfTheGames
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
         screen.Order.MoveTheGame(-1);
 
-        screen.Remove(screen.Games[0]);
-        screen.Remove(screen.Games[0]);
-        screen.Add(AGame("Aardvark"));
+        screen.Adding.Remove(screen.Games[0]);
+        screen.Adding.Remove(screen.Games[0]);
+        screen.Adding.Add(AGame("Aardvark"));
 
         Assert.Equal(2, screen.WhatGoesOnIt.Count);
         Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.Order.WhatSortingWouldLose(how)));
@@ -1313,8 +1313,8 @@ public class TheOrderOfTheGames
     public void Sorting_keeps_the_picked_game_picked()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Gamma"));
-        screen.Add(AGame("Alpha"));
+        screen.Adding.Add(AGame("Gamma"));
+        screen.Adding.Add(AGame("Alpha"));
         AThingOnTheDisc gamma = screen.WhatGoesOnIt[0];
         screen.WhatIsSelected = gamma;
 
@@ -1529,9 +1529,9 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = TheScreen(builder);
 
-        screen.Add(AGame("Alpha"), [ADlc("setup_alpha_dlc.exe")]);
-        screen.Add(AGame("Beta"));
-        screen.Add(AGame("Gamma"), [ADlc("patch_gamma_1_to_2.exe")]);
+        screen.Adding.Add(AGame("Alpha"), [ADlc("setup_alpha_dlc.exe")]);
+        screen.Adding.Add(AGame("Beta"));
+        screen.Adding.Add(AGame("Gamma"), [ADlc("patch_gamma_1_to_2.exe")]);
 
         return screen;
     }

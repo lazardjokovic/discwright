@@ -984,7 +984,7 @@ public sealed class UpdatingFromTheApp : IDisposable
     private static Task StartABuild(MakeADisc window, ABuildThatWaits building)
     {
         window.OutputFolder = @"C:\out";
-        window.Add(TheMainWindowWithoutAWindow.AGame("A Game", 1000));
+        window.Adding.Add(TheMainWindowWithoutAWindow.AGame("A Game", 1000));
 
         Task made = window.Building.MakeIt();
         return made;

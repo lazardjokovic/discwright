@@ -276,7 +276,7 @@ public class SeeingTheMenuFirst
     public void The_screen_hands_the_window_every_menu_that_was_written()
     {
         MakeADisc screen = TheScreen(new TwoMenus());
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         List<string> told = [];
         PropertyChangedEventHandler heard280 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
@@ -300,7 +300,7 @@ public class SeeingTheMenuFirst
         const string icon = @"C:\Users\someone\Downloads\hollow_knight_icon.png";
         APreviewThatCounts preview = new();
         MakeADisc screen = TheScreen(preview, new ADiskWhereSomethingMoved(icon));
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.DiscIcon = icon;
 
         List<string> told = [];
@@ -329,7 +329,7 @@ public class SeeingTheMenuFirst
         const string manual = @"D:\Old place\Manual.pdf";
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(manual));
         screen.OutputFolder = @"C:\out";
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
         screen.MusicAndExtras.Manual = manual;
 
@@ -357,7 +357,7 @@ public class SeeingTheMenuFirst
         const string manual = @"D:\Old place\Manual.pdf";
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(manual));
         screen.OutputFolder = @"C:\out";
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
         screen.MusicAndExtras.Manual = manual;
         await screen.Building.MakeIt();
@@ -377,8 +377,8 @@ public class SeeingTheMenuFirst
     {
         const string manual = @"D:\goodies\The Witcher - manual.pdf";
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(manual));
-        screen.Add(AGame("Hollow Knight"));
-        screen.Add(AGame("The Witcher") with { Own = [new GameExtra(manual, GameExtraKind.Manual)] });
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("The Witcher") with { Own = [new GameExtra(manual, GameExtraKind.Manual)] });
 
         Refusal? gone = screen.AChosenFileIsGone();
 
@@ -395,7 +395,7 @@ public class SeeingTheMenuFirst
     public void A_games_own_shows_under_Manual_and_Extras_and_one_click_makes_the_manual_an_extra()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight") with
+        screen.Adding.Add(AGame("Hollow Knight") with
         {
             Own =
             [
@@ -459,8 +459,8 @@ public class SeeingTheMenuFirst
     public void Adds_a_manual_and_extras_to_the_picked_game_once_each_and_to_no_other()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Gothic"));
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Gothic"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         // Nothing picked, nowhere to put it.
         Assert.Null(screen.ThePickedGame);
@@ -487,7 +487,7 @@ public class SeeingTheMenuFirst
     {
         // The list's "in N files" counted an added folder as one file.
         MakeADisc screen = TheScreen(disk: new ADiskWithAFolderOf(@"D:\goodies\Artbook", 6));
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.WhatIsSelected = screen.WhatGoesOnIt[0].Inside[0];
 
         screen.Attaching.AddTheGamesOwn([@"D:\goodies\Artbook", @"D:\goodies\manual.pdf"], GameExtraKind.Extra);
@@ -504,7 +504,7 @@ public class SeeingTheMenuFirst
     public void A_games_own_unticked_or_crossed_off_stays_off_the_disc()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight") with { Own = [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Manual, 40)] });
+        screen.Adding.Add(AGame("Hollow Knight") with { Own = [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Manual, 40)] });
 
         AThingOnTheDisc manual = Assert.Single(screen.WhatGoesOnIt[0].Inside[1].Inside);
 
@@ -514,7 +514,7 @@ public class SeeingTheMenuFirst
         manual.IsOn = true;
         Assert.Single(Assert.Single(screen.AsAProject().Games).OwnOrNone);
 
-        screen.TakeOff(manual);
+        screen.Adding.TakeOff(manual);
 
         // Off the list as well as the disc, and the game, which still has
         // its installer, stays.
@@ -528,7 +528,7 @@ public class SeeingTheMenuFirst
     {
         const string artbook = @"D:\goodies\Artbook";
         MakeADisc screen = TheScreen(disk: new ADiskWithOnlyFolders(artbook));
-        screen.Add(AGame("The Witcher") with { Own = [new GameExtra(artbook, GameExtraKind.Extra)] });
+        screen.Adding.Add(AGame("The Witcher") with { Own = [new GameExtra(artbook, GameExtraKind.Extra)] });
 
         Assert.Null(screen.AChosenFileIsGone());
     }
@@ -537,7 +537,7 @@ public class SeeingTheMenuFirst
     public void Names_the_first_moved_one_in_the_order_the_window_lists_them()
     {
         MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(@"C:\gone\face.png", @"C:\gone\extras", @"C:\gone\tune.mp3"));
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.DiscFace = @"C:\gone\face.png";
         screen.MusicAndExtras.ExtrasFolder = @"C:\gone\extras";
         screen.MusicAndExtras.Music = @"C:\gone\tune.mp3";
@@ -568,7 +568,7 @@ public class SeeingTheMenuFirst
             ("menu's pressing sound", (s, p) => s.MusicAndExtras.PressSound = p),
             ("manual", (s, p) => s.MusicAndExtras.Manual = p),
             ("extras folder", (s, p) => s.MusicAndExtras.ExtrasFolder = p),
-            ("extra", (s, p) => s.AlsoOnTheDisc([p])),
+            ("extra", (s, p) => s.Adding.AlsoOnTheDisc([p])),
             ("cover", (s, p) => s.Artwork.Cover = p),
             ("disc face", (s, p) => s.Artwork.DiscFace = p)
         ];
@@ -577,7 +577,7 @@ public class SeeingTheMenuFirst
         {
             string path = @"C:\moved\" + what;
             MakeADisc screen = TheScreen(disk: new ADiskWhereSomethingMoved(path));
-            screen.Add(AGame("Hollow Knight"));
+            screen.Adding.Add(AGame("Hollow Knight"));
             choose(screen, path);
 
             Assert.Equal($"The {what} is not where it was chosen from", screen.AChosenFileIsGone()?.Headline);
@@ -596,7 +596,7 @@ public class SeeingTheMenuFirst
     public void Forgets_the_last_preview_before_it_writes_the_next()
     {
         MakeADisc screen = TheScreen(new AMenuThenNothing());
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         screen.Preview.PreviewTheMenu(Look);
         Assert.NotEmpty(screen.Preview.ThePreviews);
@@ -647,7 +647,7 @@ public class SeeingTheMenuFirst
         // window that catches nothing around this, and took the program down
         // with a stack trace in a box.
         MakeADisc screen = TheScreen(new APreviewThatCannotFindTheTune());
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         screen.Preview.PreviewTheMenu(Look);
 
@@ -981,7 +981,7 @@ public class SeeingTheMenuFirst
 
         Assert.False(screen.Preview.CanPreview);
 
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         // A property nobody is told about keeps whatever the window read out
         // of it the first time, which here is a button that is dead for ever.
@@ -998,7 +998,7 @@ public class SeeingTheMenuFirst
         // back without anybody noticing: a folder per press, and none of
         // them ever removed.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"F:\sets\hk";
 
         string first = screen.Preview.WhereAPreviewWouldGo;
@@ -1027,7 +1027,7 @@ public class SeeingTheMenuFirst
     {
         AWriterThatRemembers writer = new();
         MakeADisc screen = TheScreen(writer);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Medium = Media.Bd25;
 
         screen.Preview.PreviewTheMenu(Look);
@@ -1043,7 +1043,7 @@ public class SeeingTheMenuFirst
     {
         AWriterThatRemembers writer = new();
         MakeADisc screen = TheScreen(writer);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Medium = Media.Bd25;
 
         string? page = screen.Preview.ArrangeTheMenu(Look);
@@ -1062,7 +1062,7 @@ public class SeeingTheMenuFirst
         const string icon = @"C:\Users\someone\Downloads\hollow_knight_icon.png";
         AWriterThatRemembers writer = new();
         MakeADisc screen = TheScreen(writer, new ADiskWhereSomethingMoved(icon));
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.DiscIcon = icon;
 
         List<string> told = [];
@@ -1081,7 +1081,7 @@ public class SeeingTheMenuFirst
     {
         AWriterThatRemembers writer = new() { Refuses = true };
         MakeADisc screen = TheScreen(writer);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         List<string> told = [];
         screen.Work.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
@@ -1098,7 +1098,7 @@ public class SeeingTheMenuFirst
     {
         AWriterThatRemembers writer = new() { Throws = true };
         MakeADisc screen = TheScreen(writer);
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         string? page = screen.Preview.ArrangeTheMenu(Look);
 
@@ -1126,7 +1126,7 @@ public class SeeingTheMenuFirst
         // With no output folder, the first game is what tells two projects of
         // the same name apart. The name is the readable half.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Label = "HK DISC";
         screen.OutputFolder = string.Empty;
 

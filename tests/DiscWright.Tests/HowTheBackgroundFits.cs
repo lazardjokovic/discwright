@@ -171,7 +171,7 @@ public class HowTheBackgroundFits
         BackgroundFit how, string theOldWay, string theWord)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
         screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
 
@@ -192,7 +192,7 @@ public class HowTheBackgroundFits
     public void A_file_from_before_there_was_a_word_is_read_by_its_yes_or_no(bool asIs, BackgroundFit how)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
         screen.Artwork.BackgroundAsIs = asIs;
 
@@ -216,7 +216,7 @@ public class HowTheBackgroundFits
     public void A_word_that_names_no_way_to_fit_leaves_it_to_the_yes_or_no(string doctored)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
         screen.Artwork.BackgroundAsIs = true;
 
@@ -244,7 +244,7 @@ public class HowTheBackgroundFits
         // Stretched by its yes or no and tiled by its word: the word is the
         // newer and the more exact, and what opens agrees with itself.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Artwork.Background = @"C:\art\back.png";
         screen.Artwork.BackgroundAsIs = true;
 

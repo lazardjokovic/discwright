@@ -1105,7 +1105,7 @@ public class WalkingThroughASet
             Blanks: blanks));
 
         window.OutputFolder = @"C:\out";
-        window.Add(AGame("A Big Game"));
+        window.Adding.Add(AGame("A Big Game"));
         window.Label = "A SET";
 
         await window.Building.MakeIt();

@@ -272,7 +272,7 @@ public class ThereIsRoomForABuild
 
         for (int at = 0; at < games; at++)
         {
-            screen.Add(TheMainWindowWithoutAWindow.AGame($"game{at + 1}", each));
+            screen.Adding.Add(TheMainWindowWithoutAWindow.AGame($"game{at + 1}", each));
         }
 
         screen.Label = "HOLLOW KNIGHT";

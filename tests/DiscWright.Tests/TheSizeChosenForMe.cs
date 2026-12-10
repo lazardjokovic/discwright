@@ -64,7 +64,7 @@ public class TheSizeChosenForMe
     public void Nothing_is_chosen_for_anybody_until_they_ask()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
 
         Assert.False(screen.ChooseTheSizeForMe);
         Assert.True(screen.TheSizeCanBePicked);
@@ -79,7 +79,7 @@ public class TheSizeChosenForMe
     public void Ticking_it_moves_the_size_to_the_smallest_that_holds_what_is_on_the_window()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
 
         screen.ChooseTheSizeForMe = true;
 
@@ -95,17 +95,17 @@ public class TheSizeChosenForMe
         MakeADisc screen = TheScreen();
         screen.ChooseTheSizeForMe = true;
 
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
         Assert.Equal("CD", screen.Medium.Key);
 
-        screen.Add(AGame("Large", 3 * Gb));
+        screen.Adding.Add(AGame("Large", 3 * Gb));
         Assert.Equal("DVD5", screen.Medium.Key);
 
-        screen.Add(AGame("Larger", 3 * Gb));
+        screen.Adding.Add(AGame("Larger", 3 * Gb));
         Assert.Equal("DVD9", screen.Medium.Key);
 
-        screen.TakeOff(screen.WhatGoesOnIt[2]);
-        screen.TakeOff(screen.WhatGoesOnIt[1]);
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[2]);
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[1]);
         Assert.Equal("CD", screen.Medium.Key);
     }
 
@@ -113,8 +113,8 @@ public class TheSizeChosenForMe
     public void It_follows_the_ticks_in_the_list_too()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
-        screen.Add(AGame("Large", 3 * Gb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Large", 3 * Gb));
         screen.ChooseTheSizeForMe = true;
         Assert.Equal("DVD5", screen.Medium.Key);
 
@@ -128,9 +128,9 @@ public class TheSizeChosenForMe
     public void With_more_than_any_size_holds_it_is_the_largest_and_the_line_says_why()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("One", 40 * Gb));
-        screen.Add(AGame("Two", 40 * Gb));
-        screen.Add(AGame("Three", 40 * Gb));
+        screen.Adding.Add(AGame("One", 40 * Gb));
+        screen.Adding.Add(AGame("Two", 40 * Gb));
+        screen.Adding.Add(AGame("Three", 40 * Gb));
 
         screen.ChooseTheSizeForMe = true;
 
@@ -156,14 +156,14 @@ public class TheSizeChosenForMe
     public void The_line_goes_when_the_last_game_does()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
         screen.ChooseTheSizeForMe = true;
         List<string> told = [];
         PropertyChangedEventHandler heard161 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard161;
         screen.Work.PropertyChanged += heard161;
 
-        screen.TakeOff(screen.WhatGoesOnIt[0]);
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[0]);
 
         Assert.Equal(string.Empty, screen.WhyThatSize);
         Assert.Contains(nameof(MakeADisc.WhyThatSize), told, StringComparer.Ordinal);
@@ -173,7 +173,7 @@ public class TheSizeChosenForMe
     public void Unticking_keeps_the_size_it_arrived_at_and_stops_following()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
         screen.ChooseTheSizeForMe = true;
 
         screen.ChooseTheSizeForMe = false;
@@ -183,7 +183,7 @@ public class TheSizeChosenForMe
         Assert.Equal(string.Empty, screen.WhyThatSize);
 
         // More than a CD holds now, and the size stays where somebody left it.
-        screen.Add(AGame("Large", 3 * Gb));
+        screen.Adding.Add(AGame("Large", 3 * Gb));
 
         Assert.Equal("CD", screen.Medium.Key);
     }
@@ -192,7 +192,7 @@ public class TheSizeChosenForMe
     public void The_window_hears_about_the_tick_the_list_the_size_and_the_line()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
         List<string> told = [];
         PropertyChangedEventHandler heard194 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard194;
@@ -214,10 +214,10 @@ public class TheSizeChosenForMe
         // gigabytes on the CD it started from would be said as five discs.
         MakeADisc screen = TheScreen();
         screen.ChooseTheSizeForMe = true;
-        screen.Add(AGame("Small", 300 * Mb));
+        screen.Adding.Add(AGame("Small", 300 * Mb));
         Assert.Equal("CD", screen.Medium.Key);
 
-        screen.Add(AGame("Large", 3 * Gb));
+        screen.Adding.Add(AGame("Large", 3 * Gb));
 
         Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal("DVD5", screen.Medium.Key);

@@ -378,7 +378,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         ListedFile only = new("setup_hollow_knight.exe", 1000);
 
-        screen.Add(new GameFolder(
+        screen.Adding.Add(new GameFolder(
             @"C:\games\Hollow Knight", GameKind.GogInstaller, "Hollow Knight", "Hollow Knight", only, [only], [], null));
         screen.Label = "HOLLOW KNIGHT";
         screen.OutputFolder = Out;

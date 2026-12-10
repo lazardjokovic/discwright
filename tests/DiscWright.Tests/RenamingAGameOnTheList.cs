@@ -25,7 +25,7 @@ public class RenamingAGameOnTheList
     public void Renames_the_game_everywhere_at_once()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -45,7 +45,7 @@ public class RenamingAGameOnTheList
         // that only touched the built list would be quietly undone by the
         // next checkbox anybody pressed.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -60,7 +60,7 @@ public class RenamingAGameOnTheList
     public void Nothing_typed_keeps_the_old_name()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -75,7 +75,7 @@ public class RenamingAGameOnTheList
     public void Escape_keeps_the_old_name()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -91,7 +91,7 @@ public class RenamingAGameOnTheList
         // A file keeps the name it has on disk whatever the list says, so
         // its row never opens, however it is asked.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc file = screen.WhatGoesOnIt[0].Inside[0];
 
         screen.Renaming.BeginRenaming(file);
@@ -106,8 +106,8 @@ public class RenamingAGameOnTheList
         // alike, and renaming is how somebody acts on it without taking a
         // game off.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Celeste", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Celeste", @"C:\games\two"));
         Assert.Null(screen.WhoWearsTheSameName);
 
         AThingOnTheDisc second = screen.WhatGoesOnIt[1];
@@ -126,7 +126,7 @@ public class RenamingAGameOnTheList
     public void The_registered_name_is_never_touched()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -139,8 +139,8 @@ public class RenamingAGameOnTheList
     public void The_window_hears_the_rows_new_name_and_the_notice_that_follows()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Celeste", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Celeste", @"C:\games\two"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[1];
 
         List<string> rowSaid = [];
@@ -162,7 +162,7 @@ public class RenamingAGameOnTheList
     public void A_saved_project_carries_the_new_name()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         screen.Renaming.BeginRenaming(row);
@@ -185,12 +185,12 @@ public class RenamingAGameOnTheList
     public void F2_and_the_right_click_are_for_a_games_own_row_and_nothing_else()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Celeste", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Celeste", @"C:\games\two"));
         AThingOnTheDisc game = screen.WhatGoesOnIt[1];
 
         MakeADisc another = TheScreen();
-        another.Add(AGame("Hollow Knight", @"C:\games\one"));
+        another.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
 
         Assert.True(screen.Renaming.CanRename(screen.WhatGoesOnIt[0]));
         Assert.True(screen.Renaming.CanRename(game));
@@ -224,7 +224,7 @@ public class RenamingAGameOnTheList
         ABuilderThatWaits waits = new();
         MakeADisc screen = TheScreen(waits);
         screen.OutputFolder = @"C:\out";
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         Task building = screen.Building.MakeIt();
@@ -246,7 +246,7 @@ public class RenamingAGameOnTheList
     public void A_games_hover_says_how_to_rename_it_and_nothing_under_it_does()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
         AThingOnTheDisc game = screen.WhatGoesOnIt[0];
 
         Assert.Equal(
@@ -276,7 +276,7 @@ public class RenamingAGameOnTheList
         // Pointed at after a rename, the row went on saying the old name:
         // only the name itself was said to have changed.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         List<string> rowSaid = [];
@@ -295,7 +295,7 @@ public class RenamingAGameOnTheList
     public void A_rename_that_changes_nothing_says_nothing()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
         List<string> rowSaid = [];
