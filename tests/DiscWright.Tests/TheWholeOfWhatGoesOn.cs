@@ -2,6 +2,7 @@ using System.ComponentModel;
 using DiscWright.Core;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -190,24 +191,25 @@ public class TheWholeOfWhatGoesOn
         screen.OutputFolder = @"C:\out";
         screen.Medium = ADisc(2_000_000_000);
 
-        Assert.Equal(string.Empty, screen.HowMuchThatIs);
+        Assert.Equal(string.Empty, screen.Plan.HowMuchThatIs);
 
         screen.Add(TheMainWindowWithoutAWindow.AGame("One", 500_000_000));
 
-        Assert.Equal("one disc", screen.WhatItWillMake);
+        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal(
             $"About {ByteSize.Describe(500_000_000 + TheMenu)} with the menu and all the rest, "
                 + $"of the {ByteSize.Describe(TheMenu + 2_000_000_000)} the disc holds.",
-            screen.HowMuchThatIs);
+            screen.Plan.HowMuchThatIs);
 
         List<string?> told = [];
         PropertyChangedEventHandler heard203 = (_, changed) => told.Add(changed.PropertyName);
         screen.PropertyChanged += heard203;
         screen.Work.PropertyChanged += heard203;
+        screen.Plan.PropertyChanged += heard203;
 
         screen.MusicAndExtras.Music = @"C:\music\tune.wav";
 
-        Assert.Contains(nameof(MakeADisc.HowMuchThatIs), told);
+        Assert.Contains(nameof(ThePlan.HowMuchThatIs), told);
     }
 
     [Fact]
@@ -218,14 +220,14 @@ public class TheWholeOfWhatGoesOn
         screen.Medium = ADisc(2000);
         screen.Add(TheMainWindowWithoutAWindow.AGame("One", 1000));
 
-        Assert.NotEqual(string.Empty, screen.HowMuchThatIs);
+        Assert.NotEqual(string.Empty, screen.Plan.HowMuchThatIs);
 
         // A file bigger than the disc, and nothing may be cut: refused.
         screen.Medium = ADisc(500);
 
         Assert.NotNull(screen.WhyNot);
-        Assert.Equal(string.Empty, screen.WhatItWillMake);
-        Assert.Equal(string.Empty, screen.HowMuchThatIs);
+        Assert.Equal(string.Empty, screen.Plan.WhatItWillMake);
+        Assert.Equal(string.Empty, screen.Plan.HowMuchThatIs);
     }
 
     [Fact]
@@ -239,8 +241,8 @@ public class TheWholeOfWhatGoesOn
 
         System.Xml.Linq.XElement line = Assert.Single(window.Descendants(xaml + "TextBlock"), each => Id(each) == "HowMuchThatIs");
 
-        Assert.Equal("{Binding HowMuchThatIs}", (string?)line.Attribute("Text"));
-        Assert.Equal("{Binding HowMuchThatIs, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
+        Assert.Equal("{Binding Plan.HowMuchThatIs}", (string?)line.Attribute("Text"));
+        Assert.Equal("{Binding Plan.HowMuchThatIs, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
         Assert.Equal("{Binding Work.IsWorking, Converter={StaticResource WhenNot}}", (string?)line.Parent!.Attribute("Visibility"));
 
         List<string?> order = [.. window.Descendants().Select(Id).Where(each => each is "WhatItWillMake" or "HowMuchThatIs" or "Doing")];

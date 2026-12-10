@@ -452,7 +452,7 @@ public class EveryKindOfDisc
         }
 
         // What it will make is said exactly when there is something to make.
-        if ((screen.WhatItWillMake.Length > 0) == (screen.WhyNot is not null && screen.WhatItWillMake.Length == 0))
+        if ((screen.Plan.WhatItWillMake.Length > 0) == (screen.WhyNot is not null && screen.Plan.WhatItWillMake.Length == 0))
         {
             // Both true or both false is fine; this only catches the
             // impossible pairing of a plan that is both there and not.
@@ -461,12 +461,12 @@ public class EveryKindOfDisc
 
         // With the box off the splitting line can only say how many discs
         // whole files come to, never that anything is cut.
-        if (screen.WhatSplittingWouldDo.Length > 0
+        if (screen.Plan.WhatSplittingWouldDo.Length > 0
             && !wanted.Split
-            && !(screen.WhatSplittingWouldDo.StartsWith("Needs ", StringComparison.Ordinal)
-                && screen.WhatSplittingWouldDo.EndsWith("nothing is cut.", StringComparison.Ordinal)))
+            && !(screen.Plan.WhatSplittingWouldDo.StartsWith("Needs ", StringComparison.Ordinal)
+                && screen.Plan.WhatSplittingWouldDo.EndsWith("nothing is cut.", StringComparison.Ordinal)))
         {
-            return $"The splitting line is about cutting with the box off: \"{screen.WhatSplittingWouldDo}\".";
+            return $"The splitting line is about cutting with the box off: \"{screen.Plan.WhatSplittingWouldDo}\".";
         }
 
         // A file too big for the disc, with nothing to cut it, is a refusal.
@@ -479,7 +479,7 @@ public class EveryKindOfDisc
         }
 
         // The preview needs a plan and nothing else, and never needs a folder.
-        if (screen.CanPreview && screen.WhatItWillMake.Length == 0)
+        if (screen.CanPreview && screen.Plan.WhatItWillMake.Length == 0)
         {
             return "The preview is live with no set to preview.";
         }

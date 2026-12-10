@@ -1092,18 +1092,18 @@ public class TheWindowChecksItself
         // what it will make is more than one disc, ticked or not, which the
         // owner found missing on 2026-11-12. With the box unticked it says
         // nothing else: nothing can be cut, and one disc asked nothing.
-        bool moreThanOne = screen.WhatItWillMake.Length > 0 && screen.WhatItWillMake != "one disc";
+        bool moreThanOne = screen.Plan.WhatItWillMake.Length > 0 && screen.Plan.WhatItWillMake != "one disc";
 
-        if (screen.WhatSplittingWouldDo.StartsWith("Needs ", StringComparison.Ordinal) != moreThanOne)
+        if (screen.Plan.WhatSplittingWouldDo.StartsWith("Needs ", StringComparison.Ordinal) != moreThanOne)
         {
-            return $"The splitting line says \"{screen.WhatSplittingWouldDo}\" about {screen.WhatItWillMake}.";
+            return $"The splitting line says \"{screen.Plan.WhatSplittingWouldDo}\" about {screen.Plan.WhatItWillMake}.";
         }
 
         if (!screen.CutFiles
-            && screen.WhatSplittingWouldDo.Length > 0
-            && !screen.WhatSplittingWouldDo.EndsWith("nothing is cut.", StringComparison.Ordinal))
+            && screen.Plan.WhatSplittingWouldDo.Length > 0
+            && !screen.Plan.WhatSplittingWouldDo.EndsWith("nothing is cut.", StringComparison.Ordinal))
         {
-            return $"The splitting line is about cutting with the box unticked: \"{screen.WhatSplittingWouldDo}\".";
+            return $"The splitting line is about cutting with the box unticked: \"{screen.Plan.WhatSplittingWouldDo}\".";
         }
 
         // The amber line and the ink it is drawn in have to agree.

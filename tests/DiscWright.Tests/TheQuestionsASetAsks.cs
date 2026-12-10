@@ -118,7 +118,7 @@ public class TheQuestionsASetAsks
     public void Games_with_a_disc_each_are_not_called_a_set_and_the_one_window_is_named()
     {
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space", "Hollow Knight");
-        Assert.Equal("3 games, a disc each", screen.WhatItWillMake);
+        Assert.Equal("3 games, a disc each", screen.Plan.WhatItWillMake);
 
         AQuestion asked = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(3));
 
@@ -157,7 +157,7 @@ public class TheQuestionsASetAsks
         screen.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 2));
 
         // Whatever the plan says it comes to, the question says the same.
-        string made = screen.WhatItWillMake;
+        string made = screen.Plan.WhatItWillMake;
         Assert.StartsWith("2 games on ", made, StringComparison.Ordinal);
         int discs = int.Parse(made.Split(' ')[3], System.Globalization.CultureInfo.InvariantCulture);
 
@@ -177,7 +177,7 @@ public class TheQuestionsASetAsks
         set.OutputFolder = @"C:\out";
         set.Medium = new Medium("TEST", "a test disc", (2L * 1024 * 1024) + 1500);
         set.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 4));
-        Assert.StartsWith("a set of ", set.WhatItWillMake, StringComparison.Ordinal);
+        Assert.StartsWith("a set of ", set.Plan.WhatItWillMake, StringComparison.Ordinal);
 
         Assert.Equal(WhatAPreviewAsks.ForASetOf(3), set.WhatThePreviewAsks(3));
 
@@ -220,7 +220,7 @@ public class TheQuestionsASetAsks
         // games, and two menus would be asked about as a set again.
         screen.Medium = new Medium("TEST", "a bigger test disc", (2L * 1024 * 1024) + 5000);
 
-        Assert.Equal("one disc", screen.WhatItWillMake);
+        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.WhatThePreviewAsks(2));
     }
 
