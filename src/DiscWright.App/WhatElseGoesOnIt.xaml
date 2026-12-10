@@ -35,6 +35,32 @@
             <TextBlock Style="{StaticResource Aside}"
                        Margin="0,3,0,0"
                        Text="None of it is required. A disc with none of this is still a disc." />
+
+            <!-- The owner, 10 December 2026: a menu's whole look in one file,
+                 kept and used again with two buttons rather than a file
+                 association. Above everything a look covers: the background,
+                 the font, every choice below that is the menu's, and how it
+                 was arranged. Not the heading, the music or the sounds. -->
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="Keep this look..."
+                        Style="{StaticResource Ordinary}"
+                        Click="KeepThisLook"
+                        ToolTip="The background, the font, the menu's colours and sizes and how it was arranged, in one file to use on another disc or give to somebody."
+                        AutomationProperties.AutomationId="KeepThisLook" />
+                <Button Content="Use a look..."
+                        Style="{StaticResource Ordinary}"
+                        Margin="8,0,0,0"
+                        Click="UseALook"
+                        ToolTip="Put a look somebody kept on this disc. The heading, the music and the sounds stay as they are."
+                        AutomationProperties.AutomationId="UseALook" />
+            </StackPanel>
+            <TextBlock x:Name="WhatBecameOfTheLook"
+                       Style="{StaticResource Aside}"
+                       Margin="0,6,0,0"
+                       TextWrapping="Wrap"
+                       Text="{Binding WhatHappened}"
+                       Visibility="{Binding WhatHappened, Converter={StaticResource WhenAnything}}"
+                       AutomationProperties.AutomationId="WhatBecameOfTheLook" />
         </StackPanel>
 
         <ScrollViewer x:Name="WhatScrolls" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

@@ -135,6 +135,7 @@ WhatElseGoesOnIt.xaml: DiscManualAsASmallButton
 WhatElseGoesOnIt.xaml: Done
 WhatElseGoesOnIt.xaml: FindAFont
 WhatElseGoesOnIt.xaml: HowManyFontsWereFound
+WhatElseGoesOnIt.xaml: KeepThisLook
 WhatElseGoesOnIt.xaml: ListOnTheLeft
 WhatElseGoesOnIt.xaml: MenuColumnWidth
 WhatElseGoesOnIt.xaml: MenuFont
@@ -167,6 +168,8 @@ WhatElseGoesOnIt.xaml: TheMusic
 WhatElseGoesOnIt.xaml: ThePressSound
 WhatElseGoesOnIt.xaml: TheSampleButton
 WhatElseGoesOnIt.xaml: TheSampleHeading
+WhatElseGoesOnIt.xaml: UseALook
+WhatElseGoesOnIt.xaml: WhatBecameOfTheLook
 WhatElseGoesOnIt.xaml: WhatElseGoesOnIt
 WhatElseGoesOnIt.xaml: WhatThatFitDoes
 WhatElseGoesOnIt.xaml: WhatThatFontsMakerSays
