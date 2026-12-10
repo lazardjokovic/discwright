@@ -53,7 +53,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | Erasing a disc on its own | `Areas/ErasingADisc` | `MainWindow`, the foot, Erase a disc | `ErasingADiscOnItsOwn` |
 | Burning one disc or a set | `Areas/BurningADisc`, with `SettlingOnADrive` handed to it and to erasing | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `WalkingThroughASet` |
 | Building and stopping a build | `Areas/BuildingTheDisc` | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `KeepingOnlyTheImage`, `AskingBeforeBuildingOver` |
-| Sets, and how the games are shared across them | `MakeADisc`, until it moves | `MainWindow`, the foot | `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
+| Sets, and how the games are shared across them | `Areas/ThePlan`, which `Reconsider` on the screen tells what was planned | `MainWindow`, the foot | `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
 | The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
 | Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `MainWindow`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |

@@ -1078,8 +1078,8 @@
                      the owner found missing on 2026-11-12. -->
                 <TextBlock Margin="22,2,0,0"
                            TextWrapping="Wrap"
-                           Text="{Binding WhatSplittingWouldDo}"
-                           Visibility="{Binding WhatSplittingWouldDo, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Plan.WhatSplittingWouldDo}"
+                           Visibility="{Binding Plan.WhatSplittingWouldDo, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatSplittingWouldDo">
                     <!-- The style goes here rather than as an attribute, the
                          same way as the line under the size above it: an
@@ -1100,8 +1100,8 @@
                      to five discs, a disc or a set each: "it should be 3". -->
                 <TextBlock Margin="22,5,0,0"
                            TextWrapping="Wrap"
-                           Text="{Binding WhereEachGameGoes}"
-                           Visibility="{Binding WhereEachGameGoes, Converter={StaticResource WhenAnything}}"
+                           Text="{Binding Plan.WhereEachGameGoes}"
+                           Visibility="{Binding Plan.WhereEachGameGoes, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhereEachGameGoes">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}" />
@@ -1115,7 +1115,7 @@
                           Content="Give each game a disc of its own"
                           IsChecked="{Binding ADiscForEachGame}"
                           IsEnabled="{Binding NothingIsRunning}"
-                          Visibility="{Binding ADiscForEachGameIsAChoice, Converter={StaticResource WhenSo}}"
+                          Visibility="{Binding Plan.ADiscForEachGameIsAChoice, Converter={StaticResource WhenSo}}"
                           AutomationProperties.AutomationId="ADiscForEachGame">
                     <CheckBox.ToolTip>
                         <TextBlock TextWrapping="Wrap" MaxWidth="360">
@@ -1380,7 +1380,7 @@
                 <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
                     <TextBlock FontSize="14"
                                FontWeight="SemiBold"
-                               Text="{Binding WhatItWillMake}"
+                               Text="{Binding Plan.WhatItWillMake}"
                                Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
                                AutomationProperties.AutomationId="WhatItWillMake" />
 
@@ -1390,8 +1390,8 @@
                     <StackPanel Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}">
                         <TextBlock Style="{StaticResource Aside}"
                                    Margin="0,2,0,0"
-                                   Text="{Binding HowMuchThatIs}"
-                                   Visibility="{Binding HowMuchThatIs, Converter={StaticResource WhenAnything}}"
+                                   Text="{Binding Plan.HowMuchThatIs}"
+                                   Visibility="{Binding Plan.HowMuchThatIs, Converter={StaticResource WhenAnything}}"
                                    AutomationProperties.AutomationId="HowMuchThatIs" />
                     </StackPanel>
 

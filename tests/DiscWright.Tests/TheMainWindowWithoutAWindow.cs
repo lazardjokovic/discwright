@@ -31,7 +31,7 @@ public class TheMainWindowWithoutAWindow
         // starting state.
         Assert.Null(window.WhyNot);
         Assert.Null(window.Worry);
-        Assert.Equal(string.Empty, window.WhatItWillMake);
+        Assert.Equal(string.Empty, window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("Hollow Knight", 1000));
 
-        Assert.Equal("one disc", window.WhatItWillMake);
+        Assert.Equal("one disc", window.Plan.WhatItWillMake);
         Assert.True(window.CanMakeIt);
     }
 
@@ -186,7 +186,7 @@ public class TheMainWindowWithoutAWindow
 
         // A sentence somebody reads, not a figure they compare, so "a set of"
         // rather than a bare number.
-        Assert.StartsWith("a set of ", window.WhatItWillMake, StringComparison.Ordinal);
+        Assert.StartsWith("a set of ", window.Plan.WhatItWillMake, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("One", 1000));
         window.Add(AGame("Two", 1000));
 
-        Assert.Equal("2 games, a disc each", window.WhatItWillMake);
+        Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public class TheMainWindowWithoutAWindow
         // "A disc each" only when it is true. Big is three files of 1000
         // bytes on a disc holding 1500, so it is a set of three beside Two's
         // one.
-        Assert.Equal("2 games on 4 discs", window.WhatItWillMake);
+        Assert.Equal("2 games on 4 discs", window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -228,13 +228,13 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("One", 1000));
         window.Add(AGame("Two", 1000));
 
-        Assert.Equal("2 games, a disc each", window.WhatItWillMake);
+        Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
 
         // A bigger disc turns two discs into one, which is exactly the thing
         // somebody is trying out when they change that dropdown.
         window.Medium = ADiscHolding(5000);
 
-        Assert.Equal("one disc", window.WhatItWillMake);
+        Assert.Equal("one disc", window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -265,7 +265,7 @@ public class TheMainWindowWithoutAWindow
 
         // What it would make is still said. Only the destination is missing,
         // and hiding the plan too would answer a question nobody asked.
-        Assert.Equal("one disc", window.WhatItWillMake);
+        Assert.Equal("one disc", window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -390,12 +390,13 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard383 = (_, changed) => told.Add(changed.PropertyName ?? string.Empty);
         window.PropertyChanged += heard383;
         window.Work.PropertyChanged += heard383;
+        window.Plan.PropertyChanged += heard383;
 
         window.Add(AGame("Hollow Knight", 1000));
 
         // Without this the window shows the answer to a question somebody has
         // already changed, which is worse than showing nothing.
-        Assert.Contains(nameof(MakeADisc.WhatItWillMake), told);
+        Assert.Contains(nameof(ThePlan.WhatItWillMake), told);
         Assert.Contains(nameof(MakeADisc.CanMakeIt), told);
         Assert.Contains(nameof(MakeADisc.Label), told);
     }
@@ -411,11 +412,11 @@ public class TheMainWindowWithoutAWindow
         GameFolder one = AGame("One", 1000);
         window.Add(one);
         window.Add(AGame("Two", 1000));
-        Assert.Equal("2 games, a disc each", window.WhatItWillMake);
+        Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
 
         window.Remove(one);
 
-        Assert.Equal("one disc", window.WhatItWillMake);
+        Assert.Equal("one disc", window.Plan.WhatItWillMake);
     }
 
     [Fact]
@@ -2182,7 +2183,7 @@ public class TheMainWindowWithoutAWindow
         // A gigabyte will not go on a CD at all, and the box that would cut
         // it is not ticked, so this is a refusal rather than a longer set.
         Assert.NotNull(window.WhyNot);
-        string onACd = window.WhatItWillMake;
+        string onACd = window.Plan.WhatItWillMake;
 
         drive.NowHolds(9, true, 2_298_496);
         await window.InTheDrives.LookAtTheDrives();
@@ -2193,8 +2194,8 @@ public class TheMainWindowWithoutAWindow
         // anything has to be cut and whether it fits at all are all worked
         // out FROM the size, and none of them were worked out again, so the
         // window went on answering the question the old disc had asked.
-        Assert.NotEqual(onACd, window.WhatItWillMake);
-        Assert.Equal("one disc", window.WhatItWillMake);
+        Assert.NotEqual(onACd, window.Plan.WhatItWillMake);
+        Assert.Equal("one disc", window.Plan.WhatItWillMake);
         Assert.Null(window.WhyNot);
     }
 
@@ -2212,6 +2213,7 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard2060 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard2060;
         window.Work.PropertyChanged += heard2060;
+        window.Plan.PropertyChanged += heard2060;
 
         drive.NowHolds(9, true, 2_298_496);
         await window.InTheDrives.LookAtTheDrives();
@@ -2220,7 +2222,7 @@ public class TheMainWindowWithoutAWindow
         // red line and the count of discs are drawn once and redrawn only
         // when they are told, so a swap that recomputes in silence leaves
         // the old answer on the screen.
-        Assert.Contains(nameof(MakeADisc.WhatItWillMake), told);
+        Assert.Contains(nameof(ThePlan.WhatItWillMake), told);
         Assert.Contains(nameof(MakeADisc.WhyNot), told);
         Assert.Contains(nameof(MakeADisc.CanMakeIt), told);
     }
@@ -3023,11 +3025,11 @@ public class TheMainWindowWithoutAWindow
 
         if (splittingLine.Length == 0)
         {
-            Assert.Equal(string.Empty, window.WhatSplittingWouldDo);
+            Assert.Equal(string.Empty, window.Plan.WhatSplittingWouldDo);
         }
         else
         {
-            Assert.Contains(splittingLine, window.WhatSplittingWouldDo, StringComparison.Ordinal);
+            Assert.Contains(splittingLine, window.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
         }
 
         // And the two buttons follow the red line, always.
@@ -3099,7 +3101,7 @@ public class TheMainWindowWithoutAWindow
         Put(null);
         Assert.Equal(before, Said());
 
-        string Said() => window.WhatItWillMake + "|" + window.WhyNot?.Headline + "|" + window.CanMakeIt;
+        string Said() => window.Plan.WhatItWillMake + "|" + window.WhyNot?.Headline + "|" + window.CanMakeIt;
 
         void Put(string? path)
         {
@@ -4242,8 +4244,8 @@ public class TheMainWindowWithoutAWindow
 
         // A window that opens with a sentence under a button nobody has
         // pressed is a window somebody has to read before they can start.
-        Assert.Equal(string.Empty, window.WhatItWillMake);
-        Assert.Equal(string.Empty, window.WhatSplittingWouldDo);
+        Assert.Equal(string.Empty, window.Plan.WhatItWillMake);
+        Assert.Equal(string.Empty, window.Plan.WhatSplittingWouldDo);
         Assert.Equal(string.Empty, window.Work.Doing);
         Assert.Equal(string.Empty, window.WhatIsOnIt);
         Assert.Null(window.WhatIsLeftOff);
@@ -5175,12 +5177,12 @@ public class TheMainWindowWithoutAWindow
         // The box used to say "across two discs" and this file needs three.
         // The planner has always cut into as many pieces as the file and the
         // disc come to between them; only the label said two.
-        Assert.Contains("3 pieces", screen.WhatSplittingWouldDo, StringComparison.Ordinal);
+        Assert.Contains("3 pieces", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
 
         // Named and measured, because which file is about to be cut in half
         // is the thing somebody wants to know.
-        Assert.Contains("setup_Big.exe", screen.WhatSplittingWouldDo, StringComparison.Ordinal);
-        Assert.Contains("a disc each", screen.WhatSplittingWouldDo, StringComparison.Ordinal);
+        Assert.Contains("setup_Big.exe", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
+        Assert.Contains("a disc each", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -5188,18 +5190,18 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc screen = Split(ADiscHolding(1000), 6000);
 
-        Assert.Contains("6 pieces", screen.WhatSplittingWouldDo, StringComparison.Ordinal);
+        Assert.Contains("6 pieces", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
 
         // The same file, a bigger disc. Nothing about this is fixed at two,
         // and the thing that decides it is the size somebody chose.
         screen.Medium = ADiscHolding(3000);
-        Assert.Contains("2 pieces", screen.WhatSplittingWouldDo, StringComparison.Ordinal);
+        Assert.Contains("2 pieces", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
 
         // Bigger again, and now it fits whole.
         screen.Medium = ADiscHolding(9000);
         Assert.Equal(
             "Fits on one disc, so nothing will be cut.",
-            screen.WhatSplittingWouldDo);
+            screen.Plan.WhatSplittingWouldDo);
     }
 
     [Fact]
@@ -5214,16 +5216,16 @@ public class TheMainWindowWithoutAWindow
         screen.Medium = Media.Dvd5;
         screen.Add(AGame("Dead Space", 2_000_000_000, parts: 2));
 
-        Assert.Equal("a set of 2 discs", screen.WhatItWillMake);
+        Assert.Equal("a set of 2 discs", screen.Plan.WhatItWillMake);
         Assert.Null(screen.WhyNot);
 
         const string Said = "Needs 2 discs. Every file fits on one, so each disc gets whole files and nothing is cut.";
 
         Assert.False(screen.CutFiles);
-        Assert.Equal(Said, screen.WhatSplittingWouldDo);
+        Assert.Equal(Said, screen.Plan.WhatSplittingWouldDo);
 
         screen.CutFiles = true;
-        Assert.Equal(Said, screen.WhatSplittingWouldDo);
+        Assert.Equal(Said, screen.Plan.WhatSplittingWouldDo);
     }
 
     [Fact]
@@ -5236,20 +5238,20 @@ public class TheMainWindowWithoutAWindow
         screen.Add(AGame("Big", 2500));
         screen.Add(AGame("Huge", 2500));
 
-        Assert.Equal("Needs 6 discs. 2 files will be cut, into 6 pieces between them.", screen.WhatSplittingWouldDo);
+        Assert.Equal("Needs 6 discs. 2 files will be cut, into 6 pieces between them.", screen.Plan.WhatSplittingWouldDo);
     }
 
     [Fact]
     public void Says_nothing_about_splitting_while_the_box_is_off()
     {
         MakeADisc screen = Split(ADiscHolding(1000), 2500);
-        Assert.NotEqual(string.Empty, screen.WhatSplittingWouldDo);
+        Assert.NotEqual(string.Empty, screen.Plan.WhatSplittingWouldDo);
 
         screen.CutFiles = false;
 
         // Unticked, a file too big for a disc is a refusal with its own
         // words, and this would be a second sentence about the same thing.
-        Assert.Equal(string.Empty, screen.WhatSplittingWouldDo);
+        Assert.Equal(string.Empty, screen.Plan.WhatSplittingWouldDo);
         Assert.NotNull(screen.WhyNot);
     }
 
@@ -5270,13 +5272,13 @@ public class TheMainWindowWithoutAWindow
 
         Assert.Null(screen.WhyNot);
         Assert.False(screen.CutFiles);
-        Assert.Equal(string.Empty, screen.WhatSplittingWouldDo);
+        Assert.Equal(string.Empty, screen.Plan.WhatSplittingWouldDo);
 
         // And it speaks up the moment somebody does ask.
         screen.CutFiles = true;
         Assert.Equal(
             "Fits on one disc, so nothing will be cut.",
-            screen.WhatSplittingWouldDo);
+            screen.Plan.WhatSplittingWouldDo);
     }
 
     [Fact]
@@ -5288,7 +5290,7 @@ public class TheMainWindowWithoutAWindow
         // Somebody who has not added a game yet has done nothing wrong, and
         // an empty window saying anything at all is the program complaining
         // about its own starting state.
-        Assert.Equal(string.Empty, screen.WhatSplittingWouldDo);
+        Assert.Equal(string.Empty, screen.Plan.WhatSplittingWouldDo);
     }
 
     [Fact]
@@ -5300,13 +5302,14 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard5029 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         screen.PropertyChanged += heard5029;
         screen.Work.PropertyChanged += heard5029;
+        screen.Plan.PropertyChanged += heard5029;
 
         screen.Medium = ADiscHolding(3000);
 
         // A line nobody is told about keeps whatever the window read out of
         // it the first time, which here is a count of pieces that is no
         // longer true.
-        Assert.Contains(nameof(MakeADisc.WhatSplittingWouldDo), told);
+        Assert.Contains(nameof(ThePlan.WhatSplittingWouldDo), told);
     }
 
     /// <summary>A window with one game too big for the disc, and the box on.</summary>
@@ -5333,6 +5336,7 @@ public class TheMainWindowWithoutAWindow
         PropertyChangedEventHandler heard5060 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         screen.PropertyChanged += heard5060;
         screen.Work.PropertyChanged += heard5060;
+        screen.Plan.PropertyChanged += heard5060;
 
         screen.CutFiles = true;
 
@@ -5341,7 +5345,7 @@ public class TheMainWindowWithoutAWindow
         // actually changes.
         Assert.Contains(nameof(MakeADisc.CutFiles), told);
         Assert.Contains(nameof(MakeADisc.Options), told);
-        Assert.Contains(nameof(MakeADisc.WhatItWillMake), told);
+        Assert.Contains(nameof(ThePlan.WhatItWillMake), told);
 
         // And NOT the list of sizes, which no longer has anything to say.
         // It used to be reworded here, which both hid the plain sizes and

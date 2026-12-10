@@ -84,23 +84,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     // The blank discs somebody has, and what was chosen out of them the
     // last time a size was chosen, or nothing when none of them would do.
-    // How many discs what is on the window takes at the size chosen, or
-    // none while there is no plan to say.
-    private int _discsItWillTake;
-
-    // What building what is on the window would make, or nothing while
-    // there is no plan to say.
-    private PlannedBuild? _whatItWouldMake;
-
     private AChoiceFromTheBlanks? _fromTheBlanks;
-
-    /// <summary>Whether the last look worked out a set of discs at all.</summary>
-    /// <remarks>
-    /// Kept rather than asked for again, because working it out is the
-    /// expensive half of Reconsider and this is read every time the window
-    /// redraws a button.
-    /// </remarks>
-    private bool _thePlanIsSound;
 
     private TheNotices? _notices;
 
@@ -122,6 +106,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         _machine = machine;
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
+
+        // First, because Reconsider tells it what was planned. The blanks are
+        // made just below, and nothing is planned before the constructor's
+        // own Reconsider at its end, so they are always there by then.
+        Plan = new ThePlan(() => Medium, () => Blanks!.TellWhatThereIs());
         InTheDrives = new TheDrives(
             machine.Drives,
             machine.Tray,
@@ -135,7 +124,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Reconsider,
             TheDrivesSaid);
         Erasing = new ErasingADisc(Work, _settling, () => InTheDrives.Drives, Say, TheRunChanged, InTheDrives.LookAgainNow);
-        Blanks = new TheBlanksOwned(machine.Blanks, () => Medium, () => _discsItWillTake, Reconsider);
+        Blanks = new TheBlanksOwned(machine.Blanks, () => Medium, () => Plan.Discs, Reconsider);
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
             () => Work.IsWorking);
@@ -271,6 +260,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <see cref="BuildingTheDisc"/>.
     /// </summary>
     public BuildingTheDisc Building { get; }
+
+    /// <summary>
+    /// What the disc will make and how the games are shared across discs.
+    /// An area of its own; see <see cref="ThePlan"/>.
+    /// </summary>
+    public ThePlan Plan { get; }
 
     /// <summary>
     /// What the screen says when an erase starts or stops: every button a
@@ -427,7 +422,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// one.
     /// </para>
     /// </remarks>
-    public bool CanPreview => !Work.IsWorking && _thePlanIsSound;
+    public bool CanPreview => !Work.IsWorking && Plan.IsSound;
 
     /// <summary>
     /// What to call the folder this project's preview goes in.
@@ -603,7 +598,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// What a preview that wrote so many menus asks before it opens any of
     /// them, or nothing when there is one.
     /// </summary>
-    public AQuestion? WhatThePreviewAsks(int menus) => WhatAPreviewAsks.For(_whatItWouldMake, menus);
+    public AQuestion? WhatThePreviewAsks(int menus) => WhatAPreviewAsks.For(Plan.WhatItWouldMake, menus);
 
     public string ThisBuild => _machine.ThisBuild;
 
@@ -613,61 +608,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         get => _options;
         set => Change(ref _options, value);
     }
-
-    /// <summary>
-    /// What pressing the button would produce: "one disc", "a set of 3 discs",
-    /// "4 games, a disc each". Empty when it would produce nothing.
-    /// </summary>
-    public string WhatItWillMake { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// How much goes onto it in all, the menu and everything else counted,
-    /// or nothing when nothing would be made: see
-    /// <see cref="PlannedBuild.HowMuchInWords"/>.
-    /// </summary>
-    public string HowMuchThatIs => _whatItWouldMake?.HowMuchInWords(Medium) ?? string.Empty;
-
-    /// <summary>
-    /// What splitting a file is going to do to this project, or nothing.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The box used to say "Split a file across two discs", which is a promise
-    /// about two. The planner has never worked that way: it cuts a file into
-    /// however many pieces the file and the chosen disc come to between them,
-    /// and a DVD image on CDs is seven of them.
-    /// </para>
-    /// <para>
-    /// So the box says what it does and this says what it will do, here, with
-    /// these files and this size of disc. It is worked out from the same plan
-    /// the disc count comes from, so the two cannot disagree.
-    /// </para>
-    /// <para>
-    /// It also says when the disc chosen means more than one, ticked or not,
-    /// because that is where the size was chosen; see
-    /// <see cref="PlannedBuild.WhatCuttingComesTo"/>.
-    /// </para>
-    /// </remarks>
-    public string WhatSplittingWouldDo { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// Which games land on which disc, when several share a set, and that
-    /// they go on in the order of the list. Empty for anything else.
-    /// </summary>
-    /// <remarks>
-    /// Said before anything is built. Which games share a disc is the
-    /// person's to decide, and the list is how they decide it: this is what
-    /// the list comes to, and moving a game changes it.
-    /// </remarks>
-    public string WhereEachGameGoes { get; private set; } = string.Empty;
-
-    /// <summary>
-    /// Whether "Give each game a disc of its own" has anything to decide:
-    /// several games, and more than one disc between them. Shown too while
-    /// it is ticked or the plan is refused, so there is always a way back
-    /// out of it.
-    /// </summary>
-    public bool ADiscForEachGameIsAChoice { get; private set; }
 
     /// <summary>
     /// Why the button is dead, or null when it is not.
@@ -1714,7 +1654,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public AQuestion? WhetherThereIsRoom()
     {
-        if (!CanMakeIt || _whatItWouldMake is not PlannedBuild build
+        if (!CanMakeIt || Plan.WhatItWouldMake is not PlannedBuild build
             || RoomForABuild.For(build, _machine.Disk, OutputFolder) is not RoomForABuild room
             || room.IsEnough)
         {
@@ -3032,8 +2972,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // Settled below with the plan, and nothing until then.
         _theLargerDisc = null;
-        _discsItWillTake = 0;
-        _whatItWouldMake = null;
+        Plan.Forget();
 
         // Before the plan, so the plan is of the size it moved to. And the
         // line about it is said again either way: it goes when the last
@@ -3048,11 +2987,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // anything wrong, and telling them so on an empty window is the
             // program complaining about its own starting state.
             WhyNot = null;
-            WhatItWillMake = string.Empty;
-            WhatSplittingWouldDo = string.Empty;
-            WhereEachGameGoes = string.Empty;
-            ADiscForEachGameIsAChoice = false;
-            _thePlanIsSound = false;
+            Plan.NothingToSay(aDiscForEachGameIsAChoice: false);
             Told();
             return;
         }
@@ -3060,15 +2995,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         if (HasNoName)
         {
             WhyNot = Refusals.ADiscNeedsAName();
-            WhatItWillMake = string.Empty;
-            WhatSplittingWouldDo = string.Empty;
-            WhereEachGameGoes = string.Empty;
-            ADiscForEachGameIsAChoice = _games.Count > 1 && Options.ADiscForEachGame;
 
             // Nothing was planned, because a disc with no name is refused
             // before the planning. The menu carries the name, so there is
             // nothing honest to show either.
-            _thePlanIsSound = false;
+            Plan.NothingToSay(_games.Count > 1 && Options.ADiscForEachGame);
             Told();
             return;
         }
@@ -3084,38 +3015,16 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // the destination is missing, so "one disc" and "there is
                 // nowhere to put it" are both true and both worth reading.
                 WhyNot = OutputFolder.Length == 0 ? Refusals.ThereIsNowhereToPutIt() : null;
-                WhatItWillMake = planned.InWords;
-                _discsItWillTake = planned.Discs;
-                _whatItWouldMake = planned;
-                Blanks.TellWhatThereIs();
-
-                // A plan, whether or not there is anywhere to put what it
-                // would make. A preview writes to a temporary folder of its
-                // own and has never needed that one.
-                _thePlanIsSound = true;
-
-                // How many discs, and whether anything is cut to get there.
-                // The plan decides the words, ticked or not.
-                WhatSplittingWouldDo = planned.WhatCuttingComesTo(Options.CutFiles);
-
-                WhereEachGameGoes = planned.WhereEachGameGoes.Length > 0
-                    ? planned.WhereEachGameGoes + " They go on in the order of the list."
-                    : string.Empty;
-                ADiscForEachGameIsAChoice = _games.Count > 1 && (planned.Discs > 1 || Options.ADiscForEachGame);
-
+                Plan.Planned(planned, Options.CutFiles, _games.Count > 1, Options.ADiscForEachGame);
                 break;
 
             case Outcome<PlannedBuild>.No refused:
                 WhyNot = refused.Refusal;
-                WhatItWillMake = string.Empty;
-                WhatSplittingWouldDo = string.Empty;
-                WhereEachGameGoes = string.Empty;
 
                 // Refused one way may not be refused the other: a game's
                 // own extras ride every disc of a set of its own, and go on
                 // once when the games share one.
-                ADiscForEachGameIsAChoice = _games.Count > 1;
-                _thePlanIsSound = false;
+                Plan.NothingToSay(aDiscForEachGameIsAChoice: _games.Count > 1);
 
                 if (refused.Refusal.Remedy is { Kind: RemedyKind.ChangeMedium })
                 {
@@ -3206,15 +3115,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     private void Told()
     {
-        Tell(nameof(WhatItWillMake));
-        Tell(nameof(HowMuchThatIs));
+        Plan.TellWhatItWillMake();
 
         // Here rather than beside the ticks, because adding a game changes
         // the total too and adding ends at Reconsider rather than there.
         Tell(nameof(WhatIsOnIt));
-        Tell(nameof(WhatSplittingWouldDo));
-        Tell(nameof(WhereEachGameGoes));
-        Tell(nameof(ADiscForEachGameIsAChoice));
+        Plan.TellHowTheGamesAreShared();
         Tell(nameof(WhyNot));
         Tell(nameof(Worry));
         Tell(nameof(CanMakeIt));

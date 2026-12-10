@@ -219,7 +219,7 @@ public class TheSizeChosenForMe
 
         screen.Add(AGame("Large", 3 * Gb));
 
-        Assert.Equal("one disc", screen.WhatItWillMake);
+        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal("DVD5", screen.Medium.Key);
     }
 
