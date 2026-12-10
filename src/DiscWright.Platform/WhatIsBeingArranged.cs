@@ -17,8 +17,12 @@ namespace DiscWright.Platform;
 /// without one, and so that the window says only when to look. It knows
 /// nothing of what a design is: what it read goes to whoever asked, as text.
 /// </para>
+/// <para>
+/// Each look also answers the pictures the page has asked to see, when it is
+/// handed something to answer them with: see <see cref="PicturesThePageAsksFor"/>.
+/// </para>
 /// </remarks>
-public sealed class WhatIsBeingArranged(Action<string> take)
+public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsksFor? pictures = null)
 {
     private string? _file;
 
@@ -49,6 +53,13 @@ public sealed class WhatIsBeingArranged(Action<string> take)
         if (_file is not string file)
         {
             return;
+        }
+
+        // First, and whether or not the design has changed: the page is
+        // waiting on these to show a part it has just been given.
+        if (pictures is not null && Path.GetDirectoryName(file) is string folder)
+        {
+            pictures.Answer(folder);
         }
 
         try
