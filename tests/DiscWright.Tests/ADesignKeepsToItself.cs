@@ -46,6 +46,10 @@ public sealed class ADesignKeepsToItself : IDisposable
         @"DiscWright.Core\AProjectFile.cs",
         @"DiscWright.Core\TheProjectAsJson.cs",
 
+        // A whole menu kept as a file of its own is read into one, with the
+        // arranging page's rules for what its pictures may be called.
+        @"DiscWright.Core\ATemplateFile.cs",
+
         // Its pictures are copied onto the disc, and take room there.
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",
