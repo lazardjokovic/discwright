@@ -48,6 +48,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>Adding games, and taking games and what is in them off.</summary>
     public AddingAndTakingOff Adding { get; }
 
+    /// <summary>Saving the project to come back to, without building it.</summary>
+    public SavingForLater Saving { get; }
+
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
 
     // Carried as well as chosen. The window picks these now, in
@@ -113,6 +116,15 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public MakeADisc(TheMachine machine)
     {
         _machine = machine;
+
+        // Saves the project for later. Whether there is anything worth saving,
+        // where to and how big a disc are the screen's to answer.
+        Saving = new SavingForLater(
+            machine.Builder,
+            () => NothingIsRunning && HasAnythingOnIt,
+            AsAProject,
+            () => Medium,
+            () => OutputFolder);
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
 
         // First, because Reconsider tells it what was planned. The blanks are
@@ -215,7 +227,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // Made just below, and never asked before a build, which
                 // needs a window that is open.
                 Burning!.ForgetHowTheLastBurnWent();
-                HowTheSaveWent = null;
+                Saving.Forget();
             },
             InTheDrives.LookAgainIfADiscMovedMeanwhile);
         Burning = new BurningADisc(
@@ -326,7 +338,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(NothingIsRunning));
         Tell(nameof(TheSizeCanBePicked));
         Tell(nameof(CanStartAgain));
-        Tell(nameof(CanSaveItForLater));
+        Saving.TellCanSave();
         Tell(nameof(CanTakeSomethingOff));
         Order.TellHowItCanChange();
     }
@@ -408,7 +420,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
             // Saving lands the recipe here, so whether there is anywhere to
             // save follows this box.
-            Tell(nameof(CanSaveItForLater));
+            Saving.TellCanSave();
         }
     }
 
@@ -1434,45 +1446,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     public bool CanStartAgain => NothingIsRunning && HasAnythingOnIt;
 
     /// <summary>
-    /// Whether there is a project worth keeping and somewhere to keep it.
-    /// </summary>
-    /// <remarks>
-    /// The folder is part of the question rather than a refusal after the
-    /// press: the recipe lands where the discs would, so with nowhere named
-    /// there is nowhere to save, and a dead button says so the way every
-    /// other button on this window does.
-    /// </remarks>
-    public bool CanSaveItForLater =>
-        NothingIsRunning && HasAnythingOnIt && OutputFolder.Trim().Length > 0;
-
-    /// <summary>Where the recipe went when it was saved, or null.</summary>
-    public string? HowTheSaveWent { get; private set; }
-
-    /// <summary>
-    /// Writes <c>discproject.json</c> where the discs would go, and builds
-    /// nothing.
-    /// </summary>
-    /// <remarks>
-    /// Asked for in discwright#98: saving a project to come back to used to
-    /// mean building the whole thing first, minutes of discs for a file of
-    /// recipe. The build writes the same file to the same place, so a saved
-    /// project and a built one are opened the same way and there is no
-    /// second kind of project file to teach anything about.
-    /// </remarks>
-    public void SaveItForLater()
-    {
-        if (!CanSaveItForLater)
-        {
-            return;
-        }
-
-        _machine.Builder.SaveTheRecipe(AsAProject(), Medium, OutputFolder);
-
-        HowTheSaveWent = $"Saved. Open one you built finds it in {OutputFolder}.";
-        Tell(nameof(HowTheSaveWent));
-    }
-
-    /// <summary>
     /// Clears this disc and leaves the machine alone.
     /// </summary>
     /// <remarks>
@@ -1553,7 +1526,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Building.ForgetWhatWasMade();
         Work.ItWentWrong = null;
         Burning.ForgetHowTheLastBurnWent();
-        HowTheSaveWent = null;
+        Saving.Forget();
         WhatDidNotComeBack = null;
         Burning.ForgetTheImages();
 
@@ -1568,7 +1541,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Burning.TellTheSet();
         Building.TellAboutTheImage();
         Burning.TellHowTheDiscAndTheSetCameOut();
-        Tell(nameof(HowTheSaveWent));
+        Saving.TellHowItWent();
         Tell(nameof(WhatDidNotComeBack));
         Burning.TellTheImages();
         Tell(nameof(HasAnythingOnIt));
@@ -1774,8 +1747,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // The sentence about the last save was about the project this one
         // has just replaced.
-        HowTheSaveWent = null;
-        Tell(nameof(HowTheSaveWent));
+        Saving.Forget();
+        Saving.TellHowItWent();
 
         // What the file named that could not be brought back. The games that
         // did not come back cannot be rows, so this line is their only trace.
@@ -1924,8 +1897,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(NothingIsRunning));
         Tell(nameof(TheSizeCanBePicked));
         Tell(nameof(CanStartAgain));
-        Tell(nameof(CanSaveItForLater));
-        Tell(nameof(HowTheSaveWent));
+        Saving.TellCanSave();
+        Saving.TellHowItWent();
         Tell(nameof(CanTakeSomethingOff));
         Order.TellHowItCanChange();
         Work.Tell(nameof(TheWork.Doing));
@@ -1974,7 +1947,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // something worth keeping.
         Tell(nameof(HasAnythingOnIt));
         Tell(nameof(CanStartAgain));
-        Tell(nameof(CanSaveItForLater));
+        Saving.TellCanSave();
 
         // Said about the folders on the list, so it follows the list.
         Tell(nameof(WhatTheDownloadsSay));

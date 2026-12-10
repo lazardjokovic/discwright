@@ -1945,7 +1945,7 @@ public class TheWindowsMarkup
         XElement save = Assert.Single(
             Window().Descendants(Xaml + "Button"), each => IdOf(each) == "SaveItForLater");
 
-        Assert.Equal("{Binding CanSaveItForLater}", (string?)save.Attribute("IsEnabled"));
+        Assert.Equal("{Binding Saving.CanSaveItForLater}", (string?)save.Attribute("IsEnabled"));
         Assert.Equal("SaveItForLater", (string?)save.Attribute("Click"));
 
         // Where the file lands is said before the press, because the one
@@ -1956,7 +1956,7 @@ public class TheWindowsMarkup
             Window().Descendants(Xaml + "TextBlock"), each => IdOf(each) == "HowTheSaveWent");
 
         Assert.Equal(
-            "{Binding HowTheSaveWent, Converter={StaticResource WhenAnything}}",
+            "{Binding Saving.HowTheSaveWent, Converter={StaticResource WhenAnything}}",
             (string?)said.Attribute("Visibility"));
     }
 

@@ -63,6 +63,7 @@ public class ErasingADiscOnItsOwn
         };
         window.PropertyChanged += heard52;
         window.Work.PropertyChanged += heard52;
+        window.Saving.PropertyChanged += heard52;
 
         // Heard the way the window hears it: on one thread, in order. Posted
         // to the pool, a late report from the drive could land on top of
@@ -119,6 +120,7 @@ public class ErasingADiscOnItsOwn
         };
         window.PropertyChanged += heard106;
         window.Work.PropertyChanged += heard106;
+        window.Saving.PropertyChanged += heard106;
 
         await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
@@ -171,6 +173,7 @@ public class ErasingADiscOnItsOwn
         };
         window.PropertyChanged += heard156;
         window.Work.PropertyChanged += heard156;
+        window.Saving.PropertyChanged += heard156;
 
         await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
@@ -258,6 +261,7 @@ public class ErasingADiscOnItsOwn
         };
         window.PropertyChanged += heard244;
         window.Work.PropertyChanged += heard244;
+        window.Saving.PropertyChanged += heard244;
         window.Order.PropertyChanged += heard244;
 
         await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
@@ -283,7 +287,7 @@ public class ErasingADiscOnItsOwn
             // by planted faults on 9 December 2026, when erasing moved into
             // its own area.
             nameof(MakeADisc.TheSizeCanBePicked),
-            nameof(MakeADisc.CanSaveItForLater),
+            nameof(SavingForLater.CanSaveItForLater),
 
             // And the order's arrows and its Sort, which a run greys out too.
             // Found by planted faults on 10 December 2026, when the order

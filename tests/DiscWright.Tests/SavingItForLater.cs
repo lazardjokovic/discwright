@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -29,7 +30,7 @@ public class SavingItForLater
         screen.Medium = Media.Dvd5;
         screen.OutputFolder = @"C:\out\hollow";
 
-        screen.SaveItForLater();
+        screen.Saving.SaveItForLater();
 
         Assert.NotNull(builder.Saved);
         (DiscProject project, Medium medium, string folder) = builder.Saved.Value;
@@ -46,14 +47,14 @@ public class SavingItForLater
         MakeADisc screen = TheScreen(builder);
         screen.OutputFolder = @"C:\out";
 
-        Assert.False(screen.CanSaveItForLater);
+        Assert.False(screen.Saving.CanSaveItForLater);
 
         // Pressed anyway, the way a test can and a person cannot, it still
         // declines: the guard is the method's own, not only the button's.
-        screen.SaveItForLater();
+        screen.Saving.SaveItForLater();
 
         Assert.Null(builder.Saved);
-        Assert.Null(screen.HowTheSaveWent);
+        Assert.Null(screen.Saving.HowTheSaveWent);
     }
 
     [Fact]
@@ -68,9 +69,9 @@ public class SavingItForLater
         screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = "   ";
 
-        Assert.False(screen.CanSaveItForLater);
+        Assert.False(screen.Saving.CanSaveItForLater);
 
-        screen.SaveItForLater();
+        screen.Saving.SaveItForLater();
 
         Assert.Null(builder.Saved);
     }
@@ -87,12 +88,13 @@ public class SavingItForLater
         PropertyChangedEventHandler heard86 = (_, moved) => changed.Add(moved.PropertyName!);
         screen.PropertyChanged += heard86;
         screen.Work.PropertyChanged += heard86;
+        screen.Saving.PropertyChanged += heard86;
 
-        screen.SaveItForLater();
+        screen.Saving.SaveItForLater();
 
-        Assert.NotNull(screen.HowTheSaveWent);
-        Assert.Contains(@"C:\out\hollow", screen.HowTheSaveWent, StringComparison.Ordinal);
-        Assert.Contains(nameof(MakeADisc.HowTheSaveWent), changed, StringComparer.Ordinal);
+        Assert.NotNull(screen.Saving.HowTheSaveWent);
+        Assert.Contains(@"C:\out\hollow", screen.Saving.HowTheSaveWent, StringComparison.Ordinal);
+        Assert.Contains(nameof(SavingForLater.HowTheSaveWent), changed, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -107,13 +109,13 @@ public class SavingItForLater
 
         screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
-        screen.SaveItForLater();
-        Assert.NotNull(screen.HowTheSaveWent);
+        screen.Saving.SaveItForLater();
+        Assert.NotNull(screen.Saving.HowTheSaveWent);
         Assert.True(screen.CanMakeIt);
 
         await screen.Building.MakeIt();
 
-        Assert.Null(screen.HowTheSaveWent);
+        Assert.Null(screen.Saving.HowTheSaveWent);
     }
 
     [Fact]
@@ -124,13 +126,93 @@ public class SavingItForLater
 
         screen.Adding.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"C:\out\hollow";
-        screen.SaveItForLater();
-        Assert.NotNull(screen.HowTheSaveWent);
+        screen.Saving.SaveItForLater();
+        Assert.NotNull(screen.Saving.HowTheSaveWent);
 
         screen.StartAgain();
 
         // The sentence was about a project that is no longer on the window.
-        Assert.Null(screen.HowTheSaveWent);
+        Assert.Null(screen.Saving.HowTheSaveWent);
+    }
+
+    [Fact]
+    public void The_saved_line_goes_when_another_project_is_opened()
+    {
+        // Found by a planted fault on 10 December 2026, when saving moved
+        // into its own area: clearing the window and building were tested,
+        // opening was not, and the line went on saying where a project had
+        // been saved under a different one that had just been opened.
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+        screen.Saving.SaveItForLater();
+        Assert.NotNull(screen.Saving.HowTheSaveWent);
+
+        List<string> changed = [];
+        screen.Saving.PropertyChanged += (_, moved) => changed.Add(moved.PropertyName!);
+
+        screen.OpenThis(new Reopened(
+            new DiscProject(
+                "OPENED",
+                [AGame("Celeste")],
+                new DiscOptions(Checksums: false, LegacyFileSystems: false, CutFiles: false)),
+            null,
+            null,
+            [],
+            []));
+
+        Assert.Null(screen.Saving.HowTheSaveWent);
+        Assert.Contains(nameof(SavingForLater.HowTheSaveWent), changed, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public async Task Saves_nothing_while_a_disc_is_being_made()
+    {
+        // Found by a planted fault on 10 December 2026, when saving moved
+        // into its own area: the press could be left working during a build
+        // and no test noticed. The build writes this same file at its end,
+        // so a save in the middle would race it for the same file.
+        ABuilderThatWaitsAndKeeps builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+        Assert.True(screen.Saving.CanSaveItForLater);
+
+        Task making = screen.Building.MakeIt();
+        await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(screen.Work.IsWorking);
+
+        Assert.False(screen.Saving.CanSaveItForLater);
+        screen.Saving.SaveItForLater();
+        Assert.Null(builder.Saved);
+        Assert.Null(screen.Saving.HowTheSaveWent);
+
+        builder.LetItFinish();
+        await making;
+
+        // And it comes back when the build is over, so the refusal was the
+        // build's doing.
+        Assert.True(screen.Saving.CanSaveItForLater);
+    }
+
+    [Fact]
+    public void The_window_hands_the_press_to_saving_and_shows_its_line()
+    {
+        // Found by planted faults on 10 December 2026, when saving moved
+        // into its own area: the press could do nothing and the line could
+        // read a property the screen no longer has, which WPF shows as an
+        // empty line rather than an error, with every test passing.
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+
+        Assert.Contains(
+            "private void SaveItForLater(object sender, RoutedEventArgs e) => _screen.Saving.SaveItForLater();",
+            code,
+            StringComparison.Ordinal);
+        Assert.Contains("Text=\"{Binding Saving.HowTheSaveWent}\"", markup, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -198,7 +280,7 @@ public class SavingItForLater
         Assert.False(screen.IsArranged);
 
         screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
-        screen.SaveItForLater();
+        screen.Saving.SaveItForLater();
 
         Assert.True(screen.IsArranged);
         Assert.NotNull(builder.Saved);
@@ -230,6 +312,7 @@ public class SavingItForLater
         PropertyChangedEventHandler heard206 = (_, what) => told.Add(what.PropertyName);
         screen.PropertyChanged += heard206;
         screen.Work.PropertyChanged += heard206;
+        screen.Saving.PropertyChanged += heard206;
 
         screen.StartAgain();
 
@@ -256,6 +339,7 @@ public class SavingItForLater
         PropertyChangedEventHandler heard230 = (_, what) => told.Add(what.PropertyName);
         screen.PropertyChanged += heard230;
         screen.Work.PropertyChanged += heard230;
+        screen.Saving.PropertyChanged += heard230;
 
         screen.TakeTheDesign("{ \"format\": 1, \"panel\": { \"left\": 262, \"top\": 10, \"width\": 240, \"height\": 370, \"colour\": \"#102030\", \"opacity\": 40 } }");
 
@@ -315,6 +399,30 @@ public class SavingItForLater
             DiscProject project, Medium medium, string outputFolder,
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+
+        public void SaveTheRecipe(DiscProject project, Medium medium, string outputFolder) =>
+            Saved = (project, medium, outputFolder);
+    }
+
+    private sealed class ABuilderThatWaitsAndKeeps : IBuildDiscs
+    {
+        private readonly TaskCompletionSource _go = new();
+
+        internal TaskCompletionSource Started { get; } = new();
+
+        public (DiscProject Project, Medium Medium, string Folder)? Saved { get; private set; }
+
+        internal void LetItFinish() => _go.TrySetResult();
+
+        public async Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            await _go.Task;
+
+            return new BuiltDiscs([]);
+        }
 
         public void SaveTheRecipe(DiscProject project, Medium medium, string outputFolder) =>
             Saved = (project, medium, outputFolder);

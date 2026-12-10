@@ -196,7 +196,7 @@
                             Style="{StaticResource Quietly}"
                             HorizontalAlignment="Right"
                             Margin="0,6,0,0"
-                            IsEnabled="{Binding CanSaveItForLater}"
+                            IsEnabled="{Binding Saving.CanSaveItForLater}"
                             ToolTip="Writes discproject.json into the folder under WHERE TO SAVE THE ISO. Open one you built brings it back."
                             Click="SaveItForLater"
                             AutomationProperties.AutomationId="SaveItForLater" />
@@ -207,8 +207,8 @@
                                Margin="0,4,0,0"
                                TextWrapping="Wrap"
                                TextAlignment="Right"
-                               Text="{Binding HowTheSaveWent}"
-                               Visibility="{Binding HowTheSaveWent, Converter={StaticResource WhenAnything}}"
+                               Text="{Binding Saving.HowTheSaveWent}"
+                               Visibility="{Binding Saving.HowTheSaveWent, Converter={StaticResource WhenAnything}}"
                                AutomationProperties.AutomationId="HowTheSaveWent" />
                 </StackPanel>
             </Grid>
