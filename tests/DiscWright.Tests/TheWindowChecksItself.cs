@@ -639,7 +639,7 @@ public class TheWindowChecksItself
             // Saving the recipe without building. It decides whether it may,
             // writes through the builder, and has a sentence to say, so the
             // walk holds it to announcing all of that like everything else.
-            37 => new("save it for later", desk => desk.Screen.SaveItForLater()),
+            37 => new("save it for later", desk => desk.Screen.Saving.SaveItForLater()),
 
             // A project that named more than came back, discwright#98. The
             // games that did not come back cannot be rows, so the line about
