@@ -107,7 +107,7 @@ public static class AProjectFile
 
                     // Absent in every file written before 2.0.5, which is
                     // the menu as it comes.
-                    Look: TheLookIn(root),
+                    Look: TheLookAsJson.Read(root),
 
                     // Absent in every file written before the menu could be
                     // arranged, and tidied on its way in like one downloaded.
@@ -234,63 +234,6 @@ public static class AProjectFile
     /// <summary>
     /// How the menu is laid out, read so that anything a file says other than
     /// the two words this program writes is the menu as it comes.
-    /// </summary>
-    private static MenuLook? TheLookIn(JsonElement root)
-    {
-        if (!root.TryGetProperty("MenuLook", out JsonElement look) || look.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
-
-        return new MenuLook(
-            string.Equals(Text(look, "ListOn"), "Left", StringComparison.OrdinalIgnoreCase)
-                ? MenuSide.Left
-                : MenuSide.Right,
-            string.Equals(Text(look, "Corner"), "Bottom", StringComparison.OrdinalIgnoreCase),
-            // One word for which of the disc's own are small buttons, and
-            // any other word is neither.
-            TheWord(look, "DiscsOwn") is "smallbuttons" or "manual",
-            TheWord(look, "DiscsOwn") is "smallbuttons" or "extras",
-            Yes(look, "OpenTheDisc"),
-
-            // Tidied on the way in, so a file somebody edited yields a
-            // heading the box could have held, or none.
-            MenuLook.TidiedHeading(Text(look, "Heading")),
-            Yes(look, "HeadingHidden"),
-
-            // A word that names no face on the list, or no word at all, is
-            // the face the menu has always worn. A file can only ever ask
-            // for one of the six, so nothing it says reaches the page.
-            MenuFonts.Named(Text(look, "Font")) ?? MenuFont.Tahoma,
-
-            // The one word, and anything else is the window as it comes.
-            string.Equals(Text(look, "Frame"), "None", StringComparison.OrdinalIgnoreCase),
-
-            // Tidied, so a file somebody edited yields a colour or nothing:
-            // it is written into the page's style.
-            SolidColour.Tidied(Text(look, "Ink")),
-
-            // A word that names no step, or none, is the size as it was.
-            MenuTextSizes.Named(Text(look, "TextSize")) ?? MenuTextSize.AsItIs,
-
-            // The same for the width: none, or a word no step has, or a
-            // number, is the column as it always was.
-            MenuColumnWidths.Named(Text(look, "ColumnWidth")) ?? MenuColumnWidth.AsItIs,
-
-            // And the small buttons' shape and backing, the same way.
-            MenuButtonShapes.Named(Text(look, "ButtonShape")) ?? MenuButtonShape.Square,
-            MenuButtonBackings.Named(Text(look, "ButtonBacking")) ?? MenuButtonBacking.AsItIs,
-
-            // And how loud, the same way: a word no step has, a number, or
-            // nothing at all, is the menu as loud as it always was.
-            MenuLoudnesses.Named(Text(look, "MusicLoudness")) ?? MenuLoudness.AsItIs,
-            MenuLoudnesses.Named(Text(look, "SoundsLoudness")) ?? MenuLoudness.AsItIs)
-            .OrNothingWhenPlain();
-    }
-
-    /// <summary>
-    /// The part of the background a file says is kept, or nothing when it
-    /// says none or says it in a way that is not three numbers.
     /// </summary>
     private static KeptPart? TheKeptPartIn(JsonElement root)
     {

@@ -200,36 +200,7 @@ public static class TheProjectAsJson
             // the keys the PowerShell app writes and this program tells its
             // files by. Always written, plain or not, so the file says what
             // the disc will look like rather than leaving it to a default.
-            MenuLook look = project.Options.LookOrPlain;
-            writing.WriteStartObject("MenuLook");
-            writing.WriteString("ListOn", look.ListOn == MenuSide.Left ? "Left" : "Right");
-            writing.WriteString("Corner", look.CornerAtTheBottom ? "Bottom" : "Top");
-            writing.WriteString("DiscsOwn", look.TheDiscsOwnInAWord);
-            writing.WriteBoolean("OpenTheDisc", look.OpenTheDiscButton);
-            WriteOrNull(writing, "Heading", MenuLook.TidiedHeading(look.Heading));
-            writing.WriteBoolean("HeadingHidden", look.HeadingHidden);
-
-            // By the face's own name, which is what somebody reading the
-            // file would look for.
-            writing.WriteString("Font", MenuFonts.For(look.Font).InWords);
-            writing.WriteString("Frame", look.NoFrame ? "None" : "Window");
-            WriteOrNull(writing, "Ink", SolidColour.Tidied(look.Ink));
-
-            // By the step's own name, since 2.0.6. A file from before has
-            // none, and is the menu's size as it always was.
-            writing.WriteString("TextSize", look.TextSize.ToString());
-
-            // By name too, since 2.0.7, and last, after everything an older
-            // version reads.
-            writing.WriteString("ColumnWidth", look.ColumnWidth.ToString());
-            writing.WriteString("ButtonShape", look.ButtonShape.ToString());
-            writing.WriteString("ButtonBacking", look.ButtonBacking.ToString());
-
-            // How loud, by the step's name, since 2.0.8, and after
-            // everything an older version reads.
-            writing.WriteString("MusicLoudness", look.MusicLoudness.ToString());
-            writing.WriteString("SoundsLoudness", look.SoundsLoudness.ToString());
-            writing.WriteEndObject();
+            TheLookAsJson.Write(writing, project.Options.LookOrPlain);
 
             writing.WriteString("BgFit", fit.ToString());
 
