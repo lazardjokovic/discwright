@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 using DiscWright.Core;
@@ -39,6 +38,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     /// <summary>The order of the games: the arrows, dragging, and the ways to sort.</summary>
     public TheOrder Order { get; }
+
+    /// <summary>Renaming a game in place on the list.</summary>
+    public Renaming Renaming { get; }
 
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
 
@@ -124,6 +126,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 Reconsider();
                 Tell(nameof(CanTakeSomethingOff));
             });
+
+        // Renames a game in place. What changed is said by the screen.
+        Renaming = new Renaming(OnIt, () => NothingIsRunning, Reconsider);
 
         // Asks the plan, made just above, whether there is anything to
         // preview and what it would make.
@@ -2072,86 +2077,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Replace(OnIt.AddOnsAsFound, AddOn.AfterTheGameAt(OnIt.AddOnsAsFound, which));
         Replace(OnIt.AddOns, AddOn.AfterTheGameAt(OnIt.AddOns, which));
 
-        Reconsider();
-    }
-
-    // --------------------------------------------- renaming a game in place
-    //
-    // v1 lets a double click rename any row, and discwright#98 leaned on
-    // that when the duplicate name notice was asked for: a notice is only
-    // half an answer while the way to act on it is to take the game off and
-    // add it again. Only a game's own row renames, because a file keeps the
-    // name it has on disk whatever the list says, and the registered
-    // MatchName is never touched, because what GOG wrote in the registry
-    // does not change when somebody retitles a menu button.
-
-    /// <summary>
-    /// Whether a row may be opened for renaming: there is nothing running and
-    /// the row really is a game of this disc.
-    /// </summary>
-    /// <remarks>
-    /// Asked by F2 before it claims the key, so F2 pressed on a file's row is
-    /// left for whatever else wants it, and asked again by
-    /// <see cref="BeginRenaming"/> itself. The right click needs no asking:
-    /// the list is grey while anything runs, and a file's row has no menu.
-    /// </remarks>
-    public bool CanRename([NotNullWhen(true)] AThingOnTheDisc? row) =>
-        row is not null && NothingIsRunning && OnIt.Tree.IndexOf(row) >= 0;
-
-    /// <summary>
-    /// Opens a game's row for renaming, when <see cref="CanRename"/> says it
-    /// may be.
-    /// </summary>
-    public void BeginRenaming(AThingOnTheDisc? row)
-    {
-        if (!CanRename(row))
-        {
-            return;
-        }
-
-        row.BeginRenaming();
-    }
-
-    /// <summary>Shuts the row with its old name kept.</summary>
-    public void CancelRenaming(AThingOnTheDisc row)
-    {
-        if (OnIt.Tree.IndexOf(row) < 0)
-        {
-            return;
-        }
-
-        row.StopRenaming();
-    }
-
-    /// <summary>
-    /// Takes what was typed as the game's name, everywhere at once: the row,
-    /// the list the disc is built from, and the list the ticks rebuild it
-    /// from, so the next tick cannot quietly put the old name back.
-    /// </summary>
-    /// <remarks>
-    /// Nothing typed, or only spaces, keeps the old name rather than making
-    /// a nameless menu button. The disc's label is left alone: it was named
-    /// once, when the first game arrived, and renaming a game afterwards is
-    /// a decision about the game.
-    /// </remarks>
-    public void FinishRenaming(AThingOnTheDisc row, string typed)
-    {
-        row.StopRenaming();
-
-        int at = OnIt.Tree.IndexOf(row);
-        string name = typed?.Trim() ?? string.Empty;
-
-        if (at < 0 || name.Length == 0 || name == OnIt.AsFound[at].Name)
-        {
-            return;
-        }
-
-        OnIt.AsFound[at] = OnIt.AsFound[at] with { Name = name };
-        OnIt.Games[at] = OnIt.Games[at] with { Name = name };
-        row.AnswerTo(name);
-
-        // Which is where the duplicate name notice, the plan and everything
-        // else that reads a game's name catches up.
         Reconsider();
     }
 

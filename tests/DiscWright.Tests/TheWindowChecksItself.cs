@@ -832,9 +832,15 @@ public class TheWindowChecksItself
         type.Namespace == "DiscWright.ViewModels.Areas" || type == typeof(TheWork);
 
     /// <summary>Each area the screen holds, to be listened to as the screen is.</summary>
+    /// <remarks>
+    /// An area with no properties of its own, as renaming has none, has
+    /// nothing for the window to read and so nothing to say. Any area that
+    /// has one still has to be heard, and fails the cast here if it cannot be.
+    /// </remarks>
     private static IEnumerable<INotifyPropertyChanged> TheAreasOf(MakeADisc screen) =>
         typeof(MakeADisc).GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(each => IsAnArea(each.PropertyType))
+            .Where(each => each.PropertyType.GetProperties(BindingFlags.Public | BindingFlags.Instance).Length > 0)
             .Select(each => (INotifyPropertyChanged)each.GetValue(screen)!);
 
     private static APartOfTheWindow[]? _readable;
@@ -1408,8 +1414,8 @@ public class TheWindowChecksItself
 
             AThingOnTheDisc row = Screen.WhatGoesOnIt[which % Screen.WhatGoesOnIt.Count];
 
-            Screen.BeginRenaming(row);
-            Screen.FinishRenaming(row, $"Renamed {which}");
+            Screen.Renaming.BeginRenaming(row);
+            Screen.Renaming.FinishRenaming(row, $"Renamed {which}");
         }
 
         /// <summary>
