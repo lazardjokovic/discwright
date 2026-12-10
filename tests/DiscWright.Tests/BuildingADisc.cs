@@ -335,7 +335,15 @@ public sealed class BuildingADisc : IDisposable
         BuiltDisc first = Assert.Single((await Build(Project(game))).Discs);
         string[] before = [.. Directory.EnumerateFiles(first.Folder, "*", SearchOption.AllDirectories).Order()];
 
-        using (Process holding = Process.Start(new ProcessStartInfo("cmd.exe", "/c ping -n 60 127.0.0.1 >nul")
+        // The stand-in says when it is running, outside the folder, and only
+        // then is the folder tried. cmd takes its working folder as it starts,
+        // after Process.Start has returned, and a folder tried before that was
+        // moved away and back while cmd looked for it: on a busy machine cmd
+        // then never held it, and the test failed saying so.
+        string running = Path.Combine(_out + ".started", "running");
+        Directory.CreateDirectory(Path.GetDirectoryName(running)!);
+
+        using (Process holding = Process.Start(new ProcessStartInfo("cmd.exe", "/c echo held>\"" + running + "\" & ping -n 120 127.0.0.1 >nul")
         {
             WorkingDirectory = first.Folder,
             UseShellExecute = false,
@@ -344,6 +352,14 @@ public sealed class BuildingADisc : IDisposable
         {
             try
             {
+                DateTime until = DateTime.UtcNow + TimeSpan.FromSeconds(60);
+
+                while (!File.Exists(running) && DateTime.UtcNow < until)
+                {
+                    Thread.Sleep(50);
+                }
+
+                Assert.True(File.Exists(running), "The stand-in never started.");
                 Assert.True(HeldWithin(first.Folder, TimeSpan.FromSeconds(10)), "The stand-in never took hold of the folder.");
 
                 Refusal refused = await Refuse(Project(game));
