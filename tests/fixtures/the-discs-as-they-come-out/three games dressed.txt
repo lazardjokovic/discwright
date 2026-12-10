@@ -7,7 +7,7 @@ disc\03 - Tidewake  Harbour Edition\setup_tidewake.exe	20000	0b679221aaaa6c59c9c
 disc\ARTWORK\READ ME.txt	537	270a5c851e7030f244cbda0a52fe74317ea003c604dd2893e40dc82bb53abdc8
 disc\ARTWORK\cover.png	933	17316b4df5c238a3b734c636b3bb259fc2952eaf2ebb4e7cd648d5fd767ed507
 disc\ARTWORK\disc face.png	285	d5fef3dbbdedf946286edc523309b496915eee3746dd62f77484525aefbb79eb
-disc\AUTORUN\design.js	48052	bc05788e53778cd81a31aca1ae6ce3c85d97c294bd49cd2fe0f882d69ed88f10
+disc\AUTORUN\design.js	49075	13e1b6db429f2e4bb6755f9781d61140e2abf854622036edf7f965fdbd486b0f
 disc\AUTORUN\menu.hta	127335	64c8374c7b05f90461216fffd35ad288397f8186baef5e9d13593ee8a31c01f1
 disc\AUTORUN\menu.js	169948	53ed576aed05857221a7e3cd9150a9a159b3f032caaf768e9eb75485b8dcde70
 disc\AUTORUN\move.wav	208	b534af5ea692b76165dff75a06b7d65ad9fd0b34648e921a293ec46a9a44fed4
@@ -17,7 +17,7 @@ disc\Extras\manual.pdf	45	29a9e620bd2495b60dda7b6436800545c73e931b8075e16114cee1
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\THREETALES.ico	372526	510d8b08634154c0035ec4e6b2d4a4ca74ecb01bdf1779a7c492e987b97fea41
 disc\autorun.inf	175	fcceeb285c400ff4663da24db64ac1af6c6b941c161dad64dafab37ea1866800
-disc\checksums.sha256	2001	a66735792967be3924327feca5b88a1228d269b9aba0aded71a73fbc78549bef
+disc\checksums.sha256	2001	d53962f19b0b663d11aae3117d03211b4cb238b20c2476a0135968dd4514fbb6
 discproject.json	3301	38b9ff713fb6413610ef9da01ca00e4d3638222fb7ed708701aed893f23d660a
 image asked for: disc as THREE TALES.iso, labelled THREE TALES, disc 1 of 1, older file systems off
 --- disc\autorun.inf, in full:

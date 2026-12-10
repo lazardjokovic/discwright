@@ -752,11 +752,29 @@ function isNamedFromADrive(name) {
 // something else and a path of them came out as no picture at all; a percent
 // and a hash are written as their codes, since in an address they mean
 // something a file's name does not.
+//
+// In the page a menu is arranged in, a picture from somebody's own folders is
+// never asked for as it is: the page asks DiscWright for a copy written from
+// its pixels alone and shows that, or nothing while it waits. The page that
+// arranges puts what does that into showAPictureFromADrive as it loads; a
+// disc's menu leaves it empty, and names its pictures beside itself, as
+// DiscWright wrote them. Put there rather than asked for by name, because
+// nothing a disc carries may lean on what arranges, which is never on one.
+var showAPictureFromADrive = null;
+
 function asThePageAsksForAFile(name) {
     var said = String(name || "");
 
     if (!isNamedFromADrive(said)) {
         return said;
+    }
+
+    if (showAPictureFromADrive) {
+        said = showAPictureFromADrive(said);
+
+        if (said === "") {
+            return "";
+        }
     }
 
     said = said.split("%").join("%25").split("#").join("%23").split(BACKSLASH).join("/");
@@ -1063,7 +1081,7 @@ function wearTheDesign() {
     var border = document.getElementById("border");
     var held = document.getElementById("pictures");
     var rules = document.getElementById("designRules");
-    var sits, at, picture;
+    var sits, at, picture, shown;
 
     if (PANEL_AS_IT_COMES === null) {
         PANEL_AS_IT_COMES = {
@@ -1108,10 +1126,13 @@ function wearTheDesign() {
 
     putTheAddOnNoteIn(whatHoldsTheAddOnNote(DESIGN));
 
-    if (DESIGN && DESIGN.border) {
-        if (border.getAttribute("data-wears") !== DESIGN.border) {
-            border.src = asThePageAsksForAFile(DESIGN.border);
-            border.setAttribute("data-wears", DESIGN.border);
+    // Asked by what is shown, not by the name in the design: in the page that
+    // arranges a menu the same name is first nothing, while its copy is
+    // checked, and then the copy.
+    if (DESIGN && DESIGN.border && (shown = asThePageAsksForAFile(DESIGN.border)) !== "") {
+        if (border.getAttribute("data-wears") !== shown) {
+            border.src = shown;
+            border.setAttribute("data-wears", shown);
         }
 
         border.style.display = "block";
@@ -1137,10 +1158,14 @@ function wearTheDesign() {
 
         picture.id = "picture" + at;
 
-        if (picture.getAttribute("data-wears") !== DESIGN.pictures[at].file) {
-            picture.src = asThePageAsksForAFile(DESIGN.pictures[at].file);
-            picture.setAttribute("data-wears", DESIGN.pictures[at].file);
+        shown = asThePageAsksForAFile(DESIGN.pictures[at].file);
+
+        if (shown !== "" && picture.getAttribute("data-wears") !== shown) {
+            picture.src = shown;
+            picture.setAttribute("data-wears", shown);
         }
+
+        picture.style.visibility = shown === "" ? "hidden" : "visible";
 
         picture.style.left = DESIGN.pictures[at].left + "px";
         picture.style.top = DESIGN.pictures[at].top + "px";
