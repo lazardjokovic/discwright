@@ -1021,7 +1021,7 @@ public class TheOrderOfTheGames
     public void A_renamed_game_is_sorted_by_the_name_it_was_given()
     {
         MakeADisc screen = ThreeGames();
-        screen.FinishRenaming(screen.WhatGoesOnIt[0], "Zeta");
+        screen.Renaming.FinishRenaming(screen.WhatGoesOnIt[0], "Zeta");
 
         Assert.True(screen.Order.CanSortTheGames);
 

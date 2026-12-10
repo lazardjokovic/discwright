@@ -28,10 +28,10 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
+        screen.Renaming.BeginRenaming(row);
         Assert.True(row.IsBeingRenamed);
 
-        screen.FinishRenaming(row, "  Sword of Doom  ");
+        screen.Renaming.FinishRenaming(row, "  Sword of Doom  ");
 
         Assert.False(row.IsBeingRenamed);
         Assert.Equal("Sword of Doom", row.Name);
@@ -48,8 +48,8 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "Sword of Doom");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "Sword of Doom");
 
         row.Inside[^1].IsOn = false;
 
@@ -63,8 +63,8 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "   ");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "   ");
 
         Assert.False(row.IsBeingRenamed);
         Assert.Equal("Hollow Knight", row.Name);
@@ -78,8 +78,8 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
-        screen.CancelRenaming(row);
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.CancelRenaming(row);
 
         Assert.False(row.IsBeingRenamed);
         Assert.Equal("Hollow Knight", row.Name);
@@ -94,7 +94,7 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc file = screen.WhatGoesOnIt[0].Inside[0];
 
-        screen.BeginRenaming(file);
+        screen.Renaming.BeginRenaming(file);
 
         Assert.False(file.IsBeingRenamed);
     }
@@ -111,13 +111,13 @@ public class RenamingAGameOnTheList
         Assert.Null(screen.WhoWearsTheSameName);
 
         AThingOnTheDisc second = screen.WhatGoesOnIt[1];
-        screen.BeginRenaming(second);
-        screen.FinishRenaming(second, "Hollow Knight");
+        screen.Renaming.BeginRenaming(second);
+        screen.Renaming.FinishRenaming(second, "Hollow Knight");
 
         Assert.NotNull(screen.WhoWearsTheSameName);
 
-        screen.BeginRenaming(second);
-        screen.FinishRenaming(second, "Celeste Again");
+        screen.Renaming.BeginRenaming(second);
+        screen.Renaming.FinishRenaming(second, "Celeste Again");
 
         Assert.Null(screen.WhoWearsTheSameName);
     }
@@ -129,8 +129,8 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "Sword of Doom");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "Sword of Doom");
 
         Assert.Equal("Hollow Knight", screen.AsAProject().Games[0].MatchName);
     }
@@ -150,8 +150,8 @@ public class RenamingAGameOnTheList
         screen.PropertyChanged += heard148;
         screen.Work.PropertyChanged += heard148;
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "Hollow Knight");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "Hollow Knight");
 
         Assert.Contains(nameof(AThingOnTheDisc.IsBeingRenamed), rowSaid, StringComparer.Ordinal);
         Assert.Contains(nameof(AThingOnTheDisc.Name), rowSaid, StringComparer.Ordinal);
@@ -165,8 +165,8 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "Sword of Doom");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "Sword of Doom");
 
         string written = TheProjectAsJson.Of(
             screen.AsAProject(), "2.0.0", "DVD5", @"C:\out", DateTimeOffset.UtcNow);
@@ -192,12 +192,12 @@ public class RenamingAGameOnTheList
         MakeADisc another = TheScreen();
         another.Add(AGame("Hollow Knight", @"C:\games\one"));
 
-        Assert.True(screen.CanRename(screen.WhatGoesOnIt[0]));
-        Assert.True(screen.CanRename(game));
-        Assert.False(screen.CanRename(game.Inside[0]));
-        Assert.False(screen.CanRename(game.Inside[^1]));
-        Assert.False(screen.CanRename(null));
-        Assert.False(screen.CanRename(another.WhatGoesOnIt[0]));
+        Assert.True(screen.Renaming.CanRename(screen.WhatGoesOnIt[0]));
+        Assert.True(screen.Renaming.CanRename(game));
+        Assert.False(screen.Renaming.CanRename(game.Inside[0]));
+        Assert.False(screen.Renaming.CanRename(game.Inside[^1]));
+        Assert.False(screen.Renaming.CanRename(null));
+        Assert.False(screen.Renaming.CanRename(another.WhatGoesOnIt[0]));
 
         // And what it says is what opening does, for the game, every row
         // under it, and another disc's game, so both answers are held.
@@ -205,13 +205,13 @@ public class RenamingAGameOnTheList
 
         foreach (AThingOnTheDisc each in new[] { game }.Concat(Under(game)).Append(another.WhatGoesOnIt[0]))
         {
-            bool may = screen.CanRename(each);
+            bool may = screen.Renaming.CanRename(each);
             answers.Add(may);
 
-            screen.BeginRenaming(each);
+            screen.Renaming.BeginRenaming(each);
             Assert.Equal(may, each.IsBeingRenamed);
-            screen.CancelRenaming(each);
-            another.CancelRenaming(each);
+            screen.Renaming.CancelRenaming(each);
+            another.Renaming.CancelRenaming(each);
         }
 
         Assert.Contains(true, answers);
@@ -230,15 +230,15 @@ public class RenamingAGameOnTheList
         Task building = screen.Building.MakeIt();
         await waits.Started.Task;
 
-        Assert.False(screen.CanRename(row));
-        screen.BeginRenaming(row);
+        Assert.False(screen.Renaming.CanRename(row));
+        screen.Renaming.BeginRenaming(row);
         Assert.False(row.IsBeingRenamed);
 
         waits.LetGo.SetResult();
         await building;
 
-        Assert.True(screen.CanRename(row));
-        screen.BeginRenaming(row);
+        Assert.True(screen.Renaming.CanRename(row));
+        screen.Renaming.BeginRenaming(row);
         Assert.True(row.IsBeingRenamed);
     }
 
@@ -282,8 +282,8 @@ public class RenamingAGameOnTheList
         List<string> rowSaid = [];
         row.PropertyChanged += (_, moved) => rowSaid.Add(moved.PropertyName!);
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, "Sword of Doom");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, "Sword of Doom");
 
         Assert.StartsWith("Sword of Doom" + (char)10 + @"C:\games\one", row.InFull, StringComparison.Ordinal);
         Assert.StartsWith("Sword of Doom" + (char)10, row.OnHover, StringComparison.Ordinal);
@@ -301,8 +301,8 @@ public class RenamingAGameOnTheList
         List<string> rowSaid = [];
         row.PropertyChanged += (_, moved) => rowSaid.Add(moved.PropertyName!);
 
-        screen.BeginRenaming(row);
-        screen.FinishRenaming(row, " Hollow Knight ");
+        screen.Renaming.BeginRenaming(row);
+        screen.Renaming.FinishRenaming(row, " Hollow Knight ");
 
         Assert.Equal([nameof(AThingOnTheDisc.IsBeingRenamed), nameof(AThingOnTheDisc.IsBeingRenamed)], rowSaid);
     }
@@ -393,7 +393,7 @@ public class RenamingAGameOnTheList
         // Picked first, so the line under the list names the game being
         // renamed, as a double click's first press would have.
         int picked = body.IndexOf("KeepPicked(row);", StringComparison.Ordinal);
-        int opened = body.IndexOf("_screen.BeginRenaming(row);", StringComparison.Ordinal);
+        int opened = body.IndexOf("_screen.Renaming.BeginRenaming(row);", StringComparison.Ordinal);
         Assert.True(picked > body.IndexOf("InvokeAsync", StringComparison.Ordinal) && opened > picked);
     }
 
@@ -405,9 +405,9 @@ public class RenamingAGameOnTheList
         Assert.Contains(
             "        if (e.Key == System.Windows.Input.Key.F2\n"
             + "            && e.OriginalSource is not System.Windows.Controls.TextBox\n"
-            + "            && _screen.CanRename(_screen.WhatIsSelected))\n"
+            + "            && _screen.Renaming.CanRename(_screen.WhatIsSelected))\n"
             + "        {\n"
-            + "            _screen.BeginRenaming(_screen.WhatIsSelected);\n"
+            + "            _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);\n"
             + "            e.Handled = true;\n"
             + "            return;\n"
             + "        }",
@@ -417,6 +417,44 @@ public class RenamingAGameOnTheList
         int keys = code.IndexOf("private void TheListKeys(", StringComparison.Ordinal);
         int f2 = code.IndexOf("System.Windows.Input.Key.F2", StringComparison.Ordinal);
         Assert.True(keys >= 0 && f2 > keys && f2 < code.IndexOf("private void TakeOffWhatIsLeftOff(", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_double_click_opens_the_picked_row_Enter_takes_the_name_and_Escape_keeps_the_old_one()
+    {
+        // Found by planted faults on 10 December 2026, when renaming moved
+        // into its own area: the double click could open nothing, and Enter
+        // and Escape could swap, with every test still passing. The test
+        // machine's list job drives the real keys; this reads the handlers.
+        string code = TheWindowsCode;
+
+        Assert.Contains(
+            "    private void RenameWhatIsPicked(object sender, System.Windows.Input.MouseButtonEventArgs e) =>\n"
+            + "        _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);\n",
+            code,
+            StringComparison.Ordinal);
+
+        int start = code.IndexOf("private void TheRenameKeys(", StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        string keys = code[start..code.IndexOf("\n    }\n", start, StringComparison.Ordinal)];
+
+        Assert.Contains(
+            "        if (e.Key == System.Windows.Input.Key.Enter)\n"
+            + "        {\n"
+            + "            _screen.Renaming.FinishRenaming(row, box.Text);\n",
+            keys,
+            StringComparison.Ordinal);
+        Assert.Contains(
+            "        else if (e.Key == System.Windows.Input.Key.Escape)\n"
+            + "        {\n"
+            + "            _screen.Renaming.CancelRenaming(row);\n",
+            keys,
+            StringComparison.Ordinal);
+
+        // And the window really hands them those gestures.
+        string xaml = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        Assert.Contains("MouseDoubleClick=\"RenameWhatIsPicked\"", xaml, StringComparison.Ordinal);
+        Assert.Contains("KeyDown=\"TheRenameKeys\"", xaml, StringComparison.Ordinal);
     }
 
     // Seen on the test machine, 9 December 2026: Shift and F10 on a picked

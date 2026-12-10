@@ -177,8 +177,8 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.Label = "THREE TALES";
 
         AThingOnTheDisc tidewake = Row(screen, "Tidewake");
-        screen.BeginRenaming(tidewake);
-        screen.FinishRenaming(tidewake, "Tidewake: Harbour Edition");
+        screen.Renaming.BeginRenaming(tidewake);
+        screen.Renaming.FinishRenaming(tidewake, "Tidewake: Harbour Edition");
 
         screen.WhatIsSelected = Row(screen, "Lanternhold");
         screen.Order.MoveTheGame(-1);

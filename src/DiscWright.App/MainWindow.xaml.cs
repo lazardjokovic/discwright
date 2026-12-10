@@ -75,7 +75,7 @@ public partial class MainWindow : Window
     // along, and nothing on the window said so.
 
     private void RenameWhatIsPicked(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
-        _screen.BeginRenaming(_screen.WhatIsSelected);
+        _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);
 
     /// <summary>Rename, on a game's right click.</summary>
     private void RenameThisGame(object sender, RoutedEventArgs e)
@@ -92,7 +92,7 @@ public partial class MainWindow : Window
             () =>
             {
                 KeepPicked(row);
-                _screen.BeginRenaming(row);
+                _screen.Renaming.BeginRenaming(row);
             },
             System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -212,12 +212,12 @@ public partial class MainWindow : Window
 
         if (e.Key == System.Windows.Input.Key.Enter)
         {
-            _screen.FinishRenaming(row, box.Text);
+            _screen.Renaming.FinishRenaming(row, box.Text);
             e.Handled = true;
         }
         else if (e.Key == System.Windows.Input.Key.Escape)
         {
-            _screen.CancelRenaming(row);
+            _screen.Renaming.CancelRenaming(row);
             e.Handled = true;
         }
     }
@@ -228,7 +228,7 @@ public partial class MainWindow : Window
             && box.DataContext is AThingOnTheDisc row
             && row.IsBeingRenamed)
         {
-            _screen.FinishRenaming(row, box.Text);
+            _screen.Renaming.FinishRenaming(row, box.Text);
         }
     }
 
@@ -717,9 +717,9 @@ public partial class MainWindow : Window
         // a game's row claims it, and never from inside the rename box.
         if (e.Key == System.Windows.Input.Key.F2
             && e.OriginalSource is not System.Windows.Controls.TextBox
-            && _screen.CanRename(_screen.WhatIsSelected))
+            && _screen.Renaming.CanRename(_screen.WhatIsSelected))
         {
-            _screen.BeginRenaming(_screen.WhatIsSelected);
+            _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);
             e.Handled = true;
             return;
         }
