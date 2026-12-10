@@ -1,0 +1,189 @@
+using System.ComponentModel;
+
+using DiscWright.Core;
+
+namespace DiscWright.ViewModels.Areas;
+
+/// <summary>
+/// Everything a look reads from a disc and puts back on one, each through the
+/// same door a choice made by hand goes through.
+/// </summary>
+/// <param name="Look">The menu's look as the window chose it.</param>
+/// <param name="WearLook">A whole look put on at once.</param>
+/// <param name="Design">How the menu was arranged, or nothing.</param>
+/// <param name="TakeDesign">An arrangement put on, or taken off with nothing.</param>
+/// <param name="Background">The background picture, or nothing.</param>
+/// <param name="SetBackground">A background chosen, checked as one picked by hand is.</param>
+/// <param name="Fit">How the background covers the menu.</param>
+/// <param name="SetFit">The same, chosen.</param>
+/// <param name="Colour">A colour instead of a picture, as typed, or empty.</param>
+/// <param name="SetColour">The same, typed.</param>
+/// <param name="FontFile">The font file the menu wears, or nothing.</param>
+/// <param name="SetFontFile">A font file chosen, checked as one picked by hand is.</param>
+/// <param name="InstalledFont">The installed font the menu wears, or nothing.</param>
+/// <param name="InstalledFonts">Every font this computer has installed.</param>
+public sealed record WhatALookTouches(
+    Func<MenuLook?> Look,
+    Action<MenuLook> WearLook,
+    Func<MenuDesign?> Design,
+    Action<MenuDesign?> TakeDesign,
+    Func<string?> Background,
+    Action<string?> SetBackground,
+    Func<BackgroundFit> Fit,
+    Action<BackgroundFit> SetFit,
+    Func<string> Colour,
+    Action<string> SetColour,
+    Func<string?> FontFile,
+    Action<string?> SetFontFile,
+    Func<AnInstalledFont?> InstalledFont,
+    Func<IReadOnlyList<AnInstalledFont>> InstalledFonts);
+
+/// <summary>
+/// A menu's whole look kept as a file of its own, and a kept look put on this
+/// disc: the background, the arrangement, the font and every choice of the
+/// window, in one go.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <strong>What it is for.</strong> The owner, 10 December 2026: a look is the
+/// whole look, one file only DiscWright opens, with Keep this look... and Use
+/// a look... rather than a file association for now. The arranging page's
+/// "template" stays the arrangement alone.
+/// </para>
+/// <para>
+/// <strong>What it owns.</strong> What the last keeping or using came to, and
+/// the rule for what of a disc a look carries: not the heading, which is the
+/// game's own words, and not the music or the sounds, though how loud they
+/// play is the look's.
+/// </para>
+/// <para>
+/// <strong>What it reads.</strong> The files, through
+/// <see cref="ILooksAsFiles"/>, and the disc's look through
+/// <see cref="WhatALookTouches"/>, which the window makes from the screen.
+/// </para>
+/// <para>
+/// <strong>What it never does.</strong> It never sets a part of the screen
+/// except through the door a choice by hand goes through, so a background or
+/// a font from a stranger's look is checked exactly as a chosen one is. It
+/// never changes anything when a file is refused.
+/// </para>
+/// <para>
+/// Made by the window that shows its buttons, because the screen is never to
+/// grow. The window hands it the screen's doors, as the screen hands every
+/// other area what it needs.
+/// </para>
+/// </remarks>
+public sealed class KeepingALook : INotifyPropertyChanged
+{
+    private readonly ILooksAsFiles _looks;
+    private readonly string _whereLooksGo;
+    private readonly WhatALookTouches _disc;
+    private string? _whatHappened;
+
+    /// <param name="looks">What reads and writes the files.</param>
+    /// <param name="whereLooksGo">A folder of the app's own, where each look used is unpacked and stays for as long as a project may name it.</param>
+    /// <param name="disc">What a look reads from the disc and puts back on it.</param>
+    public KeepingALook(ILooksAsFiles looks, string whereLooksGo, WhatALookTouches disc)
+    {
+        _looks = looks;
+        _whereLooksGo = whereLooksGo;
+        _disc = disc;
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>What the last keeping or using came to, or nothing.</summary>
+    public string? WhatHappened
+    {
+        get => _whatHappened;
+        private set
+        {
+            _whatHappened = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WhatHappened)));
+        }
+    }
+
+    /// <summary>The look this disc wears now, as a file would keep it.</summary>
+    public AKeptLook TheLookNow()
+    {
+        AnInstalledFont? installed = _disc.InstalledFont();
+        string? background = _disc.Background();
+
+        return new AKeptLook(
+            _disc.Look() is MenuLook look ? look with { Heading = null } : null,
+            _disc.Design(),
+            background,
+            _disc.Fit(),
+            background is null && _disc.Colour().Length > 0 ? _disc.Colour() : null,
+            installed is null ? _disc.FontFile() : null,
+            installed?.Name);
+    }
+
+    /// <summary>Keeps the look in a file, and says so either way.</summary>
+    public void Keep(string file)
+    {
+        Refusal? refused = _looks.Keep(TheLookNow(), file);
+
+        WhatHappened = refused is null
+            ? "Kept as " + Path.GetFileName(file) + "."
+            : refused.Headline + ". " + refused.Because;
+    }
+
+    /// <summary>
+    /// Puts the look a file holds on this disc, all of it, or none of it when
+    /// the file is refused, and says which.
+    /// </summary>
+    public void Use(string file)
+    {
+        string into = Path.Combine(_whereLooksGo, Guid.NewGuid().ToString("N")[..12]);
+        AKeptLook look;
+
+        switch (_looks.Use(file, into))
+        {
+            case Outcome<AKeptLook>.Ok ok:
+                look = ok.Value;
+                break;
+
+            case Outcome<AKeptLook>.No no:
+                WhatHappened = no.Refusal.Headline + ". " + no.Refusal.Because;
+                return;
+
+            default:
+                return;
+        }
+
+        // The heading this disc has stays its own.
+        MenuLook worn = (look.Look ?? MenuLook.Plain) with { Heading = _disc.Look()?.Heading };
+
+        _disc.WearLook(worn);
+        _disc.TakeDesign(look.Design);
+        _disc.SetBackground(look.Background);
+        _disc.SetColour(look.Background is null ? look.BackgroundColour ?? string.Empty : string.Empty);
+        _disc.SetFit(look.Fit);
+
+        string? missing = null;
+
+        if (look.FontFile is not null)
+        {
+            _disc.SetFontFile(look.FontFile);
+        }
+        else if (look.InstalledFont is string name)
+        {
+            AnInstalledFont? found = _disc.InstalledFonts()
+                .FirstOrDefault(each => string.Equals(each.Name, name, StringComparison.OrdinalIgnoreCase));
+
+            _disc.SetFontFile(found?.Path);
+            missing = found is null ? name : null;
+        }
+        else
+        {
+            _disc.SetFontFile(null);
+        }
+
+        WhatHappened = "Wearing the look from " + Path.GetFileName(file) + "."
+            + (missing is null
+                ? string.Empty
+                : " It wants the font " + missing + ", which this computer does not have, so the menu wears "
+                    + MenuFonts.For(worn.Font).InWords + " instead.");
+    }
+}

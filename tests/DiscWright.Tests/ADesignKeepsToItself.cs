@@ -50,6 +50,12 @@ public sealed class ADesignKeepsToItself : IDisposable
         // arranging page's rules for what its pictures may be called.
         @"DiscWright.Core\ATemplateFile.cs",
 
+        // A look kept as a file carries one, and puts it back on a disc
+        // through the same door the arranging page's does.
+        @"DiscWright.Core\ALookFile.cs",
+        @"DiscWright.ViewModels\Areas\KeepingALook\KeepingALook.cs",
+        @"DiscWright.ViewModels\ALookOnTheScreen.cs",
+
         // Its pictures are copied onto the disc, and take room there.
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",

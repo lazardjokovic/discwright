@@ -4,7 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using DiscWright.Platform;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 using Microsoft.Win32;
 
 namespace DiscWright.App;
@@ -29,6 +31,7 @@ namespace DiscWright.App;
 public partial class WhatElseGoesOnIt : Window
 {
     private readonly MakeADisc _screen;
+    private readonly KeepingALook _keeping;
 
     public WhatElseGoesOnIt(MakeADisc screen)
     {
@@ -37,6 +40,11 @@ public partial class WhatElseGoesOnIt : Window
         InitializeComponent();
 
         DataContext = screen;
+
+        // Made here and not by the screen, which is never to grow: a look is
+        // kept from the screen and put back on it through its own doors.
+        _keeping = new KeepingALook(new LooksAsFiles(new WindowsImages()), LooksAsFiles.WhereLooksAreUsed, ALookOnTheScreen.Of(screen));
+        WhatBecameOfTheLook.DataContext = _keeping;
 
         // What was said about a font the last time this was open was about
         // a choice made then.
@@ -390,6 +398,28 @@ public partial class WhatElseGoesOnIt : Window
                     keep(path);
                 }
             });
+
+    private const string LooksForThePicker = "A DiscWright look (*.dwlook)|*.dwlook";
+
+    private void KeepThisLook(object sender, RoutedEventArgs e)
+    {
+        SaveFileDialog asking = new()
+        {
+            Title = "Keep this look",
+            Filter = LooksForThePicker,
+            DefaultExt = ALookFile.Ending,
+            AddExtension = true,
+            FileName = "My look" + ALookFile.Ending
+        };
+
+        if (asking.ShowDialog(this) == true)
+        {
+            _keeping.Keep(asking.FileName);
+        }
+    }
+
+    private void UseALook(object sender, RoutedEventArgs e) =>
+        TakeAFile("Use a look", LooksForThePicker, _keeping.Use);
 
     private void TakeAFile(string title, string kinds, Action<string> keep)
     {

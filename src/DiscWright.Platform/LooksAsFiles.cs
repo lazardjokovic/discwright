@@ -1,0 +1,269 @@
+using System.IO.Compression;
+using System.Text;
+
+using DiscWright.Core;
+
+namespace DiscWright.Platform;
+
+/// <summary>
+/// A look kept as a file, a zip only DiscWright opens: written from a look,
+/// and unpacked into a folder of the app's own to be used.
+/// </summary>
+/// <remarks>
+/// <para>
+/// A look is made to be passed around, so the one being opened is likely a
+/// stranger's. Nothing in it is taken as it comes: only files its text names
+/// are unpacked, only under bare names, only up to the size each may be, and
+/// every picture is written again from its pixels before anything shows it.
+/// A moving background is the one picture kept as it is, because writing it
+/// again would keep one picture of it; it is still only taken when this app's
+/// own reader finds it moves, and the menu is only ever given the still
+/// pictures the build writes from it.
+/// </para>
+/// <para>
+/// Windows never unpacks it. Its ending is not .zip, and nothing registers
+/// it with Explorer, so a double-click does not open it in anything that
+/// would run what is inside.
+/// </para>
+/// </remarks>
+public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
+{
+    /// <summary>
+    /// Where each look used is unpacked, one folder per use, beside the app's
+    /// other notes. It stays, because a project wearing the look names its
+    /// files there.
+    /// </summary>
+    public static string WhereLooksAreUsed =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscWright", "Looks");
+
+    /// <summary>The most the text of a look may weigh: far more than any look writes.</summary>
+    public const long MostTheTextWeighs = 1024 * 1024;
+
+    /// <summary>
+    /// The look written to a file, or why it was not: a picture of it that
+    /// will not open as one is said rather than carried.
+    /// </summary>
+    public Refusal? Keep(AKeptLook look, string file)
+    {
+        (string text, IReadOnlyList<(string Inside, string From)> files) = ALookFile.Write(look);
+        string writing = file + ".writing";
+
+        try
+        {
+            using (FileStream stream = new(writing, FileMode.Create, FileAccess.ReadWrite, FileShare.None))
+            using (ZipArchive zip = new(stream, ZipArchiveMode.Create))
+            {
+                using (Stream entry = zip.CreateEntry(ALookFile.TextName).Open())
+                {
+                    entry.Write(new UTF8Encoding(false).GetBytes(text));
+                }
+
+                string scratch = Directory.CreateTempSubdirectory("dwlook").FullName;
+
+                try
+                {
+                    foreach ((string inside, string from) in files)
+                    {
+                        if (!File.Exists(from))
+                        {
+                            return new Refusal("A file of that look is not there any more", from + " has gone, so the look was not kept.");
+                        }
+
+                        string carried = Path.Combine(scratch, inside);
+
+                        if (IsAFont(inside) || (IsTheBackground(inside) && pictures.MotionOf(from) is not null))
+                        {
+                            File.Copy(from, carried);
+                        }
+                        else if (!pictures.WriteAgain(from, carried) || !File.Exists(carried))
+                        {
+                            return new Refusal("A picture of that look would not open", from + " could not be read as a picture, so the look was not kept.");
+                        }
+
+                        zip.CreateEntryFromFile(carried, inside, CompressionLevel.Optimal);
+                    }
+                }
+                finally
+                {
+                    Directory.Delete(scratch, recursive: true);
+                }
+            }
+
+            File.Move(writing, file, overwrite: true);
+
+            return null;
+        }
+        finally
+        {
+            if (File.Exists(writing))
+            {
+                File.Delete(writing);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The look a file holds, unpacked into a folder that did not exist and
+    /// named where it is there, or why it will not be used. Nothing is left in
+    /// the folder when it is refused.
+    /// </summary>
+    public Outcome<AKeptLook> Use(string file, string into)
+    {
+        try
+        {
+            using ZipArchive zip = ZipFile.OpenRead(file);
+
+            return Unpacked(zip, into);
+        }
+        catch (InvalidDataException)
+        {
+            return NotALook();
+        }
+    }
+
+    private Outcome<AKeptLook> Unpacked(ZipArchive zip, string into)
+    {
+        if (zip.Entries.Count > ALookFile.MostFiles + 1)
+        {
+            return new Refusal("That look holds far more than a look does", "It holds " + zip.Entries.Count + " files, and a look needs a handful.");
+        }
+
+        // Only what sits at the top under a bare name is anything at all; a
+        // file in a folder inside, or under a name that goes somewhere, is not
+        // there as far as the look is concerned.
+        Dictionary<string, ZipArchiveEntry> named = new(StringComparer.OrdinalIgnoreCase);
+
+        foreach (ZipArchiveEntry entry in zip.Entries)
+        {
+            if (entry.FullName == entry.Name && ALookFile.IsABareName(entry.Name))
+            {
+                named.TryAdd(entry.Name, entry);
+            }
+        }
+
+        if (!named.TryGetValue(ALookFile.TextName, out ZipArchiveEntry? heart) || heart.Length > MostTheTextWeighs)
+        {
+            return NotALook();
+        }
+
+        string text;
+
+        using (StreamReader reader = new(heart.Open(), Encoding.UTF8))
+        {
+            text = reader.ReadToEnd();
+        }
+
+        Outcome<AKeptLook> read = ALookFile.Read(
+            text, into, path => named.TryGetValue(Path.GetFileName(path), out ZipArchiveEntry? entry) ? entry.Length : null);
+
+        if (read is not Outcome<AKeptLook>.Ok { Value: AKeptLook look })
+        {
+            return read;
+        }
+
+        Directory.CreateDirectory(into);
+
+        try
+        {
+            foreach (string path in TheFilesOf(look))
+            {
+                ZipArchiveEntry entry = named[Path.GetFileName(path)];
+                string unpacked = path + ".unpacked";
+
+                if (!Unpack(entry, unpacked))
+                {
+                    return Refused(into, new Refusal("Part of that look is not what it says", entry.Name + " is bigger inside than it says it is."));
+                }
+
+                if (IsAFont(path) || (path == look.Background && pictures.MotionOf(unpacked) is not null))
+                {
+                    File.Move(unpacked, path);
+                }
+                else
+                {
+                    bool written = pictures.WriteAgain(unpacked, path) && File.Exists(path);
+
+                    File.Delete(unpacked);
+
+                    if (!written)
+                    {
+                        return Refused(into, new Refusal("A picture of that look would not open", entry.Name + " could not be read as a picture, so nothing of the look was used."));
+                    }
+                }
+            }
+        }
+        catch
+        {
+            TakeAway(into);
+            throw;
+        }
+
+        return look;
+    }
+
+    /// <summary>Every file a look uses, each once.</summary>
+    private static IEnumerable<string> TheFilesOf(AKeptLook look) =>
+        new[] { look.Background, look.FontFile }
+            .Concat(look.Design?.Files ?? [])
+            .Where(path => path is not null)
+            .Select(path => path!)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>One file out of the zip, and false when it holds more than it says.</summary>
+    private static bool Unpack(ZipArchiveEntry entry, string to)
+    {
+        using Stream from = entry.Open();
+        using FileStream writing = new(to, FileMode.CreateNew, FileAccess.Write);
+
+        byte[] buffer = new byte[81920];
+        long left = entry.Length;
+        int read;
+
+        while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            left -= read;
+
+            if (left < 0)
+            {
+                return false;
+            }
+
+            writing.Write(buffer, 0, read);
+        }
+
+        return true;
+    }
+
+    private static bool IsAFont(string name) =>
+        name.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".otf", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsTheBackground(string inside) =>
+        inside.StartsWith("background.", StringComparison.OrdinalIgnoreCase);
+
+    private static Outcome<AKeptLook> Refused(string into, Refusal why)
+    {
+        TakeAway(into);
+
+        return why;
+    }
+
+    private static void TakeAway(string into)
+    {
+        try
+        {
+            if (Directory.Exists(into))
+            {
+                Directory.Delete(into, recursive: true);
+            }
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    private static Refusal NotALook() =>
+        new("That is not a DiscWright look", "It could not be opened as one.");
+}

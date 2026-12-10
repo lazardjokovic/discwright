@@ -57,6 +57,9 @@ public class TheWindowStaysJoinedUp
     {
         // MainWindow.xaml.cs: HowItDresses.DataContext = look.
         ["HowItDresses"] = typeof(ChoosingTheLook),
+
+        // WhatElseGoesOnIt.xaml.cs: WhatBecameOfTheLook.DataContext = _keeping.
+        ["WhatBecameOfTheLook"] = typeof(DiscWright.ViewModels.Areas.KeepingALook),
     };
 
     // ------------------------------------------------------------ the bindings

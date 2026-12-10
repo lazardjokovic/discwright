@@ -109,6 +109,17 @@ public sealed class TheMenusLook : INotifyPropertyChanged
     /// Says the sample changed, because it is written in the font file and
     /// another was chosen.
     /// </summary>
+    /// <summary>
+    /// A whole look put on at once, as one kept as a file brings it, and
+    /// every part of the window told, since any of it may have changed.
+    /// </summary>
+    public void Wear(MenuLook look)
+    {
+        _change(look);
+        TakeBack();
+        Tell(string.Empty);
+    }
+
     internal void TheFontFileChanged()
     {
         Tell(nameof(TheSampleFont));

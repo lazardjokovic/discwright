@@ -78,62 +78,66 @@ public static class ATemplateFile
 
         using (document)
         {
-            JsonElement root = document.RootElement;
+            return Read(document.RootElement, folder, sizeOf);
+        }
+    }
 
-            if (root.ValueKind != JsonValueKind.Object)
-            {
-                return NotATemplate("It holds no arrangement.");
-            }
+    /// <summary>The same from a part of a file already read, as a look kept as a file holds one.</summary>
+    public static Outcome<MenuDesign> Read(JsonElement root, string folder, Func<string, long?> sizeOf)
+    {
+        if (root.ValueKind != JsonValueKind.Object)
+        {
+            return NotATemplate("It holds no arrangement.");
+        }
 
-            if (root.TryGetProperty("format", out JsonElement format)
-                && (format.ValueKind != JsonValueKind.Number || !format.TryGetDouble(out double version) || version > Format))
+        if (root.TryGetProperty("format", out JsonElement format)
+            && (format.ValueKind != JsonValueKind.Number || !format.TryGetDouble(out double version) || version > Format))
+        {
+            return new Refusal(
+                "That menu was made by a newer DiscWright",
+                "It was written in a way this DiscWright does not know yet. A newer DiscWright opens it.");
+        }
+
+        string kind = root.TryGetProperty("kind", out JsonElement said) && said.ValueKind == JsonValueKind.String
+            ? said.GetString()!.ToLowerInvariant()
+            : string.Empty;
+
+        if (kind != "template")
+        {
+            return NotATemplate(kind.Length == 0
+                ? "It does not say what it is."
+                : "It is one part of a menu, a " + kind + ", and a look is a whole menu.");
+        }
+
+        MenuDesign design = MenuDesign.Read(root) ?? new MenuDesign();
+
+        foreach (string name in design.Files)
+        {
+            if (!IsAPictureBesideIt(name))
             {
                 return new Refusal(
-                    "That menu was made by a newer DiscWright",
-                    "It was written in a way this DiscWright does not know yet. A newer DiscWright opens it.");
+                    "That menu names a file it may not",
+                    "A menu's picture has to be a PNG, a JPEG, a GIF or a BMP beside its file, and it names \""
+                        + name + "\". Nothing was taken from it.");
             }
 
-            string kind = root.TryGetProperty("kind", out JsonElement said) && said.ValueKind == JsonValueKind.String
-                ? said.GetString()!.ToLowerInvariant()
-                : string.Empty;
+            string beside = Path.Combine(folder, name);
 
-            if (kind != "template")
+            switch (sizeOf(beside))
             {
-                return NotATemplate(kind.Length == 0
-                    ? "It does not say what it is."
-                    : "It is one part of a menu, a " + kind + ", and a look is a whole menu.");
-            }
-
-            MenuDesign design = MenuDesign.Read(root) ?? new MenuDesign();
-
-            foreach (string name in design.Files)
-            {
-                if (!IsAPictureBesideIt(name))
-                {
+                case null:
                     return new Refusal(
-                        "That menu names a file it may not",
-                        "A menu's picture has to be a PNG, a JPEG, a GIF or a BMP beside its file, and it names \""
-                            + name + "\". Nothing was taken from it.");
-                }
+                        "A picture of that menu is not there",
+                        "It names " + name + ", and there is no file of that name beside it.");
 
-                string beside = Path.Combine(folder, name);
-
-                switch (sizeOf(beside))
-                {
-                    case null:
-                        return new Refusal(
-                            "A picture of that menu is not there",
-                            "It names " + name + ", and there is no file of that name beside it.");
-
-                    case > MostAPictureWeighs:
-                        return new Refusal(
-                            "A picture of that menu is too big",
-                            name + " is bigger than any picture a menu needs.");
-                }
+                case > MostAPictureWeighs:
+                    return new Refusal(
+                        "A picture of that menu is too big",
+                        name + " is bigger than any picture a menu needs.");
             }
-
-            return design.Naming(name => Path.Combine(folder, name));
         }
+
+        return design.Naming(name => Path.Combine(folder, name));
     }
 
     private static Refusal NotATemplate(string because) =>
