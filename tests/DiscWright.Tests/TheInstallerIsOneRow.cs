@@ -1,5 +1,6 @@
 using DiscWright.Core;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -345,11 +346,11 @@ public class TheInstallerIsOneRow
         // Picked, it names its game, and that is all picking it does.
         Assert.Equal("witcher", screen.ThePickedGame);
         Assert.False(screen.CanTakeSomethingOff);
-        Assert.False(screen.CanMoveThePickedUp);
-        Assert.False(screen.CanMoveThePickedDown);
-        Assert.Null(screen.MoveThePicked(1));
-        Assert.False(MakeADisc.HasAnOrder(part));
-        Assert.Null(MakeADisc.WhatADragCarries(part));
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.False(screen.Order.CanMoveThePickedDown);
+        Assert.Null(screen.Order.MoveThePicked(1));
+        Assert.False(TheOrder.HasAnOrder(part));
+        Assert.Null(TheOrder.WhatADragCarries(part));
 
         screen.TakeOff(part);
 
@@ -371,10 +372,10 @@ public class TheInstallerIsOneRow
         AThingOnTheDisc aPartOfTheSecond = TheInstallerRow(screen, 1).ShownUnderIt[1];
         AThingOnTheDisc aPartOfItsOwn = TheInstallerRow(screen).ShownUnderIt[0];
 
-        Assert.False(screen.MayBeLetGoOver(first, aPartOfItsOwn));
-        Assert.True(screen.MayBeLetGoOver(first, aPartOfTheSecond));
+        Assert.False(screen.Order.MayBeLetGoOver(first, aPartOfItsOwn));
+        Assert.True(screen.Order.MayBeLetGoOver(first, aPartOfTheSecond));
 
-        screen.LetGoOver(first, aPartOfTheSecond);
+        screen.Order.LetGoOver(first, aPartOfTheSecond);
 
         Assert.Equal(["gothic", "witcher"], screen.WhatGoesOnIt.Select(each => each.Name));
     }

@@ -121,7 +121,7 @@ public class TheWindowStaysJoinedUp
         "<TreeView ItemsSource=\"{Binding WhatGoesOnIt}\"><TreeView.ItemContainerStyle><Style><Style.Triggers>"
             + "<DataTrigger Binding=\"{Binding IsSomethingElse}\" Value=\"True\"/></Style.Triggers></Style></TreeView.ItemContainerStyle></TreeView>",
         "AThingOnTheDisc has no IsSomethingElse")]
-    [InlineData("<ComboBox ItemsSource=\"{Binding TheWaysToSort}\" DisplayMemberPath=\"InSentences\"/>", "AWayToSort has no InSentences")]
+    [InlineData("<ComboBox ItemsSource=\"{Binding Order.TheWaysToSort}\" DisplayMemberPath=\"InSentences\"/>", "AWayToSort has no InSentences")]
     [InlineData("<ComboBox><ComboBox.ItemTemplate><DataTemplate><TextBlock Text=\"{Binding InWords}\"/></DataTemplate></ComboBox.ItemTemplate></ComboBox>", "cannot tell what it is bound to")]
     [InlineData("<Grid><Grid.Resources><Style x:Key=\"S\"><Setter Property=\"Tag\" Value=\"{Binding Label}\"/></Style></Grid.Resources></Grid>", "cannot tell what it is bound to")]
     [InlineData("<TextBlock Text=\"{Binding SelectedItem, ElementName=NoSuchBox}\"/>", "nothing here is named NoSuchBox")]
@@ -144,7 +144,7 @@ public class TheWindowStaysJoinedUp
             "<StackPanel><TextBlock Text=\"{Binding Label}\"/><TextBlock Text=\"{Binding WhatGoesOnIt.Count, Converter={StaticResource WhenSome}}\"/>"
             + "<TreeView x:Name=\"Tree\" ItemsSource=\"{Binding WhatGoesOnIt}\"><TreeView.ItemTemplate><HierarchicalDataTemplate ItemsSource=\"{Binding WhatOpensUnderIt}\">"
             + "<TextBlock Text=\"{Binding InFull}\" ToolTip=\"{Binding OnHover}\"/></HierarchicalDataTemplate></TreeView.ItemTemplate></TreeView>"
-            + "<ComboBox ItemsSource=\"{Binding TheWaysToSort}\" DisplayMemberPath=\"InWords\"/>"
+            + "<ComboBox ItemsSource=\"{Binding Order.TheWaysToSort}\" DisplayMemberPath=\"InWords\"/>"
             + "<TextBlock Text=\"{Binding SelectedItem, ElementName=Tree}\"/><TextBlock Text=\"{Binding}\"/>"
             + "<TextBlock Visibility=\"{Binding Notices[Worry], Converter={StaticResource WhenSo}}\"/></StackPanel>";
 

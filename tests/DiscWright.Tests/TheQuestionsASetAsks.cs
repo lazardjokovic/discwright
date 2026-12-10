@@ -137,7 +137,7 @@ public class TheQuestionsASetAsks
     public void Two_of_them_say_both_and_the_first_named_is_whichever_is_first_in_the_list()
     {
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
-        screen.MoveTheGameTo(screen.WhatGoesOnIt[1], screen.WhatGoesOnIt[0], after: false);
+        screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[1], screen.WhatGoesOnIt[0], after: false);
 
         AQuestion asked = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(2));
 

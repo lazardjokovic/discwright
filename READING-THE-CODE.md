@@ -44,7 +44,8 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | Feature | Its area | Its panel | Its tests |
 |---|---|---|---|
 | The games list: adding folders, what else was in them | `MakeADisc`, until it moves | `MainWindow`, the list; `WhatElseIsInThere` | `TakingFoldersOnTests`, `AddingTheSameFolderAgain`, `TheTreeOfWhatGoesOnIt`, `WhatADropMeans` |
-| Renaming, the order of the games, add-ons | `MakeADisc`, until it moves | `MainWindow`, the list | `RenamingAGameOnTheList`, `TheOrderOfTheGames`, `TheAddOns`, `AttachingAnAddOnByHand` |
+| The order of the games: the arrows, dragging a game or an add-on, sorting | `Areas/TheOrder`, handed the games on it; the screen builds a game's branch again and says what changed | `MainWindow`, the list's arrows and Sort | `TheOrderOfTheGames` |
+| Renaming, add-ons | `MakeADisc`, until it moves | `MainWindow`, the list | `RenamingAGameOnTheList`, `TheAddOns`, `AttachingAnAddOnByHand` |
 | The menu's look: list side, font, text size, column, frame, small buttons, loudness | `Areas/TheMenusLook` | `WhatElseGoesOnIt`, the menu's part | `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
 | Artwork: icon, background, cover, disc face, the menu's font file | `Areas/TheArtwork` | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
 | Music, sounds, the manual and extras | `Areas/TheMusicAndExtras` | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |

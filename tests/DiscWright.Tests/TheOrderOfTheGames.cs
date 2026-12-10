@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -130,7 +131,7 @@ public class TheOrderOfTheGames
         AThingOnTheDisc[] rows = TheAddOnRows(screen);
 
         // The last, let go over the upper half of the first: to the top.
-        AThingOnTheDisc? moved = screen.MoveTheAddOnTo(rows[3], rows[0], after: false);
+        AThingOnTheDisc? moved = screen.Order.MoveTheAddOnTo(rows[3], rows[0], after: false);
 
         string[] now =
         [
@@ -147,7 +148,7 @@ public class TheOrderOfTheGames
 
         // And over the lower half of the one after it: one place down.
         rows = TheAddOnRows(screen);
-        screen.MoveTheAddOnTo(rows[0], rows[1], after: true);
+        screen.Order.MoveTheAddOnTo(rows[0], rows[1], after: true);
 
         Assert.Equal(
             ["Update 1.5.78.11833a (85515)", "Update 1.5.12620 (89718)", "Update 1.5.12459 (88294)", "Update 1.5.12618 (89712)"],
@@ -165,7 +166,7 @@ public class TheOrderOfTheGames
         AThingOnTheDisc[] rows = TheAddOnRows(screen);
         string[] before = TheAddOnsOnTheDisc(screen);
 
-        Assert.Null(screen.MoveTheAddOnTo(rows[moved], rows[onto], after));
+        Assert.Null(screen.Order.MoveTheAddOnTo(rows[moved], rows[onto], after));
 
         Assert.Equal(before, TheAddOnsOnTheDisc(screen));
         Assert.Same(rows[0], TheAddOnRows(screen)[0]);
@@ -178,7 +179,7 @@ public class TheOrderOfTheGames
         TheAddOnRows(screen)[1].IsOn = false;
 
         AThingOnTheDisc[] rows = TheAddOnRows(screen);
-        screen.MoveTheAddOnTo(rows[3], rows[0], after: false);
+        screen.Order.MoveTheAddOnTo(rows[3], rows[0], after: false);
 
         Assert.Equal(
             ["Update 1.5.12620 (89718)", "Update 1.5.78.11833a (85515)", "Update 1.5.12618 (89712)"],
@@ -198,14 +199,14 @@ public class TheOrderOfTheGames
         AThingOnTheDisc folder = game.EveryRow().Single(each => each.Name == TheTreeOfWhatGoesOn.AddOnsAreUnder);
         AThingOnTheDisc installer = game.EveryRow().First(each => each.Name.StartsWith("setup_", StringComparison.Ordinal));
 
-        Assert.True(screen.MayBeLetGoOver(its[0], its[1]));
+        Assert.True(screen.Order.MayBeLetGoOver(its[0], its[1]));
 
         // Not onto itself, its folder, its game, its game's installer,
         // another game, another game's add-on, or nothing at all.
         foreach (AThingOnTheDisc? over in new[] { its[0], folder, game, installer, screen.WhatGoesOnIt[1], others[0], null })
         {
-            Assert.False(screen.MayBeLetGoOver(its[0], over));
-            Assert.Null(screen.MoveTheAddOnTo(its[0], over, after: true));
+            Assert.False(screen.Order.MayBeLetGoOver(its[0], over));
+            Assert.Null(screen.Order.MoveTheAddOnTo(its[0], over, after: true));
         }
 
         Assert.Equal(
@@ -213,7 +214,7 @@ public class TheOrderOfTheGames
             TheAddOnsOnTheDisc(screen));
 
         // The other game's own two swap, and the first game's are untouched.
-        screen.MoveTheAddOnTo(others[1], others[0], after: false);
+        screen.Order.MoveTheAddOnTo(others[1], others[0], after: false);
 
         Assert.Equal(
             ["Update 1.5.78.11833a (85515)", "Update 1.5.12459 (88294)", "Update 1.5.12618 (89712)", "Update 1.5.12620 (89718)", "celeste more", "celeste dlc"],
@@ -228,14 +229,14 @@ public class TheOrderOfTheGames
         MakeADisc screen = HollowKnightWithItsUpdates();
         AThingOnTheDisc game = screen.WhatGoesOnIt[0];
 
-        Assert.All(game.EveryRow(), over => Assert.False(screen.MayBeLetGoOver(game, over)));
-        Assert.False(screen.MayBeLetGoOver(game, null));
+        Assert.All(game.EveryRow(), over => Assert.False(screen.Order.MayBeLetGoOver(game, over)));
+        Assert.False(screen.Order.MayBeLetGoOver(game, null));
 
         screen.Add(AGame("Celeste"));
 
         // With another game there is: over that game, or anything of its.
-        Assert.All(screen.WhatGoesOnIt[1].EveryRow(), over => Assert.True(screen.MayBeLetGoOver(game, over)));
-        Assert.All(game.EveryRow(), over => Assert.False(screen.MayBeLetGoOver(game, over)));
+        Assert.All(screen.WhatGoesOnIt[1].EveryRow(), over => Assert.True(screen.Order.MayBeLetGoOver(game, over)));
+        Assert.All(game.EveryRow(), over => Assert.False(screen.Order.MayBeLetGoOver(game, over)));
     }
 
     [Fact]
@@ -255,9 +256,9 @@ public class TheOrderOfTheGames
                 expected.RemoveAt(moved);
                 expected.Insert(onto, carried);
 
-                Assert.Equal(moved != onto, screen.MayBeLetGoOver(rows[moved], rows[onto]));
+                Assert.Equal(moved != onto, screen.Order.MayBeLetGoOver(rows[moved], rows[onto]));
 
-                AThingOnTheDisc? landed = screen.LetGoOver(rows[moved], rows[onto]);
+                AThingOnTheDisc? landed = screen.Order.LetGoOver(rows[moved], rows[onto]);
 
                 Assert.Equal(expected, TheAddOnsOnTheDisc(screen));
                 Assert.Equal(moved != onto, landed is not null);
@@ -299,9 +300,9 @@ public class TheOrderOfTheGames
                     AThingOnTheDisc game = screen.WhatGoesOnIt[moved];
                     AThingOnTheDisc over = screen.WhatGoesOnIt[onto].EveryRow().ElementAt(row);
 
-                    Assert.Equal(moved != onto, screen.MayBeLetGoOver(game, over));
+                    Assert.Equal(moved != onto, screen.Order.MayBeLetGoOver(game, over));
 
-                    AThingOnTheDisc? landed = screen.LetGoOver(game, over);
+                    AThingOnTheDisc? landed = screen.Order.LetGoOver(game, over);
 
                     Assert.Equal(expected, screen.WhatGoesOnIt.Select(each => each.Name));
                     Assert.Equal(moved != onto, landed is not null);
@@ -322,7 +323,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         string[] before = TheAddOnsOnTheDisc(screen);
 
-        screen.LetGoOver(screen.WhatGoesOnIt[0], screen.WhatGoesOnIt[2]);
+        screen.Order.LetGoOver(screen.WhatGoesOnIt[0], screen.WhatGoesOnIt[2]);
 
         Assert.Equal(["Beta", "Gamma", "Alpha"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Equal(before.Order(), TheAddOnsOnTheDisc(screen).Order());
@@ -348,8 +349,8 @@ public class TheOrderOfTheGames
         {
             foreach (AThingOnTheDisc over in screen.WhatGoesOnIt.SelectMany(game => game.EveryRow()).ToArray())
             {
-                Assert.False(screen.MayBeLetGoOver(carried, over));
-                Assert.Null(screen.LetGoOver(carried, over));
+                Assert.False(screen.Order.MayBeLetGoOver(carried, over));
+                Assert.Null(screen.Order.LetGoOver(carried, over));
             }
         }
 
@@ -373,12 +374,12 @@ public class TheOrderOfTheGames
                      screen.WhatGoesOnIt[1], TheAddOnRows(screen, 1)[0], null,
                  })
         {
-            Assert.Null(screen.LetGoOver(update, over));
+            Assert.Null(screen.Order.LetGoOver(update, over));
         }
 
         // A game over its own rows, and nothing carried at all.
-        Assert.All(game.EveryRow(), over => Assert.Null(screen.LetGoOver(game, over)));
-        Assert.Null(screen.LetGoOver(null, game));
+        Assert.All(game.EveryRow(), over => Assert.Null(screen.Order.LetGoOver(game, over)));
+        Assert.Null(screen.Order.LetGoOver(null, game));
 
         Assert.Equal(addOns, TheAddOnsOnTheDisc(screen));
         Assert.Equal(["Hollow Knight", "Celeste"], screen.WhatGoesOnIt.Select(each => each.Name));
@@ -392,14 +393,14 @@ public class TheOrderOfTheGames
         // not last and not anywhere: neither arrow is live for it.
         MakeADisc screen = HollowKnightWithItsUpdates();
         AThingOnTheDisc[] old = TheAddOnRows(screen);
-        screen.MoveTheAddOnTo(old[3], old[0], after: false);
+        screen.Order.MoveTheAddOnTo(old[3], old[0], after: false);
 
         screen.WhatIsSelected = old[1];
 
-        Assert.False(screen.CanMoveThePickedUp);
-        Assert.False(screen.CanMoveThePickedDown);
-        Assert.Null(screen.MoveThePicked(1));
-        Assert.Null(screen.MoveThePicked(-1));
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.False(screen.Order.CanMoveThePickedDown);
+        Assert.Null(screen.Order.MoveThePicked(1));
+        Assert.Null(screen.Order.MoveThePicked(-1));
     }
 
     [Fact]
@@ -413,9 +414,9 @@ public class TheOrderOfTheGames
         AThingOnTheDisc game = screen.WhatGoesOnIt[0];
         AThingOnTheDisc update = TheAddOnRows(screen)[2];
 
-        Assert.Same(update, MakeADisc.WhatADragCarries(update));
-        Assert.Same(game, MakeADisc.WhatADragCarries(game));
-        Assert.Null(MakeADisc.WhatADragCarries(null));
+        Assert.Same(update, TheOrder.WhatADragCarries(update));
+        Assert.Same(game, TheOrder.WhatADragCarries(game));
+        Assert.Null(TheOrder.WhatADragCarries(null));
 
         AThingOnTheDisc[] theRest =
             [.. game.EveryRow().Where(each => !each.IsAWholeGame && each.What != TheTreeOfWhatGoesOn.AnAddOn)];
@@ -423,11 +424,11 @@ public class TheOrderOfTheGames
         // The installer, which is one row with its part, and the folder
         // the add-ons are in.
         Assert.Equal(2, theRest.Length);
-        Assert.All(theRest, row => Assert.Null(MakeADisc.WhatADragCarries(row)));
-        Assert.All(theRest, row => Assert.False(MakeADisc.HasAnOrder(row)));
-        Assert.True(MakeADisc.HasAnOrder(game));
-        Assert.True(MakeADisc.HasAnOrder(update));
-        Assert.False(MakeADisc.HasAnOrder(null));
+        Assert.All(theRest, row => Assert.Null(TheOrder.WhatADragCarries(row)));
+        Assert.All(theRest, row => Assert.False(TheOrder.HasAnOrder(row)));
+        Assert.True(TheOrder.HasAnOrder(game));
+        Assert.True(TheOrder.HasAnOrder(update));
+        Assert.False(TheOrder.HasAnOrder(null));
     }
 
     [Fact]
@@ -437,7 +438,7 @@ public class TheOrderOfTheGames
         // made by hand is saved as it is and opened as it was.
         MakeADisc screen = HollowKnightWithItsUpdates();
         AThingOnTheDisc[] rows = TheAddOnRows(screen);
-        screen.MoveTheAddOnTo(rows[3], rows[0], after: false);
+        screen.Order.MoveTheAddOnTo(rows[3], rows[0], after: false);
 
         string saved = TheProjectAsJson.Of(screen.AsAProject(), "2.0.5", "DVD5", "out", DateTimeOffset.UtcNow);
         OpenedProject opened = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value;
@@ -511,7 +512,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
 
-        AThingOnTheDisc? moved = screen.MoveTheGame(-1);
+        AThingOnTheDisc? moved = screen.Order.MoveTheGame(-1);
 
         Assert.Equal(["Alpha", "Gamma", "Beta"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Equal(["Alpha", "Gamma", "Beta"], screen.Games.Select(each => each.Name));
@@ -525,7 +526,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
 
-        screen.MoveTheGame(1);
+        screen.Order.MoveTheGame(1);
 
         Assert.Equal(["Beta", "Alpha", "Gamma"], screen.AsAProject().Games.Select(each => each.Name));
     }
@@ -538,8 +539,8 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
 
-        screen.MoveTheGame(1);
-        screen.MoveTheGame(1);
+        screen.Order.MoveTheGame(1);
+        screen.Order.MoveTheGame(1);
 
         DiscProject project = screen.AsAProject();
 
@@ -559,7 +560,7 @@ public class TheOrderOfTheGames
         // order back, or worse, mix the two.
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
-        screen.MoveTheGame(1);
+        screen.Order.MoveTheGame(1);
 
         AThingOnTheDisc alpha = screen.WhatGoesOnIt[1];
         alpha.IsOn = false;
@@ -581,7 +582,7 @@ public class TheOrderOfTheGames
         // window looked right and the next tick gave Alpha Beta's files.
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
-        screen.MoveTheGame(1);
+        screen.Order.MoveTheGame(1);
 
         foreach (AThingOnTheDisc game in screen.WhatGoesOnIt.ToArray())
         {
@@ -621,7 +622,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[1].EveryThing().First(each => !each.IsAWholeGame);
 
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         Assert.Equal(["Beta", "Alpha", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -632,8 +633,8 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
 
-        screen.MoveTheGame(-1);
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         Assert.Equal(["Gamma", "Alpha", "Beta"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Same(screen.WhatGoesOnIt[0], screen.WhatIsSelected);
@@ -646,18 +647,18 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
-        Assert.False(screen.CanMoveTheGameUp);
-        Assert.True(screen.CanMoveTheGameDown);
-        Assert.Null(screen.MoveTheGame(-1));
+        Assert.False(screen.Order.CanMoveTheGameUp);
+        Assert.True(screen.Order.CanMoveTheGameDown);
+        Assert.Null(screen.Order.MoveTheGame(-1));
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        Assert.True(screen.CanMoveTheGameUp);
-        Assert.False(screen.CanMoveTheGameDown);
-        Assert.Null(screen.MoveTheGame(1));
+        Assert.True(screen.Order.CanMoveTheGameUp);
+        Assert.False(screen.Order.CanMoveTheGameDown);
+        Assert.Null(screen.Order.MoveTheGame(1));
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[1];
-        Assert.True(screen.CanMoveTheGameUp);
-        Assert.True(screen.CanMoveTheGameDown);
+        Assert.True(screen.Order.CanMoveTheGameUp);
+        Assert.True(screen.Order.CanMoveTheGameDown);
 
         Assert.Equal(["Alpha", "Beta", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -667,10 +668,10 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
 
-        Assert.False(screen.CanMoveTheGameUp);
-        Assert.False(screen.CanMoveTheGameDown);
-        Assert.Null(screen.MoveTheGame(1));
-        Assert.Null(screen.MoveTheGame(0));
+        Assert.False(screen.Order.CanMoveTheGameUp);
+        Assert.False(screen.Order.CanMoveTheGameDown);
+        Assert.Null(screen.Order.MoveTheGame(1));
+        Assert.Null(screen.Order.MoveTheGame(0));
         Assert.Equal(["Alpha", "Beta", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
 
@@ -686,7 +687,7 @@ public class TheOrderOfTheGames
             (_, change) => changes.Add(change);
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
 
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         Assert.Equal(2, changes.Count);
         Assert.Same(alpha, screen.WhatGoesOnIt[0]);
@@ -701,13 +702,14 @@ public class TheOrderOfTheGames
         PropertyChangedEventHandler heard700 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard700;
         screen.Work.PropertyChanged += heard700;
+        screen.Order.PropertyChanged += heard700;
 
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         foreach (string named in new[]
                  {
-                     nameof(MakeADisc.CanMoveTheGameUp), nameof(MakeADisc.CanMoveTheGameDown),
-                     nameof(MakeADisc.CanSortTheGames), nameof(MakeADisc.ThePickedGame),
+                     nameof(TheOrder.CanMoveTheGameUp), nameof(TheOrder.CanMoveTheGameDown),
+                     nameof(TheOrder.CanSortTheGames), nameof(MakeADisc.ThePickedGame),
                      nameof(MakeADisc.CanTakeSomethingOff),
                  })
         {
@@ -723,11 +725,55 @@ public class TheOrderOfTheGames
         PropertyChangedEventHandler heard720 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard720;
         screen.Work.PropertyChanged += heard720;
+        screen.Order.PropertyChanged += heard720;
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
 
-        Assert.Contains(nameof(MakeADisc.CanMoveTheGameUp), told, StringComparer.Ordinal);
-        Assert.Contains(nameof(MakeADisc.CanMoveTheGameDown), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheOrder.CanMoveTheGameUp), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(TheOrder.CanMoveTheGameDown), told, StringComparer.Ordinal);
+    }
+
+    [Fact]
+    public async Task Nothing_in_the_order_moves_while_a_disc_is_being_made()
+    {
+        // Found by planted faults on 10 December 2026, when the order moved
+        // into its own area: the arrows, Sort and letting go could all be
+        // left working during a build and no test noticed. The build reads
+        // the games in their order, so moving one under it changes a disc
+        // half made.
+        ABuilderThatWaits builder = new();
+        MakeADisc screen = ThreeGames(builder);
+        screen.OutputFolder = @"C:\out";
+        screen.WhatIsSelected = screen.WhatGoesOnIt[1];
+        AThingOnTheDisc carried = screen.WhatGoesOnIt[2];
+        AThingOnTheDisc over = screen.WhatGoesOnIt[0];
+        string[] before = [.. screen.WhatGoesOnIt.Select(each => each.Name)];
+
+        // Every one of them works before the build, so what follows is the
+        // build's doing and not the list's.
+        Assert.True(screen.Order.CanMoveThePickedUp);
+        Assert.True(screen.Order.CanSortTheGames);
+        Assert.True(screen.Order.MayBeLetGoOver(carried, over));
+
+        Task making = screen.Building.MakeIt();
+        await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(screen.Work.IsWorking);
+
+        Assert.False(screen.Order.CanMoveTheGameUp);
+        Assert.False(screen.Order.CanMoveTheGameDown);
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.False(screen.Order.CanMoveThePickedDown);
+        Assert.False(screen.Order.CanSortTheGames);
+        Assert.False(screen.Order.MayBeLetGoOver(carried, over));
+        Assert.Null(screen.Order.LetGoOver(carried, over));
+        Assert.Equal(before, screen.WhatGoesOnIt.Select(each => each.Name));
+
+        builder.LetItFinish();
+        await making;
+
+        Assert.True(screen.Order.CanMoveThePickedUp);
+        Assert.True(screen.Order.CanSortTheGames);
+        Assert.True(screen.Order.MayBeLetGoOver(carried, over));
     }
 
     // ------------------------------------------- one place, whatever is picked
@@ -741,7 +787,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = HollowKnightWithItsUpdates();
         screen.WhatIsSelected = TheAddOnRows(screen)[3];
 
-        AThingOnTheDisc? moved = screen.MoveThePicked(-1);
+        AThingOnTheDisc? moved = screen.Order.MoveThePicked(-1);
 
         Assert.Equal(
             ["Update 1.5.78.11833a (85515)", "Update 1.5.12459 (88294)", "Update 1.5.12620 (89718)", "Update 1.5.12618 (89712)"],
@@ -750,13 +796,13 @@ public class TheOrderOfTheGames
         Assert.Same(moved, screen.WhatIsSelected);
 
         // Again without picking anything between, and then back down.
-        screen.MoveThePicked(-1);
-        screen.MoveThePicked(-1);
+        screen.Order.MoveThePicked(-1);
+        screen.Order.MoveThePicked(-1);
 
         Assert.Equal("Update 1.5.12620 (89718)", TheAddOnsOnTheDisc(screen)[0]);
-        Assert.Null(screen.MoveThePicked(-1));
+        Assert.Null(screen.Order.MoveThePicked(-1));
 
-        screen.MoveThePicked(1);
+        screen.Order.MoveThePicked(1);
 
         Assert.Equal(
             ["Update 1.5.78.11833a (85515)", "Update 1.5.12620 (89718)", "Update 1.5.12459 (88294)", "Update 1.5.12618 (89712)"],
@@ -773,13 +819,13 @@ public class TheOrderOfTheGames
 
         screen.WhatIsSelected = TheAddOnRows(screen)[which];
 
-        Assert.Equal(up, screen.CanMoveThePickedUp);
-        Assert.Equal(down, screen.CanMoveThePickedDown);
+        Assert.Equal(up, screen.Order.CanMoveThePickedUp);
+        Assert.Equal(down, screen.Order.CanMoveThePickedDown);
 
         // The game it is in is the only game, and the game's own answer is
         // no both ways: it is the add-on that is picked that is asked about.
-        Assert.False(screen.CanMoveTheGameUp);
-        Assert.False(screen.CanMoveTheGameDown);
+        Assert.False(screen.Order.CanMoveTheGameUp);
+        Assert.False(screen.Order.CanMoveTheGameDown);
     }
 
     [Fact]
@@ -790,10 +836,10 @@ public class TheOrderOfTheGames
 
         screen.WhatIsSelected = only;
 
-        Assert.False(screen.CanMoveThePickedUp);
-        Assert.False(screen.CanMoveThePickedDown);
-        Assert.Null(screen.MoveThePicked(1));
-        Assert.Null(screen.MoveThePicked(-1));
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.False(screen.Order.CanMoveThePickedDown);
+        Assert.Null(screen.Order.MoveThePicked(1));
+        Assert.Null(screen.Order.MoveThePicked(-1));
         Assert.Equal(["Alpha", "Beta", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
 
@@ -803,14 +849,14 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[0];
 
-        Assert.False(screen.CanMoveThePickedUp);
-        Assert.True(screen.CanMoveThePickedDown);
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.True(screen.Order.CanMoveThePickedDown);
 
-        screen.MoveThePicked(1);
+        screen.Order.MoveThePicked(1);
 
         Assert.Equal(["Beta", "Alpha", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
-        Assert.True(screen.CanMoveThePickedUp);
-        Assert.True(screen.CanMoveThePickedDown);
+        Assert.True(screen.Order.CanMoveThePickedUp);
+        Assert.True(screen.Order.CanMoveThePickedDown);
     }
 
     [Fact]
@@ -827,10 +873,10 @@ public class TheOrderOfTheGames
             {
                 screen.WhatIsSelected = row;
 
-                Assert.False(screen.CanMoveThePickedUp);
-                Assert.False(screen.CanMoveThePickedDown);
-                Assert.Null(screen.MoveThePicked(1));
-                Assert.Null(screen.MoveThePicked(-1));
+                Assert.False(screen.Order.CanMoveThePickedUp);
+                Assert.False(screen.Order.CanMoveThePickedDown);
+                Assert.Null(screen.Order.MoveThePicked(1));
+                Assert.Null(screen.Order.MoveThePicked(-1));
             }
         }
 
@@ -842,35 +888,35 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = HollowKnightWithItsUpdates();
 
-        Assert.False(screen.CanMoveThePickedUp);
-        Assert.False(screen.CanMoveThePickedDown);
-        Assert.Null(screen.MoveThePicked(1));
-        Assert.Null(screen.MoveThePicked(0));
+        Assert.False(screen.Order.CanMoveThePickedUp);
+        Assert.False(screen.Order.CanMoveThePickedDown);
+        Assert.Null(screen.Order.MoveThePicked(1));
+        Assert.Null(screen.Order.MoveThePicked(0));
 
         screen.WhatIsSelected = TheAddOnRows(screen)[1];
 
-        Assert.Null(screen.MoveThePicked(0));
+        Assert.Null(screen.Order.MoveThePicked(0));
     }
 
     [Fact]
     public void The_arrows_are_there_only_while_something_has_an_order_to_change()
     {
         MakeADisc screen = TheScreen();
-        Assert.False(screen.ThereIsAnOrderToChange);
+        Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // One game with nothing under it, or with one add-on: no order.
         screen.Add(AGame("Alone"), [ADlc("setup_alone_dlc.exe")]);
-        Assert.False(screen.ThereIsAnOrderToChange);
+        Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // A second game is an order.
         screen.Add(AGame("Another"));
-        Assert.True(screen.ThereIsAnOrderToChange);
+        Assert.True(screen.Order.ThereIsAnOrderToChange);
 
         screen.Remove(screen.Games[1]);
-        Assert.False(screen.ThereIsAnOrderToChange);
+        Assert.False(screen.Order.ThereIsAnOrderToChange);
 
         // And so is one game with two add-ons, with no second game at all.
-        Assert.True(HollowKnightWithItsUpdates().ThereIsAnOrderToChange);
+        Assert.True(HollowKnightWithItsUpdates().Order.ThereIsAnOrderToChange);
     }
 
     [Fact]
@@ -881,13 +927,14 @@ public class TheOrderOfTheGames
         PropertyChangedEventHandler heard876 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard876;
         screen.Work.PropertyChanged += heard876;
+        screen.Order.PropertyChanged += heard876;
 
         screen.WhatIsSelected = TheAddOnRows(screen)[0];
 
         string[] heard =
         [
-            nameof(MakeADisc.CanMoveThePickedUp), nameof(MakeADisc.CanMoveThePickedDown),
-            nameof(MakeADisc.ThereIsAnOrderToChange),
+            nameof(TheOrder.CanMoveThePickedUp), nameof(TheOrder.CanMoveThePickedDown),
+            nameof(TheOrder.ThereIsAnOrderToChange),
         ];
 
         Assert.All(heard, named => Assert.Contains(named, told, StringComparer.Ordinal));
@@ -897,15 +944,16 @@ public class TheOrderOfTheGames
         List<bool> read = [];
         PropertyChangedEventHandler heard891 = (_, moved) =>
         {
-            if (moved.PropertyName == nameof(MakeADisc.CanMoveThePickedUp))
+            if (moved.PropertyName == nameof(TheOrder.CanMoveThePickedUp))
             {
-                read.Add(screen.CanMoveThePickedUp);
+                read.Add(screen.Order.CanMoveThePickedUp);
             }
         };
         screen.PropertyChanged += heard891;
         screen.Work.PropertyChanged += heard891;
+        screen.Order.PropertyChanged += heard891;
 
-        screen.MoveThePicked(1);
+        screen.Order.MoveThePicked(1);
 
         Assert.NotEmpty(read);
         Assert.True(read[^1]);
@@ -921,9 +969,9 @@ public class TheOrderOfTheGames
         screen.Add(AGame("alan wake"));
         screen.Add(AGame("Hollow Knight"), [ADlc("patch_hollow_1_to_2.exe")]);
 
-        Assert.True(screen.CanSortTheGames);
+        Assert.True(screen.Order.CanSortTheGames);
 
-        screen.SortTheGames();
+        screen.Order.SortTheGames();
 
         DiscProject project = screen.AsAProject();
 
@@ -935,8 +983,8 @@ public class TheOrderOfTheGames
 
         // Sorted, the list of ways is still there, and the way just used
         // has nothing left to do.
-        Assert.True(screen.CanSortTheGames);
-        Assert.Null(screen.SortTheGames());
+        Assert.True(screen.Order.CanSortTheGames);
+        Assert.Null(screen.Order.SortTheGames());
     }
 
     [Fact]
@@ -949,7 +997,7 @@ public class TheOrderOfTheGames
             screen.Add(AGame(name));
         }
 
-        screen.SortTheGames();
+        screen.Order.SortTheGames();
 
         Assert.Equal(["Gothic", "Gothic 2", "Gothic 10"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -962,7 +1010,7 @@ public class TheOrderOfTheGames
         screen.Add(AGame("Doom", @"C:\games\first"));
         screen.Add(AGame("doom", @"C:\games\second"));
 
-        screen.SortTheGames();
+        screen.Order.SortTheGames();
 
         Assert.Equal(
             [@"C:\games\first", @"C:\games\second", @"C:\games\Zork"],
@@ -975,9 +1023,9 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         screen.FinishRenaming(screen.WhatGoesOnIt[0], "Zeta");
 
-        Assert.True(screen.CanSortTheGames);
+        Assert.True(screen.Order.CanSortTheGames);
 
-        screen.SortTheGames();
+        screen.Order.SortTheGames();
 
         Assert.Equal(["Beta", "Gamma", "Zeta"], screen.AsAProject().Games.Select(each => each.Name));
     }
@@ -986,18 +1034,18 @@ public class TheOrderOfTheGames
     public void There_is_nothing_to_sort_on_an_empty_list_or_one_game_and_a_list_in_order_is_left_alone()
     {
         MakeADisc screen = TheScreen();
-        Assert.False(screen.CanSortTheGames);
-        Assert.Null(screen.SortTheGames());
+        Assert.False(screen.Order.CanSortTheGames);
+        Assert.Null(screen.Order.SortTheGames());
 
         screen.Add(AGame("Beta"));
-        Assert.False(screen.CanSortTheGames);
+        Assert.False(screen.Order.CanSortTheGames);
 
         // Two games: the list of ways is offered, and a way that changes
         // nothing does nothing.
         screen.Add(AGame("Gamma"));
-        Assert.True(screen.CanSortTheGames);
-        Assert.Null(screen.SortTheGames());
-        Assert.NotNull(screen.SortTheGames(HowToSort.ByNameZToA));
+        Assert.True(screen.Order.CanSortTheGames);
+        Assert.Null(screen.Order.SortTheGames());
+        Assert.NotNull(screen.Order.SortTheGames(HowToSort.ByNameZToA));
     }
 
     // ------------------------------------------------- the ways to sort
@@ -1009,9 +1057,9 @@ public class TheOrderOfTheGames
 
         Assert.Equal(
             ["By name, A to Z", "By name, Z to A", "By size, biggest first", "By size, smallest first"],
-            screen.TheWaysToSort.Select(each => each.InWords));
-        Assert.Equal(Enum.GetValues<HowToSort>(), screen.TheWaysToSort.Select(each => each.How));
-        Assert.All(screen.TheWaysToSort, each => Assert.Equal(each.InWords, each.ToString()));
+            screen.Order.TheWaysToSort.Select(each => each.InWords));
+        Assert.Equal(Enum.GetValues<HowToSort>(), screen.Order.TheWaysToSort.Select(each => each.How));
+        Assert.All(screen.Order.TheWaysToSort, each => Assert.Equal(each.InWords, each.ToString()));
     }
 
     [Theory]
@@ -1026,7 +1074,7 @@ public class TheOrderOfTheGames
         screen.Add(AGame("Alpha", bytes: 1000), [ADlc("setup_alpha_dlc.exe")]);
         screen.Add(AGame("Beta", bytes: 9000));
 
-        screen.SortTheGames(how);
+        screen.Order.SortTheGames(how);
 
         DiscProject project = screen.AsAProject();
 
@@ -1049,7 +1097,7 @@ public class TheOrderOfTheGames
         screen.Add(AGame("Large", bytes: 5000));
         screen.Add(AGame("Small", bytes: 1000), [new LeftBehind(new ListedFile("setup_small_dlc.exe", 90_000), LeftBehindKind.LooksLikeAnAddOn)]);
 
-        screen.SortTheGames(HowToSort.BiggestFirst);
+        screen.Order.SortTheGames(HowToSort.BiggestFirst);
 
         Assert.Equal(["Small", "Large"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.True(screen.WhatGoesOnIt[0].Bytes > screen.WhatGoesOnIt[1].Bytes);
@@ -1063,10 +1111,10 @@ public class TheOrderOfTheGames
         screen.Add(AGame("First", bytes: 500));
         screen.Add(AGame("Big", bytes: 9000));
 
-        screen.SortTheGames(HowToSort.SmallestFirst);
+        screen.Order.SortTheGames(HowToSort.SmallestFirst);
         Assert.Equal(["Second", "First", "Big"], screen.WhatGoesOnIt.Select(each => each.Name));
 
-        screen.SortTheGames(HowToSort.BiggestFirst);
+        screen.Order.SortTheGames(HowToSort.BiggestFirst);
         Assert.Equal(["Big", "Second", "First"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
 
@@ -1077,7 +1125,7 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
 
-        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.WhatSortingWouldLose(how)));
+        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.Order.WhatSortingWouldLose(how)));
     }
 
     [Fact]
@@ -1087,9 +1135,9 @@ public class TheOrderOfTheGames
         // by dragging, so there should be a warning first.
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatSortingWouldLose(HowToSort.ByNameAToZ));
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Order.WhatSortingWouldLose(HowToSort.ByNameAToZ));
 
         Assert.Equal("Sort the games, and lose the order you put them in?", asked.Headline);
         Assert.Contains("an order of your own", asked.Because, StringComparison.Ordinal);
@@ -1105,9 +1153,9 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
 
-        screen.MoveTheGameTo(screen.WhatGoesOnIt[0], screen.WhatGoesOnIt[2], after: true);
+        screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[0], screen.WhatGoesOnIt[2], after: true);
 
-        Assert.NotNull(screen.WhatSortingWouldLose(HowToSort.ByNameAToZ));
+        Assert.NotNull(screen.Order.WhatSortingWouldLose(HowToSort.ByNameAToZ));
     }
 
     [Fact]
@@ -1116,11 +1164,11 @@ public class TheOrderOfTheGames
         // Moved up and back down again: by name they are as they were.
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        screen.MoveTheGame(-1);
-        screen.MoveTheGame(1);
+        screen.Order.MoveTheGame(-1);
+        screen.Order.MoveTheGame(1);
 
-        Assert.Null(screen.WhatSortingWouldLose(HowToSort.ByNameAToZ));
-        Assert.NotNull(screen.WhatSortingWouldLose(HowToSort.ByNameZToA));
+        Assert.Null(screen.Order.WhatSortingWouldLose(HowToSort.ByNameAToZ));
+        Assert.NotNull(screen.Order.WhatSortingWouldLose(HowToSort.ByNameZToA));
     }
 
     [Fact]
@@ -1128,11 +1176,11 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
-        screen.SortTheGames(HowToSort.ByNameZToA);
+        screen.Order.SortTheGames(HowToSort.ByNameZToA);
 
-        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.WhatSortingWouldLose(how)));
+        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.Order.WhatSortingWouldLose(how)));
     }
 
     [Fact]
@@ -1140,14 +1188,14 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         screen.Remove(screen.Games[0]);
         screen.Remove(screen.Games[0]);
         screen.Add(AGame("Aardvark"));
 
         Assert.Equal(2, screen.WhatGoesOnIt.Count);
-        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.WhatSortingWouldLose(how)));
+        Assert.All(Enum.GetValues<HowToSort>(), how => Assert.Null(screen.Order.WhatSortingWouldLose(how)));
     }
 
     // ----------------------------------------------------- dragging a game
@@ -1167,7 +1215,7 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         AThingOnTheDisc game = screen.WhatGoesOnIt[moved];
 
-        AThingOnTheDisc? picked = screen.MoveTheGameTo(game, screen.WhatGoesOnIt[onto], after);
+        AThingOnTheDisc? picked = screen.Order.MoveTheGameTo(game, screen.WhatGoesOnIt[onto], after);
 
         Assert.Equal(order.Split(','), screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Equal(order.Split(','), screen.AsAProject().Games.Select(each => each.Name));
@@ -1197,12 +1245,13 @@ public class TheOrderOfTheGames
         PropertyChangedEventHandler heard1188 = (_, changed) => told.Add(changed.PropertyName!);
         screen.PropertyChanged += heard1188;
         screen.Work.PropertyChanged += heard1188;
+        screen.Order.PropertyChanged += heard1188;
 
-        Assert.Null(screen.MoveTheGameTo(screen.WhatGoesOnIt[moved], screen.WhatGoesOnIt[onto], after));
+        Assert.Null(screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[moved], screen.WhatGoesOnIt[onto], after));
 
         Assert.Equal(["Alpha", "Beta", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Empty(told);
-        Assert.Null(screen.WhatSortingWouldLose(HowToSort.ByNameZToA));
+        Assert.Null(screen.Order.WhatSortingWouldLose(HowToSort.ByNameZToA));
     }
 
     [Fact]
@@ -1212,7 +1261,7 @@ public class TheOrderOfTheGames
         AThingOnTheDisc insideAlpha = screen.WhatGoesOnIt[0].EveryThing().First(each => !each.IsAWholeGame);
         AThingOnTheDisc insideGamma = screen.WhatGoesOnIt[2].EveryThing().Last(each => !each.IsAWholeGame);
 
-        screen.MoveTheGameTo(insideAlpha, insideGamma, after: true);
+        screen.Order.MoveTheGameTo(insideAlpha, insideGamma, after: true);
 
         Assert.Equal(["Beta", "Gamma", "Alpha"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -1223,10 +1272,10 @@ public class TheOrderOfTheGames
         MakeADisc screen = ThreeGames();
         MakeADisc another = ThreeGames();
 
-        Assert.Null(screen.MoveTheGameTo(null, screen.WhatGoesOnIt[0], after: true));
-        Assert.Null(screen.MoveTheGameTo(screen.WhatGoesOnIt[0], null, after: true));
-        Assert.Null(screen.MoveTheGameTo(another.WhatGoesOnIt[0], screen.WhatGoesOnIt[2], after: true));
-        Assert.Null(screen.MoveTheGameTo(screen.WhatGoesOnIt[0], another.WhatGoesOnIt[2], after: true));
+        Assert.Null(screen.Order.MoveTheGameTo(null, screen.WhatGoesOnIt[0], after: true));
+        Assert.Null(screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[0], null, after: true));
+        Assert.Null(screen.Order.MoveTheGameTo(another.WhatGoesOnIt[0], screen.WhatGoesOnIt[2], after: true));
+        Assert.Null(screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[0], another.WhatGoesOnIt[2], after: true));
 
         Assert.Equal(["Alpha", "Beta", "Gamma"], screen.WhatGoesOnIt.Select(each => each.Name));
     }
@@ -1237,7 +1286,7 @@ public class TheOrderOfTheGames
         // The same danger a move has: the two lists kept as found have to
         // go with the games, or the next tick gives one game another's.
         MakeADisc screen = ThreeGames();
-        screen.MoveTheGameTo(screen.WhatGoesOnIt[2], screen.WhatGoesOnIt[0], after: false);
+        screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[2], screen.WhatGoesOnIt[0], after: false);
 
         foreach (AThingOnTheDisc game in screen.WhatGoesOnIt.ToArray())
         {
@@ -1269,7 +1318,7 @@ public class TheOrderOfTheGames
         AThingOnTheDisc gamma = screen.WhatGoesOnIt[0];
         screen.WhatIsSelected = gamma;
 
-        Assert.Same(gamma, screen.SortTheGames());
+        Assert.Same(gamma, screen.Order.SortTheGames());
         Assert.Same(gamma, screen.WhatIsSelected);
         Assert.Same(gamma, screen.WhatGoesOnIt[1]);
     }
@@ -1281,8 +1330,8 @@ public class TheOrderOfTheGames
     {
         MakeADisc screen = ThreeGames();
         screen.WhatIsSelected = screen.WhatGoesOnIt[2];
-        screen.MoveTheGame(-1);
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         string written = TheProjectAsJson.Of(screen.AsAProject(), "2.0.5", "DVD5", @"C:\out", DateTimeOffset.UtcNow);
         OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(written)).Value;
@@ -1315,8 +1364,8 @@ public class TheOrderOfTheGames
 
         // Grey at the ends, not gone, so nothing jumps about as a row is
         // walked up the list. And for whatever is picked, add-on or game.
-        Assert.Equal("{Binding CanMoveThePickedUp}", (string?)Named("MoveTheGameUp").Attribute("IsEnabled"));
-        Assert.Equal("{Binding CanMoveThePickedDown}", (string?)Named("MoveTheGameDown").Attribute("IsEnabled"));
+        Assert.Equal("{Binding Order.CanMoveThePickedUp}", (string?)Named("MoveTheGameUp").Attribute("IsEnabled"));
+        Assert.Equal("{Binding Order.CanMoveThePickedDown}", (string?)Named("MoveTheGameDown").Attribute("IsEnabled"));
         Assert.Null(Named("MoveTheGameUp").Attribute("Visibility"));
         Assert.Equal("MoveTheGameUp", (string?)Named("MoveTheGameUp").Attribute("Click"));
         Assert.Equal("MoveTheGameDown", (string?)Named("MoveTheGameDown").Attribute("Click"));
@@ -1345,7 +1394,7 @@ public class TheOrderOfTheGames
         Assert.Equal("Right", (string?)pair.Attribute("DockPanel.Dock"));
         Assert.Equal(xaml + "DockPanel", pair.Parent!.Name);
         Assert.Equal(
-            "{Binding ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}",
+            "{Binding Order.ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}",
             (string?)pair.Attribute("Visibility"));
 
         // Docked second, after the list of ways, so they are at its left.
@@ -1379,11 +1428,11 @@ public class TheOrderOfTheGames
             window.Descendants(xaml + "ComboBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "SortTheGames");
 
-        Assert.Equal("{Binding TheWaysToSort}", (string?)ways.Attribute("ItemsSource"));
+        Assert.Equal("{Binding Order.TheWaysToSort}", (string?)ways.Attribute("ItemsSource"));
         Assert.Equal("SortTheGames", (string?)ways.Attribute("SelectionChanged"));
         Assert.Equal("Sort the games", (string?)ways.Attribute("AutomationProperties.Name"));
         Assert.Equal(
-            "{Binding CanSortTheGames, Converter={StaticResource WhenSo}}",
+            "{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}",
             (string?)ways.Parent!.Attribute("Visibility"));
         Assert.Contains(
             ways.Parent.Elements(xaml + "TextBlock"),
@@ -1400,15 +1449,15 @@ public class TheOrderOfTheGames
 
         // Sorted when there is nothing to lose, or when the answer is yes.
         Assert.Contains(
-            "if (_screen.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))",
+            "if (_screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))",
             handler,
             StringComparison.Ordinal);
-        Assert.Contains("KeepPicked(_screen.SortTheGames(way.How));", handler, StringComparison.Ordinal);
+        Assert.Contains("KeepPicked(_screen.Order.SortTheGames(way.How));", handler, StringComparison.Ordinal);
 
         // Emptied either way, after, so the same way can be chosen again.
         Assert.True(
             handler.IndexOf("WaysToSort.SelectedItem = null;", StringComparison.Ordinal)
-                > handler.IndexOf("KeepPicked(_screen.SortTheGames(way.How));", StringComparison.Ordinal));
+                > handler.IndexOf("KeepPicked(_screen.Order.SortTheGames(way.How));", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -1419,7 +1468,7 @@ public class TheOrderOfTheGames
 
         Assert.Contains("IsInside<System.Windows.Controls.Primitives.ButtonBase>(pressed)", window, StringComparison.Ordinal);
         Assert.Contains("IsInside<System.Windows.Controls.TextBox>(pressed)", window, StringComparison.Ordinal);
-        Assert.Contains("_heldGame = MakeADisc.WhatADragCarries(row);", window, StringComparison.Ordinal);
+        Assert.Contains("_heldGame = DiscWright.ViewModels.Areas.TheOrder.WhatADragCarries(row);", window, StringComparison.Ordinal);
 
         // Only once the pointer has travelled, so a click is still a click.
         Assert.Contains("SystemParameters.MinimumHorizontalDragDistance", window, StringComparison.Ordinal);
@@ -1427,7 +1476,7 @@ public class TheOrderOfTheGames
 
         // Let go, it takes the place of whatever it was let go over, and
         // which row that is is all the window says: no halves.
-        Assert.Contains("KeepPicked(_screen.LetGoOver(carried, TheRowAt(over)));", window, StringComparison.Ordinal);
+        Assert.Contains("KeepPicked(_screen.Order.LetGoOver(carried, TheRowAt(over)));", window, StringComparison.Ordinal);
         Assert.DoesNotContain("ActualHeight / 2", window, StringComparison.Ordinal);
 
         // The four-way arrow while it is carried, and never during a run.
@@ -1437,7 +1486,7 @@ public class TheOrderOfTheGames
         // No-entry wherever it may not go, asked of the screen while the
         // drag is in the air. Wherever it may, letting go moves it.
         Assert.Contains(
-            "? (_screen.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
+            "? (_screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
             window, StringComparison.Ordinal);
 
         // And only Move wears the arrow, so None is Windows' own no-entry.
@@ -1461,14 +1510,14 @@ public class TheOrderOfTheGames
         // No test can see the tree; this reads what the handlers do.
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("=> KeepPicked(_screen.MoveThePicked(-1));", window, StringComparison.Ordinal);
-        Assert.Contains("=> KeepPicked(_screen.MoveThePicked(1));", window, StringComparison.Ordinal);
+        Assert.Contains("=> KeepPicked(_screen.Order.MoveThePicked(-1));", window, StringComparison.Ordinal);
+        Assert.Contains("=> KeepPicked(_screen.Order.MoveThePicked(1));", window, StringComparison.Ordinal);
         Assert.Contains("drawn.IsSelected = true;", window, StringComparison.Ordinal);
 
         // However deep the row is: an add-on is two folders down.
         Assert.Contains("if (TheDrawnRowOf(Games, row) is System.Windows.Controls.TreeViewItem drawn)", window, StringComparison.Ordinal);
         Assert.Contains(
-            "KeepPicked(_screen.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));",
+            "KeepPicked(_screen.Order.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));",
             window,
             StringComparison.Ordinal);
     }
@@ -1476,9 +1525,9 @@ public class TheOrderOfTheGames
     // ---------------------------------------------------------------- helpers
 
     /// <summary>Alpha with a DLC, Beta with nothing, Gamma with a patch.</summary>
-    private static MakeADisc ThreeGames()
+    private static MakeADisc ThreeGames(IBuildDiscs? builder = null)
     {
-        MakeADisc screen = TheScreen();
+        MakeADisc screen = TheScreen(builder);
 
         screen.Add(AGame("Alpha"), [ADlc("setup_alpha_dlc.exe")]);
         screen.Add(AGame("Beta"));
@@ -1498,10 +1547,10 @@ public class TheOrderOfTheGames
             folder ?? @"C:\games\" + name, GameKind.GogInstaller, name, name, installer, [installer, part], [], null);
     }
 
-    private static MakeADisc TheScreen() =>
+    private static MakeADisc TheScreen(IBuildDiscs? builder = null) =>
         new(new TheMachine(
             new NoEncoding(),
-            new ABuilderThatDoesNothing(),
+            builder ?? new ABuilderThatDoesNothing(),
             new ImagesThatDoNothing(),
             new NoDrives(),
             new ABurnerThatDoesNothing(),
@@ -1549,6 +1598,26 @@ public class TheOrderOfTheGames
             DiscProject project, Medium medium, string outputFolder,
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+    }
+
+    /// <summary>A build that starts and then waits to be let finish.</summary>
+    private sealed class ABuilderThatWaits : IBuildDiscs
+    {
+        private readonly TaskCompletionSource _go = new();
+
+        internal TaskCompletionSource Started { get; } = new();
+
+        internal void LetItFinish() => _go.TrySetResult();
+
+        public async Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            await _go.Task;
+
+            return new BuiltDiscs([]);
+        }
     }
 
     private sealed class NoDrives : IFindRecorders

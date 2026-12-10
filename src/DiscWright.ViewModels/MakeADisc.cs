@@ -37,6 +37,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     internal TheGamesOnIt OnIt { get; } = new();
 
+    /// <summary>The order of the games: the arrows, dragging, and the ways to sort.</summary>
+    public TheOrder Order { get; }
+
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
 
     // Carried as well as chosen. The window picks these now, in
@@ -108,6 +111,19 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // made just below, and nothing is planned before the constructor's
         // own Reconsider at its end, so they are always there by then.
         Plan = new ThePlan(() => Medium, () => Blanks!.TellWhatThereIs());
+
+        // Puts the shared games in order. What changed is said by the screen,
+        // which rebuilds a game's branch and picks a row when asked.
+        Order = new TheOrder(
+            OnIt,
+            Work,
+            BuildTheBranchAgain,
+            row => WhatIsSelected = row,
+            () =>
+            {
+                Reconsider();
+                Tell(nameof(CanTakeSomethingOff));
+            });
 
         // Asks the plan, made just above, whether there is anything to
         // preview and what it would make.
@@ -293,7 +309,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(CanStartAgain));
         Tell(nameof(CanSaveItForLater));
         Tell(nameof(CanTakeSomethingOff));
-        TellHowTheOrderCanChange();
+        Order.TellHowItCanChange();
     }
 
     /// <summary>
@@ -1183,7 +1199,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             OnIt.Picked = value;
             Tell(nameof(CanTakeSomethingOff));
-            TellHowTheOrderCanChange();
+            Order.TellHowItCanChange();
             Tell(nameof(ThePickedGame));
         }
     }
@@ -2059,447 +2075,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Reconsider();
     }
 
-    // ------------------------------------------------- the order of the games
-    //
-    // discwright#98: the menu lists the games in the order they were added,
-    // and the only way to change it was to take them all off and add them
-    // again in the order wanted. The list is the order: what moves here
-    // moves in the menu, in the project file and across the discs of a set.
-
-    /// <summary>
-    /// The order names are sorted in: no capitals, and a number read as a
-    /// number, so "Gothic 2" comes before "Gothic 10". The same on every
-    /// machine, whatever language it is set to.
-    /// </summary>
-    private static readonly StringComparer ByName = StringComparer.Create(
-        System.Globalization.CultureInfo.InvariantCulture,
-        System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
-
-    /// <summary>Whether the picked row's game can go one place up.</summary>
-    public bool CanMoveTheGameUp => !Work.IsWorking && OnIt.GameOf(OnIt.Picked) > 0;
-
-    /// <summary>Whether the picked row's game can go one place down.</summary>
-    public bool CanMoveTheGameDown =>
-        !Work.IsWorking && OnIt.GameOf(OnIt.Picked) is int at && at >= 0 && at < OnIt.Tree.Count - 1;
-
-    /// <summary>
-    /// Where the picked row is among the things it can change places with,
-    /// and how many of those there are: an add-on among its game's add-ons,
-    /// and anything else as its game among the games.
-    /// </summary>
-    private (int At, int Of) WhereThePickedIs()
-    {
-        int game = OnIt.GameOf(OnIt.Picked);
-
-        // A file, a part or a folder inside a game is in no order, and the
-        // arrows are grey for it: they moved its whole game, and on the
-        // recording of 21 November 2026 that read as nothing happening and
-        // the list jumping to the top.
-        if (game < 0 || !HasAnOrder(OnIt.Picked))
-        {
-            return (-1, 0);
-        }
-
-        if (OnIt.Picked!.What != TheTreeOfWhatGoesOn.AnAddOn)
-        {
-            return (game, OnIt.Tree.Count);
-        }
-
-        List<AThingOnTheDisc> its = TheAddOnRowsOf(game);
-
-        return (its.FindIndex(each => ReferenceEquals(each, OnIt.Picked)), its.Count);
-    }
-
-    private List<AThingOnTheDisc> TheAddOnRowsOf(int game) =>
-        [.. OnIt.Tree[game].EveryThing().Where(each => each.What == TheTreeOfWhatGoesOn.AnAddOn)];
-
-    /// <summary>Whether what is picked can go one place up.</summary>
-    public bool CanMoveThePickedUp => !Work.IsWorking && WhereThePickedIs().At > 0;
-
-    /// <summary>Whether what is picked can go one place down.</summary>
-    public bool CanMoveThePickedDown =>
-        !Work.IsWorking && WhereThePickedIs() is var (at, of) && at >= 0 && at < of - 1;
-
-    /// <summary>
-    /// Whether anything on the window has an order that could be another
-    /// order: two games, or a game with two add-ons. The two arrows beside
-    /// the list of ways to sort show only then, so a disc of one game with
-    /// nothing under it has no dead buttons in its corner.
-    /// </summary>
-    public bool ThereIsAnOrderToChange =>
-        OnIt.Tree.Count > 1 || Enumerable.Range(0, OnIt.Tree.Count).Any(game => TheAddOnRowsOf(game).Count > 1);
-
-    /// <summary>
-    /// Moves what is picked one place up or down: an add-on among its own
-    /// game's add-ons, and anything else as its whole game among the games.
-    /// </summary>
-    /// <remarks>
-    /// The two arrows and Alt with an arrow moved only games. An add-on
-    /// could be dragged since the day before, and dragging needs a mouse and
-    /// has to be guessed at, so the visible way and the keyboard's way move
-    /// whatever dragging moves.
-    /// </remarks>
-    /// <param name="by">Minus one for up, one for down.</param>
-    /// <returns>The moved row, for the window to keep picked, or nothing when nothing moved.</returns>
-    public AThingOnTheDisc? MoveThePicked(int by)
-    {
-        if (!HasAnOrder(OnIt.Picked))
-        {
-            return null;
-        }
-
-        if (OnIt.Picked is not { What: TheTreeOfWhatGoesOn.AnAddOn } picked)
-        {
-            return MoveTheGame(by);
-        }
-
-        (int from, int of) = WhereThePickedIs();
-        int to = from + Math.Sign(by);
-
-        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= of)
-        {
-            return null;
-        }
-
-        return MoveTheAddOnTo(picked, TheAddOnRowsOf(OnIt.GameOf(picked))[to], after: by > 0);
-    }
-
-    /// <summary>
-    /// Whether there is anything to sort: two games or more, and nothing
-    /// running. The list of ways shows only then.
-    /// </summary>
-    public bool CanSortTheGames => !Work.IsWorking && OnIt.Tree.Count > 1;
-
-    /// <summary>Every way to put the games in order, for the list.</summary>
-    public IReadOnlyList<AWayToSort> TheWaysToSort { get; } = AWayToSort.All;
-
-    // Whether somebody put the games in an order of their own, by moving
-    // one, since the last time they were sorted. A sort would replace it.
-    private bool _theOrderIsSomebodysOwn;
-
-    /// <summary>
-    /// What to ask before sorting, when the games are in an order somebody
-    /// arranged by hand and sorting would change it, or nothing.
-    /// </summary>
-    /// <remarks>
-    /// The owner, on the recording of 2026-11-20: a sort overrides the order
-    /// arranged by dragging, so there should be a warning first. Only when
-    /// there is such an order to lose, and only when this sort would change
-    /// it: asking every time teaches people to press Enter. The likely
-    /// answer is to sort, because that is what was just chosen.
-    /// </remarks>
-    public AQuestion? WhatSortingWouldLose(HowToSort how) =>
-        !Work.IsWorking && _theOrderIsSomebodysOwn && !InOrder(TheGamesInOrder(how))
-            ? new AQuestion(
-                "Sort the games, and lose the order you put them in?",
-                "You moved games into an order of your own. Sorting replaces it, and the only way back is to "
-                    + "move them again.",
-                "Sort them",
-                "Keep my order")
-            : null;
-
-    /// <summary>
-    /// Moves one game to where another is: before it, or after. For a game
-    /// dragged in the list and let go over another.
-    /// </summary>
-    /// <param name="moved">Any row of the game that is moved.</param>
-    /// <param name="onto">Any row of the game it was let go over.</param>
-    /// <param name="after">Whether it goes after that game rather than before it.</param>
-    /// <returns>The moved game's row, for the window to keep picked, or nothing when nothing moved.</returns>
-    public AThingOnTheDisc? MoveTheGameTo(AThingOnTheDisc? moved, AThingOnTheDisc? onto, bool after)
-    {
-        int from = OnIt.GameOf(moved);
-
-        if (Work.IsWorking || TheOrderWith(from, OnIt.GameOf(onto), after) is not int[] order)
-        {
-            return null;
-        }
-
-        AThingOnTheDisc game = OnIt.Tree[from];
-        _theOrderIsSomebodysOwn = true;
-
-        return PutInOrder(order, game);
-    }
-
-    /// <summary>
-    /// The games' order with one of them moved to where another is, or
-    /// nothing when that is the order they are already in.
-    /// </summary>
-    private int[]? TheOrderWith(int from, int target, bool after)
-    {
-        if (from < 0 || target < 0)
-        {
-            return null;
-        }
-
-        List<int> order = [.. Enumerable.Range(0, OnIt.Tree.Count)];
-        order.RemoveAt(from);
-
-        // Where the game it was let go over is, now that the moved one is out.
-        int at = order.IndexOf(target);
-        order.Insert(target == from ? Math.Min(from, order.Count) : (after ? at + 1 : at), from);
-
-        return InOrder([.. order]) ? null : [.. order];
-    }
-
-    /// <summary>
-    /// Lets what is carried go over a row: it takes that row's place. Going
-    /// down the list it lands after the one it was let go over, going up it
-    /// lands before it, so either way it ends where that one was.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// It went by halves: before the thing when over its upper half, after
-    /// it over its lower. For a game that was the half of the whole game,
-    /// files and all, so the owner, on a recording of 21 November 2026,
-    /// carried the first game onto the second game's name and was refused:
-    /// the name is in the upper half, which means before it, which is where
-    /// the first game already was. To put it below he had to aim at the
-    /// files further down. "It should be possible, the arrow is really hard
-    /// to set up." Carried upward onto the same name, it worked.
-    /// </para>
-    /// <para>
-    /// With no halves there is nowhere over another game, or over another of
-    /// a game's add-ons, where letting go does nothing, so wherever the
-    /// pointer says yes it means it and it says yes over the whole of them.
-    /// </para>
-    /// </remarks>
-    /// <returns>The moved row, for the window to keep picked, or nothing when nothing moved.</returns>
-    public AThingOnTheDisc? LetGoOver(AThingOnTheDisc? carried, AThingOnTheDisc? over)
-    {
-        if (!MayBeLetGoOver(carried, over))
-        {
-            return null;
-        }
-
-        if (carried!.What != TheTreeOfWhatGoesOn.AnAddOn)
-        {
-            return MoveTheGameTo(carried, over, after: OnIt.GameOf(carried) < OnIt.GameOf(over));
-        }
-
-        List<AThingOnTheDisc> its = TheAddOnRowsOf(OnIt.GameOf(carried));
-
-        return MoveTheAddOnTo(
-            carried,
-            over,
-            after: its.FindIndex(each => ReferenceEquals(each, carried)) < its.FindIndex(each => ReferenceEquals(each, over)));
-    }
-
-    /// <summary>
-    /// Whether a row is one of the two things that have an order: a game,
-    /// by its own row, or an add-on. The menu lists games and, under each,
-    /// its add-ons. Nothing else on the list is in any order that reaches
-    /// the disc.
-    /// </summary>
-    public static bool HasAnOrder(AThingOnTheDisc? row) =>
-        row is not null && (row.IsAWholeGame || row.What == TheTreeOfWhatGoesOn.AnAddOn);
-
-    /// <summary>
-    /// What a drag that starts on a row carries: the row itself when it is a
-    /// game's own row or an add-on, and nothing from anywhere else.
-    /// </summary>
-    /// <remarks>
-    /// A drag from any row inside a game used to carry the whole game. On
-    /// the recording of 21 November 2026 the owner took hold of an
-    /// installer's part and of an extra, meaning to move those, and what he
-    /// was carrying without knowing it was the game: no-entry over every row
-    /// near it, and no way to tell why. "Should a person even be able to
-    /// move this up and down? There is no reason." There is none: a file
-    /// inside a game is in no order that reaches the disc. So it does not
-    /// start a drag, and the game is moved by its own row.
-    /// </remarks>
-    public static AThingOnTheDisc? WhatADragCarries(AThingOnTheDisc? row) => HasAnOrder(row) ? row : null;
-
-    /// <summary>
-    /// Whether what is carried would move if it were let go over a row. The
-    /// window asks while the drag is in the air, and wears no-entry where
-    /// the answer is no.
-    /// </summary>
-    /// <remarks>
-    /// An add-on moves among its own game's add-ons and nowhere else: not
-    /// above its game, not into another game, not onto the folder it is in.
-    /// A game moves to where another game is, so over its own rows, which
-    /// is the whole list when it is the only game, there is nowhere to go.
-    /// The owner, 20 November 2026, dragging in a list of one game: nothing
-    /// happened and nothing said why.
-    /// </remarks>
-    public bool MayBeLetGoOver(AThingOnTheDisc? carried, AThingOnTheDisc? over)
-    {
-        // Only what has an order is carried at all. The window never starts
-        // a drag from anything else, and this does not lean on that.
-        if (Work.IsWorking || !HasAnOrder(carried) || over is null || OnIt.GameOf(carried) < 0 || OnIt.GameOf(over) < 0)
-        {
-            return false;
-        }
-
-        return carried!.What == TheTreeOfWhatGoesOn.AnAddOn
-            ? over.What == TheTreeOfWhatGoesOn.AnAddOn
-              && !ReferenceEquals(carried, over)
-              && OnIt.GameOf(carried) == OnIt.GameOf(over)
-            : OnIt.GameOf(carried) != OnIt.GameOf(over);
-    }
-
-    /// <summary>
-    /// Moves one add-on to where another of the same game is: before it, or
-    /// after. The menu lists a game's add-ons in the order they are in here.
-    /// </summary>
-    /// <returns>The moved add-on's row, for the window to keep picked, or nothing when nothing moved.</returns>
-    public AThingOnTheDisc? MoveTheAddOnTo(AThingOnTheDisc? moved, AThingOnTheDisc? onto, bool after)
-    {
-        if (!MayBeLetGoOver(moved, onto) || moved!.What != TheTreeOfWhatGoesOn.AnAddOn)
-        {
-            return null;
-        }
-
-        int at = OnIt.GameOf(moved);
-        string path = moved.ItsPath;
-
-        if (AddOn.WithOneMoved(OnIt.AddOnsAsFound, at, path, onto!.ItsPath, after) is not IReadOnlyList<AddOn> now)
-        {
-            return null;
-        }
-
-        Replace(OnIt.AddOnsAsFound, now);
-
-        // The branch again, remembering its ticks and what was open, and the
-        // ticks carried into what goes on the disc in the new order.
-        BuildTheBranchAgain(at);
-
-        AThingOnTheDisc? row = OnIt.Tree[at].EveryThing().FirstOrDefault(each =>
-            each.What == TheTreeOfWhatGoesOn.AnAddOn && TheSameFile(each.ItsPath, path));
-
-        if (row is not null)
-        {
-            WhatIsSelected = row;
-        }
-
-        return row;
-    }
-
-    /// <summary>
-    /// Moves the game the picked row belongs to one place up or down, with
-    /// everything that is its own. Returns its row, for the window to keep
-    /// picked, or nothing when it could not move.
-    /// </summary>
-    /// <param name="by">Minus one for up, one for down.</param>
-    public AThingOnTheDisc? MoveTheGame(int by)
-    {
-        int from = OnIt.GameOf(OnIt.Picked);
-        int to = from + Math.Sign(by);
-
-        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= OnIt.Tree.Count)
-        {
-            return null;
-        }
-
-        int[] order = [.. Enumerable.Range(0, OnIt.Tree.Count)];
-        (order[from], order[to]) = (order[to], order[from]);
-
-        _theOrderIsSomebodysOwn = true;
-
-        return PutInOrder(order, OnIt.Tree[from]);
-    }
-
-    /// <summary>
-    /// Puts the games in order, by name unless another way is asked for.
-    /// Two that come out level stay as they were. Returns the picked row's
-    /// game, for the window to keep picked, or nothing when they were in
-    /// that order already.
-    /// </summary>
-    public AThingOnTheDisc? SortTheGames(HowToSort how = HowToSort.ByNameAToZ)
-    {
-        int[] order = TheGamesInOrder(how);
-
-        if (Work.IsWorking || InOrder(order))
-        {
-            return null;
-        }
-
-        int picked = OnIt.GameOf(OnIt.Picked);
-
-        // Sorted, they are in nobody's own order any more.
-        _theOrderIsSomebodysOwn = false;
-
-        return PutInOrder(order, picked >= 0 ? OnIt.Tree[picked] : null) ?? (OnIt.Tree.Count > 0 ? OnIt.Tree[0] : null);
-    }
-
-    /// <summary>
-    /// The old place of each game, in the order asked for. By size is by
-    /// what the list shows beside the game, add-ons and all, which is what
-    /// somebody is looking at when they ask.
-    /// </summary>
-    private int[] TheGamesInOrder(HowToSort how)
-    {
-        IEnumerable<int> places = Enumerable.Range(0, OnIt.Tree.Count);
-
-        return
-        [
-            .. how switch
-            {
-                HowToSort.ByNameZToA => places.OrderByDescending(at => OnIt.Tree[at].Name, ByName),
-                HowToSort.BiggestFirst => places.OrderByDescending(at => OnIt.Tree[at].Bytes),
-                HowToSort.SmallestFirst => places.OrderBy(at => OnIt.Tree[at].Bytes),
-                _ => places.OrderBy(at => OnIt.Tree[at].Name, ByName),
-            }
-        ];
-    }
-
-    private static bool InOrder(int[] order) => order.Select((old, now) => old == now).All(same => same);
-
-    /// <summary>
-    /// Every list that is kept by a game's place, put in one new order
-    /// together, and the add-ons told where their games went.
-    /// </summary>
-    /// <param name="order">For each new place, the old place of the game that goes there.</param>
-    /// <param name="picked">The row to leave picked.</param>
-    private AThingOnTheDisc? PutInOrder(int[] order, AThingOnTheDisc? picked)
-    {
-        GameFolder[] games = [.. order.Select(old => OnIt.Games[old])];
-        GameFolder[] asFound = [.. order.Select(old => OnIt.AsFound[old])];
-        AThingOnTheDisc[] tree = [.. order.Select(old => OnIt.Tree[old])];
-
-        int[] whereEachWent = new int[order.Length];
-
-        for (int now = 0; now < order.Length; now++)
-        {
-            whereEachWent[order[now]] = now;
-        }
-
-        for (int at = 0; at < order.Length; at++)
-        {
-            OnIt.Games[at] = games[at];
-            OnIt.AsFound[at] = asFound[at];
-
-            // Only the rows that moved, so a list of forty redraws two.
-            if (!ReferenceEquals(OnIt.Tree[at], tree[at]))
-            {
-                OnIt.Tree[at] = tree[at];
-            }
-        }
-
-        Replace(OnIt.AddOnsAsFound, AddOn.AfterTheGamesMoved(OnIt.AddOnsAsFound, whereEachWent));
-        Replace(OnIt.AddOns, AddOn.AfterTheGamesMoved(OnIt.AddOns, whereEachWent));
-
-        // The tree lets go of a row that is replaced, so it is picked again
-        // here and the window picks it again on its side.
-        OnIt.Picked = picked;
-
-        Reconsider();
-        Tell(nameof(CanTakeSomethingOff));
-
-        return picked;
-    }
-
-    private void TellHowTheOrderCanChange()
-    {
-        Tell(nameof(CanMoveTheGameUp));
-        Tell(nameof(CanMoveTheGameDown));
-        Tell(nameof(CanMoveThePickedUp));
-        Tell(nameof(CanMoveThePickedDown));
-        Tell(nameof(ThereIsAnOrderToChange));
-        Tell(nameof(CanSortTheGames));
-    }
-
     // --------------------------------------------- renaming a game in place
     //
     // v1 lets a double click rename any row, and discwright#98 leaned on
@@ -2762,11 +2337,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // The picked row may have gone with whatever changed, and the line
         // under the list that names its game goes with it.
         Tell(nameof(ThePickedGame));
-        TellHowTheOrderCanChange();
+        Order.TellHowItCanChange();
 
         if (OnIt.Tree.Count < 2)
         {
-            _theOrderIsSomebodysOwn = false;
+            Order.TheOrderIsNobodysOwn();
         }
 
         Worry = HasNoName ? null : DiscLabel.WhatWindowsWillMakeOfIt(Label, _machine.Encoding);
@@ -2891,7 +2466,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(CanSaveItForLater));
         Tell(nameof(HowTheSaveWent));
         Tell(nameof(CanTakeSomethingOff));
-        TellHowTheOrderCanChange();
+        Order.TellHowItCanChange();
         Work.Tell(nameof(TheWork.Doing));
         Work.Tell(nameof(TheWork.HowFar));
         Building.TellWhatWasMade();
@@ -2960,7 +2535,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // And whether Remove would take anything. It goes by what is picked,
         // and what is picked is gone the moment the list is rebuilt under it.
         Tell(nameof(CanTakeSomethingOff));
-        TellHowTheOrderCanChange();
+        Order.TellHowItCanChange();
 
         // Adding a game is what makes previewing possible, and this is the
         // path adding takes. A property nobody is told about keeps whatever
