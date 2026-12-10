@@ -4898,24 +4898,31 @@ public class TheMainWindowWithoutAWindow
                 "Attempt has been made to use a COM object that does not have a backing class factory.");
     }
 
-    private sealed class AnEraserThatCounts : IEraseDiscs
+    /// <summary>
+    /// An erase that counts its seconds aloud, and is not over until a step
+    /// along the way has been heard.
+    /// </summary>
+    /// <remarks>
+    /// Progress&lt;T&gt; posts its reports rather than calling them, so a fake
+    /// that finishes at once is over before they land, and the window throws
+    /// away a report about a run that has stopped. A real erase takes half a
+    /// minute and has no such problem. Waiting a moment a step was not
+    /// enough on a busy machine; waiting until it is heard, on the thread
+    /// that delivers, always is.
+    /// </remarks>
+    private sealed class AnEraserThatCounts(Func<bool> untilHeard) : IEraseDiscs
     {
-        public async Task<Outcome<string>> BlankIt(
+        public Task<Outcome<string>> BlankIt(
             Recorder disc, IProgress<EraseProgress>? progress, CancellationToken ct)
         {
             for (int second = 0; second <= 30; second += 10)
             {
                 progress?.Report(new EraseProgress($"erasing the disc, {second} of about 30 seconds", second / 30.0));
-
-                // Progress<T> posts its callbacks rather than calling them,
-                // so without a moment here they arrive after this returns,
-                // by which time the window has stopped working and throws
-                // them away. A real erase takes half a minute and has no such
-                // problem; a fake that finishes instantly does.
-                await Task.Delay(20, ct);
             }
 
-            return "done";
+            Assert.True(OnTheWindowsThread.WaitUntil(untilHeard), "the erase counted and nothing heard it");
+
+            return Task.FromResult<Outcome<string>>("done");
         }
     }
 
@@ -6015,19 +6022,39 @@ public class TheMainWindowWithoutAWindow
     [Fact]
     public async Task Says_how_far_along_an_erase_is_and_not_only_how_long()
     {
-        AnEraserThatCounts eraser = new();
+        List<double> bar = [];
+
+        // The erase waits until a step along the way has been heard, and the
+        // window's thread delivers it. It used to wait twenty milliseconds a
+        // step instead, which a busy machine can outrun: the reports land
+        // after the erase is over and are thrown away. It failed now and then
+        // under a full suite in December 2026 and passed on its own, which
+        // is what that race looks like.
+        AnEraserThatCounts eraser = new(untilHeard: () =>
+        {
+            lock (bar)
+            {
+                return bar.Any(far => far > 0 && far < 1);
+            }
+        });
+
         MakeADisc window = New(drives: new ADriveHolding(3, false, 0), eraser: eraser);
         await window.InTheDrives.LookAtTheDrives();
 
-        List<double> bar = [];
         PropertyChangedEventHandler heard5708 = (_, what) =>
         {
-            if (what.PropertyName == nameof(TheWork.HowFar)) { bar.Add(window.Work.HowFar); }
+            if (what.PropertyName == nameof(TheWork.HowFar))
+            {
+                lock (bar)
+                {
+                    bar.Add(window.Work.HowFar);
+                }
+            }
         };
         window.PropertyChanged += heard5708;
         window.Work.PropertyChanged += heard5708;
 
-        await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
+        await OnTheWindowsThread.Run(() => window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0])));
 
         // Strictly between nought and one, which is the only thing that
         // shows the bar moving WHILE it erases. "Greater than nought" was

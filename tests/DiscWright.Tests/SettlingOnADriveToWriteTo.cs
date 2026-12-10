@@ -300,11 +300,32 @@ public class SettlingOnADriveToWriteTo
         List<double> far = [];
         ADiscThatIsBlankOnceErased drives = new("D:");
 
-        await Settling(
+        // The erase waits until its report has been heard, on the thread that
+        // delivers it. Progress<T> posts the report, and without the wait the
+        // check below could run before it landed, which a busy machine
+        // makes likely: it failed now and then under a full suite in
+        // December 2026 and passed on its own.
+        AnEraserThatWorks eraser = new(
+            () => drives.Erased = true,
+            untilHeard: () =>
+            {
+                lock (far)
+                {
+                    return far.Contains(0.5);
+                }
+            });
+
+        await OnTheWindowsThread.Run(() => Settling(
             drives,
-            new AnEraserThatWorks(() => drives.Erased = true),
-            (doing, how) => far.Add(how)).OnWhicheverIsReady(
-            ASmallImage, NeverAsksWhichDrive, could => Task.FromResult<Recorder?>(could[0]));
+            eraser,
+            (doing, how) =>
+            {
+                lock (far)
+                {
+                    far.Add(how);
+                }
+            }).OnWhicheverIsReady(
+            ASmallImage, NeverAsksWhichDrive, could => Task.FromResult<Recorder?>(could[0])));
 
         // The eraser is handed a fraction as well as a sentence, and throwing
         // it away leaves the bar at nothing for the whole half minute while
@@ -865,7 +886,7 @@ public class SettlingOnADriveToWriteTo
     /// What erasing does to the drives, for a fake that answers differently
     /// once its disc has been wiped.
     /// </param>
-    private sealed class AnEraserThatWorks(Action? andSoTheDiscIsBlank = null) : IEraseDiscs
+    private sealed class AnEraserThatWorks(Action? andSoTheDiscIsBlank = null, Func<bool>? untilHeard = null) : IEraseDiscs
     {
         internal List<string> Blanked { get; } = [];
 
@@ -874,6 +895,14 @@ public class SettlingOnADriveToWriteTo
         {
             Blanked.Add(disc.Drive);
             progress?.Report(new EraseProgress("erasing", 0.5));
+
+            if (untilHeard is not null)
+            {
+                // Delivering while it waits, because under OnTheWindowsThread
+                // it is on the thread that delivers.
+                Assert.True(OnTheWindowsThread.WaitUntil(untilHeard), "the erase reported and nothing heard it");
+            }
+
             andSoTheDiscIsBlank?.Invoke();
 
             return Task.FromResult<Outcome<string>>("blank again");
