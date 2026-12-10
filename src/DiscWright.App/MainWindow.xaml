@@ -407,7 +407,7 @@
                             Style="{StaticResource Ordinary}"
                             HorizontalAlignment="Right"
                             Margin="8,0,0,0"
-                            IsEnabled="{Binding CanPreview}"
+                            IsEnabled="{Binding Preview.CanPreview}"
                             Click="PreviewTheMenu"
                             ToolTip="A set asks first: one window, or one per disc. Every disc carries the manual and the extras."
                             AutomationProperties.AutomationId="PreviewTheMenu" />
@@ -422,7 +422,7 @@
                             Content="Arrange the menu..."
                             Style="{StaticResource Ordinary}"
                             Margin="8,0,0,0"
-                            IsEnabled="{Binding CanPreview}"
+                            IsEnabled="{Binding Preview.CanPreview}"
                             Click="ArrangeTheMenu"
                             ToolTip="Move the menu's parts with the mouse, give it a border, dress its buttons. Everything you arrange is kept as you arrange it."
                             AutomationProperties.AutomationId="ArrangeTheMenu" />

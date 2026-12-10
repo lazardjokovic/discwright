@@ -1400,6 +1400,36 @@ public class TheMainWindowWithoutAWindow
     }
 
     [Fact]
+    public async Task A_build_starting_kills_the_preview_button()
+    {
+        // Found by a planted fault on 10 December 2026, when the preview moved
+        // into its own area: nothing noticed a build starting without the
+        // preview being judged again, so it stayed lit over a running build.
+        MakeADisc window = New(disk: new ADiskWithAnImageOnIt());
+        window.OpenThis(AReopenedDisc());
+        Assert.True(window.Preview.CanPreview);
+
+        List<(string Name, bool Live)> heard = [];
+        window.Preview.PropertyChanged += (_, about) =>
+        {
+            if (window.Work.IsWorking)
+            {
+                lock (heard)
+                {
+                    heard.Add((about.PropertyName ?? string.Empty, window.Preview.CanPreview));
+                }
+            }
+        };
+
+        await window.Building.MakeIt();
+
+        lock (heard)
+        {
+            Assert.Contains((nameof(ThePreview.CanPreview), false), heard);
+        }
+    }
+
+    [Fact]
     public async Task Says_nothing_about_a_burn_before_there_has_been_one()
     {
         MakeADisc window = await Built(drives: new TheseDrives(ABlankIn("E:")));
@@ -3883,7 +3913,7 @@ public class TheMainWindowWithoutAWindow
         // and answered with a box saying exactly what the red line under it
         // was already saying.
         Assert.NotNull(window.WhyNot);
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
 
         // Which is what Build has always done in this state, so the box
         // could only ever have come from the preview.
@@ -3905,7 +3935,7 @@ public class TheMainWindowWithoutAWindow
         window.StartHere = false;
         window.Checksums = false;
 
-        Assert.True(window.CanPreview);
+        Assert.True(window.Preview.CanPreview);
     }
 
     [Fact]
@@ -3920,7 +3950,7 @@ public class TheMainWindowWithoutAWindow
         // never gone near that one. Waiting on the whole of CanMakeIt would
         // have made somebody choose a folder to look at a menu.
         Assert.False(window.CanMakeIt);
-        Assert.True(window.CanPreview);
+        Assert.True(window.Preview.CanPreview);
     }
 
     [Fact]
@@ -3929,17 +3959,18 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = New();
         window.Medium = Media.Cd;
         window.Add(AGame("Hollow Knight", 1_000_000_000));
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
 
         List<string?> told = [];
         PropertyChangedEventHandler heard3700 = (_, what) => told.Add(what.PropertyName);
         window.PropertyChanged += heard3700;
         window.Work.PropertyChanged += heard3700;
+        window.Preview.PropertyChanged += heard3700;
 
         window.Medium = Media.Dvd5;
 
-        Assert.True(window.CanPreview);
-        Assert.Contains(nameof(MakeADisc.CanPreview), told);
+        Assert.True(window.Preview.CanPreview);
+        Assert.Contains(nameof(ThePreview.CanPreview), told);
     }
 
     [Fact]
@@ -3947,13 +3978,13 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = New();
         window.Add(AGame("Hollow Knight", 1000));
-        Assert.True(window.CanPreview);
+        Assert.True(window.Preview.CanPreview);
 
         window.Label = string.Empty;
 
         // Nothing is planned at all without a name, and the menu is a page
         // with the name of the disc across the top of it.
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
     }
 
     // ------------------------------------------------------ starting over
@@ -4070,10 +4101,10 @@ public class TheMainWindowWithoutAWindow
 
         // Nothing on it. A preview of nothing is a window opening on an empty
         // menu, which tells somebody less than the button being dead.
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
 
         window.Add(AGame("A Game", 1000));
-        Assert.True(window.CanPreview);
+        Assert.True(window.Preview.CanPreview);
 
         // And a plan that cannot be made at all. One file bigger than the
         // disc it is being written to is a refusal, not a menu.
@@ -4081,7 +4112,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Far Too Big", 900_000_000));
 
         Assert.NotNull(window.WhyNot);
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
     }
 
     [Fact]
@@ -4090,7 +4121,7 @@ public class TheMainWindowWithoutAWindow
         bool offeredDuring = true;
         MakeADisc window = null!;
 
-        window = New(builder: new ABuilderThatLooksAtTheWindow(() => offeredDuring = window.CanPreview));
+        window = New(builder: new ABuilderThatLooksAtTheWindow(() => offeredDuring = window.Preview.CanPreview));
 
         window.Add(AGame("A Game", 1000));
         window.OutputFolder = @"C:\out";
@@ -4100,7 +4131,7 @@ public class TheMainWindowWithoutAWindow
         // Previewing writes real files into a folder a build may be writing
         // into at that moment.
         Assert.False(offeredDuring, "it offered a preview in the middle of a build");
-        Assert.True(window.CanPreview);
+        Assert.True(window.Preview.CanPreview);
     }
 
     [Fact]
@@ -4255,7 +4286,7 @@ public class TheMainWindowWithoutAWindow
         // games themselves rather than reading a refusal that is not there.
         Assert.Null(window.WhyNot);
         Assert.False(window.CanMakeIt);
-        Assert.False(window.CanPreview);
+        Assert.False(window.Preview.CanPreview);
     }
 
     [Fact]

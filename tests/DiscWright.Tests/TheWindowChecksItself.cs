@@ -866,7 +866,7 @@ public class TheWindowChecksItself
 
         // Read by the window in a handler rather than bound, when somebody
         // presses the button that is about to use it.
-        nameof(MakeADisc.WhereAPreviewWouldGo),
+        nameof(ThePreview.WhereAPreviewWouldGo),
 
         // Written by the window from the tree's own selection and read back
         // in one handler. Nothing binds to it, so nothing has to hear it.
@@ -1083,7 +1083,7 @@ public class TheWindowChecksItself
         }
 
         // A preview is a menu for a set, so it needs a set.
-        if (screen.CanPreview && (screen.Games.Count == 0 || screen.Label.Length == 0))
+        if (screen.Preview.CanPreview && (screen.Games.Count == 0 || screen.Label.Length == 0))
         {
             return "The preview is live with no game or no name.";
         }
@@ -1352,8 +1352,8 @@ public class TheWindowChecksItself
         /// Looks at the menu the disc would get, into a folder of the kind the
         /// window would really use.
         /// </summary>
-        internal void PreviewIt() => Screen.PreviewTheMenu(
-            System.IO.Path.Combine(@"C:\Temp", Screen.WhereAPreviewWouldGo));
+        internal void PreviewIt() => Screen.Preview.PreviewTheMenu(
+            System.IO.Path.Combine(@"C:\Temp", Screen.Preview.WhereAPreviewWouldGo));
 
         /// <summary>
         /// Picks one of the drives, or none, which is its own state rather

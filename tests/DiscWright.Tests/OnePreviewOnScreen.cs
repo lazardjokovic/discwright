@@ -102,7 +102,7 @@ public sealed class OnePreviewOnScreen : IDisposable
         preview = preview[..preview.IndexOf("/// <summary>", StringComparison.Ordinal)];
 
         int closing = preview.IndexOf("_previews.CloseTheLast();", StringComparison.Ordinal);
-        int writing = preview.IndexOf("_screen.PreviewTheMenu(into);", StringComparison.Ordinal);
+        int writing = preview.IndexOf("_screen.Preview.PreviewTheMenu(into);", StringComparison.Ordinal);
 
         Assert.True(closing >= 0 && writing > closing, "The last preview is not closed before the next is written.");
         Assert.Contains("_previews.Open(", preview, StringComparison.Ordinal);

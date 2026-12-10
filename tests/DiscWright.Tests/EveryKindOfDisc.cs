@@ -479,7 +479,7 @@ public class EveryKindOfDisc
         }
 
         // The preview needs a plan and nothing else, and never needs a folder.
-        if (screen.CanPreview && screen.Plan.WhatItWillMake.Length == 0)
+        if (screen.Preview.CanPreview && screen.Plan.WhatItWillMake.Length == 0)
         {
             return "The preview is live with no set to preview.";
         }
