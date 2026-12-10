@@ -122,7 +122,7 @@ public class TheNewsAfterOpening
         screen.OpenThis(Opened(gone: [@"C:\games\one"]));
         screen.OutputFolder = @"C:\out";
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         // A disc built while something is missing is a disc built without
         // it, which is exactly when the line is worth reading again.

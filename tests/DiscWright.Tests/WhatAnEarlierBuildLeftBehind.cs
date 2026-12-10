@@ -137,7 +137,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(["One", "Two", "discproject.json"], Under(_out));
         Assert.Equal(["One.iso", "disc"], Under(At("One")));
@@ -148,15 +148,15 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         screen.ADiscForEachGame = false;
 
         // Asked first, and what it counts is what will go.
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatBuildingHereReplaces());
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Building.WhatBuildingHereReplaces());
 
         Assert.Equal("Build over the disc that is already in this folder?", asked.Headline);
         Assert.Contains("holds 2 disc folders and 2 images from an earlier build. Building here deletes them", asked.Because, StringComparison.Ordinal);
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.Null(screen.AboutTheImage);
+        Assert.Null(screen.Building.AboutTheImage);
 
         // The set, and Two's folder only because of what was put in it.
         Assert.Equal(["TWO D1.iso", "TWO D2.iso", "Two", "disc D1", "disc D2", "discproject.json"], Under(_out));
@@ -165,7 +165,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         Assert.True(File.Exists(At(@"disc D2\02 - Two\setup_two.exe")));
 
         // Nothing is left to ask about but what was just made.
-        Assert.Contains("holds 2 disc folders and 2 images", screen.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
+        Assert.Contains("holds 2 disc folders and 2 images", screen.Building.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(["TWO D1.iso", "TWO D2.iso", "disc D1", "disc D2", "discproject.json"], Under(_out));
 
@@ -181,9 +181,9 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
         // It said building here deletes them. It used not to: the new
         // discs went into folders of their own and the set stayed.
-        Assert.Contains("Building here deletes them", screen.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
+        Assert.Contains("Building here deletes them", screen.Building.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(["One", "Two", "discproject.json"], Under(_out));
         Assert.Equal(["Two.iso", "disc"], Under(At("Two")));
@@ -194,7 +194,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000), ("Three", 1000));
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(
             ["THREE D1.iso", "THREE D2.iso", "THREE D3.iso", "disc D1", "disc D2", "disc D3", "discproject.json"],
@@ -202,19 +202,19 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
         // A disc that holds two of them.
         screen.Medium = ADisc(2500);
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(["THREE D1.iso", "THREE D2.iso", "disc D1", "disc D2", "discproject.json"], Under(_out));
 
         // And one that holds them all: one disc, under the one-disc names.
         screen.Medium = ADisc(5000);
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(["THREE.iso", "disc", "discproject.json"], Under(_out));
 
         // Back to a set, and the one disc goes.
         screen.Medium = ADisc(1500);
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(
             ["THREE D1.iso", "THREE D2.iso", "THREE D3.iso", "disc D1", "disc D2", "disc D3", "discproject.json"],
@@ -227,12 +227,12 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         ARecordingRemover remover = _remover!;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
         File.WriteAllText(At("holiday.iso"), "not ours");
         Directory.CreateDirectory(At("disc backup"));
 
         remover.Removed.Clear();
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Empty(remover.Removed);
         Assert.Equal(
@@ -245,11 +245,11 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         _images!.Refuse = true;
         screen.ADiscForEachGame = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.NotNull(screen.Work.ItWentWrong);
 
@@ -264,14 +264,14 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         screen.ADiscForEachGame = false;
         _images!.StopWith = screen;
-        await screen.MakeIt().WaitAsync(TimeSpan.FromSeconds(30));
+        await screen.Building.MakeIt().WaitAsync(TimeSpan.FromSeconds(30));
 
-        Assert.NotNull(screen.HowTheStopWent);
-        Assert.Null(screen.Made);
+        Assert.NotNull(screen.Building.HowTheStopWent);
+        Assert.Null(screen.Building.Made);
         Assert.True(Directory.Exists(At(@"One\disc")));
         Assert.True(File.Exists(At(@"One\One.iso")));
         Assert.True(Directory.Exists(At(@"Two\disc")));
@@ -282,18 +282,18 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         _remover!.HeldOpen.Add(At(@"One\disc"));
         screen.ADiscForEachGame = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.NotNull(screen.Made);
+        Assert.NotNull(screen.Building.Made);
         Assert.Equal(
             $"An earlier build left {At(@"One\disc")}, which could not be deleted because something has it open. "
                 + "Close whatever is using it and delete it by hand.",
-            screen.AboutTheImage);
+            screen.Building.AboutTheImage);
 
         // Everything else of it went.
         Assert.True(Directory.Exists(At(@"One\disc")));
@@ -303,19 +303,19 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         // Two of them held, and it says how many and names the first.
         _remover.HeldOpen.Clear();
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         _remover.HeldOpen.Add(At("disc D1"));
         _remover.HeldOpen.Add(At("TWO D2.iso"));
         screen.ADiscForEachGame = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(
             $"An earlier build left 2 things that could not be deleted because something has them open, {At("TWO D2.iso")} "
                 + "among them. Close whatever is using them and delete them by hand.",
-            screen.AboutTheImage);
+            screen.Building.AboutTheImage);
     }
 
     [Fact]
@@ -323,11 +323,11 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         screen.ADiscForEachGame = false;
         screen.OnlyTheImage = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Null(screen.Work.ItWentWrong);
         Assert.Equal(["TWO D1.iso", "TWO D2.iso", "discproject.json"], Under(_out));
@@ -338,13 +338,13 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, withARemover: false, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         screen.ADiscForEachGame = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.Null(screen.AboutTheImage);
+        Assert.Null(screen.Building.AboutTheImage);
         Assert.True(Directory.Exists(At(@"One\disc")));
         Assert.True(Directory.Exists(At("disc D1")));
     }
@@ -354,7 +354,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
     {
         MakeADisc screen = TheScreen(1500, ("One", 1000), ("Two", 1000));
         screen.ADiscForEachGame = true;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         List<string> said = [];
         PropertyChangedEventHandler heard359 = (_, changed) =>
@@ -380,7 +380,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         };
 
         screen.ADiscForEachGame = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
         _images.Heard = null;
 
         Assert.Contains("Deleting what the earlier build left", said);
@@ -392,7 +392,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
         // Not when there is nothing of an earlier build to delete.
         said.Clear();
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.DoesNotContain("Deleting what the earlier build left", said);
     }
@@ -485,7 +485,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
             if (StopWith is MakeADisc screen)
             {
                 StopWith = null;
-                screen.StopTheBuild();
+                screen.Building.StopTheBuild();
                 ct.ThrowIfCancellationRequested();
             }
 

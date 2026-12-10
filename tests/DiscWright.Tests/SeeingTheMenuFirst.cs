@@ -335,10 +335,10 @@ public class SeeingTheMenuFirst
         screen.PropertyChanged += heard329;
         screen.Work.PropertyChanged += heard329;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal("The manual is not where it was chosen from", screen.Work.ItWentWrong?.Headline);
-        Assert.Null(screen.Made);
+        Assert.Null(screen.Building.Made);
         Assert.False(screen.Work.IsWorking);
         Assert.DoesNotContain(nameof(TheWork.IsWorking), told);
         Assert.Contains(nameof(TheWork.ItWentWrong), told);
@@ -357,7 +357,7 @@ public class SeeingTheMenuFirst
         screen.Add(AGame("Hollow Knight"));
         screen.Label = "HOLLOW KNIGHT";
         screen.MusicAndExtras.Manual = manual;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
         Assert.NotNull(screen.Work.ItWentWrong);
 
         List<string> told = [];

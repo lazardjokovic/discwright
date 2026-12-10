@@ -543,7 +543,7 @@ public class TheMainWindowWithoutAWindow
         window.PropertyChanged += heard523;
         window.Work.PropertyChanged += heard523;
 
-        Task building = window.MakeIt();
+        Task building = window.Building.MakeIt();
         string line = await heard.Task.WaitAsync(TimeSpan.FromSeconds(10));
         builder.LetItFinish();
         await building;
@@ -567,7 +567,7 @@ public class TheMainWindowWithoutAWindow
 
         Assert.True(window.TheSizeCanBePicked);
 
-        Task making = window.MakeIt();
+        Task making = window.Building.MakeIt();
         await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         // The list is held, and the window was told so.
@@ -595,13 +595,13 @@ public class TheMainWindowWithoutAWindow
         BuilderThatWaits builder = new();
         MakeADisc window = Ready(builder);
 
-        Task first = window.MakeIt();
+        Task first = window.Building.MakeIt();
         await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         Assert.True(window.Work.IsWorking);
         Assert.False(window.CanMakeIt);
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
         builder.LetItFinish();
         await first;
 
@@ -614,7 +614,7 @@ public class TheMainWindowWithoutAWindow
         ImagesThatWork images = new();
         MakeADisc window = Ready(new BuilderThatWorks(), images);
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // The folder is the disc and the image is the same disc as one file.
         // Both, every time: the folder is what somebody checks and the image is
@@ -631,7 +631,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Big Game", 1000));
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // Every disc of a set carries the same label, so a name made from the
         // label alone lands the second disc's image on top of the first and
@@ -650,7 +650,7 @@ public class TheMainWindowWithoutAWindow
 
         Assert.Empty(window.Burning.TheSetToBurn);
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.Equal(
             [@"C:\out\A BIG GAME D1.iso", @"C:\out\A BIG GAME D2.iso", @"C:\out\A BIG GAME D3.iso"],
@@ -665,13 +665,13 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("One", 1000));
         window.Add(AGame("Two", 1000));
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // Three discs that do not continue one another are not a set. The
         // window took any build with more than one disc for one, walked them
         // as "disc 1 of 3, disc 2 of 3", and read the second one back against
         // the first game's folder, which called a perfect disc wrong.
-        Assert.Equal(3, window.Made!.Discs.Count);
+        Assert.Equal(3, window.Building.Made!.Discs.Count);
         Assert.Empty(window.Burning.TheSetToBurn);
     }
 
@@ -683,7 +683,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("Small", 1000));
         window.Add(AGame("Big", 1000));
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.Equal([@"C:\out\Big\Big D1.iso", @"C:\out\Big\Big D2.iso"], window.Burning.TheSetToBurn);
     }
@@ -701,7 +701,7 @@ public class TheMainWindowWithoutAWindow
         window.Work.PropertyChanged += heard686;
         window.Burning.PropertyChanged += heard686;
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
         Assert.Contains(nameof(BurningADisc.TheSetToBurn), told);
 
         told.Clear();
@@ -745,12 +745,12 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = Ready(new BuilderThatWorks(), new ImagesThatRefuse());
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // The staged folder is real and usable; what failed is the one file
         // version of it, and saying so beats saying the build failed.
         Assert.NotNull(window.Work.ItWentWrong);
-        Assert.NotNull(window.Made);
+        Assert.NotNull(window.Building.Made);
     }
 
     [Fact]
@@ -760,10 +760,10 @@ public class TheMainWindowWithoutAWindow
             new BuilderThatWorks(),
             new ImagesThatWork { Worry = "The older file systems were left off" });
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // True of the disc somebody now holds, and it will not be said again.
-        Assert.Equal("The older file systems were left off", window.AboutTheImage);
+        Assert.Equal("The older file systems were left off", window.Building.AboutTheImage);
     }
 
     [Fact]
@@ -771,9 +771,9 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = Ready(new BuilderThatWorks());
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
-        Assert.NotNull(window.Made);
+        Assert.NotNull(window.Building.Made);
         Assert.False(window.Work.IsWorking);
         Assert.Null(window.Work.ItWentWrong);
 
@@ -786,10 +786,10 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = Ready(new BuilderThatRefuses());
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.NotNull(window.Work.ItWentWrong);
-        Assert.Null(window.Made);
+        Assert.Null(window.Building.Made);
         Assert.False(window.Work.IsWorking);
     }
 
@@ -800,7 +800,7 @@ public class TheMainWindowWithoutAWindow
         MakeADisc window = Ready(builder);
 
         using CancellationTokenSource stop = new();
-        Task building = window.MakeIt(stop.Token);
+        Task building = window.Building.MakeIt(stop.Token);
         await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
         stop.Cancel();
         builder.LetItFinish();
@@ -809,7 +809,7 @@ public class TheMainWindowWithoutAWindow
         // Somebody who pressed stop knows why it stopped. Telling them is the
         // program explaining their own decision back to them.
         Assert.Null(window.Work.ItWentWrong);
-        Assert.Null(window.Made);
+        Assert.Null(window.Building.Made);
         Assert.False(window.Work.IsWorking);
     }
 
@@ -818,7 +818,7 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = Ready(new BuilderThatWorks());
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.Equal(string.Empty, window.Work.Doing);
         Assert.Equal(0, window.Work.HowFar);
@@ -954,7 +954,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Game", 1000));
 
-        Task building = window.MakeIt();
+        Task building = window.Building.MakeIt();
         await waits.Started.Task;
         Assert.True(window.Work.IsWorking);
 
@@ -1240,6 +1240,93 @@ public class TheMainWindowWithoutAWindow
     }
 
     [Fact]
+    public async Task Asks_no_drive_while_one_is_building_and_looks_once_it_is_done()
+    {
+        // Found by a planted fault on 10 December 2026, when building moved
+        // into its own area: the look put off while a disc was being made was
+        // only ever tested after a burn, so a build that never took it up
+        // again left the drives as they were before somebody changed a disc.
+        CountedDrives drives = new(ABlankIn("E:"));
+        ABuilderThatHearsADiscMove builder = new() { Drives = drives };
+        MakeADisc window = New(builder: builder, drives: drives);
+        builder.Window = window;
+        window.OutputFolder = @"C:\out";
+        window.Add(AGame("A Game", 1000));
+
+        await window.Building.MakeIt();
+
+        Assert.NotNull(window.Building.Made);
+        Assert.Equal(builder.AskedBeforeTheLook, builder.AskedAfterTheLook);
+        Assert.True(drives.Asked > builder.AskedAfterTheLook, "the look put off during the build never happened");
+    }
+
+    [Fact]
+    public async Task Looks_at_no_drive_after_a_build_when_no_disc_moved()
+    {
+        CountedDrives drives = new(ABlankIn("E:"));
+        ABuilderThatHearsADiscMove builder = new() { Drives = drives, HearsOne = false };
+        MakeADisc window = New(builder: builder, drives: drives);
+        window.OutputFolder = @"C:\out";
+        window.Add(AGame("A Game", 1000));
+
+        await window.Building.MakeIt();
+
+        Assert.NotNull(window.Building.Made);
+        Assert.Equal(builder.AskedAfterTheLook, drives.Asked);
+    }
+
+    [Fact]
+    public async Task A_build_starting_says_the_last_one_is_gone()
+    {
+        // Found by a planted fault on 10 December 2026, when building moved
+        // into its own area: what was made was only ever listened for at the
+        // end, so a build that began without saying the last one was gone left
+        // the window offering the old discs under a bar that had started again.
+        MakeADisc window = New();
+        window.OutputFolder = @"C:\out";
+        window.Add(AGame("A Game", 1000));
+        await window.Building.MakeIt();
+        Assert.NotNull(window.Building.Made);
+
+        List<bool> heard = [];
+        window.Building.PropertyChanged += (_, about) =>
+        {
+            if (about.PropertyName == nameof(BuildingTheDisc.Made) && window.Work.IsWorking)
+            {
+                lock (heard)
+                {
+                    heard.Add(window.Building.Made is null);
+                }
+            }
+        };
+
+        await window.Building.MakeIt();
+
+        lock (heard)
+        {
+            Assert.Contains(true, heard);
+        }
+    }
+
+    [Fact]
+    public async Task A_window_holding_only_what_was_built_still_has_something_on_it()
+    {
+        // Found by a planted fault on 10 December 2026: what was built counts
+        // as something to lose, and no test held a window with that alone.
+        MakeADisc window = New();
+        window.OutputFolder = @"C:\out";
+        window.Add(AGame("A Game", 1000));
+        await window.Building.MakeIt();
+        Assert.NotNull(window.Building.Made);
+
+        window.Remove(window.Games[0]);
+        window.Label = string.Empty;
+
+        Assert.NotNull(window.Building.Made);
+        Assert.True(window.HasAnythingOnIt);
+    }
+
+    [Fact]
     public async Task Looks_at_no_drive_after_a_burn_when_no_disc_moved()
     {
         CountedDrives drives = new(ABlankIn("E:"));
@@ -1303,7 +1390,7 @@ public class TheMainWindowWithoutAWindow
             }
         };
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         lock (heard)
         {
@@ -1352,7 +1439,7 @@ public class TheMainWindowWithoutAWindow
 
         // The discs this line was about are about to be built again, so it
         // goes the way the drive's note goes, and says so.
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
         Assert.Null(window.Burning.HowTheDiscCameOut);
@@ -1410,7 +1497,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Label = "A Game";
         window.Add(AGame("A Game", 1000));
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         await window.Burning.BurnIt(@"C:\out\A Game D2.iso", NeverAsked, NeverAskedAboutErasing, Closes);
 
@@ -1773,7 +1860,7 @@ public class TheMainWindowWithoutAWindow
 
         // Said after every burn, not only the bad ones: a quiet drive and a
         // listener that never worked look the same on screen.
-        Assert.NotNull(window.AboutTheImage);
+        Assert.NotNull(window.Building.AboutTheImage);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -1877,11 +1964,11 @@ public class TheMainWindowWithoutAWindow
         ImagesThatWork images = new();
         MakeADisc window = Ready(new BuilderThatWorks(), images);
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
         Assert.Equal([false], images.Older);
 
         window.LegacyFileSystems = true;
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // The checkbox is the whole of this option: nothing else in the
         // program reads it, and an image made without the flag is readable on
@@ -2501,7 +2588,7 @@ public class TheMainWindowWithoutAWindow
             }
         };
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         lock (heard)
         {
@@ -2661,7 +2748,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Game", 1000));
 
-        Task building = window.MakeIt();
+        Task building = window.Building.MakeIt();
         await waits.Started.Task;
 
         await window.Burning.BurnIt(
@@ -3919,14 +4006,14 @@ public class TheMainWindowWithoutAWindow
     {
         MakeADisc window = Ready(new BuilderThatWorks());
 
-        await window.MakeIt();
-        Assert.NotNull(window.Made);
+        await window.Building.MakeIt();
+        Assert.NotNull(window.Building.Made);
 
         window.StartAgain();
 
         // Left lying about, the last build's discs are what the burn button
         // would reach for next.
-        Assert.Null(window.Made);
+        Assert.Null(window.Building.Made);
         Assert.Empty(window.Burning.TheImages);
         Assert.Null(window.Burning.HowTheSetWent);
         Assert.Null(window.Burning.HowTheDiscCameOut);
@@ -3939,7 +4026,7 @@ public class TheMainWindowWithoutAWindow
         BuilderThatWaits builder = new();
         MakeADisc window = Ready(builder);
 
-        Task building = window.MakeIt();
+        Task building = window.Building.MakeIt();
 
         // Bounded on purpose. Nothing completes this when the build never
         // starts, and a fault that left CanMakeIt false did exactly that:
@@ -4006,7 +4093,7 @@ public class TheMainWindowWithoutAWindow
         window.Add(AGame("A Game", 1000));
         window.OutputFolder = @"C:\out";
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         // Previewing writes real files into a folder a build may be writing
         // into at that moment.
@@ -4114,7 +4201,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
 
         // Heard on one thread, in order, the way the window hears it.
-        await OnTheWindowsThread.Run(() => window.MakeIt());
+        await OnTheWindowsThread.Run(() => window.Building.MakeIt());
 
         // It says so before the first step reports anything, because a
         // builder takes a moment to get going and a window saying nothing is
@@ -4600,7 +4687,7 @@ public class TheMainWindowWithoutAWindow
         window.OutputFolder = @"C:\out";
         window.Add(AGame("A Game", 1000));
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         return window;
     }
@@ -4712,6 +4799,36 @@ public class TheMainWindowWithoutAWindow
             AskedAfterTheLook = Drives.Asked;
 
             return new BurnedDisc(onto.Drive, 47, 16, true);
+        }
+    }
+
+    /// <summary>A build during which Windows says a device changed, as a tray moving does.</summary>
+    private sealed class ABuilderThatHearsADiscMove : IBuildDiscs
+    {
+        internal MakeADisc? Window { get; set; }
+
+        internal CountedDrives? Drives { get; init; }
+
+        internal bool HearsOne { get; init; } = true;
+
+        internal int AskedBeforeTheLook { get; private set; }
+
+        internal int AskedAfterTheLook { get; private set; }
+
+        public async Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            AskedBeforeTheLook = Drives!.Asked;
+
+            if (HearsOne)
+            {
+                await Window!.InTheDrives.LookAtTheDrives();
+            }
+
+            AskedAfterTheLook = Drives.Asked;
+
+            return new BuiltDiscs([new BuiltDisc(project.Label, 1, 1, outputFolder, 1000)]);
         }
     }
 
@@ -5579,7 +5696,7 @@ public class TheMainWindowWithoutAWindow
 
         window.OutputFolder = @"C:\out";
         window.Add(AGame("One", 500));
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         await window.Burning.BurnIt(
             @"C:\out\ONE.iso",
@@ -5603,7 +5720,7 @@ public class TheMainWindowWithoutAWindow
 
         window.OutputFolder = @"C:\out";
         window.Add(AGame("One", 500));
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         bool asked = false;
 

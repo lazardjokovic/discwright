@@ -159,6 +159,29 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 Tell(nameof(WhichFontTheMenuWears));
                 Look.TheFontFileChanged();
             });
+        Building = new BuildingTheDisc(
+            machine.Builder,
+            machine.Images,
+            machine.Disk,
+            machine.Remover,
+            Work,
+            () => CanMakeIt,
+            AChosenFileIsGone,
+            AsAProject,
+            () => Medium,
+            () => OutputFolder,
+            () => Label,
+            () => Options.LegacyFileSystems,
+            () => _games.Select(game => game.Name),
+            Started,
+            () =>
+            {
+                // Made just below, and never asked before a build, which
+                // needs a window that is open.
+                Burning!.ForgetHowTheLastBurnWent();
+                HowTheSaveWent = null;
+            },
+            InTheDrives.LookAgainIfADiscMovedMeanwhile);
         Burning = new BurningADisc(
             machine.Burner,
             machine.Disk,
@@ -175,11 +198,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Work,
             () => Label,
             () => OutputFolder,
-            () => Made,
+            () => Building.Made,
             () => InTheDrives.TheDrive,
             Say,
             Started,
-            TheDriveSaidAboutTheImage,
+            Building.TheDriveSaidAboutTheImage,
             Blanks.ABlankWasUsed,
             InTheDrives.JustWrittenTo,
             InTheDrives.LookAgainIfADiscMovedMeanwhile);
@@ -243,12 +266,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     public BurningADisc Burning { get; }
 
-    /// <summary>What the drive said about its own reporting, for the line under the bar.</summary>
-    private void TheDriveSaidAboutTheImage(string? said)
-    {
-        AboutTheImage = said;
-        Tell(nameof(AboutTheImage));
-    }
+    /// <summary>
+    /// Building one disc or a set, and stopping it. An area of its own; see
+    /// <see cref="BuildingTheDisc"/>.
+    /// </summary>
+    public BuildingTheDisc Building { get; }
 
     /// <summary>
     /// What the screen says when an erase starts or stops: every button a
@@ -1283,193 +1305,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         set => Switch(Options with { StartHere = value });
     }
 
-    /// <summary>What the last build produced, or null when none has.</summary>
-    public BuiltDiscs? Made { get; private set; }
-
-    /// <summary>
-    /// Something the image had to say that did not stop it, or null.
-    /// </summary>
-    public string? AboutTheImage { get; private set; }
-
-    /// <summary>
-    /// Whether the disc folders of what was just built are still there. Not
-    /// after a build that kept only its images.
-    /// </summary>
-    public bool TheDiscFoldersWereKept { get; private set; } = true;
-
-    /// <summary>
-    /// What to tell somebody when a build has finished, and the folder to
-    /// offer to open, or nothing when nothing was built.
-    /// </summary>
-    /// <remarks>
-    /// Worded here so a test can read it. It named the disc folder whatever
-    /// had become of it, and offered to open a folder that a build keeping
-    /// only its image had just deleted.
-    /// </remarks>
-    public (string Words, string Folder)? WhatToSayOfWhatWasMade()
-    {
-        if (Made is not { Discs.Count: > 0 } made)
-        {
-            return null;
-        }
-
-        string disc = made.Discs[0].Folder;
-        string beside = System.IO.Path.GetDirectoryName(disc) ?? disc;
-        bool one = made.Discs.Count == 1;
-
-        if (!TheDiscFoldersWereKept)
-        {
-            return (one ? "The disc image is ready in:" : $"All {made.Discs.Count} disc images are ready in:", beside);
-        }
-
-        return one
-            ? ("The disc is ready in:", disc)
-            : ($"All {made.Discs.Count} discs are ready in:", beside);
-    }
-
-    /// <summary>
-    /// Deletes the disc folders of a build whose images are all made.
-    /// </summary>
-    /// <remarks>
-    /// A folder that will not go is not a failed build. The image is made
-    /// and is what was asked for, so the folder is left and a line says so,
-    /// in words that name it and say what to do.
-    /// </remarks>
-    private async Task LeaveOnlyTheImages(BuiltDiscs made)
-    {
-        if (_machine.Remover is not IRemoveADiscFolder remover)
-        {
-            return;
-        }
-
-        Work.Doing = "Deleting the disc folder";
-        Work.Tell(nameof(TheWork.Doing));
-
-        List<string> stayed = [];
-
-        // On the pool: sixty gigabytes of files take a while to delete, and
-        // this is the thread the window is drawn on.
-        await Task.Run(() =>
-        {
-            foreach (BuiltDisc disc in made.Discs)
-            {
-                try
-                {
-                    remover.Remove(disc.Folder);
-                }
-                catch (Exception held) when (held is System.IO.IOException or UnauthorizedAccessException)
-                {
-                    stayed.Add(disc.Folder);
-                }
-            }
-        });
-
-        TheDiscFoldersWereKept = stayed.Count > 0;
-
-        if (stayed.Count > 0)
-        {
-            string left = stayed.Count == 1
-                ? $"The image is made, but {stayed[0]} could not be deleted because something has it open. "
-                    + "Close whatever is using it and delete the folder by hand."
-                : $"The images are made, but {stayed.Count} disc folders could not be deleted because something "
-                    + $"has them open, {stayed[0]} among them. Close whatever is using them and delete them by hand.";
-
-            AboutTheImage = AboutTheImage is null ? left : AboutTheImage + " " + left;
-            Tell(nameof(AboutTheImage));
-        }
-
-        Tell(nameof(TheDiscFoldersWereKept));
-    }
-
-    /// <summary>
-    /// Deletes what an earlier build left in this folder that this build did
-    /// not write over: the discs of a longer set, the set that games now
-    /// given a disc each used to share, and the folders of games that now
-    /// share a set.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The window asks before a build over an earlier one and says building
-    /// deletes it. It did so only by writing over it, so whatever the new
-    /// build did not happen to write stayed: a set of five rebuilt as three
-    /// kept discs four and five, with their images, and looked like a set of
-    /// five to anybody who opened the folder.
-    /// </para>
-    /// <para>
-    /// After this build and never before it. A build that is stopped or
-    /// fails leaves the earlier one as it was, wherever it had not yet
-    /// written.
-    /// </para>
-    /// <para>
-    /// Something that will not go is not a failed build. The discs are made,
-    /// and a line names what stayed and says what to do about it.
-    /// </para>
-    /// </remarks>
-    private async Task ClearAwayWhatWasNotReplaced(WhatAnEarlierBuildLeft before, BuiltDiscs made)
-    {
-        WhatAnEarlierBuildLeft left = before.NotAmong(
-            made.Discs.Select(disc => disc.Folder), made.Discs.Select(TheImageOf.That));
-
-        if (!left.IsThere || _machine.Remover is not IRemoveADiscFolder remover)
-        {
-            return;
-        }
-
-        Work.Doing = "Deleting what the earlier build left";
-        Work.Tell(nameof(TheWork.Doing));
-
-        List<string> stayed = [];
-
-        // On the pool, as every deleting here is: a disc folder is gigabytes.
-        await Task.Run(() =>
-        {
-            foreach (string image in left.Images)
-            {
-                try
-                {
-                    remover.RemoveTheImage(image);
-                }
-                catch (Exception held) when (held is System.IO.IOException or UnauthorizedAccessException)
-                {
-                    stayed.Add(image);
-                }
-            }
-
-            foreach (string folder in left.Folders)
-            {
-                try
-                {
-                    remover.Remove(folder);
-                }
-                catch (Exception held) when (held is System.IO.IOException or UnauthorizedAccessException)
-                {
-                    stayed.Add(folder);
-                }
-            }
-
-            // A folder made for one game's discs, when nothing is left in
-            // it. One this build wrote into is not empty, and stays.
-            foreach (string above in left.OfOneGame)
-            {
-                remover.RemoveIfEmpty(above);
-            }
-        });
-
-        if (stayed.Count == 0)
-        {
-            return;
-        }
-
-        string says = stayed.Count == 1
-            ? $"An earlier build left {stayed[0]}, which could not be deleted because something has it open. "
-                + "Close whatever is using it and delete it by hand."
-            : $"An earlier build left {stayed.Count} things that could not be deleted because something has them "
-                + $"open, {stayed[0]} among them. Close whatever is using them and delete them by hand.";
-
-        AboutTheImage = AboutTheImage is null ? says : AboutTheImage + " " + says;
-        Tell(nameof(AboutTheImage));
-    }
-
     /// <summary>
     /// Makes the discs.
     /// </summary>
@@ -1545,310 +1380,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         }
 
         return null;
-    }
-
-    // What stops the build that is running, or nothing while none is.
-    private CancellationTokenSource? _stopping;
-
-    /// <summary>
-    /// Whether a build is running that can be stopped. The window shows Stop
-    /// in place of Build it while this is so.
-    /// </summary>
-    /// <remarks>
-    /// Only a build. A burn has its own way of being given up, at the drive,
-    /// and stopping one half way leaves a disc that is spent.
-    /// </remarks>
-    public bool CanStopTheBuild => _stopping is { IsCancellationRequested: false };
-
-    /// <summary>How the last stop went: what it took away, or what it could not. Null when nothing was stopped.</summary>
-    public string? HowTheStopWent { get; private set; }
-
-    /// <summary>
-    /// What stopping the build would lose, asked before it is stopped.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// The owner, 21 November 2026, forty minutes into a build with a game
-    /// of 150 GB in it: "should there be a way to stop the build? That
-    /// would of course delete everything that was created, with the
-    /// previous warning, and if the user clicks yes the build stops and
-    /// everything that was built is deleted." There was no way at all:
-    /// the builder had always known how to stop when told, and nothing on
-    /// the window ever told it.
-    /// </para>
-    /// <para>
-    /// The likely answer is to stop, because that is what was just pressed.
-    /// Shutting the question is the other answer, so a press that was a
-    /// mistake costs nothing.
-    /// </para>
-    /// </remarks>
-    public AQuestion? WhatStoppingWouldLose() =>
-        CanStopTheBuild
-            ? new AQuestion(
-                "Stop the build, and delete what it has made so far?",
-                "The disc folders and images this build has written are deleted, because a disc stopped part way "
-                    + "is not a disc and looks like one. It cannot be picked up where it left off. Your games "
-                    + "are not touched, and neither is anything else in the folder.",
-                "Stop the build",
-                "Keep building")
-            : null;
-
-    /// <summary>
-    /// Stops the build that is running. What it had written is taken away
-    /// as it stops, and <see cref="HowTheStopWent"/> says how that went.
-    /// </summary>
-    public void StopTheBuild()
-    {
-        if (!CanStopTheBuild)
-        {
-            return;
-        }
-
-        _stopping!.Cancel();
-
-        lock (Work.OneAtATime)
-        {
-            Work.Doing = "Stopping, and deleting what was built";
-        }
-
-        Work.Tell(nameof(TheWork.Doing));
-        Tell(nameof(CanStopTheBuild));
-    }
-
-    public async Task MakeIt(CancellationToken ct = default)
-    {
-        // CanMakeIt is already false while a build is running, so this is the
-        // whole of the guard. Saying it twice was two things to keep in step.
-        if (!CanMakeIt)
-        {
-            return;
-        }
-
-        // Before anything starts, so a file moved since it was chosen is
-        // named rather than met half way through a build.
-        if (AChosenFileIsGone() is Refusal gone)
-        {
-            Work.ItWentWrong = gone;
-            Work.Tell(nameof(TheWork.ItWentWrong));
-            return;
-        }
-
-        Work.IsWorking = true;
-        Made = null;
-        Work.ItWentWrong = null;
-        AboutTheImage = null;
-        TheDiscFoldersWereKept = true;
-
-        // The line about the last burn is about discs this build is about to
-        // replace, so it goes with the drive's note rather than staying under
-        // a bar that has started again. The saved line goes the same way: the
-        // build writes the same file again, so the sentence about the old
-        // save is about to stop being the story.
-        Burning.ForgetHowTheLastBurnWent();
-        HowTheSaveWent = null;
-        HowTheStopWent = null;
-        Work.HowFar = 0;
-        Work.Doing = "Starting";
-
-        // Stopped by the Stop button, or by whoever called this and wants
-        // it stopped: either is a stop.
-        using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        _stopping = stopping;
-        ct = stopping.Token;
-
-        // What the image step has begun, and what the builder finished, for
-        // a stop that comes after the folders are built.
-        List<string> imagesBegun = [];
-        BuiltDiscs? built = null;
-
-        Started();
-        Tell(nameof(CanStopTheBuild));
-        Tell(nameof(HowTheStopWent));
-
-        Progress<BuildProgress> saying = new(step =>
-        {
-            // A report can be in flight on another thread while the build
-            // finishes. Looking at whether it is still running and then writing
-            // afterwards is two steps, and the end can happen between them,
-            // which leaves a finished build showing a bar stuck halfway. So the
-            // looking and the writing happen together.
-            bool worth;
-
-            lock (Work.OneAtATime)
-            {
-                worth = Work.IsWorking;
-
-                if (worth)
-                {
-                    Work.Doing = step.ToString();
-                    Work.HowFar = step.OfSteps == 0 ? 0 : (double)step.Step / step.OfSteps;
-                }
-            }
-
-            // Outside the lock: whoever is listening is not this class's
-            // business, and a window that took a while to redraw would hold up
-            // the build.
-            if (worth)
-            {
-                Work.Tell(nameof(TheWork.Doing));
-                Work.Tell(nameof(TheWork.HowFar));
-            }
-        });
-
-        // Read on this thread, before the pool gets involved: the window's
-        // thread is free while the build runs, so these can change mid-build,
-        // and the build must be of what was on the window at the press.
-        DiscProject project = AsAProject();
-        Medium medium = Medium;
-        string into = OutputFolder;
-
-        // Looked for before anything is written, because afterwards this
-        // build's own discs are there too and nothing tells the two apart.
-        WhatAnEarlierBuildLeft before = WhatAnEarlierBuildLeft.In(
-            _machine.Disk, into, project.Label, project.Games.Select(game => game.Name));
-
-        try
-        {
-            // On the pool, not on this thread. The staging copy is
-            // synchronous by design, and this is the thread the window is
-            // drawn on: run here, pressing Build froze the window for the
-            // whole copy, "Starting" was set and never painted, and the
-            // first thing anybody saw was the image writer's report seconds
-            // later, watched on 2026-11-09. The reports still land on this
-            // thread, because the Progress above was made on it.
-            switch (await Task.Run(() => _machine.Builder.Build(project, medium, into, saying, ct), CancellationToken.None))
-            {
-                case Outcome<BuiltDiscs>.Ok(BuiltDiscs made):
-                    built = made;
-
-                    // The folder is the disc and the image is the same disc as
-                    // one file. Both, every time, because the folder is what
-                    // somebody checks and the image is what they burn, and
-                    // having to ask for the second one is a step nobody wants.
-                    Work.ItWentWrong = await Images(made, imagesBegun, ct);
-                    Made = made;
-
-                    // Only once every image is made, and only then: a
-                    // folder deleted before its image was written would be
-                    // a build that left nothing.
-                    if (Work.ItWentWrong is null && project.Options.OnlyTheImage)
-                    {
-                        await LeaveOnlyTheImages(made);
-                    }
-
-                    // Only once this build is whole. Until then the earlier
-                    // one is the only finished disc there is.
-                    if (Work.ItWentWrong is null)
-                    {
-                        await ClearAwayWhatWasNotReplaced(before, made);
-                    }
-
-                    break;
-
-                case Outcome<BuiltDiscs>.No stopped:
-                    Work.ItWentWrong = stopped.Refusal;
-                    break;
-            }
-        }
-        catch (OperationCanceledException stopped)
-        {
-            // Not a failure. But what it had written is not a disc, so it
-            // goes, and the line under the bar says that it went: somebody
-            // who pressed stop knows why it stopped and not what became of
-            // forty minutes of copying.
-            List<string> stayed = [.. (stopped as ABuildThatWasStopped)?.LeftBehind ?? []];
-
-            if (built is not null)
-            {
-                stayed.AddRange(await TakeAwayWhatWasBuilt(built, imagesBegun, into));
-            }
-
-            // Nothing was made: Made was emptied when the build began, and
-            // is only filled once every image is written.
-            HowTheStopWent = stayed.Count == 0
-                ? "The build was stopped, and what it had written was deleted."
-                : "The build was stopped. Something has these open, so they could not be deleted: "
-                    + string.Join(", ", stayed) + ".";
-        }
-        finally
-        {
-            _stopping = null;
-
-            lock (Work.OneAtATime)
-            {
-                Work.IsWorking = false;
-                Work.Doing = string.Empty;
-                Work.HowFar = 0;
-            }
-
-            Started();
-            Tell(nameof(CanStopTheBuild));
-            Tell(nameof(HowTheStopWent));
-            Tell(nameof(Made));
-            await InTheDrives.LookAgainIfADiscMovedMeanwhile();
-        }
-    }
-
-    /// <summary>
-    /// Takes away the disc folders a stopped build had finished and the
-    /// images it had begun, for a stop that came while the images were
-    /// being written. Says which it could not.
-    /// </summary>
-    /// <remarks>
-    /// The project file stays. It is the recipe and not the disc, it is
-    /// small, and it is how somebody builds the same thing again.
-    /// </remarks>
-    private async Task<List<string>> TakeAwayWhatWasBuilt(BuiltDiscs built, List<string> images, string into)
-    {
-        List<string> stayed = [];
-
-        if (_machine.Remover is not IRemoveADiscFolder remover)
-        {
-            return stayed;
-        }
-
-        // On the pool: a disc folder of sixty gigabytes takes a while to
-        // delete, and this is the thread the window is drawn on.
-        await Task.Run(() =>
-        {
-            foreach (string image in images)
-            {
-                try
-                {
-                    remover.RemoveTheImage(image);
-                }
-                catch (Exception held) when (held is System.IO.IOException or UnauthorizedAccessException)
-                {
-                    stayed.Add(image);
-                }
-            }
-
-            foreach (BuiltDisc disc in built.Discs)
-            {
-                try
-                {
-                    remover.Remove(disc.Folder);
-                }
-                catch (Exception held) when (held is System.IO.IOException or UnauthorizedAccessException)
-                {
-                    stayed.Add(disc.Folder);
-                }
-            }
-
-            // A folder made for one game's discs, when nothing is left in it.
-            foreach (string above in built.Discs
-                         .Select(disc => System.IO.Path.GetDirectoryName(disc.Folder))
-                         .Where(above => above is not null
-                                         && !string.Equals(
-                                             above.TrimEnd((char)92), into.TrimEnd((char)92), StringComparison.OrdinalIgnoreCase))
-                         .Distinct(StringComparer.OrdinalIgnoreCase)
-                         .Cast<string>())
-            {
-                remover.RemoveIfEmpty(above);
-            }
-        });
-
-        return stayed;
     }
 
     /// <summary>Whether pressing Delete would take anything off.</summary>
@@ -2206,35 +1737,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
             "Cancel");
     }
 
-    public AQuestion? WhatBuildingHereReplaces()
-    {
-        if (!CanMakeIt)
-        {
-            return null;
-        }
-
-        // Wherever an earlier build of these games may have put them: at
-        // the top, and in a folder for each game. All of it goes when this
-        // build is made, so all of it is counted here.
-        WhatAnEarlierBuildLeft there = WhatAnEarlierBuildLeft.In(
-            _machine.Disk, OutputFolder, Label, _games.Select(game => game.Name));
-
-        if (!there.IsThere)
-        {
-            return null;
-        }
-
-        bool one = there.Folders.Count + there.Images.Count == 1;
-
-        return new AQuestion(
-            "Build over the disc that is already in this folder?",
-            $"{OutputFolder} holds {there.InWords} from an earlier build. Building here deletes "
-                + (one ? "it" : "them")
-                + " and makes the disc again. To keep the earlier one, cancel and choose another folder.",
-            "Build over it",
-            "Cancel");
-    }
-
     /// <summary>
     /// Whether there is anything on this screen worth losing.
     /// </summary>
@@ -2254,7 +1756,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </para>
     /// </remarks>
     public bool HasAnythingOnIt =>
-        _games.Count > 0 || Label.Length > 0 || Made is not null || Artwork.Current is not null
+        _games.Count > 0 || Label.Length > 0 || Building.Made is not null || Artwork.Current is not null
         || MusicAndExtras.Manual is not null || MusicAndExtras.ExtrasFolder is not null || MusicAndExtras.Music is not null
         || MusicAndExtras.MoveSound is not null || MusicAndExtras.PressSound is not null
         || _loose.Count > 0
@@ -2392,8 +1894,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             OutputFolder = string.Empty;
         }
 
-        Made = null;
-        AboutTheImage = null;
+        Building.ForgetWhatWasMade();
         Work.ItWentWrong = null;
         Burning.ForgetHowTheLastBurnWent();
         HowTheSaveWent = null;
@@ -2407,9 +1908,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Work.Tell(nameof(TheWork.ItWentWrong));
 
         // In the order they were always said, each by whoever holds it.
-        Tell(nameof(Made));
+        Building.TellWhatWasMade();
         Burning.TellTheSet();
-        Tell(nameof(AboutTheImage));
+        Building.TellAboutTheImage();
         Burning.TellHowTheDiscAndTheSetCameOut();
         Tell(nameof(HowTheSaveWent));
         Tell(nameof(WhatDidNotComeBack));
@@ -3668,74 +3169,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Reconsider();
     }
 
-    /// <summary>
-    /// Makes an image of each disc that was built, and says what went wrong if
-    /// anything did.
-    /// </summary>
-    /// <remarks>
-    /// A worry from the image is kept, because the thing it has to say, that
-    /// the older file systems were left off, is true of the disc somebody now
-    /// holds and will not be said again.
-    /// </remarks>
-    private async Task<Refusal?> Images(BuiltDiscs made, List<string> begun, CancellationToken ct)
-    {
-        foreach (BuiltDisc disc in made.Discs)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            Progress<ImageProgress> saying = new(step =>
-            {
-                bool worth;
-
-                lock (Work.OneAtATime)
-                {
-                    worth = Work.IsWorking;
-
-                    if (worth)
-                    {
-                        Work.Doing = TheImageOf.BeingWritten(disc, step);
-                        Work.HowFar = step.HowFar;
-                    }
-                }
-
-                if (worth)
-                {
-                    Work.Tell(nameof(TheWork.Doing));
-                    Work.Tell(nameof(TheWork.HowFar));
-                }
-            });
-
-            string image = TheImageOf.That(disc);
-
-            // Begun before it is made, so a stop in the middle of this one
-            // takes it away with the ones that were finished.
-            begun.Add(image);
-
-            Outcome<MadeImage> one = await _machine.Images.Make(
-                disc.Folder,
-                image,
-                disc.Label,
-                Options.LegacyFileSystems,
-                disc.Number,
-                disc.OfDiscs,
-                saying,
-                ct);
-
-            if (one is Outcome<MadeImage>.No stopped)
-            {
-                return stopped.Refusal;
-            }
-
-            if (((Outcome<MadeImage>.Ok)one).Value.Worry is string worry)
-            {
-                AboutTheImage = worry;
-                Tell(nameof(AboutTheImage));
-            }
-        }
-
-        return null;
-    }
-
     private void Started()
     {
         Erasing.TellCanErase();
@@ -3751,7 +3184,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         TellHowTheOrderCanChange();
         Work.Tell(nameof(TheWork.Doing));
         Work.Tell(nameof(TheWork.HowFar));
-        Tell(nameof(Made));
+        Building.TellWhatWasMade();
         Burning.TellTheSet();
         Work.Tell(nameof(TheWork.ItWentWrong));
         Tell(nameof(CanMakeIt));
@@ -3764,7 +3197,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // it on screen underneath a bar that had gone back to nothing.
         //
         // Found by the walk, once it could press Make and Burn.
-        Tell(nameof(AboutTheImage));
+        Building.TellAboutTheImage();
 
         // And the line about the last burn, which every start clears and
         // every end settles.

@@ -167,7 +167,7 @@ public class WalkingThroughASet
             ThreeImages, OnlyOneDrive, NeverErases, Closes, AlwaysAnother, NeverAsksToCarryOn);
         Assert.NotNull(window.Burning.HowTheSetWent);
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         Assert.Null(window.Burning.HowTheSetWent);
         Assert.Equal(string.Empty, window.Burning.HowTheBurnWent);
@@ -1108,7 +1108,7 @@ public class WalkingThroughASet
         window.Add(AGame("A Big Game"));
         window.Label = "A SET";
 
-        await window.MakeIt();
+        await window.Building.MakeIt();
 
         return window;
     }

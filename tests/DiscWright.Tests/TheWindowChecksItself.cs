@@ -599,7 +599,7 @@ public class TheWindowChecksItself
             // The four buttons the walk could not press, and the reason it
             // could not was the machine under it rather than the walk itself.
             // Every one of them decides something and has to say so.
-            25 => new("make the discs", desk => desk.Screen.MakeIt().GetAwaiter().GetResult()),
+            25 => new("make the discs", desk => desk.Screen.Building.MakeIt().GetAwaiter().GetResult()),
 
             26 => new("burn whatever there is to burn", desk => desk.BurnOne()),
 

@@ -1004,9 +1004,9 @@ public partial class MainWindow : Window
     /// </summary>
     private void StopTheBuild(object sender, RoutedEventArgs e)
     {
-        if (_screen.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))
+        if (_screen.Building.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))
         {
-            _screen.StopTheBuild();
+            _screen.Building.StopTheBuild();
         }
     }
 
@@ -1026,14 +1026,14 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_screen.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))
+        if (_screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))
         {
             return;
         }
 
         try
         {
-            await _screen.MakeIt();
+            await _screen.Building.MakeIt();
         }
         catch (Exception wrong)
         {
@@ -1053,7 +1053,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_screen.Made is BuiltDiscs made)
+        if (_screen.Building.Made is BuiltDiscs made)
         {
             Say(made);
         }
@@ -1679,7 +1679,7 @@ public partial class MainWindow : Window
     {
         // The words and the folder are the screen's, which knows whether
         // the disc folder is still there to be opened.
-        if (_screen.WhatToSayOfWhatWasMade() is not (string words, string folder))
+        if (_screen.Building.WhatToSayOfWhatWasMade() is not (string words, string folder))
         {
             return;
         }

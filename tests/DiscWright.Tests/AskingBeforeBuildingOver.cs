@@ -153,7 +153,7 @@ public class AskingBeforeBuildingOver
         MakeADisc screen = TheScreen(new ADisk(Out));
 
         Assert.True(screen.CanMakeIt, screen.WhyNot?.ToString());
-        Assert.Null(screen.WhatBuildingHereReplaces());
+        Assert.Null(screen.Building.WhatBuildingHereReplaces());
     }
 
     [Fact]
@@ -161,7 +161,7 @@ public class AskingBeforeBuildingOver
     {
         MakeADisc screen = TheScreen(new ADisk(Out) { Folders = { "disc" }, Files = { "HOLLOW KNIGHT.iso" } });
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatBuildingHereReplaces());
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Building.WhatBuildingHereReplaces());
 
         Assert.Equal("Build over the disc that is already in this folder?", asked.Headline);
         Assert.Contains(Out, asked.Because, StringComparison.Ordinal);
@@ -180,7 +180,7 @@ public class AskingBeforeBuildingOver
     {
         MakeADisc screen = TheScreen(new ADisk(Out) { Folders = { "disc" } });
 
-        Assert.Contains("deletes it and", screen.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
+        Assert.Contains("deletes it and", screen.Building.WhatBuildingHereReplaces()!.Because, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public class AskingBeforeBuildingOver
         // image is not this build's to write over, and is not counted.
         MakeADisc screen = TheScreen(new ADisk(Out) { Folders = { "disc" }, Files = { "ANOTHER GAME.iso" } });
 
-        string because = screen.WhatBuildingHereReplaces()!.Because;
+        string because = screen.Building.WhatBuildingHereReplaces()!.Because;
 
         Assert.Contains("holds a disc folder from", because, StringComparison.Ordinal);
     }
@@ -202,7 +202,7 @@ public class AskingBeforeBuildingOver
         screen.Label = string.Empty;
 
         Assert.False(screen.CanMakeIt);
-        Assert.Null(screen.WhatBuildingHereReplaces());
+        Assert.Null(screen.Building.WhatBuildingHereReplaces());
     }
 
     [Fact]
@@ -214,10 +214,10 @@ public class AskingBeforeBuildingOver
         screen.PropertyChanged += heard212;
         screen.Work.PropertyChanged += heard212;
 
-        _ = screen.WhatBuildingHereReplaces();
+        _ = screen.Building.WhatBuildingHereReplaces();
 
         Assert.Empty(told);
-        Assert.Null(screen.Made);
+        Assert.Null(screen.Building.Made);
         Assert.False(screen.Work.IsWorking);
     }
 
@@ -234,9 +234,9 @@ public class AskingBeforeBuildingOver
         handler = handler[..handler.IndexOf("private async void BurnIt(", StringComparison.Ordinal)];
 
         int asks = handler.IndexOf(
-            "if (_screen.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))",
+            "if (_screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))",
             StringComparison.Ordinal);
-        int builds = handler.IndexOf("await _screen.MakeIt();", StringComparison.Ordinal);
+        int builds = handler.IndexOf("await _screen.Building.MakeIt();", StringComparison.Ordinal);
 
         Assert.True(asks >= 0, "The handler does not ask.");
         Assert.True(builds > asks, "The handler builds before it asks.");

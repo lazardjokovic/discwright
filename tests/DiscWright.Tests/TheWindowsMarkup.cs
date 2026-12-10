@@ -883,11 +883,11 @@ public class TheWindowsMarkup
             .Descendants(Xaml + "TextBlock")
             .Single(each => IdOf(each) == "AboutTheImage");
 
-        Assert.Equal("{Binding AboutTheImage}", (string?)said.Attribute("Text"));
+        Assert.Equal("{Binding Building.AboutTheImage}", (string?)said.Attribute("Text"));
         Assert.Equal("{StaticResource Aside}", (string?)said.Attribute("Style"));
 
         Assert.Equal(
-            "{Binding AboutTheImage, Converter={StaticResource WhenAnything}}",
+            "{Binding Building.AboutTheImage, Converter={StaticResource WhenAnything}}",
             (string?)said.Attribute("Visibility"));
     }
 

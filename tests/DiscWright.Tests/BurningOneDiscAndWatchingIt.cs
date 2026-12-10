@@ -147,7 +147,7 @@ public class BurningOneDiscAndWatchingIt
         BlanksOnPaper kept = new("CD=4;DVD5=3;BD25=1");
         AWindowWatched watched = new(blanks: kept);
 
-        await watched.Window.MakeIt();
+        await watched.Window.Building.MakeIt();
 
         Assert.Equal("CD=4;DVD5=3;BD25=1", kept.Text);
         Assert.Equal(0, kept.TimesKept);
@@ -242,8 +242,8 @@ public class BurningOneDiscAndWatchingIt
         // Said every time, even when it worked, because a drive that would not
         // take a listener and a drive that took one and said nothing both
         // leave a bar that never moved, and they are different faults.
-        Assert.Contains(nameof(MakeADisc.AboutTheImage), watched.WhatWasAnnounced());
-        Assert.Contains("reported", watched.Window.AboutTheImage ?? string.Empty, StringComparison.Ordinal);
+        Assert.Contains(nameof(BuildingTheDisc.AboutTheImage), watched.WhatWasAnnounced());
+        Assert.Contains("reported", watched.Window.Building.AboutTheImage ?? string.Empty, StringComparison.Ordinal);
 
         // And said as the writing finishes, not at the end of the whole job.
         // The end of a burn is not the end of a burn: the disc is ejected,
@@ -271,7 +271,7 @@ public class BurningOneDiscAndWatchingIt
         Assert.True(wrote >= 0 && waited > wrote, string.Join(" | ", happened));
 
         Assert.Contains(
-            "told: " + nameof(MakeADisc.AboutTheImage),
+            "told: " + nameof(BuildingTheDisc.AboutTheImage),
             happened.GetRange(wrote, waited - wrote));
     }
 
@@ -328,7 +328,7 @@ public class BurningOneDiscAndWatchingIt
         AWindowWatched watched = new();
         int pressing = Environment.CurrentManagedThreadId;
 
-        await OnTheWindowsThread.Run(() => watched.Window.MakeIt());
+        await OnTheWindowsThread.Run(() => watched.Window.Building.MakeIt());
 
         Assert.NotNull(watched.BuildRanOn);
         Assert.NotEqual(pressing, watched.BuildRanOn);
@@ -351,7 +351,7 @@ public class BurningOneDiscAndWatchingIt
             burnedDuring = watched.Burner.Wrote.Count > 0;
         };
 
-        await watched.Window.MakeIt();
+        await watched.Window.Building.MakeIt();
 
         Assert.False(burnedDuring, "it burned a disc in the middle of building one");
     }
@@ -494,6 +494,7 @@ public class BurningOneDiscAndWatchingIt
             Window.PropertyChanged += heard456;
             Window.Work.PropertyChanged += heard456;
             Window.Burning.PropertyChanged += heard456;
+            Window.Building.PropertyChanged += heard456;
             Window.Blanks.PropertyChanged += heard456;
 
             // The artwork is an area of its own and says its own changes.
@@ -547,7 +548,7 @@ public class BurningOneDiscAndWatchingIt
         /// <summary>Builds the disc and then burns it, watching all of it.</summary>
         internal async Task Burn()
         {
-            await Window.MakeIt();
+            await Window.Building.MakeIt();
 
             lock (Said)
             {

@@ -986,7 +986,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         window.OutputFolder = @"C:\out";
         window.Add(TheMainWindowWithoutAWindow.AGame("A Game", 1000));
 
-        Task made = window.MakeIt();
+        Task made = window.Building.MakeIt();
         return made;
     }
 

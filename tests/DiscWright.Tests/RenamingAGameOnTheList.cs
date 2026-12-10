@@ -227,7 +227,7 @@ public class RenamingAGameOnTheList
         screen.Add(AGame("Hollow Knight"));
         AThingOnTheDisc row = screen.WhatGoesOnIt[0];
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await waits.Started.Task;
 
         Assert.False(screen.CanRename(row));
