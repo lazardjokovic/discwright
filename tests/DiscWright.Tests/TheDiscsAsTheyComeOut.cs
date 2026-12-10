@@ -84,10 +84,10 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
             default: GameFilesToPlay(screen); break;
         }
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.True(screen.Work.ItWentWrong is null, $"The disc \"{disc}\" was not made: {screen.Work.ItWentWrong?.Headline} {screen.Work.ItWentWrong?.Because}");
-        Assert.NotNull(screen.Made);
+        Assert.NotNull(screen.Building.Made);
 
         string now = WhatCameOut(disc);
         string file = Repository.File("tests", "fixtures", "the-discs-as-they-come-out", disc + ".txt");
@@ -117,7 +117,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         MakeADisc screen = TheScreen(clock: null);
         ASetOfTwoDiscs(screen);
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.True(screen.Work.ItWentWrong is null, screen.Work.ItWentWrong?.Headline);
 

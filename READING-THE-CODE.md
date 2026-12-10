@@ -52,7 +52,8 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The drives as the window sees them: which writer, what is in it, the trays | `Areas/TheDrives` | `MainWindow`, Which drive and the line under the size | `TheDiscThatIsActuallyIn`, `WhatTheDrivesMeanToTheWindow`, `TheMainWindowWithoutAWindow` |
 | Erasing a disc on its own | `Areas/ErasingADisc` | `MainWindow`, the foot, Erase a disc | `ErasingADiscOnItsOwn` |
 | Burning one disc or a set | `Areas/BurningADisc`, with `SettlingOnADrive` handed to it and to erasing | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `WalkingThroughASet` |
-| Building, sets, stopping, checking the disc | `MakeADisc`, until it moves | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
+| Building and stopping a build | `Areas/BuildingTheDisc` | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `KeepingOnlyTheImage`, `AskingBeforeBuildingOver` |
+| Sets, and how the games are shared across them | `MakeADisc`, until it moves | `MainWindow`, the foot | `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
 | The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
 | Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `MainWindow`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |

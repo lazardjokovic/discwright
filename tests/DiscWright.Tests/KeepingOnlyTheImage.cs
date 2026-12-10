@@ -94,12 +94,12 @@ public sealed class KeepingOnlyTheImage : IDisposable
         ARemover remover = new();
         MakeADisc screen = TheScreen(remover);
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
-        Assert.NotNull(screen.Made);
+        Assert.NotNull(screen.Building.Made);
         Assert.Empty(remover.Asked);
-        Assert.True(screen.TheDiscFoldersWereKept);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.WhatToSayOfWhatWasMade());
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
+        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -110,18 +110,18 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover, order: order);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal([Path.Combine(Out, "disc")], remover.Asked);
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.False(screen.TheDiscFoldersWereKept);
+        Assert.False(screen.Building.TheDiscFoldersWereKept);
 
         // The image first, and the folder only after it.
         Assert.Equal(["image disc", "remove disc"], order);
 
         // And the folder offered to open is one that is still there.
-        Assert.Equal(("The disc image is ready in:", Out), screen.WhatToSayOfWhatWasMade());
-        Assert.Null(screen.AboutTheImage);
+        Assert.Equal(("The disc image is ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
+        Assert.Null(screen.Building.AboutTheImage);
     }
 
     [Fact]
@@ -132,12 +132,12 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover, discs: 3, order: order);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(
             ["image disc D1", "image disc D2", "image disc D3", "remove disc D1", "remove disc D2", "remove disc D3"],
             order);
-        Assert.Equal(("All 3 disc images are ready in:", Out), screen.WhatToSayOfWhatWasMade());
+        Assert.Equal(("All 3 disc images are ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -145,9 +145,9 @@ public sealed class KeepingOnlyTheImage : IDisposable
     {
         MakeADisc screen = TheScreen(new ARemover(), discs: 3);
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
-        Assert.Equal(("All 3 discs are ready in:", Out), screen.WhatToSayOfWhatWasMade());
+        Assert.Equal(("All 3 discs are ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -159,11 +159,11 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover, discs: 2, theImageFailsAt: 2);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.NotNull(screen.Work.ItWentWrong);
         Assert.Empty(remover.Asked);
-        Assert.True(screen.TheDiscFoldersWereKept);
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
     }
 
     [Fact]
@@ -173,11 +173,11 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover, theBuildIsRefused: true);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.NotNull(screen.Work.ItWentWrong);
         Assert.Empty(remover.Asked);
-        Assert.Null(screen.WhatToSayOfWhatWasMade());
+        Assert.Null(screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -187,16 +187,16 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         // The image is made and is what was asked for.
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.NotNull(screen.Made);
-        Assert.True(screen.TheDiscFoldersWereKept);
-        Assert.Contains(Path.Combine(Out, "disc"), screen.AboutTheImage, StringComparison.Ordinal);
-        Assert.Contains("could not be deleted because something has it open", screen.AboutTheImage, StringComparison.Ordinal);
-        Assert.Contains("delete the folder by hand", screen.AboutTheImage, StringComparison.Ordinal);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.WhatToSayOfWhatWasMade());
+        Assert.NotNull(screen.Building.Made);
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
+        Assert.Contains(Path.Combine(Out, "disc"), screen.Building.AboutTheImage, StringComparison.Ordinal);
+        Assert.Contains("could not be deleted because something has it open", screen.Building.AboutTheImage, StringComparison.Ordinal);
+        Assert.Contains("delete the folder by hand", screen.Building.AboutTheImage, StringComparison.Ordinal);
+        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -206,11 +206,11 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover, discs: 3);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Equal(3, remover.Asked.Count);
         Assert.Equal([Path.Combine(Out, "disc D1"), Path.Combine(Out, "disc D3")], remover.Gone);
-        Assert.True(screen.TheDiscFoldersWereKept);
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
     }
 
     [Fact]
@@ -218,14 +218,14 @@ public sealed class KeepingOnlyTheImage : IDisposable
     {
         MakeADisc screen = TheScreen(new ARemover());
         screen.OnlyTheImage = true;
-        await screen.MakeIt();
-        Assert.False(screen.TheDiscFoldersWereKept);
+        await screen.Building.MakeIt();
+        Assert.False(screen.Building.TheDiscFoldersWereKept);
 
         screen.OnlyTheImage = false;
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
-        Assert.True(screen.TheDiscFoldersWereKept);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.WhatToSayOfWhatWasMade());
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
+        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -234,10 +234,10 @@ public sealed class KeepingOnlyTheImage : IDisposable
         MakeADisc screen = TheScreen(remover: null);
         screen.OnlyTheImage = true;
 
-        await screen.MakeIt();
+        await screen.Building.MakeIt();
 
         Assert.Null(screen.Work.ItWentWrong);
-        Assert.True(screen.TheDiscFoldersWereKept);
+        Assert.True(screen.Building.TheDiscFoldersWereKept);
     }
 
     // ------------------------------------------------- the real thing, on disk
@@ -337,7 +337,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         string say = window[window.IndexOf("private void Say(BuiltDiscs made)", StringComparison.Ordinal)..];
         say = say[..say.IndexOf("private static string Quoted(", StringComparison.Ordinal)];
 
-        Assert.Contains("_screen.WhatToSayOfWhatWasMade() is not (string words, string folder)", say, StringComparison.Ordinal);
+        Assert.Contains("_screen.Building.WhatToSayOfWhatWasMade() is not (string words, string folder)", say, StringComparison.Ordinal);
         Assert.DoesNotContain("made.Discs[0].Folder", say, StringComparison.Ordinal);
     }
 

@@ -96,6 +96,27 @@ public class SavingItForLater
     }
 
     [Fact]
+    public async Task The_saved_line_goes_when_the_disc_is_built()
+    {
+        // Found by a planted fault on 10 December 2026, when building moved
+        // into its own area: only clearing the window was tested, and a build
+        // writes the same file again, so the sentence about the old save
+        // stayed under a build that had replaced it.
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+
+        screen.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+        screen.SaveItForLater();
+        Assert.NotNull(screen.HowTheSaveWent);
+        Assert.True(screen.CanMakeIt);
+
+        await screen.Building.MakeIt();
+
+        Assert.Null(screen.HowTheSaveWent);
+    }
+
+    [Fact]
     public void The_saved_line_goes_when_the_window_is_cleared()
     {
         ABuilderThatKeepsTheRecipe builder = new();

@@ -1448,8 +1448,8 @@
                     <TextBlock Style="{StaticResource Aside}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
-                               Text="{Binding AboutTheImage}"
-                               Visibility="{Binding AboutTheImage, Converter={StaticResource WhenAnything}}"
+                               Text="{Binding Building.AboutTheImage}"
+                               Visibility="{Binding Building.AboutTheImage, Converter={StaticResource WhenAnything}}"
                                AutomationProperties.AutomationId="AboutTheImage" />
 
                     <!-- What became of a build that was stopped: that what
@@ -1459,8 +1459,8 @@
                     <TextBlock Style="{StaticResource Aside}"
                                Margin="0,6,0,0"
                                TextWrapping="Wrap"
-                               Text="{Binding HowTheStopWent}"
-                               Visibility="{Binding HowTheStopWent, Converter={StaticResource WhenAnything}}"
+                               Text="{Binding Building.HowTheStopWent}"
+                               Visibility="{Binding Building.HowTheStopWent, Converter={StaticResource WhenAnything}}"
                                AutomationProperties.AutomationId="HowTheStopWent" />
 
                     <!-- How the last burn came out, left where it can be read
@@ -1650,7 +1650,7 @@
                     <Button Content="Stop"
                             Style="{StaticResource Ordinary}"
                             Margin="0,0,10,0"
-                            Visibility="{Binding CanStopTheBuild, Converter={StaticResource WhenSo}}"
+                            Visibility="{Binding Building.CanStopTheBuild, Converter={StaticResource WhenSo}}"
                             ToolTip="Stops the build and deletes what it has written so far. It asks first."
                             Click="StopTheBuild"
                             AutomationProperties.AutomationId="StopTheBuild" />

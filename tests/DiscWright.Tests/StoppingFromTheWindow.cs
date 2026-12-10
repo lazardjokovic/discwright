@@ -5,6 +5,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -32,22 +33,93 @@ public class StoppingFromTheWindow
         ABuilderThatWaitsToBeStopped builder = new();
         MakeADisc screen = TheScreen(builder);
 
-        Assert.False(screen.CanStopTheBuild);
-        Assert.Null(screen.WhatStoppingWouldLose());
+        Assert.False(screen.Building.CanStopTheBuild);
+        Assert.Null(screen.Building.WhatStoppingWouldLose());
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await builder.Started.Task;
 
-        Assert.True(screen.CanStopTheBuild);
+        Assert.True(screen.Building.CanStopTheBuild);
         Assert.False(screen.CanMakeIt);
 
         builder.LetItFinish();
         await Ended(building);
 
-        Assert.False(screen.CanStopTheBuild);
-        Assert.Null(screen.WhatStoppingWouldLose());
-        Assert.Null(screen.HowTheStopWent);
-        Assert.NotNull(screen.Made);
+        Assert.False(screen.Building.CanStopTheBuild);
+        Assert.Null(screen.Building.WhatStoppingWouldLose());
+        Assert.Null(screen.Building.HowTheStopWent);
+        Assert.NotNull(screen.Building.Made);
+    }
+
+    [Fact]
+    public async Task Says_the_build_can_be_stopped_the_moment_it_starts()
+    {
+        // Found by a planted fault on 10 December 2026, when building moved
+        // into its own area: every test read the stop button's state after
+        // the build had started, and none listened for it being said, so a
+        // Stop button that stayed hidden for the whole build went unnoticed.
+        ABuilderThatWaitsToBeStopped builder = new();
+        MakeADisc screen = TheScreen(builder);
+        List<bool> heard = [];
+        screen.Building.PropertyChanged += (_, about) =>
+        {
+            if (about.PropertyName == nameof(BuildingTheDisc.CanStopTheBuild))
+            {
+                lock (heard)
+                {
+                    heard.Add(screen.Building.CanStopTheBuild);
+                }
+            }
+        };
+
+        Task building = screen.Building.MakeIt();
+        await builder.Started.Task;
+
+        lock (heard)
+        {
+            Assert.Equal([true], heard);
+        }
+
+        builder.LetItFinish();
+        await Ended(building);
+
+        lock (heard)
+        {
+            Assert.Equal([true, false], heard);
+        }
+    }
+
+    [Fact]
+    public async Task Says_at_once_that_there_is_nothing_more_to_stop()
+    {
+        // Found by a planted fault on 10 December 2026: the button's state was
+        // read straight after the press, never listened for, so a Stop button
+        // left showing until the build had finished stopping went unnoticed.
+        ABuilderThatWaitsToBeStopped builder = new();
+        MakeADisc screen = TheScreen(builder);
+        Task building = screen.Building.MakeIt();
+        await builder.Started.Task;
+
+        List<bool> heard = [];
+        screen.Building.PropertyChanged += (_, about) =>
+        {
+            if (about.PropertyName == nameof(BuildingTheDisc.CanStopTheBuild))
+            {
+                lock (heard)
+                {
+                    heard.Add(screen.Building.CanStopTheBuild);
+                }
+            }
+        };
+
+        screen.Building.StopTheBuild();
+
+        lock (heard)
+        {
+            Assert.Contains(false, heard);
+        }
+
+        await Ended(building);
     }
 
     [Fact]
@@ -55,10 +127,10 @@ public class StoppingFromTheWindow
     {
         ABuilderThatWaitsToBeStopped builder = new();
         MakeADisc screen = TheScreen(builder);
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await builder.Started.Task;
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatStoppingWouldLose());
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Building.WhatStoppingWouldLose());
 
         Assert.Equal("Stop the build, and delete what it has made so far?", asked.Headline);
         Assert.Contains("The disc folders and images this build has written are deleted", asked.Because, StringComparison.Ordinal);
@@ -71,7 +143,7 @@ public class StoppingFromTheWindow
         Assert.Equal("Keep building", asked.TheOtherWay);
 
         // Asking stops nothing.
-        Assert.True(screen.CanStopTheBuild);
+        Assert.True(screen.Building.CanStopTheBuild);
 
         builder.LetItFinish();
         await Ended(building);
@@ -82,9 +154,9 @@ public class StoppingFromTheWindow
     {
         MakeADisc screen = TheScreen(new ABuilderThatWaitsToBeStopped());
 
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
 
-        Assert.Null(screen.HowTheStopWent);
+        Assert.Null(screen.Building.HowTheStopWent);
         Assert.False(screen.Work.IsWorking);
     }
 
@@ -108,27 +180,28 @@ public class StoppingFromTheWindow
         };
         screen.PropertyChanged += heard99;
         screen.Work.PropertyChanged += heard99;
+        screen.Building.PropertyChanged += heard99;
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await builder.Started.Task;
 
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
 
         // At once, before the build has answered: the press was heard.
         Assert.Equal("Stopping, and deleting what was built", screen.Work.Doing);
-        Assert.False(screen.CanStopTheBuild);
-        Assert.Null(screen.WhatStoppingWouldLose());
+        Assert.False(screen.Building.CanStopTheBuild);
+        Assert.Null(screen.Building.WhatStoppingWouldLose());
 
         await Ended(building);
 
-        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.HowTheStopWent);
-        Assert.Null(screen.Made);
+        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.Building.HowTheStopWent);
+        Assert.Null(screen.Building.Made);
         Assert.Null(screen.Work.ItWentWrong);
         Assert.False(screen.Work.IsWorking);
         Assert.True(screen.CanMakeIt);
         Assert.Contains("Stopping, and deleting what was built", doing);
 
-        foreach (string named in new[] { nameof(MakeADisc.CanStopTheBuild), nameof(MakeADisc.HowTheStopWent), nameof(TheWork.Doing) })
+        foreach (string named in new[] { nameof(BuildingTheDisc.CanStopTheBuild), nameof(BuildingTheDisc.HowTheStopWent), nameof(TheWork.Doing) })
         {
             Assert.Contains(named, told, StringComparer.Ordinal);
         }
@@ -142,15 +215,15 @@ public class StoppingFromTheWindow
     {
         ABuilderThatWaitsToBeStopped builder = new() { LeavesBehind = [@"C:\out\disc"] };
         MakeADisc screen = TheScreen(builder);
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await builder.Started.Task;
 
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
 
         Assert.Equal(
             @"The build was stopped. Something has these open, so they could not be deleted: C:\out\disc.",
-            screen.HowTheStopWent);
+            screen.Building.HowTheStopWent);
     }
 
     [Fact]
@@ -160,12 +233,12 @@ public class StoppingFromTheWindow
         MakeADisc screen = TheScreen(builder);
         using CancellationTokenSource theirs = new();
 
-        Task building = screen.MakeIt(theirs.Token);
+        Task building = screen.Building.MakeIt(theirs.Token);
         await builder.Started.Task;
         await theirs.CancelAsync();
         await Ended(building);
 
-        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.HowTheStopWent);
+        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.Building.HowTheStopWent);
     }
 
     [Fact]
@@ -173,24 +246,24 @@ public class StoppingFromTheWindow
     {
         ABuilderThatWaitsToBeStopped builder = new();
         MakeADisc screen = TheScreen(builder);
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await builder.Started.Task;
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
-        Assert.NotNull(screen.HowTheStopWent);
+        Assert.NotNull(screen.Building.HowTheStopWent);
 
         builder.StartAgain();
-        Task again = screen.MakeIt();
+        Task again = screen.Building.MakeIt();
         await builder.Started.Task;
 
-        Assert.Null(screen.HowTheStopWent);
-        Assert.True(screen.CanStopTheBuild);
+        Assert.Null(screen.Building.HowTheStopWent);
+        Assert.True(screen.Building.CanStopTheBuild);
 
         builder.LetItFinish();
         await Ended(again);
 
-        Assert.NotNull(screen.Made);
-        Assert.Null(screen.HowTheStopWent);
+        Assert.NotNull(screen.Building.Made);
+        Assert.Null(screen.Building.HowTheStopWent);
     }
 
     // ----------------------------------------- stopped while the images are made
@@ -202,9 +275,9 @@ public class StoppingFromTheWindow
         ImagesThatWaitAt images = new(waitsAt: 2);
         MakeADisc screen = TheScreen(new ABuilderOfSoMany(3), images, remover);
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await images.Waiting.Task;
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
 
         // The first image was finished and the second begun. The third was
@@ -215,8 +288,8 @@ public class StoppingFromTheWindow
         // A set sits in the folder somebody chose, which is theirs and stays.
         Assert.Empty(remover.IfEmpty);
 
-        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.HowTheStopWent);
-        Assert.Null(screen.Made);
+        Assert.Equal("The build was stopped, and what it had written was deleted.", screen.Building.HowTheStopWent);
+        Assert.Null(screen.Building.Made);
         Assert.False(screen.Work.IsWorking);
     }
 
@@ -227,9 +300,9 @@ public class StoppingFromTheWindow
         ImagesThatWaitAt images = new(waitsAt: 1);
         MakeADisc screen = TheScreen(new ABuilderOfADiscEach("Alpha", "Beta"), images, remover);
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await images.Waiting.Task;
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
 
         Assert.Equal([@"C:\out\Alpha\disc", @"C:\out\Beta\disc"], remover.Folders);
@@ -246,15 +319,15 @@ public class StoppingFromTheWindow
         ImagesThatWaitAt images = new(waitsAt: 2);
         MakeADisc screen = TheScreen(new ABuilderOfSoMany(2), images, remover);
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await images.Waiting.Task;
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
 
         Assert.Equal(
             @"The build was stopped. Something has these open, so they could not be deleted: "
                 + @"C:\out\HOLLOW KNIGHT D1.iso, C:\out\disc D2.",
-            screen.HowTheStopWent);
+            screen.Building.HowTheStopWent);
 
         // The ones that would go, went: one refusal does not stop the rest.
         Assert.Contains(@"C:\out\disc D1", remover.Folders);
@@ -269,10 +342,10 @@ public class StoppingFromTheWindow
         ARemover remover = new();
         MakeADisc screen = TheScreen(new ABuilderOfSoMany(2), new ImagesThatFail(), remover);
 
-        await Ended(screen.MakeIt());
+        await Ended(screen.Building.MakeIt());
 
         Assert.NotNull(screen.Work.ItWentWrong);
-        Assert.Null(screen.HowTheStopWent);
+        Assert.Null(screen.Building.HowTheStopWent);
         Assert.Empty(remover.Folders);
         Assert.Empty(remover.Images);
         Assert.Empty(remover.IfEmpty);
@@ -284,12 +357,12 @@ public class StoppingFromTheWindow
         ImagesThatWaitAt images = new(waitsAt: 1);
         MakeADisc screen = TheScreen(new ABuilderOfSoMany(1), images, remover: null);
 
-        Task building = screen.MakeIt();
+        Task building = screen.Building.MakeIt();
         await images.Waiting.Task;
-        screen.StopTheBuild();
+        screen.Building.StopTheBuild();
         await Ended(building);
 
-        Assert.NotNull(screen.HowTheStopWent);
+        Assert.NotNull(screen.Building.HowTheStopWent);
         Assert.False(screen.Work.IsWorking);
     }
 
@@ -309,7 +382,7 @@ public class StoppingFromTheWindow
 
         Assert.Equal("Stop", (string?)stop.Attribute("Content"));
         Assert.Equal("StopTheBuild", (string?)stop.Attribute("Click"));
-        Assert.Equal("{Binding CanStopTheBuild, Converter={StaticResource WhenSo}}", (string?)stop.Attribute("Visibility"));
+        Assert.Equal("{Binding Building.CanStopTheBuild, Converter={StaticResource WhenSo}}", (string?)stop.Attribute("Visibility"));
         Assert.False(string.IsNullOrWhiteSpace((string?)stop.Attribute("ToolTip")));
 
         // Not the accent: the accent is the thing to do next.
@@ -323,8 +396,8 @@ public class StoppingFromTheWindow
 
         XElement line = Named("HowTheStopWent");
 
-        Assert.Equal("{Binding HowTheStopWent}", (string?)line.Attribute("Text"));
-        Assert.Equal("{Binding HowTheStopWent, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
+        Assert.Equal("{Binding Building.HowTheStopWent}", (string?)line.Attribute("Text"));
+        Assert.Equal("{Binding Building.HowTheStopWent, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
         Assert.Equal("Wrap", (string?)line.Attribute("TextWrapping"));
     }
 
@@ -335,8 +408,8 @@ public class StoppingFromTheWindow
         string handler = code[code.IndexOf("private void StopTheBuild(", StringComparison.Ordinal)..];
         handler = handler[..handler.IndexOf("private async void MakeTheDisc(", StringComparison.Ordinal)];
 
-        Assert.Contains("if (_screen.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))", handler, StringComparison.Ordinal);
-        Assert.Contains("_screen.StopTheBuild();", handler, StringComparison.Ordinal);
+        Assert.Contains("if (_screen.Building.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))", handler, StringComparison.Ordinal);
+        Assert.Contains("_screen.Building.StopTheBuild();", handler, StringComparison.Ordinal);
         Assert.Equal(1, handler.Split("StopTheBuild();").Length - 1);
     }
 
