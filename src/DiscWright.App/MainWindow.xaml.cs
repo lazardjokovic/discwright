@@ -350,7 +350,7 @@ public partial class MainWindow : Window
         // add-on held over another game, says so before it is let go.
         e.Effects = !_screen.NothingIsRunning ? DragDropEffects.None
             : e.Data.GetData(AGameBeingMoved) is AThingOnTheDisc carried
-                ? (_screen.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)
+                ? (_screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)
                     ? DragDropEffects.Move
                     : DragDropEffects.None)
             : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy
@@ -388,7 +388,7 @@ public partial class MainWindow : Window
             // the screen's to work out: the window only says which row.
             if (e.OriginalSource is DependencyObject over)
             {
-                KeepPicked(_screen.LetGoOver(carried, TheRowAt(over)));
+                KeepPicked(_screen.Order.LetGoOver(carried, TheRowAt(over)));
             }
 
             return;
@@ -492,9 +492,9 @@ public partial class MainWindow : Window
         }
     }
 
-    private void MoveTheGameUp(object sender, RoutedEventArgs e) => KeepPicked(_screen.MoveThePicked(-1));
+    private void MoveTheGameUp(object sender, RoutedEventArgs e) => KeepPicked(_screen.Order.MoveThePicked(-1));
 
-    private void MoveTheGameDown(object sender, RoutedEventArgs e) => KeepPicked(_screen.MoveThePicked(1));
+    private void MoveTheGameDown(object sender, RoutedEventArgs e) => KeepPicked(_screen.Order.MoveThePicked(1));
 
     /// <summary>
     /// A way to sort was chosen from the list: asks first when that would
@@ -508,9 +508,9 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (_screen.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))
+        if (_screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))
         {
-            KeepPicked(_screen.SortTheGames(way.How));
+            KeepPicked(_screen.Order.SortTheGames(way.How));
         }
 
         WaysToSort.SelectedItem = null;
@@ -547,7 +547,7 @@ public partial class MainWindow : Window
         }
 
         _heldFrom = e.GetPosition(Games);
-        _heldGame = MakeADisc.WhatADragCarries(row);
+        _heldGame = DiscWright.ViewModels.Areas.TheOrder.WhatADragCarries(row);
     }
 
     private void AGameIsDragged(object sender, System.Windows.Input.MouseEventArgs e)
@@ -708,7 +708,7 @@ public partial class MainWindow : Window
             && e.SystemKey is System.Windows.Input.Key.Up or System.Windows.Input.Key.Down
             && e.OriginalSource is not System.Windows.Controls.TextBox)
         {
-            KeepPicked(_screen.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));
+            KeepPicked(_screen.Order.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));
             e.Handled = true;
             return;
         }

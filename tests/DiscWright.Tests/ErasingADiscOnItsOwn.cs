@@ -258,6 +258,7 @@ public class ErasingADiscOnItsOwn
         };
         window.PropertyChanged += heard244;
         window.Work.PropertyChanged += heard244;
+        window.Order.PropertyChanged += heard244;
 
         await window.Erasing.EraseADisc(could => Task.FromResult<Recorder?>(could[0]));
 
@@ -282,7 +283,17 @@ public class ErasingADiscOnItsOwn
             // by planted faults on 9 December 2026, when erasing moved into
             // its own area.
             nameof(MakeADisc.TheSizeCanBePicked),
-            nameof(MakeADisc.CanSaveItForLater)
+            nameof(MakeADisc.CanSaveItForLater),
+
+            // And the order's arrows and its Sort, which a run greys out too.
+            // Found by planted faults on 10 December 2026, when the order
+            // moved into its own area: the erase could start and stop without
+            // the arrows hearing of it.
+            nameof(TheOrder.CanMoveTheGameUp),
+            nameof(TheOrder.CanMoveTheGameDown),
+            nameof(TheOrder.CanMoveThePickedUp),
+            nameof(TheOrder.CanMoveThePickedDown),
+            nameof(TheOrder.CanSortTheGames)
         ])
         {
             Assert.True(
@@ -291,6 +302,44 @@ public class ErasingADiscOnItsOwn
         }
 
         Assert.True(window.NothingIsRunning);
+    }
+
+    [Fact]
+    public async Task Greys_the_order_out_as_it_starts_and_gives_it_back_as_it_stops()
+    {
+        // Found by a planted fault on 10 December 2026, when the order moved
+        // into its own area: an erase could start without the arrows and Sort
+        // hearing of it, and the count above was still made up by the look at
+        // the drives afterwards. So this listens for what the order is while
+        // it is told, with drives that will not answer, where the erase's own
+        // word is the only one.
+        List<(string Name, bool Running)> heard = [];
+        MakeADisc window = AWindow(new ADriveThatWillNotAnswer(), new AnEraserThatWorks());
+        window.Order.PropertyChanged += (_, about) =>
+        {
+            lock (heard)
+            {
+                heard.Add((about.PropertyName ?? string.Empty, window.Work.IsWorking));
+            }
+        };
+
+        await window.Erasing.EraseADisc(NobodyIsAsked);
+
+        lock (heard)
+        {
+            foreach (string about in (string[])
+            [
+                nameof(TheOrder.CanMoveTheGameUp),
+                nameof(TheOrder.CanMoveTheGameDown),
+                nameof(TheOrder.CanMoveThePickedUp),
+                nameof(TheOrder.CanMoveThePickedDown),
+                nameof(TheOrder.CanSortTheGames)
+            ])
+            {
+                Assert.Contains((about, true), heard);
+                Assert.Contains((about, false), heard);
+            }
+        }
     }
 
     [Fact]

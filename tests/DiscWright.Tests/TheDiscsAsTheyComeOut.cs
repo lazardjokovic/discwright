@@ -181,7 +181,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.FinishRenaming(tidewake, "Tidewake: Harbour Edition");
 
         screen.WhatIsSelected = Row(screen, "Lanternhold");
-        screen.MoveTheGame(-1);
+        screen.Order.MoveTheGame(-1);
 
         screen.Look.ListOnTheLeft = true;
         screen.Look.CornerAtTheBottom = true;

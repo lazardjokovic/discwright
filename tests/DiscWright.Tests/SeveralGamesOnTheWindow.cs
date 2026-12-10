@@ -52,7 +52,7 @@ public class SeveralGamesOnTheWindow
         screen.Work.PropertyChanged += heard48;
         screen.Plan.PropertyChanged += heard48;
 
-        screen.MoveTheGameTo(screen.WhatGoesOnIt[2], screen.WhatGoesOnIt[0], after: false);
+        screen.Order.MoveTheGameTo(screen.WhatGoesOnIt[2], screen.WhatGoesOnIt[0], after: false);
 
         Assert.Equal("Disc 1: Three, One. Disc 2: Two. They go on in the order of the list.", screen.Plan.WhereEachGameGoes);
         Assert.Contains(nameof(ThePlan.WhereEachGameGoes), told);

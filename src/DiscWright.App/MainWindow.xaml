@@ -763,10 +763,10 @@
                             <Grid DockPanel.Dock="Right"
                                   Margin="10,0,0,0"
                                   VerticalAlignment="Top"
-                                  Visibility="{Binding CanSortTheGames, Converter={StaticResource WhenSo}}">
+                                  Visibility="{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}">
                                 <ComboBox x:Name="WaysToSort"
                                           MinWidth="170"
-                                          ItemsSource="{Binding TheWaysToSort}"
+                                          ItemsSource="{Binding Order.TheWaysToSort}"
                                           DisplayMemberPath="InWords"
                                           SelectionChanged="SortTheGames"
                                           ToolTip="The menu lists the games in the order they are in here. A game can also be dragged to where it should be."
@@ -800,10 +800,10 @@
                                         Orientation="Horizontal"
                                         VerticalAlignment="Top"
                                         Margin="10,0,0,0"
-                                        Visibility="{Binding ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}">
+                                        Visibility="{Binding Order.ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}">
                                 <Button Content="↑"
                                         Style="{StaticResource AnArrow}"
-                                        IsEnabled="{Binding CanMoveThePickedUp}"
+                                        IsEnabled="{Binding Order.CanMoveThePickedUp}"
                                         ToolTip="Moves what is picked one place up: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the up arrow does the same, and so does dragging it."
                                         Click="MoveTheGameUp"
                                         AutomationProperties.Name="Move up"
@@ -811,7 +811,7 @@
                                 <Button Content="↓"
                                         Style="{StaticResource AnArrow}"
                                         Margin="4,0,0,0"
-                                        IsEnabled="{Binding CanMoveThePickedDown}"
+                                        IsEnabled="{Binding Order.CanMoveThePickedDown}"
                                         ToolTip="Moves what is picked one place down: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the down arrow does the same, and so does dragging it."
                                         Click="MoveTheGameDown"
                                         AutomationProperties.Name="Move down"
