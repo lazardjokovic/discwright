@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -1058,7 +1059,7 @@ public class TheWindowsMarkup
 
         // Still dead unless there is a menu to preview, so moving it cannot
         // make it show something that is not going to be on the disc.
-        Assert.Equal("{Binding CanPreview}", (string?)preview.Attribute("IsEnabled"));
+        Assert.Equal("{Binding Preview.CanPreview}", (string?)preview.Attribute("IsEnabled"));
     }
 
     [Fact]
@@ -1661,7 +1662,7 @@ public class TheWindowsMarkup
         // same surprise caught the owner from both directions: disc 1 of 2
         // taken for the whole answer, then the crowd of windows read as a
         // bug. A set asks first now, and the hover says so.
-        string hover = MakeADisc.APreviewOfASetAsksFirst;
+        string hover = ThePreview.APreviewOfASetAsksFirst;
         Assert.Equal(hover, (string?)preview.Attribute("ToolTip"));
 
         Assert.Contains("A set asks first", hover, StringComparison.Ordinal);
@@ -1674,7 +1675,7 @@ public class TheWindowsMarkup
     [Theory]
     [InlineData("EraseADisc", "{Binding Erasing.CanErase}")]
     [InlineData("BurnIt", "{Binding Burning.CanBurn}")]
-    [InlineData("PreviewTheMenu", "{Binding CanPreview}")]
+    [InlineData("PreviewTheMenu", "{Binding Preview.CanPreview}")]
     public void A_button_that_touches_a_disc_is_dead_when_it_cannot_be_pressed(string id, string bound)
     {
         XElement button = Window()

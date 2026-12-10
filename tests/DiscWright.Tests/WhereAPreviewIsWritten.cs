@@ -167,7 +167,7 @@ public class WhereAPreviewIsWritten
         string code = System.IO.File.ReadAllText(
             Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("_screen.WhereAPreviewWouldGo", code, StringComparison.Ordinal);
+        Assert.Contains("_screen.Preview.WhereAPreviewWouldGo", code, StringComparison.Ordinal);
 
         // The exact thing it used to do.
         Assert.DoesNotContain("yyyyMMdd-HHmmss", code, StringComparison.Ordinal);

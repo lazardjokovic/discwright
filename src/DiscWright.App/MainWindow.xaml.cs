@@ -1205,7 +1205,7 @@ public partial class MainWindow : Window
         string into = Path.Combine(
             Path.GetTempPath(),
             WhereAPreviewGoes.TheFolderTheyAllGoIn,
-            _screen.WhereAPreviewWouldGo);
+            _screen.Preview.WhereAPreviewWouldGo);
 
         // What an earlier page arranged is taken before its folder is emptied.
         StopFollowingWhatIsArranged();
@@ -1216,7 +1216,7 @@ public partial class MainWindow : Window
 
         try
         {
-            page = _screen.ArrangeTheMenu(into);
+            page = _screen.Preview.ArrangeTheMenu(into);
         }
         finally
         {
@@ -1323,7 +1323,7 @@ public partial class MainWindow : Window
         string into = Path.Combine(
             Path.GetTempPath(),
             WhereAPreviewGoes.TheFolderTheyAllGoIn,
-            _screen.WhereAPreviewWouldGo);
+            _screen.Preview.WhereAPreviewWouldGo);
 
         // The last preview's windows go first: they show the disc as it was,
         // and one still playing its tune holds a file in the folder this
@@ -1340,7 +1340,7 @@ public partial class MainWindow : Window
 
         try
         {
-            _screen.PreviewTheMenu(into);
+            _screen.Preview.PreviewTheMenu(into);
         }
         finally
         {
@@ -1353,7 +1353,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        string[] menus = [.. _screen.ThePreviews.Where(File.Exists)];
+        string[] menus = [.. _screen.Preview.ThePreviews.Where(File.Exists)];
 
         if (menus.Length == 0)
         {
@@ -1370,7 +1370,7 @@ public partial class MainWindow : Window
         // window, disc 1, is the likely answer, and the question says the
         // manual and the extras are on every disc, so one window misses
         // nothing of them.
-        if (_screen.WhatThePreviewAsks(menus.Length) is AQuestion crowd && Ask(crowd))
+        if (_screen.Preview.WhatThePreviewAsks(menus.Length) is AQuestion crowd && Ask(crowd))
         {
             menus = [menus[0]];
         }

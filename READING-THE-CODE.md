@@ -54,7 +54,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | Burning one disc or a set | `Areas/BurningADisc`, with `SettlingOnADrive` handed to it and to erasing | `MainWindow`, the foot | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `WalkingThroughASet` |
 | Building and stopping a build | `Areas/BuildingTheDisc` | `MainWindow`, the foot | `BuildingADisc`, `StoppingFromTheWindow`, `KeepingOnlyTheImage`, `AskingBeforeBuildingOver` |
 | Sets, and how the games are shared across them | `Areas/ThePlan`, which `Reconsider` on the screen tells what was planned | `MainWindow`, the foot | `SeveralGamesOnOneSet`, `ADiscCheckedAgainstItsOwnList` |
-| The preview and arranging the menu | `MakeADisc`, until it moves | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
+| The preview and arranging the menu | `Areas/ThePreview`, asking the plan through the screen; what is arranged comes back to the screen's options | `MainWindow`, Preview and Arrange | `SeeingTheMenuFirst`, `OnePreviewOnScreen`, `ArrangingTheMenu` |
 | Saving and opening a project | `MakeADisc`, until it moves | `MainWindow`, the menu bar | `SavingItForLater`, `ReopeningAProject`, `TheProjectFileComesBack` |
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `MainWindow`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |
 | Updating the app | `Areas/UpdatingThisCopy` | `MainWindow`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |

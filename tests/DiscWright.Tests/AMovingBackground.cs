@@ -434,7 +434,7 @@ public sealed class AMovingBackground : IDisposable
         handler = handler[..handler.IndexOf("\n    }\n", StringComparison.Ordinal)];
 
         int waits = handler.IndexOf("Mouse.OverrideCursor = System.Windows.Input.Cursors.Wait;", StringComparison.Ordinal);
-        int writes = handler.IndexOf("_screen.PreviewTheMenu(into);", StringComparison.Ordinal);
+        int writes = handler.IndexOf("_screen.Preview.PreviewTheMenu(into);", StringComparison.Ordinal);
         int stops = handler.IndexOf("Mouse.OverrideCursor = null;", StringComparison.Ordinal);
 
         Assert.True(waits > 0 && writes > waits && stops > writes, "the preview is not written under a waiting pointer");

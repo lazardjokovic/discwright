@@ -120,7 +120,7 @@ public class TheQuestionsASetAsks
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space", "Hollow Knight");
         Assert.Equal("3 games, a disc each", screen.Plan.WhatItWillMake);
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(3));
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(3));
 
         Assert.Equal(
             "These 3 games do not fit on one disc, and each was given a disc and a menu of its own.",
@@ -139,7 +139,7 @@ public class TheQuestionsASetAsks
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
         screen.MoveTheGameTo(screen.WhatGoesOnIt[1], screen.WhatGoesOnIt[0], after: false);
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(2));
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(2));
 
         Assert.StartsWith("These 2 games do not fit on one disc", asked.Headline, StringComparison.Ordinal);
         Assert.Contains("One window opens the first, Dead Space.", asked.Because, StringComparison.Ordinal);
@@ -161,7 +161,7 @@ public class TheQuestionsASetAsks
         Assert.StartsWith("2 games on ", made, StringComparison.Ordinal);
         int discs = int.Parse(made.Split(' ')[3], System.Globalization.CultureInfo.InvariantCulture);
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(discs));
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(discs));
 
         Assert.Equal(
             $"These 2 games do not fit on one disc, and were given {discs} discs, each game's with a menu of its own.",
@@ -179,14 +179,14 @@ public class TheQuestionsASetAsks
         set.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 4));
         Assert.StartsWith("a set of ", set.Plan.WhatItWillMake, StringComparison.Ordinal);
 
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(3), set.WhatThePreviewAsks(3));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(3), set.Preview.WhatThePreviewAsks(3));
 
         // Games with a disc each, and only one menu written: nothing to ask.
-        Assert.Null(GamesThatDoNotShareADisc("One", "Two").WhatThePreviewAsks(1));
+        Assert.Null(GamesThatDoNotShareADisc("One", "Two").Preview.WhatThePreviewAsks(1));
 
         // With nothing on the window there is no plan, and several menus are
         // asked about the way they always were.
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), TheMainWindowWithoutAWindow.New().WhatThePreviewAsks(2));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), TheMainWindowWithoutAWindow.New().Preview.WhatThePreviewAsks(2));
         Assert.Equal(WhatAPreviewAsks.ForASetOf(2), WhatAPreviewAsks.For(null, 2));
     }
 
@@ -197,31 +197,31 @@ public class TheQuestionsASetAsks
         // the disc's name rubbed out so nothing is planned, a question
         // about games that are no longer there would be about nothing.
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
-        Assert.StartsWith("These 2 games", screen.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
+        Assert.StartsWith("These 2 games", screen.Preview.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
 
         screen.Label = string.Empty;
 
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.WhatThePreviewAsks(2));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));
 
         screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
         screen.Remove(screen.Games[1]);
         screen.Remove(screen.Games[0]);
 
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.WhatThePreviewAsks(2));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));
     }
 
     [Fact]
     public void The_question_follows_the_size_chosen_when_the_games_come_to_fit()
     {
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
-        Assert.StartsWith("These 2 games", screen.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
+        Assert.StartsWith("These 2 games", screen.Preview.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
 
         // A disc that holds both: one disc, one menu, nothing to ask about
         // games, and two menus would be asked about as a set again.
         screen.Medium = new Medium("TEST", "a bigger test disc", (2L * 1024 * 1024) + 5000);
 
         Assert.Equal("one disc", screen.Plan.WhatItWillMake);
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.WhatThePreviewAsks(2));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));
     }
 
     [Fact]
@@ -233,7 +233,7 @@ public class TheQuestionsASetAsks
         // narrows the windows to the first disc's rather than none.
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("_screen.WhatThePreviewAsks(menus.Length) is AQuestion crowd && Ask(crowd)", code, StringComparison.Ordinal);
+        Assert.Contains("_screen.Preview.WhatThePreviewAsks(menus.Length) is AQuestion crowd && Ask(crowd)", code, StringComparison.Ordinal);
         Assert.Contains("menus = [menus[0]];", code, StringComparison.Ordinal);
     }
 

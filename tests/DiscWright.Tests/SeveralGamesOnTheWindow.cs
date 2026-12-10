@@ -207,7 +207,7 @@ public class SeveralGamesOnTheWindow
     {
         MakeADisc screen = With(1500, ("Alan Wake", 1000, 0), ("Dead Space", 1000, 0), ("Hollow Knight", 1000, 0));
 
-        AQuestion asked = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(3));
+        AQuestion asked = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(3));
 
         Assert.Equal("These 3 games go on a set of 3 discs, and every disc's menu lists all of them.", asked.Headline);
         Assert.StartsWith("One window opens disc 1, the menu somebody meets first.", asked.Because, StringComparison.Ordinal);
@@ -220,22 +220,22 @@ public class SeveralGamesOnTheWindow
         Assert.Equal("Open one window", asked.TheLikelyOne);
         Assert.Equal("Open all 3", asked.TheOtherWay);
 
-        Assert.Equal("Open both", With(1500, ("One", 1000, 0), ("Two", 1000, 0)).WhatThePreviewAsks(2)!.TheOtherWay);
+        Assert.Equal("Open both", With(1500, ("One", 1000, 0), ("Two", 1000, 0)).Preview.WhatThePreviewAsks(2)!.TheOtherWay);
 
         // Ticked, it is the other question, and it says how to get back.
         screen.ADiscForEachGame = true;
 
-        AQuestion each = Assert.IsType<AQuestion>(screen.WhatThePreviewAsks(3));
+        AQuestion each = Assert.IsType<AQuestion>(screen.Preview.WhatThePreviewAsks(3));
 
         Assert.Equal("These 3 games do not fit on one disc, and each was given a disc and a menu of its own.", each.Headline);
         Assert.Contains("No menu lists them all", each.Because, StringComparison.Ordinal);
         Assert.Contains("Give each game a disc of its own", each.Because, StringComparison.Ordinal);
 
         // One game with a set to itself is asked what it always was.
-        Assert.Equal(WhatAPreviewAsks.ForASetOf(3), With(1500, ("Big", 1000, 2)).WhatThePreviewAsks(3));
+        Assert.Equal(WhatAPreviewAsks.ForASetOf(3), With(1500, ("Big", 1000, 2)).Preview.WhatThePreviewAsks(3));
 
         // And one menu is no question at all.
-        Assert.Null(screen.WhatThePreviewAsks(1));
+        Assert.Null(screen.Preview.WhatThePreviewAsks(1));
         Assert.Null(WhatAPreviewAsks.ForASetSeveralGamesShare(3, 1));
     }
 

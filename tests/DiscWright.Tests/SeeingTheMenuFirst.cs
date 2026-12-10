@@ -4,6 +4,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Menu;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -281,11 +282,12 @@ public class SeeingTheMenuFirst
         PropertyChangedEventHandler heard280 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         screen.PropertyChanged += heard280;
         screen.Work.PropertyChanged += heard280;
+        screen.Preview.PropertyChanged += heard280;
 
-        screen.PreviewTheMenu(Look);
+        screen.Preview.PreviewTheMenu(Look);
 
-        Assert.Equal([@"X:\one\menu.hta", @"X:\two\menu.hta"], screen.ThePreviews);
-        Assert.Contains(nameof(MakeADisc.ThePreviews), told);
+        Assert.Equal([@"X:\one\menu.hta", @"X:\two\menu.hta"], screen.Preview.ThePreviews);
+        Assert.Contains(nameof(ThePreview.ThePreviews), told);
     }
 
     [Fact]
@@ -305,8 +307,9 @@ public class SeeingTheMenuFirst
         PropertyChangedEventHandler heard302 = (_, what) => told.Add(what.PropertyName ?? string.Empty);
         screen.PropertyChanged += heard302;
         screen.Work.PropertyChanged += heard302;
+        screen.Preview.PropertyChanged += heard302;
 
-        screen.PreviewTheMenu(Look);
+        screen.Preview.PreviewTheMenu(Look);
 
         Assert.Equal(Refusals.ThatChosenFileIsNotThere("disc icon", icon), screen.Work.ItWentWrong, new SameWords());
         Assert.Equal("The disc icon is not where it was chosen from", screen.Work.ItWentWrong?.Headline);
@@ -315,9 +318,9 @@ public class SeeingTheMenuFirst
 
         // Nothing written, and the window told both ways.
         Assert.Equal(0, preview.Written);
-        Assert.Empty(screen.ThePreviews);
+        Assert.Empty(screen.Preview.ThePreviews);
         Assert.Contains(nameof(TheWork.ItWentWrong), told);
-        Assert.Contains(nameof(MakeADisc.ThePreviews), told);
+        Assert.Contains(nameof(ThePreview.ThePreviews), told);
     }
 
     [Fact]
@@ -595,16 +598,16 @@ public class SeeingTheMenuFirst
         MakeADisc screen = TheScreen(new AMenuThenNothing());
         screen.Add(AGame("Hollow Knight"));
 
-        screen.PreviewTheMenu(Look);
-        Assert.NotEmpty(screen.ThePreviews);
+        screen.Preview.PreviewTheMenu(Look);
+        Assert.NotEmpty(screen.Preview.ThePreviews);
 
         // Pressed again, and this time it cannot be written. The window must
         // not go on offering last time's menu: those files have just been
         // cleared out of that folder, so every one of them is a link to
         // nothing.
-        screen.PreviewTheMenu(Look);
+        screen.Preview.PreviewTheMenu(Look);
 
-        Assert.Empty(screen.ThePreviews);
+        Assert.Empty(screen.Preview.ThePreviews);
         Assert.NotNull(screen.Work.ItWentWrong);
     }
 
@@ -646,11 +649,11 @@ public class SeeingTheMenuFirst
         MakeADisc screen = TheScreen(new APreviewThatCannotFindTheTune());
         screen.Add(AGame("Hollow Knight"));
 
-        screen.PreviewTheMenu(Look);
+        screen.Preview.PreviewTheMenu(Look);
 
         Refusal said = Assert.IsType<Refusal>(screen.Work.ItWentWrong);
         Assert.Contains("writing the preview", said.Headline, StringComparison.Ordinal);
-        Assert.Empty(screen.ThePreviews);
+        Assert.Empty(screen.Preview.ThePreviews);
     }
 
     /// <summary>A preview whose music went missing between choosing and looking.</summary>
@@ -974,16 +977,17 @@ public class SeeingTheMenuFirst
         PropertyChangedEventHandler heard940 = (_, what) => changed.Add(what.PropertyName ?? string.Empty);
         screen.PropertyChanged += heard940;
         screen.Work.PropertyChanged += heard940;
+        screen.Preview.PropertyChanged += heard940;
 
-        Assert.False(screen.CanPreview);
+        Assert.False(screen.Preview.CanPreview);
 
         screen.Add(AGame("Hollow Knight"));
 
         // A property nobody is told about keeps whatever the window read out
         // of it the first time, which here is a button that is dead for ever.
         // The real window found this; reading the property in a test does not.
-        Assert.True(screen.CanPreview);
-        Assert.Contains(nameof(MakeADisc.CanPreview), changed, StringComparer.Ordinal);
+        Assert.True(screen.Preview.CanPreview);
+        Assert.Contains(nameof(ThePreview.CanPreview), changed, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -997,17 +1001,181 @@ public class SeeingTheMenuFirst
         screen.Add(AGame("Hollow Knight"));
         screen.OutputFolder = @"F:\sets\hk";
 
-        string first = screen.WhereAPreviewWouldGo;
+        string first = screen.Preview.WhereAPreviewWouldGo;
 
-        Assert.Equal(first, screen.WhereAPreviewWouldGo);
+        Assert.Equal(first, screen.Preview.WhereAPreviewWouldGo);
 
         screen.OutputFolder = @"F:\sets\somewhere else";
-        Assert.NotEqual(first, screen.WhereAPreviewWouldGo);
+        Assert.NotEqual(first, screen.Preview.WhereAPreviewWouldGo);
 
         // And back, because a folder that depended on the order things were
         // typed in would be a folder per press wearing a different hat.
         screen.OutputFolder = @"F:\sets\hk";
-        Assert.Equal(first, screen.WhereAPreviewWouldGo);
+        Assert.Equal(first, screen.Preview.WhereAPreviewWouldGo);
+    }
+
+    // ------------------------------------- what the preview hands on, and arranging
+
+    // Found by planted faults on 10 December 2026, when the preview moved into
+    // its own area. Every writer these tests stood on wrote the same menus
+    // whatever it was handed, so a preview planned for the wrong size, measured
+    // with nothing or written somewhere else all went green, and arranging had
+    // no test of its own on the screen at all.
+
+    [Fact]
+    public void A_preview_is_planned_for_the_size_chosen_with_the_machines_measure_in_the_folder_it_was_given()
+    {
+        AWriterThatRemembers writer = new();
+        MakeADisc screen = TheScreen(writer);
+        screen.Add(AGame("Hollow Knight"));
+        screen.Medium = Media.Bd25;
+
+        screen.Preview.PreviewTheMenu(Look);
+
+        Assert.Equal("write", writer.Asked);
+        Assert.Equal(Media.Bd25, writer.Medium);
+        Assert.Equal(1000, writer.SizeOf!(@"C:\games\Hollow Knight\setup_Hollow Knight.exe"));
+        Assert.Equal(Look, writer.Into);
+    }
+
+    [Fact]
+    public void The_menu_to_arrange_is_planned_the_same_way_and_its_page_sits_beside_it()
+    {
+        AWriterThatRemembers writer = new();
+        MakeADisc screen = TheScreen(writer);
+        screen.Add(AGame("Hollow Knight"));
+        screen.Medium = Media.Bd25;
+
+        string? page = screen.Preview.ArrangeTheMenu(Look);
+
+        Assert.Equal("arrange", writer.Asked);
+        Assert.Equal(Media.Bd25, writer.Medium);
+        Assert.Equal(1000, writer.SizeOf!(@"C:\games\Hollow Knight\setup_Hollow Knight.exe"));
+        Assert.Equal(Look, writer.Into);
+        Assert.Equal(@"X:\one\AUTORUN\arrange.hta", page);
+        Assert.Null(screen.Work.ItWentWrong);
+    }
+
+    [Fact]
+    public void Arranging_with_a_chosen_file_that_has_moved_names_it_and_writes_nothing()
+    {
+        const string icon = @"C:\Users\someone\Downloads\hollow_knight_icon.png";
+        AWriterThatRemembers writer = new();
+        MakeADisc screen = TheScreen(writer, new ADiskWhereSomethingMoved(icon));
+        screen.Add(AGame("Hollow Knight"));
+        screen.Artwork.DiscIcon = icon;
+
+        List<string> told = [];
+        screen.Work.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+
+        string? page = screen.Preview.ArrangeTheMenu(Look);
+
+        Assert.Null(page);
+        Assert.Null(writer.Asked);
+        Assert.Equal(Refusals.ThatChosenFileIsNotThere("disc icon", icon), screen.Work.ItWentWrong, new SameWords());
+        Assert.Contains(nameof(TheWork.ItWentWrong), told);
+    }
+
+    [Fact]
+    public void Arranging_that_is_refused_says_why_and_opens_no_page()
+    {
+        AWriterThatRemembers writer = new() { Refuses = true };
+        MakeADisc screen = TheScreen(writer);
+        screen.Add(AGame("Hollow Knight"));
+
+        List<string> told = [];
+        screen.Work.PropertyChanged += (_, what) => told.Add(what.PropertyName ?? string.Empty);
+
+        string? page = screen.Preview.ArrangeTheMenu(Look);
+
+        Assert.Null(page);
+        Assert.Equal(Refusals.ThereIsNothingToPutOnADisc(), screen.Work.ItWentWrong, new SameWords());
+        Assert.Contains(nameof(TheWork.ItWentWrong), told);
+    }
+
+    [Fact]
+    public void A_file_gone_while_the_menu_is_written_to_arrange_is_a_sentence()
+    {
+        AWriterThatRemembers writer = new() { Throws = true };
+        MakeADisc screen = TheScreen(writer);
+        screen.Add(AGame("Hollow Knight"));
+
+        string? page = screen.Preview.ArrangeTheMenu(Look);
+
+        Assert.Null(page);
+        Refusal said = Assert.IsType<Refusal>(screen.Work.ItWentWrong);
+        Assert.Contains("writing the menu to arrange", said.Headline, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Nothing_is_written_to_look_at_or_arrange_while_there_is_nothing_to_preview()
+    {
+        AWriterThatRemembers writer = new();
+        MakeADisc screen = TheScreen(writer);
+        Assert.False(screen.Preview.CanPreview);
+
+        screen.Preview.PreviewTheMenu(Look);
+        Assert.Null(screen.Preview.ArrangeTheMenu(Look));
+
+        Assert.Null(writer.Asked);
+    }
+
+    [Fact]
+    public void The_preview_folder_is_named_after_the_disc_and_told_apart_by_its_first_game()
+    {
+        // With no output folder, the first game is what tells two projects of
+        // the same name apart. The name is the readable half.
+        MakeADisc screen = TheScreen();
+        screen.Add(AGame("Hollow Knight"));
+        screen.Label = "HK DISC";
+        screen.OutputFolder = string.Empty;
+
+        Assert.Equal(
+            WhereAPreviewGoes.For("HK DISC", null, @"C:\games\Hollow Knight"),
+            screen.Preview.WhereAPreviewWouldGo);
+        Assert.StartsWith("HK DISC-", screen.Preview.WhereAPreviewWouldGo, StringComparison.Ordinal);
+    }
+
+    /// <summary>A writer that keeps what it was handed, and can refuse or throw.</summary>
+    private sealed class AWriterThatRemembers : IShowTheMenu
+    {
+        internal bool Refuses { get; init; }
+
+        internal bool Throws { get; init; }
+
+        internal string? Asked { get; private set; }
+
+        internal Medium? Medium { get; private set; }
+
+        internal Func<string, long>? SizeOf { get; private set; }
+
+        internal string? Into { get; private set; }
+
+        public Outcome<IReadOnlyList<string>> Write(
+            DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+            Remember("write", medium, sizeOf, into);
+
+        public Outcome<IReadOnlyList<string>> WriteToArrange(
+            DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+            Remember("arrange", medium, sizeOf, into);
+
+        private Outcome<IReadOnlyList<string>> Remember(
+            string asked, Medium medium, Func<string, long> sizeOf, string into)
+        {
+            Asked = asked;
+            Medium = medium;
+            SizeOf = sizeOf;
+            Into = into;
+
+            if (Throws)
+            {
+                throw new System.IO.FileNotFoundException(@"Could not find file 'C:\stuff\the tune.mp3'.");
+            }
+
+            return Refuses
+                ? Refusals.ThereIsNothingToPutOnADisc()
+                : (string[])[@"X:\one\AUTORUN\menu.hta"];
+        }
     }
 
     // ------------------------------------------------------------- helpers
