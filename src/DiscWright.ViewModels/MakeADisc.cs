@@ -42,6 +42,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>Renaming a game in place on the list.</summary>
     public Renaming Renaming { get; }
 
+    /// <summary>Manuals, extras and add-ons attached to the picked game by hand.</summary>
+    public AttachingToAGame Attaching { get; }
+
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
 
     // Carried as well as chosen. The window picks these now, in
@@ -129,6 +132,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // Renames a game in place. What changed is said by the screen.
         Renaming = new Renaming(OnIt, () => NothingIsRunning, Reconsider);
+
+        // Attaches manuals, extras and add-ons to the picked game. The screen
+        // builds the game's branch again once something is attached.
+        Attaching = new AttachingToAGame(OnIt, Work, machine.HowBigIs, machine.Disk, BuildTheBranchAgain);
 
         // Asks the plan, made just above, whether there is anything to
         // preview and what it would make.
@@ -1214,126 +1221,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// list that adds a manual or extras to it, or nothing.
     /// </summary>
     public string? ThePickedGame => OnIt.GameOf(OnIt.Picked) is int at and >= 0 ? OnIt.Tree[at].Name : null;
-
-    /// <summary>
-    /// Gives the picked game manuals or extras of its own, from anywhere on
-    /// the machine.
-    /// </summary>
-    /// <remarks>
-    /// For goodies kept apart from the installer, the way the owner's test
-    /// kit keeps each game's manual and extras in folders of their own. One
-    /// already its own is not added twice.
-    /// </remarks>
-    public void AddTheGamesOwn(IEnumerable<string> paths, GameExtraKind kind)
-    {
-        int at = OnIt.GameOf(OnIt.Picked);
-
-        if (at < 0 || Work.IsWorking)
-        {
-            return;
-        }
-
-        List<GameExtra> own = [.. OnIt.AsFound[at].OwnOrNone];
-
-        foreach (string path in paths)
-        {
-            if (!own.Any(each => string.Equals(each.Path, path, StringComparison.OrdinalIgnoreCase)))
-            {
-                own.Add(new GameExtra(
-                    path,
-                    kind,
-                    _machine.HowBigIs(path),
-                    _machine.Disk.FolderExists(path) ? _machine.Disk.List(path).Files.Count : 1));
-            }
-        }
-
-        OnIt.AsFound[at] = OnIt.AsFound[at] with { Own = own.Count > 0 ? own : null };
-        BuildTheBranchAgain(at);
-    }
-
-    /// <summary>
-    /// Attaches installers to the picked game as its add-ons, from anywhere
-    /// on the machine: a DLC, a patch, a mod.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Reported against 2.0.4 on Reddit: add-ons kept in a folder apart from
-    /// the game could not be put under the game's Install button. Adding the
-    /// folder made a game of it, and the question that stops that said to
-    /// "add the game first and attach this to it" when nothing in the window
-    /// attached anything. This is that.
-    /// </para>
-    /// <para>
-    /// Each brings the numbered parts sitting beside it. One already on the
-    /// game is not attached twice, nor is one of the game's own files, which
-    /// is the game, nor a part some add-on of the game already carries.
-    /// </para>
-    /// </remarks>
-    public void AttachToThePickedGame(IEnumerable<string> installers)
-    {
-        int at = OnIt.GameOf(OnIt.Picked);
-
-        if (at < 0 || Work.IsWorking)
-        {
-            return;
-        }
-
-        GameFolder game = OnIt.AsFound[at];
-
-        foreach (string path in installers)
-        {
-            bool onAlready = OnIt.AddOnsAsFound.Any(addOn =>
-                addOn.BelongsTo == at
-                && (TheSameFile(addOn.Path, path) || addOn.PartsOrNone.Any(part => TheSameFile(part.Path, path))));
-
-            bool theGameItself = game.Files.Any(file =>
-                TheSameFile(System.IO.Path.Combine(game.Path, file.RelativePath), path));
-
-            if (onAlready || theGameItself)
-            {
-                continue;
-            }
-
-            OnIt.AddOnsAsFound.Add(new AddOn(
-                at,
-                path,
-                AddOn.NameFor(path),
-                _machine.HowBigIs(path),
-                AddOn.PartsBeside(path, _machine.Disk)));
-        }
-
-        BuildTheBranchAgain(at);
-    }
-
-    private static bool TheSameFile(string one, string other) =>
-        string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>
-    /// Turns one of a game's own from its manual into one of its extras, or
-    /// back, which is a click on what the row says it is.
-    /// </summary>
-    public void SwapWhatItIs(AThingOnTheDisc row)
-    {
-        int at = OnIt.GameOf(row);
-
-        if (at < 0 || Work.IsWorking || !row.CanBeEither)
-        {
-            return;
-        }
-
-        OnIt.AsFound[at] = OnIt.AsFound[at] with
-        {
-            Own =
-            [
-                .. OnIt.AsFound[at].OwnOrNone.Select(each =>
-                    string.Equals(each.Path, row.ItsPath, StringComparison.OrdinalIgnoreCase)
-                        ? each with { Kind = each.Kind == GameExtraKind.Manual ? GameExtraKind.Extra : GameExtraKind.Manual }
-                        : each)
-            ]
-        };
-
-        BuildTheBranchAgain(at);
-    }
 
     /// <summary>
     /// The game's branch built again from what it now holds, remembering

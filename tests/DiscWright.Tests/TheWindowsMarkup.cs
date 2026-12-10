@@ -1845,8 +1845,8 @@ public class TheWindowsMarkup
         Assert.All([manual, extras], link => Assert.Equal("{Binding NothingIsRunning}", (string?)link.Attribute("IsEnabled")));
 
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
-        Assert.Contains("_screen.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);", code, StringComparison.Ordinal);
-        Assert.Contains("_screen.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);", code, StringComparison.Ordinal);
+        Assert.Contains("_screen.Attaching.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);", code, StringComparison.Ordinal);
+        Assert.Contains("_screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);", code, StringComparison.Ordinal);
 
         // One folder at a time: Windows' folder picker refuses several with
         // "The folder name is not valid" and adds nothing, found on the VM on
@@ -1855,7 +1855,7 @@ public class TheWindowsMarkup
         extrasPicker = extrasPicker[..extrasPicker.IndexOf("\n    }", StringComparison.Ordinal)];
         Assert.DoesNotContain("Multiselect", extrasPicker, StringComparison.Ordinal);
         Assert.Contains("one folder at a time", extrasPicker, StringComparison.Ordinal);
-        Assert.Contains("_screen.SwapWhatItIs(row);", code, StringComparison.Ordinal);
+        Assert.Contains("_screen.Attaching.SwapWhatItIs(row);", code, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1884,7 +1884,7 @@ public class TheWindowsMarkup
         // Several at once, because a game's DLC is seldom one file, and
         // only what was picked is handed on.
         Assert.Contains("Multiselect = true", picker, StringComparison.Ordinal);
-        Assert.Contains("_screen.AttachToThePickedGame(asking.FileNames);", picker, StringComparison.Ordinal);
+        Assert.Contains("_screen.Attaching.AttachToThePickedGame(asking.FileNames);", picker, StringComparison.Ordinal);
         Assert.Contains("asking.ShowDialog(this) == true", picker, StringComparison.Ordinal);
 
         // The question that turns an add-on away sends somebody to this

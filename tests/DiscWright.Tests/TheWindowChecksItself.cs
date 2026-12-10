@@ -667,10 +667,10 @@ public class TheWindowChecksItself
             // went blank with nobody told, found by this walk the day these
             // were written.
             41 => new($"add manual {row} to the picked game",
-                desk => desk.Screen.AddTheGamesOwn([$@"D:\goodies\manual {row}.pdf"], GameExtraKind.Manual)),
+                desk => desk.Screen.Attaching.AddTheGamesOwn([$@"D:\goodies\manual {row}.pdf"], GameExtraKind.Manual)),
 
             42 => new($"add the extras folder {row} to the picked game",
-                desk => desk.Screen.AddTheGamesOwn([$@"D:\goodies\extras {row}"], GameExtraKind.Extra)),
+                desk => desk.Screen.Attaching.AddTheGamesOwn([$@"D:\goodies\extras {row}"], GameExtraKind.Extra)),
 
             43 => new($"swap what row {row} of a game's own is", desk => desk.SwapOne(row)),
 
@@ -1283,7 +1283,7 @@ public class TheWindowChecksItself
 
             string kept = game is null ? "nobody's" : Path.GetFileName(game.ItsPath);
 
-            Screen.AttachToThePickedGame([$@"{KeptApart}{kept}\setup_dlc_{which}.exe"]);
+            Screen.Attaching.AttachToThePickedGame([$@"{KeptApart}{kept}\setup_dlc_{which}.exe"]);
         }
 
         internal void SwapOne(int which)
@@ -1292,7 +1292,7 @@ public class TheWindowChecksItself
 
             if (own.Length > 0)
             {
-                Screen.SwapWhatItIs(own[which % own.Length]);
+                Screen.Attaching.SwapWhatItIs(own[which % own.Length]);
             }
         }
 
