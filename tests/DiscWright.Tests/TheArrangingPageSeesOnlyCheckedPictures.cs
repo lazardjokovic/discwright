@@ -119,14 +119,27 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         // There, and a picture, but named from whatever drive the app happens
         // to be on: which file that is depends on where the app was started,
         // and the page has no business naming a file that way.
-        string given = APicture("border.png");
+        // Made beside where the tests run, so it is on the drive a name
+        // without one is read from, whichever that is: on a hosted runner
+        // the temporary folder and the tests are on different drives.
+        string beside = Path.Combine(Environment.CurrentDirectory, "driveless_" + Guid.NewGuid().ToString("N")[..8]);
 
-        Assert.Equal(Path.GetPathRoot(Environment.CurrentDirectory)![..2], given[..2]);
+        Directory.CreateDirectory(beside);
 
-        PageAsks("1", given[2..]);
-        new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
+        try
+        {
+            string given = APicture(Path.Combine(beside, "border.png"));
 
-        Assert.Equal(["1.no"], TheAnswers());
+            PageAsks("1", given[2..]);
+            new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
+
+            Assert.True(File.Exists(given[2..]), "The name without its drive does not name the picture, so this proves nothing.");
+            Assert.Equal(["1.no"], TheAnswers());
+        }
+        finally
+        {
+            Directory.Delete(beside, recursive: true);
+        }
     }
 
     [Fact]
