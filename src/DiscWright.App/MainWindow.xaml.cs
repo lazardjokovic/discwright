@@ -754,7 +754,7 @@ public partial class MainWindow : Window
     {
         if ((sender as FrameworkElement)?.DataContext is AThingOnTheDisc row)
         {
-            _screen.SwapWhatItIs(row);
+            _screen.Attaching.SwapWhatItIs(row);
         }
     }
 
@@ -770,7 +770,7 @@ public partial class MainWindow : Window
 
         if (asking.ShowDialog(this) == true)
         {
-            _screen.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);
+            _screen.Attaching.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);
         }
     }
 
@@ -789,7 +789,7 @@ public partial class MainWindow : Window
 
         if (asking.ShowDialog(this) == true)
         {
-            _screen.AttachToThePickedGame(asking.FileNames);
+            _screen.Attaching.AttachToThePickedGame(asking.FileNames);
         }
     }
 
@@ -814,7 +814,7 @@ public partial class MainWindow : Window
 
         if (asking.ShowDialog(this) == true)
         {
-            _screen.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);
+            _screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);
         }
     }
 

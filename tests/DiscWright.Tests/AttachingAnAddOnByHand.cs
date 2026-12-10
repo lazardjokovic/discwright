@@ -1,4 +1,5 @@
 using DiscWright.Core;
+using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
 
@@ -25,7 +26,7 @@ public class AttachingAnAddOnByHand
 
         Assert.Null(window.ThePickedGame);
 
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         Assert.Empty(window.AsAProject().AddOnsOrNone);
     }
@@ -36,7 +37,7 @@ public class AttachingAnAddOnByHand
         MakeADisc window = TwoGames();
         Pick(window, 1);
 
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         AddOn attached = Assert.Single(window.AsAProject().AddOnsOrNone);
 
@@ -59,7 +60,7 @@ public class AttachingAnAddOnByHand
         MakeADisc window = TwoGames();
         Pick(window, 1);
 
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         Assert.Equal(
             [
@@ -75,7 +76,7 @@ public class AttachingAnAddOnByHand
         MakeADisc window = TwoGames();
         Pick(window, 0);
 
-        window.AttachToThePickedGame([Dlc, @"D:\DLC\patch_two_1.0_to_1.1.exe"]);
+        window.Attaching.AttachToThePickedGame([Dlc, @"D:\DLC\patch_two_1.0_to_1.1.exe"]);
 
         Assert.Equal(
             [(0, "two dlc"), (0, "Update 1.1")],
@@ -88,8 +89,8 @@ public class AttachingAnAddOnByHand
         MakeADisc window = TwoGames();
         Pick(window, 1);
 
-        window.AttachToThePickedGame([Dlc, Dlc]);
-        window.AttachToThePickedGame([Dlc.ToUpperInvariant()]);
+        window.Attaching.AttachToThePickedGame([Dlc, Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc.ToUpperInvariant()]);
 
         Assert.Single(window.AsAProject().AddOnsOrNone);
     }
@@ -103,7 +104,7 @@ public class AttachingAnAddOnByHand
         // It is the game. Attached to itself it would be on its own disc
         // twice, once to install from and once as a button that installs it
         // again.
-        window.AttachToThePickedGame([@"C:\games\two\setup_two.exe", @"C:\GAMES\TWO\SETUP_TWO-1.BIN"]);
+        window.Attaching.AttachToThePickedGame([@"C:\games\two\setup_two.exe", @"C:\GAMES\TWO\SETUP_TWO-1.BIN"]);
 
         Assert.Empty(window.AsAProject().AddOnsOrNone);
     }
@@ -116,8 +117,8 @@ public class AttachingAnAddOnByHand
 
         // The picker's "Anything" lets a part be chosen. Its installer has
         // it already, and twice is two files wanting one name.
-        window.AttachToThePickedGame([Dlc]);
-        window.AttachToThePickedGame([@"D:\DLC\SETUP_TWO_DLC-1.bin"]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([@"D:\DLC\SETUP_TWO_DLC-1.bin"]);
 
         Assert.Equal(Dlc, Assert.Single(window.AsAProject().AddOnsOrNone).Path);
     }
@@ -128,9 +129,9 @@ public class AttachingAnAddOnByHand
         MakeADisc window = TwoGames();
 
         Pick(window, 0);
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
         Pick(window, 1);
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         // What one game has says nothing about the other, whose Add-ons is
         // another folder.
@@ -142,7 +143,7 @@ public class AttachingAnAddOnByHand
     {
         MakeADisc window = TwoGames();
         Pick(window, 1);
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         AThingOnTheDisc row = Assert.Single(
             window.WhatGoesOnIt[1].EveryThing(), each => each.What == TheTreeOfWhatGoesOn.AnAddOn);
@@ -169,7 +170,7 @@ public class AttachingAnAddOnByHand
     {
         MakeADisc window = TwoGames();
         Pick(window, 1);
-        window.AttachToThePickedGame([Dlc]);
+        window.Attaching.AttachToThePickedGame([Dlc]);
 
         PlannedOutput output = Assert.Single(Assert.IsType<Outcome<PlannedBuild>.Ok>(
             WhatWouldBeMade.For(window.AsAProject(), new Medium("TEST", "a test disc", 100 * 1024 * 1024), _ => 0)).Value.Outputs);
@@ -184,6 +185,51 @@ public class AttachingAnAddOnByHand
                 .Where(file => file.RelativePath.Contains("Add-ons", StringComparison.Ordinal))
                 .Select(file => (file.RelativePath, file.Source))
                 .OrderBy(file => file.RelativePath, StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task Attaches_adds_and_swaps_nothing_while_a_disc_is_being_made()
+    {
+        // Found by planted faults on 10 December 2026, when attaching moved
+        // into its own area: all three could be left working during a build
+        // and no test noticed. The build reads the games' lists as it goes,
+        // so changing them under it changes a disc half made.
+        ABuilderThatWaits builder = new();
+        MakeADisc window = TheMainWindowWithoutAWindow.New(builder: builder, disk: new ADiskWithADlcFolder());
+        window.OutputFolder = @"C:\out";
+        window.Add(TheMainWindowWithoutAWindow.AGame("one", 1000, parts: 1) with
+        {
+            Own = [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Manual, 40)]
+        });
+        window.Add(TheMainWindowWithoutAWindow.AGame("two", 1000, parts: 1));
+        Pick(window, 1);
+        AThingOnTheDisc manual = Everything(window.WhatGoesOnIt[0]).Single(row => row.CanBeEither);
+
+        Task making = window.Building.MakeIt();
+        await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.True(window.Work.IsWorking);
+
+        window.Attaching.AttachToThePickedGame([Dlc]);
+        window.Attaching.AddTheGamesOwn([@"D:\goodies\Artbook"], GameExtraKind.Extra);
+        window.Attaching.SwapWhatItIs(manual);
+
+        Assert.Empty(window.AsAProject().AddOnsOrNone);
+        Assert.Empty(window.AsAProject().Games[1].OwnOrNone);
+        Assert.Equal(GameExtraKind.Manual, Assert.Single(window.AsAProject().Games[0].OwnOrNone).Kind);
+
+        builder.LetItFinish();
+        await making;
+
+        // The same three once it is over, so what held them back was the
+        // build and not the rig.
+        Pick(window, 1);
+        window.Attaching.AttachToThePickedGame([Dlc]);
+        window.Attaching.AddTheGamesOwn([@"D:\goodies\Artbook"], GameExtraKind.Extra);
+        window.Attaching.SwapWhatItIs(Everything(window.WhatGoesOnIt[0]).Single(row => row.CanBeEither));
+
+        Assert.Single(window.AsAProject().AddOnsOrNone);
+        Assert.Single(window.AsAProject().Games[1].OwnOrNone);
+        Assert.Equal(GameExtraKind.Extra, Assert.Single(window.AsAProject().Games[0].OwnOrNone).Kind);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -201,6 +247,29 @@ public class AttachingAnAddOnByHand
     /// <summary>Picks a row of the game, the way a click in the list does.</summary>
     private static void Pick(MakeADisc window, int game) =>
         window.WhatIsSelected = window.WhatGoesOnIt[game].Inside[0];
+
+    private static IEnumerable<AThingOnTheDisc> Everything(AThingOnTheDisc row) =>
+        row.Inside.SelectMany(inside => Everything(inside).Prepend(inside));
+
+    /// <summary>A build that starts and then waits to be let finish.</summary>
+    private sealed class ABuilderThatWaits : IBuildDiscs
+    {
+        private readonly TaskCompletionSource _go = new();
+
+        internal TaskCompletionSource Started { get; } = new();
+
+        internal void LetItFinish() => _go.TrySetResult();
+
+        public async Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            await _go.Task;
+
+            return new BuiltDiscs([]);
+        }
+    }
 
     private sealed class ADiskWithADlcFolder : IFileSystem
     {

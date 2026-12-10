@@ -422,7 +422,7 @@ public class SeeingTheMenuFirst
         screen.PropertyChanged += heard386;
         screen.Work.PropertyChanged += heard386;
 
-        screen.SwapWhatItIs(manual);
+        screen.Attaching.SwapWhatItIs(manual);
 
         Assert.Equal(
             [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Extra, 40), new GameExtra(@"D:\goodies\Artbook", GameExtraKind.Extra, 90)],
@@ -440,7 +440,7 @@ public class SeeingTheMenuFirst
         // And back: an extra is as swappable as the manual.
         AThingOnTheDisc extra = game.Inside[1].Inside.Single(row => row.Name == "Artbook");
         Assert.True(extra.CanBeEither);
-        screen.SwapWhatItIs(extra);
+        screen.Attaching.SwapWhatItIs(extra);
         Assert.Equal(
             [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Extra, 40), new GameExtra(@"D:\goodies\Artbook", GameExtraKind.Manual, 90)],
             Assert.Single(screen.AsAProject().Games).OwnOrNone);
@@ -449,7 +449,7 @@ public class SeeingTheMenuFirst
         // not the game, not the branch, and nobody is told anything moved.
         game = Assert.Single(screen.WhatGoesOnIt);
         told.Clear();
-        screen.SwapWhatItIs(game.Inside[0]);
+        screen.Attaching.SwapWhatItIs(game.Inside[0]);
         Assert.Same(game, Assert.Single(screen.WhatGoesOnIt));
         Assert.Empty(told);
         Assert.Equal(2, Assert.Single(screen.AsAProject().Games).OwnOrNone.Count);
@@ -464,15 +464,15 @@ public class SeeingTheMenuFirst
 
         // Nothing picked, nowhere to put it.
         Assert.Null(screen.ThePickedGame);
-        screen.AddTheGamesOwn([@"D:\goodies\manual.pdf"], GameExtraKind.Manual);
+        screen.Attaching.AddTheGamesOwn([@"D:\goodies\manual.pdf"], GameExtraKind.Manual);
         Assert.All(screen.AsAProject().Games, game => Assert.Null(game.Own));
 
         screen.WhatIsSelected = screen.WhatGoesOnIt[1].Inside[0];
         Assert.Equal("Hollow Knight", screen.ThePickedGame);
 
-        screen.AddTheGamesOwn([@"D:\goodies\manual.pdf", @"D:\goodies\manual.pdf"], GameExtraKind.Manual);
-        screen.AddTheGamesOwn([@"D:\GOODIES\manual.pdf"], GameExtraKind.Manual);
-        screen.AddTheGamesOwn([@"D:\goodies\Maps"], GameExtraKind.Extra);
+        screen.Attaching.AddTheGamesOwn([@"D:\goodies\manual.pdf", @"D:\goodies\manual.pdf"], GameExtraKind.Manual);
+        screen.Attaching.AddTheGamesOwn([@"D:\GOODIES\manual.pdf"], GameExtraKind.Manual);
+        screen.Attaching.AddTheGamesOwn([@"D:\goodies\Maps"], GameExtraKind.Extra);
 
         DiscProject project = screen.AsAProject();
         Assert.Null(project.Games[0].Own);
@@ -490,7 +490,7 @@ public class SeeingTheMenuFirst
         screen.Add(AGame("Hollow Knight"));
         screen.WhatIsSelected = screen.WhatGoesOnIt[0].Inside[0];
 
-        screen.AddTheGamesOwn([@"D:\goodies\Artbook", @"D:\goodies\manual.pdf"], GameExtraKind.Extra);
+        screen.Attaching.AddTheGamesOwn([@"D:\goodies\Artbook", @"D:\goodies\manual.pdf"], GameExtraKind.Extra);
 
         Assert.Equal(
             [
