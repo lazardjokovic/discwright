@@ -108,7 +108,7 @@ public class TheQuestionsASetAsks
 
         foreach (string name in names)
         {
-            screen.Add(TheMainWindowWithoutAWindow.AGame(name, 1000));
+            screen.Adding.Add(TheMainWindowWithoutAWindow.AGame(name, 1000));
         }
 
         return screen;
@@ -153,8 +153,8 @@ public class TheQuestionsASetAsks
         screen.OutputFolder = @"C:\out";
         screen.Medium = new Medium("TEST", "a test disc", (2L * 1024 * 1024) + 1500);
         screen.ADiscForEachGame = true;
-        screen.Add(TheMainWindowWithoutAWindow.AGame("Small", 1000));
-        screen.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 2));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("Small", 1000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 2));
 
         // Whatever the plan says it comes to, the question says the same.
         string made = screen.Plan.WhatItWillMake;
@@ -176,7 +176,7 @@ public class TheQuestionsASetAsks
         MakeADisc set = TheMainWindowWithoutAWindow.New();
         set.OutputFolder = @"C:\out";
         set.Medium = new Medium("TEST", "a test disc", (2L * 1024 * 1024) + 1500);
-        set.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 4));
+        set.Adding.Add(TheMainWindowWithoutAWindow.AGame("Big", 1200, parts: 4));
         Assert.StartsWith("a set of ", set.Plan.WhatItWillMake, StringComparison.Ordinal);
 
         Assert.Equal(WhatAPreviewAsks.ForASetOf(3), set.Preview.WhatThePreviewAsks(3));
@@ -204,8 +204,8 @@ public class TheQuestionsASetAsks
         Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));
 
         screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
-        screen.Remove(screen.Games[1]);
-        screen.Remove(screen.Games[0]);
+        screen.Adding.Remove(screen.Games[1]);
+        screen.Adding.Remove(screen.Games[0]);
 
         Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));
     }

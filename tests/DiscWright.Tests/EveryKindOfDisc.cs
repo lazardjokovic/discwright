@@ -334,7 +334,7 @@ public class EveryKindOfDisc
             // says however many games there are.
             long bytes = at == 0 ? TheSizeOf(wanted.Biggest) : 1000;
 
-            screen.Add(AGameOfKind(wanted.Kind, $"Game {at + 1}", bytes, at), AddOnsFor(wanted.Kind));
+            screen.Adding.Add(AGameOfKind(wanted.Kind, $"Game {at + 1}", bytes, at), AddOnsFor(wanted.Kind));
         }
 
         screen.Medium = wanted.Size switch
@@ -363,12 +363,12 @@ public class EveryKindOfDisc
         {
             case "manual": screen.MusicAndExtras.Manual = @"C:\extras\how.txt"; break;
             case "extrasFolder": screen.MusicAndExtras.ExtrasFolder = @"C:\extras"; break;
-            case "loose": screen.AlsoOnTheDisc([@"C:\loose\note.txt"]); break;
+            case "loose": screen.Adding.AlsoOnTheDisc([@"C:\loose\note.txt"]); break;
             case "music": screen.MusicAndExtras.Music = @"C:\music\tune.mp3"; break;
             case "allOfIt":
                 screen.MusicAndExtras.Manual = @"C:\extras\how.txt";
                 screen.MusicAndExtras.ExtrasFolder = @"C:\extras";
-                screen.AlsoOnTheDisc([@"C:\loose\note.txt"]);
+                screen.Adding.AlsoOnTheDisc([@"C:\loose\note.txt"]);
                 screen.MusicAndExtras.Music = @"C:\music\tune.mp3";
                 break;
         }

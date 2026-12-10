@@ -318,7 +318,7 @@ public class AnAddOnCarriesItsParts
     {
         MakeADisc window = TheMainWindowWithoutAWindow.New();
 
-        window.Add(TheGame(), [TheDlc()]);
+        window.Adding.Add(TheGame(), [TheDlc()]);
 
         AddOn onTheDisc = Assert.Single(window.AsAProject().AddOnsOrNone);
 
@@ -331,22 +331,22 @@ public class AnAddOnCarriesItsParts
     public void Taken_off_and_put_back_it_comes_back_with_its_parts()
     {
         MakeADisc window = TheMainWindowWithoutAWindow.New();
-        window.Add(TheGame(), [TheDlc()]);
+        window.Adding.Add(TheGame(), [TheDlc()]);
 
-        window.TakeOff(window.WhatGoesOnIt
+        window.Adding.TakeOff(window.WhatGoesOnIt
             .SelectMany(game => game.EveryThing())
             .First(thing => thing.ItsPath.EndsWith("setup_game_dlc.exe", StringComparison.Ordinal)));
 
         Assert.Empty(window.AsAProject().AddOnsOrNone);
 
         TheSameFolderAgain missing = Assert.IsType<TheSameFolderAgain>(
-            window.WhatIsMissingFrom(TheGame(), [TheDlc()]));
+            window.Adding.WhatIsMissingFrom(TheGame(), [TheDlc()]));
 
         // One thing is missing, not three: its parts are not things of
         // their own to be asked about.
         Assert.Equal(["setup_game_dlc.exe"], missing.WhatIsMissing);
 
-        window.PutBack(missing);
+        window.Adding.PutBack(missing);
 
         Assert.Equal(2, Assert.Single(window.AsAProject().AddOnsOrNone).PartsOrNone.Count);
     }

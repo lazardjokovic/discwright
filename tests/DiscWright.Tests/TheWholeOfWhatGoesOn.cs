@@ -193,7 +193,7 @@ public class TheWholeOfWhatGoesOn
 
         Assert.Equal(string.Empty, screen.Plan.HowMuchThatIs);
 
-        screen.Add(TheMainWindowWithoutAWindow.AGame("One", 500_000_000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("One", 500_000_000));
 
         Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal(
@@ -218,7 +218,7 @@ public class TheWholeOfWhatGoesOn
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         screen.OutputFolder = @"C:\out";
         screen.Medium = ADisc(2000);
-        screen.Add(TheMainWindowWithoutAWindow.AGame("One", 1000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("One", 1000));
 
         Assert.NotEqual(string.Empty, screen.Plan.HowMuchThatIs);
 

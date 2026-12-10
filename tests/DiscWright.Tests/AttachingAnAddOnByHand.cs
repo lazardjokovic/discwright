@@ -139,6 +139,26 @@ public class AttachingAnAddOnByHand
     }
 
     [Fact]
+    public void Taken_off_one_game_it_stays_on_the_other()
+    {
+        // Found by a planted fault on 10 December 2026, when adding and
+        // taking off moved into their own area: taking an add-on off went by
+        // its path alone and took it off every game that had it, and nothing
+        // noticed.
+        MakeADisc window = TwoGames();
+        Pick(window, 0);
+        window.Attaching.AttachToThePickedGame([Dlc]);
+        Pick(window, 1);
+        window.Attaching.AttachToThePickedGame([Dlc]);
+
+        window.Adding.TakeOff(Assert.Single(
+            window.WhatGoesOnIt[1].EveryThing(), each => each.What == TheTreeOfWhatGoesOn.AnAddOn));
+
+        Assert.Equal([0], window.AsAProject().AddOnsOrNone.Select(addOn => addOn.BelongsTo));
+        Assert.Single(window.WhatGoesOnIt[0].EveryThing(), each => each.What == TheTreeOfWhatGoesOn.AnAddOn);
+    }
+
+    [Fact]
     public void Shows_it_as_a_ticked_row_that_can_be_left_off_or_taken_off()
     {
         MakeADisc window = TwoGames();
@@ -160,7 +180,7 @@ public class AttachingAnAddOnByHand
         row.IsOn = true;
         Assert.Single(window.AsAProject().AddOnsOrNone);
 
-        window.TakeOff(row);
+        window.Adding.TakeOff(row);
         Assert.Empty(window.AsAProject().AddOnsOrNone);
         Assert.DoesNotContain(window.WhatGoesOnIt[1].EveryThing(), each => each.What == TheTreeOfWhatGoesOn.AnAddOn);
     }
@@ -197,11 +217,11 @@ public class AttachingAnAddOnByHand
         ABuilderThatWaits builder = new();
         MakeADisc window = TheMainWindowWithoutAWindow.New(builder: builder, disk: new ADiskWithADlcFolder());
         window.OutputFolder = @"C:\out";
-        window.Add(TheMainWindowWithoutAWindow.AGame("one", 1000, parts: 1) with
+        window.Adding.Add(TheMainWindowWithoutAWindow.AGame("one", 1000, parts: 1) with
         {
             Own = [new GameExtra(@"D:\goodies\manual.pdf", GameExtraKind.Manual, 40)]
         });
-        window.Add(TheMainWindowWithoutAWindow.AGame("two", 1000, parts: 1));
+        window.Adding.Add(TheMainWindowWithoutAWindow.AGame("two", 1000, parts: 1));
         Pick(window, 1);
         AThingOnTheDisc manual = Everything(window.WhatGoesOnIt[0]).Single(row => row.CanBeEither);
 
@@ -238,8 +258,8 @@ public class AttachingAnAddOnByHand
     {
         MakeADisc window = TheMainWindowWithoutAWindow.New(disk: new ADiskWithADlcFolder());
 
-        window.Add(TheMainWindowWithoutAWindow.AGame("one", 1000, parts: 1));
-        window.Add(TheMainWindowWithoutAWindow.AGame("two", 1000, parts: 1));
+        window.Adding.Add(TheMainWindowWithoutAWindow.AGame("one", 1000, parts: 1));
+        window.Adding.Add(TheMainWindowWithoutAWindow.AGame("two", 1000, parts: 1));
 
         return window;
     }

@@ -157,7 +157,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     private void OneGameAsItComes(MakeADisc screen)
     {
         screen.Medium = ADisc(8 * 1024 * 1024);
-        screen.Add(AGogGame("Emberfall", 40_000));
+        screen.Adding.Add(AGogGame("Emberfall", 40_000));
         screen.Label = "EMBERFALL";
     }
 
@@ -168,12 +168,12 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     private void ThreeGamesDressed(MakeADisc screen)
     {
         screen.Medium = ADisc(8 * 1024 * 1024);
-        screen.Add(
+        screen.Adding.Add(
             AGogGame("Emberfall", 40_000),
             [new LeftBehind(new ListedFile("patch_emberfall_1.0_to_1.1.exe", 3_000), LeftBehindKind.LooksLikeAnAddOn)]);
         File.WriteAllBytes(Path.Combine(_root, "src", "Emberfall", "patch_emberfall_1.0_to_1.1.exe"), Filler(3_000, 7));
-        screen.Add(AGogGame("Lanternhold", 30_000));
-        screen.Add(AGogGame("Tidewake", 20_000));
+        screen.Adding.Add(AGogGame("Lanternhold", 30_000));
+        screen.Adding.Add(AGogGame("Tidewake", 20_000));
         screen.Label = "THREE TALES";
 
         AThingOnTheDisc tidewake = Row(screen, "Tidewake");
@@ -224,8 +224,8 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     {
         screen.Medium = ADisc(3 * 1024 * 1024);
         screen.CutFiles = true;
-        screen.Add(AGogGame("Emberfall", 4 * 1024 * 1024));
-        screen.Add(AGogGame("Lanternhold", 1024 * 1024));
+        screen.Adding.Add(AGogGame("Emberfall", 4 * 1024 * 1024));
+        screen.Adding.Add(AGogGame("Lanternhold", 1024 * 1024));
         screen.Label = "TWO DISCS";
     }
 
@@ -240,7 +240,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         ListedFile[] listed = [new("harbour.exe", 12_000), new(Path.Combine("data", "harbour.pak"), 30_000)];
 
         screen.Medium = ADisc(8 * 1024 * 1024);
-        screen.Add(new GameFolder(folder, GameKind.FilesWithLauncher, "Harbour Tales", "Harbour Tales", null, listed, [listed[0]], null));
+        screen.Adding.Add(new GameFolder(folder, GameKind.FilesWithLauncher, "Harbour Tales", "Harbour Tales", null, listed, [listed[0]], null));
         screen.Label = "HARBOUR";
     }
 

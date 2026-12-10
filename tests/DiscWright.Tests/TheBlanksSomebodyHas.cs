@@ -258,8 +258,8 @@ public class TheBlanksSomebodyHas
     public void With_blanks_counted_the_size_chosen_for_me_is_out_of_them()
     {
         MakeADisc screen = TheScreen(new Paper("CD=10;DVD5=10"));
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
 
         screen.ChooseTheSizeForMe = true;
 
@@ -272,8 +272,8 @@ public class TheBlanksSomebodyHas
     public void With_none_counted_it_is_the_smallest_as_it_always_was_and_nothing_is_said_of_blanks()
     {
         MakeADisc screen = TheScreen(new Paper(null));
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
 
         screen.ChooseTheSizeForMe = true;
 
@@ -286,8 +286,8 @@ public class TheBlanksSomebodyHas
     public void Counting_a_blank_moves_a_size_that_is_being_chosen_for_me()
     {
         MakeADisc screen = TheScreen(new Paper(null));
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
         screen.ChooseTheSizeForMe = true;
         List<string> told = [];
         PropertyChangedEventHandler heard291 = (_, moved) => told.Add(moved.PropertyName!);
@@ -307,7 +307,7 @@ public class TheBlanksSomebodyHas
     public void A_size_somebody_chose_themselves_is_never_moved_by_the_count()
     {
         MakeADisc screen = TheScreen(new Paper(null));
-        screen.Add(AGame("Small", 100 * Mb));
+        screen.Adding.Add(AGame("Small", 100 * Mb));
         screen.Medium = Media.Bd50;
 
         screen.Blanks.TheBlanks[0].Typed = "50";
@@ -320,7 +320,7 @@ public class TheBlanksSomebodyHas
     public void When_no_blank_owned_holds_it_the_size_is_the_smallest_and_the_line_says_why()
     {
         MakeADisc screen = TheScreen(new Paper("CD=3"));
-        screen.Add(AGame("Big", 3 * Gb));
+        screen.Adding.Add(AGame("Big", 3 * Gb));
 
         screen.ChooseTheSizeForMe = true;
 
@@ -357,8 +357,8 @@ public class TheBlanksSomebodyHas
         // of the discs counted. Two files of 400 MB are two CDs, and there
         // is one.
         MakeADisc screen = TheScreen(new Paper("CD=1;DVD5=4"));
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
         List<string> told = [];
         PropertyChangedEventHandler heard355 = (_, moved) => told.Add(moved.PropertyName!);
         screen.PropertyChanged += heard355;
@@ -375,10 +375,10 @@ public class TheBlanksSomebodyHas
         Assert.Equal("You have 2 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
 
         // And one more game than there are discs for says so again.
-        screen.Add(AGame("Third", 400 * Mb));
+        screen.Adding.Add(AGame("Third", 400 * Mb));
         Assert.Equal("This takes 3 CD and you have 2 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
-        screen.Remove(screen.Games[2]);
+        screen.Adding.Remove(screen.Games[2]);
         Assert.Equal("You have 2 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
 
@@ -389,7 +389,7 @@ public class TheBlanksSomebodyHas
         // the line has to be drawn again all the same.
         MakeADisc screen = TheScreen(new Paper("CD=1"));
         screen.Medium = Media.Cd;
-        screen.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
 
         // What a window would have read each time it was told to look. The
         // name alone proves nothing: the line is said once before the plan,
@@ -406,7 +406,7 @@ public class TheBlanksSomebodyHas
         screen.Work.PropertyChanged += heard387;
         screen.Blanks.PropertyChanged += heard387;
 
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
 
         Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
         Assert.NotEmpty(read);
@@ -418,12 +418,12 @@ public class TheBlanksSomebodyHas
     {
         MakeADisc screen = TheScreen(new Paper("CD=1"));
         screen.Medium = Media.Cd;
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
         Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
-        screen.Remove(screen.Games[1]);
-        screen.Remove(screen.Games[0]);
+        screen.Adding.Remove(screen.Games[1]);
+        screen.Adding.Remove(screen.Games[0]);
 
         Assert.Equal("You have 1 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
     }
@@ -435,8 +435,8 @@ public class TheBlanksSomebodyHas
         // planned, and a number left from the plan before would be a guess.
         MakeADisc screen = TheScreen(new Paper("CD=1"));
         screen.Medium = Media.Cd;
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
         Assert.Equal("This takes 2 CD and you have 1 counted.", screen.Blanks.WhatThereIsOfThatSize);
 
         screen.Label = string.Empty;
@@ -448,8 +448,8 @@ public class TheBlanksSomebodyHas
     public void A_size_with_none_counted_says_none_and_not_how_many_short()
     {
         MakeADisc screen = TheScreen(new Paper("DVD5=4"));
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
 
         screen.Medium = Media.Cd;
 
@@ -471,7 +471,7 @@ public class TheBlanksSomebodyHas
         // About the shelf beside the person, not about a disc: a project
         // opened on another machine must not bring somebody else's shelf.
         MakeADisc screen = TheScreen(new Paper("CD=10"));
-        screen.Add(AGame("Small", 100 * Mb));
+        screen.Adding.Add(AGame("Small", 100 * Mb));
 
         string saved = TheProjectAsJson.Of(screen.AsAProject(), "2.0.5", "CD", @"C:\out", DateTimeOffset.UtcNow);
 
@@ -483,8 +483,8 @@ public class TheBlanksSomebodyHas
     public void A_machine_with_nowhere_to_keep_it_still_counts_until_it_closes()
     {
         MakeADisc screen = TheScreen(null);
-        screen.Add(AGame("First", 400 * Mb));
-        screen.Add(AGame("Second", 400 * Mb));
+        screen.Adding.Add(AGame("First", 400 * Mb));
+        screen.Adding.Add(AGame("Second", 400 * Mb));
         screen.ChooseTheSizeForMe = true;
 
         screen.Blanks.TheBlanks[0].Typed = "9";

@@ -66,7 +66,7 @@ public class TheDiscsOwnInTheCorner
         // The owner, on the recording: somebody may want the manual a click
         // away in the list and the extras out of it.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.DiscManualAsASmallButton = manual;
         screen.Look.DiscExtrasAsASmallButton = extras;
 
@@ -97,7 +97,7 @@ public class TheDiscsOwnInTheCorner
     public void A_project_saved_when_there_was_one_tick_for_both_opens_with_both()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.DiscsOwnAsSmallButtons = true;
 
         string saved = Saved(screen);
@@ -120,7 +120,7 @@ public class TheDiscsOwnInTheCorner
         string doctored, bool manual, bool extras)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
 
         string saved = Saved(screen).Replace("\"DiscsOwn\": \"InTheList\"", doctored, StringComparison.Ordinal);
@@ -305,7 +305,7 @@ public class TheDiscsOwnInTheCorner
     public void A_saved_project_says_so_and_comes_back_saying_it(bool small, bool open, string first, string second)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.DiscsOwnAsSmallButtons = small;
         screen.Look.OpenTheDiscButton = open;
 
@@ -330,7 +330,7 @@ public class TheDiscsOwnInTheCorner
     public void A_word_this_program_never_wrote_turns_nothing_on(string wrote, string doctored)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.DiscsOwnAsSmallButtons = true;
         screen.Look.OpenTheDiscButton = true;
 
@@ -352,7 +352,7 @@ public class TheDiscsOwnInTheCorner
     {
         // 2.0.5's first look had the side and the corner alone.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
 
         string written = Regex.Replace(

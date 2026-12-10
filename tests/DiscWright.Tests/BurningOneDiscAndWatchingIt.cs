@@ -507,7 +507,7 @@ public class BurningOneDiscAndWatchingIt
             };
 
             Window.OutputFolder = @"C:\out";
-            Window.Add(AGame());
+            Window.Adding.Add(AGame());
             Window.Label = "A DISC";
         }
 

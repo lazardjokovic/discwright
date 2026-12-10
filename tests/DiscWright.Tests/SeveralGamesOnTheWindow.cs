@@ -129,7 +129,7 @@ public class SeveralGamesOnTheWindow
 
         // And it goes with the games, ticked or not.
         screen.ADiscForEachGame = true;
-        screen.Remove(screen.Games[1]);
+        screen.Adding.Remove(screen.Games[1]);
 
         Assert.False(screen.Plan.ADiscForEachGameIsAChoice);
     }
@@ -170,8 +170,8 @@ public class SeveralGamesOnTheWindow
         MakeADisc emptied = With(1500, ("One", 1000, 0), ("Two", 1000, 0));
         Assert.NotEqual(string.Empty, emptied.Plan.WhereEachGameGoes);
 
-        emptied.Remove(emptied.Games[1]);
-        emptied.Remove(emptied.Games[0]);
+        emptied.Adding.Remove(emptied.Games[1]);
+        emptied.Adding.Remove(emptied.Games[0]);
 
         Assert.Equal(string.Empty, emptied.Plan.WhereEachGameGoes);
         Assert.False(emptied.Plan.ADiscForEachGameIsAChoice);
@@ -303,7 +303,7 @@ public class SeveralGamesOnTheWindow
 
         foreach ((string name, int bytes, int more) in games)
         {
-            screen.Add(more > 0
+            screen.Adding.Add(more > 0
                 ? TheMainWindowWithoutAWindow.AGame(name, bytes, parts: more)
                 : TheMainWindowWithoutAWindow.AGame(name, bytes));
         }

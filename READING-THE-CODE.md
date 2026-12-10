@@ -43,7 +43,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 
 | Feature | Its area | Its panel | Its tests |
 |---|---|---|---|
-| The games list: adding folders, what else was in them | `MakeADisc`, until it moves | `MainWindow`, the list; `WhatElseIsInThere` | `TakingFoldersOnTests`, `AddingTheSameFolderAgain`, `TheTreeOfWhatGoesOnIt`, `WhatADropMeans` |
+| The games list: adding folders and what else was in them, taking a row or a game off, clearing out what is left unticked | `Areas/AddingAndTakingOff`, handed the games on it; the screen names the disc and the folder from the first game, carries the ticks and says what changed | `MainWindow`, the list; `WhatElseIsInThere` | `TakingFoldersOnTests`, `AddingTheSameFolderAgain`, `TheTreeOfWhatGoesOnIt`, `WhatADropMeans` |
 | The order of the games: the arrows, dragging a game or an add-on, sorting | `Areas/TheOrder`, handed the games on it; the screen builds a game's branch again and says what changed | `MainWindow`, the list's arrows and Sort | `TheOrderOfTheGames` |
 | Renaming a game in place: F2, a double click, Rename on its right click | `Areas/Renaming`, handed the games on it; the screen says whether anything is running and works out what a new name changed | `MainWindow`, the list | `RenamingAGameOnTheList` |
 | Attaching to the picked game: its own manuals and extras, add-on installers, a manual made an extra or back | `Areas/AttachingToAGame`, handed the games on it; the screen builds the game's branch again | `MainWindow`, the links under the list | `TheAddOns`, `AttachingAnAddOnByHand` |

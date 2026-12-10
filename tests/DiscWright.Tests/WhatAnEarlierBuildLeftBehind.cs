@@ -455,7 +455,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
             ListedFile installer = new($"setup_{tidied}.exe", bytes);
 
-            screen.Add(new GameFolder(folder, GameKind.GogInstaller, name, name, installer, [installer], [], null));
+            screen.Adding.Add(new GameFolder(folder, GameKind.GogInstaller, name, name, installer, [installer], [], null));
         }
 
         screen.Label = games.Length == 2 ? "TWO" : "THREE";

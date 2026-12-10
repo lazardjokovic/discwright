@@ -428,7 +428,7 @@ public class StoppingFromTheWindow
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New(builder: builder, images: images, remover: remover);
 
-        screen.Add(TheMainWindowWithoutAWindow.AGame("hollow_knight", 1000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("hollow_knight", 1000));
         screen.Label = "HOLLOW KNIGHT";
         screen.OutputFolder = Out;
 

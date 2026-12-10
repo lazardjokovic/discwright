@@ -21,8 +21,8 @@ public class TwoGamesWearingOneName
     public void Says_nothing_while_every_game_answers_to_its_own_name()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
-        screen.Add(AGame("Celeste"));
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Celeste"));
 
         Assert.Null(screen.WhoWearsTheSameName);
     }
@@ -31,8 +31,8 @@ public class TwoGamesWearingOneName
     public void Names_the_name_two_games_wear_and_counts_them()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Hollow Knight", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\two"));
 
         Assert.NotNull(screen.WhoWearsTheSameName);
         Assert.Contains("2 games", screen.WhoWearsTheSameName, StringComparison.Ordinal);
@@ -45,8 +45,8 @@ public class TwoGamesWearingOneName
         // The menu does not care about case and neither does the person
         // reading two buttons, so neither may this.
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("HOLLOW KNIGHT", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("HOLLOW KNIGHT", @"C:\games\two"));
 
         Assert.NotNull(screen.WhoWearsTheSameName);
     }
@@ -55,10 +55,10 @@ public class TwoGamesWearingOneName
     public void Every_shared_name_is_named_when_there_are_several()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Hollow Knight", @"C:\games\two"));
-        screen.Add(AGame("Celeste", @"C:\games\three"));
-        screen.Add(AGame("Celeste", @"C:\games\four"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\two"));
+        screen.Adding.Add(AGame("Celeste", @"C:\games\three"));
+        screen.Adding.Add(AGame("Celeste", @"C:\games\four"));
 
         Assert.Contains("Hollow Knight", screen.WhoWearsTheSameName, StringComparison.Ordinal);
         Assert.Contains("Celeste", screen.WhoWearsTheSameName, StringComparison.Ordinal);
@@ -68,11 +68,11 @@ public class TwoGamesWearingOneName
     public void The_notice_goes_when_one_of_the_two_comes_off()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
-        screen.Add(AGame("Hollow Knight", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\two"));
         Assert.NotNull(screen.WhoWearsTheSameName);
 
-        screen.TakeOff(screen.WhatGoesOnIt[1]);
+        screen.Adding.TakeOff(screen.WhatGoesOnIt[1]);
 
         Assert.Null(screen.WhoWearsTheSameName);
     }
@@ -82,12 +82,12 @@ public class TwoGamesWearingOneName
     {
         MakeADisc screen = TheScreen();
         List<string> changed = [];
-        screen.Add(AGame("Hollow Knight", @"C:\games\one"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\one"));
         PropertyChangedEventHandler heard85 = (_, moved) => changed.Add(moved.PropertyName!);
         screen.PropertyChanged += heard85;
         screen.Work.PropertyChanged += heard85;
 
-        screen.Add(AGame("Hollow Knight", @"C:\games\two"));
+        screen.Adding.Add(AGame("Hollow Knight", @"C:\games\two"));
 
         Assert.Contains(nameof(MakeADisc.WhoWearsTheSameName), changed, StringComparer.Ordinal);
     }

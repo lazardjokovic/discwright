@@ -200,7 +200,7 @@ public class TheMenusHeading
     public void A_saved_project_carries_both_and_comes_back_with_them()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.MenuHeading = " GOG Collection ";
         screen.Look.MenuHeadingHidden = true;
 
@@ -218,7 +218,7 @@ public class TheMenusHeading
     public void A_project_with_no_heading_says_so_in_the_file()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
 
         string written = Saved(screen);
 
@@ -235,7 +235,7 @@ public class TheMenusHeading
     public void A_heading_that_is_not_words_is_no_heading(string doctored)
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.MenuHeading = "GOG Collection";
 
         string written = Saved(screen).Replace("\"Heading\": \"GOG Collection\"", doctored, StringComparison.Ordinal);
@@ -248,7 +248,7 @@ public class TheMenusHeading
     public void A_heading_somebody_wrote_into_the_file_is_tidied_on_the_way_in()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.MenuHeading = "GOG Collection";
 
         string written = Saved(screen).Replace(
@@ -265,7 +265,7 @@ public class TheMenusHeading
     public void A_file_saved_before_there_was_a_heading_has_none()
     {
         MakeADisc screen = TheScreen();
-        screen.Add(AGame("Hollow Knight"));
+        screen.Adding.Add(AGame("Hollow Knight"));
         screen.Look.ListOnTheLeft = true;
 
         string written = Regex.Replace(

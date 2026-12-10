@@ -75,8 +75,8 @@ public sealed class TheGamesOnItAreShared
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         TheGamesOnIt onIt = TheOnesOn(screen);
 
-        screen.Add(TheMainWindowWithoutAWindow.AGame("one", 1_000));
-        screen.Add(TheMainWindowWithoutAWindow.AGame("two", 1_000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("one", 1_000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("two", 1_000));
 
         Assert.Equal(["one", "two"], screen.Games.Select(game => game.Name));
         Assert.Equal(screen.Games, TheList<GameFolder>(onIt, "Games"));
@@ -87,8 +87,8 @@ public sealed class TheGamesOnItAreShared
     public void A_part_of_an_installer_belongs_to_the_game_it_is_shown_under()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
-        screen.Add(TheMainWindowWithoutAWindow.AGame("one", 1_000));
-        screen.Add(TheMainWindowWithoutAWindow.AGame("two", 1_000, 3));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("one", 1_000));
+        screen.Adding.Add(TheMainWindowWithoutAWindow.AGame("two", 1_000, 3));
 
         AThingOnTheDisc installer = screen.WhatGoesOnIt[1].EveryThing()
             .Single(row => row.What == TheTreeOfWhatGoesOn.TheInstaller);
@@ -103,7 +103,7 @@ public sealed class TheGamesOnItAreShared
 
         // A row from another screen's list belongs to no game on this one.
         MakeADisc another = TheMainWindowWithoutAWindow.New();
-        another.Add(TheMainWindowWithoutAWindow.AGame("three", 1_000));
+        another.Adding.Add(TheMainWindowWithoutAWindow.AGame("three", 1_000));
         screen.WhatIsSelected = another.WhatGoesOnIt[0];
         Assert.Null(screen.ThePickedGame);
 

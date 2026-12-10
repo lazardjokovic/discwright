@@ -429,16 +429,16 @@ public partial class MainWindow : Window
             (game, left, after) => WhatElseIsInThere.Ask(this, game, left, after),
             WhicheverStartsIt);
 
-        foreach (TakingFoldersOn.WhatToDo step in new TakingFoldersOn(_disk, _reader).From(folders, asking, _screen.IsOnAlready))
+        foreach (TakingFoldersOn.WhatToDo step in new TakingFoldersOn(_disk, _reader).From(folders, asking, _screen.Adding.IsOnAlready))
         {
             switch (step)
             {
                 case TakingFoldersOn.WhatToDo.PutItOn(GameFolder game, IReadOnlyList<LeftBehind> asAddOns):
-                    _screen.Add(game, asAddOns);
+                    _screen.Adding.Add(game, asAddOns);
                     break;
 
                 case TakingFoldersOn.WhatToDo.AlsoOnTheDisc(IReadOnlyList<string> paths):
-                    _screen.AlsoOnTheDisc(paths);
+                    _screen.Adding.AlsoOnTheDisc(paths);
                     break;
 
                 case TakingFoldersOn.WhatToDo.ItIsOnAlready(GameFolder game, IReadOnlyList<LeftBehind> left):
@@ -463,7 +463,7 @@ public partial class MainWindow : Window
     /// </remarks>
     private void OfferBackWhatIsMissing(GameFolder game, IReadOnlyList<LeftBehind> left)
     {
-        if (_screen.WhatIsMissingFrom(game, left) is not TheSameFolderAgain missing)
+        if (_screen.Adding.WhatIsMissingFrom(game, left) is not TheSameFolderAgain missing)
         {
             return;
         }
@@ -474,7 +474,7 @@ public partial class MainWindow : Window
         }
         else if (Ask(missing.Question))
         {
-            _screen.PutBack(missing);
+            _screen.Adding.PutBack(missing);
         }
     }
 
@@ -488,7 +488,7 @@ public partial class MainWindow : Window
         // row's cross and lose a different row.
         if (sender is FrameworkElement pressed && pressed.DataContext is AThingOnTheDisc row)
         {
-            _screen.TakeOff(row);
+            _screen.Adding.TakeOff(row);
         }
     }
 
@@ -741,13 +741,13 @@ public partial class MainWindow : Window
             && e.OriginalSource is not System.Windows.Controls.TextBox
             && _screen.CanTakeSomethingOff)
         {
-            _screen.TakeOff(_screen.WhatIsSelected);
+            _screen.Adding.TakeOff(_screen.WhatIsSelected);
             e.Handled = true;
         }
     }
 
     private void TakeOffWhatIsLeftOff(object sender, RoutedEventArgs e) =>
-        _screen.TakeOffWhatIsLeftOff();
+        _screen.Adding.TakeOffWhatIsLeftOff();
 
     /// <summary>One of a game's own, turned from its manual into an extra or back.</summary>
     private void SwapWhatItIs(object sender, RoutedEventArgs e)
