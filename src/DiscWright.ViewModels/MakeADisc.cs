@@ -30,17 +30,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
 {
     private readonly TheMachine _machine;
 
-    private readonly ObservableCollection<GameFolder> _games = [];
+    /// <summary>
+    /// The games on the disc: what was found, the tree of ticks over it, what
+    /// will be written and the row that is picked. Shared, so that each part
+    /// that changes the games can be an area of its own.
+    /// </summary>
+    internal TheGamesOnIt OnIt { get; } = new();
 
-    // What was found, before anything was turned off, and the tree of ticks
-    // over it. _games holds what will actually be written, which is these
-    // trimmed to whatever is still ticked.
-    private readonly List<GameFolder> _asFound = [];
-    private readonly List<AddOn> _addOnsAsFound = [];
-    private readonly ObservableCollection<AThingOnTheDisc> _tree = [];
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
-    private readonly List<AddOn> _addOns = [];
-    private readonly List<string> _loose = [];
 
     // Carried as well as chosen. The window picks these now, in
     // WhatElseGoesOnIt, and a disc opened from a project file arrives with
@@ -125,7 +122,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => Medium,
             () => Label,
             () => OutputFolder,
-            () => _games.Count > 0 ? _games[0].Path : null);
+            () => OnIt.Games.Count > 0 ? OnIt.Games[0].Path : null);
         InTheDrives = new TheDrives(
             machine.Drives,
             machine.Tray,
@@ -176,7 +173,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => OutputFolder,
             () => Label,
             () => Options.LegacyFileSystems,
-            () => _games.Select(game => game.Name),
+            () => OnIt.Games.Select(game => game.Name),
             Started,
             () =>
             {
@@ -333,7 +330,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// window built the right disc while showing an empty list until this was
     /// found by driving a real one.
     /// </remarks>
-    public ReadOnlyObservableCollection<GameFolder> Games => _view ??= new(_games);
+    public ReadOnlyObservableCollection<GameFolder> Games => _view ??= new(OnIt.Games);
 
     /// <summary>
     /// What goes on the disc, as a tree that can be edited: a game, the
@@ -345,7 +342,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// back. <see cref="Games"/> is what will be written, read off the tree
     /// whenever a tick changes.
     /// </remarks>
-    public ReadOnlyObservableCollection<AThingOnTheDisc> WhatGoesOnIt => _treeView ??= new(_tree);
+    public ReadOnlyObservableCollection<AThingOnTheDisc> WhatGoesOnIt => _treeView ??= new(OnIt.Tree);
 
     /// <summary>What This PC will show when the disc goes in.</summary>
     public string Label
@@ -633,7 +630,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// Why the size is what it is, while it is being chosen, or nothing.
     /// </summary>
     public string WhyThatSize =>
-        !_theSizeFollowsWhatIsOnIt || _games.Count == 0
+        !_theSizeFollowsWhatIsOnIt || OnIt.Games.Count == 0
             ? string.Empty
             : _fromTheBlanks is not null
                 ? _fromTheBlanks.InWords
@@ -652,7 +649,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // Nor with nothing on the window, when there is nothing to choose a
         // size for: every size refuses an empty disc, and the answer to that
         // was the largest there is.
-        if (!_theSizeFollowsWhatIsOnIt || Work.IsWorking || _games.Count == 0)
+        if (!_theSizeFollowsWhatIsOnIt || Work.IsWorking || OnIt.Games.Count == 0)
         {
             return;
         }
@@ -708,15 +705,15 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     private void TakeTheTicksAsTheAnswer()
     {
-        for (int at = 0; at < _asFound.Count && at < _tree.Count; at++)
+        for (int at = 0; at < OnIt.AsFound.Count && at < OnIt.Tree.Count; at++)
         {
-            _games[at] = _tree[at].AsChosen(_asFound[at]);
+            OnIt.Games[at] = OnIt.Tree[at].AsChosen(OnIt.AsFound[at]);
         }
 
-        _addOns.Clear();
-        for (int at = 0; at < _tree.Count; at++)
+        OnIt.AddOns.Clear();
+        for (int at = 0; at < OnIt.Tree.Count; at++)
         {
-            _addOns.AddRange(_tree[at].AddOnsChosen(_addOnsAsFound.Where(addOn => addOn.BelongsTo == at)));
+            OnIt.AddOns.AddRange(OnIt.Tree[at].AddOnsChosen(OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at)));
         }
 
         // Which ends at Told, where those three are announced along with
@@ -746,7 +743,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <see cref="HowMuchThatIs"/>.
     /// </para>
     /// </remarks>
-    public string WhatIsOnIt => _tree.WhatItAllComesTo();
+    public string WhatIsOnIt => OnIt.Tree.WhatItAllComesTo();
 
     /// <summary>
     /// What has been taken off the disc, said plainly, or nothing when the
@@ -759,7 +756,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// out loud because a disc that cannot install the game is not what
     /// anybody sets out to make by accident.
     /// </remarks>
-    public string? WhatIsLeftOff => _tree.WhatIsTurnedOff();
+    public string? WhatIsLeftOff => OnIt.Tree.WhatIsTurnedOff();
 
     /// <summary>
     /// What pressing Build or Burn will go without, said beside those
@@ -770,7 +767,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// owner pressed Build not knowing whether the unticked row was going
     /// along. This line is the same fact where the finger is.
     /// </remarks>
-    public string? WhatBuildingGoesWithout => _tree.WhatBuildingGoesWithout();
+    public string? WhatBuildingGoesWithout => OnIt.Tree.WhatBuildingGoesWithout();
 
     /// <summary>
     /// The one thing about leaving rows off that is worth a warning colour, or
@@ -799,14 +796,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         get
         {
-            for (int at = 0; at < _tree.Count && at < _games.Count; at++)
+            for (int at = 0; at < OnIt.Tree.Count && at < OnIt.Games.Count; at++)
             {
-                bool theGameIsOff = _games[at].Files.Count == 0;
-                bool anAddOnIsOn = _addOns.Any(addOn => addOn.BelongsTo == at);
+                bool theGameIsOff = OnIt.Games[at].Files.Count == 0;
+                bool anAddOnIsOn = OnIt.AddOns.Any(addOn => addOn.BelongsTo == at);
 
                 if (theGameIsOff && anAddOnIsOn)
                 {
-                    return $"{_tree[at].Name} is not on the disc, but its add-ons are. "
+                    return $"{OnIt.Tree[at].Name} is not on the disc, but its add-ons are. "
                         + "They will have nothing to install onto.";
                 }
             }
@@ -845,9 +842,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             string[] said =
             [
-                .. _games
+                .. OnIt.Games
                     .Where(game => !string.IsNullOrWhiteSpace(game.Warning))
-                    .Select(game => _games.Count == 1
+                    .Select(game => OnIt.Games.Count == 1
                         ? game.Warning!
                         : $"{game.Name}: {game.Warning}")
             ];
@@ -880,7 +877,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             string[] worn =
             [
-                .. _games
+                .. OnIt.Games
                     .GroupBy(game => game.Name, StringComparer.OrdinalIgnoreCase)
                     .Where(same => same.Count() > 1)
                     .Select(same => $"{same.Count()} games on this disc answer to the same name, {same.Key}.")
@@ -983,7 +980,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // about the same tick, with words meant for a folder.
             string[] copied =
             [
-                .. _games
+                .. OnIt.Games
                     .Where(game => game.Kind != GameKind.GogInstaller)
                     .Where(game => game.Installer is null && game.LauncherCandidates.Count != 1)
                     .Select(game => game.Name)
@@ -1007,7 +1004,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     public string? WhyThatMatters =>
-        _tree.Any(game => game.ItsInstallerIsOff())
+        OnIt.Tree.Any(game => game.ItsInstallerIsOff())
             ? "Without its installer, the disc will not install the game."
             : null;
 
@@ -1111,7 +1108,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             ("menu's pressing sound", MusicAndExtras.PressSound, false),
             ("manual", MusicAndExtras.Manual, false),
             ("extras folder", MusicAndExtras.ExtrasFolder, true),
-            .. _loose.Select(loose => ("extra", (string?)loose, false)),
+            .. OnIt.Loose.Select(loose => ("extra", (string?)loose, false)),
             ("cover", Artwork.Cover, false),
             ("disc face", Artwork.DiscFace, false)
         ];
@@ -1137,7 +1134,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // file or a folder can be either, so both are looked for, and the
         // refusal names the game, because "the manual" alone would send
         // somebody to Artwork, music and extras, where it is not.
-        foreach (GameFolder game in _games)
+        foreach (GameFolder game in OnIt.Games)
         {
             foreach (GameExtra own in game.OwnOrNone)
             {
@@ -1177,17 +1174,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// already counts those rows and weighs them, which is why these words
     /// carry no count of their own: the count is an inch to the left.
     /// </remarks>
-    public string? WhatTakingTheLeftOffOnesSays => _tree.WhatTakingThoseOffWouldSay();
-
-    /// <summary>The row the tree has picked, or nothing.</summary>
-    private AThingOnTheDisc? _selected;
+    public string? WhatTakingTheLeftOffOnesSays => OnIt.Tree.WhatTakingThoseOffWouldSay();
 
     public AThingOnTheDisc? WhatIsSelected
     {
-        get => _selected;
+        get => OnIt.Picked;
         set
         {
-            _selected = value;
+            OnIt.Picked = value;
             Tell(nameof(CanTakeSomethingOff));
             TellHowTheOrderCanChange();
             Tell(nameof(ThePickedGame));
@@ -1198,29 +1192,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// The name of the game the picked row belongs to, for the line under the
     /// list that adds a manual or extras to it, or nothing.
     /// </summary>
-    public string? ThePickedGame => GameOf(_selected) is int at and >= 0 ? _tree[at].Name : null;
-
-    private int GameOf(AThingOnTheDisc? row)
-    {
-        if (row is null)
-        {
-            return -1;
-        }
-
-        for (int at = 0; at < _tree.Count; at++)
-        {
-            // A part of an installer is under its installer's row to be
-            // looked at and is not one of the branch's own rows, so it is
-            // found by the row it is shown under.
-            if (_tree[at].EveryRow().Contains(row)
-                || (row.IsOnlyToLookAt && _tree[at].EveryRow().Any(each => each.ShownUnderIt.Contains(row))))
-            {
-                return at;
-            }
-        }
-
-        return -1;
-    }
+    public string? ThePickedGame => OnIt.GameOf(OnIt.Picked) is int at and >= 0 ? OnIt.Tree[at].Name : null;
 
     /// <summary>
     /// Gives the picked game manuals or extras of its own, from anywhere on
@@ -1233,14 +1205,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public void AddTheGamesOwn(IEnumerable<string> paths, GameExtraKind kind)
     {
-        int at = GameOf(_selected);
+        int at = OnIt.GameOf(OnIt.Picked);
 
         if (at < 0 || Work.IsWorking)
         {
             return;
         }
 
-        List<GameExtra> own = [.. _asFound[at].OwnOrNone];
+        List<GameExtra> own = [.. OnIt.AsFound[at].OwnOrNone];
 
         foreach (string path in paths)
         {
@@ -1254,7 +1226,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             }
         }
 
-        _asFound[at] = _asFound[at] with { Own = own.Count > 0 ? own : null };
+        OnIt.AsFound[at] = OnIt.AsFound[at] with { Own = own.Count > 0 ? own : null };
         BuildTheBranchAgain(at);
     }
 
@@ -1278,18 +1250,18 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public void AttachToThePickedGame(IEnumerable<string> installers)
     {
-        int at = GameOf(_selected);
+        int at = OnIt.GameOf(OnIt.Picked);
 
         if (at < 0 || Work.IsWorking)
         {
             return;
         }
 
-        GameFolder game = _asFound[at];
+        GameFolder game = OnIt.AsFound[at];
 
         foreach (string path in installers)
         {
-            bool onAlready = _addOnsAsFound.Any(addOn =>
+            bool onAlready = OnIt.AddOnsAsFound.Any(addOn =>
                 addOn.BelongsTo == at
                 && (TheSameFile(addOn.Path, path) || addOn.PartsOrNone.Any(part => TheSameFile(part.Path, path))));
 
@@ -1301,7 +1273,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 continue;
             }
 
-            _addOnsAsFound.Add(new AddOn(
+            OnIt.AddOnsAsFound.Add(new AddOn(
                 at,
                 path,
                 AddOn.NameFor(path),
@@ -1321,18 +1293,18 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     public void SwapWhatItIs(AThingOnTheDisc row)
     {
-        int at = GameOf(row);
+        int at = OnIt.GameOf(row);
 
         if (at < 0 || Work.IsWorking || !row.CanBeEither)
         {
             return;
         }
 
-        _asFound[at] = _asFound[at] with
+        OnIt.AsFound[at] = OnIt.AsFound[at] with
         {
             Own =
             [
-                .. _asFound[at].OwnOrNone.Select(each =>
+                .. OnIt.AsFound[at].OwnOrNone.Select(each =>
                     string.Equals(each.Path, row.ItsPath, StringComparison.OrdinalIgnoreCase)
                         ? each with { Kind = each.Kind == GameExtraKind.Manual ? GameExtraKind.Extra : GameExtraKind.Manual }
                         : each)
@@ -1349,12 +1321,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     private void BuildTheBranchAgain(int at)
     {
-        _tree[at] = TheTreeOfWhatGoesOn.For(
-            _asFound[at],
-            _addOnsAsFound.Where(addOn => addOn.BelongsTo == at),
-            TakeTheTicksAsTheAnswer).Remembering(_tree[at]);
+        OnIt.Tree[at] = TheTreeOfWhatGoesOn.For(
+            OnIt.AsFound[at],
+            OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+            TakeTheTicksAsTheAnswer).Remembering(OnIt.Tree[at]);
 
-        WhatIsSelected = _tree[at];
+        WhatIsSelected = OnIt.Tree[at];
 
         // Which carries the ticks into the games and ends at Reconsider.
         TakeTheTicksAsTheAnswer();
@@ -1423,11 +1395,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // disc either way." Said the same way here, so the line answers
             // the question that dialog raised rather than introducing a second
             // name for the same thing.
-            if (_loose.Count > 0)
+            if (OnIt.Loose.Count > 0)
             {
-                got.Add(_loose.Count == 1
+                got.Add(OnIt.Loose.Count == 1
                     ? "a file sitting loose"
-                    : $"{_loose.Count} files sitting loose");
+                    : $"{OnIt.Loose.Count} files sitting loose");
             }
 
             if (Artwork.Cover is not null || Artwork.DiscFace is not null) { got.Add("artwork to print"); }
@@ -1525,10 +1497,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </para>
     /// </remarks>
     public bool HasAnythingOnIt =>
-        _games.Count > 0 || Label.Length > 0 || Building.Made is not null || Artwork.Current is not null
+        OnIt.Games.Count > 0 || Label.Length > 0 || Building.Made is not null || Artwork.Current is not null
         || MusicAndExtras.Manual is not null || MusicAndExtras.ExtrasFolder is not null || MusicAndExtras.Music is not null
         || MusicAndExtras.MoveSound is not null || MusicAndExtras.PressSound is not null
-        || _loose.Count > 0
+        || OnIt.Loose.Count > 0
 
         // An arrangement is somebody's afternoon as much as a cover is, and
         // Start a new disc is the one thing that takes it off.
@@ -1619,12 +1591,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return;
         }
 
-        _games.Clear();
-        _addOns.Clear();
-        _asFound.Clear();
-        _addOnsAsFound.Clear();
-        _tree.Clear();
-        _loose.Clear();
+        OnIt.Games.Clear();
+        OnIt.AddOns.Clear();
+        OnIt.AsFound.Clear();
+        OnIt.AddOnsAsFound.Clear();
+        OnIt.Tree.Clear();
+        OnIt.Loose.Clear();
 
         // Through the things that already say they changed, rather than
         // through the fields behind them. Cleared as fields, the panel went
@@ -1729,28 +1701,28 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </param>
     public void Add(GameFolder game, IEnumerable<LeftBehind>? asAddOns = null)
     {
-        _games.Add(game);
-        _asFound.Add(game);
+        OnIt.Games.Add(game);
+        OnIt.AsFound.Add(game);
 
         // Its updates lowest build first, which is the order they are
         // installed in and not the order their file names sort in.
         foreach (AddOn addOn in AddOn.WithUpdatesInTheirOrder(
-                     [.. (asAddOns ?? []).Select(each => each.AttachedTo(_games.Count - 1, game.Path))]))
+                     [.. (asAddOns ?? []).Select(each => each.AttachedTo(OnIt.Games.Count - 1, game.Path))]))
         {
-            _addOns.Add(addOn);
-            _addOnsAsFound.Add(addOn);
+            OnIt.AddOns.Add(addOn);
+            OnIt.AddOnsAsFound.Add(addOn);
         }
 
         // Its branch of the tree, over everything that was found.
-        _tree.Add(TheTreeOfWhatGoesOn.For(
+        OnIt.Tree.Add(TheTreeOfWhatGoesOn.For(
             game,
-            _addOnsAsFound.Where(addOn => addOn.BelongsTo == _games.Count - 1),
+            OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == OnIt.Games.Count - 1),
             TakeTheTicksAsTheAnswer));
 
         // The first game names the disc, because that is nearly always what
         // somebody would have typed. Only the first: renaming it afterwards is
         // their decision, and a second game must not overwrite it.
-        if (_games.Count == 1 && HasNoName)
+        if (OnIt.Games.Count == 1 && HasNoName)
         {
             _label = game.Name.ToUpperInvariant();
             Tell(nameof(Label));
@@ -1805,7 +1777,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        GameFolder known = _asFound[at];
+        GameFolder known = OnIt.AsFound[at];
 
         ListedFile[] files = [.. fresh.Files.Where(file => !known.Holds(file.RelativePath))];
 
@@ -1813,7 +1785,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         [
             .. left.Where(each =>
                 !known.Holds(each.File.RelativePath)
-                && !_addOnsAsFound.Any(addOn =>
+                && !OnIt.AddOnsAsFound.Any(addOn =>
                     addOn.BelongsTo == at
                     && string.Equals(
                         addOn.Path,
@@ -1839,34 +1811,34 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         int at = missing.At;
 
-        if (at < 0 || at >= _asFound.Count)
+        if (at < 0 || at >= OnIt.AsFound.Count)
         {
             return;
         }
 
-        GameFolder known = _asFound[at];
+        GameFolder known = OnIt.AsFound[at];
 
-        _asFound[at] = WhatWasLeftBehind.Taking(
+        OnIt.AsFound[at] = WhatWasLeftBehind.Taking(
             known with { Files = [.. known.Files, .. missing.Files] },
             missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeSomethingToKeep));
 
         foreach (LeftBehind each in missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeAnAddOn))
         {
-            _addOnsAsFound.Add(each.AttachedTo(at, known.Path));
+            OnIt.AddOnsAsFound.Add(each.AttachedTo(at, known.Path));
         }
 
         // Remembering what the old rows held, so putting two patches back
         // does not re-tick a row somebody had left off or shut what they
         // had open. What is put back is new, and arrives ticked.
-        _tree[at] = TheTreeOfWhatGoesOn.For(
-            _asFound[at],
-            _addOnsAsFound.Where(addOn => addOn.BelongsTo == at),
-            TakeTheTicksAsTheAnswer).Remembering(_tree[at]);
+        OnIt.Tree[at] = TheTreeOfWhatGoesOn.For(
+            OnIt.AsFound[at],
+            OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+            TakeTheTicksAsTheAnswer).Remembering(OnIt.Tree[at]);
 
         TakeTheTicksAsTheAnswer();
     }
 
-    private int WhereIs(string folder) => _asFound.FindIndex(game => TheSamePlace(game.Path, folder));
+    private int WhereIs(string folder) => OnIt.AsFound.FindIndex(game => TheSamePlace(game.Path, folder));
 
     /// <summary>
     /// Whether two paths name one folder, however they were typed: a trailing
@@ -1922,7 +1894,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         // Settled before anything comes off, and by position rather than by
         // row, for the two reasons written down where it is worked out.
-        IReadOnlyList<int> wholly = _tree.WhichGamesAreWhollyOff();
+        IReadOnlyList<int> wholly = OnIt.Tree.WhichGamesAreWhollyOff();
 
         // Gathered as a position and a path rather than as a row, for the
         // same reason the games above are gathered as positions.
@@ -1939,9 +1911,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // rebuild is built from.
         List<(int At, string Path, bool AnAddOn)> going = [];
 
-        for (int at = 0; at < _tree.Count; at++)
+        for (int at = 0; at < OnIt.Tree.Count; at++)
         {
-            foreach (AThingOnTheDisc thing in _tree[at].EveryThing())
+            foreach (AThingOnTheDisc thing in OnIt.Tree[at].EveryThing())
             {
                 if (thing.IsOn == false)
                 {
@@ -1959,9 +1931,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // Highest first, so taking one off does not move the next.
         foreach (int at in wholly.OrderByDescending(each => each))
         {
-            if (at < _games.Count)
+            if (at < OnIt.Games.Count)
             {
-                Remove(_games[at]);
+                Remove(OnIt.Games[at]);
             }
         }
 
@@ -1970,18 +1942,18 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     private void TakeOffJustThis(AThingOnTheDisc thing)
     {
-        int at = _tree.IndexOf(thing.TheGameItIsIn);
+        int at = OnIt.Tree.IndexOf(thing.TheGameItIsIn);
 
         // A part of an installer is not taken off by itself, whoever asks:
         // the installer without one of its parts installs nothing.
-        if (at < 0 || at >= _games.Count || thing.IsOnlyToLookAt)
+        if (at < 0 || at >= OnIt.Games.Count || thing.IsOnlyToLookAt)
         {
             return;
         }
 
         if (thing.IsAWholeGame)
         {
-            Remove(_games[at]);
+            Remove(OnIt.Games[at]);
             return;
         }
 
@@ -2010,9 +1982,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // A game with nothing left in it is not on the disc, so it does
         // not stay on the list as a name with no files and no size.
-        if (_asFound[at].Files.Count == 0 && !_addOnsAsFound.Any(addOn => addOn.BelongsTo == at))
+        if (OnIt.AsFound[at].Files.Count == 0 && !OnIt.AddOnsAsFound.Any(addOn => addOn.BelongsTo == at))
         {
-            Remove(_games[at]);
+            Remove(OnIt.Games[at]);
         }
     }
 
@@ -2036,28 +2008,28 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     private void TakeTheRowOff(int at, string path, bool anAddOn)
     {
-        if (at < 0 || at >= _games.Count)
+        if (at < 0 || at >= OnIt.Games.Count)
         {
             return;
         }
 
         if (anAddOn)
         {
-            _addOnsAsFound.RemoveAll(addOn =>
+            OnIt.AddOnsAsFound.RemoveAll(addOn =>
                 addOn.BelongsTo == at && string.Equals(addOn.Path, path, StringComparison.OrdinalIgnoreCase));
         }
         else
         {
-            _asFound[at] = _asFound[at].Without(path);
+            OnIt.AsFound[at] = OnIt.AsFound[at].Without(path);
         }
 
         // Built again from what is left, which is the only way the tree and
         // the list cannot drift apart, and remembering what the rows it
         // replaces held: which were open, and which were turned off.
-        _tree[at] = TheTreeOfWhatGoesOn.For(
-            _asFound[at],
-            _addOnsAsFound.Where(addOn => addOn.BelongsTo == at),
-            TakeTheTicksAsTheAnswer).Remembering(_tree[at]);
+        OnIt.Tree[at] = TheTreeOfWhatGoesOn.For(
+            OnIt.AsFound[at],
+            OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+            TakeTheTicksAsTheAnswer).Remembering(OnIt.Tree[at]);
     }
 
     /// <summary>Takes a game back off the list, and its add-ons with it.</summary>
@@ -2069,20 +2041,20 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public void Remove(GameFolder game)
     {
-        int which = _games.IndexOf(game);
+        int which = OnIt.Games.IndexOf(game);
 
         if (which < 0)
         {
             return;
         }
 
-        _games.RemoveAt(which);
-        _asFound.RemoveAt(which);
-        _tree.RemoveAt(which);
+        OnIt.Games.RemoveAt(which);
+        OnIt.AsFound.RemoveAt(which);
+        OnIt.Tree.RemoveAt(which);
         // Both lists renumbered the same way, by the same sum, which is now
         // one thing that can be asked rather than the same loop written twice.
-        Replace(_addOnsAsFound, AddOn.AfterTheGameAt(_addOnsAsFound, which));
-        Replace(_addOns, AddOn.AfterTheGameAt(_addOns, which));
+        Replace(OnIt.AddOnsAsFound, AddOn.AfterTheGameAt(OnIt.AddOnsAsFound, which));
+        Replace(OnIt.AddOns, AddOn.AfterTheGameAt(OnIt.AddOns, which));
 
         Reconsider();
     }
@@ -2104,11 +2076,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.NumericOrdering);
 
     /// <summary>Whether the picked row's game can go one place up.</summary>
-    public bool CanMoveTheGameUp => !Work.IsWorking && GameOf(_selected) > 0;
+    public bool CanMoveTheGameUp => !Work.IsWorking && OnIt.GameOf(OnIt.Picked) > 0;
 
     /// <summary>Whether the picked row's game can go one place down.</summary>
     public bool CanMoveTheGameDown =>
-        !Work.IsWorking && GameOf(_selected) is int at && at >= 0 && at < _tree.Count - 1;
+        !Work.IsWorking && OnIt.GameOf(OnIt.Picked) is int at && at >= 0 && at < OnIt.Tree.Count - 1;
 
     /// <summary>
     /// Where the picked row is among the things it can change places with,
@@ -2117,29 +2089,29 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     private (int At, int Of) WhereThePickedIs()
     {
-        int game = GameOf(_selected);
+        int game = OnIt.GameOf(OnIt.Picked);
 
         // A file, a part or a folder inside a game is in no order, and the
         // arrows are grey for it: they moved its whole game, and on the
         // recording of 21 November 2026 that read as nothing happening and
         // the list jumping to the top.
-        if (game < 0 || !HasAnOrder(_selected))
+        if (game < 0 || !HasAnOrder(OnIt.Picked))
         {
             return (-1, 0);
         }
 
-        if (_selected!.What != TheTreeOfWhatGoesOn.AnAddOn)
+        if (OnIt.Picked!.What != TheTreeOfWhatGoesOn.AnAddOn)
         {
-            return (game, _tree.Count);
+            return (game, OnIt.Tree.Count);
         }
 
         List<AThingOnTheDisc> its = TheAddOnRowsOf(game);
 
-        return (its.FindIndex(each => ReferenceEquals(each, _selected)), its.Count);
+        return (its.FindIndex(each => ReferenceEquals(each, OnIt.Picked)), its.Count);
     }
 
     private List<AThingOnTheDisc> TheAddOnRowsOf(int game) =>
-        [.. _tree[game].EveryThing().Where(each => each.What == TheTreeOfWhatGoesOn.AnAddOn)];
+        [.. OnIt.Tree[game].EveryThing().Where(each => each.What == TheTreeOfWhatGoesOn.AnAddOn)];
 
     /// <summary>Whether what is picked can go one place up.</summary>
     public bool CanMoveThePickedUp => !Work.IsWorking && WhereThePickedIs().At > 0;
@@ -2155,7 +2127,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// nothing under it has no dead buttons in its corner.
     /// </summary>
     public bool ThereIsAnOrderToChange =>
-        _tree.Count > 1 || Enumerable.Range(0, _tree.Count).Any(game => TheAddOnRowsOf(game).Count > 1);
+        OnIt.Tree.Count > 1 || Enumerable.Range(0, OnIt.Tree.Count).Any(game => TheAddOnRowsOf(game).Count > 1);
 
     /// <summary>
     /// Moves what is picked one place up or down: an add-on among its own
@@ -2171,12 +2143,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <returns>The moved row, for the window to keep picked, or nothing when nothing moved.</returns>
     public AThingOnTheDisc? MoveThePicked(int by)
     {
-        if (!HasAnOrder(_selected))
+        if (!HasAnOrder(OnIt.Picked))
         {
             return null;
         }
 
-        if (_selected is not { What: TheTreeOfWhatGoesOn.AnAddOn } picked)
+        if (OnIt.Picked is not { What: TheTreeOfWhatGoesOn.AnAddOn } picked)
         {
             return MoveTheGame(by);
         }
@@ -2189,14 +2161,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        return MoveTheAddOnTo(picked, TheAddOnRowsOf(GameOf(picked))[to], after: by > 0);
+        return MoveTheAddOnTo(picked, TheAddOnRowsOf(OnIt.GameOf(picked))[to], after: by > 0);
     }
 
     /// <summary>
     /// Whether there is anything to sort: two games or more, and nothing
     /// running. The list of ways shows only then.
     /// </summary>
-    public bool CanSortTheGames => !Work.IsWorking && _tree.Count > 1;
+    public bool CanSortTheGames => !Work.IsWorking && OnIt.Tree.Count > 1;
 
     /// <summary>Every way to put the games in order, for the list.</summary>
     public IReadOnlyList<AWayToSort> TheWaysToSort { get; } = AWayToSort.All;
@@ -2236,14 +2208,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <returns>The moved game's row, for the window to keep picked, or nothing when nothing moved.</returns>
     public AThingOnTheDisc? MoveTheGameTo(AThingOnTheDisc? moved, AThingOnTheDisc? onto, bool after)
     {
-        int from = GameOf(moved);
+        int from = OnIt.GameOf(moved);
 
-        if (Work.IsWorking || TheOrderWith(from, GameOf(onto), after) is not int[] order)
+        if (Work.IsWorking || TheOrderWith(from, OnIt.GameOf(onto), after) is not int[] order)
         {
             return null;
         }
 
-        AThingOnTheDisc game = _tree[from];
+        AThingOnTheDisc game = OnIt.Tree[from];
         _theOrderIsSomebodysOwn = true;
 
         return PutInOrder(order, game);
@@ -2260,7 +2232,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        List<int> order = [.. Enumerable.Range(0, _tree.Count)];
+        List<int> order = [.. Enumerable.Range(0, OnIt.Tree.Count)];
         order.RemoveAt(from);
 
         // Where the game it was let go over is, now that the moved one is out.
@@ -2302,10 +2274,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         if (carried!.What != TheTreeOfWhatGoesOn.AnAddOn)
         {
-            return MoveTheGameTo(carried, over, after: GameOf(carried) < GameOf(over));
+            return MoveTheGameTo(carried, over, after: OnIt.GameOf(carried) < OnIt.GameOf(over));
         }
 
-        List<AThingOnTheDisc> its = TheAddOnRowsOf(GameOf(carried));
+        List<AThingOnTheDisc> its = TheAddOnRowsOf(OnIt.GameOf(carried));
 
         return MoveTheAddOnTo(
             carried,
@@ -2355,7 +2327,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         // Only what has an order is carried at all. The window never starts
         // a drag from anything else, and this does not lean on that.
-        if (Work.IsWorking || !HasAnOrder(carried) || over is null || GameOf(carried) < 0 || GameOf(over) < 0)
+        if (Work.IsWorking || !HasAnOrder(carried) || over is null || OnIt.GameOf(carried) < 0 || OnIt.GameOf(over) < 0)
         {
             return false;
         }
@@ -2363,8 +2335,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         return carried!.What == TheTreeOfWhatGoesOn.AnAddOn
             ? over.What == TheTreeOfWhatGoesOn.AnAddOn
               && !ReferenceEquals(carried, over)
-              && GameOf(carried) == GameOf(over)
-            : GameOf(carried) != GameOf(over);
+              && OnIt.GameOf(carried) == OnIt.GameOf(over)
+            : OnIt.GameOf(carried) != OnIt.GameOf(over);
     }
 
     /// <summary>
@@ -2379,21 +2351,21 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        int at = GameOf(moved);
+        int at = OnIt.GameOf(moved);
         string path = moved.ItsPath;
 
-        if (AddOn.WithOneMoved(_addOnsAsFound, at, path, onto!.ItsPath, after) is not IReadOnlyList<AddOn> now)
+        if (AddOn.WithOneMoved(OnIt.AddOnsAsFound, at, path, onto!.ItsPath, after) is not IReadOnlyList<AddOn> now)
         {
             return null;
         }
 
-        Replace(_addOnsAsFound, now);
+        Replace(OnIt.AddOnsAsFound, now);
 
         // The branch again, remembering its ticks and what was open, and the
         // ticks carried into what goes on the disc in the new order.
         BuildTheBranchAgain(at);
 
-        AThingOnTheDisc? row = _tree[at].EveryThing().FirstOrDefault(each =>
+        AThingOnTheDisc? row = OnIt.Tree[at].EveryThing().FirstOrDefault(each =>
             each.What == TheTreeOfWhatGoesOn.AnAddOn && TheSameFile(each.ItsPath, path));
 
         if (row is not null)
@@ -2412,20 +2384,20 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <param name="by">Minus one for up, one for down.</param>
     public AThingOnTheDisc? MoveTheGame(int by)
     {
-        int from = GameOf(_selected);
+        int from = OnIt.GameOf(OnIt.Picked);
         int to = from + Math.Sign(by);
 
-        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= _tree.Count)
+        if (Work.IsWorking || by == 0 || from < 0 || to < 0 || to >= OnIt.Tree.Count)
         {
             return null;
         }
 
-        int[] order = [.. Enumerable.Range(0, _tree.Count)];
+        int[] order = [.. Enumerable.Range(0, OnIt.Tree.Count)];
         (order[from], order[to]) = (order[to], order[from]);
 
         _theOrderIsSomebodysOwn = true;
 
-        return PutInOrder(order, _tree[from]);
+        return PutInOrder(order, OnIt.Tree[from]);
     }
 
     /// <summary>
@@ -2443,12 +2415,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        int picked = GameOf(_selected);
+        int picked = OnIt.GameOf(OnIt.Picked);
 
         // Sorted, they are in nobody's own order any more.
         _theOrderIsSomebodysOwn = false;
 
-        return PutInOrder(order, picked >= 0 ? _tree[picked] : null) ?? (_tree.Count > 0 ? _tree[0] : null);
+        return PutInOrder(order, picked >= 0 ? OnIt.Tree[picked] : null) ?? (OnIt.Tree.Count > 0 ? OnIt.Tree[0] : null);
     }
 
     /// <summary>
@@ -2458,16 +2430,16 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </summary>
     private int[] TheGamesInOrder(HowToSort how)
     {
-        IEnumerable<int> places = Enumerable.Range(0, _tree.Count);
+        IEnumerable<int> places = Enumerable.Range(0, OnIt.Tree.Count);
 
         return
         [
             .. how switch
             {
-                HowToSort.ByNameZToA => places.OrderByDescending(at => _tree[at].Name, ByName),
-                HowToSort.BiggestFirst => places.OrderByDescending(at => _tree[at].Bytes),
-                HowToSort.SmallestFirst => places.OrderBy(at => _tree[at].Bytes),
-                _ => places.OrderBy(at => _tree[at].Name, ByName),
+                HowToSort.ByNameZToA => places.OrderByDescending(at => OnIt.Tree[at].Name, ByName),
+                HowToSort.BiggestFirst => places.OrderByDescending(at => OnIt.Tree[at].Bytes),
+                HowToSort.SmallestFirst => places.OrderBy(at => OnIt.Tree[at].Bytes),
+                _ => places.OrderBy(at => OnIt.Tree[at].Name, ByName),
             }
         ];
     }
@@ -2482,9 +2454,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <param name="picked">The row to leave picked.</param>
     private AThingOnTheDisc? PutInOrder(int[] order, AThingOnTheDisc? picked)
     {
-        GameFolder[] games = [.. order.Select(old => _games[old])];
-        GameFolder[] asFound = [.. order.Select(old => _asFound[old])];
-        AThingOnTheDisc[] tree = [.. order.Select(old => _tree[old])];
+        GameFolder[] games = [.. order.Select(old => OnIt.Games[old])];
+        GameFolder[] asFound = [.. order.Select(old => OnIt.AsFound[old])];
+        AThingOnTheDisc[] tree = [.. order.Select(old => OnIt.Tree[old])];
 
         int[] whereEachWent = new int[order.Length];
 
@@ -2495,22 +2467,22 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         for (int at = 0; at < order.Length; at++)
         {
-            _games[at] = games[at];
-            _asFound[at] = asFound[at];
+            OnIt.Games[at] = games[at];
+            OnIt.AsFound[at] = asFound[at];
 
             // Only the rows that moved, so a list of forty redraws two.
-            if (!ReferenceEquals(_tree[at], tree[at]))
+            if (!ReferenceEquals(OnIt.Tree[at], tree[at]))
             {
-                _tree[at] = tree[at];
+                OnIt.Tree[at] = tree[at];
             }
         }
 
-        Replace(_addOnsAsFound, AddOn.AfterTheGamesMoved(_addOnsAsFound, whereEachWent));
-        Replace(_addOns, AddOn.AfterTheGamesMoved(_addOns, whereEachWent));
+        Replace(OnIt.AddOnsAsFound, AddOn.AfterTheGamesMoved(OnIt.AddOnsAsFound, whereEachWent));
+        Replace(OnIt.AddOns, AddOn.AfterTheGamesMoved(OnIt.AddOns, whereEachWent));
 
         // The tree lets go of a row that is replaced, so it is picked again
         // here and the window picks it again on its side.
-        _selected = picked;
+        OnIt.Picked = picked;
 
         Reconsider();
         Tell(nameof(CanTakeSomethingOff));
@@ -2549,7 +2521,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// the list is grey while anything runs, and a file's row has no menu.
     /// </remarks>
     public bool CanRename([NotNullWhen(true)] AThingOnTheDisc? row) =>
-        row is not null && NothingIsRunning && _tree.IndexOf(row) >= 0;
+        row is not null && NothingIsRunning && OnIt.Tree.IndexOf(row) >= 0;
 
     /// <summary>
     /// Opens a game's row for renaming, when <see cref="CanRename"/> says it
@@ -2568,7 +2540,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>Shuts the row with its old name kept.</summary>
     public void CancelRenaming(AThingOnTheDisc row)
     {
-        if (_tree.IndexOf(row) < 0)
+        if (OnIt.Tree.IndexOf(row) < 0)
         {
             return;
         }
@@ -2591,16 +2563,16 @@ public sealed class MakeADisc : INotifyPropertyChanged
     {
         row.StopRenaming();
 
-        int at = _tree.IndexOf(row);
+        int at = OnIt.Tree.IndexOf(row);
         string name = typed?.Trim() ?? string.Empty;
 
-        if (at < 0 || name.Length == 0 || name == _asFound[at].Name)
+        if (at < 0 || name.Length == 0 || name == OnIt.AsFound[at].Name)
         {
             return;
         }
 
-        _asFound[at] = _asFound[at] with { Name = name };
-        _games[at] = _games[at] with { Name = name };
+        OnIt.AsFound[at] = OnIt.AsFound[at] with { Name = name };
+        OnIt.Games[at] = OnIt.Games[at] with { Name = name };
         row.AnswerTo(name);
 
         // Which is where the duplicate name notice, the plan and everything
@@ -2618,14 +2590,14 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public void AlsoOnTheDisc(IEnumerable<string> paths)
     {
-        _loose.AddRange(paths);
+        OnIt.Loose.AddRange(paths);
         Reconsider();
     }
 
     /// <summary>The project as it stands, for whoever builds it.</summary>
     public DiscProject AsAProject() =>
         new(Label,
-            _games,
+            OnIt.Games,
             Options,
 
             // Whether the background moves is the file's to say, asked here
@@ -2633,11 +2605,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Artwork: Artwork.Current is { BackgroundPath: string background }
                 ? Artwork.Current with { BackgroundMoves = _machine.Pictures.MotionOf(background) is not null }
                 : Artwork.Current,
-            Extras: MusicAndExtras.Manual is null && MusicAndExtras.ExtrasFolder is null && _loose.Count == 0 && MusicAndExtras.Music is null
+            Extras: MusicAndExtras.Manual is null && MusicAndExtras.ExtrasFolder is null && OnIt.Loose.Count == 0 && MusicAndExtras.Music is null
                 && MusicAndExtras.MoveSound is null && MusicAndExtras.PressSound is null
                 ? null
-                : new DiscExtras(MusicAndExtras.Manual, MusicAndExtras.ExtrasFolder, _loose, MusicAndExtras.Music, MusicAndExtras.MoveSound, MusicAndExtras.PressSound),
-            AddOns: _addOns);
+                : new DiscExtras(MusicAndExtras.Manual, MusicAndExtras.ExtrasFolder, OnIt.Loose, MusicAndExtras.Music, MusicAndExtras.MoveSound, MusicAndExtras.PressSound),
+            AddOns: OnIt.AddOns);
 
     /// <summary>
     /// Fills the window in from a disc that was made before.
@@ -2657,36 +2629,36 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// </remarks>
     public void OpenThis(Reopened back)
     {
-        _games.Clear();
-        _addOns.Clear();
-        _loose.Clear();
-        _asFound.Clear();
-        _addOnsAsFound.Clear();
-        _tree.Clear();
+        OnIt.Games.Clear();
+        OnIt.AddOns.Clear();
+        OnIt.Loose.Clear();
+        OnIt.AsFound.Clear();
+        OnIt.AddOnsAsFound.Clear();
+        OnIt.Tree.Clear();
 
         DiscProject was = back.Project;
 
         foreach (GameFolder game in was.Games)
         {
-            _games.Add(game);
-            _asFound.Add(game);
+            OnIt.Games.Add(game);
+            OnIt.AsFound.Add(game);
         }
 
-        _addOns.AddRange(was.AddOnsOrNone);
-        _addOnsAsFound.AddRange(was.AddOnsOrNone);
+        OnIt.AddOns.AddRange(was.AddOnsOrNone);
+        OnIt.AddOnsAsFound.AddRange(was.AddOnsOrNone);
 
         // The tree is what the window shows, so a project opened without one
         // is a project whose games are invisible while everything else on the
         // window insists they are there: the size says one disc and the button
         // that builds them is lit.
-        for (int at = 0; at < _asFound.Count; at++)
+        for (int at = 0; at < OnIt.AsFound.Count; at++)
         {
-            _tree.Add(TheTreeOfWhatGoesOn.For(
-                _asFound[at],
-                _addOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+            OnIt.Tree.Add(TheTreeOfWhatGoesOn.For(
+                OnIt.AsFound[at],
+                OnIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
                 TakeTheTicksAsTheAnswer));
         }
-        _loose.AddRange(was.Extras?.Loose ?? []);
+        OnIt.Loose.AddRange(was.Extras?.Loose ?? []);
         Artwork.TakeBack(was.Artwork);
 
         MusicAndExtras.TakeBack(was.Extras);
@@ -2792,7 +2764,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(ThePickedGame));
         TellHowTheOrderCanChange();
 
-        if (_tree.Count < 2)
+        if (OnIt.Tree.Count < 2)
         {
             _theOrderIsSomebodysOwn = false;
         }
@@ -2810,7 +2782,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(WhyThatSize));
         Blanks.TellWhatThereIs();
 
-        if (_games.Count == 0)
+        if (OnIt.Games.Count == 0)
         {
             // Not a refusal. Somebody who has not added a game yet has not done
             // anything wrong, and telling them so on an empty window is the
@@ -2828,7 +2800,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // Nothing was planned, because a disc with no name is refused
             // before the planning. The menu carries the name, so there is
             // nothing honest to show either.
-            Plan.NothingToSay(_games.Count > 1 && Options.ADiscForEachGame);
+            Plan.NothingToSay(OnIt.Games.Count > 1 && Options.ADiscForEachGame);
             Told();
             return;
         }
@@ -2844,7 +2816,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // the destination is missing, so "one disc" and "there is
                 // nowhere to put it" are both true and both worth reading.
                 WhyNot = OutputFolder.Length == 0 ? Refusals.ThereIsNowhereToPutIt() : null;
-                Plan.Planned(planned, Options.CutFiles, _games.Count > 1, Options.ADiscForEachGame);
+                Plan.Planned(planned, Options.CutFiles, OnIt.Games.Count > 1, Options.ADiscForEachGame);
                 break;
 
             case Outcome<PlannedBuild>.No refused:
@@ -2853,7 +2825,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // Refused one way may not be refused the other: a game's
                 // own extras ride every disc of a set of its own, and go on
                 // once when the games share one.
-                Plan.NothingToSay(aDiscForEachGameIsAChoice: _games.Count > 1);
+                Plan.NothingToSay(aDiscForEachGameIsAChoice: OnIt.Games.Count > 1);
 
                 if (refused.Refusal.Remedy is { Kind: RemedyKind.ChangeMedium })
                 {
