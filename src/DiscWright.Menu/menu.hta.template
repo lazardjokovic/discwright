@@ -384,6 +384,12 @@ function start() {
         showGame(0);
     }
 
+    // A menu cut to its border's shape is still off the screen: it comes on
+    // once the screen just chosen has drawn. See design.js.
+    if (DESIGNED) {
+        comeOnTheScreenOnceDrawn();
+    }
+
     document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
     document.onmousemove = function () {
         theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
