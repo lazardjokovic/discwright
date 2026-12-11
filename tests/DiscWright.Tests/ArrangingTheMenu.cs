@@ -380,6 +380,94 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " return anIconSitsApart(d, 'sums') + ' ' + anIconSitsApart(d, 'mute') + ' ' + anIconSitsApart(d, 'shut') + ' ' + anIconSitsApart(null, 'sums'); }())"));
     }
 
+    private const string ADiscWithNothing =
+        "{ look: { discsOwn: 'list', openTheDisc: false }, music: '', moveSound: '', pressSound: '', checksums: false, manual: '', extras: '' }";
+
+    private string WhyNot(string disc) =>
+        Ask("(function () { var d = " + disc + ", n = ['sound', 'check', 'manual', 'extras', 'open'], out = [], i;"
+            + " for (i = 0; i < n.length; i++) { out.push(n[i] + '=' + (whyThisDiscHasNoUseFor(d, n[i]) ? 'no' : 'yes')); } return out.join(' '); }())");
+
+    [Fact]
+    public void The_small_buttons_a_disc_has_no_use_for_are_named_by_the_rules_the_page_goes_by()
+    {
+        // The arranging page shows every small button, and fades those that
+        // Try it will leave out. 11 December 2026: the page had three where
+        // The Witcher's menu had the check alone, and nothing said so.
+        Assert.Equal("sound=no check=no manual=no extras=no open=no", WhyNot(ADiscWithNothing));
+
+        Assert.Equal(
+            "sound=yes check=yes manual=yes extras=yes open=yes",
+            WhyNot("{ look: { discsOwn: 'small', openTheDisc: true }, music: 'music/a.mp3', checksums: true, manual: 'MANUAL', extras: 'EXTRAS' }"));
+
+        // Sounds without music still have something to turn off.
+        Assert.Equal("sound=yes", WhyNot("{ look: {}, pressSound: 'press.wav' }").Split(' ')[0]);
+
+        // A manual chosen but kept as a row in the list is not a small button,
+        // and one ticked as a small button with no manual chosen is nothing.
+        Assert.Equal(
+            "manual=no extras=yes",
+            string.Join(' ', WhyNot("{ look: { discsOwn: 'extras' }, manual: 'MANUAL', extras: 'EXTRAS' }").Split(' ')[2..4]));
+        Assert.Equal(
+            "manual=no extras=no",
+            string.Join(' ', WhyNot("{ look: { discsOwn: 'small' }, manual: '', extras: '' }").Split(' ')[2..4]));
+
+        Assert.Equal("", Ask("whyThisDiscHasNoUseFor(null, 'sound')"));
+        Assert.Equal("", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'close')"));
+    }
+
+    [Fact]
+    public void Every_small_button_of_the_page_is_faded_by_a_rule_of_its_own()
+    {
+        // The page fades a button by its id, and the rules know it by its
+        // name. One whose id named nothing would never be faded, on any disc.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        System.Text.RegularExpressions.Match row = System.Text.RegularExpressions.Regex.Match(page, @"var CORNER_BUTTONS = \[([^\]]*)\];");
+        Assert.True(row.Success, "The page no longer names its small buttons in CORNER_BUTTONS.");
+
+        string ids = row.Groups[1].Value.Replace("\"", "'");
+        Assert.Equal(
+            "mute=sound:no sums=check:no discManual=manual:no discExtras=extras:no openDisc=open:no",
+            Ask("(function () { var ids = [" + ids + "], out = [], i, n; for (i = 0; i < ids.length; i++) { n = theIconOfAButton(ids[i]);"
+                + " out.push(ids[i] + '=' + n + ':' + (whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", n) ? 'no' : 'yes')); } return out.join(' '); }())"));
+
+        // Music chosen is the sound button kept, though the arranging page
+        // never starts the music and so never shows it of itself.
+        Assert.Equal("", Ask("whyThisDiscHasNoUseFor({ look: {}, music: 'music/a.mp3' }, theIconOfAButton('mute'))"));
+    }
+
+    [Fact]
+    public void Why_a_small_button_is_faded_names_what_to_choose_or_tick_in_the_app()
+    {
+        // The words of the app's own boxes, so the reason can be acted on.
+        Assert.Equal("No music or sounds are chosen for this disc.", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'sound')"));
+        Assert.Contains("\"A list of what every file should be\" is not ticked", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'check')"));
+        Assert.Equal("No manual is chosen for the disc.", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'manual')"));
+        Assert.Equal("No extras folder is chosen for the disc.", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'extras')"));
+        Assert.Equal(
+            "It is a row in the list. Tick \"Disc manual as a small button\" to have it here.",
+            Ask("whyThisDiscHasNoUseFor({ look: { discsOwn: 'list' }, manual: 'MANUAL' }, 'manual')"));
+        Assert.Equal("\"A small button that opens the disc\" is not ticked.", Ask("whyThisDiscHasNoUseFor(" + ADiscWithNothing + ", 'open')"));
+
+        Assert.Equal("a picture, on its own, not on this disc", Ask("theWayAnIconIsSaid(true, true, true)"));
+        Assert.Equal("not on this disc", Ask("theWayAnIconIsSaid(false, false, true)"));
+        Assert.Equal("a picture", Ask("theWayAnIconIsSaid(true, false, false)"));
+        Assert.Equal("", Ask("theWayAnIconIsSaid(false, false, false)"));
+    }
+
+    [Fact]
+    public void The_boxes_a_reason_names_are_the_apps_own()
+    {
+        // A reason that names a box the app does not have sends somebody
+        // looking for nothing.
+        string main = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string more = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml"));
+
+        Assert.Contains("Content=\"A list of what every file should be\"", main);
+        Assert.Contains("Content=\"Disc manual as a small button\"", more);
+        Assert.Contains("Content=\"Disc extras as a small button\"", more);
+        Assert.Contains("Content=\"A small button that opens the disc\"", more);
+    }
+
     [Fact]
     public void A_design_names_only_the_small_buttons_a_menu_has_and_on_a_disc_only_its_own_files()
     {
