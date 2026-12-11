@@ -22,6 +22,8 @@ namespace DiscWright.ViewModels.Areas;
 /// <param name="SetFontFile">A font file chosen, checked as one picked by hand is.</param>
 /// <param name="InstalledFont">The installed font the menu wears, or nothing.</param>
 /// <param name="InstalledFonts">Every font this computer has installed.</param>
+/// <param name="Framing">How the background is framed, zoomed and moved.</param>
+/// <param name="SetFraming">The same, put on, or back to the middle with nothing.</param>
 public sealed record WhatALookTouches(
     Func<MenuLook?> Look,
     Action<MenuLook> WearLook,
@@ -36,7 +38,9 @@ public sealed record WhatALookTouches(
     Func<string?> FontFile,
     Action<string?> SetFontFile,
     Func<AnInstalledFont?> InstalledFont,
-    Func<IReadOnlyList<AnInstalledFont>> InstalledFonts);
+    Func<IReadOnlyList<AnInstalledFont>> InstalledFonts,
+    Func<KeptPart?>? Framing = null,
+    Action<KeptPart?>? SetFraming = null);
 
 /// <summary>
 /// A menu's whole look kept as a file of its own, and a kept look put on this
@@ -116,7 +120,8 @@ public sealed class KeepingALook : INotifyPropertyChanged
             _disc.Fit(),
             background is null && _disc.Colour().Length > 0 ? _disc.Colour() : null,
             installed is null ? _disc.FontFile() : null,
-            installed?.Name);
+            installed?.Name,
+            _disc.Framing?.Invoke());
     }
 
     /// <summary>Keeps the look in a file, and says so either way.</summary>
@@ -160,6 +165,10 @@ public sealed class KeepingALook : INotifyPropertyChanged
         _disc.SetBackground(look.Background);
         _disc.SetColour(look.Background is null ? look.BackgroundColour ?? string.Empty : string.Empty);
         _disc.SetFit(look.Fit);
+
+        // After the picture and how it fits: a picture put on starts in the
+        // middle, and only a filled one can be framed at all.
+        _disc.SetFraming?.Invoke(look.Kept);
 
         string? missing = null;
 

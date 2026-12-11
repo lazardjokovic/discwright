@@ -4,7 +4,12 @@ namespace DiscWright.Core.Staging;
 /// Puts the pictures on the disc: the icon This PC shows, the background the
 /// menu sits on, and the cover and disc face somebody will print.
 /// </summary>
-public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : IBuildStep
+/// <param name="whole">
+/// For the page a menu is arranged in, and nothing else: a filled background
+/// is written whole and uncropped, so the page can frame it live. See
+/// <see cref="TheBackgroundWhole"/>.
+/// </param>
+public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, bool whole = false) : IBuildStep
 {
     /// <summary>
     /// Where the printable artwork lives on the disc.
@@ -66,13 +71,20 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
         {
             context.Writer.MakeFolder(context.On(MenuFolder));
 
+            // Being arranged, and filled: the whole picture at the size that
+            // covers the menu, framed by the page. Otherwise cropped as the
+            // disc will have it.
+            TheBackgroundWhole? asAWhole = WholeFor(artwork);
+            int stillWide = asAWhole is null ? MenuWidth : asAWhole.Width * TheBackgroundWhole.AStillIsWrittenThisMuchBigger;
+            int stillHigh = asAWhole is null ? MenuHeight : asAWhole.Height * TheBackgroundWhole.AStillIsWrittenThisMuchBigger;
+
             images.WriteBackground(
                 artwork.BackgroundPath,
                 context.On(MenuFolder + Separator + "background.png"),
-                MenuWidth,
-                MenuHeight,
+                stillWide,
+                stillHigh,
                 artwork.HowItFits,
-                artwork.Kept);
+                asAWhole is null ? artwork.Kept : null);
 
             // And when it moves, each of its kept pictures beside it, fitted
             // the same way. The still one stays: it is what the menu is drawn
@@ -88,10 +100,10 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
                     artwork.BackgroundPath,
                     moving,
                     number => context.On(MenuFolder + Separator + MovingBackground.NameOf(number)),
-                    MenuWidth,
-                    MenuHeight,
+                    asAWhole?.Width ?? MenuWidth,
+                    asAWhole?.Height ?? MenuHeight,
                     artwork.HowItFits,
-                    artwork.Kept);
+                    asAWhole is null ? artwork.Kept : null);
             }
         }
 
@@ -143,6 +155,10 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null) : I
 
         context.Writer.WriteText(context.On(ArtworkFolder + @"\READ ME.txt"), Readme(context.Project.Label));
     }
+
+    /// <summary>The whole background, when this step writes for the arranging page and there is one to frame.</summary>
+    private TheBackgroundWhole? WholeFor(DiscArtwork artwork) =>
+        whole ? TheBackgroundWhole.Of(images, artwork, MenuWidth, MenuHeight) : null;
 
     private static string ExtensionOf(string path)
     {

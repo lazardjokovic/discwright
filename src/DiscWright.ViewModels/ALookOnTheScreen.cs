@@ -32,7 +32,21 @@ public static class ALookOnTheScreen
         () => screen.Artwork.MenuFontFile,
         path => screen.Artwork.MenuFontFile = path,
         () => screen.Artwork.TheInstalledFont,
-        () => screen.Artwork.TheInstalledFonts);
+        () => screen.Artwork.TheInstalledFonts,
+        screen.Artwork.TheFraming,
+        screen.Artwork.FrameTheBackground);
+
+    /// <summary>
+    /// What takes each save of the page a menu is arranged in: the design to
+    /// the menu's look, and how the background was framed to the artwork,
+    /// which keeps the one framing both windows show.
+    /// </summary>
+    public static Action<string> WhatTheArrangingPageSaves(MakeADisc screen) =>
+        saved =>
+        {
+            screen.TakeTheDesign(saved);
+            screen.Artwork.TakeTheFramingFrom(saved);
+        };
 
     /// <summary>A design as the arranging page saves one, which is how the screen takes a design.</summary>
     private static string AsText(MenuDesign design)

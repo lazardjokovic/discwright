@@ -158,6 +158,34 @@ public class PuttingTheArtworkOn
 
     // ------------------------------------------------------------------ helpers
 
+    [Fact]
+    public async Task For_the_arranging_page_a_filled_background_is_written_whole_and_for_a_disc_cropped()
+    {
+        // 11 December 2026: the page zooms and moves the background live, so
+        // it is given the whole picture at its covering size, a still one
+        // twice that. A disc's is cropped as it always was.
+        DiscArtwork framed = new(BackgroundPath: @"C:\art\bg.jpg", Kept: new KeptPart(0.2, 0.7, 2));
+
+        RecordingImages forADisc = new();
+        await new CopyTheArtworkStep(forADisc).Run(Context(new RecordingWriter(), framed), CancellationToken.None);
+        RecordingImages.Background disc = Assert.Single(forADisc.Backgrounds);
+        Assert.Equal((760, 480, new KeptPart(0.2, 0.7, 2)), (disc.Width, disc.Height, disc.Kept));
+
+        // 1920 by 1080 covers 760 by 480 at 760 / 1920, so 760 by 428 is
+        // short: it is the height that covers, 854 by 480 rounded up, and twice that.
+        RecordingImages forThePage = new();
+        await new CopyTheArtworkStep(forThePage, whole: true).Run(Context(new RecordingWriter(), framed), CancellationToken.None);
+        RecordingImages.Background page = Assert.Single(forThePage.Backgrounds);
+        Assert.Equal((1708, 960, (KeptPart?)null), (page.Width, page.Height, page.Kept));
+
+        // Fitted any other way there is nothing to frame: the page is given
+        // what the disc gets.
+        RecordingImages stretched = new();
+        await new CopyTheArtworkStep(stretched, whole: true).Run(
+            Context(new RecordingWriter(), framed with { Shape = BackgroundFit.Stretch }), CancellationToken.None);
+        Assert.Equal((760, 480), (Assert.Single(stretched.Backgrounds).Width, Assert.Single(stretched.Backgrounds).Height));
+    }
+
     private static Task Run(
         IImages images,
         IStageWriter writer,

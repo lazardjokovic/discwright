@@ -201,7 +201,9 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
 
     private IBuildStep[] TheSteps(bool theFirst, bool toArrange) =>
     [
-        new CopyTheArtworkStep(pictures, fonts),
+        // Whole for the page that arranges, which frames it live: see
+        // TheBackgroundWhole. Every other preview is the disc as it will be.
+        new CopyTheArtworkStep(pictures, fonts, whole: toArrange),
         new CopyTheDesignStep(System.IO.File.Exists, pictures),
         .. theFirst ? new IBuildStep[] { new CopyTheMusicStep() } : [],
 
