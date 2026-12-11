@@ -448,8 +448,13 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             Assert.DoesNotContain("theDeskAt", text, StringComparison.Ordinal);
         }
 
-        // And nothing of it is written down with the design.
-        Assert.DoesNotContain("size", Between(Editor, "function theDesignWritten(design) {", "\n}\n"), StringComparison.OrdinalIgnoreCase);
+        // And nothing of it is written down with the design. The heading's
+        // own size is the heading's, not the page's, and is the one size a
+        // design keeps.
+        Assert.DoesNotContain(
+            "size",
+            Between(Editor, "function theDesignWritten(design) {", "\n}\n").Replace("headingSize", string.Empty, StringComparison.Ordinal),
+            StringComparison.OrdinalIgnoreCase);
     }
 
     // ---------------------------------------------------------------- helpers

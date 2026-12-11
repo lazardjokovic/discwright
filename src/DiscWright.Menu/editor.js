@@ -489,6 +489,7 @@ function theDesignWritten(design) {
     if (tidy.shaped === true) { kept.shaped = true; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
+    if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }
     if (tidy.buttons) { kept.buttons = tidy.buttons; }
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
@@ -715,6 +716,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.headingSize > 0) {
+        says.headingSize = tidy.headingSize;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.heading) {
         says.heading = tidy.heading;
         some = true;
@@ -821,6 +827,7 @@ function aDesignWithAPart(design, said, folder) {
     if (whole || kind === "panel") {
         given.panel = said.panel;
         given.headingAlign = said.headingAlign;
+        given.headingSize = said.headingSize;
         given.heading = said.heading;
         given.actions = said.actions;
         given.exit = said.exit;
@@ -890,7 +897,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
         now = clean;
     }
 
@@ -903,6 +910,7 @@ function aDesignWithAPart(design, said, folder) {
     if (clean.panel) {
         now.panel = clean.panel;
         now.headingAlign = clean.headingAlign;
+        now.headingSize = clean.headingSize;
         now.heading = clean.heading;
         now.actions = clean.actions;
         now.exit = clean.exit;
@@ -3611,6 +3619,13 @@ function edDrawTools() {
         html += "<h3>The heading</h3>";
         html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('heading', 'left')", (design.headingAlign || "left") === "left")
             + edB("Middle", "edAlign('heading', 'center')", design.headingAlign === "center") + edB("Right", "edAlign('heading', 'right')", design.headingAlign === "right") + "</div>";
+        html += "<div class=\"edRow\">" + edNumber("Size", "headingSize", edHeadingSize())
+            + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
+            + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST) + "</div>";
+        html += "<div class=\"edRow\">" + edB("As the look says", "edDo(function (d) { d.headingSize = 0; })", false, !(design.headingSize > 0)) + "</div>";
+        html += "<div class=\"edNote\">" + (design.headingSize > 0
+            ? "Its own size, in pixels. As the look says, it would be " + edTheLooksHeadingSize() + "."
+            : "The size the menu's text size gives it, in pixels.") + " Ctrl and the wheel over it make it bigger or smaller.</div>";
 
         if (design.heading) {
             html += "<div class=\"edRow\">" + edNumber("Left", "heading.left", design.heading.left) + edNumber("Top", "heading.top", design.heading.top) + "</div>";
@@ -3621,7 +3636,7 @@ function edDrawTools() {
             html += "<div class=\"edNote\">The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.</div>";
         }
 
-        html += "<div class=\"edNote\">What it says, its colour and its size are chosen where the menu's other choices are.</div>";
+        html += "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
     } else if (part === "exit") {
         html += "<h3>Exit</h3>";
 
@@ -3835,7 +3850,11 @@ function edPartRow(part, words, note) {
 function edSay(box, lines, others) {
     var part = arranging.part, at = box || (part ? edBoxOfPart(part) : null), words, sharing = edWhatItIsLinedUpWith(lines, others);
 
-    if (part === "background") {
+    if (part === "heading" && at) {
+        words = "<b>The heading</b> &nbsp; " + at.left + ", " + at.top + " &nbsp; " + at.width + " by " + at.height
+            + " &nbsp; " + edHeadingSize() + " pixels" + ((DISC.design || {}).headingSize > 0 ? "" : ", as the look says")
+            + (sharing ? " &nbsp; &nbsp; <span class=\"edLinedUpWith\">Lined up with " + sharing + ".</span>" : " &nbsp; &nbsp; Ctrl and the wheel: bigger or smaller.");
+    } else if (part === "background") {
         words = "<b>The background</b> &nbsp; " + edBackgroundSaid()
             + (DISC.backgroundWhole ? " &nbsp; &nbsp; Ctrl and the wheel zoom it where the pointer is. Drag where no other part is to move it." : "");
     } else if (!part) {
@@ -3894,6 +3913,8 @@ function edTyped(id) {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
         } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "list") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
+        } else if (parts[0] === "headingSize") {
+            design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
         } else if (parts[0] === "background") {
             // In hundreds, as the boxes show them.
             box = edBackgroundKept();
@@ -4086,6 +4107,20 @@ function edWheel() {
     }
 
     e.returnValue = false;
+    notches = (e.wheelDelta || 0) / 120;
+
+    // Over the heading, or with the heading chosen, the heading: bigger or
+    // smaller a pixel a notch. Chosen counts because a heading made smaller
+    // slips out from under the pointer, and the next notch would otherwise
+    // zoom the background behind it. Anywhere else, the background.
+    if (arranging.part === "heading" || edIsOverTheHeading(edPoint())) {
+        if (arranging.part !== "heading") {
+            edChoose("heading");
+        }
+
+        edSizeTheHeading(notches);
+        return false;
+    }
 
     if (!DISC.backgroundWhole) {
         if (edHasABackground()) {
@@ -4096,7 +4131,6 @@ function edWheel() {
     }
 
     at = edPoint();
-    notches = (e.wheelDelta || 0) / 120;
 
     if (notches === 0) {
         return false;
@@ -4140,6 +4174,36 @@ function edBackgroundTools() {
     }
 
     return html;
+}
+
+// The size the heading is drawn at now: its own, or the look's.
+function edHeadingSize() {
+    var design = DISC.design || {};
+
+    return design.headingSize > 0 ? design.headingSize : edTheLooksHeadingSize();
+}
+
+function edTheLooksHeadingSize() {
+    return Number(DISC.theLooksHeadingSize) > 0 ? Number(DISC.theLooksHeadingSize) : 15;
+}
+
+// The heading a pixel bigger or smaller for each notch, from the size it is
+// drawn at, so the first notch from the look's size starts from that.
+function edSizeTheHeading(notches) {
+    if (!notches) {
+        return;
+    }
+
+    edDo(function (design) {
+        design.headingSize = theHeadingSizeOf(Math.round(edHeadingSize() + notches));
+    });
+}
+
+// Whether a point of the menu is on the heading's words.
+function edIsOverTheHeading(at) {
+    var box = edBoxOfPart("heading");
+
+    return !!box && at.x >= box.left && at.x <= box.left + box.width && at.y >= box.top && at.y <= box.top + box.height;
 }
 
 // The zoom a notch in or out from the tools, about the middle of the menu.
