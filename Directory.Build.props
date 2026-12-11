@@ -35,8 +35,13 @@
       a menu on every disc, column width, button shapes, installed fonts,
       WebP, a background that moves, one letter height in every font, and
       Play for DOS games.
+
+      2.1.0 on 2026-12-12: the menu arranged with the mouse, a border it takes
+      its shape from, the background zoomed, the heading sized and the buttons
+      renamed where they are, the check before it goes on a disc, and a whole
+      look kept as one file.
     -->
-    <Version>2.0.7</Version>
+    <Version>2.1.0</Version>
 
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
