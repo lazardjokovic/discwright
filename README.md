@@ -4,7 +4,7 @@ Turn a GOG offline installer into a real game disc. It shows the game's own icon
 
 The way PC games came in a box.
 
-![A DiscWright disc in This PC with the game's own icon and name, and a double-click opening its menu](docs/the-disc.gif)
+![A burned Hollow Knight disc in This PC with the game's own icon and name, and a double-click opening its menu in the shape of its frame](docs/the-disc.gif)
 
 ## Download
 
@@ -12,10 +12,10 @@ The way PC games came in a box.
 
 **From the [Microsoft Store](https://apps.microsoft.com/detail/9NS2FK1N3KKC).** Microsoft signs the Store copy, so Windows opens it without a warning, and the Store keeps it up to date.
 
-**Or from GitHub, [DiscWright 2.0.7 for Windows](../../releases/latest):**
+**Or from GitHub, [DiscWright 2.1.0 for Windows](../../releases/latest):**
 
-- **`DiscWright-2.0.7-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
-- **`DiscWright-2.0.7-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
+- **`DiscWright-2.1.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
+- **`DiscWright-2.1.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
 Windows 10 or 11, 64-bit. Everything the app needs is inside it; there is nothing else to install.
 
@@ -55,11 +55,11 @@ Anything else in that folder is explained, not just listed. GOG patches are read
 
 ### 2. Choose how it looks
 
-An icon (a `.ico`, or any PNG or JPG and DiscWright makes the icon), a background picture or a plain colour behind the menu, music, a manual and an Extras folder, and a cover and a disc face to print later.
+An icon (a `.ico`, or any PNG or JPG and DiscWright makes the icon), a background picture or a plain colour behind the menu, music, a manual and an Extras folder, and a cover and a disc face to go on the disc with it.
 
-![Artwork, music and extras: the icon, the background, the music and the manual are chosen](docs/artwork.gif)
+![What else goes on it: the game's icon is chosen, a kept look is put on in one go, and music is chosen](docs/artwork.gif)
 
-**The menu is yours to arrange.** The list of buttons sits on the left or the right, so it stays clear of a logo in your picture. Choose the font, or bring a font file of your own, and the colour of the text. Give the main menu a heading of its own, or none, and take the window's frame off if the picture should stand alone. The manual and the extras can be rows in the list or small buttons in the corner.
+**The menu is yours to arrange.** The list of buttons sits on the left or the right, so it stays clear of a logo in your picture. Choose the font, or bring a font file of your own, or one installed on your PC, and the colour of the text. Give the main menu a heading of its own, or none, and take the window's frame off if the picture should stand alone. The manual and the extras can be rows in the list or small buttons in the corner, and the music and the menu's own sounds each have a loudness of their own.
 
 With a background, an icon and music, the menu opens looking like the game it holds. Until the game is installed the button says **Install**:
 
@@ -81,13 +81,29 @@ A background can be filled, fitted, stretched or tiled. When it is cropped, drag
 
 The menu opens exactly as the disc will show it, before anything is built.
 
-![The menu previewed before anything is built](docs/preview.gif)
+![The menu opens in the shape of its frame, before anything is built](docs/preview.gif)
 
-### 4. Build it then burn it
+### 4. Arrange it, if you like
+
+**Arrange the menu...** opens the menu in a page where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
+
+![The Witcher's menu arranged: the heading renamed and made bigger, the background zoomed towards the castle, and Install renamed Begin the hunt](docs/arranging-the-menu.gif)
+
+While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found.
+
+![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
+
+Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels.
+
+**Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc. The heading, the music and the sounds stay that disc's own.
+
+![Two looks, The Witcher and Hollow Knight, each with a still and a moving background](docs/four-looks.gif)
+
+### 5. Build it then burn it
 
 DiscWright writes the disc as a folder and as an ISO and checks every file it wrote. Then burn it, or test it first: right-click the ISO and choose **Mount**, and Windows gives you a drive with the real icon, the real name and the real menu, at no cost in discs.
 
-![Build it: the image is written with a percentage, and the disc is ready](docs/build.gif)
+![Build it: the disc is built step by step, saying how far it has got, and is ready to burn](docs/build.gif)
 
 Every build writes a `discproject.json` beside the ISO. **Open one you built** loads it back, months later, to change one thing and build again. **Save it for later** writes the same file without building.
 
