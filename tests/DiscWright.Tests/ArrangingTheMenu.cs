@@ -435,6 +435,55 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("", Ask("whyThisDiscHasNoUseFor({ look: {}, music: 'music/a.mp3' }, theIconOfAButton('mute'))"));
     }
 
+    private string Shown(string disc, bool showTheOthers) =>
+        Ask("(function () { var s = theSmallButtonsShownWhileArranging(" + disc + ", " + (showTheOthers ? "true" : "false") + "), ids = ['mute', 'sums', 'discManual', 'discExtras', 'openDisc'], out = [], i;"
+            + " for (i = 0; i < ids.length; i++) { out.push(ids[i] + '=' + s[ids[i]]); } return out.join(' ') + (s.shut || s.tuck ? ' and the window too' : ''); }())");
+
+    [Fact]
+    public void The_arranging_page_hides_the_small_buttons_a_disc_has_not_until_asked_to_show_them()
+    {
+        // 11 December 2026: faded but still drawn, the missing buttons counted
+        // in the lines, the row's box and the place of every other button, so
+        // what was lined up was not what Try it showed. The owner asked for
+        // them hidden, and shown faded only when asked.
+        string theCheckAlone = "{ look: { discsOwn: 'list', openTheDisc: false }, checksums: true, music: '', extras: 'EXTRAS' }";
+
+        Assert.Equal(
+            "mute=hidden sums=shown discManual=hidden discExtras=hidden openDisc=hidden",
+            Shown(theCheckAlone, false));
+        Assert.Equal(
+            "mute=faded sums=shown discManual=faded discExtras=faded openDisc=faded",
+            Shown(theCheckAlone, true));
+
+        // A disc with every one of them hides nothing either way, and one with
+        // none of them draws none until asked.
+        string everything = "{ look: { discsOwn: 'small', openTheDisc: true }, music: 'music/a.mp3', checksums: true, manual: 'MANUAL', extras: 'EXTRAS' }";
+        Assert.Equal(Shown(everything, true), Shown(everything, false));
+        Assert.DoesNotContain("hidden", Shown(everything, false));
+        Assert.DoesNotContain("shown", Shown(ADiscWithNothing, false));
+
+        // Close and minimise are the window's, always there, and not the row's.
+        Assert.DoesNotContain("the window too", Shown(everything, true));
+    }
+
+    [Fact]
+    public void Every_screen_the_arranging_page_draws_hides_the_small_buttons_again()
+    {
+        // showGame shows the disc's own manual and extras by the menu's rules
+        // and knows nothing of arranging, so without this the first game's
+        // screen brought back what the page had hidden. Read from the source;
+        // the VM run looks at the page itself.
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        System.Text.RegularExpressions.Match drawn = System.Text.RegularExpressions.Regex.Match(
+            editor, @"\nfunction edDrawAGamesScreen\(\).*?\n\}", System.Text.RegularExpressions.RegexOptions.Singleline);
+
+        Assert.True(drawn.Success, "edDrawAGamesScreen is gone from editor.js.");
+        Assert.Contains("edShowTheSmallButtons()", drawn.Value);
+        Assert.True(
+            drawn.Value.IndexOf("showGame(", StringComparison.Ordinal) < drawn.Value.IndexOf("edShowTheSmallButtons()", StringComparison.Ordinal),
+            "The small buttons are shown before the screen is drawn, which shows them again its own way.");
+    }
+
     [Fact]
     public void Why_a_small_button_is_faded_names_what_to_choose_or_tick_in_the_app()
     {
@@ -2695,6 +2744,7 @@ public sealed class ArrangingTheMenu : IDisposable
         DISC = { games: [{}, {}], look: {}, design: %DESIGN% };
         showChooser = function () { show("chooser"); };
         showGame = function () { show("game"); };
+        placeTheCornerButtons = function () {};
         theScreenShowing = function () { return isShowing === "chooser" ? "chooserScreen" : "game 0"; };
 
         // The page's drawing left out, and nothing written to a disc. The

@@ -1462,28 +1462,10 @@ function startArranging() {
     document.onmousemove = null;
     document.title = "Arranging the menu of " + DISC.game;
 
-    // Every small button the disc could have is shown while arranging, so
-    // the row can be placed even on a disc that has only one of them, and
-    // for the next disc a kept look goes on, which may have more. Those this
-    // disc will not show are faded, and their tools say why: drawn like the
-    // rest, the page showed three where Try it showed one.
-    //
-    // FADED BY THE RULES, NOT BY WHAT WAS HIDDEN: this page never starts the
-    // music, so the sound button is hidden here on every disc, and a disc
-    // with music had it faded as one without. Seen on the VM, the first time
-    // the page was looked at.
-    for (at = 0; at < CORNER_BUTTONS.length; at++) {
-        if (!el(CORNER_BUTTONS[at]).style.display || el(CORNER_BUTTONS[at]).style.display === "none") {
-            el(CORNER_BUTTONS[at]).style.display = "block";
-            el(CORNER_BUTTONS[at]).setAttribute("data-sample", "yes");
-        }
-
-        if (edIsFaded(theIconOfAButton(CORNER_BUTTONS[at]))) {
-            el(CORNER_BUTTONS[at]).style.opacity = String(A_SAMPLE_IS_DRAWN_AT);
-        }
-    }
-
-    placeTheCornerButtons();
+    // Only the small buttons this disc will show, as Try it shows them. See
+    // edShowTheSmallButtons, and theSmallButtonsShownWhileArranging for why.
+    arranging.showTheOthers = false;
+    edShowTheSmallButtons();
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
     edPlaceTheDesk(theSizeToArrangeAt(screen.availWidth, screen.availHeight));
@@ -1653,19 +1635,91 @@ function theIconOfAButton(id) {
     return "";
 }
 
-// Whether a small button is faded while arranging: one this disc will not show.
+// Whether a small button is one this disc will not show.
 function edIsFaded(name) {
     return whyThisDiscHasNoUseFor(DISC, name) !== "";
 }
 
+// Which small buttons the arranging page draws, and which of them faded:
+// { id: "shown" | "faded" | "hidden" } for every button of the row.
+//
+// The ones this disc will show, and nothing else unless somebody asks. Until
+// 11 December 2026 every one the disc could have was drawn, the missing ones
+// faded, and they still counted: in the lines a part is lined up with, in the
+// size of the row's box, and in where each of the others went. The owner
+// arranged The Witcher's with three where the disc had one and only Try it
+// said what it would really look like. Asked for: hidden, and shown faded
+// only when "Show the ones this disc has not" is on, for placing a row a kept
+// look will carry to a disc that has more.
+function theSmallButtonsShownWhileArranging(disc, showTheOthers) {
+    var shown = {}, at, icon;
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        icon = ICONS_OF_A_MENU[at];
+
+        if (!icon.ofTheWindow) {
+            shown[icon.id] = whyThisDiscHasNoUseFor(disc, icon.name) === "" ? "shown" : showTheOthers ? "faded" : "hidden";
+        }
+    }
+
+    return shown;
+}
+
+// The small buttons drawn as theSmallButtonsShownWhileArranging says, and the
+// row laid out again from those alone. Again after anything that draws a
+// screen, which shows and hides the disc's own manual and extras by the
+// page's rules and knows nothing of what is being arranged.
+function edShowTheSmallButtons() {
+    var shown = theSmallButtonsShownWhileArranging(DISC, arranging.showTheOthers === true), id, button;
+
+    for (id in shown) {
+        button = el(id);
+
+        if (button) {
+            button.style.display = shown[id] === "hidden" ? "none" : "block";
+            button.style.opacity = shown[id] === "faded" ? String(A_SAMPLE_IS_DRAWN_AT) : "";
+        }
+    }
+
+    // The page's own, which a test standing in for part of it may not have.
+    if (typeof placeTheCornerButtons === "function") {
+        placeTheCornerButtons();
+    }
+}
+
+// "Show the ones this disc has not", on or off. Not part of the design and
+// not kept: it is how the page is looked at, not how the menu looks.
+function edShowTheOthers(on) {
+    arranging.showTheOthers = on;
+    edShowTheSmallButtons();
+    edDrawLines(null);
+
+    // Drawn again as after any change, the size said under the menu too, but
+    // nothing kept: the design is as it was.
+    edChanged();
+}
+
+// Whether a small button is drawn at all just now. A hidden one has no box
+// (see edBoxOf), so is never lined up with, held against or pressed.
+function edIsDrawn(id) {
+    var button = el(id);
+
+    return !!button && button.offsetWidth > 0;
+}
+
 // The small buttons still in the row: one put somewhere of its own is not
-// part of what is moved when the row is.
-function edCornerButtons() {
-    var boxes = [], at;
+// part of what is moved when the row is. A hidden one has no box and adds
+// nothing. onlyTheDiscs leaves out the faded ones too, for the checks, which
+// are about this disc and not the next a kept look goes on.
+function edCornerButtons(onlyTheDiscs) {
+    var boxes = [], at, id;
 
     for (at = 0; at < CORNER_BUTTONS.length; at++) {
-        if (!anIconSitsApart(theDesignOf(DISC, true), CORNER_BUTTONS[at])) {
-            boxes.push(edBoxOf(el(CORNER_BUTTONS[at])));
+        id = CORNER_BUTTONS[at];
+
+        if (!(onlyTheDiscs && edIsFaded(theIconOfAButton(id)))
+            && !anIconSitsApart(theDesignOf(DISC, true), id)) {
+            boxes.push(edBoxOf(el(id)));
         }
     }
 
@@ -2458,6 +2512,7 @@ function edHowWideAButtonIs() {
 // Show goes to another's, and then that one while it is looked at.
 function edDrawAGamesScreen() {
     showGame(edTheGameShown());
+    edShowTheSmallButtons();
     arranging.cutFor = edHowWideAButtonIs();
 }
 
@@ -2971,11 +3026,14 @@ function edPartsToCheck() {
         parts.push({ name: "exit", box: edExit() });
     }
 
-    parts.push({ name: "corner", box: theBoxAround(edCornerButtons()) });
+    // Only what this disc shows, faded ones or not: the checks are about the
+    // disc in hand.
+    parts.push({ name: "corner", box: theBoxAround(edCornerButtons(true)) });
     parts.push({ name: "windowButtons", box: theBoxAround(edWindowButtons()) });
 
     for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
-        if (anIconSitsApart(tidy, ICONS_OF_A_MENU[at].id)) {
+        if (anIconSitsApart(tidy, ICONS_OF_A_MENU[at].id)
+            && (ICONS_OF_A_MENU[at].ofTheWindow || !edIsFaded(ICONS_OF_A_MENU[at].name))) {
             parts.push({ name: "icon." + ICONS_OF_A_MENU[at].name, box: edBoxOf(el(ICONS_OF_A_MENU[at].id)) });
         }
     }
@@ -3589,7 +3647,7 @@ function edDrawTools() {
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>";
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
         html += edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true));
-        html += "<div class=\"edNote\">A disc shows only the ones it has a use for, in this order from where the first is put.</div>";
+        html += "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>";
         html += edTheFadedSaid();
         html += edEachIcon(false);
     } else if (part === "windowButtons") {
@@ -3631,23 +3689,31 @@ function edIconWords(name) {
         : name === "extras" ? "The disc's extras" : name === "open" ? "Open the disc" : name === "minimise" ? "Minimise" : "Close";
 }
 
-// The small buttons this disc will not show, each with why, under the row's
-// own choices, so the page and Try it never seem to disagree. Not all are
-// drawn to be faded: the page hides the disc's own manual and extras again
-// on every screen it draws when they are not small buttons on this disc.
+// The small buttons this disc will not show, each with why, and the switch
+// that brings them back faded, under the row's own choices. Hidden unless it
+// is on, so the page and Try it show the same row.
 function edTheFadedSaid() {
-    var said = [], at, name;
+    var said = [], at, name, on = arranging.showTheOthers === true, shown = 0;
 
     for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
         name = ICONS_OF_A_MENU[at].name;
 
-        if (!ICONS_OF_A_MENU[at].ofTheWindow && edIsFaded(name)) {
-            said.push("<b>" + edIconWords(name) + "</b>: " + whyThisDiscHasNoUseFor(DISC, name));
+        if (!ICONS_OF_A_MENU[at].ofTheWindow) {
+            if (edIsFaded(name)) {
+                said.push("<b>" + edIconWords(name) + "</b>: " + whyThisDiscHasNoUseFor(DISC, name));
+            } else {
+                shown++;
+            }
         }
     }
 
-    return said.length === 0 ? ""
-        : "<div class=\"edNote\">Not on this disc, so Try it leaves them out. Those drawn here are faded:<br>" + said.join("<br>") + "</div>";
+    if (said.length === 0) {
+        return "";
+    }
+
+    return (shown === 0 ? "<div class=\"edNote\">This disc has no small buttons, so its menu shows none.</div>" : "")
+        + "<div class=\"edRow\">" + edB("Show the ones this disc has not", "edShowTheOthers(" + !on + ")", on) + "</div>"
+        + "<div class=\"edNote\">Not on this disc, so " + (on ? "they are drawn faded, and Try it leaves them out. They are here only for placing the row for a disc that has them" : "they are not drawn here either, and the row is laid out without them, as Try it shows it") + ":<br>" + said.join("<br>") + "</div>";
 }
 
 // What a small button's row in the list says beside its name.
@@ -3686,7 +3752,8 @@ function edIconTools(design, which) {
     var name = which.name, html = "<h3>" + edIconWords(name) + "</h3>";
 
     if (!which.ofTheWindow && edIsFaded(name)) {
-        html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it.</div>";
+        html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
+            + (edIsDrawn(which.id) ? "." : ": tick Show the ones this disc has not, under The small buttons, to see it while you do.") + "</div>";
     }
 
     html += "<div class=\"edRow\"><label>Picture</label>" + edB(icon.picture ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'picture')")
