@@ -1463,11 +1463,23 @@ function startArranging() {
     document.title = "Arranging the menu of " + DISC.game;
 
     // Every small button the disc could have is shown while arranging, so
-    // the row can be placed even on a disc that has only one of them.
+    // the row can be placed even on a disc that has only one of them, and
+    // for the next disc a kept look goes on, which may have more. Those this
+    // disc will not show are faded, and their tools say why: drawn like the
+    // rest, the page showed three where Try it showed one.
+    //
+    // FADED BY THE RULES, NOT BY WHAT WAS HIDDEN: this page never starts the
+    // music, so the sound button is hidden here on every disc, and a disc
+    // with music had it faded as one without. Seen on the VM, the first time
+    // the page was looked at.
     for (at = 0; at < CORNER_BUTTONS.length; at++) {
         if (!el(CORNER_BUTTONS[at]).style.display || el(CORNER_BUTTONS[at]).style.display === "none") {
             el(CORNER_BUTTONS[at]).style.display = "block";
             el(CORNER_BUTTONS[at]).setAttribute("data-sample", "yes");
+        }
+
+        if (edIsFaded(theIconOfAButton(CORNER_BUTTONS[at]))) {
+            el(CORNER_BUTTONS[at]).style.opacity = String(A_SAMPLE_IS_DRAWN_AT);
         }
     }
 
@@ -1582,6 +1594,68 @@ function edBoxOf(element) {
         width: onTheMenu(its.right - its.left, arranging.size),
         height: onTheMenu(its.bottom - its.top, arranging.size)
     };
+}
+
+// How solid a small button is drawn while arranging when this disc will not
+// show it: there to be placed, and plainly not the others.
+var A_SAMPLE_IS_DRAWN_AT = 0.35;
+
+// Why this disc will not show one of its small buttons, in a sentence, or
+// nothing when it will. By the same rules the page itself goes by, so the
+// faded ones are those Try it leaves out.
+//
+// Without it the arranging page drew every small button alike, and nothing
+// on it said that the real menu would show only some of them. Asked about on
+// 11 December 2026, from the recordings for 2.1.0: The Witcher's page had
+// three where its menu had the check alone.
+function whyThisDiscHasNoUseFor(disc, name) {
+    var look = disc ? disc.look : null, own;
+
+    if (!disc) {
+        return "";
+    }
+
+    if (name === "sound") {
+        return disc.music || disc.moveSound || disc.pressSound ? "" : "No music or sounds are chosen for this disc.";
+    }
+
+    if (name === "check") {
+        return aPreviewShowsTheCheck(disc) ? "" : "\"A list of what every file should be\" is not ticked, so the disc has nothing to check against.";
+    }
+
+    if (name === "manual" || name === "extras") {
+        own = name === "manual" ? disc.manual : disc.extras;
+
+        if (!own || String(own).length === 0) {
+            return name === "manual" ? "No manual is chosen for the disc." : "No extras folder is chosen for the disc.";
+        }
+
+        return theDiscsOwnIsASmallButton(look, name) ? "" : "It is a row in the list. Tick \"Disc " + name + " as a small button\" to have it here.";
+    }
+
+    if (name === "open") {
+        return thereIsAButtonThatOpensTheDisc(look) ? "" : "\"A small button that opens the disc\" is not ticked.";
+    }
+
+    return "";
+}
+
+// The small button's name, from the id it has on the page: "mute" is "sound".
+function theIconOfAButton(id) {
+    var at;
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        if (ICONS_OF_A_MENU[at].id === id) {
+            return ICONS_OF_A_MENU[at].name;
+        }
+    }
+
+    return "";
+}
+
+// Whether a small button is faded while arranging: one this disc will not show.
+function edIsFaded(name) {
+    return whyThisDiscHasNoUseFor(DISC, name) !== "";
 }
 
 // The small buttons still in the row: one put somewhere of its own is not
@@ -3516,6 +3590,7 @@ function edDrawTools() {
         html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
         html += edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true));
         html += "<div class=\"edNote\">A disc shows only the ones it has a use for, in this order from where the first is put.</div>";
+        html += edTheFadedSaid();
         html += edEachIcon(false);
     } else if (part === "windowButtons") {
         html += "<h3>Close and minimise</h3>";
@@ -3556,6 +3631,36 @@ function edIconWords(name) {
         : name === "extras" ? "The disc's extras" : name === "open" ? "Open the disc" : name === "minimise" ? "Minimise" : "Close";
 }
 
+// The small buttons this disc will not show, each with why, under the row's
+// own choices, so the page and Try it never seem to disagree. Not all are
+// drawn to be faded: the page hides the disc's own manual and extras again
+// on every screen it draws when they are not small buttons on this disc.
+function edTheFadedSaid() {
+    var said = [], at, name;
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        name = ICONS_OF_A_MENU[at].name;
+
+        if (!ICONS_OF_A_MENU[at].ofTheWindow && edIsFaded(name)) {
+            said.push("<b>" + edIconWords(name) + "</b>: " + whyThisDiscHasNoUseFor(DISC, name));
+        }
+    }
+
+    return said.length === 0 ? ""
+        : "<div class=\"edNote\">Not on this disc, so Try it leaves them out. Those drawn here are faded:<br>" + said.join("<br>") + "</div>";
+}
+
+// What a small button's row in the list says beside its name.
+function theWayAnIconIsSaid(hasAPicture, onItsOwn, faded) {
+    var said = [];
+
+    if (hasAPicture) { said.push("a picture"); }
+    if (onItsOwn) { said.push("on its own"); }
+    if (faded) { said.push("not on this disc"); }
+
+    return said.join(", ");
+}
+
 // Under a row's own choices: each button of it, to choose alone, and the
 // pictures of all of them kept as a set.
 function edEachIcon(ofTheWindow) {
@@ -3565,7 +3670,7 @@ function edEachIcon(ofTheWindow) {
         if ((ICONS_OF_A_MENU[at].ofTheWindow === true) === ofTheWindow) {
             icon = tidy.icons ? tidy.icons[ICONS_OF_A_MENU[at].name] : null;
             html += edPartRow("icon." + ICONS_OF_A_MENU[at].name, edIconWords(ICONS_OF_A_MENU[at].name),
-                (icon && icon.picture ? "a picture" : "") + (icon && icon.picture && sitsApart(icon) ? ", " : "") + (sitsApart(icon) ? "on its own" : ""));
+                theWayAnIconIsSaid(!!(icon && icon.picture), sitsApart(icon), !ofTheWindow && edIsFaded(ICONS_OF_A_MENU[at].name)));
         }
     }
 
@@ -3579,6 +3684,10 @@ function edEachIcon(ofTheWindow) {
 function edIconTools(design, which) {
     var tidy = theDesignOf(DISC, true), icon = (tidy.icons ? tidy.icons[which.name] : null) || { picture: "", pictureLit: "", pictureOff: "", size: 0 };
     var name = which.name, html = "<h3>" + edIconWords(name) + "</h3>";
+
+    if (!which.ofTheWindow && edIsFaded(name)) {
+        html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it.</div>";
+    }
 
     html += "<div class=\"edRow\"><label>Picture</label>" + edB(icon.picture ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'picture')")
         + (icon.picture ? edB("Take it off", "edDo(function (d) { var i = edIconOf(d, '" + name + "'); i.picture = ''; i.pictureLit = ''; i.pictureOff = ''; i.size = 0; })") : "") + "</div>";
