@@ -308,6 +308,60 @@ function wearTheRightIcon() {
     }
 }
 
+// The lists that scroll when there are more buttons than room.
+var THE_LISTS_THAT_SCROLL = ["gameList", "addOns", "underAll"];
+
+// Turns whichever list the pointer is over, a whole button a notch, and says
+// whether it did so the page does not scroll the list a second time.
+//
+// The space between two buttons has no background of its own, and this engine
+// lets a press or a wheel through anything without one to what is under it:
+// on a design with a border, that is the border, which is not in the list.
+// Measured on 11 December 2026 with nine games under Iron City's border: the
+// wheel over a button scrolled the list and the wheel between two scrolled
+// nothing, so a list could look stuck under a pointer that was on it.
+function theWheelTurnedAList(e) {
+    var i, list, box, first, second, step, notches;
+
+    // Ctrl and the wheel stay what they were.
+    if (!e || e.ctrlKey) {
+        return false;
+    }
+
+    for (i = 0; i < THE_LISTS_THAT_SCROLL.length; i++) {
+        list = document.getElementById(THE_LISTS_THAT_SCROLL[i]);
+
+        if (!list || list.offsetHeight === 0 || list.scrollHeight <= list.clientHeight) {
+            continue;
+        }
+
+        box = list.getBoundingClientRect();
+
+        if (e.clientX < box.left || e.clientX >= box.right || e.clientY < box.top || e.clientY >= box.bottom) {
+            continue;
+        }
+
+        first = theNextShownButton(list.firstChild);
+        second = first ? theNextShownButton(first.nextSibling) : null;
+        step = second ? second.offsetTop - first.offsetTop : (first ? first.offsetHeight : 0);
+        notches = e.wheelDelta < 0 ? Math.max(1, Math.round(-e.wheelDelta / 120)) : -Math.max(1, Math.round(e.wheelDelta / 120));
+
+        list.scrollTop = whereTheWheelLeavesAList(list.scrollTop, step, list.scrollHeight - list.clientHeight, notches);
+        return true;
+    }
+
+    return false;
+}
+
+// The first element from this one on that takes room on the page.
+function theNextShownButton(node) {
+    while (node && (node.nodeType !== 1 || node.offsetHeight === 0)) {
+        node = node.nextSibling;
+    }
+
+    return node;
+}
+
 function putTheWindowInTheMiddle() {
     try {
         window.moveTo(
@@ -391,6 +445,7 @@ function start() {
     }
 
     document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
+    document.onmousewheel = function () { return !theWheelTurnedAList(window.event); };
     document.onmousemove = function () {
         theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
     };

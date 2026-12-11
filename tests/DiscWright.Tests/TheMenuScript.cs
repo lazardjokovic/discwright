@@ -3442,6 +3442,52 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(height, Ask($"String(aBoxOfWholeLines({room}, 18, 16))"));
     }
 
+    // Nine games, two showing: a step of 46 is a button of 38 and its gap of 8,
+    // the list shows 84 and holds 414, so it scrolls as far as 330, seven
+    // whole steps and the gap under the last button.
+    [Theory]
+    [InlineData(0, 46, 330, 1, "46")]      // a notch on: the next button whole at the top
+    [InlineData(46, 46, 330, -1, "0")]     // and back
+    [InlineData(0, 46, 330, -1, "0")]      // nothing before the first
+    [InlineData(0, 46, 330, 3, "138")]     // three notches in one turn, three buttons
+    [InlineData(276, 46, 330, 1, "330")]   // the last step goes to the end, not to 8 pixels short of it
+    [InlineData(330, 46, 330, -1, "276")]  // and back from the end is one whole button
+    [InlineData(330, 46, 330, 1, "330")]   // nothing after the end
+    [InlineData(20, 46, 330, 1, "46")]     // scrolled part of the way by something else: on from the nearer button
+    [InlineData(30, 46, 330, 1, "92")]
+    [InlineData(0, 0, 330, 1, "0")]        // nothing measured, nothing moved
+    [InlineData(10, 46, 0, 1, "0")]
+    public void A_notch_of_the_wheel_moves_a_list_one_whole_button(int at, int step, int most, int notches, string to)
+    {
+        // 11 December 2026, nine games under The Witcher: a notch moved the
+        // list 12 and then 24 pixels and left two halves of buttons showing.
+        Assert.Equal(to, Ask($"String(whereTheWheelLeavesAList({at}, {step}, {most}, {notches}))"));
+    }
+
+    [Fact]
+    public void The_wheel_anywhere_over_a_list_turns_it_and_not_only_over_its_buttons()
+    {
+        // 11 December 2026, nine games under Iron City's border: the wheel
+        // over a button scrolled the list and the wheel in the gap between two
+        // went to the border underneath and scrolled nothing.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string start = page[page.IndexOf("function start() {", StringComparison.Ordinal)..];
+        string turning = page[page.IndexOf("function theWheelTurnedAList(e) {", StringComparison.Ordinal)..];
+        turning = turning[..turning.IndexOf("\n}", StringComparison.Ordinal)];
+
+        Assert.Contains("document.onmousewheel = function () { return !theWheelTurnedAList(window.event); };", start, StringComparison.Ordinal);
+        Assert.Contains("e.clientX < box.left || e.clientX >= box.right || e.clientY < box.top || e.clientY >= box.bottom", turning, StringComparison.Ordinal);
+        Assert.Contains("list.scrollTop = whereTheWheelLeavesAList(", turning, StringComparison.Ordinal);
+        Assert.Contains("if (!e || e.ctrlKey) {", turning, StringComparison.Ordinal);
+
+        // Every list that can scroll is one it turns, and each is on the page.
+        foreach (string id in new[] { "gameList", "addOns", "underAll" })
+        {
+            Assert.Contains($"\"{id}\"", page[page.IndexOf("var THE_LISTS_THAT_SCROLL", StringComparison.Ordinal)..][..120], StringComparison.Ordinal);
+            Assert.Contains($"id=\"{id}\"", page, StringComparison.Ordinal);
+        }
+    }
+
     [Theory]
     [InlineData(68, 38, 8, "38")]     // the stone design, 7 December 2026: one and a half games
     [InlineData(84, 38, 8, "84")]     // exactly two
