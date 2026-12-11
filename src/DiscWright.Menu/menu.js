@@ -213,6 +213,46 @@ function aListHasMoreToShow(holds, shows, gap) {
     return holds - gap > shows;
 }
 
+// Where a turn of the wheel leaves a list: one whole button further on for
+// each notch, notches being positive towards the end. at is how far the list
+// is scrolled, step how far one button is from the next, gap included, and
+// most how far it can be scrolled. The last stop is the end, which is a gap
+// past a whole button, so it is gone to from the button before it rather
+// than reached by a step of a few pixels that uncovers nothing.
+//
+// The wheel moved a list by what Windows gives a notch, about two thirds of a
+// button, and left two halves of buttons where one whole stood: measured on
+// 11 December 2026 on The Witcher's menu with nine games, 12 and then 24
+// pixels a notch over a list that shows one button of 40.
+function whereTheWheelLeavesAList(at, step, most, notches) {
+    var row, to, i;
+
+    if (step <= 0 || most <= 0) {
+        return 0;
+    }
+
+    to = at;
+
+    for (i = 0; i < Math.abs(notches); i++) {
+        row = Math.round(to / step);
+        to = (notches > 0 ? row + 1 : row - 1) * step;
+
+        if (notches > 0 && to > most - step / 2) {
+            to = most;
+        }
+
+        if (to < 0) {
+            to = 0;
+        }
+
+        if (to > most) {
+            to = most;
+        }
+    }
+
+    return to;
+}
+
 // How wide a list's scrollbar is in an HTA, when it cannot be measured.
 var A_LISTS_BAR_IS = 17;
 
