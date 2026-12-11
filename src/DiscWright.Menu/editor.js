@@ -499,6 +499,11 @@ function theDesignWritten(design) {
     if (tidy.exit) { kept.exit = tidy.exit; }
     if (tidy.list) { kept.list = tidy.list; }
 
+    // Beside the design rather than part of it: the app hands it to the
+    // background's own framing, the one setting Artwork, music and extras
+    // shows as well. See TheBackgroundWhole.FramedIn.
+    if (tidy.backgroundKept) { kept.backgroundKept = theBackgroundKeptOf(tidy.backgroundKept); }
+
     return written(kept, "");
 }
 
@@ -1459,6 +1464,7 @@ function startArranging() {
     document.body.appendChild(says);
 
     document.onkeydown = edKey;
+    document.onmousewheel = edWheel;
     document.onmousemove = null;
     document.title = "Arranging the menu of " + DISC.game;
 
@@ -2003,6 +2009,9 @@ function edBoxesOf(others) {
 
 // The box of a part, as it is drawn now.
 function edBoxOfPart(part) {
+    // The background is under everything and as big as the menu: no box is
+    // drawn round it, and it is said in words. See edSay.
+    if (part === "background") { return null; }
     if (part === "panel") { return edBoxOf(el("panel")); }
     if (part === "corner") { return theBoxAround(edCornerButtons()); }
     if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
@@ -2266,6 +2275,12 @@ function edPressed() {
         part = arranging.part;
     } else {
         part = edPartAt(at.x, at.y);
+
+        // The background chosen, and pressed where no other part is: it is
+        // the background that is taken hold of and moved.
+        if (arranging.part === "background" && (part === "" || part === "border") && DISC.backgroundWhole) {
+            part = "background";
+        }
     }
 
     handle = handle || "";
@@ -2287,6 +2302,7 @@ function edPressed() {
         y: at.y,
         box: edBoxOfPart(edMoves(part) ? part : "panel"),
         before: theDesignWritten(theDesign()),
+        kept: part === "background" ? edBackgroundKept() : null,
         moved: false
     };
 
@@ -2325,6 +2341,14 @@ function edMoved() {
     dy = at.y - held.y;
 
     if (!held.moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) {
+        return;
+    }
+
+    if (held.part === "background") {
+        held.moved = true;
+        theDesign().backgroundKept = theBackgroundDragged(DISC.backgroundWhole, held.kept, dx, dy);
+        wearTheDesign();
+        edSay();
         return;
     }
 
@@ -3495,6 +3519,10 @@ function edDrawTools() {
     html += edChecks();
 
     html += "<h3>Its parts</h3>";
+    if (edHasABackground()) {
+        html += edPartRow("background", "The background", edBackgroundNote());
+    }
+
     html += edPartRow("border", "The border", design.border ? "" : "none");
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as they come");
@@ -3641,6 +3669,8 @@ function edDrawTools() {
         html += "<div class=\"edNote\">How its buttons look is chosen under The buttons.</div>";
     } else if (edIconNamed(part)) {
         html += edIconTools(design, edIconNamed(part));
+    } else if (part === "background") {
+        html += edBackgroundTools();
     } else if (part === "corner") {
         html += "<h3>The small buttons</h3>";
         html += "<div class=\"edRow\">" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
@@ -3805,7 +3835,10 @@ function edPartRow(part, words, note) {
 function edSay(box, lines, others) {
     var part = arranging.part, at = box || (part ? edBoxOfPart(part) : null), words, sharing = edWhatItIsLinedUpWith(lines, others);
 
-    if (!part) {
+    if (part === "background") {
+        words = "<b>The background</b> &nbsp; " + edBackgroundSaid()
+            + (DISC.backgroundWhole ? " &nbsp; &nbsp; Ctrl and the wheel zoom it where the pointer is. Drag where no other part is to move it." : "");
+    } else if (!part) {
         words = "Click a part of the menu to choose it. Drag to move it, drag a yellow square to stretch it, and the arrow keys move it a pixel at a time.";
     } else if (!at) {
         words = "<b>" + edNameOf(part) + "</b>";
@@ -3824,7 +3857,7 @@ function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
         : part === "list" ? "The list"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
-        : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
+        : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : part === "background" ? "The background" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
 
 // ----------------------------------------------------- what the tools do
@@ -3861,6 +3894,11 @@ function edTyped(id) {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
         } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "list") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
+        } else if (parts[0] === "background") {
+            // In hundreds, as the boxes show them.
+            box = edBackgroundKept();
+            box[parts[1]] = aNumberTyped(value, Math.round(box[parts[1]] * 100)) / 100;
+            design.backgroundKept = theBackgroundKeptOf(box);
         } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
             box = edIconOf(design, edIconNamed(arranging.part).name);
             box[parts[1]] = aNumberTyped(value, box[parts[1]]);
@@ -3950,4 +3988,163 @@ function edTryIt() {
     } catch (cannotOpen) {
         alert("The menu would not open: " + cannotOpen.message);
     }
+}
+
+// ------------------------------------------- the background, zoomed and moved
+
+// The page frames the background live, from the whole picture the app wrote
+// beside it, and saves the framing beside the design for the app to keep: the
+// one setting Artwork, music and extras shows too. Asked for by the owner on
+// 11 December 2026, Ctrl and the wheel first: see TheBackgroundWhole.
+
+// How many times bigger one notch of the wheel zooms.
+var A_NOTCH_ZOOMS = 1.1;
+
+// Whether this menu has a background picture at all: one given whole to be
+// framed, or one that is fitted some other way and cannot be.
+function edHasABackground() {
+    var stage = el("stage");
+
+    return !!DISC.backgroundWhole || !!(stage && stage.currentStyle && String(stage.currentStyle.backgroundImage).indexOf("url(") >= 0);
+}
+
+// How it is framed now, tidied: as arranged, or as it was framed when the
+// page was opened.
+function edBackgroundKept() {
+    var whole = DISC.backgroundWhole;
+
+    return theBackgroundKeptOf(theDesign().backgroundKept)
+        || (whole ? aFraming(whole.across, whole.down, whole.zoom) : null)
+        || aFraming(0.5, 0.5, 1);
+}
+
+// A whole number of hundreds, as the boxes and the words show it.
+function inHundreds(fraction) {
+    return Math.round(fraction * 100);
+}
+
+// What the row in Its parts says beside it.
+function edBackgroundNote() {
+    var kept;
+
+    if (!DISC.backgroundWhole) {
+        return "not filled";
+    }
+
+    kept = edBackgroundKept();
+
+    return Math.abs(kept.zoom - 1) < 0.005 && Math.abs(kept.across - 0.5) < 0.005 && Math.abs(kept.down - 0.5) < 0.005
+        ? "as it comes" : inHundreds(kept.zoom) + "%";
+}
+
+// The framing in words, under the menu.
+function edBackgroundSaid() {
+    var kept = edBackgroundKept();
+
+    return DISC.backgroundWhole
+        ? "zoomed " + inHundreds(kept.zoom) + "%, " + inHundreds(kept.across) + "% across, " + inHundreds(kept.down) + "% down"
+        : "fitted some other way than filling the menu";
+}
+
+// The background zoomed by so much, keeping the point of it under (x, y)
+// where it is, as a photograph zooms under the pointer. Stops at the zoom
+// that just covers the menu and at THE_MOST_ZOOM, and never shows past an
+// edge of the picture.
+function theBackgroundZoomedAt(whole, kept, by, x, y) {
+    var now = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
+    var u = (x - now.left) / now.width, v = (y - now.top) / now.height;
+    var zoom = aFractionWithin(tidy.zoom * by, 1, THE_MOST_ZOOM, tidy.zoom);
+    var width = whole.width * zoom, height = whole.height * zoom;
+
+    return aFraming(
+        width - STAGE_WIDE > 0.5 ? -(x - u * width) / (width - STAGE_WIDE) : 0.5,
+        height - STAGE_HIGH > 0.5 ? -(y - v * height) / (height - STAGE_HIGH) : 0.5,
+        zoom);
+}
+
+// The background moved by (dx, dy) on the menu, from how it was framed when
+// it was taken hold of. A picture no bigger than the menu that way has
+// nowhere to go and stays in the middle.
+function theBackgroundDragged(whole, kept, dx, dy) {
+    var was = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
+
+    return aFraming(
+        was.width - STAGE_WIDE > 0.5 ? -(was.left + dx) / (was.width - STAGE_WIDE) : 0.5,
+        was.height - STAGE_HIGH > 0.5 ? -(was.top + dy) / (was.height - STAGE_HIGH) : 0.5,
+        tidy.zoom);
+}
+
+// Ctrl and the wheel: the background zoomed where the pointer is, and chosen.
+// Anything else the wheel does is the page's own, the tools scrolling. The
+// page's own size is Drawn at, in the tools, so Ctrl and the wheel are not
+// that.
+function edWheel() {
+    var e = window.event, at, notches;
+
+    if (!e.ctrlKey) {
+        return true;
+    }
+
+    e.returnValue = false;
+
+    if (!DISC.backgroundWhole) {
+        if (edHasABackground()) {
+            edChoose("background");
+        }
+
+        return false;
+    }
+
+    at = edPoint();
+    notches = (e.wheelDelta || 0) / 120;
+
+    if (notches === 0) {
+        return false;
+    }
+
+    if (arranging.part !== "background") {
+        edChoose("background");
+    }
+
+    edDo(function (design) {
+        design.backgroundKept = theBackgroundZoomedAt(DISC.backgroundWhole, edBackgroundKept(), Math.pow(A_NOTCH_ZOOMS, notches), at.x, at.y);
+    });
+
+    return false;
+}
+
+// The tools when the background is chosen.
+function edBackgroundTools() {
+    var whole = DISC.backgroundWhole, kept, html = "<h3>The background</h3>";
+
+    if (!whole) {
+        return html + "<div class=\"edNote\">It can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
+    }
+
+    kept = edBackgroundKept();
+
+    html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
+        + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001) + "</div>";
+    html += "<div class=\"edRow\">" + edNumber("Across %", "background.across", inHundreds(kept.across))
+        + edNumber("Down %", "background.down", inHundreds(kept.down)) + "</div>";
+    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })")
+        + edB("As it comes", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })") + "</div>";
+    html += "<div class=\"edNote\">Ctrl and the wheel zoom it where the pointer is, and dragging where no other part is moves it. 100% just covers the menu."
+        + " The same as the background's zoom in Artwork, music and extras: changed here, changed there.</div>";
+    html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001
+        ? "Past " + inHundreds(whole.softPast) + "% the menu is bigger than the picture has pixels for, so it softens."
+        : "Sharp up to " + inHundreds(Math.min(whole.softPast, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
+
+    if (DISC.backgroundWhole.moves) {
+        html += "<div class=\"edNote\">It moves, so while arranging it is drawn from smaller pictures, and may look softer here than it will on the disc.</div>";
+    }
+
+    return html;
+}
+
+// The zoom a notch in or out from the tools, about the middle of the menu.
+function edZoomTheBackground(notches) {
+    edDo(function (design) {
+        design.backgroundKept = theBackgroundZoomedAt(DISC.backgroundWhole, edBackgroundKept(), Math.pow(A_NOTCH_ZOOMS, notches), STAGE_WIDE / 2, STAGE_HIGH / 2);
+    });
 }

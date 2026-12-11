@@ -18,6 +18,11 @@ namespace DiscWright.Core;
 /// A font this machine has installed, by its name alone: the file is somebody
 /// else's to give away, and another machine either has it or does not.
 /// </param>
+/// <param name="Kept">
+/// How a filled background picture is framed, zoomed and moved, or nothing
+/// for as it comes. Carried since 11 December 2026: a look made around one
+/// part of a picture lost it on the way to the next disc.
+/// </param>
 public sealed record AKeptLook(
     MenuLook? Look = null,
     MenuDesign? Design = null,
@@ -25,7 +30,8 @@ public sealed record AKeptLook(
     BackgroundFit Fit = BackgroundFit.Fill,
     string? BackgroundColour = null,
     string? FontFile = null,
-    string? InstalledFont = null);
+    string? InstalledFont = null,
+    KeptPart? Kept = null);
 
 /// <summary>
 /// The text at the heart of a look kept as a file (a <c>.dwlook</c>), and the
@@ -113,6 +119,14 @@ public static class ALookFile
             }
 
             writing.WriteString("backgroundFit", kept.Fit.ToString());
+
+            // Only for a picture filled and framed somewhere but the middle:
+            // a look as it comes stays the file it always was.
+            if (kept.Background is not null && kept.Fit == BackgroundFit.Fill
+                && kept.Kept is KeptPart framed && !framed.Tidied().IsTheMiddle)
+            {
+                TheBackgroundWhole.Write(writing, framed);
+            }
 
             if (SolidColour.Tidied(kept.BackgroundColour) is string colour)
             {
@@ -262,7 +276,8 @@ public static class ALookFile
                 WaysToFit.Named(Text(root, "backgroundFit")) ?? BackgroundFit.Fill,
                 background is null ? SolidColour.Tidied(Text(root, "backgroundColour")) : null,
                 font,
-                installed);
+                installed,
+                background is null ? null : TheBackgroundWhole.FramedIn(root));
         }
     }
 

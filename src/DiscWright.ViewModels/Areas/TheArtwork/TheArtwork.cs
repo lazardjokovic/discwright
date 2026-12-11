@@ -390,6 +390,39 @@ public sealed class TheArtwork : INotifyPropertyChanged
     /// <summary>The middle of the picture at no zoom again.</summary>
     public void KeepTheMiddleOfTheBackground() => Keep(null);
 
+    /// <summary>
+    /// How the background is framed, zoomed and moved, for a look to keep and
+    /// put back: the same framing the zoom, the drag and the arranging page
+    /// set. Nothing put on is the middle.
+    /// </summary>
+    /// <remarks>
+    /// Methods and not a property: the window binds the zoom and the two
+    /// places, which announce themselves, and this is only for a look.
+    /// </remarks>
+    public KeptPart TheFraming() => Art().WhatIsKept;
+
+    /// <summary>The same, put on; nothing is the middle.</summary>
+    public void FrameTheBackground(KeptPart? framing) => Keep(framing ?? KeptPart.TheMiddle);
+
+    /// <summary>
+    /// Takes how the arranging page framed the background, from the file it
+    /// saves into: the same framing this area's zoom and drag set, so the
+    /// two never disagree. Nothing said, or nothing that can be read, changes
+    /// nothing.
+    /// </summary>
+    /// <remarks>
+    /// Handed every save of the page, most of which move a button and leave
+    /// the background as it was: only a framing that differs is kept, so
+    /// those change nothing here.
+    /// </remarks>
+    public void TakeTheFramingFrom(string? saved)
+    {
+        if (TheBackgroundWhole.FramedIn(saved) is KeptPart framed && framed != Art().WhatIsKept.Tidied())
+        {
+            Keep(framed);
+        }
+    }
+
     private void Keep(KeptPart? part)
     {
         // Nothing to frame, nothing kept: a slider moved over a colour or a

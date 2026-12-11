@@ -152,6 +152,19 @@ public static class MenuWriter
             .Append("],\n");
         data.Append("    backdropLoops: ").Append(JScript.Number(Math.Max(0, facts.BackdropLoops))).Append(",\n");
 
+        // Only beside a page that arranges: the background written whole, and
+        // how it is framed now, for the page and Try it to frame it live. A
+        // disc's is cropped already and says nothing of it.
+        if (facts.WholeBackdrop is TheBackgroundWhole whole && facts.BackdropFile is not null)
+        {
+            KeptPart kept = (facts.BackdropKept ?? KeptPart.TheMiddle).Tidied();
+
+            data.Append("    backgroundWhole: ").Append(string.Create(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"{{ width: {whole.Width}, height: {whole.Height}, softPast: {whole.SoftPast:0.####}, across: {kept.Across:0.####}, down: {kept.Down:0.####}, zoom: {kept.Zoom:0.####}, moves: {(pictures.Count > 0 ? "true" : "false")} }}"))
+                .Append(",\n");
+        }
+
         // So the script can refuse to start things that are not there. A
         // preview stages the menu and the artwork and nothing else.
         data.Append("    onADisc: ").Append(facts.OnlyOneAtATime ? "true" : "false").Append(",\n");
@@ -697,7 +710,9 @@ public sealed record MenuFacts(
     IReadOnlyList<int>? BackdropTimes = null,
     int BackdropLoops = 0,
     MenuDesign? Design = null,
-    bool Arranging = false)
+    bool Arranging = false,
+    TheBackgroundWhole? WholeBackdrop = null,
+    KeptPart? BackdropKept = null)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

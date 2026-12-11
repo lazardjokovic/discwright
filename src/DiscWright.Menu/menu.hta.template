@@ -420,6 +420,23 @@ function start() {
 
 var backdrop = { pictures: [], loaded: 0, failed: false, at: 0, rounds: 0, due: 0 };
 
+// The background drawn at a size and a place on the stage, as design.js
+// worked them out for a page that arranges and for Try it beside it: see
+// whereTheBackgroundSits and TheBackgroundWhole. Here, with the rest of what
+// the stage wears, and not in what draws a design: the size and the place of
+// the picture only, never which picture, so a moving one goes on moving. A
+// disc's background is cropped when it is built, and nothing calls this.
+function frameTheBackground(at) {
+    var stage = document.getElementById("stage");
+
+    if (!stage || !at) {
+        return;
+    }
+
+    stage.style.backgroundSize = Math.round(at.width) + "px " + Math.round(at.height) + "px";
+    stage.style.backgroundPosition = Math.round(at.left) + "px " + Math.round(at.top) + "px";
+}
+
 function startTheBackground() {
     var names = DISC.backdropPictures;
 

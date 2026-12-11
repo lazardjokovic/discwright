@@ -711,6 +711,111 @@ public class ThePartOfTheBackgroundKept
             @"C:\games\somewhere", GameKind.GogInstaller, name, name, only, [only], [], null);
     }
 
+    [Fact]
+    public void The_arranging_page_and_the_zoom_here_are_the_one_framing()
+    {
+        // 11 December 2026: the owner asked for the zoom on the arranging
+        // page to be the same setting as this one, not a second.
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Artwork.Background = @"C:\art\back.png";
+        Action<string> saves = ALookOnTheScreen.WhatTheArrangingPageSaves(screen);
+
+        saves("{ \"format\": 1, \"backgroundKept\": { \"across\": 0.1, \"down\": 0.9, \"zoom\": 2.5 } }");
+
+        Assert.Equal(2.5, screen.Artwork.BackgroundZoom, 6);
+        Assert.Equal(0.1, screen.Artwork.BackgroundAcross, 6);
+        Assert.Equal(0.9, screen.Artwork.BackgroundDown, 6);
+        Assert.Equal(new KeptPart(0.1, 0.9, 2.5), screen.AsAProject().Artwork!.Kept);
+
+        // A save that says nothing of it, which is every save before this
+        // one and every page that has not touched it, changes nothing.
+        saves("{ \"format\": 1, \"panel\": { \"left\": 20, \"top\": 20, \"width\": 200, \"height\": 200 } }");
+
+        Assert.Equal(new KeptPart(0.1, 0.9, 2.5), screen.AsAProject().Artwork!.Kept);
+        Assert.NotNull(screen.Options.Design);
+    }
+
+    [Fact]
+    public void The_page_saving_what_is_already_kept_does_not_tell_the_window_it_changed()
+    {
+        // The page saves every 700 milliseconds of change and the window
+        // reads it back: the same framing must not set the window going.
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2;
+        List<string?> told = [];
+        ((INotifyPropertyChanged)screen.Artwork).PropertyChanged += (_, e) => told.Add(e.PropertyName);
+
+        screen.Artwork.TakeTheFramingFrom("{ \"backgroundKept\": { \"across\": 0.5, \"down\": 0.5, \"zoom\": 2 } }");
+
+        Assert.Empty(told);
+    }
+
+    [Fact]
+    public void A_framing_from_the_page_does_not_stick_to_a_picture_that_cannot_be_framed()
+    {
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.HowTheBackgroundFits = WaysToFit.For(BackgroundFit.Tile);
+
+        screen.Artwork.TakeTheFramingFrom("{ \"backgroundKept\": { \"across\": 0, \"down\": 0, \"zoom\": 3 } }");
+
+        Assert.Null(screen.AsAProject().Artwork!.Kept);
+    }
+
+    [Fact]
+    public void A_look_keeps_the_framing_and_puts_it_back_after_its_picture()
+    {
+        MakeADisc framedHere = TheScreen(1520, 480);
+        framedHere.Artwork.Background = @"C:\art\back.png";
+        framedHere.Artwork.BackgroundZoom = 3;
+        framedHere.Artwork.BackgroundAcross = 0.2;
+        LooksOnePlace looks = new();
+
+        new KeepingALook(looks, @"C:\looks", ALookOnTheScreen.Of(framedHere)).Keep(@"C:\Users\me\framed.dwlook");
+        Assert.Equal(new KeptPart(0.2, 0.5, 3), looks.Held!.Kept);
+
+        // Onto a disc with a picture of its own, framed its own way: the
+        // look's picture goes on and then the look's framing, since a picture
+        // put on starts in the middle.
+        MakeADisc another = TheScreen(1520, 480);
+        another.Artwork.Background = @"C:\art\other.png";
+        another.Artwork.BackgroundZoom = 1.5;
+
+        new KeepingALook(looks, @"C:\looks", ALookOnTheScreen.Of(another)).Use(@"C:\Users\me\framed.dwlook");
+
+        Assert.Equal(new KeptPart(0.2, 0.5, 3), another.AsAProject().Artwork!.Kept);
+        Assert.Equal(3, another.Artwork.BackgroundZoom, 6);
+    }
+
+    [Fact]
+    public void A_look_that_says_nothing_of_framing_leaves_its_picture_in_the_middle()
+    {
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 2;
+        LooksOnePlace looks = new() { Held = new AKeptLook(Background: @"C:\art\plain.png") };
+
+        new KeepingALook(looks, @"C:\looks", ALookOnTheScreen.Of(screen)).Use(@"C:\a.dwlook");
+
+        Assert.True(screen.Artwork.BackgroundZoom is 1);
+        Assert.True(screen.AsAProject().Artwork!.WhatIsKept.IsTheMiddle);
+    }
+
+    /// <summary>One look, kept and used again, without a disk.</summary>
+    private sealed class LooksOnePlace : ILooksAsFiles
+    {
+        public AKeptLook? Held { get; set; }
+
+        public Refusal? Keep(AKeptLook look, string file)
+        {
+            Held = look;
+            return null;
+        }
+
+        public Outcome<AKeptLook> Use(string file, string into) => Held!;
+    }
+
     private static MakeADisc TheScreen(int wide, int tall) => TheScreen(new PicturesOfOneSize(wide, tall));
 
     private static MakeADisc TheScreen(PicturesOfOneSize pictures) =>

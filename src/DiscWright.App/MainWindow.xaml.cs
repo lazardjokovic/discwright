@@ -1234,7 +1234,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        _arranged ??= new WhatIsBeingArranged(_screen.TakeTheDesign, new PicturesThePageAsksFor(new WindowsImages()));
+        _arranged ??= new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages()));
         _arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
 
         int thisTime = ++_timesArranged;

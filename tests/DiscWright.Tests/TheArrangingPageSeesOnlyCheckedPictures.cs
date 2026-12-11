@@ -200,7 +200,7 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
         Assert.Contains(
-            "new WhatIsBeingArranged(_screen.TakeTheDesign, new PicturesThePageAsksFor(new WindowsImages()))",
+            "new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages()))",
             window,
             StringComparison.Ordinal);
     }

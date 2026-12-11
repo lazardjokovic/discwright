@@ -226,6 +226,12 @@ function theDesignOf(disc, anywhere) {
         pictures: []
     };
 
+    // How the background is framed, only where it was said: see
+    // theBackgroundKeptOf.
+    if (given.backgroundKept) {
+        design.backgroundKept = theBackgroundKeptOf(given.backgroundKept);
+    }
+
     // The heading out of the panel, somewhere of its own. Its height is
     // its words'; only where it starts and how wide it may run are kept.
     if (given.heading && typeof given.heading === "object") {
@@ -1191,6 +1197,12 @@ function wearTheDesign() {
         fitThePanel();
     } catch (nothingToFitYet) {
     }
+
+    // And the background framed, when it was given whole: see
+    // frameTheBackground, beside the rest of what the stage wears.
+    if (DISC.backgroundWhole && DISC.backgroundWhole.width > 0 && DISC.backgroundWhole.height > 0) {
+        frameTheBackground(whereTheBackgroundSits(DISC.backgroundWhole, DESIGN && DESIGN.backgroundKept ? DESIGN.backgroundKept : DISC.backgroundWhole));
+    }
 }
 
 // The cross and the dash of a menu with no frame, where a design put them,
@@ -1265,4 +1277,58 @@ function takeTheShapeOfTheBorder() {
 
     SHAPED = false;
     putTheWindowInTheMiddle();
+}
+
+// ------------------------------------------------- the background, framed
+
+// A number between two others that may have a fraction, or what to use when
+// it is not a number at all. aNumberWithin rounds, which a zoom of 1.25
+// cannot be.
+function aFractionWithin(value, least, most, otherwise) {
+    var number = Number(value);
+
+    if (value === null || value === undefined || value === "" || isNaN(number)) {
+        return otherwise;
+    }
+
+    return number < least ? least : number > most ? most : number;
+}
+
+// The most a background is zoomed: KeptPart.MostZoom.
+var THE_MOST_ZOOM = 4;
+
+// How a background is framed, as a design keeps it, tidied: across and down
+// from 0 to 1, a half being the middle, and a zoom from 1, which just covers
+// the menu, to THE_MOST_ZOOM. Null for nothing said.
+function theBackgroundKeptOf(given) {
+    if (!given || typeof given !== "object") {
+        return null;
+    }
+
+    return {
+        across: aFractionWithin(given.across, 0, 1, 0.5),
+        down: aFractionWithin(given.down, 0, 1, 0.5),
+        zoom: aFractionWithin(given.zoom, 1, THE_MOST_ZOOM, 1)
+    };
+}
+
+// Where the whole of a background sits on the stage, framed: drawn at its
+// covering size times the zoom, and moved by what is left over times how
+// far across and down. The same arithmetic as KeptPart.In, which is what
+// crops it when a disc is built, so the page and the disc agree.
+function whereTheBackgroundSits(whole, kept) {
+    var tidy = theBackgroundKeptOf(kept) || { across: 0.5, down: 0.5, zoom: 1 };
+    var width = whole.width * tidy.zoom, height = whole.height * tidy.zoom;
+
+    return {
+        width: width,
+        height: height,
+        left: -(width - STAGE_WIDE) * tidy.across,
+        top: -(height - STAGE_HIGH) * tidy.down
+    };
+}
+
+// A framing from its three numbers, tidied.
+function aFraming(across, down, zoom) {
+    return theBackgroundKeptOf({ across: across, down: down, zoom: zoom });
 }

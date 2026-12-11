@@ -94,6 +94,16 @@ public sealed class WriteTheMenuStep(
         // design even when the project has none yet.
         bool mayBeArranged = toArrange && !forADisc;
 
+        // And frames its background live, from the whole picture the artwork
+        // step wrote for it: how big that is, and how it is framed now. Try
+        // it frames it the same way, from the same facts.
+        if (mayBeArranged && pictures is not null
+            && TheBackgroundWhole.Of(pictures, context.Project.Artwork, CopyTheArtworkStep.MenuWidth, CopyTheArtworkStep.MenuHeight)
+                is TheBackgroundWhole whole)
+        {
+            facts = facts with { WholeBackdrop = whole, BackdropKept = context.Project.Artwork!.WhatIsKept };
+        }
+
         context.Writer.WriteText(
             context.On(Folder + @"\menu.hta"),
             MenuWriter.MenuPage(mayBeArranged ? facts with { Design = facts.Design ?? new MenuDesign() } : facts));

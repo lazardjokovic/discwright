@@ -2823,6 +2823,95 @@ public sealed class ArrangingTheMenu : IDisposable
         }
         """;
 
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(960, 608)]
+    [InlineData(760, 1520)]
+    [InlineData(380, 240)]
+    [InlineData(3000, 900)]
+    public void The_page_shows_exactly_the_part_a_disc_is_cropped_to(int wide, int tall)
+    {
+        // The page is given the whole picture at the size that covers the
+        // menu; the disc is cropped from the picture as it was chosen.
+        TheBackgroundWhole whole = TheBackgroundWhole.Of(wide, tall, 760, 480)!;
+
+        // 11 December 2026: the page frames the whole picture live and the
+        // disc is cropped when it is built. If the two sums ever differ, what
+        // somebody framed is not what they burn.
+        foreach (KeptPart kept in new[]
+        {
+            KeptPart.TheMiddle, new KeptPart(0, 0, 1), new KeptPart(1, 1, 1), new KeptPart(0.2, 0.8, 1.5),
+            new KeptPart(1, 0, 4), new KeptPart(0.65, 0.35, 2.75),
+        })
+        {
+            string[] seen = Ask(
+                $"(function () {{ var at = whereTheBackgroundSits({{ width: {whole.Width}, height: {whole.Height} }}, {{ across: {N(kept.Across)}, down: {N(kept.Down)}, zoom: {N(kept.Zoom)} }}); var z = at.width / {wide};"
+                + " return [-at.left / z, -at.top / z, STAGE_WIDE / z, STAGE_HIGH / z].join(' '); }())").Split(' ');
+
+            Kept cropped = kept.In(wide, tall, 760, 480);
+            double[] shown = seen.Select(n => double.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+
+            // To within a pixel of the picture: the whole is drawn at whole
+            // pixels, so it can be a hair bigger than covering exactly.
+            double pixel = (double)wide / whole.Width;
+
+            Assert.InRange(shown[0], cropped.X - pixel, cropped.X + pixel);
+            Assert.InRange(shown[1], cropped.Y - pixel, cropped.Y + pixel);
+            Assert.InRange(shown[2], cropped.Width - pixel, cropped.Width + pixel);
+            Assert.InRange(shown[3], cropped.Height - pixel, cropped.Height + pixel);
+        }
+    }
+
+    [Theory]
+    [InlineData(1.1, 200, 100)]
+    [InlineData(1.1, 600, 400)]
+    [InlineData(1 / 1.1, 380, 240)]
+    [InlineData(1.5, 50, 450)]
+    public void Ctrl_and_the_wheel_zoom_the_background_about_the_point_under_the_pointer(double by, int x, int y)
+    {
+        // The part of the picture under the pointer is still under it after,
+        // which is what makes zooming feel like zooming into something.
+        string moved = Ask(
+            "(function () { var w = { width: 854, height: 480 }, k = aFraming(0.4, 0.5, 2), a = whereTheBackgroundSits(w, k);"
+            + $" var u = ({x} - a.left) / a.width, v = ({y} - a.top) / a.height;"
+            + $" var b = whereTheBackgroundSits(w, theBackgroundZoomedAt(w, k, {N(by)}, {x}, {y}));"
+            + " return Math.round((u * b.width + b.left) * 1000) / 1000 + ' ' + Math.round((v * b.height + b.top) * 1000) / 1000; }())");
+
+        Assert.Equal($"{x} {y}", moved);
+    }
+
+    private static string N(double number) => number.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
+
+    [Fact]
+    public void The_background_zooms_no_further_than_the_window_lets_it_and_is_never_dragged_off_the_menu()
+    {
+        Assert.Equal(
+            "{across:0.5,down:0.5,zoom:4} {across:0.5,down:0.5,zoom:1}",
+            Ask("shown(theBackgroundZoomedAt({ width: 854, height: 480 }, aFraming(0.5, 0.5, 3.9), 10, 380, 240)) + ' '"
+                + " + shown(theBackgroundZoomedAt({ width: 854, height: 480 }, aFraming(0.5, 0.5, 1.1), 0.01, 380, 240))"));
+
+        // Dragged far past an edge it stops at the edge; the way that has no
+        // picture to spare stays in the middle.
+        Assert.Equal(
+            "{across:0,down:0.5,zoom:1} {across:1,down:0.5,zoom:1} {across:1,down:0,zoom:2}",
+            Ask("shown(theBackgroundDragged({ width: 854, height: 480 }, aFraming(0.5, 0.5, 1), 5000, 300)) + ' '"
+                + " + shown(theBackgroundDragged({ width: 854, height: 480 }, aFraming(0.5, 0.5, 1), -5000, -300)) + ' '"
+                + " + shown(theBackgroundDragged({ width: 854, height: 480 }, aFraming(0.5, 0.5, 2), -5000, 5000))"));
+    }
+
+    [Fact]
+    public void A_framing_written_by_hand_is_tidied_and_a_design_without_one_says_nothing_of_it()
+    {
+        Assert.Equal(
+            "{across:0,down:1,zoom:4} {across:0.5,down:0.5,zoom:1} null",
+            Ask("shown(theBackgroundKeptOf({ across: -2, down: 7, zoom: 99 })) + ' ' + shown(theBackgroundKeptOf({ across: 'left', zoom: 0 })) + ' ' + shown(theBackgroundKeptOf(3))"));
+
+        Assert.Equal(
+            "undefined {across:0.25,down:0.75,zoom:1.5}",
+            Ask("typeof theDesignOf({ design: { panel: { left: 10 } } }).backgroundKept + ' '"
+                + " + shown(theDesignOf({ design: { backgroundKept: { across: 0.25, down: 0.75, zoom: 1.5 } } }).backgroundKept)"));
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {
