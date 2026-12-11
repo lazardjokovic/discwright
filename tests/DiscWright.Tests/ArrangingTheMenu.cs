@@ -3066,6 +3066,40 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
+    public void A_menu_cut_to_its_border_comes_on_once_every_picture_has_arrived_or_two_seconds_have_gone()
+    {
+        // Filmed on 11 December 2026 from a real DVD-R: the shaped menu sat
+        // on the screen white for 0.4 seconds before its picture appeared.
+        Assert.Equal(
+            "false true false true true true",
+            Ask("[theMenuMayComeOn(0, 0, 3), theMenuMayComeOn(100, 3, 3), theMenuMayComeOn(1999, 2, 3),"
+                + " theMenuMayComeOn(2000, 2, 3), theMenuMayComeOn(0, 0, 0), theMenuMayComeOn(10, 4, 3)].join(' ')"));
+    }
+
+    [Fact]
+    public void The_pictures_a_menu_waits_for_are_read_from_the_styles_that_show_them()
+    {
+        Assert.Equal(
+            "AUTORUN/design/1.png|background.png|a b.png||",
+            Ask("[theAddressInAStyle('url(\"AUTORUN/design/1.png\")'), theAddressInAStyle('url(background.png)'),"
+                + " theAddressInAStyle(\"url( 'a b.png' )\"), theAddressInAStyle('none'), theAddressInAStyle(null)].join('|')"));
+    }
+
+    [Fact]
+    public void A_shaped_menu_comes_on_to_the_screen_after_its_first_screen_is_chosen_and_not_when_its_shape_is_cut()
+    {
+        string template = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string start = template[template.IndexOf("function start() {", StringComparison.Ordinal)..];
+        string shaping = design[design.IndexOf("function takeTheShapeOfTheBorder() {", StringComparison.Ordinal)..];
+        shaping = shaping[..shaping.IndexOf("\n}", StringComparison.Ordinal)];
+
+        Assert.True(start.IndexOf("comeOnTheScreenOnceDrawn();", StringComparison.Ordinal) > start.IndexOf("showGame(0);", StringComparison.Ordinal));
+        Assert.DoesNotContain("putTheWindowInTheMiddle", shaping, StringComparison.Ordinal);
+        Assert.Contains("WAITING_TO_BE_DRAWN = true;", shaping, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Two_presses_let_go_close_together_are_a_double_click_and_a_third_starts_the_next()
     {
         // The page counts its own: the glass holds the mouse from each press
