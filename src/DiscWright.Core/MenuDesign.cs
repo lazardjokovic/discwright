@@ -150,6 +150,11 @@ public sealed record DesignPicture(string File, int Left, int Top, int Width, in
 /// Whether the window is cut to the outline of the border, the way an old
 /// installer's menu was. Only a menu with no frame can be.
 /// </param>
+/// <param name="HeadingSize">
+/// The heading's own size in pixels, over the one the menu's text size gives
+/// it, or 0 for that one. Last, so every design made before it is the same
+/// design.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -163,8 +168,15 @@ public sealed record MenuDesign(
     DesignHeading? Heading = null,
     DesignActions? Actions = null,
     DesignExit? Exit = null,
-    DesignList? List = null)
+    DesignList? List = null,
+    int HeadingSize = 0)
 {
+    /// <summary>The smallest a heading of its own size may be. The page's HEADING_SMALLEST.</summary>
+    public const int HeadingSmallest = 10;
+
+    /// <summary>The largest, which still leaves the menu room for the rest. The page's HEADING_LARGEST.</summary>
+    public const int HeadingLargest = 64;
+
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
 
@@ -205,11 +217,12 @@ public sealed record MenuDesign(
         && Actions == other.Actions
         && Exit == other.Exit
         && List == other.List
+        && HeadingSize == other.HeadingSize
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit, List));
+        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit, List, HeadingSize));
 
     /// <summary>
     /// This design, or nothing when no part of it was arranged, which is how
@@ -355,7 +368,8 @@ public sealed record MenuDesign(
             TidiedHeading(),
             TidiedActions(),
             TidiedExit(),
-            TidiedList());
+            TidiedList(),
+            HeadingSize <= 0 ? 0 : Math.Clamp(HeadingSize, HeadingSmallest, HeadingLargest));
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -561,7 +575,8 @@ public sealed record MenuDesign(
                 : null,
             Part(root, "list") is JsonElement l
                 ? new DesignList(Whole(l, "left", 0), Whole(l, "top", 0), Whole(l, "width", 196), Whole(l, "height", 200))
-                : null).Tidied().OrNothingWhenPlain();
+                : null,
+            Whole(root, "headingSize", 0)).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -625,6 +640,11 @@ public sealed record MenuDesign(
         if (HeadingAlign != DesignAlign.Left)
         {
             writing.WriteString("headingAlign", InAWord(HeadingAlign));
+        }
+
+        if (HeadingSize > 0)
+        {
+            writing.WriteNumber("headingSize", HeadingSize);
         }
 
         if (Buttons is not null)

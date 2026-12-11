@@ -215,6 +215,7 @@ function theDesignOf(disc, anywhere) {
         shaped: given.shaped === true,
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
+        headingSize: theHeadingSizeOf(given.headingSize),
         buttons: null,
         corner: null,
         windowButtons: null,
@@ -437,6 +438,12 @@ function theRulesTheButtonsWear(design) {
 
     if (design && design.headingAlign !== "left") {
         rules += "h1 { text-align: " + design.headingAlign + "; }\n";
+    }
+
+    // A size of its own, in pixels, over the one the menu's text size gave
+    // it, and its line the same few pixels taller the page's own rule is.
+    if (design && design.headingSize > 0) {
+        rules += "h1 { font-size: " + design.headingSize + "px; line-height: " + theHeadingLineOf(design.headingSize) + "px; }\n";
     }
 
     if (!buttons) {
@@ -1331,4 +1338,25 @@ function whereTheBackgroundSits(whole, kept) {
 // A framing from its three numbers, tidied.
 function aFraming(across, down, zoom) {
     return theBackgroundKeptOf({ across: across, down: down, zoom: zoom });
+}
+
+// The heading's own size, in pixels, from the smallest a heading may be to
+// the largest that still leaves the menu room for anything else. Nothing,
+// 0, is the size the menu's text size gives it. Asked for by the owner on
+// 11 December 2026: "can the size of the title be changed in the arrange
+// menu?"
+var HEADING_SMALLEST = 10;
+var HEADING_LARGEST = 64;
+
+function theHeadingSizeOf(given) {
+    if (given === null || given === undefined || given === "" || given === 0 || given === "0") {
+        return 0;
+    }
+
+    return aNumberWithin(given, HEADING_SMALLEST, HEADING_LARGEST, 0);
+}
+
+// The heading's line for a size: MenuTextSize's HeadingLinePixels.
+function theHeadingLineOf(size) {
+    return Math.max(20, size + 5);
 }

@@ -2049,7 +2049,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
-            + "headingAlign:left,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
+            + "headingAlign:left,headingSize:0,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
@@ -2910,6 +2910,89 @@ public sealed class ArrangingTheMenu : IDisposable
             "undefined {across:0.25,down:0.75,zoom:1.5}",
             Ask("typeof theDesignOf({ design: { panel: { left: 10 } } }).backgroundKept + ' '"
                 + " + shown(theDesignOf({ design: { backgroundKept: { across: 0.25, down: 0.75, zoom: 1.5 } } }).backgroundKept)"));
+    }
+
+    [Fact]
+    public void The_heading_takes_a_size_of_its_own_within_bounds_and_wears_it_as_a_rule()
+    {
+        // 11 December 2026, the owner: "can the size of the title be changed
+        // in the arrange menu?" Nothing said is the look's size; anything
+        // said is put inside the bounds the window's tidying keeps too.
+        Assert.Equal(
+            "0 0 10 64 28 0",
+            Ask("[theHeadingSizeOf(undefined), theHeadingSizeOf(0), theHeadingSizeOf(3), theHeadingSizeOf(400), theHeadingSizeOf('27.6'), theHeadingSizeOf('big')].join(' ')"));
+
+        Assert.Equal(
+            "h1 { font-size: 40px; line-height: 45px; }",
+            Ask("theRulesTheButtonsWear(theDesignOf({ design: { headingSize: 40 } }, true)).replace(/\\n/g, '')"));
+        Assert.Equal(
+            "h1 { font-size: 12px; line-height: 20px; }",
+            Ask("theRulesTheButtonsWear(theDesignOf({ design: { headingSize: 12 } }, true)).replace(/\\n/g, '')"));
+
+        // Without one the page's own rule is left alone, and nothing is written.
+        Assert.Equal("", Ask("theRulesTheButtonsWear(theDesignOf({ design: { panel: { left: 10 } } }, true))"));
+        Assert.Equal(
+            "undefined 30",
+            Ask("typeof whatAFileSays(theDesignWritten(theDesignOf({ design: { panel: { left: 10 } } }, true))).headingSize + ' '"
+                + " + whatAFileSays(theDesignWritten(theDesignOf({ design: { headingSize: 30 } }, true))).headingSize"));
+    }
+
+    [Fact]
+    public void A_notch_or_a_press_makes_the_heading_a_pixel_bigger_or_smaller_from_the_size_it_is_drawn_at()
+    {
+        // From the look's size the first time, so the first notch is a
+        // pixel and not a jump to somewhere else; then from its own.
+        string asked = Ask(
+            "(function () { var out = [];"
+            + " edDo = function (change) { change(DISC.design); DISC.design = theDesignOf(DISC, true); };"
+            + " DISC = { theLooksHeadingSize: 17, design: theDesignOf({ design: {} }, true) };"
+            + " out.push(edHeadingSize()); edSizeTheHeading(1); out.push(DISC.design.headingSize);"
+            + " edSizeTheHeading(-3); out.push(DISC.design.headingSize);"
+            + " edSizeTheHeading(-100); out.push(DISC.design.headingSize);"
+            + " edSizeTheHeading(500); out.push(DISC.design.headingSize);"
+            + " DISC = { design: null }; out.push(edHeadingSize());"
+            + " return out.join(' '); }())");
+
+        Assert.Equal("17 18 15 10 64 15", asked);
+    }
+
+    [Fact]
+    public void Ctrl_and_the_wheel_keep_sizing_a_chosen_heading_after_it_slips_out_from_under_the_pointer()
+    {
+        // Seen on the VM: a heading on two lines made a pixel smaller fits on
+        // one, the pointer is left below it, and the next notch went nowhere.
+        // Chosen, it is the heading's whatever the pointer is over; and the
+        // wheel without Ctrl is the tools' own scrolling, untouched.
+        string asked = Ask(
+            "(function () { var out = [];"
+            + " edDo = function (change) { change(DISC.design); DISC.design = theDesignOf(DISC, true); };"
+            + " edPoint = function () { return { x: 700, y: 460 }; }; edBoxOfPart = function () { return { left: 500, top: 20, width: 196, height: 24 }; };"
+            + " DISC = { theLooksHeadingSize: 15, design: theDesignOf({ design: { headingSize: 20 } }, true) }; arranging.part = 'heading';"
+            + " window = { event: { ctrlKey: true, wheelDelta: -240 } }; out.push(edWheel()); out.push(window.event.returnValue); out.push(DISC.design.headingSize);"
+            + " window = { event: { ctrlKey: false, wheelDelta: -240 } }; out.push(edWheel()); out.push(DISC.design.headingSize);"
+            + " return out.join(' '); }())");
+
+        Assert.Equal("false false 18 true 18", asked);
+    }
+
+    [Fact]
+    public void The_heading_s_size_goes_with_the_panel_into_a_part_and_back_out_of_one()
+    {
+        // A panel kept as a part is where the words of the menu are: its
+        // heading's place, how it sits, and now how big it is.
+        const string Panelled = "{ headingSize: 22, panel: { left: 10, top: 10, width: 200, height: 200, colour: '#102030', opacity: 80 } }";
+
+        // Kept as a panel or in a template it goes along; kept as the
+        // buttons it does not. Taken from a panel it comes back, and taking
+        // the buttons leaves the size the menu already had.
+        Assert.Equal(
+            "22 22 undefined 22 30",
+            Ask("(function () { var asPanel = whatAFileSays(aPartToKeep(" + Panelled + ", 'panel').text);"
+                + " var asTemplate = whatAFileSays(aPartToKeep(" + Panelled + ", 'template').text);"
+                + " var asButtons = whatAFileSays(aPartToKeep({ headingSize: 22, buttons: { colour: '#102030' } }, 'buttons').text);"
+                + " return [asPanel.headingSize, asTemplate.headingSize, typeof asButtons.headingSize,"
+                + " aDesignWithAPart({}, asPanel, 'C:/parts').design.headingSize,"
+                + " aDesignWithAPart({ headingSize: 30 }, asButtons, 'C:/parts').design.headingSize].join(' '); }())"));
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

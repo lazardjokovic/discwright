@@ -165,6 +165,13 @@ public static class MenuWriter
                 .Append(",\n");
         }
 
+        // Only to a page that arranges: the heading's size as the look gives
+        // it, which the page shows until the heading has a size of its own.
+        if (facts.Arranging && !facts.OnlyOneAtATime)
+        {
+            data.Append("    theLooksHeadingSize: ").Append(JScript.Number(TheSize(facts).HeadingPixels)).Append(",\n");
+        }
+
         // So the script can refuse to start things that are not there. A
         // preview stages the menu and the artwork and nothing else.
         data.Append("    onADisc: ").Append(facts.OnlyOneAtATime ? "true" : "false").Append(",\n");
@@ -395,6 +402,11 @@ public static class MenuWriter
         if (design.HeadingAlign != DesignAlign.Left)
         {
             parts.Add(("headingAlign", JScript.Literal(MenuDesign.InAWord(design.HeadingAlign))));
+        }
+
+        if (design.HeadingSize > 0)
+        {
+            parts.Add(("headingSize", JScript.Number(design.HeadingSize)));
         }
 
         if (design.Buttons is DesignButtons buttons)
