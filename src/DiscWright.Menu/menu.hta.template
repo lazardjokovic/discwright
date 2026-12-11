@@ -843,6 +843,49 @@ function afterAPress(rather, screen, name) {
     }, 0);
 }
 
+// What the one big button says, kept as the menu's own words so that words
+// chosen for it can be put on again whenever the design changes, and shown
+// in those words. See inTheWordsChosen.
+function sayOnTheBigButton(says) {
+    var button = document.getElementById("doIt");
+
+    button.setAttribute("data-own", says);
+    button.innerText = inTheWordsChosen(says, DESIGN ? DESIGN.words : null);
+}
+
+// Every button of the menu's own in the words chosen for it, or its own
+// again when none are: at the start, and each time the design is worn.
+function putTheWordsOn() {
+    var words = DESIGN ? DESIGN.words : null, id, button, own;
+
+    for (id in THE_BUTTONS_OWN_WORDS) {
+        button = document.getElementById(id);
+
+        if (button) {
+            button.innerText = inTheWordsChosen(THE_BUTTONS_OWN_WORDS[id], words);
+        }
+    }
+
+    button = document.getElementById("doIt");
+    own = button ? button.getAttribute("data-own") : null;
+
+    if (own) {
+        button.innerText = inTheWordsChosen(own, words);
+    }
+
+    // The heading typed on the page that arranges, and the screen showing it
+    // headed again. Only there: a disc's design never carries one.
+    if (DESIGN && typeof DESIGN.menuHeading === "string" && DISC.look) {
+        DISC.look.heading = DESIGN.menuHeading.length > 0 ? DESIGN.menuHeading : null;
+
+        if (document.getElementById("chooserScreen").style.display !== "none") {
+            headTheMainMenu("discName", DISC.game);
+        } else if (DISC.games.length < 2 && DISC.games.length > 0) {
+            headTheMainMenu("gameName", DISC.games[0].name);
+        }
+    }
+}
+
 // The heading of the main menu: what was typed for it, what it has always
 // said, or gone altogether so nothing is left holding its place.
 function headTheMainMenu(id, otherwise) {
@@ -1098,7 +1141,7 @@ function showGame(index) {
         showTheSet(game);
         offerTheCopyThatIsThere(game);
     } else {
-        document.getElementById("doIt").innerText = whatToDoWith(game, isInstalled(game));
+        sayOnTheBigButton(whatToDoWith(game, isInstalled(game)));
     }
 
     showAddOnsOf(game);
@@ -2029,11 +2072,11 @@ function showTheSet(game) {
 
     // One game with the set to itself says what it always said. On a set
     // several games share, the button says where this one is.
-    document.getElementById("doIt").innerText = restoring.installing
+    sayOnTheBigButton(restoring.installing
         ? "Installing\u2026"
         : (DISC.games.length > 1
             ? aSharedSetsButtonSays(sits, share, scan, isInstalled(game), whatToDoWith(game, false))
-            : restoreButtonSays(scan, SET.discIn, SET.of, isInstalled(game), whatToDoWith(game, false)));
+            : restoreButtonSays(scan, SET.discIn, SET.of, isInstalled(game), whatToDoWith(game, false))));
     document.getElementById("doIt").parentNode.className = "btn next" + (restoring.busy || checking ? " dead" : "");
 
     // The check is dead while the set is being worked on, the owner's catch
@@ -2669,7 +2712,7 @@ function installFromTheFolder() {
     // startingTheInstallerSays in menu.js.
     restoring.busy = true;
     holdBack();
-    document.getElementById("doIt").innerText = "Starting\u2026";
+    sayOnTheBigButton("Starting\u2026");
     document.getElementById("doIt").parentNode.className = "btn next dead";
     document.getElementById("restoreBar").style.display = "none";
     sayUnderneath(startingTheInstallerSays(dir));
@@ -2702,7 +2745,7 @@ function watchTheInstaller(game, run) {
     restoring.busy = true;
     restoring.installing = true;
     holdBack();
-    document.getElementById("doIt").innerText = "Installing\u2026";
+    sayOnTheBigButton("Installing\u2026");
     document.getElementById("doIt").parentNode.className = "btn next dead";
     document.getElementById("restoreBar").style.display = "none";
     sayUnderneath(whatInstallingSays(game.name));
@@ -2730,7 +2773,7 @@ function watchTheInstaller(game, run) {
         if (SET) {
             showTheSet(game);
         } else {
-            document.getElementById("doIt").innerText = whatToDoWith(now, isInstalled(now));
+            sayOnTheBigButton(whatToDoWith(now, isInstalled(now)));
             document.getElementById("doIt").parentNode.className = "btn next";
         }
 

@@ -41,12 +41,33 @@ public static class ALookOnTheScreen
     /// the menu's look, and how the background was framed to the artwork,
     /// which keeps the one framing both windows show.
     /// </summary>
-    public static Action<string> WhatTheArrangingPageSaves(MakeADisc screen) =>
-        saved =>
+    /// <remarks>
+    /// And the heading typed on the page to the box it is typed in here, but
+    /// only when the page's heading changed since it last said one. The page
+    /// says its heading in every save, from what this window gave it, and a
+    /// heading typed here while the page is open would otherwise be put back
+    /// by the page's next save of something else.
+    /// </remarks>
+    public static Action<string> WhatTheArrangingPageSaves(MakeADisc screen)
+    {
+        string? lastTyped = null;
+
+        return saved =>
         {
             screen.TakeTheDesign(saved);
             screen.Artwork.TakeTheFramingFrom(saved);
+
+            if (TheHeadingTypedOnThePage.In(saved) is string typed && typed != lastTyped)
+            {
+                lastTyped = typed;
+
+                if (MenuLook.TidiedHeading(typed) != MenuLook.TidiedHeading(screen.Look.MenuHeading))
+                {
+                    screen.Look.MenuHeading = typed;
+                }
+            }
         };
+    }
 
     /// <summary>A design as the arranging page saves one, which is how the screen takes a design.</summary>
     private static string AsText(MenuDesign design)

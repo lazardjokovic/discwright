@@ -150,6 +150,10 @@ public sealed record DesignPicture(string File, int Left, int Top, int Width, in
 /// Whether the window is cut to the outline of the border, the way an old
 /// installer's menu was. Only a menu with no frame can be.
 /// </param>
+/// <param name="Words">
+/// Words chosen for the menu's own buttons, by the words they replace, or
+/// nothing. See <see cref="WordsAMenuSays"/>.
+/// </param>
 /// <param name="HeadingSize">
 /// The heading's own size in pixels, over the one the menu's text size gives
 /// it, or 0 for that one. Last, so every design made before it is the same
@@ -169,8 +173,24 @@ public sealed record MenuDesign(
     DesignActions? Actions = null,
     DesignExit? Exit = null,
     DesignList? List = null,
-    int HeadingSize = 0)
+    int HeadingSize = 0,
+    IReadOnlyDictionary<string, string>? Words = null)
 {
+    /// <summary>
+    /// The words on the menu's own buttons that may be changed, the page's
+    /// WORDS_A_MENU_SAYS. Only what a button says to do: what the menu says
+    /// while it works keeps its meaning. Asked for by the owner on 11
+    /// December 2026, who double clicked a button to rename it.
+    /// </summary>
+    public static IReadOnlyList<string> WordsAMenuSays { get; } =
+        ["Copy and install", "Copy and play", "Install", "Manual", "Extras", "Play", "Back", "Exit"];
+
+    /// <summary>The most a button's words may be, the page's LONGEST_WORDS: what a button holds before a name runs.</summary>
+    public const int LongestWords = 26;
+
+    /// <summary>The words chosen, or none.</summary>
+    public IReadOnlyDictionary<string, string> WordsOrNone => Words ?? new Dictionary<string, string>();
+
     /// <summary>The smallest a heading of its own size may be. The page's HEADING_SMALLEST.</summary>
     public const int HeadingSmallest = 10;
 
@@ -218,11 +238,13 @@ public sealed record MenuDesign(
         && Exit == other.Exit
         && List == other.List
         && HeadingSize == other.HeadingSize
+        && WordsOrNone.Count == other.WordsOrNone.Count
+        && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
 
     /// <inheritdoc />
     public override int GetHashCode() =>
-        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit, List, HeadingSize));
+        HashCode.Combine(Border, Shaped, Panel, HeadingAlign, Buttons, Corner, WindowButtons, HashCode.Combine(PicturesOrNone.Count, Icons, Heading, Actions, Exit, List, HeadingSize, WordsOrNone.Count));
 
     /// <summary>
     /// This design, or nothing when no part of it was arranged, which is how
@@ -369,7 +391,8 @@ public sealed record MenuDesign(
             TidiedActions(),
             TidiedExit(),
             TidiedList(),
-            HeadingSize <= 0 ? 0 : Math.Clamp(HeadingSize, HeadingSmallest, HeadingLargest));
+            HeadingSize <= 0 ? 0 : Math.Clamp(HeadingSize, HeadingSmallest, HeadingLargest),
+            TidiedWords(Words));
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -576,7 +599,8 @@ public sealed record MenuDesign(
             Part(root, "list") is JsonElement l
                 ? new DesignList(Whole(l, "left", 0), Whole(l, "top", 0), Whole(l, "width", 196), Whole(l, "height", 200))
                 : null,
-            Whole(root, "headingSize", 0)).Tidied().OrNothingWhenPlain();
+            Whole(root, "headingSize", 0),
+            WordsIn(root)).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -645,6 +669,19 @@ public sealed record MenuDesign(
         if (HeadingSize > 0)
         {
             writing.WriteNumber("headingSize", HeadingSize);
+        }
+
+        if (WordsOrNone.Count > 0)
+        {
+            writing.WriteStartObject("words");
+
+            // In the menu's own order, so a design written twice is the same file.
+            foreach (string own in WordsAMenuSays.Where(WordsOrNone.ContainsKey))
+            {
+                writing.WriteString(own, WordsOrNone[own]);
+            }
+
+            writing.WriteEndObject();
         }
 
         if (Buttons is not null)
@@ -784,6 +821,60 @@ public sealed record MenuDesign(
         "right" => DesignAlign.Right,
         _ => DesignAlign.Left,
     };
+
+    /// <summary>
+    /// Words for the buttons as the page tidies them: only the menu's own,
+    /// on one line, no longer than a button holds, and none that says what
+    /// the button said anyway. Nothing for none.
+    /// </summary>
+    public static IReadOnlyDictionary<string, string>? TidiedWords(IReadOnlyDictionary<string, string>? given)
+    {
+        if (given is null)
+        {
+            return null;
+        }
+
+        Dictionary<string, string> words = new(StringComparer.Ordinal);
+
+        foreach (string own in WordsAMenuSays)
+        {
+            if (!given.TryGetValue(own, out string? said) || said is null)
+            {
+                continue;
+            }
+
+            string oneLine = string.Join(' ', said.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            oneLine = (oneLine.Length <= LongestWords ? oneLine : oneLine[..LongestWords]).TrimEnd();
+
+            if (oneLine.Length > 0 && oneLine != own)
+            {
+                words[own] = oneLine;
+            }
+        }
+
+        return words.Count == 0 ? null : words;
+    }
+
+    /// <summary>The words a file gives the buttons, every one a string, before tidying.</summary>
+    private static Dictionary<string, string>? WordsIn(JsonElement root)
+    {
+        if (Part(root, "words") is not JsonElement words)
+        {
+            return null;
+        }
+
+        Dictionary<string, string> given = new(StringComparer.Ordinal);
+
+        foreach (JsonProperty each in words.EnumerateObject())
+        {
+            if (each.Value.ValueKind == JsonValueKind.String && each.Value.GetString() is string said)
+            {
+                given[each.Name] = said;
+            }
+        }
+
+        return given;
+    }
 
     private static JsonElement? Part(JsonElement of, string name) =>
         of.TryGetProperty(name, out JsonElement part) && part.ValueKind == JsonValueKind.Object ? part : null;
