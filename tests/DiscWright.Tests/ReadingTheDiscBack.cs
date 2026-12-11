@@ -107,6 +107,22 @@ public class ReadingTheDiscBack : IDisposable
         Assert.Equal(@"C:\stage\disc", TheDiscAgainstWhatWasBuilt.TheDriveOf(@"C:\stage\disc"));
     }
 
+    /// <summary>The real hasher, except that one file on the disc takes a while to open, as Defender makes a big program do.</summary>
+    private sealed class SlowToOpen(string disc, string name, int milliseconds) : IHasher
+    {
+        public string Sha256(string path, CancellationToken ct) => Sha256(path, null, ct);
+
+        public string Sha256(string path, IProgress<long>? read, CancellationToken ct)
+        {
+            if (string.Equals(path, Path.Combine(disc, name), StringComparison.OrdinalIgnoreCase))
+            {
+                Thread.Sleep(milliseconds);
+            }
+
+            return new Sha256Hasher().Sha256(path, read, ct);
+        }
+    }
+
     /// <summary>The real hasher, except that reading under the disc fails the first few times.</summary>
     private sealed class FailsTheDiscOnce(string disc, int times = 1) : IHasher
     {
@@ -267,6 +283,94 @@ public class ReadingTheDiscBack : IDisposable
         Assert.True(percents.Distinct().Count() >= 5, "it moved only to " + string.Join(", ", percents));
         Assert.Equal(percents.Order(), percents);
         Assert.All(said.Heard, each => Assert.Equal(1, each.Done));
+    }
+
+    [Fact]
+    public async Task Counts_the_seconds_while_a_file_is_slow_to_open_and_stops_once_it_comes()
+    {
+        // Hollow Knight on a DVD-R, 11 December 2026: "0%, file 4 of 100" for
+        // 103 seconds, all of them spent waiting for Windows Defender to read
+        // the 1.2 GB installer through before anybody could open it. Here the
+        // disc's copy takes two and a half seconds to open, and the wait is
+        // said from a fifth of a second.
+        string built = Folder("built", ("one.bin", "a"), ("setup.exe", "b"), ("three.bin", "c"));
+        string disc = Folder("disc", ("one.bin", "a"), ("setup.exe", "b"), ("three.bin", "c"));
+
+        EverythingItSaid<CheckProgress> said = new();
+        DiscCheck check = await TheDiscAgainstWhatWasBuilt.Check(
+            disc, built, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", 2500), said, default,
+            sayAWaitAfter: TimeSpan.FromMilliseconds(200));
+
+        Assert.True(check.Good, check.InWords);
+
+        CheckProgress[] heard = [.. said.Heard];
+        CheckProgress[] waits = [.. heard.Where(each => each.Waited > 0)];
+
+        Assert.True(waits.Length >= 2, "the wait was said " + waits.Length + " times");
+        Assert.All(waits, each => Assert.Equal("setup.exe", each.File));
+
+        // It counts up, and the bar does not move for a wait: it stands where
+        // the file began, which is all the bytes of the file before it.
+        Assert.Equal(waits.Select(each => each.Waited).Order(), waits.Select(each => each.Waited));
+        Assert.All(waits, each => Assert.Equal(1, each.BytesDone));
+
+        // Nothing is said about waiting once the file has started to come off,
+        // nor about any other file.
+        int lastWait = Array.FindLastIndex(heard, each => each.Waited > 0);
+        int itCame = Array.FindIndex(heard, each => each.File == "setup.exe" && each.BytesDone > 1);
+        Assert.True(lastWait < itCame, "a wait was said after the file had begun to arrive");
+        Assert.Equal(0, heard[^1].Waited);
+    }
+
+    [Fact]
+    public async Task Says_nothing_about_waiting_when_every_file_opens_at_once()
+    {
+        string built = Folder("built", ("one.bin", "a"), ("two.bin", "b"));
+        string disc = Folder("disc", ("one.bin", "a"), ("two.bin", "b"));
+
+        EverythingItSaid<CheckProgress> said = new();
+        await TheDiscAgainstWhatWasBuilt.Check(
+            disc, built, new WindowsFileSystem(), new Sha256Hasher(), said, default,
+            sayAWaitAfter: TimeSpan.FromMilliseconds(500));
+
+        Assert.All(said.Heard, each => Assert.Equal(0, each.Waited));
+    }
+
+    [Fact]
+    public async Task A_disc_checked_against_its_own_list_says_the_wait_too()
+    {
+        // The other way a disc is checked, walking a set after opening the
+        // project: counted in files, so the bytes only end the wait.
+        string disc = Folder("disc", ("one.bin", "a"), ("setup.exe", "b"));
+        File.WriteAllText(
+            Path.Combine(disc, ChecksumList.FileName),
+            "# DiscWright checksum list for A DISC\n# 2 files, 2 bytes, SHA-256, sha256sum format.\n#\n"
+                + new Sha256Hasher().Sha256(Path.Combine(disc, "one.bin"), default) + " *one.bin\n"
+                + new Sha256Hasher().Sha256(Path.Combine(disc, "setup.exe"), default) + " *setup.exe\n");
+
+        EverythingItSaid<CheckProgress> said = new();
+        DiscCheck check = await TheDiscAgainstItsOwnList.Check(
+            disc, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", 2500), said, default,
+            sayAWaitAfter: TimeSpan.FromMilliseconds(200));
+
+        Assert.True(check.Good, check.InWords);
+        CheckProgress[] waits = [.. said.Heard.Where(each => each.Waited > 0)];
+        Assert.True(waits.Length >= 2, "the wait was said " + waits.Length + " times");
+        Assert.All(waits, each => Assert.Equal("setup.exe", each.File));
+        Assert.Equal(0, said.Heard[^1].Waited);
+    }
+
+    [Fact]
+    public void Says_how_long_it_has_waited_and_why_a_program_can_take_that_long()
+    {
+        Assert.Equal(
+            "checking the disc, 0%, file 4 of 100: setup_hollow_knight.exe, waiting 45 s for Windows to let it be read."
+                + " A program is checked for viruses first, which can take a minute or two for a big one.",
+            new CheckProgress(4, 100, "setup_hollow_knight.exe", 3, 1000, Waited: 45).ToString());
+        Assert.Equal(
+            "checking the disc, 2 of 4: x, waiting 3 s for Windows to let it be read."
+                + " A program is checked for viruses first, which can take a minute or two for a big one.",
+            new CheckProgress(2, 4, "x", Waited: 3).ToString());
     }
 
     [Fact]

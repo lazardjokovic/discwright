@@ -25,9 +25,10 @@ public static class TheDiscAgainstWhatWasBuilt
         IFileSystem files,
         IHasher hasher,
         IProgress<CheckProgress>? progress,
-        CancellationToken ct)
+        CancellationToken ct,
+        TimeSpan? sayAWaitAfter = null)
     {
-        return Task.Run(() => Reading(discRoot, staged, files, hasher, progress, ct), ct);
+        return Task.Run(() => Reading(discRoot, staged, files, hasher, progress, sayAWaitAfter ?? TheWaitForAFile.SaidAfter, ct), ct);
     }
 
     private static DiscCheck Reading(
@@ -36,6 +37,7 @@ public static class TheDiscAgainstWhatWasBuilt
         IFileSystem files,
         IHasher hasher,
         IProgress<CheckProgress>? progress,
+        TimeSpan sayAWaitAfter,
         CancellationToken ct)
     {
         if (!files.FolderExists(discRoot))
@@ -98,13 +100,26 @@ public static class TheDiscAgainstWhatWasBuilt
                 // unreadable: a worn rewritable can fail one pass and give
                 // the bytes on the next, the drive's own retries having had
                 // another go at the same sectors.
-                string onDisc = HashedTwiceIfNeeded(() => hasher.Sha256(
-                    System.IO.Path.Combine(discRoot, found.RelativePath),
-                    progress is null
-                        ? null
-                        : new AsItReads(read => progress.Report(new CheckProgress(
-                            number, shouldBe.Files.Count, wanted.RelativePath, before + read, bytesInAll))),
-                    ct));
+                string onDisc;
+
+                using (TheWaitForAFile? wait = progress is null ? null : new TheWaitForAFile(
+                    progress,
+                    seconds => new CheckProgress(number, shouldBe.Files.Count, wanted.RelativePath, before, bytesInAll, seconds),
+                    sayAWaitAfter,
+                    TheWaitForAFile.SaidEvery))
+                {
+                    onDisc = HashedTwiceIfNeeded(() => hasher.Sha256(
+                        System.IO.Path.Combine(discRoot, found.RelativePath),
+                        progress is null
+                            ? null
+                            : new AsItReads(read =>
+                            {
+                                wait?.Arrived();
+                                progress.Report(new CheckProgress(
+                                    number, shouldBe.Files.Count, wanted.RelativePath, before + read, bytesInAll));
+                            }),
+                        ct));
+                }
                 string built = hasher.Sha256(System.IO.Path.Combine(staged, wanted.RelativePath), ct);
 
                 if (string.Equals(onDisc, built, StringComparison.OrdinalIgnoreCase))
@@ -284,7 +299,8 @@ public sealed record DiscCheck(
 /// <summary>How far through reading the disc back.</summary>
 /// <param name="BytesDone">Read so far, the file being read included, or 0 when not counted.</param>
 /// <param name="BytesInAll">What the whole check reads, or 0 when not counted.</param>
-public sealed record CheckProgress(int Done, int OfFiles, string File, long BytesDone = 0, long BytesInAll = 0)
+/// <param name="Waited">Whole seconds this file has given nothing at all, or 0. See <see cref="TheWaitForAFile"/>.</param>
+public sealed record CheckProgress(int Done, int OfFiles, string File, long BytesDone = 0, long BytesInAll = 0, int Waited = 0)
 {
     /// <summary>By the bytes when they are counted, by the files when not.</summary>
     public double HowFar => BytesInAll > 0
@@ -294,9 +310,12 @@ public sealed record CheckProgress(int Done, int OfFiles, string File, long Byte
     /// <summary>The bytes as a whole percentage, never 100 until it is finished.</summary>
     public int Percent => (int)Math.Min(99, Math.Floor(HowFar * 100));
 
-    public override string ToString() => BytesInAll > 0
+    public override string ToString() => (BytesInAll > 0
         ? $"checking the disc, {Percent}%, file {Done} of {OfFiles}: {File}"
-        : $"checking the disc, {Done} of {OfFiles}: {File}";
+        : $"checking the disc, {Done} of {OfFiles}: {File}")
+        + (Waited > 0
+            ? $", waiting {Waited} s for Windows to let it be read. A program is checked for viruses first, which can take a minute or two for a big one."
+            : string.Empty);
 }
 
 /// <summary>
