@@ -382,6 +382,7 @@ public sealed class TheMenuChecked : IDisposable
         + " showChooser = function () { said.push('main menu'); theScreenShowing = function () { return 'chooserScreen'; }; };"
         + " showGame = function (i) { said.push('game ' + i); theScreenShowing = function () { return 'game ' + i; }; };"
         + " wearTheDesign = function () { said.push('worn'); };"
+        + " edShowTheSmallButtons = function () {};"
         + " edCheckThisScreen = function () { said.push('measured'); return theScreenShowing(); };";
 
     // The page's measures, each giving a box named by what it measured.
@@ -392,14 +393,18 @@ public sealed class TheMenuChecked : IDisposable
         + " el = function (id) { return id; }; edBoxOf = function (id) { return { left: 100, top: 0, width: 1, height: 1, id: id }; };";
 
     [Theory]
-    [InlineData("{}", "", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3")]
-    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "", "heading:9x1 list:2 actions:3 exit:4 corner:9x2 windowButtons:9x3")]
-    [InlineData("{}", "sound,close", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3 icon.sound:mute icon.close:shut")]
-    public void The_parts_held_against_each_other_are_those_that_can_be_pressed_or_read(string design, string apart, string parts)
+    [InlineData("{}", "", "", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3")]
+    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "", "", "heading:9x1 list:2 actions:3 exit:4 corner:9x2 windowButtons:9x3")]
+    [InlineData("{}", "music: 'music/a.mp3',", "sound,close", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3 icon.sound:mute icon.close:shut")]
+    // Sound on its own on a disc with no music: not on this disc, so not held
+    // against anything, though it may be drawn faded while arranging. Close
+    // is the window's, on every disc.
+    [InlineData("{}", "", "sound,close", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3 icon.close:shut")]
+    public void The_parts_held_against_each_other_are_those_that_can_be_pressed_or_read(string design, string disc, string apart, string parts)
     {
         Assert.Equal(
             parts,
-            Ask("(function () { DISC = { games: [], design: " + design + " };" + Measures
+            Ask("(function () { DISC = { " + disc + " games: [], design: " + design + " };" + Measures
                 + " anIconSitsApart = function (d, id) { return ('," + apart + ",').indexOf(',' + ({ mute: 'sound', sums: 'check', discManual: 'manual', discExtras: 'extras', openDisc: 'open', tuck: 'minimise', shut: 'close' })[id] + ',') >= 0; };"
                 + " var p = edPartsToCheck(), out = [], at; for (at = 0; at < p.length; at++) { out.push(p[at].name + ':' + (p[at].box.id || (p[at].box.width === 9 ? '9x' + p[at].box.height : p[at].box.left))); }"
                 + " return out.join(' '); }())"));
