@@ -409,6 +409,13 @@ public static class MenuWriter
             parts.Add(("headingSize", JScript.Number(design.HeadingSize)));
         }
 
+        if (design.WordsOrNone.Count > 0)
+        {
+            parts.Add(("words", JScript.Fields([.. MenuDesign.WordsAMenuSays
+                .Where(design.WordsOrNone.ContainsKey)
+                .Select(own => (JScript.Literal(own), JScript.Literal(design.WordsOrNone[own])))])));
+        }
+
         if (design.Buttons is DesignButtons buttons)
         {
             parts.Add(("buttons", JScript.Fields(

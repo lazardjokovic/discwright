@@ -2049,7 +2049,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
-            + "headingAlign:left,headingSize:0,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
+            + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
@@ -2993,6 +2993,121 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " return [asPanel.headingSize, asTemplate.headingSize, typeof asButtons.headingSize,"
                 + " aDesignWithAPart({}, asPanel, 'C:/parts').design.headingSize,"
                 + " aDesignWithAPart({ headingSize: 30 }, asButtons, 'C:/parts').design.headingSize].join(' '); }())"));
+    }
+
+    [Fact]
+    public void A_button_says_the_words_chosen_for_it_and_what_the_menu_says_while_it_works_keeps_its_meaning()
+    {
+        // 11 December 2026: the owner double clicked a button to rename it.
+        // Chosen words take the place of the menu's own, whole or at the
+        // start, so a set's "Install disc 1 of 2" says "Begin disc 1 of 2".
+        const string Words = "{ 'Install': 'Begin', 'Exit': 'Leave', 'Copy and play': 'Take it home' }";
+
+        Assert.Equal(
+            "Begin|Begin disc 1 of 2|Leave|Take it home disc 2 of 3|Installing...|Play|Back|Install",
+            Ask("[inTheWordsChosen('Install', " + Words + "), inTheWordsChosen('Install disc 1 of 2', " + Words + "),"
+                + " inTheWordsChosen('Exit', " + Words + "), inTheWordsChosen('Copy and play disc 2 of 3', " + Words + "),"
+                + " inTheWordsChosen('Installing...', " + Words + "), inTheWordsChosen('Play', " + Words + "),"
+                + " inTheWordsChosen('Back', null), inTheWordsChosen('Install', 'nonsense')].join('|')"));
+
+        // And back: which of its own words a button says, in either words.
+        Assert.Equal(
+            "Install|Install|Exit|Copy and play|Copy and install|",
+            Ask("[theOwnWordOf('Begin', " + Words + "), theOwnWordOf('Install disc 1 of 2', null), theOwnWordOf('Leave', " + Words + "),"
+                + " theOwnWordOf('Take it home disc 2 of 3', " + Words + "), theOwnWordOf('Copy and install', null), theOwnWordOf('Starting...', null)].join('|')"));
+    }
+
+    [Fact]
+    public void Words_for_the_buttons_are_tidied_as_the_window_tidies_them()
+    {
+        // Only the menu's own words, one line, no longer than a button
+        // holds, and none that says what the button says anyway.
+        Assert.Equal(
+            "{Install:Begin,Exit:A very long word for leavi}",
+            Ask("shown(theWordsOfTheButtons({ Install: '  Begin\\n', Exit: 'A very long word for leaving the menu', Back: 'Back', Manual: '   ', Stop: 'Halt', Play: 7 }))"));
+        Assert.Equal("null null null", Ask("[shown(theWordsOfTheButtons(null)), shown(theWordsOfTheButtons({})), shown(theWordsOfTheButtons(['Begin']))].join(' ')"));
+    }
+
+    [Fact]
+    public void A_rename_changes_one_button_or_the_heading_and_an_empty_box_is_the_menu_s_own_words_again()
+    {
+        string asked = Ask(
+            "(function () { var d = { words: { Exit: 'Leave' } }, out = [];"
+            + " theWordsRenamed(d, { what: 'a button', own: 'Install' }, 'Begin'); out.push(shown(d.words));"
+            + " theWordsRenamed(d, { what: 'a button', own: 'Exit' }, '   '); out.push(shown(d.words));"
+            + " theWordsRenamed(d, { what: 'a button', own: 'Install' }, 'Install'); out.push(shown(d.words));"
+            + " theWordsRenamed(d, { what: 'the heading' }, '  The   Knight\\u00A0of Hallownest '); out.push(d.menuHeading);"
+            + " theWordsRenamed(d, { what: 'the heading' }, ''); out.push('[' + d.menuHeading + ']');"
+            + " return out.join(' | '); }())");
+
+        Assert.Equal("{Install:Begin,Exit:Leave} | {Install:Begin} | null | The Knight of Hallownest | []", asked);
+    }
+
+    [Fact]
+    public void The_words_go_with_the_buttons_into_a_part_and_the_heading_typed_goes_only_to_the_window()
+    {
+        const string Dressed = "{ words: { Install: 'Begin' }, menuHeading: 'Hallownest', buttons: { colour: '#102030' }, panel: { left: 10, top: 10, width: 200, height: 200 } }";
+
+        Assert.Equal(
+            "{Install:Begin} undefined undefined undefined Begin",
+            Ask("(function () { var asButtons = whatAFileSays(aPartToKeep(" + Dressed + ", 'buttons').text);"
+                + " var asPanel = whatAFileSays(aPartToKeep(" + Dressed + ", 'panel').text);"
+                + " var asTemplate = whatAFileSays(aPartToKeep(" + Dressed + ", 'template').text);"
+                + " return [shown(asButtons.words), typeof asPanel.words, typeof asButtons.menuHeading, typeof asTemplate.menuHeading,"
+                + " aDesignWithAPart({}, asButtons, 'C:/parts').design.words.Install].join(' '); }())"));
+
+        // Saved beside the page, both: the words with the design, the
+        // heading for the window. Neither when nothing was said.
+        Assert.Equal(
+            "{Install:Begin} Hallownest | undefined undefined",
+            Ask("(function () { var a = whatAFileSays(theDesignWritten(theDesignOf({ design: " + Dressed + " }, true)));"
+                + " var b = whatAFileSays(theDesignWritten(theDesignOf({ design: { panel: { left: 10 } } }, true)));"
+                + " return shown(a.words) + ' ' + a.menuHeading + ' | ' + typeof b.words + ' ' + typeof b.menuHeading; }())"));
+    }
+
+    [Fact]
+    public void Two_presses_let_go_close_together_are_a_double_click_and_a_third_starts_the_next()
+    {
+        // The page counts its own: the glass holds the mouse from each press
+        // to its letting go, which is no place to wait for the browser's.
+        string asked = Ask(
+            "(function () { var out = []; arranging.lastLetGo = null;"
+            + " out.push(edIsTheSecondOfTwo(100, 100, 1000)); out.push(edIsTheSecondOfTwo(102, 99, 1300));"
+            + " out.push(edIsTheSecondOfTwo(102, 99, 1400));"
+            + " out.push(edIsTheSecondOfTwo(300, 300, 5000)); out.push(edIsTheSecondOfTwo(300, 300, 5600));"
+            + " out.push(edIsTheSecondOfTwo(400, 400, 9000)); out.push(edIsTheSecondOfTwo(420, 400, 9100));"
+            + " return out.join(' '); }())");
+
+        // Close and quick; the third a first again; too slow; too far.
+        Assert.Equal("false true false false false false false", asked);
+    }
+
+    [Fact]
+    public void While_words_are_typed_the_line_under_the_menu_says_how_and_a_press_anywhere_keeps_them()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string say = editor[editor.IndexOf("function edSay(box, lines, others) {", StringComparison.Ordinal)..];
+        string pressed = editor[editor.IndexOf("function edPressed() {", StringComparison.Ordinal)..];
+
+        // Seen on the VM: the second press chose the buttons and said so over
+        // how to type, and a press on the menu left the box open.
+        Assert.True(say.IndexOf("arranging.renaming.says", StringComparison.Ordinal) < say.IndexOf("edBoxOfPart(part)", StringComparison.Ordinal));
+        Assert.True(pressed.IndexOf("edStopRenaming(true);", StringComparison.Ordinal) < pressed.IndexOf("edPartAt(at.x, at.y)", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_word_the_big_button_says_goes_through_the_one_door_that_puts_chosen_words_on()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        Assert.DoesNotContain("getElementById(\"doIt\").innerText", page, StringComparison.Ordinal);
+        Assert.Contains("button.setAttribute(\"data-own\", says);", page, StringComparison.Ordinal);
+
+        // And the buttons that always say the same are the ones the page has.
+        foreach (string id in new[] { "chooserManual", "chooserExtras", "chooserExit", "manual", "extras", "back", "gameExit" })
+        {
+            Assert.Contains("id=\"" + id + "\"", page, StringComparison.Ordinal);
+        }
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

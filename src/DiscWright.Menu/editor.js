@@ -491,6 +491,8 @@ function theDesignWritten(design) {
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }
     if (tidy.buttons) { kept.buttons = tidy.buttons; }
+    if (tidy.words) { kept.words = tidy.words; }
+    if (typeof tidy.menuHeading === "string") { kept.menuHeading = tidy.menuHeading; }
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
     if (tidy.pictures && tidy.pictures.length > 0) { kept.pictures = tidy.pictures; }
@@ -755,6 +757,12 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    // What the buttons say goes with how they look.
+    if ((whole || says.kind === "buttons") && tidy.words) {
+        says.words = tidy.words;
+        some = true;
+    }
+
     if ((whole || says.kind === "small-buttons") && tidy.corner) {
         says.corner = tidy.corner;
         some = true;
@@ -848,6 +856,10 @@ function aDesignWithAPart(design, said, folder) {
         };
     }
 
+    if (whole || kind === "buttons") {
+        given.words = said.words;
+    }
+
     if (whole || kind === "small-buttons") {
         given.corner = said.corner;
     }
@@ -897,7 +909,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
         now = clean;
     }
 
@@ -920,6 +932,11 @@ function aDesignWithAPart(design, said, folder) {
 
     if (clean.buttons) {
         now.buttons = clean.buttons;
+        took = true;
+    }
+
+    if (clean.words) {
+        now.words = clean.words;
         took = true;
     }
 
@@ -1364,6 +1381,7 @@ function startArranging() {
     sheet.cssText =
         "body { background: #23272E; }"
         + "#edGlass { position: absolute; left: 0; top: 0; width: 760px; height: 480px; z-index: 50; background: url(about:blank); cursor: default; }"
+        + ".edRenaming { background: #0B1418; color: #FFFFFF; border: 1px solid #FFD24A; padding: 0 6px; box-sizing: border-box; margin: 0; } .edRenaming::-ms-clear { display: none; }"
         + "#edOutside { position: absolute; left: 0; top: 0; z-index: 40; display: none; }"
         + "#edGrid { position: absolute; left: 0; top: 0; z-index: 45; display: none; }"
         + "#edChosen { position: absolute; border: 1px dashed #FFD24A; display: none; box-sizing: border-box; }"
@@ -1480,6 +1498,10 @@ function startArranging() {
     // edShowTheSmallButtons, and theSmallButtonsShownWhileArranging for why.
     arranging.showTheOthers = false;
     edShowTheSmallButtons();
+
+    // The heading as the window has it, so that a heading typed here and
+    // then undone goes back to it, in the window as well. See edRename.
+    theDesign().menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
     edPlaceTheDesk(theSizeToArrangeAt(screen.availWidth, screen.availHeight));
@@ -2274,6 +2296,15 @@ function edPoint() {
 function edPressed() {
     var at = edPoint(), from = window.event.srcElement, part, handle = "";
 
+    // A press anywhere on the menu while words are being typed keeps them,
+    // as Enter would. The menu cannot take the focus from the box, so the
+    // box would otherwise stay open under everything that is done next.
+    if (arranging.renaming) {
+        edStopRenaming(true);
+    }
+
+    arranging.note = "";
+
     if (window.event.button !== 1 && window.event.button !== 0) {
         return false;
     }
@@ -2335,6 +2366,173 @@ function edPressedTwice() {
     }
 
     return false;
+}
+
+// ------------------------------------------------- renaming where it is
+//
+// The owner, 11 December 2026: "and what about renaming buttons and title on
+// double click? It just tried it naturally". Double clicked, the menu's own
+// buttons and its heading become a box of words in place: Enter keeps what
+// was typed, Esc leaves it, and an empty box is the menu's own words again.
+
+// What words are under a point of the menu, or null: a button of the
+// menu's own, the heading, or a game's name, which is not changed here.
+function edWordsAt(x, y) {
+    var id, button, heading, rows, at, words = theDesign().words || null;
+
+    function under(element) {
+        return element && element.offsetWidth > 0 && isIn(edBoxOf(element), x, y);
+    }
+
+    for (id in THE_BUTTONS_OWN_WORDS) {
+        button = el(id);
+
+        if (under(button)) {
+            return { what: "a button", id: id, element: button, own: THE_BUTTONS_OWN_WORDS[id], says: inTheWordsChosen(THE_BUTTONS_OWN_WORDS[id], words) };
+        }
+    }
+
+    button = el("doIt");
+
+    if (button && under(button.parentNode) && theOwnWordOf(button.getAttribute("data-own"), null)) {
+        id = theOwnWordOf(button.getAttribute("data-own"), null);
+        return { what: "a button", id: "doIt", element: button.parentNode, own: id, says: inTheWordsChosen(id, words) };
+    }
+
+    heading = el("discName");
+
+    if (under(heading)) {
+        return { what: "the heading", id: "discName", element: heading, says: heading.innerText };
+    }
+
+    heading = el("gameName");
+
+    if (under(heading)) {
+        return DISC.games.length > 1
+            ? { what: "a game", says: heading.innerText }
+            : { what: "the heading", id: "gameName", element: heading, says: heading.innerText };
+    }
+
+    rows = el("gameList") ? el("gameList").getElementsByTagName("a") : [];
+
+    for (at = 0; at < rows.length; at++) {
+        if (under(rows[at])) {
+            return { what: "a game", says: rows[at].innerText };
+        }
+    }
+
+    return null;
+}
+
+// A box of words over what was double clicked, in its own letters, holding
+// the words it says now.
+function edRename(words) {
+    var stage = el("stage"), box = edBoxOf(words.element), style = words.element.currentStyle, input;
+
+    edStopRenaming(false);
+
+    input = document.createElement("input");
+    input.id = "edRenaming";
+    input.className = "edRenaming";
+    input.value = words.says;
+    input.maxLength = words.what === "the heading" ? LONGEST_HEADING : LONGEST_WORDS;
+    input.style.position = "absolute";
+    input.style.left = box.left + "px";
+    input.style.top = box.top + "px";
+    input.style.width = Math.max(box.width, 120) + "px";
+    input.style.height = box.height + "px";
+    input.style.fontFamily = style.fontFamily;
+    input.style.fontSize = style.fontSize;
+    input.style.fontWeight = style.fontWeight;
+    input.style.letterSpacing = style.letterSpacing;
+    input.style.zIndex = 70;
+
+    arranging.renaming = { words: words, input: input };
+    stage.appendChild(input);
+
+    input.onkeydown = function () {
+        var key = window.event.keyCode;
+
+        window.event.cancelBubble = true;
+
+        if (key === 13) { edStopRenaming(true); return false; }
+        if (key === 27) { edStopRenaming(false); return false; }
+
+        return true;
+    };
+
+    arranging.renaming.says = "<b>" + (words.what === "the heading" ? "The heading" : edHtml(words.own)) + "</b> &nbsp; Type its words. Enter keeps them, Esc leaves them as they were,"
+        + " and an empty box is " + (words.what === "the heading" ? "the disc's own name." : "\"" + edHtml(words.own) + "\" again.");
+    edSay();
+
+    // A moment later: the second press of the double click is still being
+    // handled, and the glass under it would take the focus straight back,
+    // which would shut the box before anything was typed in it.
+    window.setTimeout(function () {
+        if (!arranging.renaming || arranging.renaming.input !== input) {
+            return;
+        }
+
+        input.focus();
+        input.select();
+        input.onblur = function () { edStopRenaming(true); };
+    }, 120);
+}
+
+// The box taken away, and what was typed kept when it is to be.
+function edStopRenaming(keep) {
+    var renaming = arranging.renaming, typed;
+
+    if (!renaming) {
+        return;
+    }
+
+    arranging.renaming = null;
+    typed = renaming.input.value;
+    renaming.input.onblur = null;
+
+    if (renaming.input.parentNode) {
+        renaming.input.parentNode.removeChild(renaming.input);
+    }
+
+    if (keep && typed !== renaming.words.says) {
+        edDo(function (design) {
+            theWordsRenamed(design, renaming.words, typed);
+        });
+    }
+
+    edSay();
+}
+
+// What a rename does to a design: the heading's words, or one button's,
+// where an empty box or the button's own words are no words chosen at all.
+function theWordsRenamed(design, words, typed) {
+    var chosen = {}, own;
+
+    if (words.what === "the heading") {
+        design.menuHeading = aHeadingAsTyped(typed);
+        return design;
+    }
+
+    for (own in design.words || {}) {
+        chosen[own] = design.words[own];
+    }
+
+    // Tidied as every design's words are, which is what drops an empty box
+    // and the button's own words: see theWordsOfTheButtons.
+    chosen[words.own] = String(typed === null || typed === undefined ? "" : typed);
+    design.words = theWordsOfTheButtons(chosen);
+    return design;
+}
+
+// The line under the menu, saying only this until the next press.
+function edSayOnly(words) {
+    arranging.note = words;
+    edSay();
+}
+
+function edHtml(text) {
+    return String(text === null || text === undefined ? "" : text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 function edMoved() {
@@ -2450,6 +2648,44 @@ function edLetGo() {
     // stretched out of the panel. Dragging by a button still moves the panel.
     if (held.already && held.part === "buttons" && isIn(edTheList(), held.x, held.y)) {
         edChoose("list");
+    }
+
+    // And two presses at the same place close together are a double click,
+    // which changes words under the pointer where they are. Counted here
+    // and not left to the page's own double click, which never comes: the
+    // glass holds the mouse from each press to its letting go. Seen on the
+    // VM on 11 December 2026, where the buttons were chosen and no box came.
+    if (edIsTheSecondOfTwo(held.x, held.y, new Date().getTime())) {
+        edRenameWhatIsAt(held.x, held.y);
+    }
+}
+
+// Whether a press let go here and now is the second of two that make a
+// double click: within half a second of the last, and a few pixels of it.
+// A third is the first of the next two.
+var A_DOUBLE_CLICK_WITHIN = 500;
+
+function edIsTheSecondOfTwo(x, y, when) {
+    var last = arranging.lastLetGo;
+
+    if (last && when - last.when <= A_DOUBLE_CLICK_WITHIN && Math.abs(x - last.x) <= 4 && Math.abs(y - last.y) <= 4) {
+        arranging.lastLetGo = null;
+        return true;
+    }
+
+    arranging.lastLetGo = { x: x, y: y, when: when };
+    return false;
+}
+
+// The words at a point changed where they are, or the line under the menu
+// saying where a game's name is changed.
+function edRenameWhatIsAt(x, y) {
+    var words = edWordsAt(x, y);
+
+    if (words && words.what === "a game") {
+        edSayOnly("<b>" + edHtml(words.says) + "</b> &nbsp; A game's name is changed in DiscWright's window: double click it in the list of games there.");
+    } else if (words) {
+        edRename(words);
     }
 }
 
@@ -3848,7 +4084,22 @@ function edPartRow(part, words, note) {
 
 // The line under the menu: what is chosen and where it is.
 function edSay(box, lines, others) {
-    var part = arranging.part, at = box || (part ? edBoxOfPart(part) : null), words, sharing = edWhatItIsLinedUpWith(lines, others);
+    var part = arranging.part, at, words, sharing;
+
+    // While words are being typed, how to type them, whatever was chosen
+    // around them.
+    if (arranging.renaming) {
+        el("edSays").innerHTML = arranging.renaming.says;
+        return;
+    }
+
+    if (arranging.note) {
+        el("edSays").innerHTML = arranging.note;
+        return;
+    }
+
+    at = box || (part ? edBoxOfPart(part) : null);
+    sharing = edWhatItIsLinedUpWith(lines, others);
 
     if (part === "heading" && at) {
         words = "<b>The heading</b> &nbsp; " + at.left + ", " + at.top + " &nbsp; " + at.width + " by " + at.height

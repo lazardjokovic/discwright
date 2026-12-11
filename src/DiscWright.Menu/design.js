@@ -216,6 +216,7 @@ function theDesignOf(disc, anywhere) {
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),
+        words: theWordsOfTheButtons(given.words),
         buttons: null,
         corner: null,
         windowButtons: null,
@@ -226,6 +227,14 @@ function theDesignOf(disc, anywhere) {
         list: null,
         pictures: []
     };
+
+    // The menu's heading as typed on the page that arranges, only there and
+    // only where it was said. It is the window's, not the design's: the page
+    // hands it to the window, which keeps it with the menu's other words, and
+    // a design read anywhere else passes over it. See putTheWordsOn.
+    if (typeof given.menuHeading === "string") {
+        design.menuHeading = aHeadingAsTyped(given.menuHeading);
+    }
 
     // How the background is framed, only where it was said: see
     // theBackgroundKeptOf.
@@ -1205,6 +1214,12 @@ function wearTheDesign() {
     } catch (nothingToFitYet) {
     }
 
+    // The menu's own buttons in the words chosen for them: see putTheWordsOn,
+    // beside the buttons it names.
+    if (typeof putTheWordsOn === "function") {
+        putTheWordsOn();
+    }
+
     // And the background framed, when it was given whole: see
     // frameTheBackground, beside the rest of what the stage wears.
     if (DISC.backgroundWhole && DISC.backgroundWhole.width > 0 && DISC.backgroundWhole.height > 0) {
@@ -1354,6 +1369,49 @@ function theHeadingSizeOf(given) {
     }
 
     return aNumberWithin(given, HEADING_SMALLEST, HEADING_LARGEST, 0);
+}
+
+// A heading as typed, as the window's MenuLook.TidiedHeading leaves one: on
+// one line, and no longer than LONGEST_HEADING. Empty is the menu's own.
+var LONGEST_HEADING = 60;
+
+function aHeadingAsTyped(typed) {
+    var one = String(typed === null || typed === undefined ? "" : typed).replace(/[\s\u00A0]+/g, " ").replace(/^ +| +$/g, "");
+
+    return one.length <= LONGEST_HEADING ? one : one.substring(0, LONGEST_HEADING).replace(/ +$/, "");
+}
+
+// The most a button's words may be: what a button holds before a name
+// starts to run, and the window's MenuDesign.LongestWords.
+var LONGEST_WORDS = 26;
+
+// The words chosen for the menu's own buttons, by the words they replace,
+// tidied: only the menu's own words, each on one line, no longer than a
+// button holds, and none that says what the button said anyway. Null for
+// none. See inTheWordsChosen, in menu.js.
+function theWordsOfTheButtons(given) {
+    var words = {}, some = false, i, own, said;
+
+    if (!given || typeof given !== "object" || given instanceof Array) {
+        return null;
+    }
+
+    for (i = 0; i < WORDS_A_MENU_SAYS.length; i++) {
+        own = WORDS_A_MENU_SAYS[i];
+
+        if (typeof given[own] !== "string") {
+            continue;
+        }
+
+        said = given[own].replace(/[\s\u00A0]+/g, " ").replace(/^ +| +$/g, "").substring(0, LONGEST_WORDS).replace(/ +$/, "");
+
+        if (said.length > 0 && said !== own) {
+            words[own] = said;
+            some = true;
+        }
+    }
+
+    return some ? words : null;
 }
 
 // The heading's line for a size: MenuTextSize's HeadingLinePixels.

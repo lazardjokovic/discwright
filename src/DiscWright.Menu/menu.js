@@ -4488,3 +4488,64 @@ function checkTheDisc(dir, sums, saying, done) {
 
     walk(0, []);
 }
+
+// The words on the menu's own buttons that somebody may change, double
+// clicking them on the page a menu is arranged in. Asked for by the owner on
+// 11 December 2026, who double clicked a button to rename it and found
+// nothing happened. Only what a button says to do: what the menu says while
+// it works, "Installing..." and the like, keeps its meaning.
+//
+// Longest first, so "Copy and play" is found before anything shorter that
+// begins it.
+var WORDS_A_MENU_SAYS = ["Copy and install", "Copy and play", "Install", "Manual", "Extras", "Play", "Back", "Exit"];
+
+// The menu's buttons that always say the same, by id, with what they say.
+var THE_BUTTONS_OWN_WORDS = {
+    chooserManual: "Manual", chooserExtras: "Extras", chooserExit: "Exit",
+    manual: "Manual", extras: "Extras", back: "Back", gameExit: "Exit"
+};
+
+// What a button says, in the words chosen for it: the whole of it when it is
+// one of the menu's own words, or the start of it when it begins with one,
+// so "Install disc 1 of 2" becomes "Begin disc 1 of 2". Anything else, and
+// anything with no words chosen, as it is.
+function inTheWordsChosen(says, words) {
+    var text = String(says === null || says === undefined ? "" : says), i, own;
+
+    if (!words || typeof words !== "object") {
+        return text;
+    }
+
+    for (i = 0; i < WORDS_A_MENU_SAYS.length; i++) {
+        own = WORDS_A_MENU_SAYS[i];
+
+        if (typeof words[own] === "string" && words[own].length > 0
+            && (text === own || text.substring(0, own.length + 1) === own + " ")) {
+            return words[own] + text.substring(own.length);
+        }
+    }
+
+    return text;
+}
+
+// Which of the menu's own words a button says now, or begins with, chosen
+// words or not, or nothing. The page that arranges asks it of a button
+// double clicked.
+function theOwnWordOf(says, words) {
+    var text = String(says === null || says === undefined ? "" : says), i, own, chosen;
+
+    function begins(with_) {
+        return text === with_ || text.substring(0, with_.length + 1) === with_ + " ";
+    }
+
+    for (i = 0; i < WORDS_A_MENU_SAYS.length; i++) {
+        own = WORDS_A_MENU_SAYS[i];
+        chosen = inTheWordsChosen(own, words);
+
+        if (begins(own) || begins(chosen)) {
+            return own;
+        }
+    }
+
+    return "";
+}
