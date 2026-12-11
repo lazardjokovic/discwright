@@ -30,5 +30,16 @@ internal sealed class EverythingItSaid<T> : IProgress<T>
     /// <summary>What was said, in the order it was said.</summary>
     internal List<T> Heard { get; } = [];
 
-    public void Report(T value) => Heard.Add(value);
+    /// <remarks>
+    /// Locked, because a check now also reports from a timer while it waits
+    /// for a file to open (TheWaitForAFile), and two threads adding to one
+    /// list at once can lose a report or break the list.
+    /// </remarks>
+    public void Report(T value)
+    {
+        lock (Heard)
+        {
+            Heard.Add(value);
+        }
+    }
 }

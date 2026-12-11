@@ -30,8 +30,9 @@ public static class TheDiscAgainstItsOwnList
         IFileSystem files,
         IHasher hasher,
         IProgress<CheckProgress>? progress,
-        CancellationToken ct) =>
-        Task.Run(() => Reading(discRoot, files, hasher, progress, ct), ct);
+        CancellationToken ct,
+        TimeSpan? sayAWaitAfter = null) =>
+        Task.Run(() => Reading(discRoot, files, hasher, progress, sayAWaitAfter ?? TheWaitForAFile.SaidAfter, ct), ct);
 
     /// <summary>Whether a disc has a list to be checked against.</summary>
     public static bool IsOn(string discRoot, IFileSystem files) =>
@@ -42,6 +43,7 @@ public static class TheDiscAgainstItsOwnList
         IFileSystem files,
         IHasher hasher,
         IProgress<CheckProgress>? progress,
+        TimeSpan sayAWaitAfter,
         CancellationToken ct)
     {
         if (!files.FolderExists(discRoot))
@@ -96,7 +98,8 @@ public static class TheDiscAgainstItsOwnList
             ct.ThrowIfCancellationRequested();
 
             string where = Tidied(entry.RelativePath);
-            progress?.Report(new CheckProgress(++done, wanted.Count, entry.RelativePath));
+            int number = ++done;
+            progress?.Report(new CheckProgress(number, wanted.Count, entry.RelativePath));
 
             if (!onTheDisc.TryGetValue(where, out ListedFile? found))
             {
@@ -106,7 +109,22 @@ public static class TheDiscAgainstItsOwnList
 
             try
             {
-                string got = hasher.Sha256(System.IO.Path.Combine(discRoot, found.RelativePath), ct);
+                // Counted in files here, so the bytes only end the wait: see
+                // TheWaitForAFile for the 103 seconds a big program on a new
+                // disc can take before Windows lets it be opened.
+                string got;
+
+                using (TheWaitForAFile? wait = progress is null ? null : new TheWaitForAFile(
+                    progress,
+                    seconds => new CheckProgress(number, wanted.Count, entry.RelativePath, Waited: seconds),
+                    sayAWaitAfter,
+                    TheWaitForAFile.SaidEvery))
+                {
+                    got = hasher.Sha256(
+                        System.IO.Path.Combine(discRoot, found.RelativePath),
+                        wait is null ? null : new AsItReads(_ => wait.Arrived()),
+                        ct);
+                }
 
                 if (string.Equals(got, entry.Sha256, StringComparison.OrdinalIgnoreCase))
                 {
