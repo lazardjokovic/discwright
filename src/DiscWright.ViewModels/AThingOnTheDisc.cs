@@ -243,6 +243,19 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     public bool HasThingsInside => _inside.Count > 0;
 
     /// <summary>
+    /// What a click on a row's box turns it into: ticked goes off, off goes
+    /// on, and a folder with some of it left out goes all on, the useful half
+    /// of the gesture.
+    /// </summary>
+    /// <remarks>
+    /// Not left to WPF, whose three-state box goes from ticked to mixed. A
+    /// mixed answer reads as "all of it on", so a ticked folder clicked stayed
+    /// ticked, and in 2.1.0 no folder could be taken off with the mouse at
+    /// all. Found from xniwo's comment on #98, 12 December 2026.
+    /// </remarks>
+    public static bool WhatAClickMakes(bool? now) => now != true;
+
+    /// <summary>
     /// Rows under it that are only there to be looked at: the numbered
     /// parts of an installer. They are not <see cref="Inside"/> it. Nothing
     /// that reads ticks, sizes or what goes on the disc walks them, because
@@ -409,8 +422,8 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
         set
         {
             // A box with no answer is what a mixed folder shows, never
-            // something anybody sets. Clicking a mixed folder turns all of it
-            // on, which is the useful half of the gesture.
+            // something anybody sets; the window's box turns a click into an
+            // answer through WhatAClickMakes.
             bool wanted = value ?? true;
 
             if (_inside.Count == 0)
