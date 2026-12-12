@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Menu;
@@ -100,17 +101,39 @@ public class SeeingTheMenuFirst
         string inThePreview = previewed.Texts.Single(
             text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
 
-        // Two differences, and both have to differ.
+        // Three differences, and all three have to differ.
         //
         // singleinstance, or previewing a second disc refocuses the first
-        // one's stale window. And onADisc, which is how the script knows to
-        // start nothing: a preview stages the menu and the artwork and
-        // nothing else, so every button points at a file that is not there.
+        // one's stale window. The application name, or a preview left open
+        // stops the disc's own menu opening at all (below). And onADisc,
+        // which is how the script knows to start nothing: a preview stages
+        // the menu and the artwork and nothing else, so every button points
+        // at a file that is not there.
         Assert.Equal(
             onTheDisc
                 .Replace("singleinstance=\"yes\"", "singleinstance=\"no\"", StringComparison.Ordinal)
+                .Replace("applicationname=\"DiscWright.", "applicationname=\"DiscWright.Preview.", StringComparison.Ordinal)
                 .Replace("onADisc: true", "onADisc: false", StringComparison.Ordinal),
             inThePreview);
+    }
+
+    [Fact]
+    public void Leaves_the_disc_s_own_menu_free_to_open_beside_it()
+    {
+        RecordingWriter wrote = new();
+
+        new APreviewOfTheMenu(wrote, new PicturesThatRead()).Write(AProject(), Media.Dvd5, _ => 1000, Look);
+
+        string page = wrote.Texts.Single(
+            text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
+
+        // The disc's menu asks Windows to be the only running copy of its
+        // application name. Sharing that name, an open preview was taken for
+        // the disc's own menu, brought forward, and the disc's never opened.
+        // xniwo, discwright#98, 12 December 2026.
+        string name = Regex.Match(page, "applicationname=\"([^\"]*)\"").Groups[1].Value;
+
+        Assert.StartsWith("DiscWright.Preview.", name, StringComparison.Ordinal);
     }
 
     [Fact]
