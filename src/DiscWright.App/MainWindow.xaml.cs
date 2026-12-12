@@ -399,7 +399,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        Add(WhatWasDropped.AsFolders(dropped, _disk.FolderExists));
+        _screen.Adding.TakeTheDrop(WhatWasDropped.Read(dropped, _disk.FolderExists), Add);
     }
 
     /// <summary>

@@ -300,7 +300,13 @@ public static class TheTreeOfWhatGoesOn
         {
             Files = kept,
             Installer = theInstallerStayed ? game.Installer : null,
-            Own = own.Length > 0 ? own : null
+            Own = own.Length > 0 ? own : null,
+
+            // The file that starts a game of files, only while it is going
+            // on. Unticked, the menu's Play from disc ran a file that was
+            // not on the disc. With none left the disc copies the folder and
+            // opens it, and the window says so.
+            LauncherCandidates = [.. game.LauncherCandidates.Where(file => on.Contains(file.RelativePath))]
         };
     }
 

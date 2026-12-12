@@ -403,6 +403,88 @@ public sealed class AddingAndTakingOff
     }
 
     /// <summary>
+    /// Adds what a drop names, through the same road the Add a game button
+    /// takes, and then leaves ticked only the files that were dropped where
+    /// only those were meant.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Only a folder that went on as one game of files is narrowed. A GOG
+    /// download is its installer, and a disc with that unticked is an entry
+    /// that installs nothing; a folder taken apart into several games is not
+    /// one row to narrow. Both go on as they always have.
+    /// </para>
+    /// <para>
+    /// A folder on the list already keeps its ticks, and the dropped files
+    /// are ticked on top: dropping a second note out of the same folder
+    /// means that note as well, not that note instead. It is not handed to
+    /// the adding road at all, which would only stop to say the folder is on
+    /// already and there is nothing to add, when there is: the note. Seen on
+    /// the VM with a real drag, 12 December 2026.
+    /// </para>
+    /// </remarks>
+    /// <param name="drop">What was dropped, as <see cref="WhatWasDropped.Read"/> reads it.</param>
+    /// <param name="add">The window's way of adding folders, with its questions.</param>
+    public void TakeTheDrop(IReadOnlyList<ADroppedFolder> drop, Action<IReadOnlyList<string>> add)
+    {
+        HashSet<string> onBefore = new(
+            drop.Where(each => IsOnAlready(each.Folder)).Select(each => each.Folder),
+            StringComparer.OrdinalIgnoreCase);
+
+        string[] toAdd =
+        [
+            .. drop.Where(each => each.OnlyThese is null || !onBefore.Contains(each.Folder)).Select(each => each.Folder)
+        ];
+
+        if (toAdd.Length > 0)
+        {
+            add(toAdd);
+        }
+
+        foreach (ADroppedFolder each in drop)
+        {
+            if (each.OnlyThese is not null)
+            {
+                TickOnly(each.Folder, each.OnlyThese, andNothingElse: !onBefore.Contains(each.Folder));
+            }
+        }
+    }
+
+    private void TickOnly(string folder, IReadOnlyList<string> names, bool andNothingElse)
+    {
+        int at = WhereIs(folder);
+
+        if (at < 0 || _onIt.AsFound[at].Kind == GameKind.GogInstaller)
+        {
+            return;
+        }
+
+        AThingOnTheDisc game = _onIt.Tree[at];
+        AThingOnTheDisc[] dropped =
+        [
+            .. game.EveryThing().Where(thing => !thing.HasThingsInside
+                && names.Contains(thing.ItsPath, StringComparer.OrdinalIgnoreCase))
+        ];
+
+        // Nothing of what was dropped is in there to tick, so unticking the
+        // rest would leave a game with nothing on it at all.
+        if (dropped.Length == 0)
+        {
+            return;
+        }
+
+        if (andNothingElse)
+        {
+            game.IsOn = false;
+        }
+
+        foreach (AThingOnTheDisc thing in dropped)
+        {
+            thing.IsOn = true;
+        }
+    }
+
+    /// <summary>
     /// Things that go on the disc without belonging to any game.
     /// </summary>
     /// <remarks>

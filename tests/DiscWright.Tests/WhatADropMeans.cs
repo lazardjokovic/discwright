@@ -55,6 +55,63 @@ public class WhatADropMeans
         Assert.Equal([@"C:\b", @"C:\a"], folders);
     }
 
+    // xniwo, discwright#98, 12 December 2026: one note dragged off the
+    // desktop put the whole desktop on, every file ticked.
+    [Fact]
+    public void A_file_that_is_not_a_program_means_only_itself_in_its_folder()
+    {
+        IReadOnlyList<ADroppedFolder> drop = WhatWasDropped.Read(
+            [@"C:\Users\x\Desktop\note.txt", @"C:\Users\x\Desktop\map.pdf"], _ => false);
+
+        ADroppedFolder only = Assert.Single(drop);
+        Assert.Equal(@"C:\Users\x\Desktop", only.Folder);
+        Assert.Equal(["note.txt", "map.pdf"], only.OnlyThese);
+    }
+
+    [Theory]
+    [InlineData(@"C:\games\Duke\duke3d.exe")]
+    [InlineData(@"C:\games\Duke\INSTALL.BAT")]
+    [InlineData(@"C:\games\Duke\setup.msi")]
+    [InlineData(@"C:\games\Duke\setup_duke_nukem_3d-1.bin")]
+    public void A_program_or_a_part_of_an_installer_means_the_folder_whole(string file)
+    {
+        ADroppedFolder only = Assert.Single(WhatWasDropped.Read([file], _ => false));
+
+        Assert.Equal(@"C:\games\Duke", only.Folder);
+        Assert.Null(only.OnlyThese);
+    }
+
+    [Fact]
+    public void A_note_beside_a_program_from_the_same_folder_is_the_folder_whole()
+    {
+        ADroppedFolder only = Assert.Single(WhatWasDropped.Read(
+            [@"C:\games\Duke\readme.txt", @"C:\games\Duke\duke3d.exe"], _ => false));
+
+        Assert.Null(only.OnlyThese);
+    }
+
+    [Fact]
+    public void A_folder_dropped_as_itself_is_whole_even_with_a_file_out_of_it_beside()
+    {
+        ADroppedFolder only = Assert.Single(WhatWasDropped.Read(
+            [@"C:\games\Duke\readme.txt", @"C:\games\Duke"],
+            path => path == @"C:\games\Duke"));
+
+        Assert.Null(only.OnlyThese);
+    }
+
+    [Fact]
+    public void Folders_of_both_kinds_keep_the_order_they_were_dropped_in()
+    {
+        IReadOnlyList<ADroppedFolder> drop = WhatWasDropped.Read(
+            [@"C:\a\note.txt", @"C:\b", @"C:\a\other.txt"],
+            path => path == @"C:\b");
+
+        Assert.Equal([@"C:\a", @"C:\b"], drop.Select(each => each.Folder));
+        Assert.Equal(["note.txt", "other.txt"], drop[0].OnlyThese);
+        Assert.Null(drop[1].OnlyThese);
+    }
+
     [Fact]
     public void A_bare_name_with_no_folder_part_is_nothing()
     {
