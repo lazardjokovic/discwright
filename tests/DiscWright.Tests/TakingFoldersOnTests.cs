@@ -274,10 +274,78 @@ public class TakingFoldersOnTests
 
         List<Step> steps = [.. Taking(disk).From([@"C:\downloads"], asked.Questions)];
 
-        // One game inside is not a folder of games, it is a folder, and a
-        // question offering a choice of one is a question nobody should see.
-        Assert.Single(steps);
+        // Nothing beside the game's folder, so there is nothing to ask: the
+        // game goes on as itself, not as a folder of files named after the
+        // folder around it. Since 12 December 2026; before, it was the folder.
+        Assert.Equal("Celeste", Assert.IsType<Step.PutItOn>(Assert.Single(steps)).Game.Name);
         Assert.Empty(asked.InOrder);
+    }
+
+    // xniwo, discwright#98, 12 December 2026: a GOG download in a folder of its
+    // own, other things beside it, went on as one Copy and Play entry.
+    [Fact]
+    public void One_game_with_things_beside_it_goes_on_with_them_as_its_extras_when_asked_to()
+    {
+        ADisk disk = new();
+        disk.Holds(@"C:\Various", ("Duke manual.pdf", 300), ("README.md", 600), ("tool.lnk", 1));
+        disk.Holds(@"C:\Various\Duke", ("setup_duke_nukem_3d.exe", 15_000));
+        disk.Holds(@"C:\Various\Boxshelf", ("box.png", 100), ("shelf.png", 200));
+
+        WhatWasAsked asked = new() { Separately = true };
+
+        List<Step> steps = [.. Taking(disk).From([@"C:\Various"], asked.Questions)];
+
+        Step.PutItOn put = Assert.IsType<Step.PutItOn>(Assert.Single(steps));
+
+        Assert.Equal(GameKind.GogInstaller, put.Game.Kind);
+        Assert.Equal(@"C:\Various\Duke", put.Game.Path);
+        Assert.Equal(["setup_duke_nukem_3d.exe"], put.Game.Files.Select(file => file.RelativePath));
+        Assert.Equal(
+            [
+                (@"C:\Various\Boxshelf", GameExtraKind.Extra, 2),
+                (@"C:\Various\Duke manual.pdf", GameExtraKind.Manual, 1),
+                (@"C:\Various\README.md", GameExtraKind.Extra, 1),
+                (@"C:\Various\tool.lnk", GameExtraKind.Extra, 1)
+            ],
+            put.Game.OwnOrNone.Select(own => (own.Path, own.Kind, own.Files)).OrderBy(own => own.Path, StringComparer.Ordinal));
+
+        // Asked once, counting what is beside the game: three files and a folder.
+        Assert.Equal(["separately: Various, 1 games, 4 loose"], asked.InOrder);
+    }
+
+    [Fact]
+    public void One_game_with_things_beside_it_added_as_one_is_the_folder_whole()
+    {
+        ADisk disk = new();
+        disk.Holds(@"C:\Various", ("README.md", 600));
+        disk.Holds(@"C:\Various\Duke", ("setup_duke_nukem_3d.exe", 15_000));
+
+        WhatWasAsked asked = new() { Separately = false };
+
+        Step.PutItOn put = Assert.IsType<Step.PutItOn>(Assert.Single(Taking(disk).From([@"C:\Various"], asked.Questions)));
+
+        Assert.Equal("Various", put.Game.Name);
+        Assert.Equal(2, put.Game.Files.Count);
+        Assert.Empty(put.Game.OwnOrNone);
+    }
+
+    [Fact]
+    public void What_is_left_in_the_game_s_own_folder_is_still_asked_about()
+    {
+        // The game goes on by the road it always took, questions and all;
+        // only what sits outside its folder is settled by the first answer.
+        ADisk disk = new();
+        disk.Holds(@"C:\Various", ("README.md", 600));
+        disk.Holds(@"C:\Various\Duke", ("setup_duke.exe", 15_000), ("Duke guide.pdf", 50));
+
+        WhatWasAsked asked = new() { Separately = true };
+
+        Step.PutItOn put = Assert.IsType<Step.PutItOn>(Assert.Single(Taking(disk).From([@"C:\Various"], asked.Questions)));
+
+        Assert.Equal(
+            ["separately: Various, 1 games, 1 loose", "what else: Duke, 1 left behind, 0 after"],
+            asked.InOrder);
+        Assert.Contains(put.Game.OwnOrNone, own => own.Path == @"C:\Various\README.md");
     }
 
     [Fact]

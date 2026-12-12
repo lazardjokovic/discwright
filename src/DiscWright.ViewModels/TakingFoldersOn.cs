@@ -67,6 +67,9 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// <param name="AddingThemSeparately">
     /// Given the folder, the games inside it and how many files sit loose:
     /// true to add each game on its own, false to add the folder as one game.
+    /// With one game inside, the count is of what sits beside its folder, and
+    /// true adds the game with those as its extras. Worded by
+    /// <see cref="AboutTheGamesInside"/>.
     /// </param>
     /// <param name="LeavingItForItsGame">
     /// Given something that installs onto a game rather than being one: true
@@ -90,6 +93,57 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// folder and open it. Not asked with fewer than two, so an implementation
     /// does not have to check.
     /// </param>
+    /// <summary>What the question about the games inside a folder says.</summary>
+    /// <param name="Headline">The question's headline.</param>
+    /// <param name="Because">What each answer does.</param>
+    /// <param name="Likely">The button for the answer that is usually right: the games on their own.</param>
+    /// <param name="Other">The button for the folder as one game.</param>
+    public sealed record AQuestion(string Headline, string Because, string Likely, string Other);
+
+    /// <summary>
+    /// The words of <see cref="TheQuestions.AddingThemSeparately"/>, for one
+    /// game inside a folder and for several.
+    /// </summary>
+    /// <param name="folder">The folder somebody pointed at.</param>
+    /// <param name="inside">The game folders in it, relative to it.</param>
+    /// <param name="loose">
+    /// For several, the files loose in the folder; for one, the things beside
+    /// the game's folder.
+    /// </param>
+    public static AQuestion AboutTheGamesInside(string folder, IReadOnlyList<string> inside, int loose)
+    {
+        string named = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+
+        if (inside.Count == 1)
+        {
+            string game = Path.GetFileName(inside[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+
+            return new AQuestion(
+                "That folder holds one game",
+                $"{named} is not a game itself. {game} inside it is, and "
+                    + (loose == 1 ? "1 other thing sits" : $"{loose} other things sit")
+                    + $" beside it. Added as the game, {game} gets the entry on the disc and its menu, and "
+                    + (loose == 1 ? "that thing goes" : "those go")
+                    + " on as its extras. Added as one, the disc holds a single entry named after the folder, "
+                    + "with everything inside it.",
+                $"Add {game}, the rest as its extras",
+                "Add it as one game");
+        }
+
+        return new AQuestion(
+            $"That folder holds {inside.Count} games",
+            $"{named} is not a game itself, it is where these are kept. Added separately they each get their own "
+                + "entry on the disc and its menu. Added as one, the disc holds a single entry named after the "
+                + "folder, with everything inside it."
+                + (loose == 0
+                    ? string.Empty
+                    : loose == 1
+                        ? " The one file sitting loose in it goes on the disc either way."
+                        : $" The {loose} files sitting loose in it go on the disc either way."),
+            $"Add all {inside.Count} separately",
+            "Add it as one game");
+    }
+
     public sealed record TheQuestions(
         Func<string, IReadOnlyList<string>, int, bool> AddingThemSeparately,
         Func<GameFolder, bool> LeavingItForItsGame,
@@ -158,6 +212,28 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     }
 
                     yield return new WhatToDo.AlsoOnTheDisc(loose);
+                    continue;
+                }
+            }
+
+            // One game in a folder of its own, and other things beside it:
+            // the game goes on, and what is beside it becomes its extras,
+            // when somebody says so. With nothing beside it there is nothing
+            // to ask, and the folder around a lone download is not a game.
+            // xniwo, discwright#98, 12 December 2026.
+            if (inside.Count == 1)
+            {
+                IReadOnlyList<GameExtra> beside = WhatWasLeftBehind.BesideTheGame(listing, inside[0]);
+
+                if (beside.Count == 0 || asking.AddingThemSeparately(folder, inside, beside.Count))
+                {
+                    foreach (WhatToDo step in From([Path.Combine(folder, inside[0])], asking, isOnAlready))
+                    {
+                        yield return step is WhatToDo.PutItOn(GameFolder game, IReadOnlyList<LeftBehind> asAddOns)
+                            ? new WhatToDo.PutItOn(game with { Own = [.. game.OwnOrNone, .. beside] }, asAddOns)
+                            : step;
+                    }
+
                     continue;
                 }
             }
