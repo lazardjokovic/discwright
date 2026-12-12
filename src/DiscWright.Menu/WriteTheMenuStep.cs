@@ -388,7 +388,13 @@ public sealed class WriteTheMenuStep(
             // label rather than the game's name, because two discs of one set
             // are the same application and a second one should refocus the
             // first rather than opening beside it.
-            "DiscWright." + context.Project.Label,
+            //
+            // A preview's is its own. The disc's menu asks to be the only one
+            // of its name, so with a preview of the same disc open Windows
+            // brought the preview forward and the disc's menu never opened.
+            // xniwo, discwright#98, 12 December 2026: the disc "quit" while
+            // the app showed its preview. Proved on the VM with 2.1.0.
+            (forADisc ? "DiscWright." : "DiscWright.Preview.") + context.Project.Label,
             context.Disc.Number,
             context.Layout.Discs.Count,
 
