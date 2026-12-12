@@ -6,6 +6,16 @@ The way PC games came in a box.
 
 ![A burned Hollow Knight disc in This PC with the game's own icon and name, and a double-click opening its menu in the shape of its frame](docs/the-disc.gif)
 
+## Make the menu yours
+
+Move every part of the disc's menu with the mouse, give it a border it takes its shape from, and rename its buttons where they stand. A check looks at every screen before anything goes on a disc. [More below](#4-arrange-it-if-you-like).
+
+![The Witcher's menu arranged: the heading renamed and made bigger, the background zoomed towards the castle, and Install renamed Begin the hunt](docs/arranging-the-menu.gif)
+
+Keep the whole look as one file, with a still or a moving background, and put it on the next disc in one go.
+
+![Two looks, The Witcher and Hollow Knight, each with a still and a moving background](docs/four-looks.gif)
+
 ## Download
 
 <a href="https://apps.microsoft.com/detail/9NS2FK1N3KKC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="161" height="44" alt="Download from the Microsoft Store"></picture></a>
@@ -61,17 +71,7 @@ An icon (a `.ico`, or any PNG or JPG and DiscWright makes the icon), a backgroun
 
 **The menu is yours to arrange.** The list of buttons sits on the left or the right, so it stays clear of a logo in your picture. Choose the font, or bring a font file of your own, or one installed on your PC, and the colour of the text. Give the main menu a heading of its own, or none, and take the window's frame off if the picture should stand alone. The manual and the extras can be rows in the list or small buttons in the corner, and the music and the menu's own sounds each have a loudness of their own.
 
-With a background, an icon and music, the menu opens looking like the game it holds. Until the game is installed the button says **Install**:
-
-![Hollow Knight is added, given its artwork, and its menu opens with Install over the picture, the list on the left](docs/real-hollow-knight.gif)
-
-On a PC that already has the game, the same disc says **Play**:
-
-![The Witcher is added with its artwork, and its menu opens with Play, because the game is installed on this PC](docs/real-the-witcher.gif)
-
-One tick moves the list to the left, and the small buttons in the corner go to the other side.
-
-![The list of the menu is moved to the left, and the preview follows](docs/menu-list-on-the-left.gif)
+Until the game is installed the menu's button says **Install**. On a PC that already has the game, the same disc says **Play**.
 
 A background can be filled, fitted, stretched or tiled. When it is cropped, drag and zoom to choose the part that is kept.
 
@@ -87,8 +87,6 @@ The menu opens exactly as the disc will show it, before anything is built.
 
 **Arrange the menu...** opens the menu in a page where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
 
-![The Witcher's menu arranged: the heading renamed and made bigger, the background zoomed towards the castle, and Install renamed Begin the hunt](docs/arranging-the-menu.gif)
-
 While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found.
 
 ![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
@@ -96,8 +94,6 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels.
 
 **Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc. The heading, the music and the sounds stay that disc's own.
-
-![Two looks, The Witcher and Hollow Knight, each with a still and a moving background](docs/four-looks.gif)
 
 ### 5. Build it then burn it
 
