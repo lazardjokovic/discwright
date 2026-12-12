@@ -126,11 +126,7 @@ public static class WhatWouldBeMade
         Func<string, long> sizeOf) =>
         new(
             [
-                .. games.SelectMany(game => game.Files.Select(file =>
-                    new PlanFile(
-                        WhereItGoes(games, game, file),
-                        System.IO.Path.Combine(game.Path, file.RelativePath),
-                        file.Bytes))),
+                .. games.SelectMany(game => FilesOf(games, game)),
 
                 // Add-ons travel with their game and are planned beside it, so
                 // they are never cut away onto a disc the game is not on. A
@@ -178,10 +174,7 @@ public static class WhatWouldBeMade
             GameFolder game = games[at];
             string folder = OnTheDisc.FolderFor(at + 1, game, games.Count);
 
-            files.AddRange(game.Files.Select(file => new PlanFile(
-                WhereItGoes(games, game, file),
-                System.IO.Path.Combine(game.Path, file.RelativePath),
-                file.Bytes)));
+            files.AddRange(FilesOf(games, game));
 
             files.AddRange(AddOnsOf(project, games, at).Select(each =>
                 new PlanFile(each.RelativePath, each.Source, each.Bytes)));
@@ -229,11 +222,24 @@ public static class WhatWouldBeMade
         ];
     }
 
-    private static string WhereItGoes(IReadOnlyList<GameFolder> games, GameFolder game, ListedFile file)
+    /// <summary>One game's files, each where it goes on the disc.</summary>
+    /// <remarks>
+    /// The game's folder is worked out once, and every file goes inside it.
+    /// It was worked out again for every file, and working it out reads
+    /// every file of the game, so a folder of n files cost n times n: a
+    /// desktop of 1,000 small files took 0.15 seconds to plan, 4,000 took
+    /// 2.3 and 16,000 took 36, and the plan is made again on every tick and
+    /// every change of setting. xniwo, discwright#98, 12 December 2026: the
+    /// window hung for seconds with hundreds of files on it.
+    /// </remarks>
+    private static IEnumerable<PlanFile> FilesOf(IReadOnlyList<GameFolder> games, GameFolder game)
     {
         string folder = OnTheDisc.FolderFor(games.ToList().IndexOf(game) + 1, game, games.Count);
 
-        return folder.Length == 0 ? file.RelativePath : System.IO.Path.Combine(folder, file.RelativePath);
+        return game.Files.Select(file => new PlanFile(
+            folder.Length == 0 ? file.RelativePath : System.IO.Path.Combine(folder, file.RelativePath),
+            System.IO.Path.Combine(game.Path, file.RelativePath),
+            file.Bytes));
     }
 
     private static IEnumerable<(string RelativePath, string Source, long Bytes)> AddOnsOf(
