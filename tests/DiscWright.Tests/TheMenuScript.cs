@@ -3178,6 +3178,53 @@ public sealed class TheMenuScript : IDisposable
             Ask("hashOutOf('CertUtil: -hashfile command FAILED: 0x80070002')"));
     }
 
+    // xniwo, discwright#98, 12 December 2026: certutil refuses an empty file,
+    // so a perfect disc with an empty note.txt on it said the note was wrong.
+    [Theory]
+    [InlineData("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "true")]
+    [InlineData("E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855", "true")]
+    [InlineData("2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881", "false")]
+    public void An_empty_file_is_right_when_the_list_says_it_was_empty_without_certutil(string listed, string expected)
+    {
+        // What certutil really prints for an empty file, measured: it is not
+        // asked, and what it would have said must not matter.
+        Assert.Equal(
+            expected,
+            Ask($"String(aFileIsAsBurned('{listed}', 0, 'CertUtil: -hashfile command FAILED: 0x800703ee (WIN32: 1006 ERROR_FILE_INVALID)'))"));
+    }
+
+    [Theory]
+    [InlineData("2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881", "true")]
+    [InlineData("0000000000000000000000000000000000000000000000000000000000000000", "false")]
+    public void A_file_with_something_in_it_is_right_when_certutil_gives_the_listed_hash(string listed, string expected)
+    {
+        Assert.Equal(
+            expected,
+            Ask($"String(aFileIsAsBurned('{listed}', 1, 'SHA256 hash of one.txt:\\r\\n2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881\\r\\nCertUtil: -hashfile command completed successfully.'))"));
+    }
+
+    [Fact]
+    public void A_file_certutil_could_not_read_is_wrong_even_when_the_list_says_it_was_empty()
+    {
+        // Only a file that is empty now is taken on the list's word: one
+        // that has something in it but would not hash is still wrong.
+        Assert.Equal(
+            "false",
+            Ask("String(aFileIsAsBurned('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 12, 'CertUtil: -hashfile command FAILED: 0x80070002'))"));
+    }
+
+    [Fact]
+    public void The_check_never_hands_an_empty_file_to_certutil()
+    {
+        // The walk itself needs a disc, so this reads it: the empty file is
+        // settled before any job is started.
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js"));
+        int empty = script.IndexOf("if (here[at].bytes === 0) {", StringComparison.Ordinal);
+        int certutil = script.IndexOf("startAJob(\"certutil -hashfile", StringComparison.Ordinal);
+
+        Assert.True(empty > 0 && certutil > empty, "The check should settle an empty file before it starts certutil.");
+    }
+
     [Fact]
     public void Says_how_far_through_the_disc_the_check_is_and_which_file_it_is_on()
     {
