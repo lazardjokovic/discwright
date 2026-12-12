@@ -115,6 +115,63 @@ public static class WhatWasLeftBehind
     /// it and appear in the checksum list like everything else. A README that
     /// came from beside the installer belongs beside the installer.
     /// </remarks>
+    /// <summary>
+    /// Everything in a folder that is not inside the one game folder in it,
+    /// as that game's own manual and extras: a folder as one extra, each file
+    /// as the manual or an extra by what it looks like.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A GOG download in a folder of its own, with other things beside that
+    /// folder, went on whole as one entry of files named after the outer
+    /// folder, Copy and Play, with the installer as one file among them.
+    /// xniwo, discwright#98, 12 December 2026, with a mock-up of what it should
+    /// be: the game as the entry, and the rest as its extras.
+    /// </para>
+    /// <para>
+    /// Paths are the folder's own, not the game's, because none of it is in
+    /// the game's folder. What would be suggested as an add-on goes on as an
+    /// extra: attaching is a question about a game's installer, and these
+    /// were never beside it.
+    /// </para>
+    /// </remarks>
+    /// <param name="outer">The folder somebody pointed at.</param>
+    /// <param name="gameFolder">The one game folder in it, relative to it.</param>
+    public static IReadOnlyList<GameExtra> BesideTheGame(FolderListing outer, string gameFolder)
+    {
+        string within = gameFolder.TrimEnd('/', (char)92);
+
+        bool InTheGame(ListedFile file) =>
+            file.RelativePath.Length > within.Length
+            && file.RelativePath.StartsWith(within, StringComparison.OrdinalIgnoreCase)
+            && (file.RelativePath[within.Length] == '/' || file.RelativePath[within.Length] == (char)92);
+
+        // The game's files as a game of the outer folder, so everything else
+        // is what was left behind, judged and gathered the way the dialog
+        // judges and gathers it.
+        GameFolder around = new(outer.Path, GameKind.FilesOnly, string.Empty, string.Empty, null,
+            [.. outer.Files.Where(InTheGame)], [], null);
+
+        List<GameExtra> own = [];
+
+        foreach (LeftBehind row in Gathered(In(outer, around)))
+        {
+            own.Add(new GameExtra(
+                System.IO.Path.Combine(outer.Path, row.File.RelativePath),
+                row.Suggested == WhatBecomesOfIt.Manual ? GameExtraKind.Manual : GameExtraKind.Extra,
+                row.File.Bytes,
+                row.Inside?.Count ?? 1));
+
+            own.AddRange((row.Parts ?? []).Select(part => new GameExtra(
+                System.IO.Path.Combine(outer.Path, part.RelativePath),
+                GameExtraKind.Extra,
+                part.Bytes,
+                1)));
+        }
+
+        return own;
+    }
+
     public static GameFolder Taking(GameFolder game, IEnumerable<LeftBehind> chosen) =>
         game with { Files = [.. game.Files, .. chosen.SelectMany(each => each.Inside ?? each.WithItsParts)] };
 

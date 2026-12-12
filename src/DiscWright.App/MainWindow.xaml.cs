@@ -1745,20 +1745,8 @@ public partial class MainWindow : Window
             : game;
 
     private bool AddingThemSeparately(string folder, IReadOnlyList<string> inside, int loose) =>
-        WorthAsking.Ask(
-            this,
-            $"That folder holds {inside.Count} games",
-            $"{System.IO.Path.GetFileName(folder.TrimEnd(System.IO.Path.DirectorySeparatorChar))} "
-                + "is not a game itself, it is where these are kept. Added separately they each get their own "
-                + "entry on the disc and its menu. Added as one, the disc holds a single entry named after the "
-                + "folder, with everything inside it."
-                + (loose == 0
-                    ? string.Empty
-                    : loose == 1
-                        ? " The one file sitting loose in it goes on the disc either way."
-                        : $" The {loose} files sitting loose in it go on the disc either way."),
-            $"Add all {inside.Count} separately",
-            "Add it as one game");
+        TakingFoldersOn.AboutTheGamesInside(folder, inside, loose) is var asked
+        && WorthAsking.Ask(this, asked.Headline, asked.Because, asked.Likely, asked.Other);
 
     /// <summary>
     /// Whether to leave an add-on off and wait for the game it belongs to.
