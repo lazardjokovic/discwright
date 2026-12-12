@@ -48,10 +48,7 @@ public partial class WhatElseIsInThere : Window, INotifyPropertyChanged
 
         // The two lines that follow the ticks follow every tick: the big
         // button greys when nothing is wanted, and the tick-them-all link
-        // greys when there is nothing left for it to tick.
-        // The two lines that follow the ticks follow every tick: the big
-        // button greys when nothing is wanted, and the tick-them-all link
-        // greys when there is nothing left for it to tick.
+        // turns into untick-them-all once there is nothing left to tick.
         foreach (OneOfThem each in Files)
         {
             each.PropertyChanged += (_, what) =>
@@ -59,7 +56,7 @@ public partial class WhatElseIsInThere : Window, INotifyPropertyChanged
                 if (what.PropertyName == nameof(OneOfThem.Wanted))
                 {
                     PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyWanted)));
-                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanTickThemAll)));
+                    PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(TickingThemAllSays)));
                 }
             };
         }
@@ -75,21 +72,23 @@ public partial class WhatElseIsInThere : Window, INotifyPropertyChanged
     /// </summary>
     public bool AnyWanted => Files.Any(one => one.Wanted);
 
-    /// <summary>
-    /// Whether the tick-them-all link has anything left to do.
-    /// </summary>
-    public bool CanTickThemAll => Files.Any(one => !one.Wanted);
+    /// <summary>What the tick-them-all link says, which is what it will do.</summary>
+    public string TickingThemAllSays =>
+        WhatWasLeftBehind.TickingThemAllSays(WhatWasLeftBehind.TickingThemAllTicks(Files.Select(one => one.Wanted)));
 
     /// <summary>
     /// Every row ticked at once, for the person keeping everything: the
     /// patch defaults untick what the installer covers, and an archive
-    /// disc wants it anyway.
+    /// disc wants it anyway. Or every row unticked, once all are, for the
+    /// person who wants three things out of thirty.
     /// </summary>
     private void TickThemAll(object sender, RoutedEventArgs e)
     {
+        bool ticks = WhatWasLeftBehind.TickingThemAllTicks(Files.Select(one => one.Wanted));
+
         foreach (OneOfThem each in Files)
         {
-            each.Wanted = true;
+            each.Wanted = ticks;
         }
     }
 

@@ -210,6 +210,21 @@ public static class WhatWasLeftBehind
         _ => $"Answer the same way for the other {after} games being added"
     };
 
+    /// <summary>
+    /// Whether the link beside the rows ticks them all, which it does while
+    /// any is unticked, or unticks them all, once none is.
+    /// </summary>
+    /// <remarks>
+    /// It only ever ticked, and greyed once everything was ticked. With 36
+    /// things beside a game and three of them wanted, that was 33 unticks by
+    /// hand. xniwo, discwright#98, 12 December 2026. One link that does
+    /// whichever is left to do, rather than two side by side.
+    /// </remarks>
+    public static bool TickingThemAllTicks(IEnumerable<bool> wanted) => wanted.Any(one => !one);
+
+    /// <summary>What that link says, for what it will do.</summary>
+    public static string TickingThemAllSays(bool ticks) => ticks ? "Tick them all" : "Untick them all";
+
     /// <summary>The dialog's headline, counting rows as somebody sees them.</summary>
     public static string Headline(IReadOnlyList<LeftBehind> rows)
     {

@@ -978,11 +978,12 @@ public class TheWindowsMarkup
         Assert.Equal("{Binding AnyWanted}", (string?)takeThem.Attribute("IsEnabled"));
 
         // And the way back from the patch defaults, for the archive disc
-        // that wants everything: one link ticks every row, grey when
-        // there is nothing left for it to tick.
+        // that wants everything: one link ticks every row, and unticks
+        // them all once everything is ticked. Never grey, because there is
+        // always one of the two left to do.
         XElement all = buttons.Single(each => IdOf(each) == "TickThemAll");
-        Assert.Equal("Tick them all", (string?)all.Attribute("Content"));
-        Assert.Equal("{Binding CanTickThemAll}", (string?)all.Attribute("IsEnabled"));
+        Assert.Equal("{Binding TickingThemAllSays}", (string?)all.Attribute("Content"));
+        Assert.Null(all.Attribute("IsEnabled"));
         Assert.Equal("TickThemAll", (string?)all.Attribute("Click"));
 
         // The window hears every tick, or both of those freeze on their
@@ -990,8 +991,9 @@ public class TheWindowsMarkup
         // box in a window.
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
         Assert.Contains("nameof(AnyWanted)", code, StringComparison.Ordinal);
-        Assert.Contains("nameof(CanTickThemAll)", code, StringComparison.Ordinal);
-        Assert.Contains("each.Wanted = true;", code, StringComparison.Ordinal);
+        Assert.Contains("nameof(TickingThemAllSays)", code, StringComparison.Ordinal);
+        Assert.Contains("each.Wanted = ticks;", code, StringComparison.Ordinal);
+        Assert.Contains("bool ticks = WhatWasLeftBehind.TickingThemAllTicks(Files.Select(one => one.Wanted));", code, StringComparison.Ordinal);
     }
 
     [Fact]

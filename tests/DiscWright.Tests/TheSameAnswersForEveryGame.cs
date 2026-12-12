@@ -138,6 +138,19 @@ public sealed class TheSameAnswersForEveryGame
         Assert.Equal(says, WhatWasLeftBehind.TheSameForTheRest(after));
     }
 
+    // xniwo, discwright#98, 12 December 2026: 36 things beside a game and
+    // three wanted was 33 unticks by hand.
+    [Theory]
+    [InlineData(new[] { true, false, true }, true, "Tick them all")]
+    [InlineData(new[] { false, false }, true, "Tick them all")]
+    [InlineData(new[] { true, true, true }, false, "Untick them all")]
+    [InlineData(new[] { true }, false, "Untick them all")]
+    public void The_link_beside_the_rows_ticks_while_any_is_unticked_and_unticks_once_none_is(bool[] wanted, bool ticks, string says)
+    {
+        Assert.Equal(ticks, WhatWasLeftBehind.TickingThemAllTicks(wanted));
+        Assert.Equal(says, WhatWasLeftBehind.TickingThemAllSays(ticks));
+    }
+
     [Fact]
     public void The_dialog_offers_the_tick_and_hands_its_answers_on()
     {
