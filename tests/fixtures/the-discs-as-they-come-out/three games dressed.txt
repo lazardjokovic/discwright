@@ -9,7 +9,7 @@ disc\ARTWORK\cover.png	933	17316b4df5c238a3b734c636b3bb259fc2952eaf2ebb4e7cd648d
 disc\ARTWORK\disc face.png	285	d5fef3dbbdedf946286edc523309b496915eee3746dd62f77484525aefbb79eb
 disc\AUTORUN\design.js	58094	65b126250f30832d92b1844a7aa1f6ea53a489ecc9d939410214957a297a3df7
 disc\AUTORUN\menu.hta	132136	b16ab1a68dd4a54285c95eaa29878a3b6c08b5dd98c2fbab364d519b745dc393
-disc\AUTORUN\menu.js	173594	8b2c875c52f99a30d454ff716e1ae770ebb6ea8c1e444007c99aea0810154c9b
+disc\AUTORUN\menu.js	174860	6d12aa25ffb699df6f6b8effee85a980e7e681347b2f3991b4c33eb57b75ad3e
 disc\AUTORUN\move.wav	208	b534af5ea692b76165dff75a06b7d65ad9fd0b34648e921a293ec46a9a44fed4
 disc\AUTORUN\music.mp3	1027	bf67f609b310a8ff8a17e5c367ba18581714b78213c549f9688ff61dd57692cc
 disc\AUTORUN\press.wav	308	30535c7a3a29c5ee90042ea4693d626a5cb48b244a793c3fccb6db5b7b47c9d4
@@ -17,7 +17,7 @@ disc\Extras\manual.pdf	45	29a9e620bd2495b60dda7b6436800545c73e931b8075e16114cee1
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\THREETALES.ico	372526	510d8b08634154c0035ec4e6b2d4a4ca74ecb01bdf1779a7c492e987b97fea41
 disc\autorun.inf	175	fcceeb285c400ff4663da24db64ac1af6c6b941c161dad64dafab37ea1866800
-disc\checksums.sha256	2001	a6183268c21a58acae62f5d79cea5ef7acaca621ee9a860115ed42ab3efa8a3a
+disc\checksums.sha256	2001	38205dee36be05d9a4e1435ce7ad5acd0779a4b4bfcac9965fdd605674b962a8
 discproject.json	3301	38b9ff713fb6413610ef9da01ca00e4d3638222fb7ed708701aed893f23d660a
 image asked for: disc as THREE TALES.iso, labelled THREE TALES, disc 1 of 1, older file systems off
 --- disc\autorun.inf, in full:

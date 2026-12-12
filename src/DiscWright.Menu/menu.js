@@ -4409,6 +4409,30 @@ function hashOutOf(text) {
     return "";
 }
 
+// The SHA-256 of nothing at all, which every empty file has.
+var THE_HASH_OF_AN_EMPTY_FILE = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+
+// Whether one file on the disc is what the list says it was, given how big
+// it is now and what certutil printed for it.
+//
+// AN EMPTY FILE IS NEVER HANDED TO CERTUTIL. It refuses one outright,
+// "-hashfile command FAILED: 0x800703ee (ERROR_FILE_INVALID)", so it printed
+// no hash and every empty file on every disc was called wrong or missing.
+// xniwo, discwright#98, 12 December 2026: an empty note.txt made a perfect
+// disc say it was damaged. An empty file is right when the list says it was
+// empty, and that needs no reading at all.
+function aFileIsAsBurned(listed, bytes, certutilSaid) {
+    var expected = String(listed || "").toLowerCase();
+
+    if (bytes === 0) {
+        return expected === THE_HASH_OF_AN_EMPTY_FILE;
+    }
+
+    var hash = hashOutOf(certutilSaid);
+
+    return hash.length > 0 && hash.toLowerCase() === expected;
+}
+
 // Which file the check is on, because minutes of a still window is how
 // somebody decides it has hung.
 //
@@ -4497,6 +4521,16 @@ function checkTheDisc(dir, sums, saying, done) {
 
         saying(checkStep(at + 1, here.length, howFar(fileBegan)));
 
+        // Nothing to read, and certutil would refuse it: see aFileIsAsBurned.
+        if (here[at].bytes === 0) {
+            if (!aFileIsAsBurned(here[at].hash, 0, "")) {
+                bad.push(here[at].path);
+            }
+
+            walk(at + 1, bad);
+            return;
+        }
+
         waitForJob(
             startAJob("certutil -hashfile " + setQuote(here[at].full) + " SHA256 > " + setQuote(tmp)),
             function () {
@@ -4513,9 +4547,7 @@ function checkTheDisc(dir, sums, saying, done) {
                     said = "";
                 }
 
-                var hash = hashOutOf(said);
-
-                if (hash.length === 0 || hash.toLowerCase() !== String(here[at].hash).toLowerCase()) {
+                if (!aFileIsAsBurned(here[at].hash, here[at].bytes, said)) {
                     bad.push(here[at].path);
                 }
 
