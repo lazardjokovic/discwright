@@ -27,7 +27,7 @@
 -->
 <Window x:Class="DiscWright.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="clr-namespace:DiscWright.App"
         Title="DiscWright"
         Icon="DiscWright.ico"
         Loaded="ListenForDiscs"
@@ -598,12 +598,12 @@
                                              tick is the installer's. Hidden,
                                              not collapsed, so the name starts
                                              where every other name does. -->
-                                        <CheckBox VerticalAlignment="Center"
+                                        <app:ABoxThatGoesOnOrOff VerticalAlignment="Center"
                                                   Margin="0,0,7,0"
                                                   IsThreeState="{Binding HasThingsInside}"
                                                   IsChecked="{Binding IsOn, Mode=TwoWay}"
                                                   AutomationProperties.Name="{Binding Name}">
-                                            <CheckBox.Style>
+                                            <app:ABoxThatGoesOnOrOff.Style>
                                                 <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding IsOnlyToLookAt}" Value="True">
@@ -611,8 +611,8 @@
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
-                                            </CheckBox.Style>
-                                        </CheckBox>
+                                            </app:ABoxThatGoesOnOrOff.Style>
+                                        </app:ABoxThatGoesOnOrOff>
 
                                         <!-- Narrowed by however far the tree has
                                              already pushed this row in, which

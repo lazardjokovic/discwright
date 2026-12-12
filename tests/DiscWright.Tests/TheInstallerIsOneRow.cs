@@ -422,7 +422,7 @@ public class TheInstallerIsOneRow
 
         // The tick: hidden, not collapsed, so the name starts where every
         // other name does.
-        System.Xml.Linq.XElement tick = Assert.Single(row.Descendants(xaml + "CheckBox"));
+        System.Xml.Linq.XElement tick = Assert.Single(row.Descendants((System.Xml.Linq.XNamespace)"clr-namespace:DiscWright.App" + "ABoxThatGoesOnOrOff"));
         System.Xml.Linq.XElement when = Assert.Single(tick.Descendants(xaml + "DataTrigger"));
 
         Assert.Equal("{Binding IsOnlyToLookAt}", (string?)when.Attribute("Binding"));
