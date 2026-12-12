@@ -25,25 +25,100 @@ public static class WhatWasDropped
     /// </summary>
     /// <param name="dropped">Whatever Windows handed over, files and folders mixed.</param>
     /// <param name="isFolder">Whether a path is a folder, answered by the real disk.</param>
-    public static IReadOnlyList<string> AsFolders(IEnumerable<string> dropped, Func<string, bool> isFolder)
+    public static IReadOnlyList<string> AsFolders(IEnumerable<string> dropped, Func<string, bool> isFolder) =>
+        [.. Read(dropped, isFolder).Select(each => each.Folder)];
+
+    /// <summary>
+    /// The folders a drop names, as <see cref="AsFolders"/> does, each with
+    /// the files in it that were dropped when only those were meant.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>A program means its game; anything else means itself.</strong>
+    /// A setup exe, a bin part of one or the exe that starts a game of files
+    /// all need the folder around them, so they still mean the folder, whole.
+    /// A text file, a picture or a PDF does not. Dragging one note off the
+    /// desktop put the whole desktop on, hundreds of files ticked, and the
+    /// window slowed to a crawl under them. xniwo, discwright#98, 12 December
+    /// 2026. Now the folder still arrives, so the file has somewhere to be
+    /// and everything else in it is one tick away, but only what was dropped
+    /// is ticked.
+    /// </para>
+    /// <para>
+    /// A folder dropped as itself is whole, even when files out of it were
+    /// dropped beside it: the folder is the bigger ask.
+    /// </para>
+    /// </remarks>
+    public static IReadOnlyList<ADroppedFolder> Read(IEnumerable<string> dropped, Func<string, bool> isFolder)
     {
         List<string> folders = [];
         HashSet<string> once = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> whole = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<string>> onlyThese = new(StringComparer.OrdinalIgnoreCase);
 
         foreach (string each in dropped)
         {
-            string folder = isFolder(each)
+            bool aFolder = isFolder(each);
+            string folder = aFolder
                 ? each
                 : Path.GetDirectoryName(each) ?? string.Empty;
 
             // A file with no folder part is a name like "setup.exe" alone,
             // which points nowhere a game could be.
-            if (folder.Length > 0 && once.Add(folder))
+            if (folder.Length == 0)
+            {
+                continue;
+            }
+
+            if (once.Add(folder))
             {
                 folders.Add(folder);
             }
+
+            if (aFolder || MeansItsGame(each))
+            {
+                whole.Add(folder);
+            }
+            else
+            {
+                if (!onlyThese.TryGetValue(folder, out List<string>? files))
+                {
+                    onlyThese[folder] = files = [];
+                }
+
+                files.Add(Path.GetFileName(each));
+            }
         }
 
-        return folders;
+        return
+        [
+            .. folders.Select(folder => new ADroppedFolder(
+                folder,
+                whole.Contains(folder) ? null : onlyThese[folder]))
+        ];
     }
+
+    /// <summary>
+    /// Whether a dropped file is a way of pointing at the game around it:
+    /// something that runs, or a part of a GOG installer.
+    /// </summary>
+    private static bool MeansItsGame(string file)
+    {
+        string name = Path.GetFileName(file);
+
+        return name.StartsWith("setup_", StringComparison.OrdinalIgnoreCase)
+            || Programs.Contains(Path.GetExtension(name));
+    }
+
+    private static readonly HashSet<string> Programs = new(
+        [".exe", ".msi", ".com", ".bat", ".cmd"],
+        StringComparer.OrdinalIgnoreCase);
 }
+
+/// <summary>A folder a drop names.</summary>
+/// <param name="Folder">The folder, as dropped or as the dropped files' own.</param>
+/// <param name="OnlyThese">
+/// The names of the files in it that were dropped, when only they were meant,
+/// or nothing when the folder is meant whole.
+/// </param>
+public sealed record ADroppedFolder(string Folder, IReadOnlyList<string>? OnlyThese);

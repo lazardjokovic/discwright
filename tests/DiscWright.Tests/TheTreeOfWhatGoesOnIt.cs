@@ -276,6 +276,24 @@ public class TheTreeOfWhatGoesOnIt
     }
 
     [Fact]
+    public void A_program_left_off_is_no_longer_what_starts_the_game()
+    {
+        // Unticked, the menu's Play from disc ran a file that was not on
+        // the disc. With nothing left to start it, the disc copies the
+        // folder and opens it instead.
+        ListedFile exe = new("game.exe", 100);
+        ListedFile data = new("data.pak", 100);
+        GameFolder game = new(@"C:\games\Files", GameKind.FilesWithLauncher, "Files", "Files", null, [exe, data], [exe], null);
+        AThingOnTheDisc tree = TheTreeOfWhatGoesOn.For(game, []);
+
+        Assert.Equal([exe], tree.AsChosen(game).LauncherCandidates);
+
+        tree.Inside.Single(each => each.Name == "game.exe").IsOn = false;
+
+        Assert.Empty(tree.AsChosen(game).LauncherCandidates);
+    }
+
+    [Fact]
     public void Taking_a_folder_off_takes_everything_under_it()
     {
         GameFolder game = AGameWithFolders();

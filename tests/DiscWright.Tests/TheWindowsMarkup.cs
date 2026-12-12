@@ -1925,13 +1925,14 @@ public class TheWindowsMarkup
     public void A_drop_walks_the_same_road_as_the_add_button()
     {
         // The one piece of judgement in a drop is WhatWasDropped's, where a
-        // test can hold it. The rest is the shared Add, questions and all,
-        // and a running window takes no drops at all.
+        // test can hold it, and which of the files to tick afterwards is the
+        // adding area's (TakingADrop). The rest is the shared Add, questions
+        // and all, and a running window takes no drops at all.
         string code = File.ReadAllText(
             Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
         Assert.Contains(
-            "Add(WhatWasDropped.AsFolders(dropped, _disk.FolderExists))",
+            "_screen.Adding.TakeTheDrop(WhatWasDropped.Read(dropped, _disk.FolderExists), Add);",
             code, StringComparison.Ordinal);
         Assert.Contains(
             "!_screen.NothingIsRunning || e.Data.GetData(DataFormats.FileDrop)",
