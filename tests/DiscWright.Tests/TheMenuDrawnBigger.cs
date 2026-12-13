@@ -487,7 +487,12 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         {
             string text = File.ReadAllText(Repository.File("src", "DiscWright.Menu", file));
 
-            Assert.DoesNotContain("msTransform", text, StringComparison.Ordinal);
+            // One thing on a disc is turned, and it is a picture somebody
+            // turned: never the page.
+            Assert.Equal(
+                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);" : string.Empty,
+                string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
+            Assert.DoesNotContain("scale(", text, StringComparison.Ordinal);
             Assert.DoesNotContain("arranging.size", text, StringComparison.Ordinal);
             Assert.DoesNotContain("theDeskAt", text, StringComparison.Ordinal);
         }

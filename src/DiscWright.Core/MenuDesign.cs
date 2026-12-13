@@ -113,7 +113,23 @@ public sealed record DesignExit(int Left, int Top, int Width);
 public sealed record DesignList(int Left, int Top, int Width, int Height);
 
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
-public sealed record DesignPicture(string File, int Left, int Top, int Width, int Height);
+/// <param name="File">Its file.</param>
+/// <param name="Left">Where its left edge is.</param>
+/// <param name="Top">Where its top is.</param>
+/// <param name="Width">How wide it is drawn.</param>
+/// <param name="Height">How high.</param>
+/// <param name="Opacity">How solid it is, in hundredths: 100 hides what is under it.</param>
+/// <param name="Turned">How far it is turned, in degrees clockwise.</param>
+/// <param name="FlipAcross">Whether its left and right are changed over.</param>
+/// <param name="FlipDown">Whether its top and bottom are.</param>
+/// <remarks>
+/// The last four since xniwo asked, 12 December 2026, for a picture to be
+/// turned, flipped and made see-through. Each is written only when it is
+/// not as a picture comes, so a design that uses none reads as it always did.
+/// </remarks>
+public sealed record DesignPicture(
+    string File, int Left, int Top, int Width, int Height,
+    int Opacity = 100, int Turned = 0, bool FlipAcross = false, bool FlipDown = false);
 
 /// <summary>
 /// Where the parts of a menu sit and what they wear, when somebody arranged
@@ -372,7 +388,15 @@ public sealed record MenuDesign(
                 (_, _, int width, int height) = OnTheStage(picture.Left, picture.Top, picture.Width, picture.Height, 8, 8);
                 int left = Math.Clamp(picture.Left, -(width / 2), StageWidth - ((width + 1) / 2));
                 int top = Math.Clamp(picture.Top, -(height / 2), StageHeight - ((height + 1) / 2));
-                pictures.Add(new DesignPicture(file, left, top, width, height));
+
+                // Never quite nothing, and turned by less than once round:
+                // wearingWhatAPictureWore in design.js, to the number.
+                pictures.Add(new DesignPicture(
+                    file, left, top, width, height,
+                    Math.Clamp(picture.Opacity, 5, 100),
+                    ((Math.Clamp(picture.Turned, -36000, 36000) % 360) + 360) % 360,
+                    picture.FlipAcross,
+                    picture.FlipDown));
             }
         }
 
@@ -573,7 +597,8 @@ public sealed record MenuDesign(
                 if (each.ValueKind == JsonValueKind.Object && Text(each, "file") is string file)
                 {
                     pictures.Add(new DesignPicture(
-                        file, Whole(each, "left", 0), Whole(each, "top", 0), Whole(each, "width", 100), Whole(each, "height", 100)));
+                        file, Whole(each, "left", 0), Whole(each, "top", 0), Whole(each, "width", 100), Whole(each, "height", 100),
+                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown")));
                 }
             }
         }
@@ -732,6 +757,27 @@ public sealed record MenuDesign(
                 writing.WriteNumber("top", picture.Top);
                 writing.WriteNumber("width", picture.Width);
                 writing.WriteNumber("height", picture.Height);
+
+                if (picture.Opacity != 100)
+                {
+                    writing.WriteNumber("opacity", picture.Opacity);
+                }
+
+                if (picture.Turned != 0)
+                {
+                    writing.WriteNumber("turned", picture.Turned);
+                }
+
+                if (picture.FlipAcross)
+                {
+                    writing.WriteBoolean("flipAcross", true);
+                }
+
+                if (picture.FlipDown)
+                {
+                    writing.WriteBoolean("flipDown", true);
+                }
+
                 writing.WriteEndObject();
             }
 

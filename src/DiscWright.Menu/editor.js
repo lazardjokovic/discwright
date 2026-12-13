@@ -796,7 +796,7 @@ function aPartToKeep(design, kind, at) {
             if (whole || each === at) {
                 picture = tidy.pictures[each];
                 says.pictures = says.pictures || [];
-                says.pictures.push({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height });
+                says.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
                 some = true;
             }
         }
@@ -906,7 +906,7 @@ function aDesignWithAPart(design, said, folder) {
             picture = said.pictures[at];
 
             if (picture && typeof picture === "object") {
-                given.pictures.push({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height });
+                given.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
             }
         }
     }
@@ -2228,7 +2228,10 @@ function edBoxOfPart(part) {
     if (part === "buttons") { return theBoxAround(edButtons()); }
     if (part === "heading") { return theBoxAround(edHeadings()); }
     if (part === "border") { return theDesign().border ? { left: 0, top: 0, width: STAGE_WIDE, height: STAGE_HIGH } : null; }
-    if (part.indexOf("picture") === 0) { return edBoxOf(el(part)); }
+    // Where the design has it, and not where the page drew it: turned, a
+    // picture's own box on the page is the one round its corners, and
+    // dragging that would move and size something it is not.
+    if (part.indexOf("picture") === 0) { return edBoxOfAPicture(Number(part.substring(7))); }
 
     return null;
 }
@@ -2322,6 +2325,12 @@ function edChoose(part) {
     edDrawChosen();
     edDrawTools();
     edSay();
+}
+
+function edBoxOfAPicture(at) {
+    var picture = DESIGN && DESIGN.pictures[at];
+
+    return picture && el("picture" + at) ? { left: picture.left, top: picture.top, width: picture.width, height: picture.height } : null;
 }
 
 function edDrawChosen() {
@@ -2972,7 +2981,7 @@ function edPut(part, box) {
     } else if (part.indexOf("picture") === 0) {
         at = Number(part.substring(7));
         first = design.pictures[at];
-        design.pictures[at] = { file: first.file, left: box.left, top: box.top, width: box.width, height: box.height };
+        design.pictures[at] = wearingWhatAPictureWore({ file: first.file, left: box.left, top: box.top, width: box.width, height: box.height }, first);
     }
 }
 
@@ -4258,6 +4267,10 @@ function edDrawTools() {
             html += "<div class=\"edNote edFile\">" + edFileName(picture.file) + "</div>";
             html += "<div class=\"edRow\">" + edNumber("Left", "picture.left", picture.left) + edNumber("Top", "picture.top", picture.top) + "</div>";
             html += "<div class=\"edRow\">" + edNumber("Width", "picture.width", picture.width) + edNumber("Height", "picture.height", picture.height) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Solid", "picture.opacity", picture.opacity || 100) + edNumber("Turned", "picture.turned", picture.turned || 0) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Turn left", "edTurnPicture(" + at + ", -90)") + edB("Turn right", "edTurnPicture(" + at + ", 90)")
+                + edB("Flip across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Flip down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
+            html += "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>";
             html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
                 + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";
             html += edKeepRow("picture", false, at);
@@ -4492,6 +4505,30 @@ function edTyped(id) {
 
         // Tidied at once, so a number off the stage is put back on it.
         DISC.design = theDesignOf(DISC, true);
+    });
+}
+
+// A picture turned a quarter one way or the other, from wherever it is.
+function edTurnPicture(at, by) {
+    edDo(function (design) {
+        if (design.pictures[at]) {
+            design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;
+        }
+    });
+}
+
+// A picture flipped across or down, or put back: as it is seen, turned or
+// not. A design flips a picture before it turns it, so that Turn right is
+// always clockwise, and flipping one already turned is then the same flip
+// with the turn the other way round. Without that, a picture turned a
+// quarter and flipped across came out upside down instead, seen on the test
+// machine.
+function edFlipPicture(at, which) {
+    edDo(function (design) {
+        if (design.pictures[at]) {
+            design.pictures[at][which] = design.pictures[at][which] !== true;
+            design.pictures[at].turned = aFlipTurnsItBack(design.pictures[at].turned);
+        }
     });
 }
 
