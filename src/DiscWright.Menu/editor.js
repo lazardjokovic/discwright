@@ -152,9 +152,14 @@ function theirSides(others, across) {
 // With a grid as well, a side that no line pulls starts on the grid's
 // nearest line. Its start and not its end, so that a box moved along keeps
 // the same side on the grid and does not hop from one to the other.
-function aBoxMoved(box, dx, dy, snapping, others, grid) {
+//
+// mayHang is a picture: it may hang off an edge so long as its middle stays
+// on the menu, see aPicturesBox.
+function aBoxMoved(box, dx, dy, snapping, others, grid, mayHang) {
     var left = box.left + dx, top = box.top + dy;
     var across = { line: null }, down = { line: null };
+    var offLeft = mayHang ? Math.floor(box.width / 2) : 0, offRight = mayHang ? box.width - Math.ceil(box.width / 2) : 0;
+    var offTop = mayHang ? Math.floor(box.height / 2) : 0, offBottom = mayHang ? box.height - Math.ceil(box.height / 2) : 0;
 
     if (snapping) {
         across = aSidePulled(left, box.width, STAGE_WIDE, theirSides(others, true));
@@ -166,10 +171,10 @@ function aBoxMoved(box, dx, dy, snapping, others, grid) {
     left = Math.round(left);
     top = Math.round(top);
 
-    if (left > STAGE_WIDE - box.width) { left = STAGE_WIDE - box.width; }
-    if (top > STAGE_HIGH - box.height) { top = STAGE_HIGH - box.height; }
-    if (left < 0) { left = 0; }
-    if (top < 0) { top = 0; }
+    if (left > STAGE_WIDE - box.width + offRight) { left = STAGE_WIDE - box.width + offRight; }
+    if (top > STAGE_HIGH - box.height + offBottom) { top = STAGE_HIGH - box.height + offBottom; }
+    if (left < -offLeft) { left = -offLeft; }
+    if (top < -offTop) { top = -offTop; }
 
     return { left: left, top: top, width: box.width, height: box.height, across: across.line, down: down.line };
 }
@@ -183,7 +188,11 @@ function aBoxMoved(box, dx, dy, snapping, others, grid) {
 // onto lines as a moved box is, and onto the grid when one is given: see
 // anEdgePulled. Not a corner that keeps its shape, where a pull one way would
 // be undone by the shape the other.
-function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others, grid) {
+//
+// mayHang is a picture, which may hang off the menu: only the edges the
+// handle pulls are stopped at the stage's, so one hanging off the left is
+// not jumped back onto the menu by a pull at its right.
+function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others, grid, mayHang) {
     var left = box.left, top = box.top, right = box.left + box.width, bottom = box.top + box.height;
     var shape = box.width / box.height, wide, high;
 
@@ -199,10 +208,10 @@ function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, oth
         if (handle.indexOf("s") >= 0) { bottom = anEdgePulled(bottom, STAGE_HIGH, theirSides(others, false), grid); }
     }
 
-    if (left < 0) { left = 0; }
-    if (top < 0) { top = 0; }
-    if (right > STAGE_WIDE) { right = STAGE_WIDE; }
-    if (bottom > STAGE_HIGH) { bottom = STAGE_HIGH; }
+    if (left < 0 && !(mayHang && handle.indexOf("w") < 0)) { left = 0; }
+    if (top < 0 && !(mayHang && handle.indexOf("n") < 0)) { top = 0; }
+    if (right > STAGE_WIDE && !(mayHang && handle.indexOf("e") < 0)) { right = STAGE_WIDE; }
+    if (bottom > STAGE_HIGH && !(mayHang && handle.indexOf("s") < 0)) { bottom = STAGE_HIGH; }
 
     if (right - left < leastWide) {
         if (handle.indexOf("w") >= 0) { left = right - leastWide; } else { right = left + leastWide; }
@@ -2764,7 +2773,7 @@ function edMoved() {
             ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)
             : part === "list"
                 ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)
-                : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid);
+                : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
 
         // The list ends on a whole button, unless Alt is held, which leaves
         // every part exactly where it is put. And it keeps clear of its
@@ -2777,7 +2786,7 @@ function edMoved() {
 
         lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;
     } else {
-        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid);
+        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
 
         if (part === "list") {
             box = aListsBoxClearOfItsBar(box, "");
@@ -3096,7 +3105,7 @@ function edKey() {
         box = edBoxOfPart(part);
 
         if (box) {
-            box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false);
+            box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false, null, 0, part.indexOf("picture") === 0);
             edDo(function () { edPut(part, box); });
             edShowWhatLinesUp(part);
         }

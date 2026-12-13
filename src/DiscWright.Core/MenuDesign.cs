@@ -366,7 +366,12 @@ public sealed record MenuDesign(
 
             if (AFile(picture.File) is string file)
             {
-                (int left, int top, int width, int height) = OnTheStage(picture.Left, picture.Top, picture.Width, picture.Height, 8, 8);
+                // A picture may hang off an edge so long as its middle stays
+                // on the menu: see aPicturesBox in design.js, which this
+                // must agree with to the pixel.
+                (_, _, int width, int height) = OnTheStage(picture.Left, picture.Top, picture.Width, picture.Height, 8, 8);
+                int left = Math.Clamp(picture.Left, -(width / 2), StageWidth - ((width + 1) / 2));
+                int top = Math.Clamp(picture.Top, -(height / 2), StageHeight - ((height + 1) / 2));
                 pictures.Add(new DesignPicture(file, left, top, width, height));
             }
         }
