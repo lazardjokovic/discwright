@@ -876,6 +876,99 @@ function theRulesTheScrollbarsWear(design) {
         + "; scrollbar-highlight-color: " + colour + "; scrollbar-3dlight-color: " + colour + "; scrollbar-darkshadow-color: " + colour + "; }\n";
 }
 
+// The rules that make the rest of the buttons follow the colour a design
+// gave the list's, as the text of a style sheet, or nothing.
+//
+// A design could colour the buttons of the list and nothing else. The one to
+// press next kept the menu's own dark teal and white letters, and the small
+// buttons, the cross and the dash kept their nearly black box, whatever the
+// design: seen on 13 December 2026 on the first light templates, a cream
+// menu with one dark green button and a black square in its corner. The
+// owner wants templates that come with the app, and half of them are light.
+//
+//   the next one   the buttons' colour a step towards its letters, and never
+//                  fainter than 70 in a hundred, with the letters' colour
+//                  for its edge: still the one that stands out
+//   a dead one     its letters and its edge most of the way back to the colour
+//   a small one    the buttons' colour, as much of it as the look's backing
+//                  draws, the edge of the list's buttons, letters that can be
+//                  read on it
+//
+// Letters are the colour taken most of the way to black on a light button and
+// to white on a dark one. Nothing is written for buttons in the colour they
+// come in, which the page already dresses, nor for ones that wear a picture,
+// and a small button with a picture of its own is left to it. The cross stays
+// red under the pointer, by the page's own rule.
+function theRulesTheOtherButtonsFollow(design, drawn) {
+    var buttons = design ? design.buttons : null;
+    var colour = buttons ? aColourOrNothing(buttons.colour) : "";
+    var towards, ink, edge, faint, rules, at, id, icon, share;
+
+    if (!colour || colour === "#122026" || buttons.picture) {
+        return "";
+    }
+
+    towards = howLightAColourIs(colour) >= 128 ? "#000000" : "#FFFFFF";
+    ink = aColourTowards(colour, towards, 82);
+    edge = aColourOrNothing(buttons.edge) || aColourTowards(colour, towards, 35);
+    faint = aColourTowards(colour, towards, 40);
+    share = aNumberWithin(drawn, 0, 100, 85);
+
+    rules = ".btn.next { " + aColourLetThrough(aColourTowards(colour, towards, 14), Math.max(buttons.opacity, 70))
+        + " border-color: " + ink + "; color: " + ink + "; }\n";
+    rules += ".btn.dead { " + aColourLetThrough(colour, Math.min(buttons.opacity, 18))
+        + " border-color: " + aColourTowards(colour, towards, 14) + "; color: " + faint + "; }\n";
+
+    for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+        icon = design.icons ? design.icons[ICONS_OF_A_MENU[at].name] : null;
+
+        if (icon && icon.picture) {
+            continue;
+        }
+
+        id = "#" + ICONS_OF_A_MENU[at].id;
+        rules += id + " { " + (share === 0 ? "" : aColourLetThrough(colour, share) + " ") + "border-color: " + edge + "; color: " + ink + "; }\n";
+        rules += id + ".off, " + id + ".busy, " + id + ".dead { border-color: " + aColourTowards(colour, towards, 14) + "; color: " + faint + "; }\n";
+    }
+
+    if (!(design.icons && design.icons.minimise && design.icons.minimise.picture)) {
+        rules += "#tuck:hover { background: " + aColourTowards(colour, towards, 22) + "; border-color: " + ink + "; color: " + ink + "; }\n";
+    }
+
+    return rules;
+}
+
+// How much of a small button's box the look draws, in parts of a hundred,
+// read from the page's own rule for one: the look's backing is written into
+// the page's style and told to nobody else. 85, as they come, when the rule
+// cannot be read.
+function howMuchOfASmallButtonIsDrawn() {
+    var sheet, rules, at, said, parts;
+
+    try {
+        sheet = document.styleSheets[0];
+        rules = sheet.rules || sheet.cssRules;
+
+        for (at = 0; at < rules.length; at++) {
+            if (String(rules[at].selectorText).toLowerCase() === ".corner") {
+                said = String(rules[at].style.backgroundColor).toLowerCase();
+
+                if (said === "transparent") {
+                    return 0;
+                }
+
+                parts = /rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\s*\)/.exec(said);
+
+                return parts ? Math.round(parseFloat(parts[1]) * 100) : 100;
+            }
+        }
+    } catch (cannotReadTheRules) {
+        return 85;
+    }
+
+    return 85;
+}
+
 // The rules that give a part taken out of the panel the backing it had
 // there, as the text of a style sheet, or nothing.
 //
@@ -1466,7 +1559,8 @@ function wearTheDesign() {
     try {
         if (rules.styleSheet) {
             rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
-                + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN);
+                + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
+                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn());
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

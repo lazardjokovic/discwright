@@ -121,6 +121,151 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("String(theListsBoxOn(null, true))"));
     }
 
+    // ------------------------------------------------ the other buttons
+
+    private const string CreamButtons = "{ height: 38, gap: 9, align: 'left', colour: '#D8C596', opacity: 85, edge: '#7A5A2E' }";
+
+    private string TheOtherButtons(string design, int drawn = 85) =>
+        Ask($"theRulesTheOtherButtonsFollow(theDesignOf({{ design: {design} }}), {drawn}).replace(/\\n/g, '|')");
+
+    [Fact]
+    public void The_button_to_press_next_takes_the_colour_a_design_gave_the_buttons()
+    {
+        // Seen on 13 December 2026 on the first light templates: a cream menu
+        // whose Install stayed dark teal with white letters.
+        string rules = TheOtherButtons($"{{ buttons: {CreamButtons} }}");
+
+        Assert.StartsWith(
+            ".btn.next { background: #BAA981; background: rgba(186, 169, 129, 0.85); border-color: #27231B; color: #27231B; }|",
+            rules,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_button_to_press_next_is_never_fainter_than_seventy_in_a_hundred()
+    {
+        string rules = TheOtherButtons("{ buttons: { height: 38, gap: 9, align: 'left', colour: '#14263E', opacity: 20, edge: '#4E78A8' } }");
+
+        // A dark button goes towards white, and stands out however faint the rest are.
+        Assert.StartsWith(
+            ".btn.next { background: #354459; background: rgba(53, 68, 89, 0.70); border-color: #D5D8DC; color: #D5D8DC; }|",
+            rules,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_button_that_cannot_be_pressed_fades_towards_the_buttons_colour()
+    {
+        Assert.Contains(
+            "|.btn.dead { background: #D8C596; background: rgba(216, 197, 150, 0.18); border-color: #BAA981; color: #82765A; }|",
+            TheOtherButtons($"{{ buttons: {CreamButtons} }}"),
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("mute")]
+    [InlineData("sums")]
+    [InlineData("discManual")]
+    [InlineData("discExtras")]
+    [InlineData("openDisc")]
+    [InlineData("tuck")]
+    [InlineData("shut")]
+    public void Every_small_button_takes_the_buttons_colour_its_edge_and_letters_that_read_on_it(string id)
+    {
+        string rules = TheOtherButtons($"{{ buttons: {CreamButtons} }}");
+
+        Assert.Contains(
+            $"|#{id} {{ background: #D8C596; background: rgba(216, 197, 150, 0.85); border-color: #7A5A2E; color: #27231B; }}|",
+            rules,
+            StringComparison.Ordinal);
+        Assert.Contains($"|#{id}.off, #{id}.busy, #{id}.dead {{ border-color: #BAA981; color: #82765A; }}|", rules, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // As much of the box as the look's backing draws.
+    [InlineData(55, "#shut { background: #D8C596; background: rgba(216, 197, 150, 0.55); border-color: #7A5A2E;")]
+    [InlineData(100, "#shut { background: #D8C596; border-color: #7A5A2E;")]
+    // No box at all stays no box.
+    [InlineData(0, "#shut { border-color: #7A5A2E;")]
+    public void A_small_button_keeps_as_much_of_its_box_as_the_look_draws(int drawn, string rule)
+    {
+        Assert.Contains("|" + rule, TheOtherButtons($"{{ buttons: {CreamButtons} }}", drawn), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Buttons_with_no_edge_give_the_small_ones_an_edge_of_their_own()
+    {
+        Assert.Contains(
+            "|#mute { background: #D8C596; background: rgba(216, 197, 150, 0.85); border-color: #8C8062; color: #27231B; }|",
+            TheOtherButtons("{ buttons: { height: 38, gap: 9, align: 'left', colour: '#D8C596', opacity: 85, edge: 'none' } }"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_dash_goes_darker_under_the_pointer_and_the_cross_is_left_its_red()
+    {
+        string rules = TheOtherButtons($"{{ buttons: {CreamButtons} }}");
+
+        Assert.EndsWith("|#tuck:hover { background: #A89A75; border-color: #27231B; color: #27231B; }|", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#shut:hover", rules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_small_button_with_a_picture_of_its_own_is_left_to_it()
+    {
+        string rules = TheOtherButtons(
+            $"{{ buttons: {CreamButtons}, icons: {{ sound: {{ picture: 'sound.png' }}, minimise: {{ picture: 'dash.png' }} }} }}");
+
+        Assert.DoesNotContain("#mute", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#tuck", rules, StringComparison.Ordinal);
+        Assert.Contains("|#sums { ", rules, StringComparison.Ordinal);
+        Assert.Contains("|#shut { ", rules, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // No design, and one that says nothing of the buttons.
+    [InlineData("null")]
+    [InlineData("{ panel: { left: 490, top: 40, width: 250, height: 400, colour: '#E8D9B0', opacity: 58 } }")]
+    // The colour buttons come in, however it is written: the page dresses those already.
+    [InlineData("{ buttons: { height: 38, gap: 9, align: 'left', colour: '#122026', opacity: 22, edge: '#27353b' } }")]
+    [InlineData("{ buttons: { height: 44, gap: 9, align: 'center', colour: '#122026', opacity: 60, edge: '#FFFFFF' } }")]
+    // Buttons that wear a picture have no colour to follow.
+    [InlineData("{ buttons: { height: 38, gap: 9, align: 'left', picture: 'button.png', colour: '#D8C596', opacity: 85, edge: '#7A5A2E' } }")]
+    public void A_menu_whose_buttons_were_given_no_colour_is_dressed_as_it_always_was(string design)
+    {
+        Assert.Equal("[]", Ask($"'[' + theRulesTheOtherButtonsFollow(theDesignOf({{ design: {design} }}), 85) + ']'"));
+    }
+
+    [Fact]
+    public void The_menu_writes_those_rules_with_the_backing_its_page_draws()
+    {
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+
+        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn());", script, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("rgba(6, 14, 17, 0.85)", "85")]
+    [InlineData("rgba(6, 14, 17, 0.55)", "55")]
+    [InlineData("RGBA(6,14,17,1)", "100")]
+    [InlineData("transparent", "0")]
+    // A solid colour, as an engine with no rgba has it.
+    [InlineData("#060e11", "100")]
+    public void How_much_of_a_small_button_is_drawn_is_read_from_the_pages_own_rule(string colour, string drawn)
+    {
+        Assert.Equal(
+            drawn,
+            Ask("(function () { document = { styleSheets: [{ rules: [{ selectorText: 'BODY', style: { backgroundColor: 'red' } }, "
+                + $"{{ selectorText: '.corner', style: {{ backgroundColor: '{colour}' }} }}] }}] }}; return String(howMuchOfASmallButtonIsDrawn()); }}())"));
+    }
+
+    [Fact]
+    public void A_page_whose_rules_cannot_be_read_has_small_buttons_as_they_come()
+    {
+        Assert.Equal("85", Ask("(function () { document = { styleSheets: [] }; return String(howMuchOfASmallButtonIsDrawn()); }())"));
+        Assert.Equal("85", Ask("(function () { document = { styleSheets: [{ rules: [{ selectorText: 'BODY', style: {} }] }] }; return String(howMuchOfASmallButtonIsDrawn()); }())"));
+    }
+
     // ------------------------------------------------ the lists' scrollbars
 
     [Theory]
@@ -150,7 +295,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
 
-        Assert.Contains("+ theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN);", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)", script, StringComparison.Ordinal);
     }
 
     [Theory]
