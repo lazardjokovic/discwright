@@ -271,13 +271,7 @@ public partial class MainWindow : Window
         // be somebody's afternoon. Anything at all, the same rule Start a new
         // disc keeps: a name typed, a cover chosen and a manual attached are an
         // afternoon too, and this asked only once a game was on the list.
-        if (_screen.HasAnythingOnIt && !WorthAsking.Ask(
-            this,
-            "Replace what is on the window?",
-            "Opening a disc puts its games, its name and its settings here, and takes away what is here now. "
-                + "Nothing on disk is touched either way.",
-            "Open it",
-            "Leave this alone"))
+        if (_screen.HasAnythingOnIt && !Ask(WhatTheWindowAsks.ToReplaceWhatIsHere()))
         {
             return;
         }
@@ -1518,15 +1512,7 @@ public partial class MainWindow : Window
     /// </remarks>
     private void StartANewDisc(object sender, RoutedEventArgs e)
     {
-        if (_screen.HasAnythingOnIt
-            && WorthAsking.Ask(
-                this,
-                "Start a new disc?",
-                "What is on the screen now goes: the games, the name, the artwork and the manual. "
-                    + "Nothing already built or burned is touched. A folder you chose for the discs stays; "
-                    + "one that was only suggested from the game goes with it.",
-                "Keep what is here",
-                "Start a new disc"))
+        if (_screen.HasAnythingOnIt && Ask(WhatTheWindowAsks.ToStartANewDisc()))
         {
             return;
         }
@@ -1615,15 +1601,7 @@ public partial class MainWindow : Window
         {
             Recorder only = could[0];
 
-            return Task.FromResult(WorthAsking.Ask(
-                this,
-                $"Erase the {only.Holding} in {only.Drive}?",
-                "Everything on it goes, and it cannot be got back. A quick erase takes under a minute, and "
-                    + "then the disc can be written to again.",
-                "Leave it alone",
-                "Erase it")
-                ? null
-                : only);
+            return Task.FromResult(Ask(WhatTheWindowAsks.ToErase(only.Holding, only.Drive)) ? null : only);
         }
 
         return Task.FromResult(PickOne.From(
@@ -1667,13 +1645,7 @@ public partial class MainWindow : Window
     /// </para>
     /// </remarks>
     private Task<bool> ShutTheTray(Recorder drive) =>
-        Task.FromResult(_tray.ShutIt(drive) || WorthAsking.Ask(
-            this,
-            $"Push the tray of {drive.Drive} shut",
-            $"The disc is written, and {drive.Drive} has pushed it out so it can be read back properly. "
-                + "This drive cannot pull its own tray in. Once it is shut, every file on the disc is checked.",
-            "The tray is shut",
-            "Do not check it"));
+        Task.FromResult(_tray.ShutIt(drive) || Ask(WhatTheWindowAsks.ToPushTheTrayShut(drive.Drive)));
 
     private void Say(BuiltDiscs made)
     {
@@ -1745,8 +1717,7 @@ public partial class MainWindow : Window
             : game;
 
     private bool AddingThemSeparately(string folder, IReadOnlyList<string> inside, int loose) =>
-        TakingFoldersOn.AboutTheGamesInside(folder, inside, loose) is var asked
-        && WorthAsking.Ask(this, asked.Headline, asked.Because, asked.Likely, asked.Other);
+        Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose));
 
     /// <summary>
     /// Whether to leave an add-on off and wait for the game it belongs to.
@@ -1756,16 +1727,7 @@ public partial class MainWindow : Window
     /// not go on in silence, because on the disc it becomes a game in the menu
     /// and running it does nothing.
     /// </remarks>
-    private bool LeavingItForItsGame(GameFolder game) =>
-        WorthAsking.Ask(
-            this,
-            "That looks like an add-on, not a game",
-            $"{game.Installer?.Name} installs onto a game rather than being one. On a disc of its own it appears "
-                + "in the menu as a game, and running it does nothing, because the game it belongs to is not "
-                + "there. To put it with its game, add the game first, pick it in the list, and press "
-                + "Attach an add-on under the list.",
-            "Leave it for now",
-            "Put it on anyway");
+    private bool LeavingItForItsGame(GameFolder game) => Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name));
 
     private void Explain(Refusal refusal) =>
         MessageBox.Show(

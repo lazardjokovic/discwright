@@ -78,19 +78,19 @@ public class OneGameAndWhatIsBesideIt
     [InlineData(4, "4 other things sit", "those go")]
     public void The_question_for_one_game_names_it_and_counts_what_is_beside_it(int loose, string sits, string goes)
     {
-        TakingFoldersOn.AQuestion asked = TakingFoldersOn.AboutTheGamesInside(@"C:\Various\", ["Duke"], loose);
+        AQuestion asked = TakingFoldersOn.AboutTheGamesInside(@"C:\Various\", ["Duke"], loose);
 
         Assert.Equal("That folder holds one game", asked.Headline);
         Assert.Contains("Various is not a game itself. Duke inside it is, and " + sits + " beside it.", asked.Because, StringComparison.Ordinal);
         Assert.Contains(goes + " on as its extras", asked.Because, StringComparison.Ordinal);
-        Assert.Equal("Add Duke, the rest as its extras", asked.Likely);
-        Assert.Equal("Add it as one game", asked.Other);
+        Assert.Equal("Add Duke, the rest as its extras", asked.TheLikelyOne);
+        Assert.Equal("Add it as one game", asked.TheOtherWay);
     }
 
     [Fact]
     public void The_question_for_several_games_says_what_it_always_said()
     {
-        TakingFoldersOn.AQuestion asked = TakingFoldersOn.AboutTheGamesInside(@"C:\downloads", ["Celeste", "Hades"], 2);
+        AQuestion asked = TakingFoldersOn.AboutTheGamesInside(@"C:\downloads", ["Celeste", "Hades"], 2);
 
         Assert.Equal("That folder holds 2 games", asked.Headline);
         Assert.Equal(
@@ -98,8 +98,8 @@ public class OneGameAndWhatIsBesideIt
                 + "entry on the disc and its menu. Added as one, the disc holds a single entry named after the "
                 + "folder, with everything inside it. The 2 files sitting loose in it go on the disc either way.",
             asked.Because);
-        Assert.Equal("Add all 2 separately", asked.Likely);
-        Assert.Equal("Add it as one game", asked.Other);
+        Assert.Equal("Add all 2 separately", asked.TheLikelyOne);
+        Assert.Equal("Add it as one game", asked.TheOtherWay);
     }
 
     [Fact]
@@ -107,7 +107,6 @@ public class OneGameAndWhatIsBesideIt
     {
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("TakingFoldersOn.AboutTheGamesInside(folder, inside, loose) is var asked", code, StringComparison.Ordinal);
-        Assert.Contains("WorthAsking.Ask(this, asked.Headline, asked.Because, asked.Likely, asked.Other)", code, StringComparison.Ordinal);
+        Assert.Contains("Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose))", code, StringComparison.Ordinal);
     }
 }

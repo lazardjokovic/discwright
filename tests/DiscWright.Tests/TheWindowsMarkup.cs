@@ -1891,9 +1891,7 @@ public class TheWindowsMarkup
 
         // The question that turns an add-on away sends somebody to this
         // link by the words that are on it.
-        string question = code[code.IndexOf("private bool LeavingItForItsGame", StringComparison.Ordinal)..];
-        question = question[..question.IndexOf(");", StringComparison.Ordinal)];
-        string says = string.Concat(question.Split('"').Where((_, at) => at % 2 == 1));
+        string says = WhatTheWindowAsks.AboutAnAddOnOnItsOwn("setup_some_dlc.exe").Because;
 
         Assert.Contains((string?)attach.Attribute("Content") ?? "no words on the link", says, StringComparison.Ordinal);
         Assert.DoesNotContain("attach this to it", says, StringComparison.Ordinal);
