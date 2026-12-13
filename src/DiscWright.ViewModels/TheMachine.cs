@@ -87,4 +87,9 @@ public sealed record TheMachine(
 
     // The fonts installed on this machine, for the menu to wear one of.
     // Null means none are offered, and the file of one's own still is.
-    IInstalledFonts? InstalledFonts = null);
+    IInstalledFonts? InstalledFonts = null,
+
+    // What reads a folder as a game, for finding again a game a project
+    // opened did not find. Null means nothing can be found that way, and a
+    // missing game can only be left off.
+    GameFolderReader? Reader = null);

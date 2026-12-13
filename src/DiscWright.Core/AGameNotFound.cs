@@ -1,0 +1,38 @@
+namespace DiscWright.Core;
+
+/// <summary>
+/// A game a project names whose folder was not there when it was opened,
+/// kept whole, with the add-ons that belonged to it, exactly as the file
+/// had them.
+/// </summary>
+/// <remarks>
+/// <para>
+/// xniwo, on discwright#98, 12 December 2026: a game that has been moved
+/// should stay on the list, in red, with a way to say where it is now.
+/// </para>
+/// <para>
+/// <strong>Kept whole because a save writes it back.</strong> A game that did
+/// not come back used to be only a path in a sentence, so saving the project
+/// wrote it without that game, for good, while the sentence said the saved
+/// file still named it. As the entry it was read from, it goes back into the
+/// file unchanged until somebody finds it or leaves it off.
+/// </para>
+/// </remarks>
+/// <param name="Game">The game's entry, as the file had it.</param>
+/// <param name="AddOns">Its add-ons' entries, as the file had them.</param>
+public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry> AddOns)
+{
+    /// <summary>The name it goes by: the one the file kept, or else its folder's.</summary>
+    public string Name => Game.Name is { Length: > 0 } named
+        ? named
+        : System.IO.Path.GetFileName(Game.Folder.TrimEnd('\\', '/'));
+
+    /// <summary>Where the project left it.</summary>
+    public string Folder => Game.Folder;
+}
+
+/// <summary>A game that was not found, read again from where it is now.</summary>
+/// <param name="Game">The game, read from its new folder, under the name the file kept.</param>
+/// <param name="AddOns">Its add-ons that were found, each belonging to game 0.</param>
+/// <param name="StillGone">What belonged to it and was not found beside it.</param>
+public sealed record AGameFoundAgain(GameFolder Game, IReadOnlyList<AddOn> AddOns, IReadOnlyList<string> StillGone);

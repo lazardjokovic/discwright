@@ -119,7 +119,8 @@ public partial class App : Application
             Blanks: ANoteAboutTheBlanks.ForThisUser(),
             Fonts: new WindowsFonts(),
             StorePage: package is null ? null : ThisCopy.StorePage,
-            InstalledFonts: new WindowsInstalledFonts()));
+            InstalledFonts: new WindowsInstalledFonts(),
+            Reader: reader));
 
         // Everything the window says, as it says it.
         WhatTheLogHears.Listen(screen, log);

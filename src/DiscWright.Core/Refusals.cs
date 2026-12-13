@@ -271,9 +271,17 @@ public static class Refusals
             "The file could not be read as one. " + why);
 
     /// <remarks>
+    /// <para>
     /// Said instead of opening an empty window. A disc whose every game has
     /// moved is still a disc somebody can find the games for, and an empty
     /// window tells them nothing about which ones to look for.
+    /// </para>
+    /// <para>
+    /// Since 13 December 2026 a game that has moved opens as a red row with
+    /// Find it... beside it, which is the window telling them, so this is
+    /// said only when there is not even that: every folder that is still
+    /// there could not be read as a game.
+    /// </para>
     /// </remarks>
     public static Refusal NothingOnThatDiscIsWhereItWas(IReadOnlyList<string> gone) =>
         new("Nothing on that disc is where it was",
@@ -281,6 +289,30 @@ public static class Refusals
                 ? "The one thing it names is not there any more:"
                 : $"None of the {gone.Count} things it names are there any more:")
                 + Environment.NewLine + string.Join(Environment.NewLine, gone.Take(10)));
+
+    /// <remarks>
+    /// Before a build, while a game the project names is still not found.
+    /// A disc built then would be a disc without it, and nobody chose that:
+    /// Leave it off is how somebody does. xniwo offered refusing or building
+    /// with a warning; the owner chose refusing, 12 December 2026.
+    /// </remarks>
+    public static Refusal TheseGamesAreNotFound(IReadOnlyList<string> names) =>
+        new(names.Count == 1
+                ? $"{names[0]} is not where the project left it"
+                : $"{names.Count} games are not where the project left them",
+            (names.Count == 1 ? "" : string.Join(", ", names) + ". ")
+                + "Under the list, Find it... says where "
+                + (names.Count == 1 ? "it is" : "each one is")
+                + " now, and Leave it off makes the disc without "
+                + (names.Count == 1 ? "it." : "that one."));
+
+    /// <remarks>
+    /// Find it... pointed at a folder that is on the list already. Taking it
+    /// would put the same game on the disc twice, which nobody wants.
+    /// </remarks>
+    public static Refusal ThatFolderIsOnTheListAlready(string folder) =>
+        new("That folder is on the list already",
+            $"{folder} is one of the games on this disc. Choose the folder the missing game is in now.");
 
     public static Refusal ThatProjectHasNoGamesInIt() =>
         new("That project has no games in it",
