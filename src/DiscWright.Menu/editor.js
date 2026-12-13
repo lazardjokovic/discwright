@@ -4012,17 +4012,20 @@ function edDrawTools() {
         html += edPartRow("background", "The background", edBackgroundNote());
     }
 
+    // "as shown", where until 2.1.0 these said a part was as it comes: xniwo,
+    // 12 December 2026, read that as something still to arrive. A part nobody
+    // has touched is simply as the menu shows it.
     html += edPartRow("border", "The border", design.border ? "" : "none");
-    html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as it comes");
-    html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as they come");
+    html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as shown");
+    html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as shown");
     html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
     html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
-    html += edPartRow("corner", "The small buttons", design.corner ? "" : "as they come");
+    html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
 
     if (noFrame) {
-        html += edPartRow("windowButtons", "Close and minimise", design.windowButtons ? "" : "as they come");
+        html += edPartRow("windowButtons", "Close and minimise", design.windowButtons ? "" : "as shown");
     }
 
     for (at = 0; at < design.pictures.length; at++) {
@@ -4551,7 +4554,7 @@ function edBackgroundNote() {
     kept = edBackgroundKept();
 
     return Math.abs(kept.zoom - 1) < 0.005 && Math.abs(kept.across - 0.5) < 0.005 && Math.abs(kept.down - 0.5) < 0.005
-        ? "as it comes" : inHundreds(kept.zoom) + "%";
+        ? "as shown" : inHundreds(kept.zoom) + "%";
 }
 
 // The framing in words, under the menu.
