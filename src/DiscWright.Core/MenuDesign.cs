@@ -105,6 +105,14 @@ public sealed record DesignActions(int Left, int Top, int Width, bool Row = fals
 public sealed record DesignExit(int Left, int Top, int Width);
 
 /// <summary>
+/// Where the line the disc talks on was put when it left the panel, and how
+/// wide it is: how far a check has got and what it found, and on a set which
+/// disc is wanted. Under the buttons it lay over whatever had been put down
+/// there (xniwo, 12 December 2026).
+/// </summary>
+public sealed record DesignLine(int Left, int Top, int Width);
+
+/// <summary>
 /// The box the list was given when it left the panel: the games on the main
 /// menu, and Install or Play with a game's add-ons on its own screen. Its
 /// buttons are as wide as the box, and it shows as much as the box is tall
@@ -190,7 +198,8 @@ public sealed record MenuDesign(
     DesignExit? Exit = null,
     DesignList? List = null,
     int HeadingSize = 0,
-    IReadOnlyDictionary<string, string>? Words = null)
+    IReadOnlyDictionary<string, string>? Words = null,
+    DesignLine? Line = null)
 {
     /// <summary>
     /// The words on the menu's own buttons that may be changed, the page's
@@ -252,6 +261,7 @@ public sealed record MenuDesign(
         && Heading == other.Heading
         && Actions == other.Actions
         && Exit == other.Exit
+        && Line == other.Line
         && List == other.List
         && HeadingSize == other.HeadingSize
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -421,7 +431,8 @@ public sealed record MenuDesign(
             TidiedExit(),
             TidiedList(),
             HeadingSize <= 0 ? 0 : Math.Clamp(HeadingSize, HeadingSmallest, HeadingLargest),
-            TidiedWords(Words));
+            TidiedWords(Words),
+            TidiedLine());
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -474,6 +485,19 @@ public sealed record MenuDesign(
         int wide = Math.Clamp(Actions.Width, 60, 400);
 
         return new DesignActions(Math.Clamp(Actions.Left, 0, StageWidth - wide), Math.Clamp(Actions.Top, 0, StageHeight - 30), wide, Actions.Row);
+    }
+
+    // Room for two lines of it above the menu's foot: design.js, to the number.
+    private DesignLine? TidiedLine()
+    {
+        if (Line is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(Line.Width, 120, StageWidth);
+
+        return new DesignLine(Math.Clamp(Line.Left, 0, StageWidth - wide), Math.Clamp(Line.Top, 0, StageHeight - 32), wide);
     }
 
     private DesignExit? TidiedExit()
@@ -630,7 +654,10 @@ public sealed record MenuDesign(
                 ? new DesignList(Whole(l, "left", 0), Whole(l, "top", 0), Whole(l, "width", 196), Whole(l, "height", 200))
                 : null,
             Whole(root, "headingSize", 0),
-            WordsIn(root)).Tidied().OrNothingWhenPlain();
+            WordsIn(root),
+            Part(root, "line") is JsonElement s
+                ? new DesignLine(Whole(s, "left", 0), Whole(s, "top", 0), Whole(s, "width", 260))
+                : null).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -842,6 +869,15 @@ public sealed record MenuDesign(
             writing.WriteNumber("left", Exit.Left);
             writing.WriteNumber("top", Exit.Top);
             writing.WriteNumber("width", Exit.Width);
+            writing.WriteEndObject();
+        }
+
+        if (Line is not null)
+        {
+            writing.WriteStartObject("line");
+            writing.WriteNumber("left", Line.Left);
+            writing.WriteNumber("top", Line.Top);
+            writing.WriteNumber("width", Line.Width);
             writing.WriteEndObject();
         }
 

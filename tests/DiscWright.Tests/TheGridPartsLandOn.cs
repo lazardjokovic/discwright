@@ -529,8 +529,8 @@ public sealed class TheGridPartsLandOn : IDisposable
         Assert.Contains("if (held.goesBack) {\n            theDesign()[held.part] = null;", letGo, StringComparison.Ordinal);
         Assert.True(letGo.IndexOf("theDesign()[held.part] = null;", StringComparison.Ordinal) < letGo.IndexOf("edChanged(held.before);", StringComparison.Ordinal));
 
-        // Only the four that can be taken out of the panel, and each put back as it was.
-        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1 };", Editor, StringComparison.Ordinal);
+        // Only the five that can be taken out of the panel, and each put back as it was.
+        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1 };", Editor, StringComparison.Ordinal);
         Assert.Contains("design[part] = null;\n    wearTheDesign();\n    home = edBoxOfPart(part);\n    design[part] = was;\n    wearTheDesign();", home, StringComparison.Ordinal);
     }
 

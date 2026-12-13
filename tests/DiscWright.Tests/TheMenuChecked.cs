@@ -314,6 +314,23 @@ public sealed class TheMenuChecked : IDisposable
     }
 
     [Fact]
+    public void The_discs_message_lying_over_a_part_or_off_the_menu_is_said_by_name()
+    {
+        // xniwo, 12 December 2026: the check's result lay over a button, and
+        // nothing had said it would.
+        string found = Found(
+            Screen(on: "{ one: 'line', other: 'list' }", off: "{ name: 'line', edge: 'bottom' }"),
+            Nothing);
+
+        // Named as the page names its parts, not as these tests do.
+        const string AsThePageNamesThem = "{ part: edNameInASentence, game: function (i) { return 'Ashes'; }, list: 'Install and Play', lists: 'Install and Play' }";
+        string[] said = Says(found, "'chooser'", AsThePageNamesThem).Split('|');
+
+        Assert.Contains("no Off the bottom edge: the disc's message. [chooser line]", said);
+        Assert.Contains("no On each other: the disc's message and the list. [chooser line]", said);
+    }
+
+    [Fact]
     public void Each_thing_found_has_a_line_of_its_own_and_the_same_thing_on_several_screens_is_said_once()
     {
         string found = Found(
@@ -383,23 +400,24 @@ public sealed class TheMenuChecked : IDisposable
         + " showGame = function (i) { said.push('game ' + i); theScreenShowing = function () { return 'game ' + i; }; };"
         + " wearTheDesign = function () { said.push('worn'); };"
         + " edShowTheSmallButtons = function () {};"
+        + " edShowTheLineWhileItIsChosen = function () { said.push('example'); };"
         + " edCheckThisScreen = function () { said.push('measured'); return theScreenShowing(); };";
 
     // The page's measures, each giving a box named by what it measured.
     private const string Measures =
         " edHeadings = function () { return [{ left: 1, top: 1, width: 1, height: 1 }]; }; theBoxAround = function (b) { return b.length ? { left: 0, top: 0, width: 9, height: b.length } : null; };"
         + " edTheList = function () { return { left: 2, top: 0, width: 1, height: 1 }; }; edActions = function () { return { left: 3, top: 0, width: 1, height: 1 }; };"
-        + " edExit = function () { return { left: 4, top: 0, width: 1, height: 1 }; }; edCornerButtons = function () { return [1, 2]; }; edWindowButtons = function () { return [1, 2, 3]; };"
+        + " edExit = function () { return { left: 4, top: 0, width: 1, height: 1 }; }; edTheLine = function () { return { left: 5, top: 0, width: 1, height: 1 }; }; edCornerButtons = function () { return [1, 2]; }; edWindowButtons = function () { return [1, 2, 3]; };"
         + " el = function (id) { return id; }; edBoxOf = function (id) { return { left: 100, top: 0, width: 1, height: 1, id: id }; };";
 
     [Theory]
-    [InlineData("{}", "", "", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3")]
-    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "", "", "heading:9x1 list:2 actions:3 exit:4 corner:9x2 windowButtons:9x3")]
-    [InlineData("{}", "music: 'music/a.mp3',", "sound,close", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3 icon.sound:mute icon.close:shut")]
+    [InlineData("{}", "", "", "heading:9x1 list:2 actions:3 line:5 corner:9x2 windowButtons:9x3")]
+    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "", "", "heading:9x1 list:2 actions:3 exit:4 line:5 corner:9x2 windowButtons:9x3")]
+    [InlineData("{}", "music: 'music/a.mp3',", "sound,close", "heading:9x1 list:2 actions:3 line:5 corner:9x2 windowButtons:9x3 icon.sound:mute icon.close:shut")]
     // Sound on its own on a disc with no music: not on this disc, so not held
     // against anything, though it may be drawn faded while arranging. Close
     // is the window's, on every disc.
-    [InlineData("{}", "", "sound,close", "heading:9x1 list:2 actions:3 corner:9x2 windowButtons:9x3 icon.close:shut")]
+    [InlineData("{}", "", "sound,close", "heading:9x1 list:2 actions:3 line:5 corner:9x2 windowButtons:9x3 icon.close:shut")]
     public void The_parts_held_against_each_other_are_those_that_can_be_pressed_or_read(string design, string disc, string apart, string parts)
     {
         Assert.Equal(
@@ -429,11 +447,11 @@ public sealed class TheMenuChecked : IDisposable
         "SET = null; DISC = { games: [" + string.Join(", ", Enumerable.Range(0, games).Select(n => "{ name: 'Game " + n + "', runs: ['setup.exe'] }")) + "] };";
 
     [Theory]
-    [InlineData(3, "game 0", 0, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured game 0 worn", "chooserScreen|game 0,game 1,game 2")]
-    [InlineData(3, "game 2", 2, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured game 2 worn", "chooserScreen|game 0,game 1,game 2")]
-    [InlineData(3, "chooserScreen", 1, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured main menu worn", "chooserScreen|game 0,game 1,game 2")]
-    [InlineData(1, "game 0", 0, "game 0 worn measured game 0 worn", "null|game 0")]
-    [InlineData(2, "game 1", 7, "main menu worn measured game 0 worn measured game 1 worn measured game 0 worn", "chooserScreen|game 0,game 1")]
+    [InlineData(3, "game 0", 0, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured game 0 worn example", "chooserScreen|game 0,game 1,game 2")]
+    [InlineData(3, "game 2", 2, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured game 2 worn example", "chooserScreen|game 0,game 1,game 2")]
+    [InlineData(3, "chooserScreen", 1, "main menu worn measured game 0 worn measured game 1 worn measured game 2 worn measured main menu worn example", "chooserScreen|game 0,game 1,game 2")]
+    [InlineData(1, "game 0", 0, "game 0 worn measured game 0 worn example", "null|game 0")]
+    [InlineData(2, "game 1", 7, "main menu worn measured game 0 worn measured game 1 worn measured game 0 worn example", "chooserScreen|game 0,game 1")]
     public void Every_screen_the_disc_has_is_drawn_worn_and_measured_and_the_one_showing_put_back(int games, string showing, int shown, string steps, string found)
     {
         Assert.Equal(
