@@ -121,6 +121,98 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("String(theListsBoxOn(null, true))"));
     }
 
+    // ------------------------------------------------ a picture turned by hand
+
+    // A picture 100 by 60 with its middle at 300, 200.
+    private const string APictureToTurn = "{ left: 250, top: 170, width: 100, height: 60 }";
+
+    [Theory]
+    // Straight up is not turned, and round by the clock from there.
+    [InlineData(300, 100, false, "0")]
+    [InlineData(400, 200, false, "90")]
+    [InlineData(300, 300, false, "180")]
+    [InlineData(200, 200, false, "270")]
+    [InlineData(400, 100, false, "45")]
+    [InlineData(200, 100, false, "315")]
+    // Within four of a fifteenth, it is the fifteenth: 86 and 94 are 90, 33 is 30.
+    [InlineData(400, 193, false, "90")]
+    [InlineData(400, 207, false, "90")]
+    [InlineData(365, 100, false, "30")]
+    // Just short of straight up comes round to 0 and not to 360.
+    [InlineData(295, 100, false, "0")]
+    // Five away is left where it is.
+    [InlineData(400, 191, false, "85")]
+    // Freely, nothing pulls.
+    [InlineData(400, 193, true, "86")]
+    [InlineData(295, 100, true, "357")]
+    // On the middle there is no direction.
+    [InlineData(300, 200, false, "null")]
+    [InlineData(301, 201, true, "null")]
+    public void A_picture_is_turned_to_where_its_handle_is_dragged(int x, int y, bool freely, string turned)
+    {
+        // The owner, 13 December 2026: a handle to drag, beside the quarters
+        // and the number.
+        Assert.Equal(turned, Ask($"String(howFarAPictureIsTurnedTo({APictureToTurn}, {x}, {y}, {(freely ? "true" : "false")}))"));
+    }
+
+    [Theory]
+    // 22 off the top of a picture nobody turned, and round its middle with the turn.
+    [InlineData(APictureToTurn, "0", "300,148")]
+    [InlineData(APictureToTurn, "90", "352,200")]
+    [InlineData(APictureToTurn, "180", "300,252")]
+    [InlineData(APictureToTurn, "270", "248,200")]
+    [InlineData(APictureToTurn, "undefined", "300,148")]
+    // Never off the menu, where it could not be taken hold of.
+    [InlineData("{ left: 250, top: 0, width: 100, height: 60 }", "0", "300,6")]
+    [InlineData("{ left: 700, top: 170, width: 100, height: 60 }", "90", "754,200")]
+    [InlineData("{ left: 250, top: 440, width: 100, height: 60 }", "180", "300,474")]
+    [InlineData("{ left: -40, top: 170, width: 60, height: 60 }", "270", "6,200")]
+    public void The_turning_handle_stands_off_the_picture_and_goes_round_with_it(string box, string turned, string where)
+    {
+        Assert.Equal(where, Ask($"(function () {{ var to = whereTheTurningHandleIs({box}, {turned}, 760, 480); return to.x + ',' + to.y; }}())"));
+    }
+
+    [Fact]
+    public void The_handle_dragged_from_where_it_stands_leaves_the_picture_as_it_is()
+    {
+        // Taken hold of and not moved round, whatever the turn, pulled or not.
+        foreach (int turned in new[] { 0, 15, 45, 90, 137, 180, 222, 270, 300, 345, 359 })
+        {
+            Assert.Equal(
+                turned.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Ask($"(function () {{ var box = {{ left: 200, top: 100, width: 200, height: 200 }}, to = whereTheTurningHandleIs(box, {turned}, 760, 480); return String(howFarAPictureIsTurnedTo(box, to.x, to.y, true)); }}())"));
+        }
+    }
+
+    [Fact]
+    public void The_page_has_a_handle_that_turns_a_picture_and_only_a_picture()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string place = editor[editor.IndexOf("function edPlaceTheTurningHandle(box) {", StringComparison.Ordinal)..];
+        place = place[..place.IndexOf("\n}\n", StringComparison.Ordinal)];
+        string turn = editor[editor.IndexOf("function edTurnThePictureInHand(held, at) {", StringComparison.Ordinal)..];
+        turn = turn[..turn.IndexOf("\n}\n", StringComparison.Ordinal)];
+
+        // A handle like the rest, so a press on it is taken as theirs is.
+        Assert.Contains("<div class=\\\"edHandle\\\" id=\\\"edHturn\\\"", editor, StringComparison.Ordinal);
+        Assert.Contains("    edPlaceTheTurningHandle(box);\n}", editor, StringComparison.Ordinal);
+
+        // Hidden for everything that is not a picture.
+        Assert.Contains("if (arranging.part.indexOf(\"picture\") !== 0) {\n        h.style.display = \"none\";\n        return;\n    }", place, StringComparison.Ordinal);
+        Assert.Contains("to = whereTheTurningHandleIs(box, picture ? picture.turned : 0, STAGE_WIDE, STAGE_HIGH);", place, StringComparison.Ordinal);
+
+        // Dragged, it turns and stretches nothing; Alt turns freely.
+        Assert.Contains("    if (held.handle === \"turn\") {\n        edTurnThePictureInHand(held, at);\n        return;\n    }", editor, StringComparison.Ordinal);
+        Assert.Contains("howFarAPictureIsTurnedTo(held.box, at.x, at.y, window.event.altKey)", turn, StringComparison.Ordinal);
+        Assert.Contains("if (turned === null) {\n        return;\n    }", turn, StringComparison.Ordinal);
+
+        // A picture turned back to upright is written as one never turned.
+        Assert.Contains("if (turned === 0) {\n        delete picture.turned;\n    } else {\n        picture.turned = turned;\n    }", turn, StringComparison.Ordinal);
+
+        // What was said while it turned is not left on the page.
+        Assert.Contains("if (held.handle === \"turn\") {\n            arranging.note = \"\";\n        }", editor, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------ the other buttons
 
     private const string CreamButtons = "{ height: 38, gap: 9, align: 'left', colour: '#D8C596', opacity: 85, edge: '#7A5A2E' }";
