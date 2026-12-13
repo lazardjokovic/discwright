@@ -828,6 +828,54 @@ var AROUND_A_LIST = 22;
 // The room a plate keeps around a heading's words.
 var AROUND_A_HEADING = 12;
 
+// ------------------------------------------------ the lists' scrollbars
+//
+// A list that scrolls has a bar in the panel's own dark colour, written into
+// the page for the panel as it comes. Give the panel another colour and the
+// bar stayed as it was: nearly black, down the side of a cream panel. The
+// owner, 13 December 2026, asked for the bar to be the menu's to dress like
+// the rest. So it wears the panel's colour: the same in its track, a shade
+// off it in the part that slides, and further off again in its arrows,
+// darker on a light panel and lighter on a dark one.
+
+// How light a colour is, from 0 to 255, weighed as the eye weighs it.
+function howLightAColourIs(colour) {
+    var said = aColourOrNothing(colour) || "#000000";
+
+    return Math.round(0.299 * parseInt(said.substring(1, 3), 16) + 0.587 * parseInt(said.substring(3, 5), 16)
+        + 0.114 * parseInt(said.substring(5, 7), 16));
+}
+
+// One colour so many parts in a hundred of the way to another.
+function aColourTowards(from, to, share) {
+    var a = aColourOrNothing(from) || "#000000", b = aColourOrNothing(to) || "#000000";
+    var by = aNumberWithin(share, 0, 100, 0) / 100, at, part, hex = "#";
+
+    for (at = 1; at < 7; at += 2) {
+        part = Math.round(parseInt(a.substring(at, at + 2), 16) * (1 - by) + parseInt(b.substring(at, at + 2), 16) * by);
+        hex += (part < 16 ? "0" : "") + part.toString(16).toUpperCase();
+    }
+
+    return hex;
+}
+
+// The rules a scrolling list's bar wears, or none for a panel in the colour
+// it comes in, whose bar the page already has, and for a panel that does not
+// show at all, which has no colour to follow.
+function theRulesTheScrollbarsWear(design) {
+    var colour = design && design.panel ? aColourOrNothing(design.panel.colour) : "", towards;
+
+    if (!colour || colour === "#060E11" || design.panel.opacity === 0) {
+        return "";
+    }
+
+    towards = howLightAColourIs(colour) >= 128 ? "#000000" : "#FFFFFF";
+
+    return "#gameList, #addOns, #underAll { scrollbar-face-color: " + aColourTowards(colour, towards, 22) + "; scrollbar-track-color: " + colour
+        + "; scrollbar-arrow-color: " + aColourTowards(colour, towards, 62) + "; scrollbar-shadow-color: " + colour
+        + "; scrollbar-highlight-color: " + colour + "; scrollbar-3dlight-color: " + colour + "; scrollbar-darkshadow-color: " + colour + "; }\n";
+}
+
 // The rules that give a part taken out of the panel the backing it had
 // there, as the text of a style sheet, or nothing.
 //
@@ -1418,7 +1466,7 @@ function wearTheDesign() {
     try {
         if (rules.styleSheet) {
             rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
-                + theRulesOfABackingBroughtAlong(DESIGN, sits);
+                + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

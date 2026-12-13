@@ -121,6 +121,60 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("String(theListsBoxOn(null, true))"));
     }
 
+    // ------------------------------------------------ the lists' scrollbars
+
+    [Theory]
+    // A cream panel: the bar is cream, its slider and arrows darker.
+    [InlineData("#E8D9B0", 58, "#gameList, #addOns, #underAll { scrollbar-face-color: #B5A989; scrollbar-track-color: #E8D9B0; scrollbar-arrow-color: #585243; scrollbar-shadow-color: #E8D9B0; scrollbar-highlight-color: #E8D9B0; scrollbar-3dlight-color: #E8D9B0; scrollbar-darkshadow-color: #E8D9B0; }")]
+    // A dark red one: lighter instead.
+    [InlineData("#2B0F14", 100, "#gameList, #addOns, #underAll { scrollbar-face-color: #5A4448; scrollbar-track-color: #2B0F14; scrollbar-arrow-color: #AEA4A6; scrollbar-shadow-color: #2B0F14; scrollbar-highlight-color: #2B0F14; scrollbar-3dlight-color: #2B0F14; scrollbar-darkshadow-color: #2B0F14; }")]
+    // The colour a panel comes in: the page's own bar, and nothing written.
+    [InlineData("#060E11", 58, "")]
+    [InlineData("#060e11", 58, "")]
+    // A panel that does not show has no colour to follow.
+    [InlineData("#E8D9B0", 0, "")]
+    public void A_scrolling_lists_bar_wears_the_panels_colour_when_the_panel_was_given_one(string colour, int opacity, string rules)
+    {
+        // The owner, 13 December 2026: the bar should be the menu's to
+        // dress. It stayed nearly black down the side of a cream panel.
+        Assert.Equal(
+            rules,
+            Ask($"theRulesTheScrollbarsWear(theDesignOf({{ design: {{ panel: {{ left: 490, top: 40, width: 250, height: 400, colour: '{colour}', opacity: {opacity} }} }} }})).replace(/\\n/g, '')"));
+    }
+
+    [Fact]
+    public void A_menu_with_no_panel_of_its_own_keeps_the_bar_the_page_has()
+    {
+        Assert.Equal("[]", Ask("'[' + theRulesTheScrollbarsWear(theDesignOf({ design: { list: { left: 40, top: 60, width: 200, height: 300 } } })) + ']'"));
+        Assert.Equal("[]", Ask("'[' + theRulesTheScrollbarsWear(null) + ']'"));
+
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+
+        Assert.Contains("+ theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN);", script, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("#000000", "0")]
+    [InlineData("#FFFFFF", "255")]
+    [InlineData("#E8D9B0", "217")]
+    [InlineData("#2B0F14", "24")]
+    [InlineData("nonsense", "0")]
+    public void A_colour_is_as_light_as_the_eye_finds_it(string colour, string light)
+    {
+        Assert.Equal(light, Ask($"String(howLightAColourIs('{colour}'))"));
+    }
+
+    [Theory]
+    [InlineData("#000000", "#FFFFFF", 0, "#000000")]
+    [InlineData("#000000", "#FFFFFF", 100, "#FFFFFF")]
+    [InlineData("#000000", "#FFFFFF", 50, "#808080")]
+    [InlineData("#102030", "#000000", 50, "#081018")]
+    [InlineData("#102030", "#FFFFFF", 250, "#FFFFFF")]
+    public void One_colour_goes_part_of_the_way_to_another(string from, string to, int share, string comes)
+    {
+        Assert.Equal(comes, Ask($"aColourTowards('{from}', '{to}', {share})"));
+    }
+
     [Fact]
     public void Each_screen_is_given_the_box_it_has()
     {
