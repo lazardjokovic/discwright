@@ -141,6 +141,8 @@ public class ThereIsRoomForABuild
         // earlier build, and shutting the question is Cancel.
         Assert.Equal("Build anyway", asked.TheLikelyOne);
         Assert.Equal("Cancel", asked.TheOtherWay);
+        // Closing it means the other way; nothing wears red.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)null), (asked.IfClosed, asked.ThrowsSomethingAway));
     }
 
     [Fact]

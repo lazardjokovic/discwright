@@ -85,6 +85,8 @@ public class OneGameAndWhatIsBesideIt
         Assert.Contains(goes + " on as its extras", asked.Because, StringComparison.Ordinal);
         Assert.Equal("Add Duke, the rest as its extras", asked.TheLikelyOne);
         Assert.Equal("Add it as one game", asked.TheOtherWay);
+        // Closing it means the likely one; nothing wears red.
+        Assert.Equal((AnAnswer.TheLikelyOne, (AnAnswer?)null), (asked.IfClosed, asked.ThrowsSomethingAway));
     }
 
     [Fact]

@@ -22,6 +22,15 @@
         FontFamily="{StaticResource Face}"
         AutomationProperties.AutomationId="WorthAsking">
 
+    <!-- Esc closes it, which answers what the question says closing means.
+         It did nothing before, and the cross answered the other way. -->
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="ShutWithoutAnAnswer" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="Close" />
+    </Window.InputBindings>
+
     <StackPanel Margin="24,20,24,18">
         <TextBlock Style="{StaticResource Title}"
                    FontSize="17"
@@ -40,14 +49,20 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <Button Grid.Column="1"
+            <!-- Which wears what is set as the box opens, from the question:
+                 red on an answer that throws something away and plain grey
+                 on the one beside it, or the accent on the likely one when
+                 neither throws anything away. Enter is never the red one. -->
+            <Button x:Name="TheOtherWayButton"
+                    Grid.Column="1"
                     Content="{Binding TheOtherWay}"
                     Style="{StaticResource Ordinary}"
                     Margin="0,0,8,0"
                     Click="TakeTheOtherWay"
                     AutomationProperties.AutomationId="TheOtherWay" />
 
-            <Button Grid.Column="2"
+            <Button x:Name="TheLikelyOneButton"
+                    Grid.Column="2"
                     Content="{Binding TheLikelyOne}"
                     Style="{StaticResource TheButton}"
                     Click="TakeTheLikelyOne"

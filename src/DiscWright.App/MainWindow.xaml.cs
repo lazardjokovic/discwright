@@ -1548,12 +1548,12 @@ public partial class MainWindow : Window
     /// Asks a question the screen worded, and answers true for the likely one.
     /// </summary>
     /// <remarks>
-    /// The words and which answer is the likely one are the screen's, so a
-    /// test can read them. Decided in here, two of these had the accent and
-    /// Enter on the answer that walks away from a half-made set.
+    /// The words, which answer is the likely one, which throws something
+    /// away and what closing it means are all the screen's, so a test can
+    /// read them. Decided in here, two of these had the accent and Enter on
+    /// the answer that walks away from a half-made set.
     /// </remarks>
-    private bool Ask(AQuestion question) =>
-        WorthAsking.Ask(this, question.Headline, question.Because, question.TheLikelyOne, question.TheOtherWay);
+    private bool Ask(AQuestion question) => WorthAsking.Ask(this, question);
 
     /// <summary>
     /// Which image to burn, asked only when there is more than one.

@@ -20,6 +20,8 @@
     <SolidColorBrush x:Key="Quiet" Color="#9AA6AE" />
     <SolidColorBrush x:Key="Accent" Color="#2FA7AF" />
     <SolidColorBrush x:Key="AccentPressed" Color="#3DBAC2" />
+    <SolidColorBrush x:Key="RiskyFill" Color="#C9362E" />
+    <SolidColorBrush x:Key="RiskyFillPressed" Color="#DC5149" />
     <SolidColorBrush x:Key="Page" Color="#1B1F23" />
     <SolidColorBrush x:Key="Panel" Color="#23282D" />
     <SolidColorBrush x:Key="Edge" Color="#3A4147" />

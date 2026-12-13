@@ -1,6 +1,7 @@
 using System.Windows;
 
 using DiscWright.Core;
+using DiscWright.ViewModels;
 
 namespace DiscWright.App;
 
@@ -9,26 +10,36 @@ namespace DiscWright.App;
 /// </summary>
 public partial class WorthAsking : Window
 {
-    private WorthAsking(string headline, string because, string likely, string other)
+    private readonly AQuestion _question;
+
+    private AnAnswer? _answered;
+
+    private WorthAsking(AQuestion question)
     {
-        Headline = headline;
-        Because = because;
-        TheLikelyOne = likely;
-        TheOtherWay = other;
+        _question = question;
 
         InitializeComponent();
         DataContext = this;
+
+        if (question.ThrowsSomethingAway is AnAnswer risky)
+        {
+            bool likelyIsRisky = risky == AnAnswer.TheLikelyOne;
+            TheLikelyOneButton.Style = (Style)FindResource(likelyIsRisky ? "Risky" : "Ordinary");
+            TheOtherWayButton.Style = (Style)FindResource(likelyIsRisky ? "Ordinary" : "Risky");
+            TheLikelyOneButton.IsDefault = !likelyIsRisky;
+            TheOtherWayButton.IsDefault = likelyIsRisky;
+        }
     }
 
-    public string Headline { get; }
+    public string Headline => _question.Headline;
 
-    public string Because { get; }
+    public string Because => _question.Because;
 
-    /// <summary>The answer that is nearly always wanted, so it is the button.</summary>
-    public string TheLikelyOne { get; }
+    /// <summary>The answer that is nearly always wanted.</summary>
+    public string TheLikelyOne => _question.TheLikelyOne;
 
     /// <summary>The other one, which is still perfectly reasonable.</summary>
-    public string TheOtherWay { get; }
+    public string TheOtherWay => _question.TheOtherWay;
 
     /// <summary>Where every question and its answer are written down.</summary>
     /// <remarks>
@@ -39,18 +50,37 @@ public partial class WorthAsking : Window
     internal static IKeepALog Log { get; set; } = new NothingIsLogged();
 
     /// <summary>Asks, and answers true for the likely one.</summary>
-    internal static bool Ask(Window owner, string headline, string because, string likely, string other)
+    /// <remarks>
+    /// Closed with its cross or Alt+F4, or Esc, the answer is the one the
+    /// question says closing means, and the log says it was closed. A box
+    /// closed without an answer used to read as the other way, which on
+    /// Start a new disc cleared the window.
+    /// </remarks>
+    internal static bool Ask(Window owner, AQuestion question)
     {
+        string headline = question.Headline;
         Log.Write($"Asked: {headline}");
 
-        bool likelyOne = new WorthAsking(headline, because, likely, other) { Owner = owner }.ShowDialog() == true;
+        WorthAsking asking = new(question) { Owner = owner };
+        _ = asking.ShowDialog();
+        AnAnswer answer = asking._answered ?? question.IfClosed;
 
-        Log.Write($"Answered: {(likelyOne ? likely : other)}");
+        Log.Write(asking._answered is null
+            ? $"Answered: {question.Words(answer)}, by closing the question"
+            : $"Answered: {question.Words(answer)}");
 
-        return likelyOne;
+        return answer == AnAnswer.TheLikelyOne;
     }
 
-    private void TakeTheLikelyOne(object sender, RoutedEventArgs e) => DialogResult = true;
+    private void TakeTheLikelyOne(object sender, RoutedEventArgs e) => Answer(AnAnswer.TheLikelyOne);
 
-    private void TakeTheOtherWay(object sender, RoutedEventArgs e) => DialogResult = false;
+    private void TakeTheOtherWay(object sender, RoutedEventArgs e) => Answer(AnAnswer.TheOtherWay);
+
+    private void Answer(AnAnswer answer)
+    {
+        _answered = answer;
+        DialogResult = answer == AnAnswer.TheLikelyOne;
+    }
+
+    private void ShutWithoutAnAnswer(object sender, System.Windows.Input.ExecutedRoutedEventArgs e) => Close();
 }

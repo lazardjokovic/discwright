@@ -1143,6 +1143,8 @@ public class TheOrderOfTheGames
         Assert.Contains("an order of your own", asked.Because, StringComparison.Ordinal);
         Assert.Equal("Sort them", asked.TheLikelyOne);
         Assert.Equal("Keep my order", asked.TheOtherWay);
+        // Closing it means the other way; the red answer is the likely one.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)AnAnswer.TheLikelyOne), (asked.IfClosed, asked.ThrowsSomethingAway));
 
         // Asking sorts nothing.
         Assert.Equal(["Alpha", "Gamma", "Beta"], screen.WhatGoesOnIt.Select(each => each.Name));

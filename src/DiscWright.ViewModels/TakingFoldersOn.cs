@@ -120,7 +120,10 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     + " on as its extras. Added as one, the disc holds a single entry named after the folder, "
                     + "with everything inside it.",
                 $"Add {game}, the rest as its extras",
-                "Add it as one game");
+                "Add it as one game")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+            };
         }
 
         return new AQuestion(
@@ -134,7 +137,10 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                         ? " The one file sitting loose in it goes on the disc either way."
                         : $" The {loose} files sitting loose in it go on the disc either way."),
             $"Add all {inside.Count} separately",
-            "Add it as one game");
+            "Add it as one game")
+        {
+            IfClosed = AnAnswer.TheLikelyOne,
+        };
     }
 
     public sealed record TheQuestions(

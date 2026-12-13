@@ -55,12 +55,18 @@ public sealed record TheSameFolderAgain(
                 + "goes on twice. Otherwise the disc stays as it is.",
             "Put it back",
             "Leave it as it is")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+        }
         : new(
             $"{Name} is already on the disc, with {HowMany} things from its folder left off",
             $"The folder holds {Named()} and the disc does not. Putting them back adds exactly those, and "
                 + "nothing goes on twice. Otherwise the disc stays as it is.",
             "Put them back",
-            "Leave it as it is");
+            "Leave it as it is")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+        };
 
     /// <summary>What to say when nothing is missing, which is not a question.</summary>
     public Refusal AlreadyWhole => Refusals.ItIsAlreadyOnTheDisc(Name);

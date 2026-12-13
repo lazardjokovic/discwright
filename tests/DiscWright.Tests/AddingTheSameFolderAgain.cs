@@ -132,6 +132,8 @@ public class AddingTheSameFolderAgain
         Assert.StartsWith("The folder holds patch_1.1.exe and patch_1.3.exe and the disc does not.", question.Because);
         Assert.Equal("Put them back", question.TheLikelyOne);
         Assert.Equal("Leave it as it is", question.TheOtherWay);
+        // Closing it means the other way; nothing wears red.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)null), (question.IfClosed, question.ThrowsSomethingAway));
     }
 
     [Fact]

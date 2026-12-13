@@ -390,7 +390,8 @@ public sealed class KeepingALog : IDisposable
         string asking = File.ReadAllText(Repository.File("src", "DiscWright.App", "WorthAsking.xaml.cs"));
 
         Assert.Contains("Log.Write($\"Asked: {headline}\")", asking, StringComparison.Ordinal);
-        Assert.Contains("Log.Write($\"Answered: {(likelyOne ? likely : other)}\")", asking, StringComparison.Ordinal);
+        Assert.Contains("? $\"Answered: {question.Words(answer)}, by closing the question\"", asking, StringComparison.Ordinal);
+        Assert.Contains(": $\"Answered: {question.Words(answer)}\");", asking, StringComparison.Ordinal);
     }
 
     [Fact]
