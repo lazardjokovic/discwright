@@ -3535,6 +3535,75 @@ public sealed class TheMenuScript : IDisposable
         }
     }
 
+    // A list at 500,100 that is 218 wide and 320 tall, with a bar 17 wide, as
+    // the plain menu's list of nine games measured on the test machine.
+    private const string AListsBox = "{ left: 500, top: 100, right: 718, bottom: 420 }";
+
+    [Theory]
+    [InlineData(710, 405, 17, "1")]   // the arrow at the foot of the bar
+    [InlineData(701, 419, 17, "1")]   // its corner
+    [InlineData(710, 103, 17, "-1")]  // the arrow at its head
+    [InlineData(710, 116, 17, "-1")]
+    [InlineData(710, 117, 17, "0")]   // the track below it, which pages
+    [InlineData(710, 250, 17, "0")]   // the thumb or the track: a drag, not a press of an arrow
+    [InlineData(710, 402, 17, "0")]   // just above the foot's arrow
+    [InlineData(700, 405, 17, "0")]   // the button beside the bar, not the bar
+    [InlineData(718, 405, 17, "0")]   // past the list
+    [InlineData(710, 420, 17, "0")]   // under it
+    [InlineData(710, 405, 0, "0")]    // a list with no bar has no arrows
+    public void A_press_is_on_an_arrow_of_a_lists_bar_only_where_the_arrow_is(int x, int y, int bar, string way)
+    {
+        Assert.Equal(way, Ask($"String(whichArrowIsPressed({x}, {y}, {AListsBox}, {bar}))"));
+    }
+
+    [Fact]
+    public void A_press_of_an_arrow_moves_a_list_one_whole_button_as_the_wheel_does()
+    {
+        // 13 December 2026, nine games on the plain menu: each press of the
+        // bar's arrow moved the list 40 pixels, its buttons 47 apart, and a
+        // press the list refused still scrolled it. So the step is let happen
+        // and finished from where the last one left it.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string start = page[page.IndexOf("function start() {", StringComparison.Ordinal)..];
+
+        Assert.Contains("theArrowsTurnTheListsAButtonAPress();", start, StringComparison.Ordinal);
+
+        string wiring = Function(page, "function theArrowsTurnTheListsAButtonAPress() {");
+        Assert.Contains("for (i = 0; i < THE_LISTS_THAT_SCROLL.length; i++) {", wiring, StringComparison.Ordinal);
+        Assert.Contains("list.onmousedown = (function (it) { return function () { anArrowOfAListWasPressed(it); }; }(list));", wiring, StringComparison.Ordinal);
+        Assert.Contains("list.onscroll = (function (it) { return function () { aListScrolled(it); }; }(list));", wiring, StringComparison.Ordinal);
+
+        string pressed = Function(page, "function anArrowOfAListWasPressed(list) {");
+        Assert.Contains("whichArrowIsPressed(e.clientX, e.clientY, list.getBoundingClientRect(), list.offsetWidth - list.clientWidth)", pressed, StringComparison.Ordinal);
+        Assert.Contains("anArrowHeld = way === 0 ? null :", pressed, StringComparison.Ordinal);
+
+        // Only the press it was told of, only while its steps keep coming,
+        // never its own setting, and from where it last left the list.
+        string scrolled = Function(page, "function aListScrolled(list) {");
+        Assert.Contains("if (!held || held.list !== list || now > held.until) {", scrolled, StringComparison.Ordinal);
+        Assert.Contains("if (list.scrollTop === held.at) {", scrolled, StringComparison.Ordinal);
+        Assert.Contains("to = whereTheWheelLeavesAList(held.at, theStepOfAList(list), list.scrollHeight - list.clientHeight, held.way);", scrolled, StringComparison.Ordinal);
+        Assert.Contains("held.until = now + AN_ARROW_IS_HELD_FOR;", scrolled, StringComparison.Ordinal);
+
+        // And nothing else on the page answers a list's press or scroll.
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, @"\.onscroll\s*="));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(page, @"list\.onmousedown\s*="));
+    }
+
+    [Fact]
+    public void An_arrow_held_is_a_press_until_its_steps_stop_coming()
+    {
+        // Windows repeated a held arrow on the test machine well inside this,
+        // and no mouseup ever came from the bar to say it was let go.
+        Assert.Equal("800", Ask("String(AN_ARROW_IS_HELD_FOR)"));
+    }
+
+    private static string Function(string page, string opening)
+    {
+        string from = page[page.IndexOf(opening, StringComparison.Ordinal)..];
+        return from[..from.IndexOf("\n}", StringComparison.Ordinal)];
+    }
+
     [Theory]
     [InlineData(68, 38, 8, "38")]     // the stone design, 7 December 2026: one and a half games
     [InlineData(84, 38, 8, "84")]     // exactly two
