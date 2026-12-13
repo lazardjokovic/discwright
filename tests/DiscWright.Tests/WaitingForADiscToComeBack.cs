@@ -118,7 +118,7 @@ public class WaitingForADiscToComeBack
         int end = code.IndexOf("private ", start + 10, StringComparison.Ordinal);
         string shutTheTray = code[start..end];
 
-        Assert.Contains("WorthAsking.Ask(", shutTheTray, StringComparison.Ordinal);
+        Assert.Contains("Ask(WhatTheWindowAsks.ToPushTheTrayShut(drive.Drive))", shutTheTray, StringComparison.Ordinal);
         Assert.DoesNotContain("MessageBox", shutTheTray, StringComparison.Ordinal);
 
         // And the window no longer waits for the drive itself, on its own

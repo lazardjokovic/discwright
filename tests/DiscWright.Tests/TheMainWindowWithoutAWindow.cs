@@ -732,7 +732,7 @@ public class TheMainWindowWithoutAWindow
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
         int read = code.IndexOf("Outcome<OpenedProject> read = AProjectFile.Read(", StringComparison.Ordinal);
-        int asked = code.IndexOf("\"Replace what is on the window?\"", StringComparison.Ordinal);
+        int asked = code.IndexOf("WhatTheWindowAsks.ToReplaceWhatIsHere()", StringComparison.Ordinal);
 
         Assert.True(read > 0 && asked > 0, "The open handler is not where this looks for it.");
         Assert.True(
@@ -3439,7 +3439,7 @@ public class TheMainWindowWithoutAWindow
         string handler = code[from..];
         handler = handler[..handler.IndexOf("_screen.OpenThis(", StringComparison.Ordinal)];
 
-        Assert.Contains("_screen.HasAnythingOnIt && !WorthAsking.Ask(", handler, StringComparison.Ordinal);
+        Assert.Contains("_screen.HasAnythingOnIt && !Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())", handler, StringComparison.Ordinal);
         Assert.DoesNotContain("Games.Count > 0 &&", handler, StringComparison.Ordinal);
     }
 

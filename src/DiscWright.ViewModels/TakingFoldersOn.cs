@@ -93,13 +93,6 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// folder and open it. Not asked with fewer than two, so an implementation
     /// does not have to check.
     /// </param>
-    /// <summary>What the question about the games inside a folder says.</summary>
-    /// <param name="Headline">The question's headline.</param>
-    /// <param name="Because">What each answer does.</param>
-    /// <param name="Likely">The button for the answer that is usually right: the games on their own.</param>
-    /// <param name="Other">The button for the folder as one game.</param>
-    public sealed record AQuestion(string Headline, string Because, string Likely, string Other);
-
     /// <summary>
     /// The words of <see cref="TheQuestions.AddingThemSeparately"/>, for one
     /// game inside a folder and for several.
