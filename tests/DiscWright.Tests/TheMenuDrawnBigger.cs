@@ -436,6 +436,83 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid));", keep, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------------ where the page was
+
+    [Theory]
+    // A note an hour old at most, on this screen: there.
+    [InlineData("'300 120 1000000', 1000500", "300 120")]
+    [InlineData("' 0 0 1000000\\r\\n', 1000000", "0 0")]
+    [InlineData("'300 120 1000000', 4600000", "300 120")]
+    // Older than an hour, or from a clock ahead of this one.
+    [InlineData("'300 120 1000000', 4600001", "none")]
+    [InlineData("'300 120 1000001', 1000000", "none")]
+    // Off this screen, or with too little of it left on to take hold of.
+    [InlineData("'-40 120 1000000', 1000500", "none")]
+    [InlineData("'300 -8 1000000', 1000500", "none")]
+    [InlineData("'1720 120 1000000', 1000500", "1720 120")]
+    [InlineData("'1721 120 1000000', 1000500", "none")]
+    [InlineData("'300 1100 1000000', 1000500", "300 1100")]
+    [InlineData("'300 1101 1000000', 1000500", "none")]
+    // Not a note.
+    [InlineData("'', 1000500", "none")]
+    [InlineData("null, 1000500", "none")]
+    [InlineData("'300 120', 1000500", "none")]
+    [InlineData("'300 120 1000000 7', 1000500", "none")]
+    [InlineData("'30.5 120 1000000', 1000500", "none")]
+    [InlineData("'left top now', 1000500", "none")]
+    public void A_page_goes_where_the_note_says_only_when_the_note_makes_sense(string asked, string expected)
+    {
+        // 13 December 2026: a page DiscWright wrote again opened in the
+        // middle of the screen, whatever corner the one before it was in.
+        Assert.Equal(
+            expected,
+            Ask("(function () { var to = whereThePageGoes(" + asked + ", 1920, 1200); return to ? to.left + ' ' + to.top : 'none'; }())"));
+    }
+
+    [Fact]
+    public void Where_a_page_is_is_written_as_it_is_read()
+    {
+        Assert.Equal("301 120 1000000", Ask("whereThePageIsAsWritten(300.6, 119.5, 1000000)"));
+        Assert.Equal(
+            "412 233",
+            Ask("(function () { var to = whereThePageGoes(whereThePageIsAsWritten(412, 233, 5000), 6000, 1920, 1200); return to.left + ' ' + to.top; }())"));
+    }
+
+    [Theory]
+    // The frame put the inside 8 right and 31 down of where it was asked for.
+    [InlineData("{ left: 300, top: 120 }, { left: 308, top: 151 }", "292 89")]
+    // A window with no frame comes out where it was asked for.
+    [InlineData("{ left: 300, top: 120 }, { left: 300, top: 120 }", "300 120")]
+    public void A_window_with_a_frame_is_moved_again_by_as_much_as_the_frame_put_it_out(string asked, string expected)
+    {
+        Assert.Equal(expected, Ask("(function () { var to = whereToMoveAWindowWithAFrame(" + asked + "); return to.left + ' ' + to.top; }())"));
+    }
+
+    [Fact]
+    public void A_page_that_asks_says_where_it_is_and_the_next_page_goes_there_once()
+    {
+        string ask = Between(Editor, "function edAskDiscWright(what) {", "\n}\n");
+        string start = Between(Editor, "function startArranging() {", "\n}\n");
+        string keep = Between(Editor, "function edKeepWhereThePageIs() {", "\n}\n");
+        string go = Between(Editor, "function edGoWhereThePageWas() {", "\n}\n");
+
+        // Only once DiscWright has been asked, and before it is brought forward.
+        Assert.Contains("edKeepWhereThePageIs();\n    edBringDiscWrightForward();", ask, StringComparison.Ordinal);
+        Assert.True(ask.IndexOf("edKeepWhereThePageIs();", StringComparison.Ordinal) > ask.IndexOf("return false;", StringComparison.Ordinal));
+        Assert.Contains("file.Write(whereThePageIsAsWritten(window.screenLeft, window.screenTop, new Date().getTime()));", keep, StringComparison.Ordinal);
+
+        // Last, after the desk is placed, which puts the window in the middle.
+        Assert.EndsWith("edGoWhereThePageWas();", start, StringComparison.Ordinal);
+
+        // Thrown away before it is acted on, so it places one page.
+        Assert.True(go.IndexOf("files.DeleteFile(where);", StringComparison.Ordinal) < go.IndexOf("window.moveTo(", StringComparison.Ordinal));
+        Assert.Contains("to = whereThePageGoes(text, new Date().getTime(), screen.availWidth, screen.availHeight);", go, StringComparison.Ordinal);
+        Assert.Contains("again = whereToMoveAWindowWithAFrame(to, { left: window.screenLeft, top: window.screenTop });", go, StringComparison.Ordinal);
+
+        // Beside the note of the size, in DiscWright's own folder for this person.
+        Assert.Contains("desk.replace(/Arranging\\.txt$/, \"ArrangingAt.txt\")", Editor, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Another_size_chosen_draws_the_part_chosen_again_where_it_now_is()
     {
