@@ -703,6 +703,51 @@ public sealed class TheMenuChecked : IDisposable
         }
     }
 
+    // ------------------------------------------- said on the part, in hand
+
+    [Fact]
+    public void A_part_on_another_or_off_the_menu_is_in_the_way_and_no_other_is()
+    {
+        // xniwo, 12 December 2026: the checks said in a list that a part was
+        // on another, and nothing said so on the part while it was put there.
+        const string Found = "{ on: [{ one: 'heading', other: 'list' }], off: [{ name: 'corner', edge: 'left' }], exitOn: [{ one: 'exit', other: 'actions' }], exitOff: [] }";
+
+        Assert.Equal("true", Ask($"String(isAPartInTheWay('heading', {Found}))"));
+        Assert.Equal("true", Ask($"String(isAPartInTheWay('list', {Found}))"));
+        Assert.Equal("true", Ask($"String(isAPartInTheWay('corner', {Found}))"));
+        Assert.Equal("true", Ask($"String(isAPartInTheWay('exit', {Found}))"));
+        Assert.Equal("true", Ask($"String(isAPartInTheWay('actions', {Found}))"));
+        Assert.Equal("false", Ask($"String(isAPartInTheWay('windowButtons', {Found}))"));
+
+        // The panel and a picture are what the others sit on.
+        Assert.Equal("false", Ask($"String(isAPartInTheWay('panel', {Found}))"));
+        Assert.Equal("false", Ask($"String(isAPartInTheWay('picture0', {Found}))"));
+    }
+
+    [Fact]
+    public void Exit_off_the_menu_is_in_the_way_and_nothing_chosen_or_found_is_not()
+    {
+        Assert.Equal("true", Ask("String(isAPartInTheWay('exit', { on: [], off: [], exitOn: [], exitOff: [{ name: 'exit', edge: 'bottom' }] }))"));
+        Assert.Equal("false", Ask("String(isAPartInTheWay('', { on: [{ one: '', other: 'list' }], off: [] }))"));
+        Assert.Equal("false", Ask("String(isAPartInTheWay('list', null))"));
+        Assert.Equal("false", Ask("String(isAPartInTheWay('list', {}))"));
+    }
+
+    [Fact]
+    public void The_box_round_the_part_in_hand_is_measured_each_time_it_is_drawn_and_turns_red()
+    {
+        string drawn = Between(Editor, "function edDrawChosen() {", "\n}\n");
+        string dressed = Between(Editor, "function edDressChosen() {", "\n}\n");
+        string lines = Between(Editor, "function edDrawLines(lines, others) {", "\n}\n");
+
+        Assert.Contains("arranging.inTheWay = isAPartInTheWay(arranging.part, edCheckThisScreen());\n    edDressChosen();", drawn, StringComparison.Ordinal);
+        Assert.Contains("arranging.linedUp = !!html;\n    edDressChosen();", lines, StringComparison.Ordinal);
+        Assert.Contains("el(\"edChosen\").className = (arranging.linedUp ? \"edLinedUp\" : \"\") + (arranging.inTheWay ? (arranging.linedUp ? \" \" : \"\") + \"edInTheWay\" : \"\");", dressed, StringComparison.Ordinal);
+
+        // In the way is written after lined up, so it wins when a part is both.
+        AssertInOrder(Editor, "\"#edChosen.edLinedUp { border-color: #FF4AD2; }\"", "\"#edChosen.edInTheWay { border: 2px solid #FF5A4A; background: rgba(255, 90, 74, 0.25); }\"", "\"#edChosen.edInTheWay .edHandle { background: #FF5A4A; }\"");
+    }
+
     // -------------------------------------------------------------- helpers
 
     private static void AssertInOrder(string text, params string[] each)

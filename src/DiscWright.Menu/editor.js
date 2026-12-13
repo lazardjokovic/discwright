@@ -1155,6 +1155,40 @@ function whatRunsOffTheMenu(parts, outside) {
     return found;
 }
 
+// Whether the part in hand is in the way where it stands: on another part,
+// or off the menu, by what edCheckThisScreen found on the screen showing.
+// Exit is held against the others by itself, see edCheckThisScreen, and a
+// part the checks do not hold against anything, the panel or a picture, is
+// never in the way.
+//
+// xniwo, 12 December 2026: the checks said afterwards, in a list, that a
+// part had been put on another, and nothing said so on the part while it
+// was being put there. The owner agreed that the box round it should.
+function isAPartInTheWay(part, found) {
+    var on, off, at;
+
+    if (!part || !found) {
+        return false;
+    }
+
+    on = (found.on || []).concat(found.exitOn || []);
+    off = (found.off || []).concat(found.exitOff || []);
+
+    for (at = 0; at < on.length; at++) {
+        if (on[at].one === part || on[at].other === part) {
+            return true;
+        }
+    }
+
+    for (at = 0; at < off.length; at++) {
+        if (off[at].name === part) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // How many pixels of a box are cut away, leaving out a pixel or two all
 // round it, as the edges are left out.
 function howMuchIsCutAway(box, outside) {
@@ -1369,6 +1403,8 @@ function addAProblemOnce(problems, problem, matters) {
 var arranging = {
     part: "",          // which part is chosen: "panel", "buttons", "list", "heading", "corner", "windowButtons", "border", "picture0"...
     held: null,        // a drag in hand
+    linedUp: false,    // the part in hand shares a line with another: see edDrawLines
+    inTheWay: false,   // the part in hand is on another or off the menu: see isAPartInTheWay
     fading: 0,         // the timer that takes away what the keys showed lining up
     undo: [],          // designs as text, oldest first
     redo: [],
@@ -1417,6 +1453,13 @@ function startArranging() {
         + "#edChosen { position: absolute; border: 1px dashed #FFD24A; display: none; box-sizing: border-box; }"
         + ".edHandle { position: absolute; width: 9px; height: 9px; background: #FFD24A; border: 1px solid #23272E; font-size: 1px; }"
         + "#edChosen.edLinedUp { border-color: #FF4AD2; }"
+        // In the way wins over lined up: a part can be both, and being on
+        // another part is the one that stops a disc being right.
+        // Two pixels and a wash of the same red over the part: one red pixel
+        // was lost among the lines of what it was lined up with, seen on the
+        // test machine.
+        + "#edChosen.edInTheWay { border: 2px solid #FF5A4A; background: rgba(255, 90, 74, 0.25); }"
+        + "#edChosen.edInTheWay .edHandle { background: #FF5A4A; }"
         + "#edGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
         // A dark edge either side of each line and round each box: one
         // pixel of the lines' colour alone was lost on a bright picture,
@@ -2281,6 +2324,13 @@ function edDrawChosen() {
         return;
     }
 
+    // Red, and a whole line rather than dashes, while it is on another part
+    // or off the menu: see isAPartInTheWay. Only the screen showing is
+    // measured, which is a few boxes and nothing drawn again, so it keeps up
+    // with a drag.
+    arranging.inTheWay = isAPartInTheWay(arranging.part, edCheckThisScreen());
+    edDressChosen();
+
     chosen.style.left = box.left + "px";
     chosen.style.top = box.top + "px";
     chosen.style.width = box.width + "px";
@@ -2328,7 +2378,14 @@ function edDrawLines(lines, others) {
     }
 
     el("edGuides").innerHTML = html;
-    el("edChosen").className = html ? "edLinedUp" : "";
+    arranging.linedUp = !!html;
+    edDressChosen();
+}
+
+// What the box round the part in hand wears: the lines' colour when it is
+// lined up with something, and red when it is in the way.
+function edDressChosen() {
+    el("edChosen").className = (arranging.linedUp ? "edLinedUp" : "") + (arranging.inTheWay ? (arranging.linedUp ? " " : "") + "edInTheWay" : "");
 }
 
 function edALine(left, top, wide, high) {
