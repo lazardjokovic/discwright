@@ -128,6 +128,15 @@ public static class TheProjectAsJson
                 writing.WriteEndObject();
             }
 
+            // The games opening did not find, after the ones it did and as the
+            // file had them, so a save does not lose them. Before 13 December
+            // 2026 a save after opening wrote the project without them, for
+            // good, while the window said the file still named them.
+            foreach (AGameNotFound missing in project.NotFound)
+            {
+                WriteAsItWas(writing, missing.Game, -1);
+            }
+
             // An add-on is an entry of its own, pointing at the game it
             // belongs to by where that game sits in the list above. By name
             // would bind a patch to the wrong game whenever two folders report
@@ -145,6 +154,16 @@ public static class TheProjectAsJson
                 writing.WriteNull("Manual");
                 writing.WriteNull("Extras");
                 writing.WriteEndObject();
+            }
+
+            // And theirs, pointing at where each game not found sits above:
+            // after every game that was.
+            for (int at = 0; at < project.NotFound.Count; at++)
+            {
+                foreach (ProjectEntry addOn in project.NotFound[at].AddOns)
+                {
+                    WriteAsItWas(writing, addOn, project.Games.Count + at);
+                }
             }
 
             writing.WriteEndArray();
@@ -252,6 +271,44 @@ public static class TheProjectAsJson
         }
 
         return Encoding.UTF8.GetString(into.ToArray());
+    }
+
+    /// <summary>
+    /// An entry written back as it was read, for a game opening did not find
+    /// and its add-ons, so the file names them as it did before.
+    /// </summary>
+    private static void WriteAsItWas(Utf8JsonWriter writing, ProjectEntry entry, int parent)
+    {
+        writing.WriteStartObject();
+        writing.WriteString("Folder", entry.Folder);
+        WriteOrNull(writing, "GameName", entry.Name);
+        WriteOrNull(writing, "MatchName", entry.MatchName);
+        WriteOrNull(writing, "Setup", entry.Installer);
+        writing.WriteString("Kind", entry.IsAnAddOn ? "AddOn" : "Game");
+        writing.WriteString("Source", entry.WasAGogDownload ? "GOG" : "Files");
+        writing.WriteNumber("Parent", parent);
+        writing.WriteNull("Manual");
+        writing.WriteNull("Extras");
+
+        if (!entry.IsAnAddOn)
+        {
+            writing.WriteStartArray("OwnManuals");
+            foreach (GameExtra own in entry.OwnOrNone.Where(own => own.Kind == GameExtraKind.Manual))
+            {
+                writing.WriteStringValue(own.Path);
+            }
+
+            writing.WriteEndArray();
+            writing.WriteStartArray("OwnExtras");
+            foreach (GameExtra own in entry.OwnOrNone.Where(own => own.Kind == GameExtraKind.Extra))
+            {
+                writing.WriteStringValue(own.Path);
+            }
+
+            writing.WriteEndArray();
+        }
+
+        writing.WriteEndObject();
     }
 
     private static void WriteOrNull(Utf8JsonWriter writing, string name, string? value)

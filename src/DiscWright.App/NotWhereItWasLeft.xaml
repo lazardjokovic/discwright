@@ -2,9 +2,11 @@
     What the opened project named that is no longer where it left it,
     discwright#98, under the games list.
 
-    The games that did not come back cannot be rows, so this line is their
-    only trace. It used to be a box, and a box is gone at OK while the games
-    are still gone an hour later.
+    The games not found are red rows, each with Find it... and Leave it off,
+    because xniwo asked on 12 December 2026 that a moved game stay on the
+    window with a way to say where it is now. The disc is not made while any
+    are left. Under the rows, the amber line says whatever else did not come
+    back: a manual, an extra, a folder that is not a game.
 
     A control of its own rather than more of MainWindow.xaml, which is at its
     ceiling, and so that what is said about a project opened again sits in
@@ -13,18 +15,73 @@
 <UserControl x:Class="DiscWright.App.NotWhereItWasLeft"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <DockPanel Margin="0,2,0,0"
-               Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
-        <Button DockPanel.Dock="Right"
-                Style="{StaticResource PutAside}"
-                Tag="WhatDidNotComeBack"
-                Click="PutTheNoticeAside"
-                ToolTip="Hide this until it says something else"
-                AutomationProperties.Name="Hide this until it says something else"
-                AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
-        <TextBlock TextWrapping="Wrap"
-                   Foreground="{DynamicResource WorryInk}"
-                   Text="{Binding Reopening.WhatDidNotComeBack}"
-                   AutomationProperties.AutomationId="WhatDidNotComeBack" />
-    </DockPanel>
+    <StackPanel>
+        <!-- Dead while anything runs, as the links under the list are: a
+             game found mid-build would join a disc already being made. -->
+        <Border Margin="0,4,0,0"
+                Padding="10,6,10,8"
+                BorderThickness="1"
+                CornerRadius="4"
+                BorderBrush="{DynamicResource RefusalInk}"
+                Visibility="{Binding Reopening.AnyNotFound, Converter={StaticResource WhenSo}}"
+                IsEnabled="{Binding NothingIsRunning}"
+                AutomationProperties.AutomationId="GamesNotFound">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource RefusalInk}"
+                           Text="Not where the project left them. The disc is made once each one is found or left off." />
+                <ItemsControl ItemsSource="{Binding Reopening.NotFound}"
+                              AutomationProperties.AutomationId="TheGamesNotFound">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,6,0,0">
+                                <StackPanel DockPanel.Dock="Right"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Margin="12,0,0,0">
+                                    <Button Content="Find it..."
+                                            Style="{StaticResource AsALink}"
+                                            ToolTip="Choose the folder it is in now. It is read again there and goes back on the list."
+                                            Click="FindIt"
+                                            AutomationProperties.AutomationId="FindIt" />
+                                    <TextBlock Style="{StaticResource Aside}" Text="·" Margin="6,0" />
+                                    <Button Content="Leave it off"
+                                            Style="{StaticResource AsALink}"
+                                            ToolTip="Make the disc without it. Saving the project after this no longer names it."
+                                            Click="LeaveItOff"
+                                            AutomationProperties.AutomationId="LeaveItOff" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Foreground="{DynamicResource RefusalInk}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Name}"
+                                               AutomationProperties.AutomationId="NotFoundName" />
+                                    <TextBlock Style="{StaticResource Aside}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Folder}"
+                                               ToolTip="{Binding Folder}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <DockPanel Margin="0,2,0,0"
+                   Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource PutAside}"
+                    Tag="WhatDidNotComeBack"
+                    Click="PutTheNoticeAside"
+                    ToolTip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding Reopening.WhatDidNotComeBack}"
+                       AutomationProperties.AutomationId="WhatDidNotComeBack" />
+        </DockPanel>
+    </StackPanel>
 </UserControl>

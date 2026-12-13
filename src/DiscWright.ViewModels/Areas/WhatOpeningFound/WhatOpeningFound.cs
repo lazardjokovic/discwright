@@ -1,56 +1,120 @@
-﻿using System.ComponentModel;
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
 using DiscWright.Core;
 
 namespace DiscWright.ViewModels.Areas;
 
 /// <summary>
-/// What a project opened again named that did not come back: the amber line
-/// under the list.
+/// What a project opened again named that did not come back: the games not
+/// found, each a red row under the list with Find it... and Leave it off, and
+/// the amber line about anything else.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <strong>What it is for.</strong> Asked for in discwright#98, about files
 /// "more prone to being moved around": being told, after loading a project,
-/// that something it lists is missing. The news used to arrive in a box, and
-/// a box is gone at OK while the games are still gone an hour later.
+/// that something it lists is missing. Then xniwo, 12 December 2026: keep a
+/// game that has moved on the window, in red, with a way to say where it is
+/// now, and do not build until that is settled. The owner chose a panel under
+/// the list and refusing the build, the same day.
 /// </para>
 /// <para>
-/// <strong>What it owns.</strong> The line about what did not come back, and
-/// when it is said and forgotten.
+/// <strong>What it owns.</strong> The games not found, finding one again or
+/// leaving it off, the refusal to build while any are left, and the line
+/// about the rest of what did not come back.
 /// </para>
 /// <para>
 /// <strong>What it reads.</strong> What opening the project found, handed to
-/// it by the screen as it opens one.
+/// it by the screen as it opens one; the games on the disc, which a game
+/// found again joins; and the reader and the disk, to read it there.
 /// </para>
 /// <para>
-/// <strong>What it never does.</strong> It never opens a project and never
-/// puts anything on the disc: opening sets the whole screen and stays with
-/// it. It only says, and the screen says when.
+/// <strong>What it never does.</strong> It never opens a project, and never
+/// builds or saves: the save asks it which games to write back, and the
+/// build asks it whether any are left. A game found again goes at the end of
+/// the list, and the screen says what that changed.
 /// </para>
 /// <para>
-/// Taken out of <c>MakeADisc</c> on 13 December 2026, moved as it was with
-/// nothing it does changed, ahead of xniwo's ask of 12 December: a game that
-/// did not come back kept, in red, with a way to find it.
+/// Taken out of <c>MakeADisc</c> on 13 December 2026, moved first with
+/// nothing it did changed, then given the games not found.
 /// </para>
 /// </remarks>
 public sealed class WhatOpeningFound : INotifyPropertyChanged
 {
+    private readonly TheGamesOnIt _onIt;
+    private readonly TheWork _work;
+    private readonly GameFolderReader? _reader;
+    private readonly IFileSystem _disk;
+    private readonly Func<string, long> _howBigIs;
+    private readonly Action _takeTheTicks;
+    private readonly Action<GameFolder> _arrived;
     private readonly Action<string> _said;
+    private readonly Action _whatChanged;
 
-    /// <summary>Reopening, handed where to say that its line changed.</summary>
+    /// <summary>What did not come back, for the line about it.</summary>
+    private Reopened? _back;
+
+    /// <summary>What belonged to a game found again and was not beside it.</summary>
+    private readonly List<string> _stillGone = [];
+
+    /// <summary>Reopening, handed the games on the disc and what it reads them with.</summary>
+    /// <param name="onIt">The games on the disc, which a game found again joins.</param>
+    /// <param name="work">Where a refusal to read a folder is said.</param>
+    /// <param name="reader">Reads a folder as a game; none means nothing can be found again.</param>
+    /// <param name="disk">Where the folders are.</param>
+    /// <param name="howBigIs">The size of a file, for an add-on.</param>
+    /// <param name="takeTheTicks">Makes the ticks the answer again, for a game's new branch.</param>
+    /// <param name="arrived">A game has joined, which may name the disc.</param>
     /// <param name="said">Told the name of what changed, so the amber lines look again.</param>
-    internal WhatOpeningFound(Action<string> said) => _said = said;
+    /// <param name="whatChanged">The games on the disc changed.</param>
+    internal WhatOpeningFound(
+        TheGamesOnIt onIt,
+        TheWork work,
+        GameFolderReader? reader,
+        IFileSystem disk,
+        Func<string, long> howBigIs,
+        Action takeTheTicks,
+        Action<GameFolder> arrived,
+        Action<string> said,
+        Action whatChanged)
+    {
+        _onIt = onIt;
+        _work = work;
+        _reader = reader;
+        _disk = disk;
+        _howBigIs = howBigIs;
+        _takeTheTicks = takeTheTicks;
+        _arrived = arrived;
+        _said = said;
+        _whatChanged = whatChanged;
+    }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>
-    /// What the last opened project named that could not be brought back, or
-    /// nothing, because everything came back or nothing was opened.
+    /// The games the last opened project named and did not find, each still
+    /// waiting to be found or left off.
+    /// </summary>
+    /// <remarks>
+    /// Kept whole, so that a save writes them back. Before they were kept, a
+    /// save after opening wrote the project without them, for good, while
+    /// the line under the list said the saved file still named them.
+    /// </remarks>
+    public ObservableCollection<AGameNotFound> NotFound { get; } = [];
+
+    /// <summary>Whether any game is still not found, for the red panel.</summary>
+    public bool AnyNotFound => NotFound.Count > 0;
+
+    /// <summary>
+    /// What the last opened project named that could not be brought back,
+    /// apart from the games in red, or nothing.
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The games that did not come back are the one part of a project that
-    /// cannot sit on the window as rows, so this line is their only trace.
+    /// A manual or an extra of a game that came back, a folder that is there
+    /// and is not a game, and whatever a game found again did not have beside
+    /// it. The games not found have their own rows, so they are not said
+    /// twice.
     /// </para>
     /// <para>
     /// It stays through builds, because a disc built while something is
@@ -64,38 +128,190 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// <summary>What opening a project found, said.</summary>
     internal void TakeTheNewsOf(Reopened back)
     {
-        WhatDidNotComeBack = TheNewsAbout(back);
-        TellWhatDidNotComeBack();
+        _back = back;
+        _stillGone.Clear();
+        NotFound.Clear();
+
+        foreach (AGameNotFound missing in back.NotFound)
+        {
+            NotFound.Add(missing);
+        }
+
+        SayItAgain();
     }
 
-    /// <summary>The line gone, for a new disc. Said with the rest, by <see cref="TellWhatDidNotComeBack"/>.</summary>
-    internal void Forget() => WhatDidNotComeBack = null;
+    /// <summary>The line and the rows gone, for a new disc. Said with the rest, by <see cref="TellWhatDidNotComeBack"/>.</summary>
+    internal void Forget()
+    {
+        _back = null;
+        _stillGone.Clear();
+        NotFound.Clear();
+        WhatDidNotComeBack = null;
+    }
 
     internal void TellWhatDidNotComeBack()
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WhatDidNotComeBack)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyNotFound)));
         _said(nameof(WhatDidNotComeBack));
     }
 
-    /// <summary>The line about it, or nothing when it all came back.</summary>
-    private static string? TheNewsAbout(Reopened back)
+    /// <summary>
+    /// Why a build cannot start yet, naming the games not found, or nothing.
+    /// </summary>
+    /// <remarks>
+    /// A disc built now would be a disc without them, and nobody chose that.
+    /// Leave it off is how somebody does. Saving is never refused for it: a
+    /// save writes them back.
+    /// </remarks>
+    public Refusal? AGameIsNotFound() =>
+        NotFound.Count == 0 ? null : Refusals.TheseGamesAreNotFound([.. NotFound.Select(each => each.Name)]);
+
+    /// <summary>
+    /// Takes a game off the not found, so the disc is made without it and a
+    /// save no longer names it.
+    /// </summary>
+    public void LeaveItOff(AGameNotFound missing)
     {
-        if (back.WholeAgain)
+        Refusal? before = AGameIsNotFound();
+
+        if (!NotFound.Remove(missing))
+        {
+            return;
+        }
+
+        AnswerTheRefusal(before);
+        SayItAgain();
+        _whatChanged();
+    }
+
+    /// <summary>
+    /// Reads the game from the folder somebody says it is in now, and puts it
+    /// on the disc under the name the project kept, with its own manual,
+    /// extras and add-ons.
+    /// </summary>
+    /// <returns>
+    /// Why it was not taken from there, for the window to say in a box as it
+    /// does for a game added that cannot be read; or nothing, when it was
+    /// taken, or there is nothing to find it with.
+    /// </returns>
+    /// <remarks>
+    /// <para>
+    /// At the end of the list, where a game added goes: the arrows put it
+    /// back in its place. Putting it back where it was would mean moving
+    /// every add-on of every game after it, for an order one press restores.
+    /// </para>
+    /// <para>
+    /// The same folder already on the list is refused rather than taken
+    /// twice, as adding it again would be.
+    /// </para>
+    /// </remarks>
+    public Refusal? FindIt(AGameNotFound missing, string folder)
+    {
+        if (_reader is null || !NotFound.Contains(missing))
+        {
+            return null;
+        }
+
+        if (_onIt.Games.Any(game => string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase)))
+        {
+            return Refusals.ThatFolderIsOnTheListAlready(folder);
+        }
+
+        Refusal? before = AGameIsNotFound();
+
+        switch (ReopenAProject.FoundAgain(missing, folder, _reader, _disk, _howBigIs))
+        {
+            case Outcome<AGameFoundAgain>.No refused:
+                return refused.Refusal;
+
+            case Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found):
+                int at = _onIt.Games.Count;
+                _onIt.Games.Add(found.Game);
+                _onIt.AsFound.Add(found.Game);
+
+                foreach (AddOn addOn in found.AddOns)
+                {
+                    AddOn here = addOn with { BelongsTo = at };
+                    _onIt.AddOns.Add(here);
+                    _onIt.AddOnsAsFound.Add(here);
+                }
+
+                _onIt.Tree.Add(TheTreeOfWhatGoesOn.For(
+                    found.Game,
+                    _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+                    _takeTheTicks));
+
+                NotFound.Remove(missing);
+                _stillGone.AddRange(found.StillGone);
+
+                AnswerTheRefusal(before);
+                _arrived(found.Game);
+                SayItAgain();
+                _whatChanged();
+                return null;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// The build's refusal over the games not found, said again for the ones
+    /// still left, or gone once there are none. Only when it is the line
+    /// showing: anything else somebody was told stays.
+    /// </summary>
+    private void AnswerTheRefusal(Refusal? before)
+    {
+        if (before is not null
+            && _work.ItWentWrong is Refusal showing
+            && showing.Headline == before.Headline
+            && showing.Because == before.Because)
+        {
+            Say(AGameIsNotFound());
+        }
+    }
+
+    private void Say(Refusal? refusal)
+    {
+        _work.ItWentWrong = refusal;
+        _work.Tell(nameof(TheWork.ItWentWrong));
+    }
+
+    /// <summary>The line worked out again from what is still missing, and said.</summary>
+    private void SayItAgain()
+    {
+        WhatDidNotComeBack = _back is null ? null : TheNewsAbout(_back, _stillGone);
+        TellWhatDidNotComeBack();
+    }
+
+    /// <summary>The line about it, or nothing when all of it is in red or came back.</summary>
+    private static string? TheNewsAbout(Reopened back, IReadOnlyList<string> stillGone)
+    {
+        // The games not found are rows of their own, red, with their add-ons,
+        // and are not said twice. Every one of them, found or left off since:
+        // a game found is not missing, and one left off was a choice.
+        HashSet<string> inRed = new(
+            back.NotFound.SelectMany(each => (IEnumerable<string?>)[each.Folder, .. each.AddOns.Select(addOn => addOn.Installer)]).OfType<string>(),
+            StringComparer.OrdinalIgnoreCase);
+
+        string[] gone = [.. back.Gone.Where(each => !inRed.Contains(each)), .. stillGone];
+
+        if (gone.Length == 0 && back.Trouble.Count == 0)
         {
             return null;
         }
 
         List<string> said = [];
 
-        if (back.Gone.Count > 0)
+        if (gone.Length > 0)
         {
-            string named = back.Gone.Count <= 5
-                ? string.Join(", ", back.Gone)
-                : string.Join(", ", back.Gone.Take(5)) + $" and {back.Gone.Count - 5} more";
+            string named = gone.Length <= 5
+                ? string.Join(", ", gone)
+                : string.Join(", ", gone.Take(5)) + $" and {gone.Length - 5} more";
 
-            said.Add(back.Gone.Count == 1
+            said.Add(gone.Length == 1
                 ? $"1 thing this project points at is not where it left it: {named}."
-                : $"{back.Gone.Count} things this project points at are not where it left them: {named}.");
+                : $"{gone.Length} things this project points at are not where it left them: {named}.");
         }
 
         if (back.Trouble.Count > 0)
@@ -106,7 +322,9 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
                     + string.Join("; ", back.Trouble.Select(each => each.Headline)) + ".");
         }
 
-        said.Add("The saved file still names all of it, so putting it back and opening the project again brings it back.");
+        // True of these, unlike the games in red: a save writes what is on
+        // the window, and these are not on it.
+        said.Add("Putting it back and opening the project again brings it back. Saving before then leaves it out of the file.");
 
         return string.Join(" ", said);
     }

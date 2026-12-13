@@ -282,7 +282,7 @@ public partial class MainWindow : Window
             _disk,
             path => _disk.FolderExists(path) ? _disk.List(path).Bytes : SizeOfOne(path));
 
-        if (!back.AnythingLeft)
+        if (!back.AnythingToShow)
         {
             Explain(Refusals.NothingOnThatDiscIsWhereItWas(back.Gone));
             return;

@@ -74,6 +74,122 @@ public class ReopeningAProject : IDisposable
 
         Assert.False(back.AnythingLeft);
         Assert.Contains("None of the 2", back.InWords, StringComparison.Ordinal);
+
+        // But both are kept, to be found: the window opens with them in red
+        // rather than refusing, since 13 December 2026.
+        Assert.True(back.AnythingToShow);
+        Assert.Equal(2, back.NotFound.Count);
+    }
+
+    [Fact]
+    public void Keeps_a_game_not_found_whole_with_its_add_ons()
+    {
+        string here = AGameFolder("Still Here", "setup_still_here.exe");
+        string moved = Path.Combine(_root, "gone away");
+        string patch = Path.Combine(moved, "patch_gone_1_to_2.exe");
+
+        OpenedProject opened = Open($$"""
+            {
+              "Label": "A SET",
+              "Games": [
+                { "Folder": {{Json(moved)}}, "GameName": "Typed Name", "MatchName": "Gone", "OwnExtras": [{{Json(Path.Combine(moved, "maps"))}}] },
+                { "Folder": {{Json(here)}} },
+                { "Folder": {{Json(moved)}}, "Kind": "AddOn", "Parent": 0, "Setup": {{Json(patch)}} }
+              ]
+            }
+            """);
+
+        Reopened back = Reopen(opened);
+
+        AGameNotFound missing = Assert.Single(back.NotFound);
+        Assert.Equal("Typed Name", missing.Name);
+        Assert.Equal("Gone", missing.Game.MatchName);
+        Assert.Equal(Path.Combine(moved, "maps"), Assert.Single(missing.Game.OwnOrNone).Path);
+        Assert.Equal(patch, Assert.Single(missing.AddOns).Installer);
+
+        // Still named as gone, for anything that counts what is gone.
+        Assert.Equal([moved, patch], back.Gone);
+    }
+
+    [Fact]
+    public void A_game_not_found_is_written_back_as_it_was_after_the_games_that_came_back()
+    {
+        string here = AGameFolder("Still Here", "setup_still_here.exe");
+        string moved = Path.Combine(_root, "gone away");
+        string patch = Path.Combine(moved, "patch_gone_1_to_2.exe");
+        Reopened back = Reopen(Open($$"""
+            {
+              "Label": "A SET",
+              "Games": [
+                { "Folder": {{Json(moved)}}, "GameName": "Typed Name", "Source": "Files", "OwnManuals": [{{Json(Path.Combine(moved, "m.pdf"))}}] },
+                { "Folder": {{Json(here)}} },
+                { "Folder": {{Json(moved)}}, "Kind": "AddOn", "Parent": 0, "Setup": {{Json(patch)}} }
+              ]
+            }
+            """));
+
+        OpenedProject again = Open(TheProjectAsJson.Of(
+            back.Project with { NotFound = back.NotFound }, "test", "", "", DateTimeOffset.UnixEpoch));
+
+        ProjectEntry game = again.Entries[1];
+        Assert.Equal(moved, game.Folder);
+        Assert.Equal("Typed Name", game.Name);
+        Assert.False(game.WasAGogDownload);
+        Assert.Equal(Path.Combine(moved, "m.pdf"), Assert.Single(game.OwnOrNone).Path);
+
+        ProjectEntry addOn = Assert.Single(again.Entries, entry => entry.IsAnAddOn);
+        Assert.Equal(1, addOn.BelongsTo);
+        Assert.Equal(patch, addOn.Installer);
+    }
+
+    [Fact]
+    public void Found_again_looks_inside_the_new_folder_for_what_was_inside_the_old_one()
+    {
+        string moved = Path.Combine(_root, "old place", "Game");
+        string elsewhere = Path.Combine(_root, "kept apart", "manual.pdf");
+        Reopened back = Reopen(Open($$"""
+            {
+              "Label": "A DISC",
+              "Games": [
+                { "Folder": {{Json(moved)}}, "GameName": "Typed Name", "OwnManuals": [{{Json(Path.Combine(moved, "docs", "m.pdf"))}}, {{Json(elsewhere)}}] },
+                { "Folder": {{Json(moved)}}, "Kind": "AddOn", "Parent": 0, "Setup": {{Json(Path.Combine(moved, "patch_game_1_to_2.exe"))}} }
+              ]
+            }
+            """));
+
+        string now = AGameFolder("new place", "setup_game.exe");
+        Directory.CreateDirectory(Path.Combine(now, "docs"));
+        File.WriteAllText(Path.Combine(now, "docs", "m.pdf"), "a manual");
+        File.WriteAllText(Path.Combine(now, "patch_game_1_to_2.exe"), "a patch");
+
+        AGameFoundAgain found = Assert.IsType<Outcome<AGameFoundAgain>.Ok>(ReopenAProject.FoundAgain(
+            Assert.Single(back.NotFound), now, GameFolderReader.InTheUsualOrder(new NoFacts()),
+            new Platform.WindowsFileSystem(), path => File.Exists(path) ? new FileInfo(path).Length : 0)).Value;
+
+        Assert.Equal("Typed Name", found.Game.Name);
+        Assert.Equal(now, found.Game.Path);
+        Assert.Equal(Path.Combine(now, "docs", "m.pdf"), Assert.Single(found.Game.OwnOrNone).Path);
+        Assert.Equal(Path.Combine(now, "patch_game_1_to_2.exe"), Assert.Single(found.AddOns).Path);
+        Assert.Equal(0, found.AddOns[0].BelongsTo);
+
+        // Kept outside the game's folder, so looked for where it was, and
+        // named rather than refused when it is not there either.
+        Assert.Equal([elsewhere], found.StillGone);
+    }
+
+    [Fact]
+    public void Found_again_refuses_a_folder_that_is_not_a_game()
+    {
+        string moved = Path.Combine(_root, "old place");
+        Reopened back = Reopen(AProjectNaming(moved));
+        string empty = Path.Combine(_root, "nothing here");
+        Directory.CreateDirectory(empty);
+
+        Outcome<AGameFoundAgain> found = ReopenAProject.FoundAgain(
+            Assert.Single(back.NotFound), empty, GameFolderReader.InTheUsualOrder(new NoFacts()),
+            new Platform.WindowsFileSystem(), _ => 0);
+
+        Assert.IsType<Outcome<AGameFoundAgain>.No>(found);
     }
 
     [Fact]

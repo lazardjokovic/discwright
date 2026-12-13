@@ -29,6 +29,13 @@ public sealed record DiscProject(
     DiscExtras? Extras = null,
     IReadOnlyList<AddOn>? AddOns = null)
 {
+    /// <summary>
+    /// The games a project opened again names and did not find, written back
+    /// into its file as they were until somebody finds them or leaves them
+    /// off. Never built: a build is refused while there are any.
+    /// </summary>
+    public IReadOnlyList<AGameNotFound> NotFound { get; init; } = [];
+
     /// <summary>The add-ons, or none.</summary>
     public IReadOnlyList<AddOn> AddOnsOrNone => AddOns ?? [];
 

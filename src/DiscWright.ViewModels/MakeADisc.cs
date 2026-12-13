@@ -129,7 +129,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => Medium,
             () => OutputFolder);
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
-        Reopening = new WhatOpeningFound(TheDrivesSaid);
+        Reopening = new WhatOpeningFound(OnIt, Work, machine.Reader, machine.Disk, machine.HowBigIs, TakeTheTicksAsTheAnswer, AGameArrived, TheDrivesSaid, Reconsider);
 
         // First, because Reconsider tells it what was planned. The blanks are
         // made just below, and nothing is planned before the constructor's
@@ -218,7 +218,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             machine.Remover,
             Work,
             () => CanMakeIt,
-            AChosenFileIsGone,
+            () => Reopening.AGameIsNotFound() ?? AChosenFileIsGone(),
             AsAProject,
             () => Medium,
             () => OutputFolder,
@@ -1579,7 +1579,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 && MusicAndExtras.MoveSound is null && MusicAndExtras.PressSound is null
                 ? null
                 : new DiscExtras(MusicAndExtras.Manual, MusicAndExtras.ExtrasFolder, OnIt.Loose, MusicAndExtras.Music, MusicAndExtras.MoveSound, MusicAndExtras.PressSound),
-            AddOns: OnIt.AddOns);
+            AddOns: OnIt.AddOns) { NotFound = [.. Reopening.NotFound] };
 
     /// <summary>
     /// Fills the window in from a disc that was made before.

@@ -17,8 +17,24 @@ namespace DiscWright.Tests;
 /// trace. The news used to arrive in a box, and a box is gone at OK while
 /// the games are still gone an hour later.
 /// </remarks>
-public class TheNewsAfterOpening
+public class TheNewsAfterOpening : IDisposable
 {
+    private readonly string _root =
+        Path.Combine(Path.GetTempPath(), "dw-notfound-" + Guid.NewGuid().ToString("N")[..8]);
+
+    public void Dispose()
+    {
+        GC.SuppressFinalize(this);
+
+        try
+        {
+            Directory.Delete(_root, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
     [Fact]
     public void Says_nothing_when_everything_came_back()
     {
@@ -128,7 +144,248 @@ public class TheNewsAfterOpening
         Assert.NotNull(screen.Reopening.WhatDidNotComeBack);
     }
 
+    // ------------------------------------------- the games not found, xniwo 12 Dec
+
+    [Fact]
+    public void A_game_not_found_is_a_red_row_and_not_said_again_in_the_amber_line()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        AGameNotFound missing = Assert.Single(screen.Reopening.NotFound);
+        Assert.Equal("Moved Game", missing.Name);
+        Assert.Equal(Moved, missing.Folder);
+        Assert.True(screen.Reopening.AnyNotFound);
+        Assert.Single(screen.Reopening.NotFound[0].AddOns);
+
+        // Its folder and its patch are the row; nothing else is missing.
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
+        Assert.Single(screen.WhatGoesOnIt);
+    }
+
+    [Fact]
+    public void A_save_after_opening_still_names_the_game_not_found_and_brings_it_back_later()
+    {
+        // The bug inside xniwo's point, proved from the code on 12 December:
+        // a save after opening wrote the project without the game that had
+        // moved, for good, while the window said the file still named it.
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        screen.Saving.SaveItForLater();
+
+        string json = TheProjectAsJson.Of(builder.Saved!, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch);
+
+        // And the game is put back where it was, and the project opened again.
+        AGameFolder(Moved, "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(Moved, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(Moved, "manual.pdf"), "a manual");
+
+        Reopened later = ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value,
+            Reader, Disk, SizeOf);
+
+        Assert.True(later.WholeAgain);
+        Assert.Equal(["Still Here", "Moved Game"], later.Project.Games.Select(game => game.Name));
+        AddOn patch = Assert.Single(later.Project.AddOnsOrNone);
+        Assert.Equal(1, patch.BelongsTo);
+    }
+
+    [Fact]
+    public async Task The_disc_is_not_made_while_a_game_is_not_found_and_says_which()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        await screen.Building.MakeIt();
+
+        Assert.Equal(0, builder.Builds);
+        Assert.NotNull(screen.Work.ItWentWrong);
+        Assert.Contains("Moved Game", screen.Work.ItWentWrong!.Headline, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Leave_it_off_answers_the_refusal_lets_the_disc_be_made_and_a_save_no_longer_names_it()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        await screen.Building.MakeIt();
+
+        screen.Reopening.LeaveItOff(screen.Reopening.NotFound[0]);
+
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.False(screen.Reopening.AnyNotFound);
+        Assert.Null(screen.Work.ItWentWrong);
+
+        await screen.Building.MakeIt();
+        Assert.Equal(1, builder.Builds);
+
+        screen.Saving.SaveItForLater();
+        Assert.Empty(builder.Saved!.NotFound);
+    }
+
+    [Fact]
+    public void Find_it_reads_the_game_where_it_is_now_with_its_name_manual_and_patch()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        // Moved whole, folder and all, to another drive's worth of folders.
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(now, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(now, "manual.pdf"), "a manual");
+
+        Refusal? refused = screen.Reopening.FindIt(screen.Reopening.NotFound[0], now);
+
+        Assert.Null(refused);
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.Equal(2, screen.WhatGoesOnIt.Count);
+
+        GameFolder found = screen.AsAProject().Games[1];
+        Assert.Equal("Moved Game", found.Name);
+        Assert.Equal(now, found.Path);
+        Assert.Equal(Path.Combine(now, "manual.pdf"), Assert.Single(found.OwnOrNone).Path);
+
+        AddOn patch = Assert.Single(screen.AsAProject().AddOnsOrNone);
+        Assert.Equal(Path.Combine(now, "patch_moved_game_1_to_2.exe"), patch.Path);
+        Assert.Equal(1, patch.BelongsTo);
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
+    }
+
+    [Fact]
+    public void Find_it_says_what_it_could_not_find_beside_the_game_in_the_amber_line()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        // The game, without its manual or its patch.
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
+
+        Assert.Contains(Path.Combine(now, "manual.pdf"), screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Contains(Path.Combine(now, "patch_moved_game_1_to_2.exe"), screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Empty(screen.AsAProject().AddOnsOrNone);
+    }
+
+    [Fact]
+    public void Find_it_keeps_the_row_when_the_folder_is_not_a_game()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        string empty = Path.Combine(_root, "empty");
+        Directory.CreateDirectory(empty);
+
+        Assert.NotNull(screen.Reopening.FindIt(screen.Reopening.NotFound[0], empty));
+
+        Assert.Single(screen.Reopening.NotFound);
+        Assert.Single(screen.WhatGoesOnIt);
+    }
+
+    [Fact]
+    public void Find_it_will_not_take_a_folder_already_on_the_list()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        Refusal? refused = screen.Reopening.FindIt(screen.Reopening.NotFound[0], Here);
+
+        Assert.Equal("That folder is on the list already", refused?.Headline);
+        Assert.Single(screen.Reopening.NotFound);
+        Assert.Single(screen.WhatGoesOnIt);
+    }
+
+    [Fact]
+    public void Starting_a_new_disc_takes_the_red_rows_down()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        screen.StartAgain();
+
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.False(screen.Reopening.AnyNotFound);
+        Assert.Empty(screen.AsAProject().NotFound);
+    }
+
     // ------------------------------------------------------------- helpers
+
+    private string Here => Path.Combine(_root, "Still Here");
+
+    private string Moved => Path.Combine(_root, "Moved");
+
+    private static readonly GameFolderReader Reader = GameFolderReader.InTheUsualOrder(new NoFacts());
+
+    private static readonly DiscWright.Platform.WindowsFileSystem Disk = new();
+
+    private static long SizeOf(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;
+
+    /// <summary>
+    /// A project naming a game that is here and one whose folder has moved,
+    /// which had a typed name, a manual inside it and a patch inside it.
+    /// </summary>
+    private Reopened AProjectWithAGameThatMoved()
+    {
+        AGameFolder(Here, "setup_still_here.exe");
+
+        string json = $$"""
+            {
+              "Label": "TWO GAMES",
+              "Games": [
+                { "Folder": {{Json(Here)}}, "GameName": "Still Here" },
+                { "Folder": {{Json(Moved)}}, "GameName": "Moved Game", "OwnManuals": [{{Json(Path.Combine(Moved, "manual.pdf"))}}] },
+                { "Folder": {{Json(Moved)}}, "Kind": "AddOn", "Parent": 1, "Setup": {{Json(Path.Combine(Moved, "patch_moved_game_1_to_2.exe"))}} }
+              ]
+            }
+            """;
+
+        return ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value, Reader, Disk, SizeOf);
+    }
+
+    private static string AGameFolder(string folder, string installer)
+    {
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, installer), "an installer");
+        File.WriteAllText(Path.Combine(folder, installer.Replace(".exe", "-1.bin", StringComparison.Ordinal)), "its parts");
+
+        return folder;
+    }
+
+    private static string Json(string path) => System.Text.Json.JsonSerializer.Serialize(path);
+
+    private static (MakeADisc Screen, ABuilderThatDoesNothing Builder) TheScreenOnThisDisk()
+    {
+        ABuilderThatDoesNothing builder = new();
+
+        return (new MakeADisc(new TheMachine(
+            new NoEncoding(),
+            builder,
+            new ImagesThatDoNothing(),
+            new NoDrives(),
+            new ABurnerThatDoesNothing(),
+            new AnEraserThatDoesNothing(),
+            Disk,
+            new NoHashing(),
+            new NothingIsRemembered(),
+            new ATrayThatShuts(),
+            new NothingIsReleased(),
+            new NoPreview(),
+            new PicturesThatRead(),
+            "2.0.0",
+            SizeOf,
+            Patience: new AClockThatMovesItself().Patience,
+            Reader: Reader)), builder);
+    }
+
+    private sealed class NoFacts : IFileFacts
+    {
+        public string? ProductNameOf(string path) => null;
+    }
 
     private static Reopened Opened(
         IReadOnlyList<string>? gone = null, IReadOnlyList<Refusal>? trouble = null) =>
@@ -178,10 +435,19 @@ public class TheNewsAfterOpening
 
     private sealed class ABuilderThatDoesNothing : IBuildDiscs
     {
+        internal int Builds { get; private set; }
+
+        internal DiscProject? Saved { get; private set; }
+
         public Task<Outcome<BuiltDiscs>> Build(
             DiscProject project, Medium medium, string outputFolder,
-            IProgress<BuildProgress>? progress, CancellationToken ct) =>
-            Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+            IProgress<BuildProgress>? progress, CancellationToken ct)
+        {
+            Builds++;
+            return Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+        }
+
+        public void SaveTheRecipe(DiscProject project, Medium medium, string outputFolder) => Saved = project;
     }
 
     private sealed class NoDrives : IFindRecorders

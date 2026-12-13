@@ -94,7 +94,12 @@ MainWindow.xaml: WhyThatMatters
 MainWindow.xaml: WhyThatSize
 MainWindow.xaml: Worry
 MainWindow.xaml: WorryFigures
+NotWhereItWasLeft.xaml: FindIt
+NotWhereItWasLeft.xaml: GamesNotFound
+NotWhereItWasLeft.xaml: LeaveItOff
+NotWhereItWasLeft.xaml: NotFoundName
 NotWhereItWasLeft.xaml: PutAsideWhatDidNotComeBack
+NotWhereItWasLeft.xaml: TheGamesNotFound
 NotWhereItWasLeft.xaml: WhatDidNotComeBack
 PickOne.xaml: Because
 PickOne.xaml: Choices

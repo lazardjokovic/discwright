@@ -30,6 +30,10 @@ public static class ReopenAProject
         List<string> gone = [];
         List<Refusal> trouble = [];
 
+        // The games whose folders were not there, by the entry they were,
+        // kept whole with their add-ons so a save can write them back.
+        SortedDictionary<int, (ProjectEntry Game, List<ProjectEntry> AddOns)> notFound = [];
+
         // Which game each entry became, so that an add-on can be pointed back
         // at it. The file counts entries, including the add-ons themselves;
         // a disc counts games. They are not the same number as soon as an
@@ -48,6 +52,7 @@ public static class ReopenAProject
             if (!files.FolderExists(entry.Folder))
             {
                 gone.Add(entry.Folder);
+                notFound[at] = (entry, []);
                 continue;
             }
 
@@ -111,8 +116,16 @@ public static class ReopenAProject
             {
                 // The game it was attached to did not come back, so neither
                 // does it. An add-on with no game is a button that does
-                // nothing, which is the thing the window asks about.
+                // nothing, which is the thing the window asks about. It stays
+                // with its game, if that game is kept as not found, and comes
+                // back with it.
                 gone.Add(installer);
+
+                if (notFound.TryGetValue(entry.BelongsTo, out var itsGame))
+                {
+                    itsGame.AddOns.Add(entry);
+                }
+
                 continue;
             }
 
@@ -181,7 +194,103 @@ public static class ReopenAProject
                 opened.PressSoundPath),
             AddOns: addOns);
 
-        return new Reopened(project, opened.Medium, opened.OutputFolder, gone, trouble);
+        return new Reopened(project, opened.Medium, opened.OutputFolder, gone, trouble)
+        {
+            NotFound = [.. notFound.Values.Select(each => new AGameNotFound(each.Game, each.AddOns))]
+        };
+    }
+
+    /// <summary>
+    /// A game that was not found, read again from the folder somebody says it
+    /// is in now.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The answer to Find it... under the list. Read the same way as opening
+    /// reads every game, so a folder found again is exactly what opening the
+    /// project would have made of it there: the name the file kept, its own
+    /// manual and extras, and its add-ons.
+    /// </para>
+    /// <para>
+    /// <strong>What was inside the old folder is looked for inside the new
+    /// one</strong>, because a game folder moves whole: a patch at
+    /// <c>D:\Games\X\patch.exe</c> is looked for at <c>E:\X\patch.exe</c>
+    /// once X is found at <c>E:\X</c>. Anything kept outside it is looked
+    /// for where it was. What is still not there is named, not refused, the
+    /// same as opening does.
+    /// </para>
+    /// </remarks>
+    public static Outcome<AGameFoundAgain> FoundAgain(
+        AGameNotFound missing,
+        string folder,
+        GameFolderReader reader,
+        IFileSystem files,
+        Func<string, long> howBigIs)
+    {
+        ArgumentNullException.ThrowIfNull(missing);
+
+        string was = missing.Folder.TrimEnd('\\', '/');
+
+        string Moved(string path) =>
+            path.StartsWith(was + "\\", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith(was + "/", StringComparison.OrdinalIgnoreCase)
+                ? System.IO.Path.Combine(folder, path[(was.Length + 1)..])
+                : path;
+
+        ProjectEntry game = missing.Game with
+        {
+            Folder = folder,
+            Installer = missing.Game.Installer is string installer ? Moved(installer) : null,
+            Own = missing.Game.Own is { } own ? [.. own.Select(each => each with { Path = Moved(each.Path) })] : null
+        };
+
+        ProjectEntry[] addOns =
+        [
+            .. missing.AddOns.Select(addOn => addOn with
+            {
+                Folder = Moved(addOn.Folder),
+                Installer = addOn.Installer is string installer ? Moved(installer) : null,
+                BelongsTo = 0
+            })
+        ];
+
+        // An add-on whose installer is not there either is named rather than
+        // attached: opening attaches whatever an add-on entry names, and here
+        // that put a patch that was not beside the game on the disc as a
+        // button with nothing behind it.
+        string[] notBeside =
+        [
+            .. addOns.Select(addOn => addOn.Installer).OfType<string>().Where(installer => !files.FileExists(installer))
+        ];
+
+        OpenedProject one = new(
+            TheProjectAsJson.Version,
+            null,
+            "",
+            [game, .. addOns.Where(addOn => addOn.Installer is not string installer || !notBeside.Contains(installer))],
+            new DiscOptions(),
+            "",
+            null,
+            null,
+            null,
+            [],
+            null,
+            new ProjectArtwork(null, false, null, false, null, null));
+
+        Reopened back = From(one, reader, files, howBigIs);
+
+        if (back.Trouble.Count > 0)
+        {
+            return new Outcome<AGameFoundAgain>.No(back.Trouble[0]);
+        }
+
+        if (back.Project.Games.Count == 0)
+        {
+            return new Outcome<AGameFoundAgain>.No(Refusals.ThatFolderIsNotThere(folder));
+        }
+
+        return new Outcome<AGameFoundAgain>.Ok(
+            new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, [.. back.Gone, .. notBeside]));
     }
 
     private static bool Carries(AddOn addOn, string path) =>
@@ -201,6 +310,19 @@ public sealed record Reopened(
     IReadOnlyList<string> Gone,
     IReadOnlyList<Refusal> Trouble)
 {
+    /// <summary>
+    /// The games whose folders were not there, kept whole so a save writes
+    /// them back and Find it... can read them again. Each one's folder is in
+    /// <see cref="Gone"/> as well.
+    /// </summary>
+    public IReadOnlyList<AGameNotFound> NotFound { get; init; } = [];
+
+    /// <summary>
+    /// Whether there is anything to put on the window: a game that came back,
+    /// or one that did not and can be found.
+    /// </summary>
+    public bool AnythingToShow => AnythingLeft || NotFound.Count > 0;
+
     /// <summary>Whether everything the file described came back.</summary>
     public bool WholeAgain => Gone.Count == 0 && Trouble.Count == 0;
 
