@@ -1865,7 +1865,15 @@ var WHERE_THE_WINDOWS_BUTTONS_SIT_BESIDE_A_ROW = 20;
 // How far down the cross and the dash of a menu with no frame sit: six from
 // the top, as a window keeps its own, unless the row of small buttons shares
 // their corner.
-function howFarDownTheWindowsButtonsSit(look) {
+//
+// A row a design put somewhere is not in that corner, whatever the ticks
+// say, so then they stay at six. Before that the list's side, which an
+// arranged menu otherwise ignores, still moved the cross 14 pixels.
+function howFarDownTheWindowsButtonsSit(look, design) {
+    if (design && design.corner) {
+        return 6;
+    }
+
     return theRowSharesTheWindowsCorner(look) ? WHERE_THE_WINDOWS_BUTTONS_SIT_BESIDE_A_ROW : 6;
 }
 

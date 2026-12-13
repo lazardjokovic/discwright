@@ -192,7 +192,7 @@ function showTheWindowsOwnWayOut() {
         return;
     }
 
-    var down = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
+    var down = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + "px";
 
     document.getElementById("shut").style.top = down;
     document.getElementById("tuck").style.top = down;

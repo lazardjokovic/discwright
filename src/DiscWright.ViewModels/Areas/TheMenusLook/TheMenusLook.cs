@@ -63,12 +63,106 @@ public sealed class TheMenusLook : INotifyPropertyChanged
     /// <param name="change">Where a changed look goes: nothing for the menu's own.</param>
     /// <param name="fontFile">The font file chosen for the menu, or nothing.</param>
     /// <param name="fonts">The machine's fonts, to measure a font file's capitals. Nothing in tests that need none.</param>
-    internal TheMenusLook(Func<MenuLook> look, Action<MenuLook?> change, Func<string?> fontFile, IFonts? fonts)
+    /// <param name="design">What was arranged by hand, or nothing: see <see cref="ColumnWidthCanBeChosen"/>.</param>
+    /// <param name="disc">
+    /// The disc being made, heard for a change of its options, which is where a
+    /// design arrives from the arranging page, a project or a look kept as a
+    /// file. Only heard, never asked anything.
+    /// </param>
+    internal TheMenusLook(
+        Func<MenuLook> look,
+        Action<MenuLook?> change,
+        Func<string?> fontFile,
+        IFonts? fonts,
+        Func<MenuDesign?> design,
+        INotifyPropertyChanged disc)
     {
         _look = look;
         _change = change;
         _fontFile = fontFile;
         _fonts = fonts;
+        _design = design;
+        disc.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is "Options" or null or "")
+            {
+                TellWhatArrangingTookOver();
+            }
+        };
+    }
+
+    private readonly Func<MenuDesign?> _design;
+
+    /// <summary>What was arranged by hand, or nothing.</summary>
+    private MenuDesign? Arranged => _design();
+
+    // ---------------------------------------------------------------------
+    // What arranging took over.
+    //
+    // Decided by the owner on 11 December 2026, for after 2.1.0. Some of the
+    // layout choices here are older than arranging, and once a part is
+    // arranged the menu draws it where it was put and not where the choice
+    // says. Left as they were, a tick looked live and changed nothing: the
+    // list stayed where it was put however "List of buttons on the left" was
+    // set. So each is greyed out when, and only when, what it chose was
+    // arranged, with a line saying where it is chosen now. They stay as they
+    // are for everybody who never arranges, because for them a tick is still
+    // the quickest way.
+    //
+    // Measured in the page, design.js and menu.js, on 13 December 2026:
+    //   Column width: the panel's width is the design's once the panel was
+    //     put somewhere (whereThePanelSits), and so is how wide a button is.
+    //   List of buttons on the left: the panel's place is the design's too,
+    //     but the side also says which corner the small buttons keep to, so
+    //     it does nothing only when they were put somewhere as well
+    //     (whereACornerButtonGoes, howFarDownTheWindowsButtonsSit).
+    //   Small buttons in the bottom corner: nothing once they were put
+    //     somewhere.
+    //   No heading, and No window frame: still obeyed whatever was arranged.
+    //     A heading put somewhere is still hidden by the tick, and a window
+    //     cut to its border's shape needs the frame off. So neither is greyed.
+    // ---------------------------------------------------------------------
+
+    /// <summary>Whether the column's width is still the menu's to choose: not once the panel was arranged.</summary>
+    public bool ColumnWidthCanBeChosen => Arranged?.Panel is null;
+
+    /// <summary>
+    /// Whether the side of the list still does anything: not once both the
+    /// panel and the small buttons were arranged.
+    /// </summary>
+    public bool ListSideCanBeChosen => Arranged?.Panel is null || Arranged.Corner is null;
+
+    /// <summary>Whether the small buttons' corner is still the menu's to choose: not once they were arranged.</summary>
+    public bool CornerCanBeChosen => Arranged?.Corner is null;
+
+    /// <summary>
+    /// What arranging took over, in words, or nothing when it took nothing.
+    /// Under the choices it greys out, so nobody wonders why they are grey.
+    /// </summary>
+    public string WhatArrangingTookOver
+    {
+        get
+        {
+            MenuDesign? arranged = Arranged;
+
+            return (arranged?.Panel is not null, arranged?.Corner is not null) switch
+            {
+                (true, true) => "The panel and the small buttons were put where they are in Arrange the menu, so Column width, List of buttons on the left and Small buttons in the bottom corner are changed there now.",
+                (true, false) => "The panel was put where it is in Arrange the menu, so its width is changed there now. List of buttons on the left only says which side the small buttons keep away from.",
+                (false, true) => "The small buttons were put where they are in Arrange the menu, so Small buttons in the bottom corner is changed there now.",
+                _ => string.Empty,
+            };
+        }
+    }
+
+    /// <summary>Says again everything that hangs on what was arranged.</summary>
+    private void TellWhatArrangingTookOver()
+    {
+        Tell(nameof(ColumnWidthCanBeChosen));
+        Tell(nameof(ListSideCanBeChosen));
+        Tell(nameof(CornerCanBeChosen));
+        Tell(nameof(WhatArrangingTookOver));
+        Tell(nameof(WhereTheCornerButtonsSit));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -153,11 +247,18 @@ public sealed class TheMenusLook : INotifyPropertyChanged
     /// Where the small buttons will be, in words, because the side they take
     /// is decided by the list and nobody should have to work that out.
     /// </summary>
+    /// <remarks>
+    /// Arranged, they are where they were put, and a panel that was put
+    /// somewhere is not on either side, so "away from the list" is only said
+    /// while it is true.
+    /// </remarks>
     public string WhereTheCornerButtonsSit =>
-        "The small buttons, music and the disc check among them, sit "
-        + (CornerAtTheBottom ? "bottom " : "top ")
-        + (ListOnTheLeft ? "right" : "left")
-        + ", away from the list.";
+        Arranged?.Corner is not null
+            ? "The small buttons, music and the disc check among them, sit where they were put in Arrange the menu."
+            : "The small buttons, music and the disc check among them, sit "
+                + (CornerAtTheBottom ? "bottom " : "top ")
+                + (ListOnTheLeft ? "right" : "left")
+                + (Arranged?.Panel is not null ? "." : ", away from the list.");
 
     /// <summary>
     /// Whether the disc's own manual and extras are small buttons in the

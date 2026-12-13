@@ -3215,6 +3215,40 @@ public sealed class ArrangingTheMenu : IDisposable
         }
     }
 
+    /// <summary>
+    /// What the window greys out once a part is arranged really does nothing
+    /// to the menu: see <see cref="WhatArrangingTookOver"/>. Each choice is
+    /// turned both ways under the same design, and the menu is the same.
+    /// </summary>
+    [Theory]
+    [InlineData("{ listOn: 'right', corner: 'top', frame: 'none' }")]
+    [InlineData("{ listOn: 'left', corner: 'top', frame: 'none' }")]
+    [InlineData("{ listOn: 'left', corner: 'bottom', frame: 'none' }")]
+    [InlineData("{ listOn: 'right', corner: 'bottom' }")]
+    public void What_the_window_greys_once_arranged_moves_nothing(string look)
+    {
+        const string Arranged = "theDesignOf({ design: { panel: { left: 262, top: 10, width: 240, height: 370 }, corner: { left: 300, top: 420 } } }, true)";
+
+        // The panel, its place and width, under any side and any column.
+        Assert.Equal(
+            "262,10,240,370",
+            Ask($"(function () {{ var s = whereThePanelSits({Arranged}, {look}, 320); return [s.left, s.top, s.width, s.height].join(','); }})()"));
+
+        // The small buttons, and the window's own cross beside them.
+        Assert.Equal(
+            "300,420;336,420;372,420|6",
+            Ask($"(function () {{ var d = {Arranged}, all = [], i, at; for (i = 0; i < 3; i++) {{ at = whereACornerButtonGoes({look}, i, 3, d); all.push(at.left + ',' + at.top); }} return all.join(';') + '|' + howFarDownTheWindowsButtonsSit({look}, d); }})()"));
+    }
+
+    [Fact]
+    public void Without_a_design_the_side_still_moves_the_cross_beside_a_row()
+    {
+        // As it always was: the row in the top right beside the cross, the
+        // two level at 20. Only a row a design put somewhere lets them be.
+        Assert.Equal("20", Ask("String(howFarDownTheWindowsButtonsSit({ listOn: 'left', corner: 'top', frame: 'none' }, null))"));
+        Assert.Equal("20", Ask("String(howFarDownTheWindowsButtonsSit({ listOn: 'left', corner: 'top', frame: 'none' }, theDesignOf({ design: { panel: { left: 262, top: 10, width: 240, height: 370 } } }, true)))"));
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {
