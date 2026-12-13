@@ -179,6 +179,51 @@ function aBoxMoved(box, dx, dy, snapping, others, grid, mayHang) {
     return { left: left, top: top, width: box.width, height: box.height, across: across.line, down: down.line };
 }
 
+// ------------------------------------------------ a picture turned by hand
+//
+// A picture could be turned a quarter at a time or by a number typed. The
+// owner, 13 December 2026, agreed a handle to drag was worth having: a round
+// one that stands off the picture's top and goes round it with the pointer.
+
+var A_TURN_IS_PULLED_TO_EVERY = 15;
+var A_TURN_IS_PULLED_WITHIN = 4;
+var THE_TURNING_HANDLE_STANDS_OFF = 22;
+
+// How far a picture is turned when its handle is dragged to here: the
+// direction from its middle to the pointer, in whole degrees clockwise from
+// straight up, pulled to every fifteenth when within four of it, unless
+// freely. null with the pointer on the middle itself, which is no direction.
+function howFarAPictureIsTurnedTo(box, x, y, freely) {
+    var across = x - (box.left + box.width / 2), down = y - (box.top + box.height / 2), turned, near;
+
+    if (Math.abs(across) < 2 && Math.abs(down) < 2) {
+        return null;
+    }
+
+    turned = ((Math.round(Math.atan2(across, -down) * 180 / Math.PI) % 360) + 360) % 360;
+
+    if (!freely) {
+        near = Math.round(turned / A_TURN_IS_PULLED_TO_EVERY) * A_TURN_IS_PULLED_TO_EVERY;
+
+        if (Math.abs(near - turned) <= A_TURN_IS_PULLED_WITHIN) {
+            turned = near % 360;
+        }
+    }
+
+    return turned;
+}
+
+// Where the middle of the turning handle is, on the menu: off the top of
+// the picture by a little, round its middle by as far as it is turned, and
+// never off the menu, where it could not be taken hold of.
+function whereTheTurningHandleIs(box, turned, stageWide, stageHigh) {
+    var far = box.height / 2 + THE_TURNING_HANDLE_STANDS_OFF, by = (Number(turned) || 0) * Math.PI / 180;
+    var x = Math.round(box.left + box.width / 2 + far * Math.sin(by));
+    var y = Math.round(box.top + box.height / 2 - far * Math.cos(by));
+
+    return { x: Math.max(6, Math.min(stageWide - 6, x)), y: Math.max(6, Math.min(stageHigh - 6, y)) };
+}
+
 // A box stretched by one of its eight handles, named by the compass: "nw",
 // "n", "ne", "e", "se", "s", "sw", "w". Never smaller than it may be and
 // never past the stage's edge. keepShape holds the box to the shape it had,
@@ -1486,6 +1531,7 @@ function startArranging() {
         // test machine.
         + "#edChosen.edInTheWay { border: 2px solid #FF5A4A; background: rgba(255, 90, 74, 0.25); }"
         + "#edChosen.edInTheWay .edHandle { background: #FF5A4A; }"
+        + "#edChosen #edHturn, #edChosen.edInTheWay #edHturn { width: 11px; height: 11px; border-radius: 7px; background: #7FD4FF; cursor: crosshair; }"
         + "#edGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
         // A dark edge either side of each line and round each box: one
         // pixel of the lines' colour alone was lost on a bright picture,
@@ -1570,6 +1616,9 @@ function startArranging() {
         html += "<div class=\"edHandle\" id=\"edH" + handles[at] + "\"></div>";
     }
 
+    // The one a picture is turned by. A handle like the rest, so a press on
+    // it is taken as theirs is, and round and blue so it is not one of them.
+    html += "<div class=\"edHandle\" id=\"edHturn\" title=\"Drag to turn the picture. Alt turns it freely.\"></div>";
     html += "</div><div id=\"edGuides\"></div>";
     glass.innerHTML = html;
     stage.appendChild(glass);
@@ -2737,6 +2786,47 @@ function edDrawChosen() {
         h.style.top = (handles[at].indexOf("n") >= 0 ? -5 : handles[at].indexOf("s") >= 0 ? box.height - 6 : Math.round(box.height / 2) - 5) + "px";
         h.style.cursor = handles[at] + "-resize";
     }
+
+    edPlaceTheTurningHandle(box);
+}
+
+// The turning handle put where the picture's turn leaves it, and shown for
+// a picture only: nothing else on a menu is turned.
+function edPlaceTheTurningHandle(box) {
+    var h = el("edHturn"), picture, to;
+
+    if (arranging.part.indexOf("picture") !== 0) {
+        h.style.display = "none";
+        return;
+    }
+
+    picture = theDesign().pictures[Number(arranging.part.substring(7))];
+    to = whereTheTurningHandleIs(box, picture ? picture.turned : 0, STAGE_WIDE, STAGE_HIGH);
+    h.style.left = (to.x - box.left - 6) + "px";
+    h.style.top = (to.y - box.top - 6) + "px";
+    h.style.display = "block";
+}
+
+// The picture in hand turned to where the pointer is. Alt turns it freely.
+function edTurnThePictureInHand(held, at) {
+    var picture = theDesign().pictures[Number(held.part.substring(7))];
+    var turned = picture ? howFarAPictureIsTurnedTo(held.box, at.x, at.y, window.event.altKey) : null;
+
+    if (turned === null) {
+        return;
+    }
+
+    if (turned === 0) {
+        delete picture.turned;
+    } else {
+        picture.turned = turned;
+    }
+
+    arranging.note = "<b>Turned " + turned + "</b> &nbsp; Degrees clockwise. It is pulled to every fifteenth. Hold Alt to turn it freely.";
+    wearTheDesign();
+    edDrawChosen();
+    edDrawTools();
+    edSay();
 }
 
 // What the part in hand is lined up with, drawn: every line it shares, from
@@ -3144,6 +3234,11 @@ function edMoved() {
 
     held.moved = true;
 
+    if (held.handle === "turn") {
+        edTurnThePictureInHand(held, at);
+        return;
+    }
+
     // With Alt held nothing pulls and nothing is drawn. Otherwise the other
     // parts are looked for afresh on every move: taking a small button out
     // of its row, or the heading out of the panel, moves what is left.
@@ -3216,6 +3311,11 @@ function edLetGo() {
     if (held.moved) {
         if (held.goesBack) {
             theDesign()[held.part] = null;
+            arranging.note = "";
+        }
+
+        // What was said while it turned is not said of the picture at rest.
+        if (held.handle === "turn") {
             arranging.note = "";
         }
 
