@@ -701,8 +701,15 @@ var AROUND_A_HEADING = 12;
 // Not when the buttons wear a picture, which is their backing and somebody's
 // whole look, and not when the panel was made to show nothing: its colour
 // let through by nought is no plate at all, which is how to have none.
-function theRulesOfABackingBroughtAlong(design) {
-    var rules = "", colour, share, plate, buttons, states, at, where, which, mixed;
+//
+// And not for a part that stands wholly on the panel, which is where sits
+// says it is. The panel is still drawn under it, so a plate there was the
+// backing twice: a heading, a list or a button taken out and put down on
+// the panel again came out darker than it went in, the list's plate a
+// band past its buttons. xniwo, 12 December 2026, over a photograph, where
+// it shows most. Given no sits, as before: every part out brings it.
+function theRulesOfABackingBroughtAlong(design, sits) {
+    var rules = "", colour, share, plate, buttons, states, at, where, which, mixed, actionsOut, exitOut, exitAlone;
 
     if (!design || (design.buttons && design.buttons.picture)) {
         return "";
@@ -717,7 +724,7 @@ function theRulesOfABackingBroughtAlong(design) {
 
     plate = theSameColourThrough(colour, share);
 
-    if (design.heading) {
+    if (design.heading && !isWhollyOnThePanel(design.heading, sits)) {
         rules += "h1 { " + aColourLetThrough(colour, share) + " box-shadow: 0 0 0 " + AROUND_A_HEADING + "px " + plate.clear + "; }\n";
     }
 
@@ -730,12 +737,16 @@ function theRulesOfABackingBroughtAlong(design) {
     // around it each paint that pixel in part: a line a shade lighter right
     // across the plate, under the list. Measured in the real mshta on
     // 8 December 2026: 51 parts in a hundred there for 58 everywhere else.
-    if (design.list) {
+    if (design.list && !isWhollyOnThePanel(design.list, sits)) {
         rules += "#chooserOwn, #gameOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n"
             + "#chooserOwn .hint { line-height: 12px; }\n";
     }
 
-    if (!design.actions && !design.exit) {
+    // Exit goes with the other three unless it was put somewhere of its own.
+    actionsOut = !!design.actions && !isWhollyOnThePanel(design.actions, sits);
+    exitOut = design.exit ? !isWhollyOnThePanel(design.exit, sits) : actionsOut;
+
+    if (!actionsOut && !exitOut) {
         return rules;
     }
 
@@ -748,16 +759,40 @@ function theRulesOfABackingBroughtAlong(design) {
         [".dead", "#0A1114", 18]
     ];
 
+    // Exit on its own when it is the only one out, or the only one still on
+    // the panel: then it is written after the others, and wins by its names.
+    exitAlone = exitOut !== actionsOut;
+
     for (at = 0; at < states.length; at++) {
         which = states[at][0];
-        where = design.actions
-            ? "#chooserBelow .btn" + which + ", #gameBelow .btn" + which
-            : "#chooserBelow #chooserExit" + which + ", #gameBelow #gameExit" + which;
-        mixed = oneColourOverAnother(states[at][1], states[at][2], colour, share);
-        rules += where + " { background: " + mixed.solid + ";" + (mixed.clear !== mixed.solid ? " background: " + mixed.clear + ";" : "") + " }\n";
+
+        if (actionsOut) {
+            where = "#chooserBelow .btn" + which + ", #gameBelow .btn" + which;
+            mixed = oneColourOverAnother(states[at][1], states[at][2], colour, share);
+            rules += where + " { background: " + mixed.solid + ";" + (mixed.clear !== mixed.solid ? " background: " + mixed.clear + ";" : "") + " }\n";
+        }
+
+        if (exitAlone) {
+            where = "#chooserBelow #chooserExit" + which + ", #gameBelow #gameExit" + which;
+            mixed = oneColourOverAnother(states[at][1], states[at][2], colour, exitOut ? share : 0);
+            rules += where + " { background: " + mixed.solid + ";" + (mixed.clear !== mixed.solid ? " background: " + mixed.clear + ";" : "") + " }\n";
+        }
     }
 
     return rules;
+}
+
+// Whether a part stands wholly on the panel: inside its edges, from its top
+// to its bottom where it has one, and from its top alone where the page
+// gives it the height of what is in it. Never, when where the panel sits
+// was not said.
+function isWhollyOnThePanel(part, sits) {
+    if (!sits || !part) {
+        return false;
+    }
+
+    return part.left >= sits.left && part.left + part.width <= sits.left + sits.width
+        && part.top >= sits.top && (part.height > 0 ? part.top + part.height : part.top) <= sits.top + sits.height;
 }
 
 // Whether a file of the design is named from the top of a drive or a share
@@ -1198,7 +1233,7 @@ function wearTheDesign() {
     try {
         if (rules.styleSheet) {
             rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
-                + theRulesOfABackingBroughtAlong(DESIGN);
+                + theRulesOfABackingBroughtAlong(DESIGN, sits);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

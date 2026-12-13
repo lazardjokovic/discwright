@@ -1180,6 +1180,70 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains(".btn.next { background: #2D2E31; background: rgba(45, 46, 49, 0.91); }", rules, StringComparison.Ordinal);
     }
 
+    /// <summary>The rules for a part taken out, with the panel where the page has it: at 520, 240 wide, the whole height.</summary>
+    private const string TheBackingOnThePanelOf = "(function (given) { return theRulesOfABackingBroughtAlong(theDesignOf({ design: given }, true), { left: 520, top: 0, width: 240, height: 480 }).replace(/\\n$/, '').replace(/\\n/g, ' | '); }(";
+
+    [Theory]
+    // Each part, given a box of its own exactly where it stood in the panel.
+    [InlineData("heading: { left: 542, top: 28, width: 196 }")]
+    [InlineData("list: { left: 542, top: 70, width: 196, height: 346 }")]
+    [InlineData("actions: { left: 542, top: 425, width: 196 }")]
+    [InlineData("exit: { left: 542, top: 425, width: 196 }")]
+    // And all four at once.
+    [InlineData("heading: { left: 542, top: 28, width: 196 }, list: { left: 542, top: 70, width: 196, height: 346 }, actions: { left: 542, top: 380, width: 196 }, exit: { left: 542, top: 425, width: 196 }")]
+    public void A_part_wholly_on_the_panel_brings_no_second_backing(string parts)
+    {
+        // The panel is drawn under it already. xniwo, 12 December 2026: the
+        // parts he took out came out darker than they went in, and the list
+        // a band longer than its buttons. On the test machine, every part
+        // taken out where it stood took the panel beside the list from 89
+        // light to 44 over a bright picture.
+        Assert.Equal(string.Empty, Ask(TheBackingOnThePanelOf + "{ " + parts + " }))"));
+    }
+
+    [Theory]
+    // Off the panel altogether, as every test above has it.
+    [InlineData("heading: { left: 60, top: 60, width: 260 }", "h1 {")]
+    [InlineData("list: { left: 60, top: 140, width: 260, height: 252 }", "#chooserOwn, #gameOwn {")]
+    // Hanging over its edge by a pixel. The page keeps every part on the
+    // stage, and this panel stands at its right and its foot, so the left.
+    [InlineData("heading: { left: 519, top: 28, width: 196 }", "h1 {")]
+    [InlineData("list: { left: 519, top: 70, width: 196, height: 346 }", "#chooserOwn, #gameOwn {")]
+    [InlineData("actions: { left: 519, top: 425, width: 196 }", "#chooserBelow .btn, #gameBelow .btn {")]
+    public void A_part_off_the_panel_still_brings_its_backing(string part, string starts)
+    {
+        Assert.StartsWith(starts, Ask(TheBackingOnThePanelOf + "{ " + part + " }))"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Exit_left_on_the_panel_when_the_others_went_shows_its_own_colour_again()
+    {
+        // The three under the list are off the panel and bring its colour
+        // through theirs. Exit was put on the panel, and is the colour it is
+        // on the panel: its own, with nothing mixed in, since the panel
+        // under it already shows.
+        string rules = Ask(TheBackingOnThePanelOf + "{ actions: { left: 60, top: 420, width: 120, row: true }, exit: { left: 542, top: 425, width: 196 } }))");
+
+        Assert.StartsWith(
+            "#chooserBelow .btn, #gameBelow .btn { background: #0A1418; background: rgba(10, 20, 24, 0.67); }"
+                + " | #chooserBelow #chooserExit, #gameBelow #gameExit { background: #122026; background: rgba(18, 32, 38, 0.22); }",
+            rules,
+            StringComparison.Ordinal);
+
+        // And Exit off the panel while the others stand on it: Exit alone.
+        Assert.Equal(
+            "#chooserBelow #chooserExit, #gameBelow #gameExit { background: #0A1418; background: rgba(10, 20, 24, 0.67); }",
+            Ask(TheBackingOnThePanelOf + "{ actions: { left: 542, top: 380, width: 196 }, exit: { left: 60, top: 420, width: 110 } }))").Split(" | ")[0]);
+    }
+
+    [Fact]
+    public void The_page_tells_the_backing_where_the_panel_is()
+    {
+        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+
+        Assert.Contains("theRulesOfABackingBroughtAlong(DESIGN, sits)", design, StringComparison.Ordinal);
+    }
+
     [Theory]
     // Nothing arranged, and nothing taken out.
     [InlineData("null")]
