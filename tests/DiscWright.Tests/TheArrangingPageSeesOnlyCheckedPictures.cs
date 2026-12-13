@@ -200,9 +200,253 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
         Assert.Contains(
-            "new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages()))",
+            "new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages())),",
             window,
             StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------- asked to do, and told it is behind
+
+    /// <summary>What follows a page, written from whatever this says, and everything it was asked.</summary>
+    private (WhatIsBeingArranged Following, List<string> Asked) Followed(Func<string> writtenFrom)
+    {
+        List<string> asked = [];
+        WhatIsBeingArranged following = new(_ => { }) { WrittenFrom = writtenFrom, Asked = asked.Add };
+
+        following.Follow(Path.Combine(_page, "design.json"));
+
+        return (following, asked);
+    }
+
+    private void ThePageWants(string name)
+    {
+        Directory.CreateDirectory(Path.Combine(_page, WhatIsBeingArranged.WantedFolder));
+        File.WriteAllText(Path.Combine(_page, WhatIsBeingArranged.WantedFolder, name), "x");
+    }
+
+    private bool ThePageIsToldItIsBehind => File.Exists(Path.Combine(_page, WhatIsBeingArranged.MovedOnFile));
+
+    [Fact]
+    public void The_page_is_told_when_the_disc_moves_on_and_untold_when_it_moves_back()
+    {
+        // xniwo, 12 December 2026: another background chosen with the page
+        // open, and the page went on showing the old one.
+        string disc = "one";
+        (WhatIsBeingArranged following, _) = Followed(() => disc);
+
+        following.Look();
+        Assert.False(ThePageIsToldItIsBehind);
+        Assert.False(following.TheDiscHasMovedOn);
+
+        disc = "two";
+        Assert.True(following.TheDiscHasMovedOn);
+        following.Look();
+        Assert.True(ThePageIsToldItIsBehind);
+
+        following.Look();
+        Assert.True(ThePageIsToldItIsBehind);
+
+        disc = "one";
+        following.Look();
+        Assert.False(ThePageIsToldItIsBehind);
+        Assert.False(following.TheDiscHasMovedOn);
+    }
+
+    [Fact]
+    public void A_page_followed_afresh_is_not_behind_whatever_the_last_one_was_told()
+    {
+        string disc = "one";
+        (WhatIsBeingArranged following, _) = Followed(() => disc);
+
+        disc = "two";
+        following.Look();
+        Assert.True(ThePageIsToldItIsBehind);
+
+        // Written again from the disc as it is now, into the same folder.
+        following.Follow(Path.Combine(_page, "design.json"));
+
+        Assert.False(ThePageIsToldItIsBehind);
+        Assert.False(following.TheDiscHasMovedOn);
+
+        following.Look();
+        Assert.False(ThePageIsToldItIsBehind);
+    }
+
+    [Fact]
+    public void What_the_page_saved_is_taken_before_anybody_asks_whether_the_disc_moved_on()
+    {
+        // The page's own heading goes into the project when its file is
+        // taken. Asked first, the page would be told it was behind itself.
+        List<string> order = [];
+        WhatIsBeingArranged following = new(_ => order.Add("taken"))
+        {
+            WrittenFrom = () => { order.Add("asked"); return "one"; }
+        };
+
+        following.Follow(Path.Combine(_page, "design.json"));
+        order.Clear();
+        File.WriteAllText(Path.Combine(_page, "design.json"), "{}");
+        following.Look();
+
+        Assert.Equal(["taken", "asked"], order);
+    }
+
+    [Fact]
+    public void Nobody_is_told_anything_when_nothing_says_what_a_page_is_written_from()
+    {
+        WhatIsBeingArranged following = new(_ => { });
+
+        following.Follow(Path.Combine(_page, "design.json"));
+        following.Look();
+
+        Assert.False(ThePageIsToldItIsBehind);
+        Assert.False(following.TheDiscHasMovedOn);
+    }
+
+    [Fact]
+    public void The_page_is_told_which_program_to_put_in_front()
+    {
+        // A window in the background may not put itself in front. The page
+        // is in front when its button is pressed, and may put this one.
+        Followed(() => "one");
+
+        Assert.Equal(
+            Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            File.ReadAllText(Path.Combine(_page, WhatIsBeingArranged.TheAppsFile)));
+    }
+
+    [Fact]
+    public void What_the_page_asks_for_is_answered_once_and_taken_away()
+    {
+        (WhatIsBeingArranged following, List<string> asked) = Followed(() => "one");
+
+        ThePageWants("artwork.txt");
+        following.Look();
+        following.Look();
+
+        Assert.Equal(["artwork"], asked);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_page, WhatIsBeingArranged.WantedFolder)));
+
+        ThePageWants("again.txt");
+        following.Look();
+
+        Assert.Equal(["artwork", "again"], asked);
+    }
+
+    [Theory]
+    [InlineData("format-c.txt")]
+    [InlineData("Artwork.txt")]
+    [InlineData("artwork .txt")]
+    [InlineData("1.txt")]
+    public void Anything_else_a_page_asks_for_is_thrown_away_unanswered(string name)
+    {
+        (WhatIsBeingArranged following, List<string> asked) = Followed(() => "one");
+
+        ThePageWants(name);
+        following.Look();
+
+        Assert.Empty(asked);
+        Assert.Empty(Directory.GetFiles(Path.Combine(_page, WhatIsBeingArranged.WantedFolder)));
+    }
+
+    [Fact]
+    public void An_ask_still_being_written_is_left_for_the_next_look()
+    {
+        (WhatIsBeingArranged following, List<string> asked) = Followed(() => "one");
+
+        ThePageWants("artwork.tmp");
+        following.Look();
+
+        Assert.Empty(asked);
+        Assert.Single(Directory.GetFiles(Path.Combine(_page, WhatIsBeingArranged.WantedFolder)));
+    }
+
+    [Fact]
+    public void The_last_look_takes_what_was_saved_and_answers_nothing()
+    {
+        // Whatever stops the following is already doing something else with
+        // the window: another disc is on it, or the page is being written again.
+        List<string> taken = [];
+        List<string> asked = [];
+        WhatIsBeingArranged following = new(taken.Add) { WrittenFrom = () => "one", Asked = asked.Add };
+
+        following.Follow(Path.Combine(_page, "design.json"));
+        File.WriteAllText(Path.Combine(_page, "design.json"), "{}");
+        ThePageWants("again.txt");
+        following.Stop();
+
+        Assert.Equal(["{}"], taken);
+        Assert.Empty(asked);
+    }
+
+    [Theory]
+    [InlineData("edOpenTheArtwork()", "artwork", "Artwork, music and extras is opening in DiscWright's window. Close it there to come back here, with whatever you changed.")]
+    [InlineData("edShowItAsItIsNow()", "again", "Opening again, as the disc is now.")]
+    public void What_the_page_asks_for_is_what_the_app_answers(string pressed, string wanted, string says)
+    {
+        (WhatIsBeingArranged following, List<string> asked) = Followed(() => "one");
+
+        // No program has this number, so nothing on this machine is put in front.
+        File.WriteAllText(Path.Combine(_page, WhatIsBeingArranged.TheAppsFile), "0");
+
+        Assert.Equal(says, Ask(string.Empty, "(" + pressed + ", told.join('|'))"));
+
+        // Twice before anybody looked is still once.
+        Ask(string.Empty, pressed);
+        following.Look();
+
+        Assert.Equal([wanted], asked);
+    }
+
+    [Fact]
+    public void The_page_says_so_when_it_is_told_it_is_behind_and_stops_saying_so_when_it_is_not()
+    {
+        (WhatIsBeingArranged following, _) = Followed(() => "one");
+        string disc = "one";
+
+        following.WrittenFrom = () => disc;
+
+        const string look = "var drawn = 0; edDrawTools = function () { drawn++; };\n";
+        const string seen = "(edLookWhetherTheDiscMovedOn(), String(arranging.movedOn) + ' drawn ' + drawn + ' ' + (edTheDiscMovedOnSays().indexOf('edShowItAsItIsNow()') >= 0))";
+
+        Assert.Equal("false drawn 0 false", Ask(look, seen));
+
+        disc = "two";
+        following.Look();
+
+        Assert.Equal("true drawn 1 true", Ask(look, seen));
+        Assert.Contains(
+            "The disc has changed in DiscWright's window since this page was opened, so this is not how it looks now. What you arranged is kept.",
+            Ask(look, "(edLookWhetherTheDiscMovedOn(), edTheDiscMovedOnSays())"),
+            StringComparison.Ordinal);
+
+        // Looked at again with nothing new, the tools are left as they are:
+        // somebody may be typing in one of them.
+        Assert.Equal("true drawn 1 true", Ask(look, "(edLookWhetherTheDiscMovedOn(), " + seen.TrimStart('(')));
+
+        disc = "one";
+        following.Look();
+
+        Assert.Equal("false drawn 0 false", Ask(look, seen));
+    }
+
+    [Fact]
+    public void The_tools_offer_the_artwork_and_the_page_looks_for_as_long_as_it_is_open()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).ReplaceLineEndings("\n");
+
+        Assert.Contains("edB(\"Artwork, music and extras...\", \"edOpenTheArtwork()\")", page, StringComparison.Ordinal);
+        Assert.Contains("    html += edTheDiscMovedOnSays();\n", page, StringComparison.Ordinal);
+        Assert.Contains("    fitTheWindow();\n    edLookWhetherTheDiscMovedOn();\n}", page, StringComparison.Ordinal);
+        Assert.Contains("    window.setTimeout(edLookWhetherTheDiscMovedOn, 1500);\n}", page, StringComparison.Ordinal);
+
+        // The names the two halves share.
+        Assert.Contains("edCheckingFolder(\"" + WhatIsBeingArranged.WantedFolder + "\")", page, StringComparison.Ordinal);
+        Assert.Contains("\"AUTORUN/" + WhatIsBeingArranged.MovedOnFile + "\"", page, StringComparison.Ordinal);
+        Assert.Contains("\"AUTORUN/" + WhatIsBeingArranged.TheAppsFile + "\"", page, StringComparison.Ordinal);
+
+        // DiscWright is put in front by the page, which alone may.
+        Assert.Contains("(new ActiveXObject(\"WScript.Shell\")).AppActivate(which);", page, StringComparison.Ordinal);
     }
 
     // --------------------------------------------------------- the page's half

@@ -59,6 +59,40 @@ public sealed class OnePreviewAtATime(Func<string, Process?> open)
         _shown.Clear();
     }
 
+    /// <summary>
+    /// Puts the windows opened last in front again. For the page a menu is
+    /// arranged in, after it sent somebody to this program's own window and
+    /// they have finished there: they are handed back where they came from.
+    /// </summary>
+    public void BringTheLastForward()
+    {
+        foreach (Process shown in _shown)
+        {
+            try
+            {
+                if (shown.HasExited)
+                {
+                    continue;
+                }
+
+                shown.Refresh();
+
+                if (shown.MainWindowHandle != 0)
+                {
+                    _ = SetForegroundWindow(shown.MainWindowHandle);
+                }
+            }
+            catch (Exception gone) when (gone is InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // Closed in the meantime.
+            }
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool SetForegroundWindow(nint window);
+
     /// <summary>Opens one window for each menu, remembering them for the next time.</summary>
     /// <exception cref="System.ComponentModel.Win32Exception">Nothing would open them.</exception>
     public void Open(IEnumerable<string> menus)

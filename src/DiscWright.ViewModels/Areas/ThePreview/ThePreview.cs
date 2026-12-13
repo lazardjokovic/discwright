@@ -275,6 +275,16 @@ public sealed class ThePreview : INotifyPropertyChanged
         return page;
     }
 
+    /// <summary>
+    /// What a page written now would be written from, to tell whether one
+    /// already open has fallen behind: see <see cref="DiscWright.Core.WhatAPageIsWrittenFrom"/>.
+    /// </summary>
+    /// <remarks>
+    /// Asked for, not shown: nothing on the window is drawn from it, so it is
+    /// not one of the things the window has to be told has changed.
+    /// </remarks>
+    public string WhatAPageWouldBeWrittenFrom() => DiscWright.Core.WhatAPageIsWrittenFrom.Of(_asAProject(), _medium().Key);
+
     /// <summary>The page a menu is arranged in, beside the menu. MenuWriter says the same, a layer below.</summary>
     public const string WhatArrangesIsCalled = "arrange.hta";
 
