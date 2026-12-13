@@ -1999,7 +1999,7 @@ public class TheWindowsMarkup
         XElement news = Assert.Single(
             Window().Descendants(Xaml + "TextBlock"), each => IdOf(each) == "WhatDidNotComeBack");
 
-        Assert.Equal("{Binding WhatDidNotComeBack}", (string?)news.Attribute("Text"));
+        Assert.Equal("{Binding Reopening.WhatDidNotComeBack}", (string?)news.Attribute("Text"));
         Assert.Equal("{DynamicResource WorryInk}", (string?)news.Attribute("Foreground"));
         Assert.Equal("Wrap", (string?)news.Attribute("TextWrapping"));
         Assert.Equal(

@@ -323,7 +323,7 @@
                             AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
                     <TextBlock TextWrapping="Wrap"
                                Foreground="{DynamicResource WorryInk}"
-                               Text="{Binding WhatDidNotComeBack}"
+                               Text="{Binding Reopening.WhatDidNotComeBack}"
                                AutomationProperties.AutomationId="WhatDidNotComeBack" />
                 </DockPanel>
 

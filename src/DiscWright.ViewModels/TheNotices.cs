@@ -31,7 +31,7 @@ public sealed class TheNotices : INotifyPropertyChanged
         nameof(MakeADisc.WhatTheDownloadsSay),
         nameof(MakeADisc.APatchWithNothingToPatch),
         nameof(MakeADisc.WhoWearsTheSameName),
-        nameof(MakeADisc.WhatDidNotComeBack),
+        nameof(Areas.WhatOpeningFound.WhatDidNotComeBack),
         nameof(MakeADisc.WhyThatMatters),
         nameof(Areas.TheDrives.AboutTheDiscInTheDrive),
         nameof(MakeADisc.Worry),
