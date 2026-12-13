@@ -509,6 +509,7 @@ function theDesignWritten(design) {
     if (tidy.heading) { kept.heading = tidy.heading; }
     if (tidy.actions) { kept.actions = tidy.actions; }
     if (tidy.exit) { kept.exit = tidy.exit; }
+    if (tidy.line) { kept.line = tidy.line; }
     if (tidy.list) { kept.list = tidy.list; }
 
     // Beside the design rather than part of it: the app hands it to the
@@ -747,6 +748,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.line) {
+        says.line = tidy.line;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.list) {
         says.list = tidy.list;
         some = true;
@@ -848,6 +854,7 @@ function aDesignWithAPart(design, said, folder) {
         given.heading = said.heading;
         given.actions = said.actions;
         given.exit = said.exit;
+        given.line = said.line;
         given.list = said.list;
     }
 
@@ -918,7 +925,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.list);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list);
         now = clean;
     }
 
@@ -935,6 +942,7 @@ function aDesignWithAPart(design, said, folder) {
         now.heading = clean.heading;
         now.actions = clean.actions;
         now.exit = clean.exit;
+        now.line = clean.line;
         now.list = clean.list;
         took = true;
     }
@@ -1985,6 +1993,75 @@ function edExit() {
     return edBoxOf(el("chooserExit")) || edBoxOf(el("gameExit"));
 }
 
+// What the disc says in its line while a menu is arranged, when it is saying
+// nothing of its own: what a check that found nothing wrong ends on, which
+// is the line most discs will ever show and about as long as any.
+function edTheLinesExample() {
+    return checkVerdict(128, []);
+}
+
+// The line the disc talks on: where its words are, or would be. A disc at
+// rest says nothing, so there is nothing to measure, and that is how the
+// line came to lie over a button nobody knew it would reach (xniwo,
+// 12 December 2026). Said for a moment when it is not, the screen fitted
+// round it as a disc fits it, measured, and put away before anything is
+// painted.
+function edTheLine() {
+    var line = el("stillWanted"), shown = line.style.display, words = line.innerText, box;
+
+    if (shown !== "none" && words !== "") {
+        return theRoomALineIsGiven(edBoxOf(line), edBoxOf(el("underAll")));
+    }
+
+    line.innerText = edTheLinesExample();
+    line.style.display = "block";
+    fitThePanel();
+    box = theRoomALineIsGiven(edBoxOf(line), edBoxOf(el("underAll")));
+    line.innerText = words;
+    line.style.display = shown;
+    fitThePanel();
+    return box;
+}
+
+// The room the line is given by the checks and by the box drawn round it,
+// of where its words are and what holds them: no more than shows, since a
+// long one scrolls inside what holds it, and never less than three lines.
+// The example is two lines in a panel as it comes, and the first thing
+// said to anybody trying a menu, that a preview has nothing to check, is
+// three: measured by its example alone, the checks passed a button the
+// real words then lay over by seven pixels. Seen on the test machine.
+function theRoomALineIsGiven(words, holds) {
+    var high;
+
+    if (!words) {
+        return null;
+    }
+
+    high = holds ? Math.min(words.height, holds.top + holds.height - words.top) : words.height;
+    return { left: words.left, top: words.top, width: words.width, height: Math.max(high, 48) };
+}
+
+// The example left showing while the line is the part chosen, so there is
+// something to see and take hold of, and taken away when another is.
+function edShowTheLineWhileItIsChosen() {
+    var line = el("stillWanted");
+
+    if (arranging.part === "line" && (line.style.display === "none" || line.innerText === "")) {
+        line.innerText = edTheLinesExample();
+        line.style.display = "block";
+        arranging.lineIsAnExample = true;
+        fitThePanel();
+    } else if (arranging.part !== "line" && arranging.lineIsAnExample) {
+        arranging.lineIsAnExample = false;
+
+        if (line.innerText === edTheLinesExample()) {
+            line.innerText = "";
+            line.style.display = "none";
+            fitThePanel();
+        }
+    }
+}
+
 // What the other three are called: with Exit while it is among them.
 function edActionsWords() {
     return theDesign().exit ? "Manual, Extras, Back" : "Manual, Extras, Back, Exit";
@@ -2223,6 +2300,7 @@ function edBoxOfPart(part) {
     if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
     if (part === "actions") { return edActions(); }
     if (part === "exit") { return edExit(); }
+    if (part === "line") { return edTheLine(); }
     if (part === "list") { return edTheList(); }
     if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
@@ -2263,6 +2341,10 @@ function edPartAt(x, y) {
     // the part already chosen. Otherwise it answers for the box it is in, as
     // a small button does for its row.
     if ((theDesign().exit || arranging.part === "exit") && isIn(edExit(), x, y)) { return "exit"; }
+
+    // The disc's line answers while it has words to press: its example,
+    // which shows while it is the part chosen, or the disc's own.
+    if (el("stillWanted").style.display !== "none" && el("stillWanted").innerText !== "" && isIn(edBoxOf(el("stillWanted")), x, y)) { return "line"; }
 
     // Outside the panel when a design put them there, so asked before it.
     if (theDesign().heading) {
@@ -2310,7 +2392,7 @@ function edPartAt(x, y) {
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
     return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
-        || part === "heading" || part === "actions" || part === "exit" || part === "list" || !!edIconNamed(part);
+        || part === "heading" || part === "actions" || part === "exit" || part === "line" || part === "list" || !!edIconNamed(part);
 }
 
 function edStretches(part) {
@@ -2334,8 +2416,11 @@ function edBoxOfAPicture(at) {
 }
 
 function edDrawChosen() {
-    var chosen = el("edChosen"), box = arranging.part ? edBoxOfPart(arranging.part) : null;
+    var chosen = el("edChosen"), box;
     var handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], at, h, show;
+
+    edShowTheLineWhileItIsChosen();
+    box = arranging.part ? edBoxOfPart(arranging.part) : null;
 
     if (!box) {
         chosen.style.display = "none";
@@ -2458,7 +2543,7 @@ function edHowManyItWouldShow(box) {
 // read as three more things lined up with.
 function edInASentence(part) {
     return part === "panel" ? "the panel" : part === "heading" ? "the heading" : part === "list" ? "the list"
-        : part === "actions" ? "the buttons under the list" : part === "exit" ? "Exit" : part === "corner" ? "the small buttons"
+        : part === "actions" ? "the buttons under the list" : part === "exit" ? "Exit" : part === "line" ? "the disc's message" : part === "corner" ? "the small buttons"
         : part === "windowButtons" ? "Close and Minimise" : edIconNamed(part) ? "the small button " + edIconWords(edIconNamed(part).name) : "a picture";
 }
 
@@ -2914,7 +2999,7 @@ function edRenameWhatIsAt(x, y) {
 // Dragged back near it, the part goes back in. xniwo, 12 December 2026: a
 // part dragged back to where it was came out of the panel all the same, and
 // the way back in was a button that showed only once it was chosen.
-var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1 };
+var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1 };
 
 function edWhereItGoesBack(part) {
     var design = theDesign(), was, home;
@@ -2972,6 +3057,8 @@ function edPut(part, box) {
         };
     } else if (part === "exit") {
         design.exit = { left: box.left, top: box.top, width: design.exit ? design.exit.width : box.width };
+    } else if (part === "line") {
+        design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };
     } else if (part === "list") {
         design.list = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");
     } else if (edIconNamed(part)) {
@@ -3548,6 +3635,10 @@ function edPartsToCheck() {
         parts.push({ name: "exit", box: edExit() });
     }
 
+    // The line the disc talks on, where it would be if it spoke: a disc at
+    // rest shows none, and the first anybody saw of it was over a button.
+    parts.push({ name: "line", box: edTheLine() });
+
     // Only what this disc shows, faded ones or not: the checks are about the
     // disc in hand.
     parts.push({ name: "corner", box: theBoxAround(edCornerButtons(true)) });
@@ -3677,6 +3768,11 @@ function edWhatTheChecksFind() {
     }
 
     wearTheDesign();
+
+    // Drawing each screen put the line's example away with whatever a
+    // screen had said, and the message chosen was a dashed box round
+    // nothing once the checks had run: seen on the test machine.
+    edShowTheLineWhileItIsChosen();
     return found;
 }
 
@@ -3718,7 +3814,7 @@ function edNameInASentence(part) {
     }
 
     return part === "heading" ? "the heading" : part === "list" ? "the list" : part === "corner" ? "the small buttons"
-        : part === "windowButtons" ? "Close and minimise" : part === "exit" ? "Exit"
+        : part === "windowButtons" ? "Close and minimise" : part === "exit" ? "Exit" : part === "line" ? "the disc's message"
         : part === "actions" ? edActionsWords().replace(/, ([^,]*)$/, " and $1") : part;
 }
 
@@ -4097,6 +4193,7 @@ function edDrawTools() {
     html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
+    html += edPartRow("line", "The disc's message", design.line ? "on its own" : "in the panel");
     html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
 
     if (noFrame) {
@@ -4196,6 +4293,19 @@ function edDrawTools() {
         }
 
         html += "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
+    } else if (part === "line") {
+        html += "<h3>The disc's message</h3>";
+
+        if (design.line) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "line.left", design.line.left) + edNumber("Top", "line.top", design.line.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "line.width", design.line.width) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back under the buttons", "edDo(function (d) { d.line = null; })") + "</div>";
+            html += "<div class=\"edNote\">The message is on its own, in the same place on every screen, and the list no longer gives way when the disc speaks."
+                + " What it says runs down from there to the foot of the menu. What shows here is an example.</div>";
+        } else {
+            html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
+                + " It sits under the buttons and is empty until then, so what shows here is an example. Drag it to give it a place of its own.</div>";
+        }
     } else if (part === "exit") {
         html += "<h3>Exit</h3>";
 
@@ -4454,7 +4564,7 @@ function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
         : part === "list" ? "The list"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
-        : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : part === "background" ? "The background" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
+        : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : part === "line" ? "The disc's message" : part === "background" ? "The background" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
 
 // ----------------------------------------------------- what the tools do
@@ -4489,7 +4599,7 @@ function edTyped(id) {
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
-        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "list") && design[parts[0]]) {
+        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
         } else if (parts[0] === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));

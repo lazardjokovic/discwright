@@ -1141,7 +1141,7 @@ function fitTheGameList() {
 function fitAboveWhatIsBelow(listId, belowId) {
     var list = document.getElementById(listId);
     var below = document.getElementById(belowId);
-    var room, real, button, holds, whole, lent = 0, line;
+    var room, real, button, holds, whole, lent = 0, line, said;
     var apart = DESIGNED && theListSitsApart(DESIGN);
 
     var under = document.getElementById("underAll");
@@ -1160,8 +1160,13 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // bottom of the panel with the result of the disc check in them
     // (discwright#98, 15 November).
     line = theRoomALineWithAListTakes(list);
-    real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - (under.offsetHeight || 0);
-    room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + (under.offsetHeight || 0));
+    //
+    // Unless the line was given a place of its own, when it takes none of
+    // the panel's room: see theRoomTheLineTakes. Asked only of a disc that
+    // was arranged, which is the only kind that carries design.js.
+    said = DESIGNED ? theRoomTheLineTakes(DESIGN, under.offsetHeight) : (under.offsetHeight || 0);
+    real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - said;
+    room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + said);
 
     // In a box of its own the list has the room the box gives it, whatever
     // the panel holds: see theRoomOfAListApart. Its place in the page is
@@ -1172,7 +1177,7 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // buttons under it stay where they were.
     if (apart) {
         if (DESIGNED && !theActionsSitApart(DESIGN)) {
-            kept.style.height = theRoomAListLeft(list, below, line, under.offsetHeight || 0, panel) + "px";
+            kept.style.height = theRoomAListLeft(list, below, line, said, panel) + "px";
         }
 
         room = theRoomOfAListApart(DESIGN.list.height, list.offsetTop + line);
@@ -1217,10 +1222,16 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // the list was lent is not theirs to lose.
     room = panel - 28 + lent - under.offsetTop;
 
+    // With a place of its own it has from there to the foot of the menu,
+    // and no gap over its first line.
+    if (DESIGNED && theLineSitsApart(DESIGN)) {
+        room = theRoomOfALineApart(DESIGN);
+    }
+
     // In whole lines, so the last one showing is never cut through the
     // middle: 18 above the first, as #stillWanted's margin, and 16 a line.
     if (under.scrollHeight > room) {
-        under.style.height = aBoxOfWholeLines(room, 18, 16) + "px";
+        under.style.height = aBoxOfWholeLines(room, DESIGNED && theLineSitsApart(DESIGN) ? 0 : 18, 16) + "px";
     }
 }
 

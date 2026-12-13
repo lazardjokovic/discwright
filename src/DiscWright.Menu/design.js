@@ -338,6 +338,20 @@ function theDesignOf(disc, anywhere) {
         };
     }
 
+    // The line the disc talks on, out from under the buttons: how far its
+    // check has got and what it found, and on a set which disc it wants.
+    // Under the buttons it lay over whatever somebody had put down there,
+    // and nothing showed it would until a disc was checked (xniwo,
+    // 12 December 2026). Room for two lines of it above the menu's foot.
+    if (given.line && typeof given.line === "object") {
+        box = aNumberWithin(given.line.width, 120, STAGE_WIDE, 260);
+        design.line = {
+            left: aNumberWithin(given.line.left, 0, STAGE_WIDE - box, 0),
+            top: aNumberWithin(given.line.top, 0, STAGE_HIGH - 32, 0),
+            width: box
+        };
+    }
+
     // The list out of the panel, in a box of its own: the games under "Pick
     // a game" on the main menu, and on a game's own screen Install or Play
     // with its add-ons under them. How wide its buttons are and how much it
@@ -612,6 +626,24 @@ function theExitSitsApart(design) {
     return !!design && !!design.exit;
 }
 
+// Whether the line the disc talks on was put somewhere of its own.
+function theLineSitsApart(design) {
+    return !!design && !!design.line;
+}
+
+// The room the line takes in the panel, of the height it has: none of it
+// once it has a place of its own, so the list no longer gives way each time
+// the disc says something.
+function theRoomTheLineTakes(design, high) {
+    return theLineSitsApart(design) ? 0 : (high || 0);
+}
+
+// The room a line with a place of its own has, down to the foot of the
+// menu, past which it scrolls.
+function theRoomOfALineApart(design) {
+    return STAGE_HIGH - design.line.top;
+}
+
 // Whether the list was put in a box of its own.
 function theListSitsApart(design) {
     return !!design && !!design.list;
@@ -695,6 +727,15 @@ function theRulesOfWhatSitsApart(design, sits) {
         it = design.list;
         rules += "#chooserOwn, #gameOwn { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
             + it.width + "px; }\n";
+    }
+
+    // The line the disc talks on, from the panel's corner, which holds it.
+    // The gap that kept it off the buttons over it goes: it is where it was
+    // put. The bar of a set copying keeps a gap of its own over the words.
+    if (design && design.line) {
+        it = design.line;
+        rules += "#underAll { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
+            + it.width + "px; }\n#stillWanted { margin-top: 0; }\n#restoreBar { margin: 0 0 12px 0; }\n";
     }
 
     // Exit is placed from the corner of whatever holds it in the page: the
@@ -818,6 +859,13 @@ function theRulesOfABackingBroughtAlong(design, sits) {
     if (design.list && !isWhollyOnThePanel(design.list, sits)) {
         rules += "#chooserOwn, #gameOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n"
             + "#chooserOwn .hint { line-height: 12px; }\n";
+    }
+
+    // The line the disc talks on, off the panel: its words alone, since
+    // what holds them is there when they are not. Nothing above or below
+    // them, so a line that says nothing is a plate of no height.
+    if (design.line && !isWhollyOnThePanel(design.line, sits)) {
+        rules += "#stillWanted { " + aColourLetThrough(colour, share) + " padding: 0 8px; }\n";
     }
 
     // Exit goes with the other three unless it was put somewhere of its own.

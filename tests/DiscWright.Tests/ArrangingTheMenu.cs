@@ -82,6 +82,168 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("box = file ? aPicturesBox(picture) : null;", drawn, StringComparison.Ordinal);
     }
 
+    // ------------------------------------- the line the disc talks on, moved
+
+    [Theory]
+    [InlineData(100, 300, 300, 100, 300, 300)]
+    [InlineData(9999, 9999, 50, 640, 448, 120)]     // two lines of it above the foot, and never narrower than reads
+    [InlineData(-5, -5, 5000, 0, 0, 760)]
+    public void The_discs_message_may_be_given_a_place_and_the_page_agrees(int left, int top, int wide, int atLeft, int atTop, int asWide)
+    {
+        // xniwo, 12 December 2026: under the buttons, the check's result lay
+        // over what had been put down there. The owner: a check, and a
+        // place of its own, both.
+        MenuDesign? design = MenuDesign.Read($"{{ \"line\": {{ \"left\": {left}, \"top\": {top}, \"width\": {wide} }} }}");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignLine(atLeft, atTop, asWide), design.Line);
+        Assert.Contains(
+            $"\"line\":{{\"left\":{atLeft},\"top\":{atTop},\"width\":{asWide}}}",
+            string.Concat(design.Written().Where(each => !char.IsWhiteSpace(each))),
+            StringComparison.Ordinal);
+        Assert.Equal(
+            $"{{left:{atLeft},top:{atTop},width:{asWide}}}",
+            Ask($"shown(theDesignOf({{ design: {{ line: {{ left: {left}, top: {top}, width: {wide} }} }} }}, true).line)"));
+    }
+
+    [Fact]
+    public void A_design_that_moved_nothing_but_the_message_is_still_a_design()
+    {
+        Assert.NotNull(new MenuDesign(Line: new DesignLine(1, 2, 200)).OrNothingWhenPlain());
+        Assert.NotEqual(new MenuDesign(Line: new DesignLine(1, 2, 200)), new MenuDesign(Line: new DesignLine(1, 3, 200)));
+        Assert.Null(MenuDesign.Read("{}")?.Line);
+    }
+
+    [Fact]
+    public void The_discs_message_is_placed_from_the_panels_corner_and_loses_the_gap_over_it()
+    {
+        const string Design = "theDesignOf({ design: { line: { left: 100, top: 300, width: 300 } } }, true)";
+        const string Panel = "{ left: 490, top: 40, width: 250, height: 400 }";
+
+        Assert.Contains(
+            "#underAll { position: absolute; left: -390px; top: 260px; width: 300px; } | #stillWanted { margin-top: 0; } | #restoreBar { margin: 0 0 12px 0; }",
+            Ask($"theRulesOfWhatSitsApart({Design}, {Panel}).replace(/\\n/g, ' | ')"),
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("#underAll", Ask($"theRulesOfWhatSitsApart(theDesignOf({{ design: {{ exit: {{ left: 1, top: 1, width: 100 }} }} }}, true), {Panel})"), StringComparison.Ordinal);
+
+        // Off the panel it brings the panel's colour, on its words alone;
+        // put down on the panel, nothing, which would be the backing twice.
+        Assert.Contains(
+            "#stillWanted { background: #060E11; background: rgba(6, 14, 17, 0.58); padding: 0 8px; }",
+            Ask($"theRulesOfABackingBroughtAlong({Design}, {Panel})"),
+            StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "#stillWanted",
+            Ask($"theRulesOfABackingBroughtAlong(theDesignOf({{ design: {{ line: {{ left: 500, top: 300, width: 200 }} }} }}, true), {Panel})"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Given_a_place_the_message_takes_no_room_from_the_list_and_runs_to_the_foot_of_the_menu()
+    {
+        const string Apart = "theDesignOf({ design: { line: { left: 100, top: 300, width: 300 } } }, true)";
+
+        Assert.Equal("0", Ask($"String(theRoomTheLineTakes({Apart}, 50))"));
+        Assert.Equal("50", Ask("String(theRoomTheLineTakes(theDesignOf({ design: {} }, true), 50))"));
+        Assert.Equal("0", Ask("String(theRoomTheLineTakes(null, undefined))"));
+        Assert.Equal("180", Ask($"String(theRoomOfALineApart({Apart}))"));
+
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Asked only of a disc that was arranged: no other carries design.js.
+        Assert.Contains("said = DESIGNED ? theRoomTheLineTakes(DESIGN, under.offsetHeight) : (under.offsetHeight || 0);", page, StringComparison.Ordinal);
+        Assert.Contains("kept.style.height = theRoomAListLeft(list, below, line, said, panel) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("    if (DESIGNED && theLineSitsApart(DESIGN)) {\n        room = theRoomOfALineApart(DESIGN);\n    }", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_where_its_message_was_put()
+    {
+        string disc = await ADiscWith(new MenuDesign(Line: new DesignLine(100, 300, 300)), noFrame: true);
+
+        Assert.Contains("line: {left: 100, top: 300, width: 300}", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_checks_measure_the_message_where_it_would_be_and_put_it_away_again()
+    {
+        // A disc at rest says nothing, so there was nothing to measure.
+        Assert.Equal(
+            "{left:500,top:450,width:200,height:48} display=none words=[]",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var p = edPartsToCheck(), at, box; for (at = 0; at < p.length; at++) { if (p[at].name === 'line') { box = p[at].box; } }"
+                + " return shown(box) + ' display=' + things.stillWanted.style.display + ' words=[' + things.stillWanted.innerText + ']';"));
+
+        // What the disc itself is saying is measured as it is and left alone.
+        Assert.Equal(
+            "{left:500,top:450,width:200,height:48} display=block words=[Disc 2 is wanted.]",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "things.stillWanted.style.display = 'block'; things.stillWanted.innerText = 'Disc 2 is wanted.';"
+                + " return shown(edTheLine()) + ' display=' + things.stillWanted.style.display + ' words=[' + things.stillWanted.innerText + ']';"));
+    }
+
+    [Theory]
+    [InlineData("{ left: 5, top: 100, width: 200, height: 32 }", "{ left: 5, top: 82, width: 200, height: 50 }", "{left:5,top:100,width:200,height:48}")]      // never less than three lines
+    [InlineData("{ left: 5, top: 100, width: 200, height: 64 }", "{ left: 5, top: 82, width: 200, height: 82 }", "{left:5,top:100,width:200,height:64}")]
+    [InlineData("{ left: 5, top: 100, width: 200, height: 400 }", "{ left: 5, top: 82, width: 200, height: 98 }", "{left:5,top:100,width:200,height:80}")]    // no more than shows: the rest scrolls
+    [InlineData("{ left: 5, top: 100, width: 200, height: 64 }", "null", "{left:5,top:100,width:200,height:64}")]
+    [InlineData("null", "{ left: 5, top: 82, width: 200, height: 50 }", "null")]
+    public void The_message_is_given_the_room_that_shows_and_three_lines_at_least(string words, string holds, string room)
+    {
+        // Measured by its two-line example alone, the checks passed a button
+        // that the three lines a preview says then lay over. Test machine.
+        Assert.Equal(room, Ask($"(function () {{ var r = theRoomALineIsGiven({words}, {holds}); return r ? shown(r) : 'null'; }}())"));
+    }
+
+    [Fact]
+    public void Chosen_the_message_shows_an_example_to_take_hold_of_and_loses_it_when_another_part_is()
+    {
+        Assert.Equal(
+            "block [128 files checked. Every one of them is byte for byte what was burned.] line | none []",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var first; arranging.part = 'line'; edShowTheLineWhileItIsChosen();"
+                + " first = things.stillWanted.style.display + ' [' + things.stillWanted.innerText + '] ' + edPartAt(600, 460);"
+                + " arranging.part = 'panel'; edShowTheLineWhileItIsChosen();"
+                + " return first + ' | ' + things.stillWanted.style.display + ' [' + things.stillWanted.innerText + ']';"));
+
+        // Saying nothing it is not there to be pressed: what is under it answers.
+        Assert.Equal("buttons", AskOfAMenuStoodInFor("chooser", 28, "{}", "return edPartAt(600, 460);"));
+
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("    edShowTheLineWhileItIsChosen();\n    box = arranging.part ? edBoxOfPart(arranging.part) : null;", editor, StringComparison.Ordinal);
+
+        // And put back after the checks, which draw every screen and with
+        // each one take away what the last had said.
+        Assert.Contains("    wearTheDesign();\n\n    // Drawing each screen put the line's example away", editor, StringComparison.Ordinal);
+        Assert.Contains("    edShowTheLineWhileItIsChosen();\n    return found;\n}", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_message_is_dragged_out_typed_into_place_and_put_back()
+    {
+        Assert.Equal(
+            "{left:200,top:290,width:200} then {left:40,top:290,width:320} then null",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out, typedIn; edChoose('line'); edShowTheLineWhileItIsChosen(); drag(600, 460, 300, 300, { alt: true }); out = shown(theDesign().line);"
+                + " typed('line.left', '40'); typed('line.width', '320'); typedIn = shown(theDesign().line);"
+                + " edPut('line', { left: 300, top: 100, width: 5, height: 5 });"
+                + " edDo(function (d) { d.line = null; });"
+                + " return out + ' then ' + typedIn + ' then ' + String(theDesign().line);"));
+
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };", editor, StringComparison.Ordinal);
+        Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Back under the buttons\", \"edDo(function (d) { d.line = null; })\")", editor, StringComparison.Ordinal);
+
+        // And it goes with a panel or a whole template kept as a file.
+        Assert.Contains("    if (tidy.line) { kept.line = tidy.line; }", editor, StringComparison.Ordinal);
+        Assert.Contains("    if ((whole || says.kind === \"panel\") && tidy.line) {\n        says.line = tidy.line;", editor, StringComparison.Ordinal);
+        Assert.Contains("        given.line = said.line;", editor, StringComparison.Ordinal);
+        Assert.Contains("        now.line = clean.line;", editor, StringComparison.Ordinal);
+    }
+
     // ------------------------------- a picture turned, flipped, see-through
 
     [Fact]
@@ -1740,7 +1902,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // Its room is its box's, a disc nobody arranged is not asked, and
         // the foot of the panel lends nothing to a list that is not in it.
         Assert.Contains("var apart = DESIGNED && theListSitsApart(DESIGN);", page, StringComparison.Ordinal);
-        Assert.Matches(@"if \(apart\) \{\s*if \(DESIGNED && !theActionsSitApart\(DESIGN\)\) \{\s*kept\.style\.height = theRoomAListLeft\(list, below, line, under\.offsetHeight \|\| 0, panel\) \+ ""px"";\s*\}\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
+        Assert.Matches(@"if \(apart\) \{\s*if \(DESIGNED && !theActionsSitApart\(DESIGN\)\) \{\s*kept\.style\.height = theRoomAListLeft\(list, below, line, said, panel\) \+ ""px"";\s*\}\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
         Assert.Matches(@"lent = whatTheFootLends\([^\n]*\s*(//[^\n]*\s*)*if \(apart\) \{\s*lent = 0;\s*\}", page);
 
         // A name is cut to the list's own width once it has one.
@@ -1755,8 +1917,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Matches(@"if \(id === ""gameOwn""\) \{\s*holds\.appendChild\(note\);\s*\} else \{\s*holds\.insertBefore\(note, holds\.firstChild\);\s*\}", design);
         Assert.Matches(@"if \(!note \|\| !holds \|\| note\.parentNode === holds\) \{\s*return;", design);
         Assert.Contains("    line = theRoomALineWithAListTakes(list);", page, StringComparison.Ordinal);
-        Assert.Contains("real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - (under.offsetHeight || 0);", page, StringComparison.Ordinal);
-        Assert.Contains("room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + (under.offsetHeight || 0));", page, StringComparison.Ordinal);
+        Assert.Contains("real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - said;", page, StringComparison.Ordinal);
+        Assert.Contains("room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + said);", page, StringComparison.Ordinal);
 
         // And the arranging counts it: in the list's box in the panel, and
         // in what a box holds besides its buttons.
@@ -1791,7 +1953,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("edB(\"&#8211;\", \"edListShows(-1)\", false, edHowManyTheListShows() <= 1)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Give it a box of its own\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; })\")", editor, StringComparison.Ordinal);
-        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"list\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
+        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"line\" || parts[0] === \"list\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
 
         // What is said of it in hand counts its buttons.
         Assert.Contains("+ (part === \"list\" ? \", room for \" + edHowManyItWouldShow(at) : \"\")", editor, StringComparison.Ordinal);
@@ -3009,6 +3171,12 @@ public sealed class ArrangingTheMenu : IDisposable
 
             held["panel a"] = games.concat(addOns, held["chooserBelow a"], held["gameBelow a"]);
             held["panel h1"] = [things.discName, things.gameName];
+
+            // The line the disc talks on, under them all and saying nothing.
+            node("underAll", panel, 510, 452, 200, 50);
+            node("stillWanted", panel, 510, 470, 200, 32);
+            things.stillWanted.style.display = "none";
+            things.stillWanted.innerText = "";
         }());
 
         // What the page has that editor.js leans on.
@@ -3020,6 +3188,7 @@ public sealed class ArrangingTheMenu : IDisposable
         showChooser = function () { show("chooser"); };
         showGame = function () { show("game"); };
         placeTheCornerButtons = function () {};
+        fitThePanel = function () {};
         theScreenShowing = function () { return isShowing === "chooser" ? "chooserScreen" : "game 0"; };
 
         // The page's drawing left out, and nothing written to a disc. The
