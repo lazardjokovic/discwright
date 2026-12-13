@@ -251,6 +251,24 @@ public class ReopeningAProject : IDisposable
     }
 
     [Fact]
+    public void Names_an_add_on_whose_installer_has_gone_rather_than_attaching_nothing()
+    {
+        // Found on 13 December 2026 while building Find it...: the game came
+        // back, its patch did not, and the patch was attached anyway at 0
+        // bytes, a button on the disc with nothing behind it.
+        string game = AGameFolder("A Game", "setup_a_game.exe");
+        string here = Path.Combine(game, "patch_a_game_1_to_2.exe");
+        string gone = Path.Combine(game, "patch_a_game_2_to_3.exe");
+        File.WriteAllText(here, "a patch");
+
+        Reopened back = Reopen(AProjectWithAddOns(game, here, gone));
+
+        Assert.Equal(here, Assert.Single(back.Project.AddOnsOrNone).Path);
+        Assert.Equal([gone], back.Gone);
+        Assert.False(back.WholeAgain);
+    }
+
+    [Fact]
     public void Finds_the_parts_beside_an_add_on_s_installer_on_the_real_disk()
     {
         string game = AGameFolder("A Game", "setup_a_game.exe");
@@ -354,9 +372,15 @@ public class ReopeningAProject : IDisposable
         string game = AGameFolder("A Game", "setup_a_game.exe");
         string elsewhere = Path.Combine(_root, "moved away", "setup_a_game_dlc.exe");
 
+        // Looking for its parts in a folder that is not there used to be the
+        // danger, and opening still does not fail over it. Since 13 December
+        // 2026 the add-on itself is named as gone rather than attached with
+        // no parts and no installer behind it.
         Reopened back = Reopen(AProjectWithAddOns(game, elsewhere));
 
-        Assert.Null(Assert.Single(back.Project.AddOnsOrNone).Parts);
+        Assert.Empty(back.Project.AddOnsOrNone);
+        Assert.Equal([elsewhere], back.Gone);
+        Assert.Single(back.Project.Games);
     }
 
     [Theory]

@@ -129,6 +129,16 @@ public static class ReopenAProject
                 continue;
             }
 
+            // Its game came back and it did not: named as gone, the same as a
+            // game's own manual that moved. Attached, it was a button on the
+            // disc with nothing behind it, sized at nothing, found on
+            // 13 December 2026 while building Find it....
+            if (!files.FileExists(installer))
+            {
+                gone.Add(installer);
+                continue;
+            }
+
             addOns.Add(new AddOn(
                 belongsTo,
                 installer,
@@ -254,20 +264,13 @@ public static class ReopenAProject
             })
         ];
 
-        // An add-on whose installer is not there either is named rather than
-        // attached: opening attaches whatever an add-on entry names, and here
-        // that put a patch that was not beside the game on the disc as a
-        // button with nothing behind it.
-        string[] notBeside =
-        [
-            .. addOns.Select(addOn => addOn.Installer).OfType<string>().Where(installer => !files.FileExists(installer))
-        ];
-
+        // An add-on whose installer is not beside the game either is named in
+        // what is still gone, by opening itself, rather than attached.
         OpenedProject one = new(
             TheProjectAsJson.Version,
             null,
             "",
-            [game, .. addOns.Where(addOn => addOn.Installer is not string installer || !notBeside.Contains(installer))],
+            [game, .. addOns],
             new DiscOptions(),
             "",
             null,
@@ -290,7 +293,7 @@ public static class ReopenAProject
         }
 
         return new Outcome<AGameFoundAgain>.Ok(
-            new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, [.. back.Gone, .. notBeside]));
+            new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, back.Gone));
     }
 
     private static bool Carries(AddOn addOn, string path) =>
