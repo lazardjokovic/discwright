@@ -618,6 +618,77 @@ public sealed class TheMenuChecked : IDisposable
                 + " if (/^the /.test(edNameInASentence('icon.' + ICONS_OF_A_MENU[at].name))) { named++; } } return named + ' of ' + ICONS_OF_A_MENU.length; }())"));
     }
 
+    // ------------------------------------------------ a set's install page
+
+    private static string WithInstalls(string found, params string[] installs) =>
+        found[..^1] + ", installs: [" + string.Join(", ", installs) + "] }";
+
+    [Fact]
+    public void An_install_page_that_runs_off_is_said_by_its_game_and_shows_the_panel()
+    {
+        string found = WithInstalls(Found(Nothing, Nothing, Nothing), "{ game: 1, off: [{ name: 'installPage', edge: 'bottom' }], on: [] }");
+
+        Assert.Equal(
+            "ok Install and Play can be reached.|ok Exit can be reached."
+                + "|no Off the bottom edge: the install page of Lanternhold and the Winter of Seven Bells. [1 panel]|ok No part is on another.",
+            Says(found, "0"));
+    }
+
+    [Fact]
+    public void An_install_page_under_a_small_button_is_said_too()
+    {
+        string found = WithInstalls(Found(Nothing, Nothing, Nothing), "{ game: 0, off: [], on: [{ one: 'installPage', other: 'corner' }] }");
+
+        Assert.Equal(
+            "ok Install and Play can be reached.|ok Exit can be reached.|ok Nothing runs off the menu."
+                + "|no On each other: the install page of Ashes and the small buttons. [0 panel]",
+            Says(found, "'chooser'"));
+    }
+
+    [Fact]
+    public void Several_install_pages_off_the_same_edge_are_said_once_about_the_first()
+    {
+        string found = WithInstalls(
+            Found(Nothing, Nothing, Nothing, Nothing),
+            "{ game: 2, off: [{ name: 'installPage', edge: 'shape' }], on: [] }",
+            "{ game: 3, off: [{ name: 'installPage', edge: 'shape' }], on: [] }");
+
+        Assert.Contains("|no Cut away by the border's shape: the install page of Copper. [2 panel]|", Says(found), StringComparison.Ordinal);
+        Assert.DoesNotContain("Harbour Tales", Says(found), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Checks_found_before_there_were_install_pages_say_what_they_said()
+    {
+        // A disc that is not a set has none, and found without the list at
+        // all is the same as an empty one.
+        Assert.Equal(
+            Says(Found(Nothing, Nothing)),
+            Says(WithInstalls(Found(Nothing, Nothing))));
+    }
+
+    [Fact]
+    public void Every_game_a_set_gathers_has_its_install_page_drawn_and_measured()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string finds = Between(editor, "function edWhatTheChecksFind() {", "\n}");
+
+        // Within the loop over the games, only for one a set gathers, the
+        // game shown first so whereItIs is asked about it.
+        AssertInOrder(finds, "showGame(at);", "if (SET && whereItIs() === \"gathered\")", "edCheckTheInstallPage()", "install.game = at;", "found.installs.push(install);");
+
+        // Drawn by the menu's own showWhere, measured by every part in it,
+        // and put away again so nobody sees it.
+        string page = Between(editor, "function edCheckTheInstallPage() {", "\n}");
+        AssertInOrder(page, "showWhere();", "el(\"whereScreen\").children", "edBoxOf(kids[at])", "theBoxAround(around)", "el(\"whereScreen\").style.display = \"none\";",
+            "el(\"gameScreen\").style.display = \"block\";", "whatRunsOffTheMenu([page], arranging.outside)");
+
+        // And that is the menu's own install page, drawn from those children.
+        string menu = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        Assert.Contains("function showWhere() {", menu, StringComparison.Ordinal);
+        Assert.Contains("<div id=\"whereScreen\" style=\"display: none\">", menu, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Nothing_of_the_checks_is_in_the_menu_or_its_design()
     {

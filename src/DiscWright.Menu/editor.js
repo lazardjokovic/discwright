@@ -1239,6 +1239,36 @@ function whatTheChecksSay(found, showing, say) {
         }
     }
 
+    // The install page of each game a set gathers, after the screens: it is
+    // only reached from its game's, and is about the panel that holds it.
+    for (s = 0; found.installs && s < found.installs.length; s++) {
+        f = found.installs[s];
+
+        for (at = 0; at < f.off.length; at++) {
+            addAProblemOnce(off, { name: "installPage", edge: f.off[at].edge, screen: f.game }, ["name", "edge"]);
+        }
+
+        for (at = 0; at < f.on.length; at++) {
+            addAProblemOnce(on, { one: "installPage", other: f.on[at].other, screen: f.game }, ["one", "other"]);
+        }
+    }
+
+    // The install page by the game it is for, and not by the screen it is
+    // on, since nobody can be on it while arranging.
+    function named(name, screen) {
+        return name === "installPage" ? "the install page of " + say.game(screen) : say.part(name);
+    }
+
+    function whereFor(name, screen) {
+        return name === "installPage" ? "" : where(screen);
+    }
+
+    // Show goes to the game's screen and chooses the panel, which is what
+    // has to be bigger or put elsewhere for its install page to fit.
+    function toShow(name) {
+        return name === "installPage" ? "panel" : name;
+    }
+
     function where(screen) {
         return screen === showing ? "" : screen === "chooser" ? " On the main menu." : " On the screen for " + say.game(screen) + ".";
     }
@@ -1275,9 +1305,9 @@ function whatTheChecksSay(found, showing, say) {
 
     for (at = 0; at < off.length; at++) {
         lines.push({
-            ok: false, part: off[at].name, screen: off[at].screen,
+            ok: false, part: toShow(off[at].name), screen: off[at].screen,
             words: (off[at].edge === "shape" ? "Cut away by the border's shape: " : "Off the " + off[at].edge + " edge: ")
-                + say.part(off[at].name) + "." + where(off[at].screen)
+                + named(off[at].name, off[at].screen) + "." + whereFor(off[at].name, off[at].screen)
         });
     }
 
@@ -1287,8 +1317,8 @@ function whatTheChecksSay(found, showing, say) {
 
     for (at = 0; at < on.length; at++) {
         lines.push({
-            ok: false, part: on[at].one, screen: on[at].screen,
-            words: "On each other: " + say.part(on[at].one) + " and " + say.part(on[at].other) + "." + where(on[at].screen)
+            ok: false, part: toShow(on[at].one), screen: on[at].screen,
+            words: "On each other: " + named(on[at].one, on[at].screen) + " and " + say.part(on[at].other) + "." + whereFor(on[at].one, on[at].screen)
         });
     }
 
@@ -3478,6 +3508,62 @@ function edCheckThisScreen() {
     };
 }
 
+// What the checks find on the install page of the game showing, a game a
+// set gathers off its discs: whether it runs off the menu, and what of the
+// small buttons and the window's own sits on it. Or nothing when the page
+// could not be drawn here.
+//
+// The page is drawn in the panel in place of the game's buttons, its own
+// words in it, and the panel does not cut off what runs past its foot. So
+// a panel arranged short enough for Install and Play ran the install page's
+// words and buttons off the menu, and the checks, which drew only the main
+// menu and the games' screens, said it was fine. Seen on the test machine
+// before 2.1.0; asked whether the checks measured it, the code said no.
+//
+// Drawn as this machine would draw it, with this machine's folder and room
+// on that drive, which is what words of that length look like. Put away
+// again before anything is painted, as the other screens are.
+function edCheckTheInstallPage() {
+    var parts = edPartsToCheck(), still = el("stillWanted").style.display, around = [], page, kids, at, on = [], each;
+
+    try {
+        showWhere();
+    } catch (cannotDraw) {
+        el("whereScreen").style.display = "none";
+        el("gameScreen").style.display = "block";
+        el("stillWanted").style.display = still;
+        return null;
+    }
+
+    // Each of what is in it, since a heading put somewhere of its own takes
+    // the page's heading with it.
+    kids = el("whereScreen").children;
+
+    for (at = 0; at < kids.length; at++) {
+        around.push(edBoxOf(kids[at]));
+    }
+
+    page = { name: "installPage", box: theBoxAround(around) };
+
+    el("whereScreen").style.display = "none";
+    el("gameScreen").style.display = "block";
+    el("stillWanted").style.display = still;
+
+    // Only what stays where it is on every screen: the game's own parts are
+    // not on this page.
+    for (at = 0; at < parts.length; at++) {
+        if (parts[at].name === "corner" || parts[at].name === "windowButtons" || parts[at].name.indexOf("icon.") === 0) {
+            each = whatSitsOnWhat([page, parts[at]]);
+
+            if (each.length > 0) {
+                on.push({ one: "installPage", other: parts[at].name });
+            }
+        }
+    }
+
+    return { off: whatRunsOffTheMenu([page], arranging.outside), on: on };
+}
+
 // What the checks find on every screen the disc has: the main menu, when
 // it has one, and every game's. Each game has its own name over its own
 // buttons, and not as many of them: a part clear of the first game's
@@ -3485,7 +3571,7 @@ function edCheckThisScreen() {
 // or that has add-ons. Each screen is drawn, measured, and the one showing
 // put back before anything is painted, so nobody sees the others go by.
 function edWhatTheChecksFind() {
-    var chooser = theScreenShowing() === "chooserScreen", found = { chooser: null, games: [] }, at;
+    var chooser = theScreenShowing() === "chooserScreen", found = { chooser: null, games: [], installs: [] }, at, install;
 
     if (DISC.games.length > 1) {
         showChooser();
@@ -3497,6 +3583,16 @@ function edWhatTheChecksFind() {
         showGame(at);
         wearTheDesign();
         found.games.push(edCheckThisScreen());
+
+        // And the install page of a game a set gathers off its discs.
+        if (SET && whereItIs() === "gathered") {
+            install = edCheckTheInstallPage();
+
+            if (install) {
+                install.game = at;
+                found.installs.push(install);
+            }
+        }
     }
 
     if (chooser) {
