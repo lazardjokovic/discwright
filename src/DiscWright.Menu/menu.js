@@ -4631,6 +4631,34 @@ function inTheWordsChosen(says, words) {
     return text;
 }
 
+// Whether what a button says is in words somebody chose for it.
+function theWordsWereChosen(says, words) {
+    return inTheWordsChosen(says, words) !== String(says === null || says === undefined ? "" : says);
+}
+
+// Whether a game's name is one somebody typed: it is no longer the name it
+// arrived with, which is kept beside it to look the game up by and which a
+// rename never touches.
+//
+// The menu wrote everything in capitals, whatever was typed. xniwo,
+// 12 December 2026, asked for the choice, and the owner settled it without
+// one: capitals for what the menu names itself, and what a person typed as
+// they typed it.
+function aGamesNameWasTyped(game) {
+    return !!game && typeof game.match === "string" && game.match.length > 0 && String(game.name) !== game.match;
+}
+
+// Whether the heading over the main menu is one somebody typed, and showing.
+function theHeadingWasTyped(look) {
+    return !!look && look.headingHidden !== true && !!look.heading && String(look.heading).length > 0;
+}
+
+// What a style is told about the case of its letters: left alone for what
+// was typed, and nothing, which leaves the menu's capitals, for the rest.
+function asItWasTyped(typed) {
+    return typed === true ? "none" : "";
+}
+
 // Which of the menu's own words a button says now, or begins with, chosen
 // words or not, or nothing. The page that arranges asks it of a button
 // double clicked.
