@@ -67,19 +67,139 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
-    public void What_hangs_off_the_menu_is_cut_away_where_the_picture_is_drawn()
+    public void What_hangs_off_the_menu_is_cut_away_by_what_holds_the_pictures()
     {
         // The page that arranges does not end at the menu's edge as a disc's
-        // window does: the picture ran out over the tools beside it.
-        Assert.Equal("auto", Ask("whatOfAPictureShows({ left: 0, top: 0, width: 760, height: 480 })"));
-        Assert.Equal("auto", Ask("whatOfAPictureShows({ left: 10, top: 20, width: 100, height: 60 })"));
-        Assert.Equal("rect(30px 100px 60px 50px)", Ask("whatOfAPictureShows({ left: -50, top: -30, width: 100, height: 60 })"));
-        Assert.Equal("rect(0px 50px 30px 0px)", Ask("whatOfAPictureShows({ left: 710, top: 450, width: 100, height: 60 })"));
+        // window does: the picture ran out over the tools beside it. Cut by
+        // what holds them all, the size of the menu, and not picture by
+        // picture: a clip of a picture's own box is turned with it.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string drawn = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("#pictures { position: absolute; left: 0; top: 0; width: 760px; height: 480px; overflow: hidden; }\n#pictures img { position: absolute; }", page, StringComparison.Ordinal);
+        Assert.Contains("<div id=\"stage\">\n    <div id=\"pictures\"></div>", page, StringComparison.Ordinal);
+        Assert.DoesNotContain(".style.clip", drawn, StringComparison.Ordinal);
+        Assert.Contains("box = file ? aPicturesBox(picture) : null;", drawn, StringComparison.Ordinal);
+    }
+
+    // ------------------------------- a picture turned, flipped, see-through
+
+    [Fact]
+    public void What_a_picture_wears_is_read_tidied_and_written_and_the_page_agrees()
+    {
+        // xniwo, 12 December 2026, and the owner: all three at once.
+        const string Given = """{ "pictures": [ { "file": "a.png", "left": 10, "top": 20, "width": 100, "height": 60, "opacity": 40, "turned": 450, "flipAcross": true, "flipDown": true } ] }""";
+        MenuDesign? design = MenuDesign.Read(Given);
+
+        Assert.NotNull(design);
+        Assert.Equal([new DesignPicture("a.png", 10, 20, 100, 60, 40, 90, true, true)], design.PicturesOrNone);
+        Assert.Contains("\"opacity\":40,\"turned\":90,\"flipAcross\":true,\"flipDown\":true", string.Concat(design.Written().Where(each => !char.IsWhiteSpace(each))), StringComparison.Ordinal);
+        Assert.Equal("{left:10,top:20,width:100,height:60,opacity:40,turned:90,flipAcross:true,flipDown:true}",
+            Ask("shown(aPicturesBox({ left: 10, top: 20, width: 100, height: 60, opacity: 40, turned: 450, flipAcross: true, flipDown: true }))"));
+    }
+
+    [Theory]
+    [InlineData(0, 5)]          // never quite nothing: it could not be found again
+    [InlineData(-30, 5)]
+    [InlineData(250, 100)]
+    [InlineData(73, 73)]
+    public void A_picture_is_never_quite_see_through_and_never_more_than_solid(int given, int kept)
+    {
+        MenuDesign? design = MenuDesign.Read($"{{ \"pictures\": [ {{ \"file\": \"a.png\", \"left\": 0, \"top\": 0, \"width\": 50, \"height\": 50, \"opacity\": {given} }} ] }}");
+
+        Assert.NotNull(design);
+        Assert.Equal(kept, design.PicturesOrNone[0].Opacity);
+        Assert.Equal(kept == 100 ? "undefined" : kept.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Ask($"String(aPicturesBox({{ left: 0, top: 0, width: 50, height: 50, opacity: {given} }}).opacity)"));
+    }
+
+    [Theory]
+    [InlineData(-90, 270)]
+    [InlineData(360, 0)]
+    [InlineData(725, 5)]
+    [InlineData(45, 45)]
+    public void A_picture_is_turned_by_less_than_once_round(int given, int kept)
+    {
+        MenuDesign? design = MenuDesign.Read($"{{ \"pictures\": [ {{ \"file\": \"a.png\", \"left\": 0, \"top\": 0, \"width\": 50, \"height\": 50, \"turned\": {given} }} ] }}");
+
+        Assert.NotNull(design);
+        Assert.Equal(kept, design.PicturesOrNone[0].Turned);
+        Assert.Equal(kept == 0 ? "undefined" : kept.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Ask($"String(aPicturesBox({{ left: 0, top: 0, width: 50, height: 50, turned: {given} }}).turned)"));
+    }
+
+    [Fact]
+    public void A_picture_nobody_turned_is_written_as_it_always_was()
+    {
+        MenuDesign? design = MenuDesign.Read("""{ "pictures": [ { "file": "a.png", "left": 10, "top": 20, "width": 100, "height": 60, "opacity": 100, "turned": 0, "flipAcross": false } ] }""");
+
+        Assert.NotNull(design);
+
+        string written = design.Written();
+
+        Assert.DoesNotContain("opacity", written, StringComparison.Ordinal);
+        Assert.DoesNotContain("turned", written, StringComparison.Ordinal);
+        Assert.DoesNotContain("flip", written, StringComparison.Ordinal);
+        Assert.Equal("{left:10,top:20,width:100,height:60}",
+            Ask("shown(aPicturesBox({ left: 10, top: 20, width: 100, height: 60, opacity: 100, turned: 0, flipAcross: false, flipDown: 'yes' }))"));
+    }
+
+    [Fact]
+    public void The_page_draws_a_picture_as_solid_as_it_is_turned_and_flipped()
+    {
+        Assert.Equal("", Ask("howAPictureIsTurned({ left: 1 })"));
+        Assert.Equal("rotate(90deg)", Ask("howAPictureIsTurned({ turned: 90 })"));
+        Assert.Equal("scaleX(-1)", Ask("howAPictureIsTurned({ flipAcross: true })"));
+        Assert.Equal("rotate(45deg) scaleX(-1) scaleY(-1)", Ask("howAPictureIsTurned({ turned: 45, flipAcross: true, flipDown: true })"));
 
         string drawn = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("picture.style.height = DESIGN.pictures[at].height + \"px\";\n        picture.style.clip = whatOfAPictureShows(DESIGN.pictures[at]);", drawn, StringComparison.Ordinal);
-        Assert.Contains("box = file ? aPicturesBox(picture) : null;", drawn, StringComparison.Ordinal);
+        Assert.Contains("picture.style.opacity = DESIGN.pictures[at].opacity ? String(DESIGN.pictures[at].opacity / 100) : \"\";", drawn, StringComparison.Ordinal);
+        Assert.Contains("picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);", drawn, StringComparison.Ordinal);
+        Assert.Contains("picture.style.transform = howAPictureIsTurned(DESIGN.pictures[at]);", drawn, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Moving_a_picture_or_keeping_it_as_a_file_carries_what_it_wears()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Dragged or stretched, kept as a part, and used from a part: each
+        // told the picture again by its place alone.
+        Assert.Contains("design.pictures[at] = wearingWhatAPictureWore({ file: first.file, left: box.left, top: box.top, width: box.width, height: box.height }, first);", editor, StringComparison.Ordinal);
+        Assert.Contains("says.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));", editor, StringComparison.Ordinal);
+        Assert.Contains("given.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));", editor, StringComparison.Ordinal);
+        Assert.Equal("{file:x.png,left:1,opacity:30,turned:180,flipDown:true}",
+            Ask("shown(wearingWhatAPictureWore({ file: 'x.png', left: 1 }, { opacity: 30, turned: 180, flipDown: true, flipAcross: 1 }))"));
+    }
+
+    [Theory]
+    [InlineData("0", 0)]
+    [InlineData("90", 270)]     // turned a quarter and flipped across still points the way it did
+    [InlineData("270", 90)]
+    [InlineData("180", 180)]
+    [InlineData("30", 330)]
+    [InlineData("undefined", 0)]
+    [InlineData("-90", 90)]
+    public void A_picture_flipped_as_it_is_seen_is_turned_the_other_way_round(string turned, int after)
+    {
+        Assert.Equal(after.ToString(System.Globalization.CultureInfo.InvariantCulture), Ask($"String(aFlipTurnsItBack({turned}))"));
+    }
+
+    [Fact]
+    public void The_tools_turn_a_picture_by_quarters_flip_it_and_take_how_solid_it_is()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("edNumber(\"Solid\", \"picture.opacity\", picture.opacity || 100) + edNumber(\"Turned\", \"picture.turned\", picture.turned || 0)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Turn left\", \"edTurnPicture(\" + at + \", -90)\") + edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Flip across\", \"edFlipPicture(\" + at + \", 'flipAcross')\", picture.flipAcross === true) + edB(\"Flip down\", \"edFlipPicture(\" + at + \", 'flipDown')\", picture.flipDown === true)", editor, StringComparison.Ordinal);
+        Assert.Contains("design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;", editor, StringComparison.Ordinal);
+        Assert.Contains("design.pictures[at][which] = design.pictures[at][which] !== true;\n            design.pictures[at].turned = aFlipTurnsItBack(design.pictures[at].turned);", editor, StringComparison.Ordinal);
+
+        // And the box round a chosen picture is where the design has it, not
+        // the box round the corners of a turned one.
+        Assert.Contains("if (part.indexOf(\"picture\") === 0) { return edBoxOfAPicture(Number(part.substring(7))); }", editor, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -404,6 +524,25 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "design", "1.png")));
         Assert.False(File.Exists(Path.Combine(disc, "AUTORUN", "design", "2.png")));
         Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "menu.hta")));
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_what_a_picture_wears_and_nothing_of_one_that_wears_nothing()
+    {
+        string disc = await ADiscWith(
+            new MenuDesign(Pictures:
+            [
+                new DesignPicture(APicture("turned.png", 40), 10, 20, 50, 40, Opacity: 60, Turned: 270, FlipAcross: true),
+                new DesignPicture(APicture("plain.png", 90), 100, 20, 50, 40),
+                new DesignPicture(APicture("down.png", 140), 200, 20, 50, 40, FlipDown: true),
+            ]),
+            noFrame: true);
+
+        string page = File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta"));
+
+        Assert.Contains("{file: \"design/1.png\", left: 10, top: 20, width: 50, height: 40, opacity: 60, turned: 270, flipAcross: true}", page, StringComparison.Ordinal);
+        Assert.Contains("{file: \"design/2.png\", left: 100, top: 20, width: 50, height: 40}", page, StringComparison.Ordinal);
+        Assert.Contains("{file: \"design/3.png\", left: 200, top: 20, width: 50, height: 40, flipDown: true}", page, StringComparison.Ordinal);
     }
 
     // ------------------------------------------- each small button, on its own

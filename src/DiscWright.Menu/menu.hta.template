@@ -3407,6 +3407,10 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    would be a menu nobody could press. And the pictures placed about it,
    under the border. */
 #border { position: absolute; left: 0; top: 0; width: 760px; height: 480px; display: none; }
+/* The size of the menu, and nothing of a picture shows past its edge: one
+   may hang off the menu, turned or not, and the page that arranges does not
+   end where a disc's window does. */
+#pictures { position: absolute; left: 0; top: 0; width: 760px; height: 480px; overflow: hidden; }
 #pictures img { position: absolute; }
 </style>
 <!-- What a design dresses the buttons in, written by wearTheDesign. After the

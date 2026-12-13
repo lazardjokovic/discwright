@@ -444,12 +444,21 @@ public static class MenuWriter
                 ("top", JScript.Number(windowButtons.Top)))));
         }
 
+        // What a picture wears besides its place only when it wears it, as
+        // the design's own file has it: a disc nobody turned a picture on
+        // is written as it always was.
         parts.Add(("pictures", JScript.ArrayOf(design.PicturesOrNone.Select(picture => JScript.Fields(
+        [
             ("file", JScript.Literal(picture.File)),
             ("left", JScript.Number(picture.Left)),
             ("top", JScript.Number(picture.Top)),
             ("width", JScript.Number(picture.Width)),
-            ("height", JScript.Number(picture.Height)))))));
+            ("height", JScript.Number(picture.Height)),
+            .. picture.Opacity != 100 ? [("opacity", JScript.Number(picture.Opacity))] : Array.Empty<(string, string)>(),
+            .. picture.Turned != 0 ? [("turned", JScript.Number(picture.Turned))] : Array.Empty<(string, string)>(),
+            .. picture.FlipAcross ? [("flipAcross", "true")] : Array.Empty<(string, string)>(),
+            .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
+        ])))));
 
         if (design.Icons is DesignIcons icons)
         {
