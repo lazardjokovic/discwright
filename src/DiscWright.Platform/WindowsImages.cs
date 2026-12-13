@@ -41,6 +41,14 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
                 return false;
             }
 
+            // An animated GIF, every picture of it: GDI+ below writes the
+            // first and no more, and one added to a menu stood still.
+            if (string.Equals(Path.GetExtension(destination), ".gif", StringComparison.OrdinalIgnoreCase)
+                && MovingPictures.WriteAGifAgain(source, destination, MostAPictureOfADesignMeasures, MostAPictureOfADesignWeighs))
+            {
+                return true;
+            }
+
             using Image original = Opened(source);
 
             if (original is not Bitmap read
