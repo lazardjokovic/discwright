@@ -118,6 +118,71 @@ internal static class MovingPictures
         }
     }
 
+    /// <summary>
+    /// An animated GIF written again from its pixels, every picture of it and
+    /// how long each shows, or false when the file is not one, in which case
+    /// nothing is written.
+    /// </summary>
+    /// <remarks>
+    /// No more pictures than a moving background keeps, spread through it the
+    /// same way: see <see cref="MovingBackground.Keeping"/>. And no bigger,
+    /// either way or in bytes, than any picture of a design may be; one that
+    /// is goes on as its first picture, as every GIF did until 2.1.0.
+    /// </remarks>
+    internal static bool WriteAGifAgain(string source, string destination, int mostEitherWay, long mostBytes)
+    {
+        using FileStream file = File.OpenRead(source);
+        WicDecoder decoder;
+
+        try
+        {
+            decoder = Decoded(file);
+        }
+        catch (Exception unreadable) when (unreadable is NotSupportedException or FileFormatException
+            or COMException or ArgumentException or InvalidOperationException or OverflowException)
+        {
+            return false;
+        }
+
+        if (!IsAGif(decoder) || decoder.Frames.Count < 2)
+        {
+            return false;
+        }
+
+        IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(
+            [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)]);
+        Dictionary<int, int> shows = kept.ToDictionary(picture => picture.From, picture => picture.Milliseconds);
+        List<AGifWritten.APicture> pictures = [];
+        int width = 0;
+        int height = 0;
+
+        TheGifsCanvases(decoder, (at, canvas, wide, high) =>
+        {
+            width = wide;
+            height = high;
+
+            if (shows.TryGetValue(at, out int milliseconds) && wide <= mostEitherWay && high <= mostEitherWay)
+            {
+                pictures.Add(new AGifWritten.APicture((int[])canvas.Clone(), milliseconds / 10));
+            }
+        });
+
+        if (pictures.Count < 2)
+        {
+            return false;
+        }
+
+        byte[] written = AGifWritten.Of(width, height, pictures, LoopsOfAGif(decoder));
+
+        if (written.LongLength > mostBytes)
+        {
+            return false;
+        }
+
+        File.WriteAllBytes(destination, written);
+        return true;
+    }
+
     private static WicDecoder Decoded(Stream file) =>
         WicDecoder.Create(
             file,
@@ -161,7 +226,18 @@ internal static class MovingPictures
     /// drawn (3). Cleared to nothing rather than to the GIF's background
     /// colour, which is what browsers do and so what its maker saw.
     /// </remarks>
-    private static void TheGifsPictures(WicDecoder decoder, Action<int, GdiBitmap> each)
+    private static void TheGifsPictures(WicDecoder decoder, Action<int, GdiBitmap> each) =>
+        TheGifsCanvases(decoder, (at, canvas, width, height) =>
+        {
+            using GdiBitmap shown = AsABitmap(canvas, width, height);
+            each(at, shown);
+        });
+
+    /// <summary>
+    /// The same, as the pixels themselves: alpha, red, green and blue in one
+    /// number each, a row after a row. The pixels are lent for the call only.
+    /// </summary>
+    private static void TheGifsCanvases(WicDecoder decoder, Action<int, int[], int, int> each)
     {
         int width = decoder.Metadata is WicMetadata whole && Number(whole, "/logscrdesc/Width") is int w and > 0
             ? w
@@ -201,10 +277,7 @@ internal static class MovingPictures
                 }
             }
 
-            using (GdiBitmap shown = AsABitmap(canvas, width, height))
-            {
-                each(at, shown);
-            }
+            each(at, canvas, width, height);
 
             if (disposal == 2)
             {

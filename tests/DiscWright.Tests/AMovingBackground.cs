@@ -74,7 +74,7 @@ public sealed class AMovingBackground : IDisposable
         + "HQADCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFgQEBADs=";
 
     /// <summary>GIF with no times at all and no loop count: played once, as browsers do.</summary>
-    private const string AGifThatSaysNothing =
+    internal const string AGifThatSaysNothing =
         "R0lGODdhQAAoAIEAAADIAAAAAAAAAAAAACwAAAAAQAAoAAAIVAABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXL"
         + "lzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRowQDAgAh+QQBAAACACwYAAwAEAAQAIEAyADcANwAAAAAAAAIHQADCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLF"
         + "gQEBADs=";
@@ -84,7 +84,7 @@ public sealed class AMovingBackground : IDisposable
     /// it shows, its disposal byte made 2 by hand: the square then shows on
     /// nothing.
     /// </summary>
-    private const string AGifThatClears =
+    internal const string AGifThatClears =
         "R0lGODlhQAAoAIEAAADIAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQIFAAAACwAAAAAQAAoAAAIVAABCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLF"
         + "ixgzatzIsaPHjyBDihxJsqTJkyhTqlzJsqXLlzBjypxJs6bNmzhz6tzJs6fPn0CDCh1KtKjRowQDAgAh+QQEHgAAACwYAAwAEAAQAIEAyADcANwAAAAAAAAI"
         + "HQADCBxIsKDBgwgTKlzIsKHDhxAjSpxIsaLFgQEBADs=";
