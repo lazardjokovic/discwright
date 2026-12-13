@@ -2467,7 +2467,7 @@ public sealed class TheMenuScript : IDisposable
         Assert.Contains("line-height: 18px;", page[page.IndexOf("#tuck {", StringComparison.Ordinal)..page.IndexOf("#tuck:hover", StringComparison.Ordinal)], StringComparison.Ordinal);
 
         // And the page moves both to where the script says.
-        Assert.Contains("var down = howFarDownTheWindowsButtonsSit(DISC.look) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("var down = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + \"px\";", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"shut\").style.top = down;", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"tuck\").style.top = down;", page, StringComparison.Ordinal);
     }

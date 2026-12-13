@@ -56,6 +56,9 @@ public sealed class ADesignKeepsToItself : IDisposable
         @"DiscWright.ViewModels\Areas\KeepingALook\KeepingALook.cs",
         @"DiscWright.ViewModels\ALookOnTheScreen.cs",
 
+        // The look greys the layout choices that arranging took over.
+        @"DiscWright.ViewModels\Areas\TheMenusLook\TheMenusLook.cs",
+
         // Its pictures are copied onto the disc, and take room there.
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",

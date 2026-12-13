@@ -1297,8 +1297,8 @@ function placeTheWindowsButtons() {
         shut.style.left = "";
         tuck.style.right = "";
         shut.style.right = "";
-        tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
-        shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look) + "px";
+        tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + "px";
+        shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + "px";
     }
 
     placeTheIconsThatSitApart();

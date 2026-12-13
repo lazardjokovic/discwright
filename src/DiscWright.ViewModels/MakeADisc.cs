@@ -202,7 +202,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // name the other, so whichever is made first names one not made
             // yet, and neither is asked anything before both exist.
             () => Artwork!.MenuFontFile,
-            machine.Fonts);
+            machine.Fonts, () => Options.Design, this);
         MusicAndExtras = new TheMusicAndExtras(Reconsider);
         Artwork = new TheArtwork(machine.Pictures, machine.Fonts, machine.InstalledFonts,
             Reconsider, Told,
