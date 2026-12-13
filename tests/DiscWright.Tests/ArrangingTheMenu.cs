@@ -82,6 +82,145 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("box = file ? aPicturesBox(picture) : null;", drawn, StringComparison.Ordinal);
     }
 
+    // ----------------------------- the list, with a place on a game's screen
+
+    private const string TwoLists = "{ list: { left: 40, top: 60, width: 200, height: 300 }, listOfAGame: { left: 300, top: 250, width: 160, height: 90 } }";
+
+    [Fact]
+    public void A_games_screen_may_have_a_box_of_its_own_for_the_list_and_the_page_agrees()
+    {
+        // xniwo, 13 December 2026: the one box held the games on the main
+        // menu and Install on a game's screen, and sized for the first left
+        // a large space between Install and Back on the second. The owner:
+        // a place for each screen.
+        MenuDesign? design = MenuDesign.Read("""{ "list": { "left": 40, "top": 60, "width": 200, "height": 300 }, "listOfAGame": { "left": 9999, "top": 9999, "width": 5, "height": 5 } }""");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignList(40, 60, 200, 300), design.List);
+        Assert.Equal(new DesignList(658, 442, 80, 38), design.ListOfAGame);
+        Assert.Contains(
+            "\"listOfAGame\":{\"left\":658,\"top\":442,\"width\":80,\"height\":38}",
+            string.Concat(design.Written().Where(each => !char.IsWhiteSpace(each))),
+            StringComparison.Ordinal);
+        Assert.Equal(
+            "{left:658,top:442,width:80,height:38}",
+            Ask("shown(theDesignOf({ design: { list: { left: 40, top: 60, width: 200, height: 300 }, listOfAGame: { left: 9999, top: 9999, width: 5, height: 5 } } }, true).listOfAGame)"));
+        Assert.NotEqual(design, design with { ListOfAGame = new DesignList(1, 1, 100, 100) });
+    }
+
+    [Fact]
+    public void A_list_in_the_panel_has_no_box_on_a_games_screen_either()
+    {
+        MenuDesign? design = MenuDesign.Read("""{ "exit": { "left": 1, "top": 1, "width": 100 }, "listOfAGame": { "left": 300, "top": 250, "width": 160, "height": 90 } }""");
+
+        Assert.NotNull(design);
+        Assert.Null(design.ListOfAGame);
+        Assert.DoesNotContain("listOfAGame", design.Written(), StringComparison.Ordinal);
+        Assert.Equal("undefined", Ask("String(theDesignOf({ design: { listOfAGame: { left: 300, top: 250, width: 160, height: 90 } } }, true).listOfAGame)"));
+        Assert.Equal("null", Ask("String(theListsBoxOn({ listOfAGame: { left: 1 } }, true))"));
+        Assert.Equal("null", Ask("String(theListsBoxOn(null, true))"));
+    }
+
+    [Fact]
+    public void Each_screen_is_given_the_box_it_has()
+    {
+        string design = $"theDesignOf({{ design: {TwoLists} }}, true)";
+
+        Assert.Equal("{left:40,top:60,width:200,height:300}", Ask($"shown(theListsBoxOn({design}, false))"));
+        Assert.Equal("{left:300,top:250,width:160,height:90}", Ask($"shown(theListsBoxOn({design}, true))"));
+        Assert.Equal("{left:40,top:60,width:200,height:300}", Ask("shown(theListsBoxOn(theDesignOf({ design: { list: { left: 40, top: 60, width: 200, height: 300 } } }, true), true))"));
+
+        string rules = Ask($"theRulesOfWhatSitsApart({design}, {{ left: 490, top: 40, width: 250, height: 400 }}).replace(/\\n/g, ' | ')");
+
+        Assert.Contains("#chooserOwn { position: absolute; left: -450px; top: 20px; width: 200px; } | #gameOwn { position: absolute; left: -190px; top: 210px; width: 160px; }", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#chooserOwn, #gameOwn", rules, StringComparison.Ordinal);
+
+        // Each brings the panel's colour by where it is: the main menu's is
+        // off the panel here, and a game's put down on it.
+        string backing = Ask("theRulesOfABackingBroughtAlong(theDesignOf({ design: { list: { left: 40, top: 60, width: 200, height: 300 }, listOfAGame: { left: 500, top: 100, width: 160, height: 90 } } }, true), { left: 490, top: 40, width: 250, height: 400 })");
+
+        Assert.Contains("#chooserOwn { background:", backing, StringComparison.Ordinal);
+        Assert.DoesNotContain("#gameOwn", backing, StringComparison.Ordinal);
+
+        // The page asks for this screen's, and a name is cut to a game's.
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+
+        Assert.Contains("room = theRoomOfAListApart(DESIGNED ? theListsBoxOn(DESIGN, listId !== \"gameList\").height : 0, list.offsetTop + line);", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_where_a_games_screen_has_the_list()
+    {
+        string disc = await ADiscWith(new MenuDesign(List: new DesignList(40, 60, 200, 300), ListOfAGame: new DesignList(300, 250, 160, 90)), noFrame: true);
+
+        Assert.Contains(
+            "list: {left: 40, top: 60, width: 200, height: 300}, listOfAGame: {left: 300, top: 250, width: 160, height: 90}",
+            File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void On_a_games_screen_the_checks_hold_the_list_to_what_it_holds_and_not_to_an_empty_box()
+    {
+        const string Tall = "{ list: { left: 490, top: 80, width: 200, height: 300 } }";
+        const string Measured = "var p = edPartsToCheck(), at, box; for (at = 0; at < p.length; at++) { if (p[at].name === 'list') { box = p[at].box; } } return shown(edTheList()) + ' checked ' + shown(box);";
+
+        // Install, three add-ons and the line under them, in a box 300 tall.
+        Assert.Equal(
+            "{left:500,top:100,width:200,height:300} checked {left:500,top:100,width:200,height:212}",
+            AskOfAMenuStoodInFor("game", 28, Tall, Measured));
+
+        // The main menu's is its box, which may be drawn for more games.
+        Assert.Equal(
+            "{left:500,top:100,width:200,height:300} checked {left:500,top:100,width:200,height:300}",
+            AskOfAMenuStoodInFor("chooser", 28, Tall, Measured));
+
+        // And never more than the box, when it holds more than shows.
+        Assert.Equal(
+            "{left:500,top:100,width:200,height:60} checked {left:500,top:100,width:200,height:60}",
+            AskOfAMenuStoodInFor("game", 28, "{ list: { left: 490, top: 80, width: 200, height: 60 } }", Measured));
+    }
+
+    [Fact]
+    public void A_games_screen_is_given_the_list_a_place_of_its_own_and_changed_without_the_main_menus()
+    {
+        const string One = "{ list: { left: 490, top: 80, width: 200, height: 300 } }";
+
+        Assert.Equal(
+            "list | listOfAGame {left:490,top:80,width:200,height:212} | game {left:490,top:200,width:200,height:120} main {left:490,top:80,width:200,height:300} | main {left:100,top:80,width:200,height:300} game {left:490,top:200,width:200,height:120} | null",
+            AskOfAMenuStoodInFor("game", 28, One,
+                "var out = [edWhichListIsInSight(theDesign())], d;"
+                + " edListOfAGameOnItsOwn(true); d = theDesign(); out.push(edWhichListIsInSight(d) + ' ' + shown(d.listOfAGame));"
+                + " typed('listOfAGame.top', '200'); typed('listOfAGame.height', '120'); d = theDesign(); out.push('game ' + shown(d.listOfAGame) + ' main ' + shown(d.list));"
+                + " showChooser(); typed('list.left', '100'); d = theDesign(); out.push('main ' + shown(d.list) + ' game ' + shown(d.listOfAGame));"
+                + " showGame(0); edListOfAGameOnItsOwn(false); out.push(String(theDesign().listOfAGame));"
+                + " return out.join(' | ');"));
+
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Dragged, stretched, and one more or fewer: each the box in sight.
+        Assert.Contains("design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, \"\");", editor, StringComparison.Ordinal);
+        Assert.Contains("design[edWhichListIsInSight(design)].height = aListsBoxOfWholeButtons(", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"The same place as on the main menu\", \"edListOfAGameOnItsOwn(false)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"A place of its own on a game's screen\", \"edListOfAGameOnItsOwn(true)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; d.listOfAGame = null; })\")", editor, StringComparison.Ordinal);
+
+        // And it goes with a panel or a whole template kept as a file.
+        Assert.Contains("    if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }", editor, StringComparison.Ordinal);
+        Assert.Contains("            says.listOfAGame = tidy.listOfAGame;", editor, StringComparison.Ordinal);
+        Assert.Contains("        given.listOfAGame = said.listOfAGame;", editor, StringComparison.Ordinal);
+        Assert.Contains("        now.listOfAGame = clean.listOfAGame;", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Dragged_on_a_games_screen_the_list_with_a_place_there_moves_alone()
+    {
+        Assert.Equal(
+            "game {left:300,top:120,width:200,height:300} main {left:490,top:80,width:200,height:300}",
+            AskOfAMenuStoodInFor("game", 28, "{ list: { left: 490, top: 80, width: 200, height: 300 }, listOfAGame: { left: 490, top: 80, width: 200, height: 300 } }",
+                "edChoose('list'); drag(600, 300, 400, 320, { alt: true }); return 'game ' + shown(theDesign().listOfAGame) + ' main ' + shown(theDesign().list);"));
+    }
+
     // ------------------------------------- the line the disc talks on, moved
 
     [Theory]
@@ -1902,12 +2041,12 @@ public sealed class ArrangingTheMenu : IDisposable
         // Its room is its box's, a disc nobody arranged is not asked, and
         // the foot of the panel lends nothing to a list that is not in it.
         Assert.Contains("var apart = DESIGNED && theListSitsApart(DESIGN);", page, StringComparison.Ordinal);
-        Assert.Matches(@"if \(apart\) \{\s*if \(DESIGNED && !theActionsSitApart\(DESIGN\)\) \{\s*kept\.style\.height = theRoomAListLeft\(list, below, line, said, panel\) \+ ""px"";\s*\}\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
+        Assert.Matches(@"if \(apart\) \{\s*if \(DESIGNED && !theActionsSitApart\(DESIGN\)\) \{\s*kept\.style\.height = theRoomAListLeft\(list, below, line, said, panel\) \+ ""px"";\s*\}\s*(//[^\n]*\s*)*room = theRoomOfAListApart\(DESIGNED \? theListsBoxOn\(DESIGN, listId !== ""gameList""\)\.height : 0, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
         Assert.Matches(@"lent = whatTheFootLends\([^\n]*\s*(//[^\n]*\s*)*if \(apart\) \{\s*lent = 0;\s*\}", page);
 
         // A name is cut to the list's own width once it has one.
         string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
-        Assert.Matches(@"if \(DESIGN && DESIGN\.list && DISC\.look\) \{\s*DISC\.look\.buttonWidth = String\(DESIGN\.list\.width\);", design);
+        Assert.Matches(@"if \(DESIGN && DESIGN\.list && DISC\.look\) \{\s*DISC\.look\.buttonWidth = String\(theListsBoxOn\(DESIGN, true\)\.width\);", design);
 
         // The line about a game's add-ons is put with them every time a
         // design is put on, last in what holds the list or first among the
@@ -1922,7 +2061,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // And the arranging counts it: in the list's box in the panel, and
         // in what a box holds besides its buttons.
-        Assert.Contains("box.height = foot - box.top + edUnderTheList();", editor, StringComparison.Ordinal);
+        Assert.Contains("return foot > box.top ? foot - box.top + edUnderTheList() : 0;", editor, StringComparison.Ordinal);
         Assert.Contains("return onTheMenu(list.getBoundingClientRect().top - holds.getBoundingClientRect().top, arranging.size) + edUnderTheList();", editor, StringComparison.Ordinal);
         Assert.Contains("return note ? theRoomALineUnderAListTakes(note.offsetHeight, theGapUnderAButton(DESIGN)) : 0;", editor, StringComparison.Ordinal);
 
@@ -1949,11 +2088,11 @@ public sealed class ArrangingTheMenu : IDisposable
         // In the tools: a row of its own, its four numbers, how many it
         // shows, the way out of the panel and the way back.
         Assert.Contains("html += edPartRow(\"list\", \"The list\", design.list ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
-        Assert.Contains("edNumber(\"Width\", \"list.width\", design.list.width) + edNumber(\"Height\", \"list.height\", design.list.height)", editor, StringComparison.Ordinal);
+        Assert.Contains("edNumber(\"Width\", which + \".width\", design[which].width) + edNumber(\"Height\", which + \".height\", design[which].height)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"&#8211;\", \"edListShows(-1)\", false, edHowManyTheListShows() <= 1)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Give it a box of its own\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; })\")", editor, StringComparison.Ordinal);
-        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"line\" || parts[0] === \"list\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; d.listOfAGame = null; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"line\" || parts[0] === \"list\" || parts[0] === \"listOfAGame\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
 
         // What is said of it in hand counts its buttons.
         Assert.Contains("+ (part === \"list\" ? \", room for \" + edHowManyItWouldShow(at) : \"\")", editor, StringComparison.Ordinal);

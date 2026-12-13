@@ -199,7 +199,8 @@ public sealed record MenuDesign(
     DesignList? List = null,
     int HeadingSize = 0,
     IReadOnlyDictionary<string, string>? Words = null,
-    DesignLine? Line = null)
+    DesignLine? Line = null,
+    DesignList? ListOfAGame = null)
 {
     /// <summary>
     /// The words on the menu's own buttons that may be changed, the page's
@@ -262,6 +263,7 @@ public sealed record MenuDesign(
         && Actions == other.Actions
         && Exit == other.Exit
         && Line == other.Line
+        && ListOfAGame == other.ListOfAGame
         && List == other.List
         && HeadingSize == other.HeadingSize
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -429,10 +431,14 @@ public sealed record MenuDesign(
             TidiedHeading(),
             TidiedActions(),
             TidiedExit(),
-            TidiedList(),
+            TidiedList(List),
             HeadingSize <= 0 ? 0 : Math.Clamp(HeadingSize, HeadingSmallest, HeadingLargest),
             TidiedWords(Words),
-            TidiedLine());
+            TidiedLine(),
+
+            // A game's screen has a box of its own for the list only when
+            // the list has one at all: design.js, the same.
+            List is null ? null : TidiedList(ListOfAGame));
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -513,17 +519,17 @@ public sealed record MenuDesign(
     }
 
     /// <summary>The list's box kept on the stage, with the room its scrollbar stands in kept clear to its right, as the page keeps it.</summary>
-    private DesignList? TidiedList()
+    private static DesignList? TidiedList(DesignList? list)
     {
-        if (List is null)
+        if (list is null)
         {
             return null;
         }
 
-        int wide = Math.Clamp(List.Width, 80, StageWidth - BesideAList);
-        int high = Math.Clamp(List.Height, 38, StageHeight);
+        int wide = Math.Clamp(list.Width, 80, StageWidth - BesideAList);
+        int high = Math.Clamp(list.Height, 38, StageHeight);
 
-        return new DesignList(Math.Clamp(List.Left, 0, StageWidth - BesideAList - wide), Math.Clamp(List.Top, 0, StageHeight - high), wide, high);
+        return new DesignList(Math.Clamp(list.Left, 0, StageWidth - BesideAList - wide), Math.Clamp(list.Top, 0, StageHeight - high), wide, high);
     }
 
     /// <summary>A box kept on the stage: no smaller than it may be, no bigger than the stage, never off its edge.</summary>
@@ -657,6 +663,9 @@ public sealed record MenuDesign(
             WordsIn(root),
             Part(root, "line") is JsonElement s
                 ? new DesignLine(Whole(s, "left", 0), Whole(s, "top", 0), Whole(s, "width", 260))
+                : null,
+            Part(root, "listOfAGame") is JsonElement g
+                ? new DesignList(Whole(g, "left", 0), Whole(g, "top", 0), Whole(g, "width", 196), Whole(g, "height", 200))
                 : null).Tidied().OrNothingWhenPlain();
     }
 
@@ -888,6 +897,16 @@ public sealed record MenuDesign(
             writing.WriteNumber("top", List.Top);
             writing.WriteNumber("width", List.Width);
             writing.WriteNumber("height", List.Height);
+            writing.WriteEndObject();
+        }
+
+        if (ListOfAGame is not null)
+        {
+            writing.WriteStartObject("listOfAGame");
+            writing.WriteNumber("left", ListOfAGame.Left);
+            writing.WriteNumber("top", ListOfAGame.Top);
+            writing.WriteNumber("width", ListOfAGame.Width);
+            writing.WriteNumber("height", ListOfAGame.Height);
             writing.WriteEndObject();
         }
 
