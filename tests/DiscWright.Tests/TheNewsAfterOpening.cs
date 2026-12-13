@@ -3,6 +3,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;
 
@@ -25,7 +26,7 @@ public class TheNewsAfterOpening
 
         screen.OpenThis(Opened());
 
-        Assert.Null(screen.WhatDidNotComeBack);
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
     }
 
     [Fact]
@@ -35,10 +36,10 @@ public class TheNewsAfterOpening
 
         screen.OpenThis(Opened(gone: [@"C:\games\one", @"C:\games\two"]));
 
-        Assert.NotNull(screen.WhatDidNotComeBack);
-        Assert.Contains("2 things", screen.WhatDidNotComeBack, StringComparison.Ordinal);
-        Assert.Contains(@"C:\games\one", screen.WhatDidNotComeBack, StringComparison.Ordinal);
-        Assert.Contains(@"C:\games\two", screen.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.NotNull(screen.Reopening.WhatDidNotComeBack);
+        Assert.Contains("2 things", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Contains(@"C:\games\one", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Contains(@"C:\games\two", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -50,7 +51,7 @@ public class TheNewsAfterOpening
 
         Assert.Contains(
             "1 thing this project points at is not where it left it",
-            screen.WhatDidNotComeBack,
+            screen.Reopening.WhatDidNotComeBack,
             StringComparison.Ordinal);
     }
 
@@ -62,9 +63,9 @@ public class TheNewsAfterOpening
 
         screen.OpenThis(Opened(gone: gone));
 
-        Assert.Contains(@"C:\games\5", screen.WhatDidNotComeBack, StringComparison.Ordinal);
-        Assert.Contains("and 2 more", screen.WhatDidNotComeBack, StringComparison.Ordinal);
-        Assert.DoesNotContain(@"C:\games\6", screen.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Contains(@"C:\games\5", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.Contains("and 2 more", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.DoesNotContain(@"C:\games\6", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -80,7 +81,7 @@ public class TheNewsAfterOpening
 
         Assert.Contains(
             "2 folders are still there but could not be read",
-            screen.WhatDidNotComeBack,
+            screen.Reopening.WhatDidNotComeBack,
             StringComparison.Ordinal);
     }
 
@@ -90,12 +91,11 @@ public class TheNewsAfterOpening
         MakeADisc screen = TheScreen();
         List<string> told = [];
         PropertyChangedEventHandler heard91 = (_, moved) => told.Add(moved.PropertyName!);
-        screen.PropertyChanged += heard91;
-        screen.Work.PropertyChanged += heard91;
+        screen.Reopening.PropertyChanged += heard91;
 
         screen.OpenThis(Opened(gone: [@"C:\games\one"]));
 
-        Assert.Contains(nameof(MakeADisc.WhatDidNotComeBack), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(WhatOpeningFound.WhatDidNotComeBack), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -103,16 +103,15 @@ public class TheNewsAfterOpening
     {
         MakeADisc screen = TheScreen();
         screen.OpenThis(Opened(gone: [@"C:\games\one"]));
-        Assert.NotNull(screen.WhatDidNotComeBack);
+        Assert.NotNull(screen.Reopening.WhatDidNotComeBack);
 
         List<string> told = [];
         PropertyChangedEventHandler heard106 = (_, moved) => told.Add(moved.PropertyName!);
-        screen.PropertyChanged += heard106;
-        screen.Work.PropertyChanged += heard106;
+        screen.Reopening.PropertyChanged += heard106;
         screen.StartAgain();
 
-        Assert.Null(screen.WhatDidNotComeBack);
-        Assert.Contains(nameof(MakeADisc.WhatDidNotComeBack), told, StringComparer.Ordinal);
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
+        Assert.Contains(nameof(WhatOpeningFound.WhatDidNotComeBack), told, StringComparer.Ordinal);
     }
 
     [Fact]
@@ -126,7 +125,7 @@ public class TheNewsAfterOpening
 
         // A disc built while something is missing is a disc built without
         // it, which is exactly when the line is worth reading again.
-        Assert.NotNull(screen.WhatDidNotComeBack);
+        Assert.NotNull(screen.Reopening.WhatDidNotComeBack);
     }
 
     // ------------------------------------------------------------- helpers

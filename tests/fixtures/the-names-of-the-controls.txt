@@ -50,7 +50,6 @@ MainWindow.xaml: OutputFolder
 MainWindow.xaml: PreviewTheMenu
 MainWindow.xaml: PutAsideAPatchWithNothingToPatch
 MainWindow.xaml: PutAsideAboutTheDiscInTheDrive
-MainWindow.xaml: PutAsideWhatDidNotComeBack
 MainWindow.xaml: PutAsideWhatTheDownloadsSay
 MainWindow.xaml: PutAsideWhoWearsTheSameName
 MainWindow.xaml: PutAsideWhyThatMatters
@@ -75,7 +74,6 @@ MainWindow.xaml: TheWorrysWayOut
 MainWindow.xaml: ThisBuild
 MainWindow.xaml: WhatAGameOffers
 MainWindow.xaml: WhatBuildingGoesWithout
-MainWindow.xaml: WhatDidNotComeBack
 MainWindow.xaml: WhatElseIsChosen
 MainWindow.xaml: WhatIsLeftOff
 MainWindow.xaml: WhatIsOnIt
@@ -96,6 +94,8 @@ MainWindow.xaml: WhyThatMatters
 MainWindow.xaml: WhyThatSize
 MainWindow.xaml: Worry
 MainWindow.xaml: WorryFigures
+NotWhereItWasLeft.xaml: PutAsideWhatDidNotComeBack
+NotWhereItWasLeft.xaml: WhatDidNotComeBack
 PickOne.xaml: Because
 PickOne.xaml: Choices
 PickOne.xaml: Headline

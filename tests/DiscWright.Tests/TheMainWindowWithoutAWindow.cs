@@ -2385,9 +2385,9 @@ public class TheMainWindowWithoutAWindow
 
         // A line with nothing to say is not shown, and putting it aside does
         // nothing that comes back to bite: once it has words, it shows them.
-        Assert.False(window.Notices[nameof(MakeADisc.WhatDidNotComeBack)]);
-        window.Notices.PutAside(nameof(MakeADisc.WhatDidNotComeBack));
-        Assert.False(window.Notices[nameof(MakeADisc.WhatDidNotComeBack)]);
+        Assert.False(window.Notices[nameof(WhatOpeningFound.WhatDidNotComeBack)]);
+        window.Notices.PutAside(nameof(WhatOpeningFound.WhatDidNotComeBack));
+        Assert.False(window.Notices[nameof(WhatOpeningFound.WhatDidNotComeBack)]);
 
         // And a different name that cannot be shown is a different worry.
         window.Label = new string([(char)0x041a, (char)0x043d, (char)0x0438, (char)0x0433, (char)0x0430]);

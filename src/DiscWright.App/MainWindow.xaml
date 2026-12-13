@@ -307,25 +307,9 @@
                 </DockPanel>
 
                 <!-- What the opened project named that is no longer where it
-                     left it, discwright#98. The games that did not come back
-                     cannot be rows, so this line is their only trace. It used
-                     to be a box, and a box is gone at OK while the games are
-                     still gone an hour later. -->
-                <DockPanel DockPanel.Dock="Bottom"
-                           Margin="0,2,0,0"
-                           Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
-                    <Button DockPanel.Dock="Right"
-                            Style="{StaticResource PutAside}"
-                            Tag="WhatDidNotComeBack"
-                            Click="PutTheNoticeAside"
-                            ToolTip="Hide this until it says something else"
-                            AutomationProperties.Name="Hide this until it says something else"
-                            AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
-                    <TextBlock TextWrapping="Wrap"
-                               Foreground="{DynamicResource WorryInk}"
-                               Text="{Binding WhatDidNotComeBack}"
-                               AutomationProperties.AutomationId="WhatDidNotComeBack" />
-                </DockPanel>
+                     left it, discwright#98: its own control, beside the area
+                     that says it. -->
+                <app:NotWhereItWasLeft DockPanel.Dock="Bottom" />
 
                 <DockPanel DockPanel.Dock="Bottom"
                            Margin="0,2,0,0"

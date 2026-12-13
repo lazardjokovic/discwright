@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
@@ -50,6 +50,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     /// <summary>Saving the project to come back to, without building it.</summary>
     public SavingForLater Saving { get; }
+
+    /// <summary>What a project opened again named that did not come back.</summary>
+    public WhatOpeningFound Reopening { get; }
 
     private ReadOnlyObservableCollection<AThingOnTheDisc>? _treeView;
 
@@ -126,6 +129,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => Medium,
             () => OutputFolder);
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
+        Reopening = new WhatOpeningFound(TheDrivesSaid);
 
         // First, because Reconsider tells it what was planned. The blanks are
         // made just below, and nothing is planned before the constructor's
@@ -358,7 +362,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>
     /// After the drives said something: the line about the disc in the
     /// drive is an amber one, and is looked at again as the screen's own
-    /// are, the moment it changes.
+    /// are, the moment it changes. And after reopening said something, whose
+    /// line is amber too.
     /// </summary>
     private void TheDrivesSaid(string name)
     {
@@ -938,62 +943,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// What the last opened project named that could not be brought back, or
-    /// nothing, because everything came back or nothing was opened.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Asked for in discwright#98, about files "more prone to being moved
-    /// around": being told, after loading a project, that something it lists
-    /// is missing. The games that did not come back are the one part of a
-    /// project that cannot sit on the window as rows, so this line is their
-    /// only trace. The news used to arrive in a box, and a box is gone at OK
-    /// while the games are still gone an hour later.
-    /// </para>
-    /// <para>
-    /// It stays through builds, because a disc built while something is
-    /// missing is a disc built without it, which is exactly when the line is
-    /// worth reading again. A new disc, or another project opened, is a new
-    /// story, and each starts the line over.
-    /// </para>
-    /// </remarks>
-    public string? WhatDidNotComeBack { get; private set; }
-
-    /// <summary>The line about it, or nothing when it all came back.</summary>
-    private static string? TheNewsAbout(Reopened back)
-    {
-        if (back.WholeAgain)
-        {
-            return null;
-        }
-
-        List<string> said = [];
-
-        if (back.Gone.Count > 0)
-        {
-            string named = back.Gone.Count <= 5
-                ? string.Join(", ", back.Gone)
-                : string.Join(", ", back.Gone.Take(5)) + $" and {back.Gone.Count - 5} more";
-
-            said.Add(back.Gone.Count == 1
-                ? $"1 thing this project points at is not where it left it: {named}."
-                : $"{back.Gone.Count} things this project points at are not where it left them: {named}.");
-        }
-
-        if (back.Trouble.Count > 0)
-        {
-            said.Add(back.Trouble.Count == 1
-                ? $"1 folder is still there but could not be read as a game: {back.Trouble[0].Headline}."
-                : $"{back.Trouble.Count} folders are still there but could not be read as games: "
-                    + string.Join("; ", back.Trouble.Select(each => each.Headline)) + ".");
-        }
-
-        said.Add("The saved file still names all of it, so putting it back and opening the project again brings it back.");
-
-        return string.Join(" ", said);
-    }
-
-    /// <summary>
     /// Which games the disc will copy rather than start, or nothing when it
     /// will start all of them.
     /// </summary>
@@ -1527,7 +1476,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Work.ItWentWrong = null;
         Burning.ForgetHowTheLastBurnWent();
         Saving.Forget();
-        WhatDidNotComeBack = null;
+        Reopening.Forget();
         Burning.ForgetTheImages();
 
         // Every amber line back: what was put aside was about the disc that
@@ -1542,7 +1491,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Building.TellAboutTheImage();
         Burning.TellHowTheDiscAndTheSetCameOut();
         Saving.TellHowItWent();
-        Tell(nameof(WhatDidNotComeBack));
+        Reopening.TellWhatDidNotComeBack();
         Burning.TellTheImages();
         Tell(nameof(HasAnythingOnIt));
 
@@ -1752,8 +1701,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // What the file named that could not be brought back. The games that
         // did not come back cannot be rows, so this line is their only trace.
-        WhatDidNotComeBack = TheNewsAbout(back);
-        Tell(nameof(WhatDidNotComeBack));
+        Reopening.TakeTheNewsOf(back);
 
         Reconsider();
     }
@@ -2026,7 +1974,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         nameof(WhatTheDownloadsSay) => WhatTheDownloadsSay,
         nameof(APatchWithNothingToPatch) => APatchWithNothingToPatch,
         nameof(WhoWearsTheSameName) => WhoWearsTheSameName,
-        nameof(WhatDidNotComeBack) => WhatDidNotComeBack,
+        nameof(WhatOpeningFound.WhatDidNotComeBack) => Reopening.WhatDidNotComeBack,
         nameof(WhyThatMatters) => WhyThatMatters,
         nameof(TheDrives.AboutTheDiscInTheDrive) => InTheDrives.AboutTheDiscInTheDrive,
         // With its figures, because the headline is the same for every name

@@ -46,7 +46,10 @@ public class TheWindowStaysJoinedUp
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     /// <summary>The windows whose <c>DataContext</c> is the screen.</summary>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "WhatElseGoesOnIt.xaml"];
+    /// <remarks>
+    /// And the controls the main window places, which read its context.
+    /// </remarks>
+    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -90,7 +93,10 @@ public class TheWindowStaysJoinedUp
         int followed = BindingsIn(Markup(window), typeof(MakeADisc)).Count(b => b.Text.StartsWith("{Binding", StringComparison.Ordinal));
 
         Assert.Equal(written, followed);
-        Assert.True(written > 50, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
+
+        // A control is small on purpose, and its floor is what it has.
+        int floor = window == "NotWhereItWasLeft.xaml" ? 1 : 50;
+        Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
     }
 
     [Theory]
@@ -209,7 +215,7 @@ public class TheWindowStaysJoinedUp
 
     private static IEnumerable<string> Windows() =>
         Directory.GetFiles(Repository.File("src", "DiscWright.App"), "*.xaml")
-            .Where(file => XDocument.Load(file).Root?.Name.LocalName == "Window")
+            .Where(file => XDocument.Load(file).Root?.Name.LocalName is "Window" or "UserControl")
             .Select(Path.GetFileName)
             .OfType<string>()
             .Order(StringComparer.Ordinal);
