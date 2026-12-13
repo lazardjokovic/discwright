@@ -198,8 +198,8 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
     /// </para>
     /// <para>
     /// The likely answer is to stop, because that is what was just pressed.
-    /// Shutting the question is the other answer, so a press that was a
-    /// mistake costs nothing.
+    /// Shutting the question keeps building, so a press that was a mistake
+    /// costs nothing, and stopping wears red because it deletes.
     /// </para>
     /// </remarks>
     public AQuestion? WhatStoppingWouldLose() =>
@@ -211,6 +211,10 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
                     + "are not touched, and neither is anything else in the folder.",
                 "Stop the build",
                 "Keep building")
+            {
+                IfClosed = AnAnswer.TheOtherWay,
+                ThrowsSomethingAway = AnAnswer.TheLikelyOne,
+            }
             : null;
 
     /// <summary>
@@ -261,7 +265,11 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
                 + (one ? "it" : "them")
                 + " and makes the disc again. To keep the earlier one, cancel and choose another folder.",
             "Build over it",
-            "Cancel");
+            "Cancel")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+            ThrowsSomethingAway = AnAnswer.TheLikelyOne,
+        };
     }
 
     public async Task MakeIt(CancellationToken ct = default)

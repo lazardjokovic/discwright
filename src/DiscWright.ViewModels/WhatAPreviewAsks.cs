@@ -78,7 +78,10 @@ public static class WhatAPreviewAsks
             $"No menu lists them all: each disc's menu is for the game on it. One window opens the first, {first}. "
                 + "To have every game on every menu, untick \"Give each game a disc of its own\".",
             "Open one window",
-            menus == 2 ? "Open both" : $"Open all {menus}");
+            menus == 2 ? "Open both" : $"Open all {menus}")
+        {
+            IfClosed = AnAnswer.TheLikelyOne,
+        };
     }
 
     /// <summary>
@@ -94,7 +97,10 @@ public static class WhatAPreviewAsks
                 "One window opens disc 1, the menu somebody meets first. A game's button says which disc it is on, "
                     + "so each disc's menu reads a little differently. Opening every disc shows them all at once.",
                 "Open one window",
-                discs == 2 ? "Open both" : $"Open all {discs}");
+                discs == 2 ? "Open both" : $"Open all {discs}")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+            };
 
     public static AQuestion? ForASetOf(int discs) =>
         discs < 2
@@ -104,5 +110,8 @@ public static class WhatAPreviewAsks
                 "One window opens disc 1, the menu somebody meets first. Every disc carries the "
                     + "manual and the extras, so nothing is missed. Opening every disc shows the whole set at once.",
                 "Open one window",
-                discs == 2 ? "Open both" : $"Open all {discs}");
+                discs == 2 ? "Open both" : $"Open all {discs}")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+            };
 }

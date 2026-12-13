@@ -173,6 +173,8 @@ public class AskingBeforeBuildingOver
         // nearly always pressed for, so that is the one Enter answers.
         Assert.Equal("Build over it", asked.TheLikelyOne);
         Assert.Equal("Cancel", asked.TheOtherWay);
+        // Closing it means the other way; the red answer is the likely one.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)AnAnswer.TheLikelyOne), (asked.IfClosed, asked.ThrowsSomethingAway));
     }
 
     [Fact]

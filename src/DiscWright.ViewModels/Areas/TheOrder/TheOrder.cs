@@ -202,6 +202,10 @@ public sealed class TheOrder : INotifyPropertyChanged
                     + "move them again.",
                 "Sort them",
                 "Keep my order")
+            {
+                IfClosed = AnAnswer.TheOtherWay,
+                ThrowsSomethingAway = AnAnswer.TheLikelyOne,
+            }
             : null;
 
     /// <summary>

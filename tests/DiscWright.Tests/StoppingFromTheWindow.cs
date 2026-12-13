@@ -141,6 +141,8 @@ public class StoppingFromTheWindow
         // shutting the question is the other one, which costs nothing.
         Assert.Equal("Stop the build", asked.TheLikelyOne);
         Assert.Equal("Keep building", asked.TheOtherWay);
+        // Closing it means the other way; the red answer is the likely one.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)AnAnswer.TheLikelyOne), (asked.IfClosed, asked.ThrowsSomethingAway));
 
         // Asking stops nothing.
         Assert.True(screen.Building.CanStopTheBuild);

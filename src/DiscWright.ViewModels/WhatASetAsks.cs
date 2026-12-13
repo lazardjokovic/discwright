@@ -28,7 +28,49 @@ namespace DiscWright.ViewModels;
 /// <param name="Because">Why, and what each answer costs.</param>
 /// <param name="TheLikelyOne">The answer nearly everybody wants, so it is the button.</param>
 /// <param name="TheOtherWay">The other answer, still reasonable.</param>
-public sealed record AQuestion(string Headline, string Because, string TheLikelyOne, string TheOtherWay);
+public sealed record AQuestion(string Headline, string Because, string TheLikelyOne, string TheOtherWay)
+{
+    /// <summary>
+    /// What closing the box with its cross means, which every question says
+    /// for itself.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// It used to mean the other way, whatever that was, because a dialog
+    /// closed without an answer reads as false. On Start a new disc the other
+    /// way is to start one, so closing the question cleared the window: xniwo
+    /// closed it to get out and lost the disc he was making, on 12 December
+    /// 2026. On the question before an erase, the other way is to erase.
+    /// </para>
+    /// <para>
+    /// So closing means the answer that changes least, and a test reads it
+    /// off every question: never the one that throws something away.
+    /// </para>
+    /// </remarks>
+    public AnAnswer IfClosed { get; init; } = AnAnswer.TheOtherWay;
+
+    /// <summary>
+    /// The answer that throws something away, when one does: it wears red,
+    /// and never answers to Enter.
+    /// </summary>
+    /// <remarks>
+    /// The accent was on the likely answer, and on Start a new disc the
+    /// likely answer is to keep what is there. xniwo read the bright button
+    /// as the way on and the grey one as the way out, and pressed the grey
+    /// one. Colour says which is dangerous now, not which is likely.
+    /// </remarks>
+    public AnAnswer? ThrowsSomethingAway { get; init; }
+
+    /// <summary>The words of one answer.</summary>
+    public string Words(AnAnswer answer) => answer == AnAnswer.TheLikelyOne ? TheLikelyOne : TheOtherWay;
+}
+
+/// <summary>One of the two answers to <see cref="AQuestion"/>.</summary>
+public enum AnAnswer
+{
+    TheLikelyOne,
+    TheOtherWay,
+}
 
 /// <summary>The two questions a set asks on its way through.</summary>
 public static class WhatASetAsks
@@ -45,7 +87,10 @@ public static class WhatASetAsks
             $"Take disc {next.Number - 1} out of {drive}, label it, and put a blank disc in. The set is not "
                 + "finished until every disc is written, so stopping here leaves it half made.",
             "The blank is in",
-            "Stop here");
+            "Stop here")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+        };
 
     /// <summary>
     /// At the start, when the note beside the discs says some of them are
@@ -63,5 +108,8 @@ public static class WhatASetAsks
                 + "write the whole set. It knows about them because it checked each one as it was "
                 + "written, not because it can see them now.",
             $"Carry on from disc {from}",
-            "Start again from disc 1");
+            "Start again from disc 1")
+        {
+            IfClosed = AnAnswer.TheLikelyOne,
+        };
 }

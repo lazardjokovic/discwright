@@ -17,6 +17,11 @@
     <SolidColorBrush x:Key="Quiet" Color="#5B6871" />
     <SolidColorBrush x:Key="Accent" Color="#0E7C84" />
     <SolidColorBrush x:Key="AccentPressed" Color="#0A5F66" />
+    <!-- The answer to a question that throws something away: starting a new
+         disc, erasing one, building over one. Red so it cannot be read as
+         the way on, which the accent was on Start a new disc. -->
+    <SolidColorBrush x:Key="RiskyFill" Color="#B3261E" />
+    <SolidColorBrush x:Key="RiskyFillPressed" Color="#8C1D18" />
     <SolidColorBrush x:Key="Page" Color="#F4F5F6" />
     <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
     <SolidColorBrush x:Key="Edge" Color="#DEE2E4" />
@@ -627,6 +632,57 @@
         <Style.Triggers>
             <Trigger Property="IsEnabled" Value="False">
                 <Setter Property="Foreground" Value="{DynamicResource Dead}" />
+                <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- The answer to a question that throws something away. Shaped like
+         TheButton and red, with a template of its own, because TheButton's
+         press paints the accent onto its shape whatever the background was. -->
+    <Style x:Key="Risky" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource Face}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource InkOnAccent}" />
+        <Setter Property="Background" Value="{DynamicResource RiskyFill}" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Shape"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="4">
+                        <!-- Its own TextBlock, for the reason TheButton gives. -->
+                        <TextBlock x:Name="Words"
+                                   Text="{TemplateBinding Content}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   FontFamily="{TemplateBinding FontFamily}"
+                                   FontWeight="{TemplateBinding FontWeight}"
+                                   TextWrapping="NoWrap"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="Center"
+                                   Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Shape" Property="Background" Value="{DynamicResource RiskyFillPressed}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Shape" Property="Background" Value="{DynamicResource Dead}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <!-- Dead as TheButton is dead, for the reasons it gives. -->
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
                 <Setter Property="Cursor" Value="Arrow" />
             </Trigger>
         </Style.Triggers>

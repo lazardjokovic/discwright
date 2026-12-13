@@ -538,6 +538,35 @@ public class TheWindowsMarkup
 
         Assert.Contains("pickTheFirst: false", theCall[..ends], StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Look.xaml")]
+    [InlineData("LookInTheDark.xaml")]
+    [InlineData("App.xaml")]
+    public void No_name_is_given_twice_in_one_dictionary(string dictionary)
+    {
+        // A key used twice compiles, and then the program dies before it
+        // shows a window. The red the risky answer wears was named Risky as a
+        // brush and again as the style that wears it, on 13 December 2026,
+        // and every test passed while the program would not start.
+        XElement root = Markup(dictionary);
+
+        List<string> twice =
+        [
+            .. root.Descendants()
+                .Where(each => each.Parent is { } parent
+                    && (parent == root || parent.Name.LocalName.EndsWith("ResourceDictionary", StringComparison.Ordinal)
+                        || parent.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal)))
+                .Select(each => (string?)each.Attribute(X + "Key"))
+                .OfType<string>()
+                .GroupBy(key => key)
+                .Where(group => group.Count() > 1)
+                .Select(group => group.Key)
+        ];
+
+        Assert.True(twice.Count == 0, $"{dictionary} names these twice: {string.Join(", ", twice)}");
+    }
+
     [Theory]
     [InlineData("MainWindow.xaml")]
     [InlineData("PickOne.xaml")]

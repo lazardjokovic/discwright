@@ -23,6 +23,8 @@ public class TheQuestionsASetAsks
         // pressing Enter to go on.
         Assert.Equal("The blank is in", asked.TheLikelyOne);
         Assert.Equal("Stop here", asked.TheOtherWay);
+        // Closing it means the other way; nothing wears red.
+        Assert.Equal((AnAnswer.TheOtherWay, (AnAnswer?)null), (asked.IfClosed, asked.ThrowsSomethingAway));
     }
 
     [Fact]
@@ -44,6 +46,9 @@ public class TheQuestionsASetAsks
         // somebody finishing the set than making a second copy.
         Assert.Equal("Carry on from disc 3", asked.TheLikelyOne);
         Assert.Equal("Start again from disc 1", asked.TheOtherWay);
+
+        // Closed, it carries on rather than writing the whole set again.
+        Assert.Equal((AnAnswer.TheLikelyOne, (AnAnswer?)null), (asked.IfClosed, asked.ThrowsSomethingAway));
     }
 
     [Fact]
