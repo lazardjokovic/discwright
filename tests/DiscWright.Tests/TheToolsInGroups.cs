@@ -166,6 +166,23 @@ public sealed partial class TheToolsInGroups : IDisposable
         Assert.Contains("\n    html += \"<div class=\\\"edRow edSizes\\\"><label>Grid</label>\"", first, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_part_nobody_has_touched_is_as_shown()
+    {
+        // xniwo, 12 December 2026: "as it comes" and "as they come" beside a
+        // part read as something still on its way. Nothing the page shows
+        // says either any more, and the four parts that are neither in the
+        // panel nor out of it say "as shown".
+        string tools = Between(Editor, "function edDrawTools()", "\n}\n");
+
+        Assert.DoesNotContain("\"as it comes\"", Editor, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"as they come\"", Editor, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"panel\", \"The menu's panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"buttons\", \"The buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"windowButtons\", \"Close and minimise\", design.windowButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+    }
+
     // -------------------------------------------------- how a group is drawn
 
     [Fact]
