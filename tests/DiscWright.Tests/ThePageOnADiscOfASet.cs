@@ -498,6 +498,52 @@ public sealed class ThePageOnADiscOfASet : IDisposable
     }
 
     [Theory]
+    // Nothing typed: every name in the menu's capitals.
+    [InlineData(2, null, false, "list=[] first=[] second=[]", "game=[]")]
+    // The first game renamed: its button and its own screen, and nothing else.
+    [InlineData(2, null, true, "list=[] first=[none] second=[]", "game=[none]")]
+    // A heading typed: over the list, and a game's screen is still the game's.
+    [InlineData(2, "My Shelf", false, "list=[none] first=[] second=[]", "game=[]")]
+    // A disc of one, where the game's screen is the main menu.
+    [InlineData(1, null, true, "", "game=[none]")]
+    [InlineData(1, "My Shelf", false, "", "game=[none]")]
+    [InlineData(1, null, false, "", "game=[]")]
+    public void What_somebody_typed_is_written_as_typed_and_the_rest_in_capitals(
+        int games, string? heading, bool renamed, string onTheList, string onAGame)
+    {
+        // The owner, 13 December 2026: capitals by default, and what a
+        // person typed stays as they typed it.
+        string disc = Path.Combine(_folder, "typed " + games + heading + renamed);
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Headed", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games: [.. Enumerable.Range(1, games).Select(number => new MenuGame(
+                    number == 1 && renamed ? "Half-Life" : "Game " + number, "good.txt", string.Empty, MatchName: "Game " + number))],
+                Look: new MenuLook(Heading: heading))),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            test:
+                "function c(e) { return '[' + (e.style.textTransform || '') + ']'; }\n"
+                + (games > 1
+                    ? "showChooser();\nout.push('list=' + c(document.getElementById('discName')) + ' first=' + c(document.getElementById('gameRow0'))"
+                        + " + ' second=' + c(document.getElementById('gameRow1')));\n"
+                    : string.Empty)
+                + "showGame(0);\n"
+                + "out.push('game=' + c(document.getElementById('gameName')));\n"
+                + "WScript.Echo(out.join('\\n'));\n");
+
+        string[] lines = went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        if (games > 1)
+        {
+            Assert.Equal(onTheList, lines[0]);
+        }
+
+        Assert.Equal(onAGame, lines[^1]);
+    }
+
+    [Theory]
     // Made with a list: the button is there, in the corner that was chosen.
     [InlineData(true, MenuSide.Right, false, "shown=block at=16px,16px")]
     [InlineData(true, MenuSide.Left, true, "shown=block at=714px,434px")]

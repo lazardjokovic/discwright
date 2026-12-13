@@ -1029,6 +1029,7 @@ function sayOnTheBigButton(says) {
 
     button.setAttribute("data-own", says);
     button.innerText = inTheWordsChosen(says, DESIGN ? DESIGN.words : null);
+    button.style.textTransform = asItWasTyped(theWordsWereChosen(says, DESIGN ? DESIGN.words : null));
 }
 
 // Every button of the menu's own in the words chosen for it, or its own
@@ -1039,8 +1040,11 @@ function putTheWordsOn() {
     for (id in THE_BUTTONS_OWN_WORDS) {
         button = document.getElementById(id);
 
+        // Words somebody chose are written as they typed them, and the
+        // menu's own in its capitals: see aGamesNameWasTyped.
         if (button) {
             button.innerText = inTheWordsChosen(THE_BUTTONS_OWN_WORDS[id], words);
+            button.style.textTransform = asItWasTyped(theWordsWereChosen(THE_BUTTONS_OWN_WORDS[id], words));
         }
     }
 
@@ -1049,6 +1053,7 @@ function putTheWordsOn() {
 
     if (own) {
         button.innerText = inTheWordsChosen(own, words);
+        button.style.textTransform = asItWasTyped(theWordsWereChosen(own, words));
     }
 
     // The heading typed on the page that arranges, and the screen showing it
@@ -1059,17 +1064,20 @@ function putTheWordsOn() {
         if (document.getElementById("chooserScreen").style.display !== "none") {
             headTheMainMenu("discName", DISC.game);
         } else if (DISC.games.length < 2 && DISC.games.length > 0) {
-            headTheMainMenu("gameName", DISC.games[0].name);
+            headTheMainMenu("gameName", DISC.games[0].name, aGamesNameWasTyped(DISC.games[0]));
         }
     }
 }
 
 // The heading of the main menu: what was typed for it, what it has always
 // said, or gone altogether so nothing is left holding its place.
-function headTheMainMenu(id, otherwise) {
+function headTheMainMenu(id, otherwise, otherwiseWasTyped) {
     var heading = document.getElementById(id);
     var says = theMainMenusHeading(DISC.look, otherwise);
 
+    // A heading somebody typed as they typed it, and so the name of a game
+    // somebody renamed when that is what heads the screen.
+    heading.style.textTransform = asItWasTyped(theHeadingWasTyped(DISC.look) || otherwiseWasTyped === true);
     heading.innerText = says;
     heading.style.display = says === "" ? "none" : "block";
 }
@@ -1105,6 +1113,7 @@ function showChooser() {
     // with a bracket in it would arrive as something worse.
     for (var j = 0; j < DISC.games.length; j++) {
         document.getElementById("gameRow" + j).innerText = DISC.games[j].name;
+        document.getElementById("gameRow" + j).style.textTransform = asItWasTyped(aGamesNameWasTyped(DISC.games[j]));
 
         // Drawn closer when it is too long for its button, as the big
         // button's words are, before the button's dots cut it. Since 2.0.7,
@@ -1324,9 +1333,10 @@ function showGame(index) {
     // Headed with the game, unless this screen is the whole of the menu,
     // which it is on a disc of one, and then with what was asked for.
     if (DISC.games.length < 2) {
-        headTheMainMenu("gameName", game.name);
+        headTheMainMenu("gameName", game.name, aGamesNameWasTyped(game));
     } else {
         document.getElementById("gameName").innerText = game.name;
+        document.getElementById("gameName").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));
     }
 
     if (SET) {
@@ -2577,6 +2587,8 @@ function showWhere() {
             DISC.games.length > 1 ? mine.discs : null);
 
     document.getElementById("whereName").innerText = theNameOnTheSet();
+    document.getElementById("whereName").style.textTransform =
+        asItWasTyped(DISC.games.length > 1 && aGamesNameWasTyped(gameAt(DISC.games, showing)));
     document.getElementById("whereHeadline").innerText = page.headline;
     document.getElementById("whereSays").innerText = page.says;
     document.getElementById("whereGo").innerText = page.go;

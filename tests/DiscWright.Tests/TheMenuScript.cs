@@ -3738,6 +3738,72 @@ public sealed class TheMenuScript : IDisposable
         Assert.DoesNotContain("list.style.height = room + \"px\";", page, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------- what was typed, as typed
+
+    [Theory]
+    [InlineData("{ name: 'Half-Life', match: 'Half Life' }", "true")]       // renamed
+    [InlineData("{ name: 'half life', match: 'Half Life' }", "true")]       // by its letters' case alone
+    [InlineData("{ name: 'Half Life', match: 'Half Life' }", "false")]      // as it arrived
+    [InlineData("{ name: 'Half Life' }", "false")]                          // a disc made before the two were told apart
+    [InlineData("{ name: 'Half Life', match: '' }", "false")]
+    [InlineData("null", "false")]
+    public void A_games_name_was_typed_when_it_is_no_longer_the_one_it_arrived_with(string game, string typed)
+    {
+        // xniwo, 12 December 2026, asked whether the menu had to be in
+        // capitals. The owner: capitals for what the menu names itself, and
+        // what a person typed as they typed it.
+        Assert.Equal(typed, Ask($"String(aGamesNameWasTyped({game}))"));
+    }
+
+    [Theory]
+    [InlineData("{ heading: 'My Shelf' }", "true")]
+    [InlineData("{ heading: 'My Shelf', headingHidden: true }", "false")]
+    [InlineData("{ heading: '' }", "false")]
+    [InlineData("{ heading: null }", "false")]
+    [InlineData("{}", "false")]
+    [InlineData("null", "false")]
+    public void A_heading_was_typed_when_one_was_asked_for_and_shows(string look, string typed)
+    {
+        Assert.Equal(typed, Ask($"String(theHeadingWasTyped({look}))"));
+    }
+
+    [Theory]
+    [InlineData("'Install'", "{ Install: 'Begin' }", "true")]
+    [InlineData("'Install disc 1 of 2'", "{ Install: 'Begin' }", "true")]
+    [InlineData("'Exit'", "{ Install: 'Begin' }", "false")]
+    [InlineData("'Install'", "null", "false")]
+    [InlineData("'Install'", "{ Install: '' }", "false")]
+    [InlineData("null", "{ Install: 'Begin' }", "false")]
+    public void A_buttons_words_were_chosen_when_they_are_not_the_menus_own(string says, string words, string chosen)
+    {
+        Assert.Equal(chosen, Ask($"String(theWordsWereChosen({says}, {words}))"));
+    }
+
+    [Fact]
+    public void What_was_typed_is_left_as_typed_and_the_rest_in_the_menus_capitals()
+    {
+        Assert.Equal("none", Ask("asItWasTyped(true)"));
+        Assert.Equal("[]", Ask("'[' + asItWasTyped(false) + ']'"));
+        Assert.Equal("[]", Ask("'[' + asItWasTyped(undefined) + ']'"));
+
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Capitals are still how the page writes a heading and a button.
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(page, "text-transform: uppercase"));
+
+        // A game on the list, over its own screen, and over a set's install page.
+        Assert.Contains("document.getElementById(\"gameRow\" + j).style.textTransform = asItWasTyped(aGamesNameWasTyped(DISC.games[j]));", page, StringComparison.Ordinal);
+        Assert.Contains("document.getElementById(\"gameName\").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));", page, StringComparison.Ordinal);
+        Assert.Contains("headTheMainMenu(\"gameName\", game.name, aGamesNameWasTyped(game));", page, StringComparison.Ordinal);
+        Assert.Contains("asItWasTyped(DISC.games.length > 1 && aGamesNameWasTyped(gameAt(DISC.games, showing)));", page, StringComparison.Ordinal);
+
+        // The heading, and every button whose words can be chosen.
+        Assert.Contains("heading.style.textTransform = asItWasTyped(theHeadingWasTyped(DISC.look) || otherwiseWasTyped === true);", page, StringComparison.Ordinal);
+        Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(says, DESIGN ? DESIGN.words : null));", page, StringComparison.Ordinal);
+        Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(THE_BUTTONS_OWN_WORDS[id], words));", page, StringComparison.Ordinal);
+        Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(own, words));", page, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_page_gives_the_line_a_box_of_whole_lines()
     {

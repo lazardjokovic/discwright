@@ -338,7 +338,7 @@ public class TheMenusHeading
 
         Assert.Contains("    headTheMainMenu(\"discName\", DISC.game);", page, StringComparison.Ordinal);
         Assert.Contains(
-            "    if (DISC.games.length < 2) {\r\n        headTheMainMenu(\"gameName\", game.name);".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal),
+            "    if (DISC.games.length < 2) {\r\n        headTheMainMenu(\"gameName\", game.name, aGamesNameWasTyped(game));".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal),
             page.ReplaceLineEndings(),
             StringComparison.Ordinal);
         Assert.Contains("var says = theMainMenusHeading(DISC.look, otherwise);", page, StringComparison.Ordinal);
