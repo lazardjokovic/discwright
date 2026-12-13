@@ -101,6 +101,38 @@ function aBoxOnTheStage(given, leastWide, leastHigh, otherwise) {
     };
 }
 
+// A picture's box: as any box on the stage in its size, and free to hang off
+// an edge so long as its middle stays on the menu, across and down. What
+// hangs off is cut away where it is drawn: see whatOfAPictureShows.
+//
+// xniwo, 12 December 2026: a picture could not be put slightly off the
+// menu, for a corner piece or something coming in from an edge. The owner
+// agreed, for pictures only: a button half off the menu cannot be pressed.
+function aPicturesBox(given) {
+    var box = aBoxOnTheStage(given, 8, 8, null);
+
+    if (!box) {
+        return null;
+    }
+
+    box.left = aNumberWithin(given.left, -Math.floor(box.width / 2), STAGE_WIDE - Math.ceil(box.width / 2), 0);
+    box.top = aNumberWithin(given.top, -Math.floor(box.height / 2), STAGE_HIGH - Math.ceil(box.height / 2), 0);
+    return box;
+}
+
+// What of a picture is on the menu, as the clip of its own box: top, right,
+// bottom and left, counted from its own top left corner. Or "auto" when all
+// of it is. The window cuts a disc's menu at its edge anyway, and the page
+// that arranges does not: the picture ran out over the tools beside it.
+function whatOfAPictureShows(box) {
+    var top = box.top < 0 ? -box.top : 0, left = box.left < 0 ? -box.left : 0;
+    var right = box.left + box.width > STAGE_WIDE ? STAGE_WIDE - box.left : box.width;
+    var bottom = box.top + box.height > STAGE_HIGH ? STAGE_HIGH - box.top : box.height;
+
+    return top === 0 && left === 0 && right === box.width && bottom === box.height
+        ? "auto" : "rect(" + top + "px " + right + "px " + bottom + "px " + left + "px)";
+}
+
 // The small buttons a menu has: what a design calls each, and what the page
 // does. The first five sit in the row; the last two are the window's own,
 // on a menu with no frame. The owner, 6 December 2026: "what about each
@@ -340,7 +372,7 @@ function theDesignOf(disc, anywhere) {
     for (at = 0; given.pictures && at < given.pictures.length && design.pictures.length < 20; at++) {
         picture = given.pictures[at];
         file = picture ? aFileOfTheDesign(picture.file, anywhere) : "";
-        box = file ? aBoxOnTheStage(picture, 8, 8, null) : null;
+        box = file ? aPicturesBox(picture) : null;
 
         if (box) {
             box.file = file;
@@ -1245,6 +1277,7 @@ function wearTheDesign() {
         picture.style.top = DESIGN.pictures[at].top + "px";
         picture.style.width = DESIGN.pictures[at].width + "px";
         picture.style.height = DESIGN.pictures[at].height + "px";
+        picture.style.clip = whatOfAPictureShows(DESIGN.pictures[at]);
     }
 
     try {

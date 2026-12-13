@@ -442,10 +442,10 @@ public sealed class TheGridPartsLandOn : IDisposable
     {
         string moving = Between(Editor, "function edMoved()", "function edLetGo()");
 
-        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid);", moving, StringComparison.Ordinal);
+        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
-        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
         Assert.Equal(4, moving.Split("arranging.grid").Length - 1);
 
         // Alt is still what frees a part from every pull, the grid's too.

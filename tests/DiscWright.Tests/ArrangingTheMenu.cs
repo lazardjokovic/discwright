@@ -44,6 +44,70 @@ public sealed class ArrangingTheMenu : IDisposable
 
     // ------------------------------------------------- what a design may hold
 
+    // -------------------------------------------- a picture off the edge
+
+    [Theory]
+    [InlineData(-500, -500, 100, 60, -50, -30)]     // off the top left: half of it stays
+    [InlineData(5000, 5000, 100, 60, 710, 450)]     // off the bottom right
+    [InlineData(-20, 470, 101, 61, -20, 449)]       // an odd size: the middle pixel stays on
+    [InlineData(-51, 0, 101, 61, -50, 0)]
+    [InlineData(5000, 5000, 101, 61, 709, 449)]     // and at the far edges, where the odd pixel rounds the other way
+    [InlineData(300, 200, 100, 60, 300, 200)]       // on the menu: as it was
+    public void A_picture_may_hang_off_an_edge_with_its_middle_on_the_menu_and_the_page_agrees(int left, int top, int wide, int high, int atLeft, int atTop)
+    {
+        // xniwo, 12 December 2026: a picture could not be put slightly off
+        // the menu. What a project file says and what the page draws have to
+        // be the same box, to the pixel.
+        MenuDesign? design = MenuDesign.Read($"{{ \"pictures\": [ {{ \"file\": \"a.png\", \"left\": {left}, \"top\": {top}, \"width\": {wide}, \"height\": {high} }} ] }}");
+
+        Assert.NotNull(design);
+        Assert.Equal([new DesignPicture("a.png", atLeft, atTop, wide, high)], design.PicturesOrNone);
+        Assert.Equal($"{{left:{atLeft},top:{atTop},width:{wide},height:{high}}}",
+            Ask($"shown(aPicturesBox({{ left: {left}, top: {top}, width: {wide}, height: {high} }}))"));
+    }
+
+    [Fact]
+    public void What_hangs_off_the_menu_is_cut_away_where_the_picture_is_drawn()
+    {
+        // The page that arranges does not end at the menu's edge as a disc's
+        // window does: the picture ran out over the tools beside it.
+        Assert.Equal("auto", Ask("whatOfAPictureShows({ left: 0, top: 0, width: 760, height: 480 })"));
+        Assert.Equal("auto", Ask("whatOfAPictureShows({ left: 10, top: 20, width: 100, height: 60 })"));
+        Assert.Equal("rect(30px 100px 60px 50px)", Ask("whatOfAPictureShows({ left: -50, top: -30, width: 100, height: 60 })"));
+        Assert.Equal("rect(0px 50px 30px 0px)", Ask("whatOfAPictureShows({ left: 710, top: 450, width: 100, height: 60 })"));
+
+        string drawn = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("picture.style.height = DESIGN.pictures[at].height + \"px\";\n        picture.style.clip = whatOfAPictureShows(DESIGN.pictures[at]);", drawn, StringComparison.Ordinal);
+        Assert.Contains("box = file ? aPicturesBox(picture) : null;", drawn, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Only_a_picture_is_dragged_or_nudged_off_the_menu()
+    {
+        const string APicture = "{ left: 100, top: 100, width: 100, height: 60 }";
+
+        Assert.Equal("-50,-30", Ask("(function () { var b = aBoxMoved(" + APicture + ", -5000, -5000, false, null, 0, true); return b.left + ',' + b.top; }())"));
+        Assert.Equal("710,450", Ask("(function () { var b = aBoxMoved(" + APicture + ", 5000, 5000, false, null, 0, true); return b.left + ',' + b.top; }())"));
+        Assert.Equal("0,0", Ask("(function () { var b = aBoxMoved(" + APicture + ", -5000, -5000, false, null, 0, false); return b.left + ',' + b.top; }())"));
+        Assert.Equal("660,420", Ask("(function () { var b = aBoxMoved(" + APicture + ", 5000, 5000, false, null, 0); return b.left + ',' + b.top; }())"));
+    }
+
+    [Fact]
+    public void A_picture_hanging_off_one_side_is_not_jumped_back_by_a_pull_at_the_other()
+    {
+        const string Hanging = "{ left: -40, top: -20, width: 100, height: 60 }";
+
+        // The right edge pulled ten in: the left stays where it hangs.
+        Assert.Equal("-40,-20,90,60", Ask("(function () { var b = aBoxStretched(" + Hanging + ", 'e', -10, 0, 8, 8, false, null, 0, true); return [b.left, b.top, b.width, b.height].join(','); }())"));
+
+        // The edge in hand still stops at the menu's.
+        Assert.Equal("0,-20,60,60", Ask("(function () { var b = aBoxStretched(" + Hanging + ", 'w', -500, 0, 8, 8, false, null, 0, true); return [b.left, b.top, b.width, b.height].join(','); }())"));
+
+        // And a part that is not a picture is kept on the menu, as it was.
+        Assert.Equal("0,0,50,40", Ask("(function () { var b = aBoxStretched(" + Hanging + ", 'e', -10, 0, 8, 8, false, null, 0, false); return [b.left, b.top, b.width, b.height].join(','); }())"));
+    }
+
     [Fact]
     public void A_design_read_from_a_file_is_kept_on_the_stage()
     {
@@ -70,7 +134,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Null(read.Buttons.Edge);
         Assert.Equal(new DesignCorner(730, 0, true), read.Corner);
         Assert.Equal(new DesignPlace(708, 457), read.WindowButtons);
-        Assert.Equal([new DesignPicture("logo.png", 460, 2, 300, 40)], read.PicturesOrNone);
+        // A picture may hang off an edge, its middle kept on the menu.
+        Assert.Equal([new DesignPicture("logo.png", 610, 2, 300, 40)], read.PicturesOrNone);
     }
 
     [Theory]
@@ -2121,7 +2186,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
-            + "pictures:[{left:460,top:2,width:300,height:40,file:design/2.png}]}",
+            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}]}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still
@@ -2465,10 +2530,10 @@ public sealed class ArrangingTheMenu : IDisposable
         string moving = editor[editor.IndexOf("function edMoved()", StringComparison.Ordinal)..editor.IndexOf("function edLetGo()", StringComparison.Ordinal)];
 
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
-        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid);", moving, StringComparison.Ordinal);
+        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
         Assert.Contains("lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
-        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
 
         // A picture by its corner, keeping its shape, was pulled to nothing and is shown nothing.
         Assert.Contains("lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;", moving, StringComparison.Ordinal);
@@ -2491,7 +2556,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // The keys pull nothing, and show for a moment what the part lines up with now.
         string keys = Of(editor, "function edKey()", "function edAskForAPicture()");
-        Assert.Contains("box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false);", keys, StringComparison.Ordinal);
+        Assert.Contains("box = aBoxMoved(box, key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0, false, null, 0, part.indexOf(\"picture\") === 0);", keys, StringComparison.Ordinal);
         Assert.Contains("edShowWhatLinesUp(part);", keys, StringComparison.Ordinal);
 
         string shows = Of(editor, "function edShowWhatLinesUp(", "function edPoint()");
