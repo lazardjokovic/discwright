@@ -1376,7 +1376,7 @@ function theDesign() {
 function startArranging() {
     var sheet = document.createStyleSheet();
     var stage = el("stage");
-    var glass, tools, says, pick, grid, at, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
+    var glass, tools, says, pick, grid, at, kept, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
 
     sheet.cssText =
         "body { background: #23272E; }"
@@ -1504,12 +1504,17 @@ function startArranging() {
     theDesign().menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
-    edPlaceTheDesk(theSizeToArrangeAt(screen.availWidth, screen.availHeight));
+    kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
+    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
 
     theDesign();
     wearTheDesign();
     edChoose("");
     edDrawTheOutside();
+
+    if (kept.grid > 0) {
+        edGrid(kept.grid);
+    }
 }
 
 // The menu drawn at this size, the tools and the words moved to make room,
@@ -1551,6 +1556,7 @@ function edGrid(every) {
     edDrawTheGrid();
     edDrawTools();
     edSay();
+    edKeepTheDesk();
 }
 
 // The grid drawn as a point wherever two of its lines cross. Lines across
@@ -1590,6 +1596,94 @@ function edResize(size) {
     edPlaceTheDesk(size);
     edChoose(arranging.part);
     edDrawTheOutside();
+    edKeepTheDesk();
+}
+
+// ------------------------------------------- the size and the grid, kept
+//
+// The size the menu is drawn at and the grid are how somebody arranges, not
+// how the menu looks, so neither goes into the design. They were kept for as
+// long as the page was open and no longer: closed and opened again, it was
+// the biggest size that fits and no grid, every time (xniwo, 12 December
+// 2026, "the zoom level is not remembered"). Now they are kept for this
+// person, in one small file beside DiscWright's other notes, and come back
+// with the next page, on any disc.
+
+// What the file says, as the size to draw the menu at and the grid: a size
+// only if it is one of those that fit now, since a screen can change, and a
+// grid only as a whole number of pixels the tools could have set. Anything
+// else, or nothing, is nothing kept.
+function theDeskKeptIn(text, sizes) {
+    var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
+    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0 };
+
+    for (at = 0; at < (sizes || []).length; at++) {
+        if (sizes[at] === size) {
+            kept.size = size;
+        }
+    }
+
+    if (grid > 0 && grid <= 100 && Math.floor(grid) === grid) {
+        kept.grid = grid;
+    }
+
+    return kept;
+}
+
+// What the file says, as written by edKeepTheDesk.
+function theDeskAsWritten(size, grid) {
+    return String(size) + " " + String(grid > 0 ? grid : 0);
+}
+
+// Where it is kept: DiscWright's own folder for this person.
+function edWhereTheDeskIsKept() {
+    try {
+        return new ActiveXObject("WScript.Shell").ExpandEnvironmentStrings("%LOCALAPPDATA%") + "\\DiscWright\\Arranging.txt";
+    } catch (noShell) {
+        return "";
+    }
+}
+
+function edReadTheDeskKept() {
+    var where = edWhereTheDeskIsKept(), files, file, text = "";
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (where && files.FileExists(where)) {
+            file = files.OpenTextFile(where, 1);
+            text = file.AtEndOfStream ? "" : file.ReadAll();
+            file.Close();
+        }
+    } catch (cannotRead) {
+        text = "";
+    }
+
+    return text;
+}
+
+// Written whenever either changes. Not being able to write it costs only
+// the next page opening as it comes.
+function edKeepTheDesk() {
+    var where = edWhereTheDeskIsKept(), files, folder, file;
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+        folder = files.GetParentFolderName(where);
+
+        if (!where || !files.FolderExists(files.GetParentFolderName(folder))) {
+            return;
+        }
+
+        if (!files.FolderExists(folder)) {
+            files.CreateFolder(folder);
+        }
+
+        file = files.CreateTextFile(where, true);
+        file.Write(theDeskAsWritten(arranging.size, arranging.grid));
+        file.Close();
+    } catch (cannotWrite) {
+    }
 }
 
 // ------------------------------------------------------- where things are
@@ -2342,6 +2436,8 @@ function edPressed() {
         box: edBoxOfPart(edMoves(part) ? part : "panel"),
         before: theDesignWritten(theDesign()),
         kept: part === "background" ? edBackgroundKept() : null,
+        home: handle ? null : edWhereItGoesBack(part),
+        goesBack: false,
         moved: false
     };
 
@@ -2601,6 +2697,18 @@ function edMoved() {
         }
 
         lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;
+
+        // Back where it came from in the panel, near enough: it is drawn
+        // there, and let go there it goes back in. Not with Alt held, which
+        // leaves every part exactly where it is put.
+        held.goesBack = !!held.home && part === held.part && !window.event.altKey && isNearWhereItCameFrom(box, held.home);
+
+        if (held.goesBack) {
+            box = { left: held.home.left, top: held.home.top, width: held.home.width, height: held.home.height };
+            lines = null;
+        }
+
+        arranging.note = held.goesBack ? "<b>Back in the panel</b> &nbsp; Let go here and it goes back where it came from." : "";
     }
 
     edDrawLines(lines, others);
@@ -2627,7 +2735,14 @@ function edLetGo() {
     edDrawLines(null);
 
     if (held.moved) {
+        if (held.goesBack) {
+            theDesign()[held.part] = null;
+            arranging.note = "";
+        }
+
         edChanged(held.before);
+        edDrawChosen();
+        edSay();
         return;
     }
 
@@ -2687,6 +2802,40 @@ function edRenameWhatIsAt(x, y) {
     } else if (words) {
         edRename(words);
     }
+}
+
+// Where a part that can be taken out of the panel stands in it: its box
+// there, found by putting it back for a moment, with nothing drawn between.
+// Dragged back near it, the part goes back in. xniwo, 12 December 2026: a
+// part dragged back to where it was came out of the panel all the same, and
+// the way back in was a button that showed only once it was chosen.
+var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1 };
+
+function edWhereItGoesBack(part) {
+    var design = theDesign(), was, home;
+
+    if (!THE_PARTS_THAT_GO_BACK[part]) {
+        return null;
+    }
+
+    was = design[part];
+
+    if (!was) {
+        return edBoxOfPart(part);
+    }
+
+    design[part] = null;
+    wearTheDesign();
+    home = edBoxOfPart(part);
+    design[part] = was;
+    wearTheDesign();
+    return home;
+}
+
+// Near enough to where it came from to be going back: as near as a part
+// is pulled to an edge.
+function isNearWhereItCameFrom(box, home) {
+    return !!box && !!home && Math.abs(box.left - home.left) <= SNAP_WITHIN && Math.abs(box.top - home.top) <= SNAP_WITHIN;
 }
 
 // A part put where a box says, in the design.

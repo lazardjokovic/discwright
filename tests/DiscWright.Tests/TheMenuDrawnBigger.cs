@@ -384,12 +384,56 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string start = Between(Editor, "function startArranging() {", "\n}\n");
 
         int room = start.IndexOf("arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);", StringComparison.Ordinal);
-        int placed = start.IndexOf("edPlaceTheDesk(theSizeToArrangeAt(screen.availWidth, screen.availHeight));", StringComparison.Ordinal);
+        int placed = start.IndexOf("edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));", StringComparison.Ordinal);
         int worn = start.IndexOf("wearTheDesign();", StringComparison.Ordinal);
         int tools = start.IndexOf("document.body.appendChild(tools);", StringComparison.Ordinal);
         int says = start.IndexOf("document.body.appendChild(says);", StringComparison.Ordinal);
 
         Assert.True(room >= 0 && placed > room && worn > placed && placed > tools && placed > says);
+    }
+
+    [Theory]
+    // What was written, at a size that still fits, and the grid.
+    [InlineData("'1.25 10', [1, 1.25, 1.5, 2]", "1.25 10")]
+    [InlineData("'1 0', [1, 1.25, 1.5, 2]", "1 0")]
+    [InlineData("'  2   10 \\r\\n', [1, 1.25, 1.5, 2]", "2 10")]
+    // A size this screen has no room for: the biggest that fits, as always.
+    [InlineData("'2 10', [1, 1.25]", "0 10")]
+    // Nothing kept, or nothing that makes sense.
+    [InlineData("'', [1, 2]", "0 0")]
+    [InlineData("null, [1, 2]", "0 0")]
+    [InlineData("'big small', [1, 2]", "0 0")]
+    [InlineData("'1 -10', [1, 2]", "1 0")]
+    [InlineData("'1 2.5', [1, 2]", "1 0")]
+    [InlineData("'1 500', [1, 2]", "1 0")]
+    public void The_size_and_the_grid_kept_come_back_when_they_still_make_sense(string asked, string expected)
+    {
+        // xniwo, 12 December 2026: the zoom was not remembered. Neither was
+        // the grid. Both are kept for this person now, outside the design.
+        Assert.Equal(expected, Ask("(function () { var k = theDeskKeptIn(" + asked + "); return k.size + ' ' + k.grid; }())"));
+    }
+
+    [Fact]
+    public void The_size_and_the_grid_are_written_as_they_are_read()
+    {
+        Assert.Equal("1.5 10|1 0|1.5 10", Ask("theDeskAsWritten(1.5, 10) + '|' + theDeskAsWritten(1, 0) + '|' + (function () { var k = theDeskKeptIn(theDeskAsWritten(1.5, 10), [1, 1.5]); return k.size + ' ' + k.grid; }())"));
+    }
+
+    [Fact]
+    public void The_size_and_the_grid_are_kept_whenever_either_changes_and_read_as_the_page_opens()
+    {
+        string resize = Between(Editor, "function edResize(size) {", "\n}\n");
+        string start = Between(Editor, "function startArranging() {", "\n}\n");
+        string keep = Between(Editor, "function edKeepTheDesk() {", "\n}\n");
+
+        Assert.EndsWith("edKeepTheDesk();", resize, StringComparison.Ordinal);
+        Assert.Contains("kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);", start, StringComparison.Ordinal);
+        Assert.Contains("if (kept.grid > 0) {\n        edGrid(kept.grid);\n    }", start, StringComparison.Ordinal);
+        Assert.True(start.IndexOf("kept = theDeskKeptIn(", StringComparison.Ordinal) > start.IndexOf("arranging.sizes = theSizesThatFit(", StringComparison.Ordinal));
+
+        // In DiscWright's own folder for this person, never in the design.
+        Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid));", keep, StringComparison.Ordinal);
     }
 
     [Fact]
