@@ -509,6 +509,15 @@ public static class MenuWriter
                 ("height", JScript.Number(list.Height)))));
         }
 
+        if (design.ListOfAGame is DesignList ofAGame)
+        {
+            parts.Add(("listOfAGame", JScript.Fields(
+                ("left", JScript.Number(ofAGame.Left)),
+                ("top", JScript.Number(ofAGame.Top)),
+                ("width", JScript.Number(ofAGame.Width)),
+                ("height", JScript.Number(ofAGame.Height)))));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

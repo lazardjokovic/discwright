@@ -1180,7 +1180,8 @@ function fitAboveWhatIsBelow(listId, belowId) {
             kept.style.height = theRoomAListLeft(list, below, line, said, panel) + "px";
         }
 
-        room = theRoomOfAListApart(DESIGN.list.height, list.offsetTop + line);
+        // The box this screen has: a game's may have one of its own.
+        room = theRoomOfAListApart(DESIGNED ? theListsBoxOn(DESIGN, listId !== "gameList").height : 0, list.offsetTop + line);
         real = room;
     }
 

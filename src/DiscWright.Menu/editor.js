@@ -511,6 +511,7 @@ function theDesignWritten(design) {
     if (tidy.exit) { kept.exit = tidy.exit; }
     if (tidy.line) { kept.line = tidy.line; }
     if (tidy.list) { kept.list = tidy.list; }
+    if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
 
     // Beside the design rather than part of it: the app hands it to the
     // background's own framing, the one setting Artwork, music and extras
@@ -755,6 +756,11 @@ function aPartToKeep(design, kind, at) {
 
     if ((whole || says.kind === "panel") && tidy.list) {
         says.list = tidy.list;
+
+        if (tidy.listOfAGame) {
+            says.listOfAGame = tidy.listOfAGame;
+        }
+
         some = true;
     }
 
@@ -856,6 +862,7 @@ function aDesignWithAPart(design, said, folder) {
         given.exit = said.exit;
         given.line = said.line;
         given.list = said.list;
+        given.listOfAGame = said.listOfAGame;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -944,6 +951,7 @@ function aDesignWithAPart(design, said, folder) {
         now.exit = clean.exit;
         now.line = clean.line;
         now.list = clean.list;
+        now.listOfAGame = clean.listOfAGame;
         took = true;
     }
 
@@ -2130,19 +2138,35 @@ function edWhatHoldsTheList() {
 // what holds it in the page runs on by the gap under that button, and the
 // buttons of a list cut short run on under its foot where nobody sees them.
 function edTheList() {
-    var holds = edWhatHoldsTheList(), box = edBoxOf(holds), all, at, its, list, ends, foot = 0;
+    var holds = edWhatHoldsTheList(), box = edBoxOf(holds), its, foot;
 
     if (!box) {
         return null;
     }
 
     if (DESIGN && DESIGN.list) {
-        box.width = DESIGN.list.width;
-        box.height = DESIGN.list.height;
+        its = theListsBoxOn(DESIGN, holds.id === "gameOwn");
+        box.width = its.width;
+        box.height = its.height;
         return box;
     }
 
-    all = holds.getElementsByTagName("a");
+    foot = edHowTallWhatAListHoldsIs(holds, box);
+
+    if (foot > 0) {
+        box.height = foot;
+    }
+
+    return box;
+}
+
+// How tall what a list holds is, from the top of its box to the foot of the
+// last button that shows and the line under a game's add-ons: what holds it
+// in the page runs on by the gap under that button, and the buttons of a
+// list cut short run on under its foot where nobody sees them. Nought when
+// it holds nothing that shows.
+function edHowTallWhatAListHoldsIs(holds, box) {
+    var all = holds.getElementsByTagName("a"), at, its, list, ends, foot = 0;
 
     for (at = 0; at < all.length; at++) {
         its = edBoxOf(all[at]);
@@ -2161,11 +2185,52 @@ function edTheList() {
         }
     }
 
-    if (foot > box.top) {
-        box.height = foot - box.top + edUnderTheList();
+    return foot > box.top ? foot - box.top + edUnderTheList() : 0;
+}
+
+// The list as the checks hold it against the other parts. On the main menu
+// it is its box, which may be drawn for more games than this disc has. On a
+// game's screen it is what the box holds, Install and whatever adds to that
+// game, and no more than the box: held to the whole of a box sized for the
+// main menu's games, it was said to be on parts that nothing of it came
+// near, and they could be put no nearer Install than the foot of an empty
+// box. That was the gap between Install and Back (xniwo, 13 December 2026).
+function edTheListAsItShows() {
+    var box = edTheList(), high;
+
+    if (!box || !theDesign().list || !edTheListIsAGames()) {
+        return box;
+    }
+
+    high = edHowTallWhatAListHoldsIs(edWhatHoldsTheList(), box);
+
+    if (high > 0 && high < box.height) {
+        box.height = high;
     }
 
     return box;
+}
+
+// Which of the list's two boxes is the one in sight, as a design names it:
+// a game's own while a game's screen shows and has one, and otherwise the
+// one both screens share.
+function edWhichListIsInSight(design) {
+    return design.list && design.listOfAGame && edTheListIsAGames() ? "listOfAGame" : "list";
+}
+
+// A game's screen given a box for the list that is its own, where the list
+// is now, or put back to the one the main menu has. As tall as what this
+// screen's holds and no taller: a box is kept whole on the menu, so one the
+// height of the main menu's games could not be put low enough to stand
+// Install over Back, which is what it is wanted for.
+function edListOfAGameOnItsOwn(own) {
+    var shows = own ? edTheListAsItShows() : null;
+
+    edDo(function (design) {
+        var it = design.list;
+
+        design.listOfAGame = own && it ? { left: it.left, top: it.top, width: it.width, height: shows ? shows.height : it.height } : null;
+    });
 }
 
 // The room the line about a game's add-ons takes under them. It has a
@@ -2233,7 +2298,7 @@ function edListShows(by) {
 
     if (box && theDesign().list) {
         edDo(function (design) {
-            design.list.height = aListsBoxOfWholeButtons(
+            design[edWhichListIsInSight(design)].height = aListsBoxOfWholeButtons(
                 { left: box.left, top: box.top, width: box.width, height: above + many * (button + gap) - gap }, "s",
                 above, button, gap).height;
             DISC.design = theDesignOf(DISC, true);
@@ -3060,7 +3125,8 @@ function edPut(part, box) {
     } else if (part === "line") {
         design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };
     } else if (part === "list") {
-        design.list = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");
+        // The box in sight: a game's own while its screen shows and has one.
+        design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");
     } else if (edIconNamed(part)) {
         was = edIconOf(design, edIconNamed(part).name);
         was.left = box.left;
@@ -3628,7 +3694,7 @@ function edPartsToCheck() {
     var parts = [], tidy = theDesignOf(DISC, true), at;
 
     parts.push({ name: "heading", box: theBoxAround(edHeadings()) });
-    parts.push({ name: "list", box: edTheList() });
+    parts.push({ name: "list", box: edTheListAsItShows() });
     parts.push({ name: "actions", box: edActions() });
 
     if (theDesign().exit) {
@@ -4144,7 +4210,7 @@ function edStepRow(label, id, value, by, unit) {
 }
 
 function edDrawTools() {
-    var design = theDesign(), part = arranging.part, html = "", at, box, buttons, picture, sizes;
+    var design = theDesign(), part = arranging.part, html = "", at, box, buttons, picture, sizes, which;
     var noFrame = theWindowHasNoFrame(DISC.look);
 
     html += "<h2>Arrange the menu</h2>";
@@ -4338,13 +4404,29 @@ function edDrawTools() {
         html += "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows.</div>";
 
         if (design.list) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "list.left", design.list.left) + edNumber("Top", "list.top", design.list.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "list.width", design.list.width) + edNumber("Height", "list.height", design.list.height) + "</div>";
+            which = edWhichListIsInSight(design);
+            html += "<div class=\"edRow\">" + edNumber("Left", which + ".left", design[which].left) + edNumber("Top", which + ".top", design[which].top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", which + ".width", design[which].width) + edNumber("Height", which + ".height", design[which].height) + "</div>";
             html += "<div class=\"edRow\"><label>Shows</label>" + edB("&#8211;", "edListShows(-1)", false, edHowManyTheListShows() <= 1)
                 + "<b>" + edHowManyTheListShows() + "</b> &nbsp;" + edB("+", "edListShows(1)")
                 + " &nbsp;" + whatAListCounts(edHowManyTheListShows(), edTheListIsAGames()) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; })") + "</div>";
-            html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, in the one box on the main menu and on a game's screen. Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
+
+            // A game's screen may have the list somewhere else, and another
+            // size: offered there, where it is seen.
+            if (edTheListIsAGames()) {
+                html += "<div class=\"edRow\">" + (design.listOfAGame
+                    ? edB("The same place as on the main menu", "edListOfAGameOnItsOwn(false)")
+                    : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
+            }
+
+            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; d.listOfAGame = null; })") + "</div>";
+            html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, "
+                + (design.listOfAGame
+                    ? (edTheListIsAGames()
+                        ? "and on a game's screen it has a place of its own. What is changed here leaves the main menu's list where it is."
+                        : "and a game's screen has a place of its own for it: look at A game's screen to change that one.")
+                    : "in the one box on the main menu and on a game's screen.")
+                + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
         } else {
             html += "<div class=\"edRow\">" + edB("Give it a box of its own", "edListOnItsOwn()") + "</div>";
             html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
@@ -4599,7 +4681,7 @@ function edTyped(id) {
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
-        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list") && design[parts[0]]) {
+        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list" || parts[0] === "listOfAGame") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
         } else if (parts[0] === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));

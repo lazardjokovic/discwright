@@ -363,14 +363,17 @@ function theDesignOf(disc, anywhere) {
     // could not: the list was as wide as the panel and as tall as whatever
     // the panel had left.
     if (given.list && typeof given.list === "object") {
-        box = aNumberWithin(given.list.width, 80, STAGE_WIDE - BESIDE_THE_BUTTONS, 196);
-        high = aNumberWithin(given.list.height, 38, STAGE_HIGH, 200);
-        design.list = {
-            left: aNumberWithin(given.list.left, 0, STAGE_WIDE - BESIDE_THE_BUTTONS - box, 0),
-            top: aNumberWithin(given.list.top, 0, STAGE_HIGH - high, 0),
-            width: box,
-            height: high
-        };
+        design.list = aListsBoxTidied(given.list);
+
+        // And a place of its own on a game's screen, for a list that has
+        // one at all. The one box held the games on the main menu and, on
+        // a game's screen, Install with whatever adds to the game: sized
+        // for the first, it left the second a button at the top of a box
+        // far too tall, and the buttons under it could come no nearer than
+        // its foot (xniwo, 13 December 2026).
+        if (given.listOfAGame && typeof given.listOfAGame === "object") {
+            design.listOfAGame = aListsBoxTidied(given.listOfAGame);
+        }
     }
 
     panel = aBoxOnTheStage(given.panel, 150, 120, null);
@@ -644,6 +647,31 @@ function theRoomOfALineApart(design) {
     return STAGE_HIGH - design.line.top;
 }
 
+// A list's box kept on the stage, with the room its scrollbar stands in
+// kept clear to its right.
+function aListsBoxTidied(given) {
+    var wide = aNumberWithin(given.width, 80, STAGE_WIDE - BESIDE_THE_BUTTONS, 196);
+    var high = aNumberWithin(given.height, 38, STAGE_HIGH, 200);
+
+    return {
+        left: aNumberWithin(given.left, 0, STAGE_WIDE - BESIDE_THE_BUTTONS - wide, 0),
+        top: aNumberWithin(given.top, 0, STAGE_HIGH - high, 0),
+        width: wide,
+        height: high
+    };
+}
+
+// The list's box on one of the two screens that have a list, or nothing
+// when it is in the panel: the one it was given, unless a game's screen was
+// given another.
+function theListsBoxOn(design, onAGame) {
+    if (!design || !design.list) {
+        return null;
+    }
+
+    return onAGame && design.listOfAGame ? design.listOfAGame : design.list;
+}
+
 // Whether the list was put in a box of its own.
 function theListSitsApart(design) {
     return !!design && !!design.list;
@@ -723,9 +751,19 @@ function theRulesOfWhatSitsApart(design, sits) {
     // The list, on both screens that have one. What holds it is as wide as
     // its buttons: a scrollbar stands outside it, to its right, as it stands
     // outside the buttons of a list in the panel.
-    if (design && design.list) {
+    if (design && design.list && !design.listOfAGame) {
         it = design.list;
         rules += "#chooserOwn, #gameOwn { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
+            + it.width + "px; }\n";
+    }
+
+    // Each screen's list where that screen has it.
+    if (design && design.list && design.listOfAGame) {
+        it = design.list;
+        rules += "#chooserOwn { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
+            + it.width + "px; }\n";
+        it = design.listOfAGame;
+        rules += "#gameOwn { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
             + it.width + "px; }\n";
     }
 
@@ -856,9 +894,22 @@ function theRulesOfABackingBroughtAlong(design, sits) {
     // around it each paint that pixel in part: a line a shade lighter right
     // across the plate, under the list. Measured in the real mshta on
     // 8 December 2026: 51 parts in a hundred there for 58 everywhere else.
-    if (design.list && !isWhollyOnThePanel(design.list, sits)) {
+    if (design.list && !design.listOfAGame && !isWhollyOnThePanel(design.list, sits)) {
         rules += "#chooserOwn, #gameOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n"
             + "#chooserOwn .hint { line-height: 12px; }\n";
+    }
+
+    // Each screen's list by where that screen has it: one of them may be
+    // on the panel and the other not.
+    if (design.list && design.listOfAGame) {
+        if (!isWhollyOnThePanel(design.list, sits)) {
+            rules += "#chooserOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n"
+                + "#chooserOwn .hint { line-height: 12px; }\n";
+        }
+
+        if (!isWhollyOnThePanel(design.listOfAGame, sits)) {
+            rules += "#gameOwn { " + aColourLetThrough(colour, share) + " box-shadow: 0 -4px 0 " + AROUND_A_LIST + "px " + plate.clear + "; }\n";
+        }
     }
 
     // The line the disc talks on, off the panel: its words alone, since
@@ -1302,9 +1353,10 @@ function wearTheDesign() {
     }
 
     // In a box of its own the list's buttons are as wide as the box, and a
-    // long name is cut to fit that and not the panel.
+    // long name is cut to fit that and not the panel. The names that are
+    // cut are a game's add-ons, so the box is a game's screen's.
     if (DESIGN && DESIGN.list && DISC.look) {
-        DISC.look.buttonWidth = String(DESIGN.list.width);
+        DISC.look.buttonWidth = String(theListsBoxOn(DESIGN, true).width);
     }
 
     putTheAddOnNoteIn(whatHoldsTheAddOnNote(DESIGN));
