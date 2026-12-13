@@ -253,6 +253,29 @@ function whereTheWheelLeavesAList(at, step, most, notches) {
     return to;
 }
 
+// Which arrow of a list's scrollbar a press at x, y is on: 1 for the one at
+// its foot, -1 for the one at its head, 0 for anywhere else, the thumb and
+// the track included. box is the list's on the page and barWide how wide
+// its bar is, which is also how tall each arrow is.
+//
+// Asked because nothing else says. On the test machine on 13 December 2026
+// the list's componentFromPoint answered "outside" for every point of its
+// bar, so a press there is placed by where it is. A list with no bar has
+// no arrows.
+function whichArrowIsPressed(x, y, box, barWide) {
+    if (!box || barWide <= 0 || x < box.right - barWide || x >= box.right || y < box.top || y >= box.bottom) {
+        return 0;
+    }
+
+    return y < box.top + barWide ? -1 : y >= box.bottom - barWide ? 1 : 0;
+}
+
+// How long after a step of an arrow the next is still taken as the same
+// press held. Windows repeats a held arrow sooner than this, and the list
+// never hears the press let go: on the test machine no mouseup came from a
+// press on its bar. So a press is over once its steps stop coming.
+var AN_ARROW_IS_HELD_FOR = 800;
+
 // How wide a list's scrollbar is in an HTA, when it cannot be measured.
 var A_LISTS_BAR_IS = 17;
 
