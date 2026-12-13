@@ -569,6 +569,7 @@ public class TheWindowsMarkup
 
     [Theory]
     [InlineData("MainWindow.xaml")]
+    [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]
@@ -828,8 +829,11 @@ public class TheWindowsMarkup
 
         foreach (string which in TheNotices.Names)
         {
+            // In the window, or in a control it places, as the line about
+            // what did not come back has been since 13 December 2026.
             XElement line = Assert.Single(
-                Window().Descendants(Xaml + "TextBlock"), each => IdOf(each) == which);
+                Window().Descendants(Xaml + "TextBlock").Concat(Markup("NotWhereItWasLeft.xaml").Descendants(Xaml + "TextBlock")),
+                each => IdOf(each) == which);
 
             // No visibility of its own: the panel's is the only one, so a
             // line put aside cannot be shown by a binding left behind.
@@ -1996,8 +2000,13 @@ public class TheWindowsMarkup
         // The news about a project that named more than came back,
         // discwright#98. It used to be a box, and a box is gone at OK while
         // the games are still gone an hour later.
+        //
+        // In a control of its own since 13 December 2026, which the window
+        // places under the list.
         XElement news = Assert.Single(
-            Window().Descendants(Xaml + "TextBlock"), each => IdOf(each) == "WhatDidNotComeBack");
+            Markup("NotWhereItWasLeft.xaml").Descendants(Xaml + "TextBlock"), each => IdOf(each) == "WhatDidNotComeBack");
+
+        Assert.Single(Window().Descendants(XNamespace.Get("clr-namespace:DiscWright.App") + "NotWhereItWasLeft"));
 
         Assert.Equal("{Binding Reopening.WhatDidNotComeBack}", (string?)news.Attribute("Text"));
         Assert.Equal("{DynamicResource WorryInk}", (string?)news.Attribute("Foreground"));

@@ -1,0 +1,30 @@
+<!--
+    What the opened project named that is no longer where it left it,
+    discwright#98, under the games list.
+
+    The games that did not come back cannot be rows, so this line is their
+    only trace. It used to be a box, and a box is gone at OK while the games
+    are still gone an hour later.
+
+    A control of its own rather than more of MainWindow.xaml, which is at its
+    ceiling, and so that what is said about a project opened again sits in
+    one file, beside the area that says it: Areas/WhatOpeningFound.
+-->
+<UserControl x:Class="DiscWright.App.NotWhereItWasLeft"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel Margin="0,2,0,0"
+               Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
+        <Button DockPanel.Dock="Right"
+                Style="{StaticResource PutAside}"
+                Tag="WhatDidNotComeBack"
+                Click="PutTheNoticeAside"
+                ToolTip="Hide this until it says something else"
+                AutomationProperties.Name="Hide this until it says something else"
+                AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
+        <TextBlock TextWrapping="Wrap"
+                   Foreground="{DynamicResource WorryInk}"
+                   Text="{Binding Reopening.WhatDidNotComeBack}"
+                   AutomationProperties.AutomationId="WhatDidNotComeBack" />
+    </DockPanel>
+</UserControl>
