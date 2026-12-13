@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
@@ -493,13 +493,54 @@ public sealed class TheGridPartsLandOn : IDisposable
         Assert.Contains("\" or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>\"", note, StringComparison.Ordinal);
     }
 
+    [Theory]
+    // Where it came from, and as near as a part is pulled to an edge.
+    [InlineData("{ left: 542, top: 28 }", "true")]
+    [InlineData("{ left: 548, top: 22 }", "true")]
+    [InlineData("{ left: 536, top: 34 }", "true")]
+    // A pixel further, either way.
+    [InlineData("{ left: 549, top: 28 }", "false")]
+    [InlineData("{ left: 542, top: 35 }", "false")]
+    [InlineData("null", "false")]
+    public void A_part_dragged_near_where_it_came_from_is_going_back(string box, string expected)
+    {
+        Assert.Equal(expected, Ask("String(isNearWhereItCameFrom(" + box + ", { left: 542, top: 28, width: 196, height: 20 }))"));
+        Assert.Equal("false", Ask("String(isNearWhereItCameFrom({ left: 542, top: 28 }, null))"));
+    }
+
+    [Fact]
+    public void A_part_let_go_where_it_came_from_goes_back_in_the_panel()
+    {
+        // xniwo, 12 December 2026: dragged back to where it was, a part was
+        // still out of the panel, and the way back in was a button shown
+        // only once the part was chosen. Where it came from is found as it is
+        // taken hold of, by putting it back for a moment; dragged near there
+        // it is drawn there and the line under the menu says so; let go, it
+        // is back in. Alt leaves it exactly where it is put, as for anything.
+        string pressed = Between(Editor, "function edPressed() {", "\n}\n");
+        string moved = Between(Editor, "function edMoved() {", "\n}\n");
+        string letGo = Between(Editor, "function edLetGo() {", "\n}\n");
+        string home = Between(Editor, "function edWhereItGoesBack(part) {", "\n}\n");
+
+        Assert.Contains("home: handle ? null : edWhereItGoesBack(part),", pressed, StringComparison.Ordinal);
+        Assert.Contains("held.goesBack = !!held.home && part === held.part && !window.event.altKey && isNearWhereItCameFrom(box, held.home);", moved, StringComparison.Ordinal);
+        Assert.Contains("box = { left: held.home.left, top: held.home.top, width: held.home.width, height: held.home.height };", moved, StringComparison.Ordinal);
+        Assert.Contains("Let go here and it goes back where it came from.", moved, StringComparison.Ordinal);
+        Assert.Contains("if (held.goesBack) {\n            theDesign()[held.part] = null;", letGo, StringComparison.Ordinal);
+        Assert.True(letGo.IndexOf("theDesign()[held.part] = null;", StringComparison.Ordinal) < letGo.IndexOf("edChanged(held.before);", StringComparison.Ordinal));
+
+        // Only the four that can be taken out of the panel, and each put back as it was.
+        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1 };", Editor, StringComparison.Ordinal);
+        Assert.Contains("design[part] = null;\n    wearTheDesign();\n    home = edBoxOfPart(part);\n    design[part] = was;\n    wearTheDesign();", home, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Turning_it_on_or_off_draws_it_the_tools_and_the_words_again()
     {
         string body = Between(Editor, "function edGrid(every) {", "\n}\n");
 
         Assert.Equal(
-            "function edGrid(every) {\n    arranging.grid = every;\n    edDrawTheGrid();\n    edDrawTools();\n    edSay();",
+            "function edGrid(every) {\n    arranging.grid = every;\n    edDrawTheGrid();\n    edDrawTools();\n    edSay();\n    edKeepTheDesk();",
             body);
     }
 
