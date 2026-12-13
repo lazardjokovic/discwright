@@ -375,12 +375,67 @@ function putTheWindowInTheMiddle() {
 // above it, or none when a design put it in a box of its own somewhere else.
 // None either when Exit was put somewhere else and nothing is left under
 // the list: the gap alone would be kept for a button that is not there.
+//
+// As much when they were given a place of their own as when they stand in
+// the panel: they took their room with them, and the list grew into it, over
+// the place they had (xniwo, 12 December 2026). Nothing in the panel moves
+// when a part leaves it: see theRulesOfWhatSitsApart.
 function theRoomTakenUnderAList(below) {
-    if (DESIGNED && theExitSitsApart(DESIGN) && below.offsetHeight === 0) {
-        return 0;
+    var gap = theGapUnderAButtonHere();
+
+    if (DESIGNED && theActionsSitApart(DESIGN)) {
+        return theRoomOfTheButtonsIn(below, gap);
     }
 
-    return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();
+    if (DESIGNED && theExitSitsApart(DESIGN)) {
+        return (below.offsetHeight > 0 ? below.offsetHeight + gap : 0) + theRoomOfTheButtonsIn(theExitIn(below), gap);
+    }
+
+    return below.offsetHeight + gap;
+}
+
+// The room the buttons in this take standing one under another, as in the
+// panel, each with the gap under it: however they stand now, in a row or
+// apart. One button is the room of itself. Only those that show.
+function theRoomOfTheButtonsIn(holds, gap) {
+    var room = 0, at, each, buttons = !holds ? [] : holds.className === "btn" ? [holds] : holds.children || [];
+
+    for (at = 0; at < buttons.length; at++) {
+        each = buttons[at];
+
+        if (each.className && (" " + each.className + " ").indexOf(" btn ") >= 0 && each.offsetHeight > 0) {
+            room += each.offsetHeight + gap;
+        }
+    }
+
+    return room;
+}
+
+// The Exit among the buttons under a list.
+function theExitIn(below) {
+    return document.getElementById(below.id === "gameBelow" ? "gameExit" : "chooserExit");
+}
+
+// The room a list in a box of its own left in the panel: what it would have
+// taken there, worked out as for a list in the panel, and kept by the empty
+// box where it stood, so the buttons under it stand where they stood. top is
+// where the list's box would start in the panel, which is where that empty
+// box starts while it has no height.
+function theRoomAListLeft(list, below, line, under, panel) {
+    var above = list.offsetTop, top = document.getElementById(list.id === "gameList" ? "chooserRoom" : "gameRoom").offsetTop;
+    var gap = theGapUnderAButtonHere();
+    var room = chooserListRoom(panel, 28, top + above, theRoomTakenUnderAList(below) + line + under);
+    var real = panel - 28 - top - above - theRoomTakenUnderAList(below) - line - under;
+    var button, lent, holds = list.scrollHeight;
+
+    if (holds <= room) {
+        return above + holds + (list.id === "gameList" ? 9 : 0) + line;
+    }
+
+    button = (list.firstChild && list.firstChild.offsetHeight) || 38;
+    lent = whatTheFootLends(room, button, gap, theFootHasToLend(room, real, 16));
+
+    return above + aListOfWholeButtons(room + lent, button, gap) + gap + line;
 }
 
 // The room the line about a game's add-ons takes from their list. None while
@@ -1029,7 +1084,9 @@ function fitAboveWhatIsBelow(listId, belowId) {
 
     var under = document.getElementById("underAll");
     var panel = document.getElementById("panel").clientHeight;
+    var kept = document.getElementById(listId === "gameList" ? "chooserRoom" : "gameRoom");
 
+    kept.style.height = "";
     list.style.height = "auto";
     list.style.marginBottom = "";
     list.style.overflowY = "";
@@ -1048,7 +1105,14 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // the panel holds: see theRoomOfAListApart. Its place in the page is
     // then counted from the top of that box, which is what stands over it,
     // and the line about a game's add-ons stands under it in the same box.
+    //
+    // And the room it left in the panel is kept, where it stood, so the
+    // buttons under it stay where they were.
     if (apart) {
+        if (DESIGNED && !theActionsSitApart(DESIGN)) {
+            kept.style.height = theRoomAListLeft(list, below, line, under.offsetHeight || 0, panel) + "px";
+        }
+
         room = theRoomOfAListApart(DESIGN.list.height, list.offsetTop + line);
         real = room;
     }
@@ -3303,6 +3367,10 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
                 <p class="hint">Pick a game</p>
                 <div id="gameList"></div>
             </div>
+            <!-- The room the list leaves in the panel when it has a box of its
+                 own, kept so nothing under it moves: see theRoomAListLeft.
+                 Empty and no height otherwise. -->
+            <div id="chooserRoom"></div>
             <!-- Exit belongs to this screen too, under the list rather than in
                  it, so it stays put however far the list scrolls. It had none,
                  discwright#98. The disc's own manual and extras sit here on a
@@ -3323,6 +3391,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
                 <a class="btn" id="stopTheCopy" href="#" onclick="stopTheCopy(); return false;" style="display: none">Stop</a>
                 <div id="addOns"></div>
             </div>
+            <div id="gameRoom"></div>
             <!-- Under the add-ons and outside them, so however far they scroll,
                  Manual, Extras, Back and Exit stay on the panel. -->
             <div id="gameBelow">

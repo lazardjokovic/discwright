@@ -255,7 +255,7 @@ public class TheMenuWriter
 
         Assert.Contains("fitAboveWhatIsBelow(\"gameList\", \"chooserBelow\");", Body(page, "function fitTheGameList()"), StringComparison.Ordinal);
         Assert.Contains("theRoomTakenUnderAList(below)", Body(page, "function fitAboveWhatIsBelow("), StringComparison.Ordinal);
-        Assert.Contains("below.offsetHeight + theGapUnderAButtonHere()", Body(page, "function theRoomTakenUnderAList("), StringComparison.Ordinal);
+        Assert.Contains("return below.offsetHeight + gap;", Body(page, "function theRoomTakenUnderAList("), StringComparison.Ordinal);
 
         // The list scrolls rather than running off the panel, and is fitted
         // every time the screen is drawn, the way back from a game included.

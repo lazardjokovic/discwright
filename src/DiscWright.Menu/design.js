@@ -585,18 +585,35 @@ function putTheAddOnNoteIn(id) {
     }
 }
 
+// How far inside the panel's top edge its first part starts, as the page's
+// padding has it. Where a heading taken out of the panel is drawn from.
+var ABOVE_THE_HEADING = 28;
+
 // The rules that take the heading, the list and what sits under the list
 // out of the panel, when a design put them somewhere of their own. sits is
 // where the panel is: each is placed from its corner, because they stay
 // inside it in the page, so a screen that hides takes its own heading and
 // its own list with it.
+//
+// Nothing still in the panel moves when a part leaves it. Taken out, a part
+// was lifted out of the panel's flow, and everything under it closed up the
+// gap: the list rose into the heading's place, Manual and Extras into the
+// list's, and the list grew down over the buttons that left. xniwo, 12
+// December 2026: a heading moved down left the list under it, and moved back
+// it did not push the list down again. So the heading is drawn where it was
+// put but keeps its room in the panel, on every screen as tall as its words
+// there are; and the list and the buttons under it keep theirs, which the
+// page works out as it fits the screen: see theRoomAListLeft and
+// theRoomTakenUnderAList.
 function theRulesOfWhatSitsApart(design, sits) {
     var rules = "", it, from;
 
+    // Relative, from where the heading starts in the panel, which is the
+    // same on every screen because it comes first.
     if (design && design.heading) {
         it = design.heading;
-        rules += "h1 { position: absolute; left: " + (it.left - sits.left) + "px; top: " + (it.top - sits.top) + "px; width: "
-            + it.width + "px; margin: 0; }\n";
+        rules += "h1 { position: relative; left: " + (it.left - sits.left - BESIDE_THE_BUTTONS) + "px; top: "
+            + (it.top - sits.top - ABOVE_THE_HEADING) + "px; width: " + it.width + "px; }\n";
     }
 
     if (design && design.actions) {

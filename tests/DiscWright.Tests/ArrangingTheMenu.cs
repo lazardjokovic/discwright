@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using DiscWright.Core;
@@ -595,8 +595,11 @@ public sealed class ArrangingTheMenu : IDisposable
         string along = Ask("theRulesOfWhatSitsApart(" + Apart.Replace("ROW", "true", StringComparison.Ordinal) + ", { left: 500, top: 10 }).replace(/\\n/g, ' | ')");
 
         // They stay inside the panel in the page, so a screen that hides
-        // takes its heading with it; where they are drawn is anywhere.
-        Assert.Contains("h1 { position: absolute; left: -200px; top: 30px; width: 200px; margin: 0; }", along, StringComparison.Ordinal);
+        // takes its heading with it; where they are drawn is anywhere. The
+        // heading is drawn from where it starts in the panel, 22 in and 28
+        // down, and keeps its room there, so nothing under it moves.
+        Assert.Contains("h1 { position: relative; left: -222px; top: 2px; width: 200px; }", along, StringComparison.Ordinal);
+        Assert.DoesNotContain("margin: 0", along.Split(" | ")[0], StringComparison.Ordinal);
         Assert.Contains("#chooserBelow, #gameBelow { position: absolute; left: -480px; top: 390px; width: 760px; }", along, StringComparison.Ordinal);
         Assert.Contains("#chooserBelow .btn, #gameBelow .btn { float: left; width: 120px; margin-right: 6px; box-sizing: border-box; }", along, StringComparison.Ordinal);
 
@@ -618,7 +621,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // A disc nobody arranged has no design.js: neither question may be asked there.
         Assert.Contains("!(DESIGNED && anIconSitsApart(DESIGN, CORNER_BUTTONS[i]))", page, StringComparison.Ordinal);
-        Assert.Contains("return DESIGNED && theActionsSitApart(DESIGN) ? 0 : below.offsetHeight + theGapUnderAButtonHere();", page, StringComparison.Ordinal);
+        Assert.Contains("if (DESIGNED && theActionsSitApart(DESIGN)) {\r\n        return theRoomOfTheButtonsIn(below, gap);", page, StringComparison.Ordinal);
     }
 
     // -------------------------------------------------- Exit, on its own
@@ -674,9 +677,11 @@ public sealed class ArrangingTheMenu : IDisposable
         string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
         string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
 
-        // With Exit gone and nothing else under a list, no gap is kept for it,
-        // and a disc nobody arranged is not asked.
-        Assert.Contains("if (DESIGNED && theExitSitsApart(DESIGN) && below.offsetHeight === 0) {", page, StringComparison.Ordinal);
+        // With Exit gone the gap it left is kept for it, and nothing else's
+        // when nothing else is under the list; a disc nobody arranged is not
+        // asked.
+        Assert.Contains("if (DESIGNED && theExitSitsApart(DESIGN)) {", page, StringComparison.Ordinal);
+        Assert.Contains("return (below.offsetHeight > 0 ? below.offsetHeight + gap : 0) + theRoomOfTheButtonsIn(theExitIn(below), gap);", page, StringComparison.Ordinal);
 
         // The box of the other three is not stretched to wherever Exit went.
         Assert.Contains("if (!(theDesign().exit && (all[at].id === \"chooserExit\" || all[at].id === \"gameExit\"))) {", editor, StringComparison.Ordinal);
@@ -1521,15 +1526,17 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // The list and what stands over it are held together on both
         // screens, and what sits under a list is outside what holds it.
-        Assert.Matches(@"<div id=""chooserOwn"">\s*<p class=""hint"">Pick a game</p>\s*<div id=""gameList""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""chooserBelow"">", page);
+        // Between them, the empty box that keeps the list's room in the panel
+        // when it has a box of its own.
+        Assert.Matches(@"<div id=""chooserOwn"">\s*<p class=""hint"">Pick a game</p>\s*<div id=""gameList""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""chooserRoom""></div>\s*<!--[^>]*-->\s*<div id=""chooserBelow"">", page);
         Assert.Matches(
-            @"<div id=""gameOwn"">\s*<a class=""btn next""[^\n]*id=""doIt""[^\n]*\s*<a class=""btn"" id=""removeTheCopy""[^\n]*\s*<a class=""btn"" id=""stopTheCopy""[^\n]*\s*<div id=""addOns""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""gameBelow"">",
+            @"<div id=""gameOwn"">\s*<a class=""btn next""[^\n]*id=""doIt""[^\n]*\s*<a class=""btn"" id=""removeTheCopy""[^\n]*\s*<a class=""btn"" id=""stopTheCopy""[^\n]*\s*<div id=""addOns""></div>\s*</div>\s*<div id=""gameRoom""></div>\s*<!--[^>]*-->\s*<div id=""gameBelow"">",
             page);
 
         // Its room is its box's, a disc nobody arranged is not asked, and
         // the foot of the panel lends nothing to a list that is not in it.
         Assert.Contains("var apart = DESIGNED && theListSitsApart(DESIGN);", page, StringComparison.Ordinal);
-        Assert.Matches(@"if \(apart\) \{\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
+        Assert.Matches(@"if \(apart\) \{\s*if \(DESIGNED && !theActionsSitApart\(DESIGN\)\) \{\s*kept\.style\.height = theRoomAListLeft\(list, below, line, under\.offsetHeight \|\| 0, panel\) \+ ""px"";\s*\}\s*room = theRoomOfAListApart\(DESIGN\.list\.height, list\.offsetTop \+ line\);\s*real = room;\s*\}", page);
         Assert.Matches(@"lent = whatTheFootLends\([^\n]*\s*(//[^\n]*\s*)*if \(apart\) \{\s*lent = 0;\s*\}", page);
 
         // A name is cut to the list's own width once it has one.

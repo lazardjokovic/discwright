@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -1757,6 +1757,82 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 "addOns: height=367px margin=-22px scrolls=",
                 "addOns: height=24px margin=-22px scrolls=",
                 "addOns: height=414px margin= scrolls=hidden",
+            ],
+            went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    [Fact]
+    public void A_part_taken_out_of_the_panel_leaves_its_room_and_nothing_in_the_panel_moves()
+    {
+        // xniwo, 12 December 2026: a part taken out of the panel let what was
+        // under it close up the gap. The list grew down over the buttons that
+        // left, and the buttons rose into the list's place. Now each leaves
+        // its room behind: the list is as tall with Manual, Extras and Exit
+        // gone as with them there, and with the list gone, the empty box
+        // where it stood is as tall as it was.
+        string disc = Path.Combine(_folder, "nothing-moves");
+        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
+        File.WriteAllText(Path.Combine(disc, "AUTORUN", "menu.hta"), "<hta/>");
+
+        string went = Run(
+            PageScriptFor(new MenuFacts(
+                "Two Games", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+                Games:
+                [
+                    new MenuGame("Big Game", "01 - Big Game/setup_big_game.exe", "01 - Big Game", []),
+                    new MenuGame("Small Game", "02 - Small Game/setup_small_game.exe", "02 - Small Game", [])
+                ])),
+            menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            withTheDesignsRules: true,
+            test:
+                "function el(id) { return document.getElementById(id); }\n"
+                + "function high(id) { return el(id).style.height; }\n"
+                + "function arranged(parts) { DESIGNED = true; DESIGN = theDesignOf({ design: parts }, true); showChooser(); }\n"
+                + "el('panel').clientHeight = 480;\n"
+                + "el('chooserManual').className = 'btn'; el('chooserManual').offsetHeight = 38;\n"
+                + "el('chooserExtras').className = 'btn'; el('chooserExtras').offsetHeight = 38;\n"
+                + "el('chooserExit').className = 'btn'; el('chooserExit').offsetHeight = 38;\n"
+                + "el('chooserBelow').children = [el('chooserManual'), el('chooserExtras'), el('chooserExit')];\n"
+
+                // Nine games, 96 down the panel, over the three buttons under them.
+                + "el('chooserBelow').offsetHeight = 3 * 47 - 9;\n"
+                + "el('gameList').offsetTop = 96;\n"
+                + "el('gameList').scrollHeight = 9 * 47;\n"
+                + "arranged({ heading: { left: 542, top: 28, width: 196 } });\n"
+                + "out.push('in the panel: ' + high('gameList'));\n"
+
+                // The three given a box of their own: the box under the list is
+                // empty, and the list is as tall as it was.
+                + "el('chooserBelow').offsetHeight = 0;\n"
+                + "arranged({ actions: { left: 60, top: 400, width: 120, row: true } });\n"
+                + "out.push('the three apart: ' + high('gameList'));\n"
+
+                // Exit alone given a place: Manual and Extras still under it.
+                + "el('chooserBelow').offsetHeight = 2 * 47 - 9;\n"
+                + "arranged({ exit: { left: 600, top: 420, width: 110 } });\n"
+                + "out.push('Exit apart: ' + high('gameList'));\n"
+
+                // The list given a box of its own, where it stood: 26 down its
+                // box to the list, and the box where it stood starts 70 down the
+                // panel. It keeps what the list took: 26, the list, and the gap.
+                + "el('chooserBelow').offsetHeight = 3 * 47 - 9;\n"
+                + "el('gameList').offsetTop = 26;\n"
+                + "el('chooserRoom').offsetTop = 70;\n"
+                + "arranged({ list: { left: 542, top: 70, width: 196, height: 400 } });\n"
+                + "out.push('the list apart, the room kept: ' + high('chooserRoom'));\n"
+
+                // And with the three under it gone too, there is nothing to keep it for.
+                + "arranged({ list: { left: 542, top: 70, width: 196, height: 400 }, actions: { left: 60, top: 400, width: 120, row: true } });\n"
+                + "out.push('both apart, the room kept: ' + (high('chooserRoom') || 'none'));\n"
+                + "WScript.Echo(out.join('\\n'));\n");
+
+        Assert.Equal(
+            [
+                "in the panel: 226px",
+                "the three apart: 226px",
+                "Exit apart: 226px",
+                "the list apart, the room kept: 261px",
+                "both apart, the room kept: none",
             ],
             went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
     }
