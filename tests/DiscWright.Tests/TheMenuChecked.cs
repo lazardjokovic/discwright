@@ -407,7 +407,7 @@ public sealed class TheMenuChecked : IDisposable
     private const string Measures =
         " edHeadings = function () { return [{ left: 1, top: 1, width: 1, height: 1 }]; }; theBoxAround = function (b) { return b.length ? { left: 0, top: 0, width: 9, height: b.length } : null; };"
         + " edTheList = function () { return { left: 2, top: 0, width: 1, height: 1 }; }; edActions = function () { return { left: 3, top: 0, width: 1, height: 1 }; };"
-        + " edExit = function () { return { left: 4, top: 0, width: 1, height: 1 }; }; edTheLine = function () { return { left: 5, top: 0, width: 1, height: 1 }; }; edCornerButtons = function () { return [1, 2]; }; edWindowButtons = function () { return [1, 2, 3]; };"
+        + " edExit = function () { return { left: 4, top: 0, width: 1, height: 1 }; }; edTheLineForTheChecks = function () { return { left: 5, top: 0, width: 1, height: 1 }; }; edCornerButtons = function () { return [1, 2]; }; edWindowButtons = function () { return [1, 2, 3]; };"
         + " el = function (id) { return id; }; edBoxOf = function (id) { return { left: 100, top: 0, width: 1, height: 1, id: id }; };";
 
     [Theory]
@@ -424,23 +424,43 @@ public sealed class TheMenuChecked : IDisposable
             parts,
             Ask("(function () { DISC = { " + disc + " games: [], design: " + design + " };" + Measures
                 + " anIconSitsApart = function (d, id) { return ('," + apart + ",').indexOf(',' + ({ mute: 'sound', sums: 'check', discManual: 'manual', discExtras: 'extras', openDisc: 'open', tuck: 'minimise', shut: 'close' })[id] + ',') >= 0; };"
-                + " var p = edPartsToCheck(), out = [], at; for (at = 0; at < p.length; at++) { out.push(p[at].name + ':' + (p[at].box.id || (p[at].box.width === 9 ? '9x' + p[at].box.height : p[at].box.left))); }"
+                + " var p = edPartsToCheck(true), out = [], at; for (at = 0; at < p.length; at++) { out.push(p[at].name + ':' + (p[at].box.id || (p[at].box.width === 9 ? '9x' + p[at].box.height : p[at].box.left))); }"
                 + " return out.join(' '); }())"));
     }
 
+    [Fact]
+    public void At_rest_the_message_is_not_among_the_parts()
+    {
+        // It is held against the rest only as they stand while it is said:
+        // see onlyWhatTheLineIsIn.
+        Assert.Equal(
+            "heading list actions corner windowButtons",
+            Ask("(function () { DISC = { games: [], design: {} };" + Measures
+                + " anIconSitsApart = function () { return false; };"
+                + " var p = edPartsToCheck(false), out = [], at; for (at = 0; at < p.length; at++) { out.push(p[at].name); } return out.join(' '); }())"));
+    }
+
     [Theory]
-    [InlineData("{}", "on:heading,list,actions,corner exit:exit,heading,list,corner off:yes,yes")]
-    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "on:heading,list,actions,exit,corner exit:exit,heading,list,actions,corner off:yes,yes")]
+    [InlineData("{}", "on:heading,list,actions,corner+line exit:exit,heading,list,corner+exit,line off:heading,list,actions,corner+line exitOff:exit")]
+    [InlineData("{ exit: { left: 1, top: 1, width: 1, height: 1 } }", "on:heading,list,actions,exit,corner+line exit:exit,heading,list,actions,corner+exit,line off:heading,list,actions,exit,corner+line exitOff:exit")]
     public void Exit_is_held_against_every_other_part_but_the_box_it_is_in_and_the_border_is_looked_at(string design, string found)
     {
+        // Before the plus, the screen at rest. After it, what the message is
+        // in while it is said, measured inside that and nowhere else.
         Assert.Equal(
-            found,
-            Ask("(function () { DISC = { games: [], design: " + design + " }; arranging.outside = 'cut';"
-                + " edPartsToCheck = function () { var p = [{ name: 'heading' }, { name: 'list' }, { name: 'actions' }]; if (theDesign().exit) { p.push({ name: 'exit' }); } p.push({ name: 'corner' }); return p; };"
+            found + " measured:said",
+            Ask("(function () { var saying = false, when = []; DISC = { games: [], design: " + design + " }; arranging.outside = 'cut';"
+                + " edPartsToCheck = function (said) { var p = [{ name: 'heading' }, { name: 'list' }, { name: 'actions' }]; if (theDesign().exit) { p.push({ name: 'exit' }); } p.push({ name: 'corner' });"
+                + " if (said) { when.push(saying ? 'said' : 'at rest'); p.push({ name: 'line' }); } return p; };"
+                + " edWhileTheLineSays = function (words, measure) { var got; saying = true; got = measure(); saying = false; return got; };"
                 + " edExit = function () { return 'exit box'; };"
-                + " whatSitsOnWhat = function (p) { var names = [], at; for (at = 0; at < p.length; at++) { names.push(p[at].name); } return names; };"
-                + " whatRunsOffTheMenu = function (p, outside) { return outside === 'cut' ? 'yes' : 'no'; };"
-                + " var f = edCheckThisScreen(); return 'on:' + f.on.join(',') + ' exit:' + f.exitOn.join(',') + ' off:' + f.off + ',' + f.exitOff; }())"));
+                + " function each(p) { var out = [], at; for (at = 0; at < p.length; at++) { out.push({ name: p[at].name }); } return out; }"
+                + " function names(found, from) { var out = [], at; for (at = from; at < found.length; at++) { out.push(found[at].name); } return out; }"
+                + " whatSitsOnWhat = each;"
+                + " whatRunsOffTheMenu = function (p, outside) { return outside === 'cut' ? each(p) : []; };"
+                + " function split(found, rest) { return names(found, 0).slice(0, rest).join(',') + '+' + names(found, rest).join(','); }"
+                + " var f = edCheckThisScreen(), parts = theDesign().exit ? 5 : 4, held = theDesign().exit ? 5 : 4;"
+                + " return 'on:' + split(f.on, parts) + ' exit:' + split(f.exitOn, held) + ' off:' + split(f.off, parts) + ' exitOff:' + names(f.exitOff, 0).join(',') + ' measured:' + when.join(','); }())"));
     }
 
     private static string Disc(int games) =>

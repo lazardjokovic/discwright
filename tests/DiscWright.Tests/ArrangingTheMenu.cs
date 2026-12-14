@@ -882,15 +882,75 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("line: {left: 100, top: 300, width: 300}", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// The stand-in menu fitted as a disc fits it: while the line says
+    /// something the list gives it a button's room, so Exit, the line and
+    /// what holds the line all stand that much higher, or lower for a number
+    /// below nothing. What the line said while it was fitted is kept.
+    /// </summary>
+    private static string FittedRoundTheLine(int gives) =>
+        "var heard = []; function stand(id, top) { var r = things[id].getBoundingClientRect(); things[id].getBoundingClientRect = function () { return { left: r.left, top: top, right: r.right, bottom: top + r.bottom - r.top }; }; }"
+        + " fitThePanel = function () { var up = things.stillWanted.style.display === 'block' && things.stillWanted.innerText !== '' ? " + gives.ToString(CultureInfo.InvariantCulture) + " : 0;"
+        + " if (up) { heard.push(things.stillWanted.innerText); } stand('chooserExit', 428 - up); stand('underAll', 452 - up); stand('stillWanted', 470 - up); };"
+        + " function ofTheLine(found) { var out = [], at; for (at = 0; at < found.length; at++) { if (shown(found[at]).indexOf('line') >= 0) { out.push(shown(found[at])); } } return '[' + out.join(',') + ']'; }";
+
     [Fact]
-    public void The_checks_measure_the_message_where_it_would_be_and_put_it_away_again()
+    public void The_checks_measure_the_message_and_everything_else_as_they_stand_together()
+    {
+        // The line was measured with the screen fitted round it and Exit as
+        // the screen stands at rest, 47 lower: a line that fits was said to
+        // lie over Exit and to run off the foot of the menu. Three crosses on
+        // a full disc nobody had arranged, on the test machine.
+        Assert.Equal(
+            "on [] off [] exit [] | said [Installing the game. This menu waits for the installer and says when it is done.] | display=none words=[] exit back at 408",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                FittedRoundTheLine(47)
+                + " var f = edCheckThisScreen();"
+                + " return 'on ' + ofTheLine(f.on) + ' off ' + ofTheLine(f.off) + ' exit ' + ofTheLine(f.exitOn) + ' | said [' + heard[0] + '] | display=' + things.stillWanted.style.display"
+                + " + ' words=[' + things.stillWanted.innerText + '] exit back at ' + edExit().top;"));
+
+        // Where the screen fitted round it pushes it past the foot, it is
+        // said to run off: 470 down a menu of 480, and 32 tall.
+        Assert.Equal(
+            "on [] off [{name:line,edge:bottom}] exit []",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                FittedRoundTheLine(-20)
+                + " var f = edCheckThisScreen(); return 'on ' + ofTheLine(f.on) + ' off ' + ofTheLine(f.off) + ' exit ' + ofTheLine(f.exitOn);"));
+
+        // And measured the old way, the line fitted and Exit at rest, the
+        // same menu that fits would have Exit under the line: what was said.
+        Assert.Equal(
+            "[{one:exit,other:line}]",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                FittedRoundTheLine(47)
+                + " var atRest = edExit(), line = edWhileTheLineSays('It is said.', function () { return edTheLineForTheChecks(); });"
+                + " return shown(whatSitsOnWhat([{ name: 'exit', box: atRest }, { name: 'line', box: line }]));"));
+    }
+
+    [Fact]
+    public void The_message_in_the_panel_is_held_to_what_shows_of_it_and_apart_to_three_lines()
+    {
+        // In the panel the menu cuts it to the room there is, so what shows
+        // is what there is to be in anything's way.
+        Assert.Equal(
+            "{left:500,top:450,width:200,height:32}",
+            AskOfAMenuStoodInFor("chooser", 28, "{}", "return shown(edWhileTheLineSays('It is said.', function () { return edTheLineForTheChecks(); }));"));
+
+        // With a place of its own it has the room of three lines from there.
+        Assert.Equal(
+            "48",
+            AskOfAMenuStoodInFor("chooser", 28, "{ line: { left: 40, top: 380, width: 300 } }",
+                "return String(edWhileTheLineSays('It is said.', function () { return edTheLineForTheChecks(); }).height);"));
+    }
+
+    [Fact]
+    public void The_box_drawn_round_the_message_is_measured_by_its_example_and_put_away_again()
     {
         // A disc at rest says nothing, so there was nothing to measure.
         Assert.Equal(
             "{left:500,top:450,width:200,height:48} display=none words=[]",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
-                "var p = edPartsToCheck(), at, box; for (at = 0; at < p.length; at++) { if (p[at].name === 'line') { box = p[at].box; } }"
-                + " return shown(box) + ' display=' + things.stillWanted.style.display + ' words=[' + things.stillWanted.innerText + ']';"));
+                "return shown(edTheLine()) + ' display=' + things.stillWanted.style.display + ' words=[' + things.stillWanted.innerText + ']';"));
 
         // What the disc itself is saying is measured as it is and left alone.
         Assert.Equal(
@@ -898,6 +958,27 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 "things.stillWanted.style.display = 'block'; things.stillWanted.innerText = 'Disc 2 is wanted.';"
                 + " return shown(edTheLine()) + ' display=' + things.stillWanted.style.display + ' words=[' + things.stillWanted.innerText + ']';"));
+    }
+
+    [Theory]
+    [InlineData("[{ name: 'list', edge: 'bottom' }, { name: 'line', edge: 'bottom' }]", "[{name:line,edge:bottom}]")]
+    [InlineData("[{ one: 'heading', other: 'list' }, { one: 'exit', other: 'line' }, { one: 'line', other: 'corner' }]", "[{one:exit,other:line},{one:line,other:corner}]")]
+    [InlineData("[{ one: 'heading', other: 'list' }]", "[]")]
+    [InlineData("[]", "[]")]
+    [InlineData("null", "[]")]
+    public void Of_what_is_found_while_the_message_is_said_only_what_the_message_is_in_is_news(string found, string kept)
+    {
+        Assert.Equal(kept, Ask("shown(onlyWhatTheLineIsIn(" + found + "))"));
+    }
+
+    [Theory]
+    [InlineData("{ left: 5, top: 100, width: 200, height: 32 }", "{ left: 5, top: 82, width: 200, height: 50 }", "{left:5,top:100,width:200,height:32}")]
+    [InlineData("{ left: 5, top: 100, width: 200, height: 400 }", "{ left: 5, top: 82, width: 200, height: 98 }", "{left:5,top:100,width:200,height:80}")]
+    [InlineData("{ left: 5, top: 100, width: 200, height: 64 }", "null", "{left:5,top:100,width:200,height:64}")]
+    [InlineData("null", "{ left: 5, top: 82, width: 200, height: 50 }", "null")]
+    public void In_the_panel_the_message_has_the_room_that_shows_and_no_more(string words, string holds, string room)
+    {
+        Assert.Equal(room, Ask($"(function () {{ var r = theRoomALineHasInThePanel({words}, {holds}); return r ? shown(r) : 'null'; }}())"));
     }
 
     [Theory]

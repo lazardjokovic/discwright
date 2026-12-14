@@ -1270,6 +1270,44 @@ function whatRunsOffTheMenu(parts, outside) {
     return found;
 }
 
+// Of what was found while the disc's line was said, only what the line is
+// in: a part off the menu that is the line, a pair one of which is.
+//
+// The checks measured the line with the screen fitted round it, the list
+// cut short to make it room, and everything else as the screen stands at
+// rest, the list at its full height and Exit that much lower. So a line
+// that fits was said to lie over an Exit that is not there while the line
+// is: three crosses on a full disc nobody had arranged. Seen on the test
+// machine, 14 December 2026, on fourteen games with a manual and extras.
+// Now each is measured as it stands with the other, and what the screen
+// fitted round the line finds about anything else is not news: the same
+// parts were measured at rest, which is how they are seen.
+function onlyWhatTheLineIsIn(found) {
+    var kept = [], at;
+
+    for (at = 0; found && at < found.length; at++) {
+        if (found[at].name === "line" || found[at].one === "line" || found[at].other === "line") {
+            kept.push(found[at]);
+        }
+    }
+
+    return kept;
+}
+
+// The room the line has in the panel, of where its words are and what holds
+// them: what shows of it, and no more. The screen was fitted round words as
+// long as a disc says while it installs, so this is what the menu gives
+// such a line, cut to whole lines and scrolling past that. A line with a
+// place of its own is measured by theRoomALineIsGiven instead.
+function theRoomALineHasInThePanel(words, holds) {
+    if (!words) {
+        return null;
+    }
+
+    return { left: words.left, top: words.top, width: words.width,
+        height: holds ? Math.min(words.height, holds.top + holds.height - words.top) : words.height };
+}
+
 // Whether the part in hand is in the way where it stands: on another part,
 // or off the menu, by what edCheckThisScreen found on the screen showing.
 // Exit is held against the others by itself, see edCheckThisScreen, and a
@@ -2333,20 +2371,52 @@ function edTheLinesExample() {
 // round it as a disc fits it, measured, and put away before anything is
 // painted.
 function edTheLine() {
-    var line = el("stillWanted"), shown = line.style.display, words = line.innerText, box;
+    var line = el("stillWanted");
 
-    if (shown !== "none" && words !== "") {
+    if (line.style.display !== "none" && line.innerText !== "") {
         return theRoomALineIsGiven(edBoxOf(line), edBoxOf(el("underAll")));
     }
 
-    line.innerText = edTheLinesExample();
+    return edWhileTheLineSays(edTheLinesExample(), function () {
+        return theRoomALineIsGiven(edBoxOf(line), edBoxOf(el("underAll")));
+    });
+}
+
+// Something measured while the line says these words, the screen fitted
+// round them as a disc fits it, and the line put back as it was before
+// anything is painted.
+function edWhileTheLineSays(example, measure) {
+    var line = el("stillWanted"), shown = line.style.display, words = line.innerText, got;
+
+    line.innerText = example;
     line.style.display = "block";
     fitThePanel();
-    box = theRoomALineIsGiven(edBoxOf(line), edBoxOf(el("underAll")));
+    got = measure();
     line.innerText = words;
     line.style.display = shown;
     fitThePanel();
-    return box;
+    return got;
+}
+
+// What the checks say in the line to measure a screen round it: what a disc
+// says while a game installs, which every disc with an installer says, and
+// which is a line longer than the example in a panel as it comes.
+function edTheWordsTheChecksMeasureBy() {
+    var game = typeof DISC !== "undefined" && DISC && DISC.games ? DISC.games[edTheGameShown()] : null;
+
+    return whatInstallingSays(game && game.name ? game.name : "the game");
+}
+
+// The line as the checks hold it against the rest, measured while it is
+// said. With a place of its own, the room of three lines from there. In the
+// panel, what the menu gives it: the list gives way to it, so it is the
+// screen with no list to give that runs it off the panel's foot.
+function edTheLineForTheChecks() {
+    var line = el("stillWanted"), holds = el("underAll");
+
+    return theLineSitsApart(theDesign())
+        ? theRoomALineIsGiven(edBoxOf(line), edBoxOf(holds))
+        : theRoomALineHasInThePanel(edBoxOf(line), edBoxOf(holds));
 }
 
 // The room the line is given by the checks and by the box drawn round it,
@@ -4139,7 +4209,7 @@ function edDrawTheOutside() {
 // meant to sit on, and not the buttons, which are the list's and the
 // others' looks rather than a place. Exit only with a place of its own:
 // with the others it is in their box, see edCheckThisScreen.
-function edPartsToCheck() {
+function edPartsToCheck(whileTheLineIsSaid) {
     var parts = [], tidy = theDesignOf(DISC, true), at;
 
     parts.push({ name: "heading", box: theBoxAround(edHeadings()) });
@@ -4150,9 +4220,12 @@ function edPartsToCheck() {
         parts.push({ name: "exit", box: edExit() });
     }
 
-    // The line the disc talks on, where it would be if it spoke: a disc at
+    // The line the disc talks on, where it is while it speaks: a disc at
     // rest shows none, and the first anybody saw of it was over a button.
-    parts.push({ name: "line", box: edTheLine() });
+    // Only among parts measured while it speaks: see onlyWhatTheLineIsIn.
+    if (whileTheLineIsSaid) {
+        parts.push({ name: "line", box: edTheLineForTheChecks() });
+    }
 
     // A bar of the menu's own, where it was put. The list's own is part of
     // the list.
@@ -4179,7 +4252,7 @@ function edPartsToCheck() {
 // other part, and when it is with Manual, Extras and Back, not against
 // their box, which it is in.
 function edCheckThisScreen() {
-    var parts = edPartsToCheck(), exit = [{ name: "exit", box: edExit() }], at;
+    var parts = edPartsToCheck(false), exit = [{ name: "exit", box: edExit() }], at, said;
 
     for (at = 0; at < parts.length; at++) {
         if (parts[at].name !== "exit" && !(parts[at].name === "actions" && !theDesign().exit)) {
@@ -4187,10 +4260,22 @@ function edCheckThisScreen() {
         }
     }
 
+    // And once more while the disc is saying something, for the line alone:
+    // every part where it stands then, Exit among them.
+    said = edWhileTheLineSays(edTheWordsTheChecksMeasureBy(), function () {
+        var all = edPartsToCheck(true), line = null, each;
+
+        for (each = 0; each < all.length; each++) {
+            line = all[each].name === "line" ? all[each] : line;
+        }
+
+        return { parts: all, exit: [{ name: "exit", box: edExit() }, line] };
+    });
+
     return {
-        on: whatSitsOnWhat(parts),
-        off: whatRunsOffTheMenu(parts, arranging.outside),
-        exitOn: whatSitsOnWhat(exit),
+        on: whatSitsOnWhat(parts).concat(onlyWhatTheLineIsIn(whatSitsOnWhat(said.parts))),
+        off: whatRunsOffTheMenu(parts, arranging.outside).concat(onlyWhatTheLineIsIn(whatRunsOffTheMenu(said.parts, arranging.outside))),
+        exitOn: whatSitsOnWhat(exit).concat(whatSitsOnWhat(said.exit)),
         exitOff: whatRunsOffTheMenu([exit[0]], arranging.outside)
     };
 }
@@ -4211,7 +4296,7 @@ function edCheckThisScreen() {
 // on that drive, which is what words of that length look like. Put away
 // again before anything is painted, as the other screens are.
 function edCheckTheInstallPage() {
-    var parts = edPartsToCheck(), still = el("stillWanted").style.display, around = [], page, kids, at, on = [], each;
+    var parts = edPartsToCheck(false), still = el("stillWanted").style.display, around = [], page, kids, at, on = [], each;
 
     try {
         showWhere();
