@@ -1,0 +1,321 @@
+﻿using System.Xml.Linq;
+using DiscWright.Core;
+using DiscWright.Platform;
+using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
+
+using Xunit;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// The looks DiscWright comes with: that each is a look the program itself
+/// would take from a stranger, with a border of its own, and what putting
+/// one on a disc changes, whole or border only.
+/// </summary>
+public sealed class TheLooksThatComeWithTheApp : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwcomeswith_" + Guid.NewGuid().ToString("N")[..8]);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    public static TheoryData<string> EveryOne => [.. TheLooksThatComeWithIt.All.Select(each => each.Name)];
+
+    [Fact]
+    public void There_are_five_each_with_a_name_of_its_own_and_a_line_about_it()
+    {
+        Assert.Equal(["Midnight", "Parchment", "Terminal", "Ember", "Slate"], TheLooksThatComeWithIt.All.Select(each => each.Name));
+        Assert.All(TheLooksThatComeWithIt.All, each => Assert.InRange(each.InWords.Length, 20, 70));
+        Assert.All(TheLooksThatComeWithIt.All, each => Assert.EndsWith(".", each.InWords, StringComparison.Ordinal));
+
+        Assert.Equal("Ember", TheLooksThatComeWithIt.Named("ember")!.Name);
+        Assert.Null(TheLooksThatComeWithIt.Named("Granite"));
+        Assert.Null(TheLooksThatComeWithIt.Named(null));
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryOne))]
+    public void Each_is_a_look_the_program_takes_with_a_border_the_window_is_cut_to(string name)
+    {
+        // Through the real door, pictures decoded and written again, as a
+        // stranger's look is: one that would be refused is no look to ship.
+        ALookThatComesWithIt which = TheLooksThatComeWithIt.Named(name)!;
+        string file = TheLooksThatComeWithIt.WrittenInto(which, _folder);
+
+        Outcome<AKeptLook>.Ok taken = Assert.IsType<Outcome<AKeptLook>.Ok>(
+            new LooksAsFiles(new WindowsImages()).Use(file, Path.Combine(_folder, "unpacked")));
+        AKeptLook look = taken.Value;
+
+        // The owner, 14 December 2026: a border of its own, not the Windows frame.
+        Assert.True(look.Look!.NoFrame);
+        Assert.True(look.Design!.Shaped);
+        Assert.True(File.Exists(look.Design.Border));
+        Assert.True(File.Exists(look.Background));
+
+        // The cross and the dash and the small buttons are placed inside the
+        // border, and the panel where it leaves room.
+        Assert.NotNull(look.Design.WindowButtons);
+        Assert.NotNull(look.Design.Corner);
+        Assert.InRange(look.Design.Panel!.Left + look.Design.Panel.Width, 400, 740);
+        Assert.InRange(look.Design.Panel.Top, 20, 100);
+
+        // Nothing of anybody's disc travels in it.
+        Assert.Null(look.Look.Heading);
+        Assert.Null(look.Design.Words);
+        Assert.Null(look.FontFile);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryOne))]
+    public void Each_has_a_small_picture_and_weighs_little(string name)
+    {
+        ALookThatComesWithIt which = TheLooksThatComeWithIt.Named(name)!;
+
+        using Stream picture = which.ThePicture();
+        byte[] start = new byte[8];
+        picture.ReadExactly(start);
+
+        Assert.Equal([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], start);
+        Assert.InRange(picture.Length, 2_000, 120_000);
+
+        using Stream file = which.TheFile();
+        Assert.InRange(file.Length, 10_000, 200_000);
+    }
+
+    [Fact]
+    public void One_written_out_is_the_file_the_program_holds_under_its_own_name()
+    {
+        ALookThatComesWithIt slate = TheLooksThatComeWithIt.Named("Slate")!;
+        string file = TheLooksThatComeWithIt.WrittenInto(slate, Path.Combine(_folder, "not there yet"));
+
+        using MemoryStream held = new();
+        using (Stream from = slate.TheFile())
+        {
+            from.CopyTo(held);
+        }
+
+        Assert.Equal("Slate.dwlook", Path.GetFileName(file));
+        Assert.Equal(held.ToArray(), File.ReadAllBytes(file));
+
+        // Written over, not refused, the second time one is used.
+        Assert.Equal(file, TheLooksThatComeWithIt.WrittenInto(slate, Path.Combine(_folder, "not there yet")));
+    }
+
+    private static readonly AKeptLook TheirLook = new(
+        new MenuLook(Font: MenuFont.Georgia, NoFrame: true, Ink: "#F3D9B8"),
+        new MenuDesign(
+            Border: @"C:\looks\1\border.png",
+            Shaped: true,
+            Panel: new DesignPanel(478, 58, 250, 390, "#1a0c08", 60),
+            Buttons: new DesignButtons(Colour: "#3a1a0e"),
+            Corner: new DesignCorner(34, 26),
+            WindowButtons: new DesignPlace(674, 26)),
+        @"C:\looks\1\background.jpg");
+
+    [Fact]
+    public void One_used_whole_is_worn_as_a_look_from_a_file_is_and_named()
+    {
+        MakeADisc screen = TheScreen();
+        screen.Look.MenuHeading = "Emberfall";
+        LooksThatHold looks = new(TheirLook);
+        KeepingALook keeping = new(looks, _folder, ALookOnTheScreen.Of(screen));
+
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember");
+
+        Assert.Equal(TheirLook.Look! with { Heading = "Emberfall" }, screen.Options.Look);
+        Assert.Equal(TheirLook.Design, screen.Options.Design);
+        Assert.Equal(TheirLook.Background, screen.Artwork.Background);
+        Assert.Equal("Wearing Ember, a look that comes with DiscWright.", keeping.WhatHappened);
+
+        // Read from the file it was handed, and unpacked like any other.
+        Assert.Equal(@"C:\looks\that come with it\Ember.dwlook", Assert.Single(looks.Files));
+        Assert.Equal(_folder, Path.GetDirectoryName(Assert.Single(looks.Into)));
+    }
+
+    [Fact]
+    public void Only_its_border_leaves_the_background_the_colours_the_font_and_what_was_arranged()
+    {
+        MakeADisc screen = TheScreen();
+        MenuDesign mine = new(
+            Panel: new DesignPanel(20, 30, 300, 400, "#224466", 80),
+            Buttons: new DesignButtons(Colour: "#102030"),
+            Corner: new DesignCorner(700, 440),
+            HeadingSize: 30);
+
+        screen.Look.Wear(new MenuLook(ListOn: MenuSide.Left, Font: MenuFont.Verdana, Ink: "#FFFFFF"));
+        ALookOnTheScreen.Of(screen).TakeDesign(mine);
+        screen.Artwork.Background = @"C:\mine\castle.jpg";
+
+        KeepingALook keeping = new(new LooksThatHold(TheirLook), _folder, ALookOnTheScreen.Of(screen));
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        // The border, the window cut to it and no frame of Windows' own.
+        Assert.Equal(@"C:\looks\1\border.png", screen.Options.Design!.Border);
+        Assert.True(screen.Options.Design.Shaped);
+        Assert.True(screen.Options.Look!.NoFrame);
+
+        // The small buttons where the border leaves them room, wherever they were.
+        Assert.Equal(new DesignCorner(34, 26), screen.Options.Design.Corner);
+        Assert.Equal(new DesignPlace(674, 26), screen.Options.Design.WindowButtons);
+
+        // And everything else as it was.
+        Assert.Equal(mine.Panel, screen.Options.Design.Panel);
+        Assert.Equal(mine.Buttons, screen.Options.Design.Buttons);
+        Assert.Equal(30, screen.Options.Design.HeadingSize);
+        Assert.Equal(MenuSide.Left, screen.Options.Look.ListOn);
+        Assert.Equal(MenuFont.Verdana, screen.Options.Look.Font);
+        Assert.Equal("#FFFFFF", screen.Options.Look.Ink);
+        Assert.Equal(@"C:\mine\castle.jpg", screen.Artwork.Background);
+        Assert.Equal("Wearing the border of Ember. The rest of the menu is as it was.", keeping.WhatHappened);
+    }
+
+    [Fact]
+    public void Only_its_border_on_a_menu_nobody_arranged_puts_the_panel_where_the_border_leaves_room_in_its_own_colour()
+    {
+        // The panel as it comes runs to the menu's edge, under the border
+        // and out of the window where a corner is cut.
+        MakeADisc screen = TheScreen();
+        KeepingALook keeping = new(new LooksThatHold(TheirLook), _folder, ALookOnTheScreen.Of(screen));
+
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Midnight.dwlook", "Midnight", onlyItsBorder: true);
+
+        Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design!.Panel);
+        Assert.Equal(DesignPanel.TheColourItComesIn, screen.Options.Design.Panel!.Colour);
+        Assert.Null(screen.Options.Design.Buttons);
+        Assert.Null(screen.Artwork.Background);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void One_that_will_not_open_changes_nothing_and_says_why(bool onlyItsBorder)
+    {
+        MakeADisc screen = TheScreen();
+        screen.Artwork.Background = @"C:\mine\castle.jpg";
+        KeepingALook keeping = new(
+            new LooksThatHold(new Refusal("That is not a look", "It would not open.")), _folder, ALookOnTheScreen.Of(screen));
+
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Slate.dwlook", "Slate", onlyItsBorder);
+
+        Assert.Null(screen.Options.Design);
+        Assert.Equal(@"C:\mine\castle.jpg", screen.Artwork.Background);
+        Assert.Equal("That is not a look. It would not open.", keeping.WhatHappened);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryOne))]
+    public void Each_goes_on_a_disc_through_the_real_door_whole_and_border_only(string name)
+    {
+        ALookThatComesWithIt which = TheLooksThatComeWithIt.Named(name)!;
+
+        MakeADisc whole = TheScreen();
+        KeepingALook keeping = new(new LooksAsFiles(new WindowsImages()), _folder, ALookOnTheScreen.Of(whole));
+        keeping.UseOneThatComesWithIt(TheLooksThatComeWithIt.WrittenInto(which, Path.Combine(_folder, "that come with it")), which.Name);
+
+        Assert.Equal("Wearing " + name + ", a look that comes with DiscWright.", keeping.WhatHappened);
+        Assert.True(File.Exists(whole.Options.Design!.Border));
+        Assert.True(File.Exists(whole.Artwork.Background));
+
+        MakeADisc border = TheScreen();
+        keeping = new(new LooksAsFiles(new WindowsImages()), _folder, ALookOnTheScreen.Of(border));
+        keeping.UseOneThatComesWithIt(TheLooksThatComeWithIt.WrittenInto(which, Path.Combine(_folder, "that come with it")), which.Name, onlyItsBorder: true);
+
+        Assert.Equal("Wearing the border of " + name + ". The rest of the menu is as it was.", keeping.WhatHappened);
+        Assert.True(border.Options.Look!.NoFrame);
+        Assert.True(File.Exists(border.Options.Design!.Border));
+        Assert.Null(border.Artwork.Background);
+        Assert.Null(border.Options.Design.Buttons);
+    }
+
+    // ------------------------------------------------------------ the window
+
+    private static XElement Markup(string file) =>
+        XDocument.Load(Repository.File("src", "DiscWright.App", file)).Root!;
+
+    [Fact]
+    public void The_window_offers_them_beside_use_a_look_and_hands_the_answer_to_the_keeper()
+    {
+        XElement button = Assert.Single(
+            Markup("WhatElseGoesOnIt.xaml").Descendants(),
+            each => (string?)each.Attribute("Click") == "UseALookThatComesWithIt");
+
+        Assert.Equal("Looks that come with it...", (string?)button.Attribute("Content"));
+        Assert.Equal("UseALook", (string?)button.ElementsBeforeSelf().Last().Attribute("Click"));
+
+        string behind = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains(
+            "_keeping.UseOneThatComesWithIt(\n                TheLooksThatComeWithIt.WrittenInto(look, System.IO.Path.Combine(LooksAsFiles.WhereLooksAreUsed, \"that come with it\")),\n                look.Name,\n                onlyItsBorder);",
+            behind,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Nothing_is_chosen_for_anybody_and_each_look_is_shown_and_named()
+    {
+        XElement window = Markup("LooksThatComeWithIt.xaml");
+        XElement list = Assert.Single(window.Descendants(), each => each.Name.LocalName == "ListBox");
+
+        // As for PickOne: a look replaces the background, the colours and
+        // everything arranged, so Enter on a window just opened must not.
+        Assert.Null(list.Attribute("SelectedIndex"));
+        Assert.Equal("False", (string?)list.Attribute("IsSynchronizedWithCurrentItem"));
+        Assert.Equal("SomethingWasChosen", (string?)list.Attribute("SelectionChanged"));
+
+        string behind = File.ReadAllText(Repository.File("src", "DiscWright.App", "LooksThatComeWithIt.xaml.cs")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("TheList.SelectedIndex = -1;", behind, StringComparison.Ordinal);
+        Assert.Contains("TheButton.IsEnabled = TheList.SelectedIndex >= 0;\n        TheBorderButton.IsEnabled = TheList.SelectedIndex >= 0;", behind, StringComparison.Ordinal);
+        Assert.Contains("if (Chosen is not null)\n        {\n            DialogResult = true;\n        }", behind, StringComparison.Ordinal);
+
+        // All of them seen at once: one under another, the last two were under the fold.
+        Assert.Single(window.Descendants(), each => each.Name.LocalName == "WrapPanel");
+        Assert.Null(list.Attribute("MaxHeight"));
+
+        // A picture, a name and a line, and a reader says the name.
+        Assert.Single(window.Descendants(), each => each.Name.LocalName == "Image" && (string?)each.Attribute("Source") == "{Binding Picture}");
+        Assert.Contains(window.Descendants(), each => (string?)each.Attribute("Text") == "{Binding InWords}");
+        Assert.Contains(window.Descendants(), each => each.Name.LocalName == "Setter" && (string?)each.Attribute("Value") == "{Binding Name}");
+
+        // Both ways of using one, and a way out that is also Esc.
+        Assert.Single(window.Descendants(), each => (string?)each.Attribute("Click") == "UseOnlyItsBorder");
+        Assert.Single(window.Descendants(), each => (string?)each.Attribute("Click") == "UseAllOfIt" && (string?)each.Attribute("IsDefault") == "True");
+        Assert.Single(window.Descendants(), each => (string?)each.Attribute("Click") == "NoneOfThem" && (string?)each.Attribute("IsCancel") == "True");
+
+        // And what was asked and answered is written down, like every question.
+        Assert.Contains("WorthAsking.Log.Write(\"Asked: Looks that come with DiscWright\");", behind, StringComparison.Ordinal);
+        Assert.Contains("\"Answered: \" + taken.Name + (border ? \", only its border\" : string.Empty)", behind, StringComparison.Ordinal);
+    }
+
+    private static MakeADisc TheScreen() =>
+        AFontOfOnesOwn.TheScreen(new AFontOfOnesOwn.FontsThatSay(null), installed: new AFontOfOnesOwn.TheseFontsAreInstalled([]));
+
+    /// <summary>One look, or one refusal, for every file, with what was asked written down.</summary>
+    private sealed class LooksThatHold : ILooksAsFiles
+    {
+        private readonly Outcome<AKeptLook> _holds;
+
+        public LooksThatHold(AKeptLook look) => _holds = look;
+
+        public LooksThatHold(Refusal refused) => _holds = refused;
+
+        public List<string> Files { get; } = [];
+
+        public List<string> Into { get; } = [];
+
+        public Refusal? Keep(AKeptLook look, string file) => null;
+
+        public Outcome<AKeptLook> Use(string file, string into)
+        {
+            Files.Add(file);
+            Into.Add(into);
+            return _holds;
+        }
+    }
+}

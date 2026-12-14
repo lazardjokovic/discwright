@@ -53,6 +53,14 @@
                         Click="UseALook"
                         ToolTip="Put a look somebody kept on this disc. The heading, the music and the sounds stay as they are."
                         AutomationProperties.AutomationId="UseALook" />
+                <!-- The owner, 13 and 14 December 2026: looks that come with
+                     the app, each with a border of its own. -->
+                <Button Content="Looks that come with it..."
+                        Style="{StaticResource Ordinary}"
+                        Margin="8,0,0,0"
+                        Click="UseALookThatComesWithIt"
+                        ToolTip="Five looks DiscWright comes with, each with a border of its own. Use one whole, or only its border."
+                        AutomationProperties.AutomationId="UseALookThatComesWithIt" />
             </StackPanel>
             <TextBlock x:Name="WhatBecameOfTheLook"
                        Style="{StaticResource Aside}"

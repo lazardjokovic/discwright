@@ -140,23 +140,80 @@ public sealed class KeepingALook : INotifyPropertyChanged
     /// </summary>
     public void Use(string file)
     {
+        if (Opened(file) is AKeptLook look)
+        {
+            Wear(look, "Wearing the look from " + Path.GetFileName(file) + ".");
+        }
+    }
+
+    /// <summary>
+    /// Puts a look DiscWright comes with on this disc: all of it, or only its
+    /// border, with the menu kept as it is inside it.
+    /// </summary>
+    /// <param name="file">The look written out as a file, which whoever holds the looks does.</param>
+    /// <param name="called">What the look is called, for what is said of it.</param>
+    /// <param name="onlyItsBorder">Whether the rest of the menu stays as it is.</param>
+    /// <remarks>
+    /// Through the door a look from a file goes through, so it is unpacked
+    /// and checked as a stranger's is. Only its border: the border, the
+    /// window cut to it and no window frame, and the small buttons where the
+    /// border leaves them room. The panel goes where the border leaves it
+    /// room too, in the colour it had, unless somebody had placed it. The
+    /// background, the font, the colours and everything arranged stay.
+    /// </remarks>
+    public void UseOneThatComesWithIt(string file, string called, bool onlyItsBorder = false)
+    {
+        if (Opened(file) is not AKeptLook look)
+        {
+            return;
+        }
+
+        if (!onlyItsBorder)
+        {
+            Wear(look, "Wearing " + called + ", a look that comes with DiscWright.");
+            return;
+        }
+
+        MenuDesign theirs = look.Design ?? new MenuDesign();
+        MenuDesign mine = _disc.Design() ?? new MenuDesign();
+
+        _disc.WearLook((_disc.Look() ?? MenuLook.Plain) with { NoFrame = true });
+        _disc.TakeDesign(mine with
+        {
+            Border = theirs.Border,
+            Shaped = theirs.Shaped,
+            Corner = theirs.Corner,
+            WindowButtons = theirs.WindowButtons,
+            Panel = mine.Panel ?? (theirs.Panel is DesignPanel placed
+                ? new DesignPanel(placed.Left, placed.Top, placed.Width, placed.Height)
+                : null),
+        });
+
+        WhatHappened = "Wearing the border of " + called + ". The rest of the menu is as it was.";
+    }
+
+    // The look a file holds, unpacked, or nothing with the reason said.
+    private AKeptLook? Opened(string file)
+    {
         string into = Path.Combine(_whereLooksGo, Guid.NewGuid().ToString("N")[..12]);
-        AKeptLook look;
 
         switch (_looks.Use(file, into))
         {
             case Outcome<AKeptLook>.Ok ok:
-                look = ok.Value;
-                break;
+                return ok.Value;
 
             case Outcome<AKeptLook>.No no:
                 WhatHappened = no.Refusal.Headline + ". " + no.Refusal.Because;
-                return;
+                return null;
 
             default:
-                return;
+                return null;
         }
+    }
 
+    // Everything a look covers put on the disc, and what is said of it.
+    private void Wear(AKeptLook look, string said)
+    {
         // The heading this disc has stays its own.
         MenuLook worn = (look.Look ?? MenuLook.Plain) with { Heading = _disc.Look()?.Heading };
 
@@ -189,7 +246,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
             _disc.SetFontFile(null);
         }
 
-        WhatHappened = "Wearing the look from " + Path.GetFileName(file) + "."
+        WhatHappened = said
             + (missing is null
                 ? string.Empty
                 : " It wants the font " + missing + ", which this computer does not have, so the menu wears "

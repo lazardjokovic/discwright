@@ -1,0 +1,115 @@
+﻿<!--
+    The looks DiscWright comes with, each with a small picture of a menu
+    wearing it, so one can be chosen by what it looks like.
+
+    The owner, 13 and 14 December 2026: default templates that come with the
+    app, with borders of their own. A name alone says little about a look,
+    so each is shown.
+-->
+<Window x:Class="DiscWright.App.LooksThatComeWithIt"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="720"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Page}"
+        FontFamily="{StaticResource Face}"
+        AutomationProperties.AutomationId="LooksThatComeWithIt">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Style="{StaticResource Title}"
+                   FontSize="17"
+                   Text="Looks that come with DiscWright"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Text="Each has a border of its own, and the menu's window takes the border's shape. The heading, the music and the sounds stay as they are." />
+
+        <Border Margin="0,16,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <!-- Nothing chooses itself: see PickOne.xaml for why
+                 IsSynchronizedWithCurrentItem is said here. -->
+            <ListBox x:Name="TheList"
+                     ItemsSource="{Binding Looks}"
+                     SelectionChanged="SomethingWasChosen"
+                     IsSynchronizedWithCurrentItem="False"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     Padding="4"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     MouseDoubleClick="UseAllOfIt"
+                     AutomationProperties.AutomationId="Choices">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <!-- Side by side, three to a row, so all of them are seen at
+                     once. As a list one under another, the fourth and fifth
+                     were under the fold: seen on the test machine. -->
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Width="190" Margin="6,7">
+                            <Image Source="{Binding Picture}"
+                                   Width="190"
+                                   Height="120"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   AutomationProperties.Name="{Binding Name}" />
+                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock Style="{StaticResource Aside}"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding InWords}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Only its border"
+                    Style="{StaticResource Ordinary}"
+                    Click="UseOnlyItsBorder"
+                    x:Name="TheBorderButton"
+                    ToolTip="The border and the shape it gives the window, with the background, the colours and the font this menu has now."
+                    AutomationProperties.AutomationId="UseOnlyItsBorder" />
+
+            <Button Grid.Column="2"
+                    Content="Cancel"
+                    Style="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="NoneOfThem"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="NoneOfThem" />
+
+            <Button Grid.Column="3"
+                    Content="Use this look"
+                    Style="{StaticResource TheButton}"
+                    Click="UseAllOfIt"
+                    IsDefault="True"
+                    x:Name="TheButton"
+                    AutomationProperties.AutomationId="UseThisLook" />
+        </Grid>
+    </StackPanel>
+</Window>

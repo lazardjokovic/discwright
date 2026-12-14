@@ -421,6 +421,19 @@ public partial class WhatElseGoesOnIt : Window
     private void UseALook(object sender, RoutedEventArgs e) =>
         TakeAFile("Use a look", LooksForThePicker, _keeping.Use);
 
+    private void UseALookThatComesWithIt(object sender, RoutedEventArgs e)
+    {
+        if (LooksThatComeWithIt.Ask(this) is (ALookThatComesWithIt look, bool onlyItsBorder))
+        {
+            // Written out beside the looks that were unpacked, and read back
+            // through the door every look goes through.
+            _keeping.UseOneThatComesWithIt(
+                TheLooksThatComeWithIt.WrittenInto(look, System.IO.Path.Combine(LooksAsFiles.WhereLooksAreUsed, "that come with it")),
+                look.Name,
+                onlyItsBorder);
+        }
+    }
+
     private void TakeAFile(string title, string kinds, Action<string> keep)
     {
         OpenFileDialog asking = new()
