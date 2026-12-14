@@ -20,19 +20,22 @@ namespace DiscWright.Core;
 public static class GamesInside
 {
     /// <summary>
-    /// How deep to look. Three is enough for a folder of folders of games,
-    /// which is how downloads actually get filed, and shallow enough that
-    /// pointing at a drive does not walk it.
-    /// </summary>
-    private const int HowDeep = 3;
-
-    /// <summary>
     /// The folders beneath this one that hold an installer of their own, as
     /// paths relative to it, nearest first.
     /// </summary>
     /// <remarks>
+    /// <para>
     /// The folder itself is never one of them. If it holds an installer it is a
     /// download, not a folder of them, and the recognisers have it already.
+    /// </para>
+    /// <para>
+    /// <strong>However deep.</strong> Until 14 December 2026 an installer more
+    /// than three folders down was left out, so that pointing at a drive would
+    /// not walk it. It never saved that: every file was listed before this was
+    /// asked, and the limit only left a game out without a word. The owner,
+    /// that day: with a count and a Stop while a folder is looked through, the
+    /// limit is not needed.
+    /// </para>
     /// </remarks>
     public static IReadOnlyList<string> Of(FolderListing folder)
     {
@@ -54,10 +57,7 @@ public static class GamesInside
                 return [];
             }
 
-            if (Depth(within) <= HowDeep)
-            {
-                holders.Add(within);
-            }
+            holders.Add(within);
         }
 
         // A folder inside one that already counts is part of that game, not a

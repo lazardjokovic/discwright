@@ -311,7 +311,7 @@ public class AddingTheSameFolderAgain
 
         foreach (string handed in new[]
                  {
-                     ".From(folders, asking, _screen.Adding.IsOnAlready))",
+                     ".From(folders, asking, _screen.Adding.IsOnAlready) : [])",
                      "_screen.Adding.Add(game, asAddOns);",
                      "_screen.Adding.AlsoOnTheDisc(paths);",
                      "if (_screen.Adding.WhatIsMissingFrom(game, left) is not TheSameFolderAgain missing)",

@@ -1,0 +1,57 @@
+﻿<!--
+    Shown while a folder is being looked through, when that takes longer than
+    anybody would fail to notice: what is being looked through, how many
+    files so far, for how long, and a way to stop.
+
+    The owner, 14 December 2026. Before this the main window simply did not
+    answer for as long as it took, which for a drive is minutes.
+-->
+<Window x:Class="DiscWright.App.LookingThrough"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="520"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Page}"
+        FontFamily="{StaticResource Face}"
+        Closing="StopIfItIsStillLooking"
+        AutomationProperties.AutomationId="LookingThrough">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Style="{StaticResource Title}"
+                   FontSize="17"
+                   Text="Looking through what you added"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <!-- Said again whenever it changes, for somebody who cannot see it move. -->
+        <TextBlock x:Name="HowFar"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.AutomationId="HowFar" />
+
+        <ProgressBar Margin="0,14,0,0" Height="6" IsIndeterminate="True" />
+
+        <TextBlock Style="{StaticResource Aside}"
+                   Margin="0,12,0,0"
+                   TextWrapping="Wrap"
+                   Text="A folder with a great many files in it takes a while. Stopping adds nothing, and the folder can be added again." />
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Stop"
+                    Style="{StaticResource Ordinary}"
+                    Click="Stop"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="StopLooking" />
+        </Grid>
+    </StackPanel>
+</Window>

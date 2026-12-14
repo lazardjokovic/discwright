@@ -423,7 +423,7 @@ public partial class MainWindow : Window
             (game, left, after) => WhatElseIsInThere.Ask(this, game, left, after),
             WhicheverStartsIt);
 
-        foreach (TakingFoldersOn.WhatToDo step in new TakingFoldersOn(_disk, _reader).From(folders, asking, _screen.Adding.IsOnAlready))
+        foreach (TakingFoldersOn.WhatToDo step in LookingThrough.Through(this, _disk, [.. folders]) is IFileSystem looked ? new TakingFoldersOn(looked, _reader).From(folders, asking, _screen.Adding.IsOnAlready) : [])
         {
             switch (step)
             {

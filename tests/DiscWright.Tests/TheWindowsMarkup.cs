@@ -568,6 +568,7 @@ public class TheWindowsMarkup
     }
 
     [Theory]
+    [InlineData("LookingThrough.xaml")]
     [InlineData("MainWindow.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
