@@ -570,6 +570,7 @@ public class TheWindowsMarkup
     [Theory]
     [InlineData("MainWindow.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
+    [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]

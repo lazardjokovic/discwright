@@ -97,6 +97,12 @@ MainWindow.xaml: WorryFigures
 NotWhereItWasLeft.xaml: FindIt
 NotWhereItWasLeft.xaml: GamesNotFound
 NotWhereItWasLeft.xaml: LeaveItOff
+LooksThatComeWithIt.xaml: Choices
+LooksThatComeWithIt.xaml: Headline
+LooksThatComeWithIt.xaml: LooksThatComeWithIt
+LooksThatComeWithIt.xaml: NoneOfThem
+LooksThatComeWithIt.xaml: UseOnlyItsBorder
+LooksThatComeWithIt.xaml: UseThisLook
 NotWhereItWasLeft.xaml: NotFoundName
 NotWhereItWasLeft.xaml: PutAsideWhatDidNotComeBack
 NotWhereItWasLeft.xaml: TheGamesNotFound
@@ -174,6 +180,7 @@ WhatElseGoesOnIt.xaml: ThePressSound
 WhatElseGoesOnIt.xaml: TheSampleButton
 WhatElseGoesOnIt.xaml: TheSampleHeading
 WhatElseGoesOnIt.xaml: UseALook
+WhatElseGoesOnIt.xaml: UseALookThatComesWithIt
 WhatElseGoesOnIt.xaml: WhatArrangingTookOver
 WhatElseGoesOnIt.xaml: WhatBecameOfTheLook
 WhatElseGoesOnIt.xaml: WhatElseGoesOnIt
