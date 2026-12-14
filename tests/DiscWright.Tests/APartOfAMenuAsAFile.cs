@@ -341,7 +341,8 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"format": 2, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 3, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 2.5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""{"format": "soon", "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""[1, 2]""", "That file is not a part of a menu or a template.")]
     [InlineData("""12""", "That file is not a part of a menu or a template.")]
@@ -586,6 +587,65 @@ public sealed class APartOfAMenuAsAFile : IDisposable
                 .Replace(@"D:\\other\\b.png", @"E:\\shared\\stone\\b-2.png", StringComparison.Ordinal)
                 .Replace(@"C:\\x\\", @"E:\\shared\\stone\\", StringComparison.Ordinal),
             cameBack);
+    }
+
+    // -------------------------------------------- a file says when it is newer
+
+    [Theory]
+    [InlineData("{}", "1")]
+    [InlineData("null", "1")]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 }, list: { left: 20, top: 90, width: 180, height: 200 } }", "1")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40 }] }", "1")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40, opacity: 100, turned: 0, flipAcross: false, flipDown: false }] }", "1")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 0, top: 0, width: 760, height: 480 }] }", "1")]
+    [InlineData("{ bar: { left: 700, top: 96, height: 300 } }", "2")]
+    [InlineData("{ line: { left: 20, top: 420, width: 300 } }", "2")]
+    [InlineData("{ listOfAGame: { left: 20, top: 90, width: 180, height: 100 } }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40, opacity: 60 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40, turned: 90 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40, flipAcross: true }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40, flipDown: true }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: -1, top: 100, width: 60, height: 40 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: -1, width: 60, height: 40 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 701, top: 100, width: 60, height: 40 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 441, width: 60, height: 40 }] }", "2")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40 }, { file: 'b.png', left: 1, top: 1, width: 9, height: 9, turned: 15 }] }", "2")]
+    public void A_design_needs_the_newer_format_only_for_what_2_1_0_did_not_know(string design, string format)
+    {
+        // The same rule as MenuDesign.TheFormatItNeeds, case for case.
+        Assert.Equal(format, Ask("String(theFormatADesignNeeds(" + design + "))"));
+    }
+
+    [Theory]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 } }", "template", "1")]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 }, bar: { left: 700, top: 96, height: 300, width: 12 } }", "template", "2")]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 }, bar: { left: 700, top: 96, height: 300, width: 12 } }", "panel", "2")]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 }, line: { left: 20, top: 420, width: 300 } }", "panel", "2")]
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 }, bar: { left: 700, top: 96, height: 300, width: 12 }, border: 'C:\\\\art\\\\b.png' }", "border", "1")]
+    [InlineData("{ pictures: [{ file: 'C:\\\\art\\\\a.png', left: 100, top: 100, width: 60, height: 40, turned: 90 }] }", "picture", "2")]
+    [InlineData("{ pictures: [{ file: 'C:\\\\art\\\\a.png', left: 100, top: 100, width: 60, height: 40 }] }", "picture", "1")]
+    public void A_part_kept_as_a_file_says_2_only_when_that_part_needs_it(string design, string kind, string format)
+    {
+        // A border kept out of a menu with a moved bar is still a file 2.1.0
+        // opens: the bar is not in it.
+        Assert.Equal(format, Ask("String(whatAFileSays(aPartToKeep(" + design + ", '" + kind + "', 0).text).format)"));
+    }
+
+    [Fact]
+    public void The_design_the_page_saves_says_which_it_needs()
+    {
+        Assert.Equal("1", Ask("String(whatAFileSays(theDesignWritten({ panel: { left: 10, top: 10, width: 200, height: 300 } })).format)"));
+        Assert.Equal("2", Ask("String(whatAFileSays(theDesignWritten({ bar: { left: 700, top: 96, height: 300, width: 12 } })).format)"));
+    }
+
+    [Fact]
+    public void A_file_that_says_2_is_used_with_what_it_holds()
+    {
+        Assert.Equal(
+            "undefined 700,96",
+            AskOfAFile(
+                """{"format": 2, "kind": "panel", "panel": {"left": 10, "top": 10, "width": 200, "height": 300}, "bar": {"left": 700, "top": 96, "height": 300, "width": 12}}""",
+                "(function () { var G = aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p'); return String(G.refused) + ' ' + (G.design && G.design.bar ? G.design.bar.left + ',' + G.design.bar.top : 'no bar'); }())"));
     }
 
     // ------------------------------------------------------------------ helpers

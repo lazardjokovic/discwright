@@ -39,8 +39,8 @@ public static class ATemplateFile
     /// <summary>What the arranging page calls a template's file when it keeps one.</summary>
     public const string FileName = "template.json";
 
-    /// <summary>The newest way of writing a template this app knows.</summary>
-    public const int Format = 1;
+    /// <summary>The newest way of writing a template this app knows. See <see cref="MenuDesign.TheFormatItNeeds"/>.</summary>
+    public const int Format = MenuDesign.TheNewestFormat;
 
     /// <summary>The most a template's picture may weigh, as the page's MOST_A_PARTS_PICTURE_WEIGHS.</summary>
     public const long MostAPictureWeighs = 20L * 1024 * 1024;

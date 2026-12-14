@@ -250,6 +250,43 @@ public sealed record MenuDesign(
     /// <summary>The largest, which still leaves the menu room for the rest. The page's HEADING_LARGEST.</summary>
     public const int HeadingLargest = 64;
 
+    /// <summary>The newest way of writing a design this app knows.</summary>
+    public const int TheNewestFormat = 2;
+
+    /// <summary>
+    /// Which way of writing this design needs: 1 when everything in it was
+    /// known to 2.1.0, 2 when something in it came after.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// <strong>A look that 2.1.0 would have shown wrong must be one it
+    /// refuses.</strong> A reader takes what it knows from a design and leaves
+    /// the rest, which is right for a design somebody's own app wrote. For a
+    /// look or a template handed to somebody else it meant 2.1.0 opened one
+    /// made here without a word and drew it without its moved bar, with its
+    /// turned picture upright. It already says "made by a newer DiscWright"
+    /// about a format above its own, so the file only has to say 2.
+    /// </para>
+    /// <para>
+    /// <strong>Only when it has to.</strong> A design with none of this is
+    /// still written as 1, so most looks made here still open there.
+    /// </para>
+    /// <para>
+    /// What came after 2.1.0: the disc's message with a place of its own, the
+    /// list with a place of its own on a game's screen, the list's bar as a
+    /// part, and a picture turned, flipped, see-through or hanging off the
+    /// menu's edge, where 2.1.0 pulled it back inside. The page's
+    /// theFormatADesignNeeds is the same rule.
+    /// </para>
+    /// </remarks>
+    public int TheFormatItNeeds =>
+        Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
+
+    private static bool CameAfterTheFirst(DesignPicture picture) =>
+        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
+            || picture.Left < 0 || picture.Top < 0
+            || picture.Left + picture.Width > StageWidth || picture.Top + picture.Height > StageHeight;
+
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
 
@@ -758,7 +795,7 @@ public sealed record MenuDesign(
     public void WriteTo(Utf8JsonWriter writing)
     {
         writing.WriteStartObject();
-        writing.WriteNumber("format", 1);
+        writing.WriteNumber("format", TheFormatItNeeds);
 
         if (Border is not null)
         {

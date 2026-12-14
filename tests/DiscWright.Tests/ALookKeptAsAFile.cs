@@ -138,7 +138,102 @@ public sealed class ALookKeptAsAFile
     [Fact]
     public void One_written_by_a_newer_DiscWright_is_left_to_it()
     {
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 2, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 3, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 2.5, "kind": "look"}""").Headline);
+    }
+
+    // ------------------------------------------- a look says when it is newer
+
+    private static readonly DesignPicture APicture = new(@"C:\x\p.png", 100, 100, 60, 40);
+
+    /// <summary>Designs 2.1.0 knew all of, and designs it did not.</summary>
+    public static TheoryData<string, int> WhatADesignNeeds => new()
+    {
+        { "none", 1 },
+        { "a panel", 1 },
+        { "a picture", 1 },
+        { "a picture at the menu's very edge", 1 },
+        { "the list's bar", 2 },
+        { "the disc's message", 2 },
+        { "the list on a game's screen", 2 },
+        { "a see-through picture", 2 },
+        { "a turned picture", 2 },
+        { "a picture flipped across", 2 },
+        { "a picture flipped down", 2 },
+        { "a picture off the left", 2 },
+        { "a picture off the top", 2 },
+        { "a picture off the right", 2 },
+        { "a picture off the bottom", 2 },
+        { "the second picture turned", 2 },
+    };
+
+    private static MenuDesign? TheDesignCalled(string what) => what switch
+    {
+        "none" => null,
+        "a panel" => new MenuDesign(Panel: new DesignPanel(10, 10, 200, 300), List: new DesignList(20, 90, 180, 200)),
+        "a picture" => new MenuDesign(Pictures: [APicture]),
+        "a picture at the menu's very edge" => new MenuDesign(Pictures: [APicture with { Left = 0, Top = 0, Width = MenuDesign.StageWidth, Height = MenuDesign.StageHeight }]),
+        "the list's bar" => new MenuDesign(Bar: new DesignBar(700, 96, 300)),
+        "the disc's message" => new MenuDesign(Line: new DesignLine(20, 420, 300)),
+        "the list on a game's screen" => new MenuDesign(List: new DesignList(20, 90, 180, 200), ListOfAGame: new DesignList(20, 90, 180, 100)),
+        "a see-through picture" => new MenuDesign(Pictures: [APicture with { Opacity = 60 }]),
+        "a turned picture" => new MenuDesign(Pictures: [APicture with { Turned = 90 }]),
+        "a picture flipped across" => new MenuDesign(Pictures: [APicture with { FlipAcross = true }]),
+        "a picture flipped down" => new MenuDesign(Pictures: [APicture with { FlipDown = true }]),
+        "a picture off the left" => new MenuDesign(Pictures: [APicture with { Left = -1 }]),
+        "a picture off the top" => new MenuDesign(Pictures: [APicture with { Top = -1 }]),
+        "a picture off the right" => new MenuDesign(Pictures: [APicture with { Left = MenuDesign.StageWidth - 59 }]),
+        "a picture off the bottom" => new MenuDesign(Pictures: [APicture with { Top = MenuDesign.StageHeight - 39 }]),
+        "the second picture turned" => new MenuDesign(Pictures: [APicture, APicture with { Turned = 15 }]),
+        _ => throw new ArgumentOutOfRangeException(nameof(what)),
+    };
+
+    [Theory]
+    [MemberData(nameof(WhatADesignNeeds))]
+    public void A_look_says_2_only_when_its_arrangement_has_something_2_1_0_did_not_know(string what, int format)
+    {
+        // 2.1.0 took what it knew from a look and left the rest without a
+        // word: a look made here opened there with its moved bar gone and its
+        // turned picture upright. It refuses a format above its own by name,
+        // so the look says 2, and only when it must, so the rest still open.
+        MenuDesign? design = TheDesignCalled(what);
+
+        Assert.Equal(format, design?.TheFormatItNeeds ?? 1);
+
+        (string text, _) = ALookFile.Write(new AKeptLook(SomeLook, design));
+        using System.Text.Json.JsonDocument written = System.Text.Json.JsonDocument.Parse(text);
+
+        Assert.Equal(format, written.RootElement.GetProperty("format").GetInt32());
+
+        if (design is not null)
+        {
+            // And the arrangement inside says the same, for the reader that
+            // is handed that part alone.
+            Assert.Equal(format, written.RootElement.GetProperty("design").GetProperty("format").GetInt32());
+
+            // As does the arrangement written by itself, which is what a
+            // saved project and the arranging page are handed.
+            using System.Text.Json.JsonDocument alone = System.Text.Json.JsonDocument.Parse(design.Written());
+
+            Assert.Equal(format, alone.RootElement.GetProperty("format").GetInt32());
+        }
+    }
+
+    [Fact]
+    public void A_look_that_says_2_is_read_here_with_everything_in_it()
+    {
+        MenuDesign design = new(
+            List: new DesignList(20, 90, 180, 200),
+            Line: new DesignLine(20, 420, 300),
+            ListOfAGame: new DesignList(20, 90, 180, 100),
+            Bar: new DesignBar(700, 96, 300, 12, "#102030", "#405060", true));
+
+        AKeptLook back = Read(ALookFile.Write(new AKeptLook(SomeLook, design)).Text);
+
+        Assert.Equal(design.Line, back.Design?.Line);
+        Assert.Equal(design.ListOfAGame, back.Design?.ListOfAGame);
+        Assert.Equal(design.Bar, back.Design?.Bar);
+        Assert.Equal(2, ALookFile.Format);
     }
 
     public static TheoryData<string> NamesThatGoSomewhere =>
