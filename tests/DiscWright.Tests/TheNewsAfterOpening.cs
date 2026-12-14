@@ -312,7 +312,284 @@ public class TheNewsAfterOpening : IDisposable
         Assert.Empty(screen.AsAProject().NotFound);
     }
 
+    // ------------------------------- what has gone, of a game that came back
+
+    [Fact]
+    public void A_save_still_names_a_manual_an_extra_and_an_add_on_that_were_not_there_and_they_come_back_later()
+    {
+        // The line used to end "Saving before then leaves it out of the
+        // file", and it did: a manual on a drive unplugged for an afternoon
+        // was out of the project for good at the next save.
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        // Not on the disc: they are not there to put on it.
+        Assert.Empty(screen.AsAProject().Games[0].OwnOrNone);
+        Assert.Empty(screen.AsAProject().AddOnsOrNone);
+
+        screen.Saving.SaveItForLater();
+        string json = AsSaved(builder, screen);
+
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value;
+        Assert.Equal(
+            [(TheManual, GameExtraKind.Manual), (TheArt, GameExtraKind.Extra)],
+            written.Entries[0].OwnOrNone.Select(own => (own.Path, own.Kind)));
+        ProjectEntry patch = Assert.Single(written.Entries, each => each.IsAnAddOn);
+        Assert.Equal(ThePatch, patch.Installer);
+        Assert.Equal(0, patch.BelongsTo);
+
+        // Opened while they are still gone, and saved again: still named.
+        (MakeADisc again, ABuilderThatDoesNothing second) = TheScreenOnThisDisk();
+        again.OpenThis(ReopenAProject.From(written, Reader, Disk, SizeOf));
+        again.OutputFolder = Path.Combine(_root, "out");
+        again.Saving.SaveItForLater();
+        json = AsSaved(second, again);
+
+        // And they are put back, and the project opened once more.
+        PutThemBack();
+
+        Reopened later = ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value, Reader, Disk, SizeOf);
+
+        Assert.True(later.WholeAgain);
+        Assert.Empty(later.Kept);
+        Assert.Equal([TheManual, TheArt], later.Project.Games[0].OwnOrNone.Select(own => own.Path));
+        Assert.Equal(ThePatch, Assert.Single(later.Project.AddOnsOrNone).Path);
+    }
+
+    [Fact]
+    public void The_line_says_a_save_keeps_them_and_no_longer_that_it_leaves_them_out()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+
+        Assert.Contains("3 things this project points at are not where it left them", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.EndsWith(
+            "Saving keeps them in the project, and opening the project again once they are back brings them back.",
+            screen.Reopening.WhatDidNotComeBack,
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("leaves", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.True(screen.Reopening.AnyKept);
+    }
+
+    [Fact]
+    public void Of_one_thing_kept_the_line_speaks_in_the_singular()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        Directory.CreateDirectory(TheArt);
+        Directory.CreateDirectory(Path.GetDirectoryName(ThePatch)!);
+        File.WriteAllText(ThePatch, "a patch");
+
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+
+        Assert.EndsWith(
+            TheManual + ". Saving keeps it in the project, and opening the project again once it is back brings it back.",
+            screen.Reopening.WhatDidNotComeBack,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void What_a_save_cannot_keep_is_still_said_to_be_left_out()
+    {
+        // Something gone that nothing was kept for is still told the truth,
+        // which for it is the old one.
+        MakeADisc screen = TheScreen();
+
+        screen.OpenThis(Opened(gone: [@"C:\games\one"]));
+
+        Assert.EndsWith("Saving before then leaves it out of the file.", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.False(screen.Reopening.AnyKept);
+
+        // And with a folder that could not be read beside things kept, both
+        // are said.
+        (MakeADisc mixed, _) = TheScreenOnThisDisk();
+        Reopened back = AProjectWithThingsThatHaveGone();
+        mixed.OpenThis(back with { Trouble = [Refusals.SomethingNobodyExpected("reading the folder", "its installer is gone")] });
+
+        Assert.Contains("Saving keeps the manuals, extras and add-ons among them in the project", mixed.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.EndsWith("The rest a save leaves out.", mixed.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Leave_them_off_stops_the_save_naming_them_and_takes_the_line_down()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        List<string> told = [];
+        PropertyChangedEventHandler heard = (_, moved) => told.Add(moved.PropertyName!);
+        screen.Reopening.PropertyChanged += heard;
+
+        screen.Reopening.LeaveTheRestOff();
+
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
+        Assert.False(screen.Reopening.AnyKept);
+        Assert.Contains(nameof(WhatOpeningFound.AnyKept), told, StringComparer.Ordinal);
+        Assert.Contains(nameof(WhatOpeningFound.WhatDidNotComeBack), told, StringComparer.Ordinal);
+
+        screen.Saving.SaveItForLater();
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(AsSaved(builder, screen))).Value;
+
+        Assert.Empty(written.Entries[0].OwnOrNone);
+        Assert.DoesNotContain(written.Entries, each => each.IsAnAddOn);
+    }
+
+    [Fact]
+    public void Leave_them_off_leaves_a_folder_that_could_not_be_read_in_the_line()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        Reopened back = AProjectWithThingsThatHaveGone();
+        screen.OpenThis(back with { Trouble = [Refusals.SomethingNobodyExpected("reading the folder", "its installer is gone")] });
+
+        screen.Reopening.LeaveTheRestOff();
+
+        Assert.StartsWith("1 folder is still there but could not be read", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+        Assert.DoesNotContain(TheManual, screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void An_add_on_kept_follows_its_game_when_the_list_is_put_in_another_order()
+    {
+        // Held by its game's folder: by where the game sat, a patch would be
+        // written onto whichever game sits there now.
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        screen.Saving.SaveItForLater();
+
+        DiscProject turned = builder.Saved! with { Games = [.. builder.Saved!.Games.Reverse()] };
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(
+            AProjectFile.Read(TheProjectAsJson.Of(turned, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch))).Value;
+
+        Assert.Equal(["Another", "Still Here"], written.Entries.Where(each => !each.IsAnAddOn).Select(each => each.Name));
+        Assert.Equal(1, Assert.Single(written.Entries, each => each.IsAnAddOn).BelongsTo);
+        Assert.Empty(written.Entries[0].OwnOrNone);
+        Assert.Equal([TheManual, TheArt], written.Entries[1].OwnOrNone.Select(own => own.Path));
+    }
+
+    [Fact]
+    public void A_game_taken_off_the_list_takes_what_was_kept_for_it_along()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        screen.Saving.SaveItForLater();
+
+        DiscProject without = builder.Saved! with { Games = [builder.Saved!.Games[1]] };
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(
+            AProjectFile.Read(TheProjectAsJson.Of(without, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch))).Value;
+
+        ProjectEntry only = Assert.Single(written.Entries);
+        Assert.Equal("Another", only.Name);
+        Assert.Empty(only.OwnOrNone);
+    }
+
+    [Fact]
+    public void One_added_again_by_hand_is_not_written_twice()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        screen.Saving.SaveItForLater();
+        DiscProject saved = builder.Saved!;
+
+        DiscProject addedAgain = saved with
+        {
+            Games = [saved.Games[0] with { Own = [new GameExtra(TheManual.ToUpperInvariant(), GameExtraKind.Manual)] }, saved.Games[1]],
+            AddOns = [new AddOn(0, ThePatch.ToUpperInvariant(), "Patch", 7)]
+        };
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(
+            AProjectFile.Read(TheProjectAsJson.Of(addedAgain, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch))).Value;
+
+        Assert.Equal([TheManual.ToUpperInvariant(), TheArt], written.Entries[0].OwnOrNone.Select(own => own.Path));
+        Assert.Equal(ThePatch.ToUpperInvariant(), Assert.Single(written.Entries, each => each.IsAnAddOn).Installer);
+    }
+
+    [Fact]
+    public void What_a_game_found_again_did_not_have_beside_it_is_kept_for_the_save_too()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
+        screen.Saving.SaveItForLater();
+
+        OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(AsSaved(builder, screen))).Value;
+
+        Assert.Equal(Path.Combine(now, "manual.pdf"), Assert.Single(written.Entries[1].OwnOrNone).Path);
+        ProjectEntry patch = Assert.Single(written.Entries, each => each.IsAnAddOn);
+        Assert.Equal(Path.Combine(now, "patch_moved_game_1_to_2.exe"), patch.Installer);
+        Assert.Equal(1, patch.BelongsTo);
+        Assert.Contains("Saving keeps them in the project", screen.Reopening.WhatDidNotComeBack, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Starting_a_new_disc_or_opening_another_project_forgets_what_was_kept()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        Assert.Equal(3, screen.AsAProject().Kept.Count);
+
+        screen.OpenThis(Opened());
+        Assert.Empty(screen.AsAProject().Kept);
+
+        screen.OpenThis(AProjectWithThingsThatHaveGone());
+        screen.StartAgain();
+
+        Assert.Empty(screen.AsAProject().Kept);
+        Assert.False(screen.Reopening.AnyKept);
+    }
+
     // ------------------------------------------------------------- helpers
+
+    private string Another => Path.Combine(_root, "Another");
+
+    private string TheManual => Path.Combine(_root, "kept apart", "manual.pdf");
+
+    private string TheArt => Path.Combine(_root, "kept apart", "art");
+
+    private string ThePatch => Path.Combine(_root, "patches", "patch_still_here_1_to_2.exe");
+
+    /// <summary>
+    /// Two games that are there. The first names a manual, a folder of
+    /// extras and a patch, all kept outside its folder and none of them
+    /// there, unless a test made them first.
+    /// </summary>
+    private Reopened AProjectWithThingsThatHaveGone()
+    {
+        AGameFolder(Here, "setup_still_here.exe");
+        AGameFolder(Another, "setup_another.exe");
+
+        string json = $$"""
+            {
+              "Label": "TWO GAMES",
+              "Games": [
+                { "Folder": {{Json(Here)}}, "GameName": "Still Here", "OwnManuals": [{{Json(TheManual)}}], "OwnExtras": [{{Json(TheArt)}}] },
+                { "Folder": {{Json(Another)}}, "GameName": "Another" },
+                { "Folder": {{Json(Path.GetDirectoryName(ThePatch)!)}}, "Kind": "AddOn", "Parent": 0, "Setup": {{Json(ThePatch)}} }
+              ]
+            }
+            """;
+
+        return ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value, Reader, Disk, SizeOf);
+    }
+
+    private void PutThemBack()
+    {
+        Directory.CreateDirectory(TheArt);
+        File.WriteAllText(Path.Combine(TheArt, "poster.png"), "a poster");
+        File.WriteAllText(TheManual, "a manual");
+        Directory.CreateDirectory(Path.GetDirectoryName(ThePatch)!);
+        File.WriteAllText(ThePatch, "a patch");
+    }
+
+    private static string AsSaved(ABuilderThatDoesNothing builder, MakeADisc screen) =>
+        TheProjectAsJson.Of(builder.Saved!, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch);
 
     private string Here => Path.Combine(_root, "Still Here");
 

@@ -68,6 +68,14 @@ public partial class NotWhereItWasLeft : UserControl
         }
     }
 
+    private void LeaveTheRestOff(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MakeADisc screen)
+        {
+            screen.Reopening.LeaveTheRestOff();
+        }
+    }
+
     private void LeaveItOff(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { DataContext: AGameNotFound missing } && DataContext is MakeADisc screen)

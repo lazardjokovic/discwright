@@ -1579,7 +1579,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 && MusicAndExtras.MoveSound is null && MusicAndExtras.PressSound is null
                 ? null
                 : new DiscExtras(MusicAndExtras.Manual, MusicAndExtras.ExtrasFolder, OnIt.Loose, MusicAndExtras.Music, MusicAndExtras.MoveSound, MusicAndExtras.PressSound),
-            AddOns: OnIt.AddOns) { NotFound = [.. Reopening.NotFound] };
+            AddOns: OnIt.AddOns) { NotFound = [.. Reopening.NotFound], Kept = [.. Reopening.Kept] };
 
     /// <summary>
     /// Fills the window in from a disc that was made before.

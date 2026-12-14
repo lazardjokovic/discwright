@@ -101,6 +101,7 @@ MainWindow.xaml: WorryFigures
 NotWhereItWasLeft.xaml: FindIt
 NotWhereItWasLeft.xaml: GamesNotFound
 NotWhereItWasLeft.xaml: LeaveItOff
+NotWhereItWasLeft.xaml: LeaveTheRestOff
 LooksThatComeWithIt.xaml: Choices
 LooksThatComeWithIt.xaml: Headline
 LooksThatComeWithIt.xaml: LooksThatComeWithIt

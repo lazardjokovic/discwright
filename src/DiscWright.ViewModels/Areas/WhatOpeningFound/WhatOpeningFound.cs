@@ -20,8 +20,10 @@ namespace DiscWright.ViewModels.Areas;
 /// </para>
 /// <para>
 /// <strong>What it owns.</strong> The games not found, finding one again or
-/// leaving it off, the refusal to build while any are left, and the line
-/// about the rest of what did not come back.
+/// leaving it off, the refusal to build while any are left, the line about
+/// the rest of what did not come back, and, since 14 December 2026, the
+/// manuals, extras and add-ons that have gone, kept for the save until
+/// somebody leaves them off.
 /// </para>
 /// <para>
 /// <strong>What it reads.</strong> What opening the project found, handed to
@@ -56,6 +58,12 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
     /// <summary>What belonged to a game found again and was not beside it.</summary>
     private readonly List<string> _stillGone = [];
+
+    /// <summary>What has gone and is kept for the save, of games on the list.</summary>
+    private readonly List<KeptThoughGone> _kept = [];
+
+    /// <summary>What somebody chose to leave off, so the line stops naming it.</summary>
+    private readonly HashSet<string> _leftOff = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Reopening, handed the games on the disc and what it reads them with.</summary>
     /// <param name="onIt">The games on the disc, which a game found again joins.</param>
@@ -106,6 +114,20 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     public bool AnyNotFound => NotFound.Count > 0;
 
     /// <summary>
+    /// The manuals, extras and add-ons the last opened project named and did
+    /// not find, of games it did, for a save to write back.
+    /// </summary>
+    /// <remarks>
+    /// Before 14 December 2026 these were only paths in the line, and a save
+    /// wrote the project without them: a manual on a drive unplugged for an
+    /// afternoon was out of the project for good at the next save.
+    /// </remarks>
+    public IReadOnlyList<KeptThoughGone> Kept => _kept;
+
+    /// <summary>Whether a save is keeping anything that has gone, for Leave them off.</summary>
+    public bool AnyKept => _kept.Count > 0;
+
+    /// <summary>
     /// What the last opened project named that could not be brought back,
     /// apart from the games in red, or nothing.
     /// </summary>
@@ -130,6 +152,9 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     {
         _back = back;
         _stillGone.Clear();
+        _leftOff.Clear();
+        _kept.Clear();
+        _kept.AddRange(back.Kept);
         NotFound.Clear();
 
         foreach (AGameNotFound missing in back.NotFound)
@@ -145,6 +170,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     {
         _back = null;
         _stillGone.Clear();
+        _leftOff.Clear();
+        _kept.Clear();
         NotFound.Clear();
         WhatDidNotComeBack = null;
     }
@@ -153,6 +180,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WhatDidNotComeBack)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyNotFound)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyKept)));
         _said(nameof(WhatDidNotComeBack));
     }
 
@@ -181,6 +209,32 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         }
 
         AnswerTheRefusal(before);
+        SayItAgain();
+        _whatChanged();
+    }
+
+    /// <summary>
+    /// Stops keeping the manuals, extras and add-ons that have gone, so a
+    /// save no longer names them and the line no longer says them.
+    /// </summary>
+    /// <remarks>
+    /// Without it, a manual deleted on purpose would be named every time the
+    /// project is opened, for ever, with no way to say it was meant. The same
+    /// choice as Leave it off on a game in red.
+    /// </remarks>
+    public void LeaveTheRestOff()
+    {
+        if (_kept.Count == 0)
+        {
+            return;
+        }
+
+        foreach (KeptThoughGone each in _kept)
+        {
+            _leftOff.Add(each.Path);
+        }
+
+        _kept.Clear();
         SayItAgain();
         _whatChanged();
     }
@@ -244,6 +298,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
                 NotFound.Remove(missing);
                 _stillGone.AddRange(found.StillGone);
+                _kept.AddRange(found.Kept);
 
                 AnswerTheRefusal(before);
                 _arrived(found.Game);
@@ -280,12 +335,16 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// <summary>The line worked out again from what is still missing, and said.</summary>
     private void SayItAgain()
     {
-        WhatDidNotComeBack = _back is null ? null : TheNewsAbout(_back, _stillGone);
+        WhatDidNotComeBack = _back is null ? null : TheNewsAbout(_back, _stillGone, _kept, _leftOff);
         TellWhatDidNotComeBack();
     }
 
     /// <summary>The line about it, or nothing when all of it is in red or came back.</summary>
-    private static string? TheNewsAbout(Reopened back, IReadOnlyList<string> stillGone)
+    private static string? TheNewsAbout(
+        Reopened back,
+        IReadOnlyList<string> stillGone,
+        IReadOnlyList<KeptThoughGone> kept,
+        HashSet<string> leftOff)
     {
         // The games not found are rows of their own, red, with their add-ons,
         // and are not said twice. Every one of them, found or left off since:
@@ -294,7 +353,14 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             back.NotFound.SelectMany(each => (IEnumerable<string?>)[each.Folder, .. each.AddOns.Select(addOn => addOn.Installer)]).OfType<string>(),
             StringComparer.OrdinalIgnoreCase);
 
-        string[] gone = [.. back.Gone.Where(each => !inRed.Contains(each)), .. stillGone];
+        // Nor is what somebody left off: that was a choice too.
+        string[] gone = [.. new[] { back.Gone.Where(each => !inRed.Contains(each)), stillGone }
+            .SelectMany(each => each)
+            .Where(each => !leftOff.Contains(each))];
+
+        // How many of them a save writes back. Not all need be: an add-on of
+        // a folder that could not be read has no game on the list to go with.
+        int saved = gone.Count(each => kept.Any(one => string.Equals(one.Path, each, StringComparison.OrdinalIgnoreCase)));
 
         if (gone.Length == 0 && back.Trouble.Count == 0)
         {
@@ -322,9 +388,23 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
                     + string.Join("; ", back.Trouble.Select(each => each.Headline)) + ".");
         }
 
-        // True of these, unlike the games in red: a save writes what is on
-        // the window, and these are not on it.
-        said.Add("Putting it back and opening the project again brings it back. Saving before then leaves it out of the file.");
+        // What a save does with them, said of each kind as it is. The line
+        // said "Saving before then leaves it out of the file" of all of it
+        // until 14 December 2026, and it was true, which was the trouble.
+        if (saved > 0 && saved == gone.Length && back.Trouble.Count == 0)
+        {
+            said.Add(saved == 1
+                ? "Saving keeps it in the project, and opening the project again once it is back brings it back."
+                : "Saving keeps them in the project, and opening the project again once they are back brings them back.");
+        }
+        else if (saved > 0)
+        {
+            said.Add("Saving keeps the manuals, extras and add-ons among them in the project, and opening it again once they are back brings them back. The rest a save leaves out.");
+        }
+        else
+        {
+            said.Add("Putting it back and opening the project again brings it back. Saving before then leaves it out of the file.");
+        }
 
         return string.Join(" ", said);
     }

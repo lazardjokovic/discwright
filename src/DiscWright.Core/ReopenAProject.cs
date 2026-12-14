@@ -30,6 +30,10 @@ public static class ReopenAProject
         List<string> gone = [];
         List<Refusal> trouble = [];
 
+        // What belongs to a game that came back and was not there itself,
+        // kept so a save can write it back.
+        List<KeptThoughGone> stillNamed = [];
+
         // The games whose folders were not there, by the entry they were,
         // kept whole with their add-ons so a save can write them back.
         SortedDictionary<int, (ProjectEntry Game, List<ProjectEntry> AddOns)> notFound = [];
@@ -89,6 +93,7 @@ public static class ReopenAProject
                         else
                         {
                             gone.Add(each.Path);
+                            stillNamed.Add(new KeptThoughGone(found.Path, Own: each));
                         }
                     }
 
@@ -136,6 +141,7 @@ public static class ReopenAProject
             if (!files.FileExists(installer))
             {
                 gone.Add(installer);
+                stillNamed.Add(new KeptThoughGone(games[belongsTo].Path, AddOn: entry));
                 continue;
             }
 
@@ -206,7 +212,8 @@ public static class ReopenAProject
 
         return new Reopened(project, opened.Medium, opened.OutputFolder, gone, trouble)
         {
-            NotFound = [.. notFound.Values.Select(each => new AGameNotFound(each.Game, each.AddOns))]
+            NotFound = [.. notFound.Values.Select(each => new AGameNotFound(each.Game, each.AddOns))],
+            Kept = stillNamed
         };
     }
 
@@ -293,7 +300,7 @@ public static class ReopenAProject
         }
 
         return new Outcome<AGameFoundAgain>.Ok(
-            new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, back.Gone));
+            new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, back.Gone) { Kept = back.Kept });
     }
 
     private static bool Carries(AddOn addOn, string path) =>
@@ -319,6 +326,13 @@ public sealed record Reopened(
     /// <see cref="Gone"/> as well.
     /// </summary>
     public IReadOnlyList<AGameNotFound> NotFound { get; init; } = [];
+
+    /// <summary>
+    /// The manuals, extras and add-ons that were not there, of games that
+    /// were, kept so a save writes them back. Each one's path is in
+    /// <see cref="Gone"/> as well.
+    /// </summary>
+    public IReadOnlyList<KeptThoughGone> Kept { get; init; } = [];
 
     /// <summary>
     /// Whether there is anything to put on the window: a game that came back,
