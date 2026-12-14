@@ -158,8 +158,9 @@ public sealed class KeepingALook : INotifyPropertyChanged
     /// and checked as a stranger's is. Only its border: the border, the
     /// window cut to it and no window frame, and the small buttons where the
     /// border leaves them room. The panel goes where the border leaves it
-    /// room too, in the colour it had, unless somebody had placed it. The
-    /// background, the font, the colours and everything arranged stay.
+    /// room too, in the colour it had, and the disc's message with it,
+    /// unless somebody had placed it. The background, the font, the colours
+    /// and everything arranged stay.
     /// </remarks>
     public void UseOneThatComesWithIt(string file, string called, bool onlyItsBorder = false)
     {
@@ -187,6 +188,12 @@ public sealed class KeepingALook : INotifyPropertyChanged
             Panel = mine.Panel ?? (theirs.Panel is DesignPanel placed
                 ? new DesignPanel(placed.Left, placed.Top, placed.Width, placed.Height)
                 : null),
+
+            // And with the panel, where the disc's message goes: the panel
+            // the border leaves room for is too short to hold it under a
+            // game with an update, a manual and extras. See the looks' own
+            // test. Not when somebody placed either: then it is theirs.
+            Line = mine.Line ?? (mine.Panel is null ? theirs.Line : null),
         });
 
         WhatHappened = "Wearing the border of " + called + ". The rest of the menu is as it was.";
