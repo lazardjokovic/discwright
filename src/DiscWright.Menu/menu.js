@@ -1369,7 +1369,8 @@ function isSomethingToPress(node) {
 
         if (tag === "A" || tag === "BUTTON" || tag === "INPUT" || tag === "SELECT"
                 || wears.indexOf(" corner ") >= 0 || wears.indexOf(" btn ") >= 0
-                || String(node.id || "") === "shut" || String(node.id || "") === "tuck") {
+                || String(node.id || "") === "shut" || String(node.id || "") === "tuck"
+                || String(node.id || "") === "bar") {
             return true;
         }
 

@@ -446,7 +446,8 @@ public sealed class TheGridPartsLandOn : IDisposable
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
-        Assert.Equal(4, moving.Split("arranging.grid").Length - 1);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, BAR_NARROWEST, BAR_SHORTEST, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
+        Assert.Equal(5, moving.Split("arranging.grid").Length - 1);
 
         // Alt is still what frees a part from every pull, the grid's too.
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
@@ -523,14 +524,14 @@ public sealed class TheGridPartsLandOn : IDisposable
         string home = Between(Editor, "function edWhereItGoesBack(part) {", "\n}\n");
 
         Assert.Contains("home: handle ? null : edWhereItGoesBack(part),", pressed, StringComparison.Ordinal);
-        Assert.Contains("held.goesBack = !!held.home && part === held.part && !window.event.altKey && isNearWhereItCameFrom(box, held.home);", moved, StringComparison.Ordinal);
+        Assert.Contains("held.goesBack = !!held.home && part === held.part && !window.event.altKey\n            && isNearWhereItCameFrom(part === \"bar\" ? { left: held.box.left + dx, top: held.box.top + dy } : box, held.home);", moved, StringComparison.Ordinal);
         Assert.Contains("box = { left: held.home.left, top: held.home.top, width: held.home.width, height: held.home.height };", moved, StringComparison.Ordinal);
         Assert.Contains("Let go here and it goes back where it came from.", moved, StringComparison.Ordinal);
         Assert.Contains("if (held.goesBack) {\n            theDesign()[held.part] = null;", letGo, StringComparison.Ordinal);
         Assert.True(letGo.IndexOf("theDesign()[held.part] = null;", StringComparison.Ordinal) < letGo.IndexOf("edChanged(held.before);", StringComparison.Ordinal));
 
-        // Only the five that can be taken out of the panel, and each put back as it was.
-        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1 };", Editor, StringComparison.Ordinal);
+        // Only the five that can be taken out of the panel and the bar taken from beside the list, each put back as it was.
+        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1, bar: 1 };", Editor, StringComparison.Ordinal);
         Assert.Contains("design[part] = null;\n    wearTheDesign();\n    home = edBoxOfPart(part);\n    design[part] = was;\n    wearTheDesign();", home, StringComparison.Ordinal);
     }
 

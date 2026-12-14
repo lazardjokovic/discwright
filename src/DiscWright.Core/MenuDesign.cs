@@ -120,6 +120,32 @@ public sealed record DesignLine(int Left, int Top, int Width);
 /// </summary>
 public sealed record DesignList(int Left, int Top, int Width, int Height);
 
+/// <summary>
+/// A bar of the menu's own for a list that scrolls: where it stands, how
+/// long and how wide it is, and its two colours. With one, a list has no bar
+/// of Windows' beside it and this one moves whichever list is showing. The
+/// owner, 13 December 2026: the bar "should be fully customizable and be able
+/// to be moved anywhere".
+/// </summary>
+/// <param name="Track">The colour of what the slider runs in.</param>
+/// <param name="Face">The colour of the slider.</param>
+/// <param name="Round">Whether its ends are round.</param>
+public sealed record DesignBar(
+    int Left, int Top, int Height, int Width = DesignBar.AsWideAsItComes, string Track = "#060e11", string Face = "#1b2a30", bool Round = false)
+{
+    /// <summary>How wide a bar is when nobody said. The page's BAR_COMES.</summary>
+    public const int AsWideAsItComes = 12;
+
+    /// <summary>The narrowest a bar may be, which can still be taken hold of.</summary>
+    public const int Narrowest = 6;
+
+    /// <summary>The widest.</summary>
+    public const int Widest = 30;
+
+    /// <summary>The shortest, which still has room for a slider to move in.</summary>
+    public const int Shortest = 40;
+}
+
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
 /// <param name="File">Its file.</param>
 /// <param name="Left">Where its left edge is.</param>
@@ -200,7 +226,8 @@ public sealed record MenuDesign(
     int HeadingSize = 0,
     IReadOnlyDictionary<string, string>? Words = null,
     DesignLine? Line = null,
-    DesignList? ListOfAGame = null)
+    DesignList? ListOfAGame = null,
+    DesignBar? Bar = null)
 {
     /// <summary>
     /// The words on the menu's own buttons that may be changed, the page's
@@ -264,6 +291,7 @@ public sealed record MenuDesign(
         && Exit == other.Exit
         && Line == other.Line
         && ListOfAGame == other.ListOfAGame
+        && Bar == other.Bar
         && List == other.List
         && HeadingSize == other.HeadingSize
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -438,7 +466,29 @@ public sealed record MenuDesign(
 
             // A game's screen has a box of its own for the list only when
             // the list has one at all: design.js, the same.
-            List is null ? null : TidiedList(ListOfAGame));
+            List is null ? null : TidiedList(ListOfAGame),
+            TidiedBar());
+    }
+
+    /// <summary>The bar kept on the stage, no narrower or shorter than can be used, in colours of six figures.</summary>
+    private DesignBar? TidiedBar()
+    {
+        if (Bar is null)
+        {
+            return null;
+        }
+
+        int wide = Math.Clamp(Bar.Width, DesignBar.Narrowest, DesignBar.Widest);
+        int high = Math.Clamp(Bar.Height, DesignBar.Shortest, StageHeight);
+
+        return new DesignBar(
+            Math.Clamp(Bar.Left, 0, StageWidth - wide),
+            Math.Clamp(Bar.Top, 0, StageHeight - high),
+            high,
+            wide,
+            SolidColour.Tidied(Bar.Track) ?? "#060e11",
+            SolidColour.Tidied(Bar.Face) ?? "#1b2a30",
+            Bar.Round);
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -666,6 +716,11 @@ public sealed record MenuDesign(
                 : null,
             Part(root, "listOfAGame") is JsonElement g
                 ? new DesignList(Whole(g, "left", 0), Whole(g, "top", 0), Whole(g, "width", 196), Whole(g, "height", 200))
+                : null,
+            Part(root, "bar") is JsonElement r
+                ? new DesignBar(
+                    Whole(r, "left", 0), Whole(r, "top", 0), Whole(r, "height", 200), Whole(r, "width", DesignBar.AsWideAsItComes),
+                    Text(r, "track") ?? "#060e11", Text(r, "face") ?? "#1b2a30", Yes(r, "round"))
                 : null).Tidied().OrNothingWhenPlain();
     }
 
@@ -907,6 +962,24 @@ public sealed record MenuDesign(
             writing.WriteNumber("top", ListOfAGame.Top);
             writing.WriteNumber("width", ListOfAGame.Width);
             writing.WriteNumber("height", ListOfAGame.Height);
+            writing.WriteEndObject();
+        }
+
+        if (Bar is not null)
+        {
+            writing.WriteStartObject("bar");
+            writing.WriteNumber("left", Bar.Left);
+            writing.WriteNumber("top", Bar.Top);
+            writing.WriteNumber("height", Bar.Height);
+            writing.WriteNumber("width", Bar.Width);
+            writing.WriteString("track", Bar.Track);
+            writing.WriteString("face", Bar.Face);
+
+            if (Bar.Round)
+            {
+                writing.WriteBoolean("round", true);
+            }
+
             writing.WriteEndObject();
         }
 
