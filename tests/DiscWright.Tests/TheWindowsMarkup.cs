@@ -1997,6 +1997,32 @@ public class TheWindowsMarkup
     }
 
     [Fact]
+    public void What_has_gone_and_is_kept_can_be_left_off_from_under_the_line()
+    {
+        // A save keeps a manual that has gone, since 14 December 2026.
+        // Without a way to say it was meant to go, it would be named at
+        // every opening for ever.
+        XElement link = Assert.Single(
+            Markup("NotWhereItWasLeft.xaml").Descendants(Xaml + "Button"), each => IdOf(each) == "LeaveTheRestOff");
+
+        Assert.Equal("Leave them off", (string?)link.Attribute("Content"));
+        Assert.Equal("LeaveTheRestOff", (string?)link.Attribute("Click"));
+        Assert.Equal("{Binding Reopening.AnyKept, Converter={StaticResource WhenSo}}", (string?)link.Attribute("Visibility"));
+
+        // Not while a disc is being made, the same as the red rows.
+        Assert.Equal("{Binding NothingIsRunning}", (string?)link.Attribute("IsEnabled"));
+
+        // Under the line it is about, and gone with it when the line is put
+        // aside: outside the line's own row, which holds one button, the cross.
+        Assert.Equal("{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}", (string?)link.Parent!.Attribute("Visibility"));
+        XElement row = Assert.Single(link.ElementsBeforeSelf());
+        Assert.Contains(row.Elements(Xaml + "TextBlock"), each => IdOf(each) == "WhatDidNotComeBack");
+
+        string behind = File.ReadAllText(Repository.File("src", "DiscWright.App", "NotWhereItWasLeft.xaml.cs"));
+        Assert.Contains("screen.Reopening.LeaveTheRestOff();", behind, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void What_did_not_come_back_is_a_worry_line_that_stays_on_the_window()
     {
         // The news about a project that named more than came back,
@@ -2013,9 +2039,12 @@ public class TheWindowsMarkup
         Assert.Equal("{Binding Reopening.WhatDidNotComeBack}", (string?)news.Attribute("Text"));
         Assert.Equal("{DynamicResource WorryInk}", (string?)news.Attribute("Foreground"));
         Assert.Equal("Wrap", (string?)news.Attribute("TextWrapping"));
+        // One above its row since 14 December 2026, so Leave them off under
+        // the line goes with it when the line is put aside.
         Assert.Equal(
             "{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}",
-            (string?)news.Parent!.Attribute("Visibility"));
+            (string?)news.Parent!.Parent!.Attribute("Visibility"));
+        Assert.Null(news.Parent!.Attribute("Visibility"));
     }
 
     [Fact]

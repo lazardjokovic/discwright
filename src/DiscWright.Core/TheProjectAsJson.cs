@@ -111,15 +111,27 @@ public static class TheProjectAsJson
                 // The game's own manual and extras, since 2.0.4. Under new
                 // names rather than in Manual and Extras above, which v1
                 // read as one path each and would misread a list as.
+                // After each kind, the ones opening did not find, as the
+                // file had them, so a save does not lose a manual for being
+                // on a drive that was unplugged. See KeptThoughGone.
+                GameExtra[] itsOwn =
+                [
+                    .. game.OwnOrNone,
+                    .. project.Kept
+                        .Where(each => each.Own is not null && each.IsOf(game.Path))
+                        .Select(each => each.Own!)
+                        .Where(each => !game.OwnOrNone.Any(own => string.Equals(own.Path, each.Path, StringComparison.OrdinalIgnoreCase)))
+                ];
+
                 writing.WriteStartArray("OwnManuals");
-                foreach (GameExtra own in game.OwnOrNone.Where(own => own.Kind == GameExtraKind.Manual))
+                foreach (GameExtra own in itsOwn.Where(own => own.Kind == GameExtraKind.Manual))
                 {
                     writing.WriteStringValue(own.Path);
                 }
 
                 writing.WriteEndArray();
                 writing.WriteStartArray("OwnExtras");
-                foreach (GameExtra own in game.OwnOrNone.Where(own => own.Kind == GameExtraKind.Extra))
+                foreach (GameExtra own in itsOwn.Where(own => own.Kind == GameExtraKind.Extra))
                 {
                     writing.WriteStringValue(own.Path);
                 }
@@ -154,6 +166,26 @@ public static class TheProjectAsJson
                 writing.WriteNull("Manual");
                 writing.WriteNull("Extras");
                 writing.WriteEndObject();
+            }
+
+            // The add-ons opening did not find, of games it did, as the file
+            // had them and pointing at where their game sits now. One whose
+            // game has been taken off the list goes with it, and one added
+            // again by hand since is not written twice.
+            foreach (KeptThoughGone gone in project.Kept.Where(each => each.AddOn is not null))
+            {
+                int itsGame = -1;
+
+                for (int at = 0; at < project.Games.Count && itsGame < 0; at++)
+                {
+                    itsGame = gone.IsOf(project.Games[at].Path) ? at : -1;
+                }
+
+                if (itsGame >= 0 && !project.AddOnsOrNone.Any(addOn =>
+                    addOn.BelongsTo == itsGame && string.Equals(addOn.Path, gone.Path, StringComparison.OrdinalIgnoreCase)))
+                {
+                    WriteAsItWas(writing, gone.AddOn!, itsGame);
+                }
             }
 
             // And theirs, pointing at where each game not found sits above:

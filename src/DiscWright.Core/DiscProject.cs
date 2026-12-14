@@ -36,6 +36,13 @@ public sealed record DiscProject(
     /// </summary>
     public IReadOnlyList<AGameNotFound> NotFound { get; init; } = [];
 
+    /// <summary>
+    /// The manuals, extras and add-ons a project opened again names and did
+    /// not find, of games it did find, written back into its file as they
+    /// were. Never built: they are not there to build.
+    /// </summary>
+    public IReadOnlyList<KeptThoughGone> Kept { get; init; } = [];
+
     /// <summary>The add-ons, or none.</summary>
     public IReadOnlyList<AddOn> AddOnsOrNone => AddOns ?? [];
 

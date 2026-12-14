@@ -35,4 +35,8 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
 /// <param name="Game">The game, read from its new folder, under the name the file kept.</param>
 /// <param name="AddOns">Its add-ons that were found, each belonging to game 0.</param>
 /// <param name="StillGone">What belonged to it and was not found beside it.</param>
-public sealed record AGameFoundAgain(GameFolder Game, IReadOnlyList<AddOn> AddOns, IReadOnlyList<string> StillGone);
+public sealed record AGameFoundAgain(GameFolder Game, IReadOnlyList<AddOn> AddOns, IReadOnlyList<string> StillGone)
+{
+    /// <summary>What is still gone, as the file had it, so a save writes it back.</summary>
+    public IReadOnlyList<KeptThoughGone> Kept { get; init; } = [];
+}

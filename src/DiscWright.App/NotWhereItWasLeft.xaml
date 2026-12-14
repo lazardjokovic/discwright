@@ -69,19 +69,33 @@
             </StackPanel>
         </Border>
 
-        <DockPanel Margin="0,2,0,0"
-                   Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
-            <Button DockPanel.Dock="Right"
-                    Style="{StaticResource PutAside}"
-                    Tag="WhatDidNotComeBack"
-                    Click="PutTheNoticeAside"
-                    ToolTip="Hide this until it says something else"
-                    AutomationProperties.Name="Hide this until it says something else"
-                    AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
-            <TextBlock TextWrapping="Wrap"
-                       Foreground="{DynamicResource WorryInk}"
-                       Text="{Binding Reopening.WhatDidNotComeBack}"
-                       AutomationProperties.AutomationId="WhatDidNotComeBack" />
-        </DockPanel>
+        <StackPanel Margin="0,2,0,0"
+                    Visibility="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Style="{StaticResource PutAside}"
+                        Tag="WhatDidNotComeBack"
+                        Click="PutTheNoticeAside"
+                        ToolTip="Hide this until it says something else"
+                        AutomationProperties.Name="Hide this until it says something else"
+                        AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Reopening.WhatDidNotComeBack}"
+                           AutomationProperties.AutomationId="WhatDidNotComeBack" />
+            </DockPanel>
+            <!-- The way to say a manual that has gone was meant to go. A save
+                 keeps what has gone, since 14 December 2026, so without this
+                 it would be named at every opening for ever. -->
+            <Button HorizontalAlignment="Left"
+                    Margin="0,2,0,0"
+                    Content="Leave them off"
+                    Style="{StaticResource AsALink}"
+                    ToolTip="Stop keeping what has gone. Saving the project after this no longer names it."
+                    Visibility="{Binding Reopening.AnyKept, Converter={StaticResource WhenSo}}"
+                    IsEnabled="{Binding NothingIsRunning}"
+                    Click="LeaveTheRestOff"
+                    AutomationProperties.AutomationId="LeaveTheRestOff" />
+        </StackPanel>
     </StackPanel>
 </UserControl>
