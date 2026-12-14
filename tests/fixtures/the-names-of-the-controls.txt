@@ -9,6 +9,10 @@
 # Moving a control to another file of the same window keeps its line. Renaming
 # one is a change to every script that finds it: search them before changing
 # a line here.
+LookingThrough.xaml: Headline
+LookingThrough.xaml: HowFar
+LookingThrough.xaml: LookingThrough
+LookingThrough.xaml: StopLooking
 MainWindow.xaml: ADiscForEachGame
 MainWindow.xaml: APatchWithNothingToPatch
 MainWindow.xaml: AboutTheDiscInTheDrive

@@ -54,10 +54,25 @@ public class TheGamesInsideAFolder
     }
 
     [Fact]
-    public void Does_not_go_down_for_ever()
+    public void Finds_one_however_deep_it_is()
     {
-        // Pointing at a drive should not walk the drive.
-        Assert.Empty(GamesInside.Of(AFolderOf(@"a\b\c\d\setup_buried.exe")));
+        // Until 14 December 2026 four folders down was too deep, "so that
+        // pointing at a drive does not walk it". It never saved the walk,
+        // which is over before this is asked, and it left a game out without
+        // a word. The owner: with a count and a Stop, no limit is needed.
+        Assert.Equal([@"a\b\c\d"], GamesInside.Of(AFolderOf(@"a\b\c\d\setup_buried.exe")));
+
+        Assert.Equal(
+            ["near", @"a\b\c\d\e\f\g\far"],
+            GamesInside.Of(AFolderOf(@"a\b\c\d\e\f\g\far\setup_far.exe", @"near\setup_near.exe")));
+    }
+
+    [Fact]
+    public void A_folder_inside_a_game_is_still_part_of_that_game_however_deep()
+    {
+        Assert.Equal(
+            [@"a\b\c\d"],
+            GamesInside.Of(AFolderOf(@"a\b\c\d\setup_buried.exe", @"a\b\c\d\redist\more\setup_runtime.exe")));
     }
 
     [Fact]

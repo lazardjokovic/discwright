@@ -5,7 +5,7 @@ namespace DiscWright.Platform;
 /// <summary>
 /// Reads folders off the real disk.
 /// </summary>
-public sealed class WindowsFileSystem : IFileSystem
+public sealed class WindowsFileSystem : IFileSystem, IListAFolderWhileSomebodyWaits
 {
     public bool FolderExists(string path) => Directory.Exists(path);
 
@@ -58,9 +58,14 @@ public sealed class WindowsFileSystem : IFileSystem
     public FolderListing List(string path) => Walk(path, goingDown: true);
 
     /// <inheritdoc />
+    public FolderListing List(string path, Action<int> filesSoFar, CancellationToken whenToStop) =>
+        Walk(path, goingDown: true, filesSoFar, whenToStop);
+
+    /// <inheritdoc />
     public FolderListing ListHere(string path) => Walk(path, goingDown: false);
 
-    private static FolderListing Walk(string path, bool goingDown)
+    private static FolderListing Walk(
+        string path, bool goingDown, Action<int>? filesSoFar = null, CancellationToken stop = default)
     {
         // NOT trimmed of its trailing separator. A drive root trimmed to "E:"
         // is not the root of E: at all, it is "wherever the process last was on
@@ -96,6 +101,10 @@ public sealed class WindowsFileSystem : IFileSystem
 
         foreach (string file in Directory.EnumerateFiles(root, "*", howToWalk))
         {
+            // Asked before every file, so a drive somebody pointed at by
+            // mistake is let go of at once and not when it has been walked.
+            stop.ThrowIfCancellationRequested();
+
             long bytes;
 
             try
@@ -116,6 +125,7 @@ public sealed class WindowsFileSystem : IFileSystem
             // Worked out rather than sliced, because the length of the root
             // is not the same as where the name starts.
             found.Add(new ListedFile(Path.GetRelativePath(root, file), bytes));
+            filesSoFar?.Invoke(found.Count);
         }
 
         // Reported without its trailing separator, which is what the rest of
