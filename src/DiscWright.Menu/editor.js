@@ -533,6 +533,39 @@ function written(value, indent) {
     return parts.length === 0 ? "{}" : "{\n" + parts.join(",\n") + "\n" + indent + "}";
 }
 
+// Which way of writing a design needs: 1 when everything in it was known to
+// 2.1.0, and 2 when something came after. A reader takes what it knows and
+// leaves the rest, so 2.1.0 opened a template made here without a word and
+// drew it without its moved bar, with its turned picture upright. It refuses
+// a format above its own by name, so the file only has to say 2, and says it
+// only when it must. MenuDesign.TheFormatItNeeds is the same rule.
+//
+// What came after 2.1.0: the disc's message with a place of its own, the
+// list's own place on a game's screen, the list's bar as a part, and a
+// picture turned, flipped, see-through or hanging off the menu's edge.
+var THE_NEWEST_FORMAT = 2;
+
+function theFormatADesignNeeds(says) {
+    var at, picture, pictures = says && says.pictures ? says.pictures : [];
+
+    if (says && (says.line || says.listOfAGame || says.bar)) {
+        return THE_NEWEST_FORMAT;
+    }
+
+    for (at = 0; at < pictures.length; at++) {
+        picture = pictures[at] || {};
+
+        if ((picture.opacity !== undefined && Number(picture.opacity) !== 100) || Number(picture.turned) > 0 || Number(picture.turned) < 0
+            || picture.flipAcross === true || picture.flipDown === true
+            || picture.left < 0 || picture.top < 0
+            || picture.left + picture.width > STAGE_WIDE || picture.top + picture.height > STAGE_HIGH) {
+            return THE_NEWEST_FORMAT;
+        }
+    }
+
+    return 1;
+}
+
 // A design as its file holds it. Only what somebody arranged: a part left as
 // the menu comes is not written, so a menu nobody touched is a file that
 // says nothing and a disc drawn as it always was.
@@ -563,6 +596,8 @@ function theDesignWritten(design) {
     // background's own framing, the one setting Artwork, music and extras
     // shows as well. See TheBackgroundWhole.FramedIn.
     if (tidy.backgroundKept) { kept.backgroundKept = theBackgroundKeptOf(tidy.backgroundKept); }
+
+    kept.format = theFormatADesignNeeds(kept);
 
     return written(kept, "");
 }
@@ -865,6 +900,8 @@ function aPartToKeep(design, kind, at) {
         }
     }
 
+    says.format = theFormatADesignNeeds(says);
+
     return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
 }
 
@@ -892,7 +929,7 @@ function aDesignWithAPart(design, said, folder) {
         return { refused: "That file is not a part of a menu or a template." };
     }
 
-    if (said.format !== undefined && !(Number(said.format) <= 1)) {
+    if (said.format !== undefined && !(Number(said.format) <= THE_NEWEST_FORMAT)) {
         return { refused: "That was made by a newer DiscWright than this one." };
     }
 

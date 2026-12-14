@@ -59,8 +59,11 @@ public static class ALookFile
     /// <summary>The text inside, beside the pictures and the font.</summary>
     public const string TextName = "look.json";
 
-    /// <summary>The newest way of writing a look this app knows.</summary>
-    public const int Format = 1;
+    /// <summary>
+    /// The newest way of writing a look this app knows. A look says 2 only
+    /// when its arrangement needs it: see <see cref="MenuDesign.TheFormatItNeeds"/>.
+    /// </summary>
+    public const int Format = MenuDesign.TheNewestFormat;
 
     /// <summary>The most files a look holds: a template's pictures, a background and a font, with room to spare.</summary>
     public const int MostFiles = 64;
@@ -108,7 +111,7 @@ public static class ALookFile
         using (Utf8JsonWriter writing = new(text, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             writing.WriteStartObject();
-            writing.WriteNumber("format", Format);
+            writing.WriteNumber("format", kept.Design?.TheFormatItNeeds ?? 1);
             writing.WriteString("kind", "look");
 
             TheLookAsJson.Write(writing, kept.Look ?? MenuLook.Plain);
@@ -157,7 +160,7 @@ public static class ALookFile
                 using JsonDocument written = JsonDocument.Parse(inner.ToArray());
 
                 writing.WriteStartObject();
-                writing.WriteNumber("format", ATemplateFile.Format);
+                writing.WriteNumber("format", design.TheFormatItNeeds);
                 writing.WriteString("kind", "template");
 
                 foreach (JsonProperty each in written.RootElement.EnumerateObject())
