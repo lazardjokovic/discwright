@@ -20,8 +20,10 @@ namespace DiscWright.ViewModels.Areas;
 /// </para>
 /// <para>
 /// <strong>What it owns.</strong> The games not found, finding one again or
-/// leaving it off, the refusal to build while any are left, and the line
-/// about the rest of what did not come back.
+/// leaving it off, the refusal to build while any are left, the line about
+/// the rest of what did not come back, and, since 14 December 2026, the
+/// manuals, extras and add-ons that have gone, kept for the save until
+/// somebody leaves them off.
 /// </para>
 /// <para>
 /// <strong>What it reads.</strong> What opening the project found, handed to
