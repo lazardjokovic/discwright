@@ -175,8 +175,21 @@ public sealed partial class TheToolsInGroups : IDisposable
         // panel nor out of it say "as shown".
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
-        Assert.DoesNotContain("\"as it comes\"", Editor, StringComparison.Ordinal);
-        Assert.DoesNotContain("\"as they come\"", Editor, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"as it comes\"", Editor, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"as they come\"", Editor, StringComparison.OrdinalIgnoreCase);
+
+        // The buttons that put a part back said it too, and were missed the
+        // first time: seen on the test machine on 14 December 2026, on the
+        // small buttons' tools. Each is lit while its part is untouched, so
+        // it says what the part's row says then.
+        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.panel = null; })\", false, !design.panel)", Editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.buttons = null; })\", false, !design.buttons)", Editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.corner = null; })\", false, !design.corner)", Editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.windowButtons = null; })\", false, !design.windowButtons)", Editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"As shown\", \"edIconAsItComes('\" + name + \"')\"", Editor, StringComparison.Ordinal);
+
+        // The background's is not a part put back: it undoes the zoom.
+        Assert.Contains("edB(\"Not zoomed\", \"edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })\")", Editor, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"panel\", \"The menu's panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"buttons\", \"The buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);

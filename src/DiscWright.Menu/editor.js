@@ -4746,7 +4746,7 @@ function edDrawTools() {
         html += "<div class=\"edRow\">" + edNumber("Width", "panel.width", box.width) + edNumber("Height", "panel.height", box.height) + "</div>";
         html += edColourRow("Colour", "panel.colour", design.panel ? design.panel.colour : "#060E11");
         html += edStepRow("How solid", "panel.opacity", design.panel ? design.panel.opacity : 58, 10, "%");
-        html += "<div class=\"edRow\">" + edB("As it comes", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
+        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
         html += edKeepRow("panel", !design.panel);
     } else if (part === "buttons") {
         buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B" };
@@ -4775,7 +4775,7 @@ function edDrawTools() {
                 + edB("None", "edDo(function (d) { edButtonsOf(d).edge = ''; })", buttons.edge === "") + "</div>";
         }
 
-        html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>";
+        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>";
         html += edKeepRow("buttons", !design.buttons);
     } else if (part === "heading") {
         html += "<h3>The heading</h3>";
@@ -4881,14 +4881,14 @@ function edDrawTools() {
         html += "<h3>The small buttons</h3>";
         html += "<div class=\"edRow\">" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>";
-        html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
+        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
         html += edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true));
         html += "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>";
         html += edTheFadedSaid();
         html += edEachIcon(false);
     } else if (part === "windowButtons") {
         html += "<h3>Close and minimise</h3>";
-        html += "<div class=\"edRow\">" + edB("As they come", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>";
+        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>";
         html += edEachIcon(true);
     } else if (part.indexOf("picture") === 0) {
         at = Number(part.substring(7));
@@ -5033,7 +5033,7 @@ function edIconTools(design, which) {
         html += "<div class=\"edNote\">It sits with the others. Drag it and it gets a place of its own.</div>";
     }
 
-    html += "<div class=\"edRow\">" + edB("As it comes", "edIconAsItComes('" + name + "')", false, !(tidy.icons && tidy.icons[which.name])) + "</div>";
+    html += "<div class=\"edRow\">" + edB("As shown", "edIconAsItComes('" + name + "')", false, !(tidy.icons && tidy.icons[which.name])) + "</div>";
 
     return html;
 }
@@ -5406,7 +5406,7 @@ function edBackgroundTools() {
     html += "<div class=\"edRow\">" + edNumber("Across %", "background.across", inHundreds(kept.across))
         + edNumber("Down %", "background.down", inHundreds(kept.down)) + "</div>";
     html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })")
-        + edB("As it comes", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })") + "</div>";
+        + edB("Not zoomed", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })") + "</div>";
     html += "<div class=\"edNote\">Ctrl and the wheel zoom it where the pointer is, and dragging where no other part is moves it. 100% just covers the menu."
         + " The same as the background's zoom in Artwork, music and extras: changed here, changed there.</div>";
     html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001
