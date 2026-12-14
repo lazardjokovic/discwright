@@ -65,6 +65,21 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
         Assert.InRange(look.Design.Panel!.Left + look.Design.Panel.Width, 400, 740);
         Assert.InRange(look.Design.Panel.Top, 20, 100);
 
+        // The disc's message has a place of its own, in the room to the left
+        // of the panel and clear of the border's foot, three lines of it at
+        // least. In the panel it had none: the panel a border leaves room
+        // for is 390 tall, and a game with an update, a manual and extras
+        // fills it to its foot, so "Installing..." began under the panel and
+        // ran over the border and off the menu, in all five. Measured on the
+        // test machine on 14 December 2026, on a disc of fourteen games.
+        DesignLine line = Assert.IsType<DesignLine>(look.Design.Line);
+        Assert.InRange(line.Left, 36, 80);
+        Assert.InRange(line.Left + line.Width, 300, look.Design.Panel.Left - 20);
+        Assert.InRange(line.Top + 48, 380, MenuDesign.StageHeight - 40);
+
+        // Which 2.1.0 does not know, so the look says so: see TheFormatItNeeds.
+        Assert.Equal(2, look.Design.TheFormatItNeeds);
+
         // Nothing of anybody's disc travels in it.
         Assert.Null(look.Look.Heading);
         Assert.Null(look.Design.Words);
@@ -115,7 +130,8 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
             Panel: new DesignPanel(478, 58, 250, 390, "#1a0c08", 60),
             Buttons: new DesignButtons(Colour: "#3a1a0e"),
             Corner: new DesignCorner(34, 26),
-            WindowButtons: new DesignPlace(674, 26)),
+            WindowButtons: new DesignPlace(674, 26),
+            Line: new DesignLine(40, 372, 400)),
         @"C:\looks\1\background.jpg");
 
     [Fact]
@@ -164,7 +180,9 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
         Assert.Equal(new DesignCorner(34, 26), screen.Options.Design.Corner);
         Assert.Equal(new DesignPlace(674, 26), screen.Options.Design.WindowButtons);
 
-        // And everything else as it was.
+        // And everything else as it was. The message stays in a panel
+        // somebody placed: where it goes then is theirs to say.
+        Assert.Null(screen.Options.Design.Line);
         Assert.Equal(mine.Panel, screen.Options.Design.Panel);
         Assert.Equal(mine.Buttons, screen.Options.Design.Buttons);
         Assert.Equal(30, screen.Options.Design.HeadingSize);
@@ -187,8 +205,25 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
 
         Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design!.Panel);
         Assert.Equal(DesignPanel.TheColourItComesIn, screen.Options.Design.Panel!.Colour);
+
+        // And the disc's message where the look puts it, since that panel
+        // has no room for it under a full game's screen.
+        Assert.Equal(new DesignLine(40, 372, 400), screen.Options.Design.Line);
         Assert.Null(screen.Options.Design.Buttons);
         Assert.Null(screen.Artwork.Background);
+    }
+
+    [Fact]
+    public void Only_its_border_leaves_the_message_where_somebody_put_it()
+    {
+        MakeADisc screen = TheScreen();
+        ALookOnTheScreen.Of(screen).TakeDesign(new MenuDesign(Line: new DesignLine(100, 300, 200)));
+
+        KeepingALook keeping = new(new LooksThatHold(TheirLook), _folder, ALookOnTheScreen.Of(screen));
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        Assert.Equal(new DesignLine(100, 300, 200), screen.Options.Design!.Line);
+        Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design.Panel);
     }
 
     [Theory]
