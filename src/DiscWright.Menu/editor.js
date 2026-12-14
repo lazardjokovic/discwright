@@ -557,6 +557,7 @@ function theDesignWritten(design) {
     if (tidy.line) { kept.line = tidy.line; }
     if (tidy.list) { kept.list = tidy.list; }
     if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
+    if (tidy.bar) { kept.bar = tidy.bar; }
 
     // Beside the design rather than part of it: the app hands it to the
     // background's own framing, the one setting Artwork, music and extras
@@ -809,6 +810,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.bar) {
+        says.bar = tidy.bar;
+        some = true;
+    }
+
     if ((whole || says.kind === "buttons") && tidy.buttons) {
         says.buttons = {
             height: tidy.buttons.height,
@@ -908,6 +914,7 @@ function aDesignWithAPart(design, said, folder) {
         given.line = said.line;
         given.list = said.list;
         given.listOfAGame = said.listOfAGame;
+        given.bar = said.bar;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -997,6 +1004,7 @@ function aDesignWithAPart(design, said, folder) {
         now.line = clean.line;
         now.list = clean.list;
         now.listOfAGame = clean.listOfAGame;
+        now.bar = clean.bar;
         took = true;
     }
 
@@ -2614,6 +2622,8 @@ function edWhatElseIsThere(part) {
         there("picture" + at, edBoxOfPart("picture" + at));
     }
 
+    if (design.bar) { there("bar", edTheBar()); }
+
     return all;
 }
 
@@ -2640,6 +2650,7 @@ function edBoxOfPart(part) {
     if (part === "exit") { return edExit(); }
     if (part === "line") { return edTheLine(); }
     if (part === "list") { return edTheList(); }
+    if (part === "bar") { return edTheBar(); }
     if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
     if (part === "heading") { return theBoxAround(edHeadings()); }
@@ -2679,6 +2690,11 @@ function edPartAt(x, y) {
     // the part already chosen. Otherwise it answers for the box it is in, as
     // a small button does for its row.
     if ((theDesign().exit || arranging.part === "exit") && isIn(edExit(), x, y)) { return "exit"; }
+
+    // The bar a list scrolls by: the menu's own wherever it was put, and the
+    // list's own while it shows or is the part chosen, which is how it is
+    // taken hold of the first time.
+    if ((theDesign().bar || arranging.part === "bar" || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return "bar"; }
 
     // The disc's line answers while it has words to press: its example,
     // which shows while it is the part chosen, or the disc's own.
@@ -2730,11 +2746,64 @@ function edPartAt(x, y) {
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
     return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
-        || part === "heading" || part === "actions" || part === "exit" || part === "line" || part === "list" || !!edIconNamed(part);
+        || part === "heading" || part === "actions" || part === "exit" || part === "line" || part === "list" || part === "bar" || !!edIconNamed(part);
 }
 
 function edStretches(part) {
-    return part === "panel" || part === "list" || part.indexOf("picture") === 0;
+    return part === "panel" || part === "list" || part === "bar" || part.indexOf("picture") === 0;
+}
+
+// ------------------------------------------------- the bar a list scrolls by
+//
+// The owner, 13 December 2026: the bar should "be able to be moved anywhere
+// but when you move it close to the games list it suggests (lines shown) to
+// default position". So it is a part like the others. Taken hold of beside
+// the list, where Windows draws it, and dragged, it becomes a bar of the
+// menu's own (see design.js). Let go back beside the list, it is the list's
+// own again and the design says nothing of it.
+
+// The list on the screen showing, scrolling or not.
+function edTheListThatScrolls() {
+    var list = theListTheBarMoves();
+
+    if (list) {
+        return list;
+    }
+
+    return el("gameList") && el("gameList").offsetHeight > 0 ? el("gameList") : el("addOns") && el("addOns").offsetHeight > 0 ? el("addOns") : null;
+}
+
+// Where the list's own bar stands, or would if the list had more to show.
+function edWhereTheListsBarComes() {
+    var list = edTheListThatScrolls(), box = list ? edBoxOf(list) : null, button = list ? theNextShownButton(list.firstChild) : null;
+    var its = button ? edBoxOf(button) : null;
+
+    if (!box || !its) {
+        return null;
+    }
+
+    return whereAListsOwnBarStands(its.left + its.width, box.top, Math.round(list.clientHeight || box.height), BESIDE_THE_BUTTONS, A_LISTS_BAR_IS);
+}
+
+// The bar's box: where the design put it, or where the list's own stands.
+function edTheBar() {
+    var bar = theDesign().bar;
+
+    return bar ? { left: bar.left, top: bar.top, width: bar.width, height: bar.height } : edWhereTheListsBarComes();
+}
+
+// The bar a design has, made the first time it is wanted from where the
+// list's own stands and in the colours that one wore.
+function edBarOf(design) {
+    var comes, wears;
+
+    if (!design.bar) {
+        comes = edWhereTheListsBarComes() || { left: STAGE_WIDE - 40, top: 60, width: A_LISTS_BAR_IS, height: 200 };
+        wears = theColoursABarComesIn(design);
+        design.bar = { left: comes.left, top: comes.top, height: comes.height, width: comes.width, track: wears.track, face: wears.face, round: false };
+    }
+
+    return design.bar;
 }
 
 // --------------------------------------------------------------- choosing
@@ -3251,6 +3320,8 @@ function edMoved() {
             ? aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)
             : part === "list"
                 ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)
+                : part === "bar"
+                ? aBoxStretched(held.box, held.handle, dx, dy, BAR_NARROWEST, BAR_SHORTEST, false, others && edBoxesOf(others), arranging.grid)
                 : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
 
         // The list ends on a whole button, unless Alt is held, which leaves
@@ -3275,14 +3346,24 @@ function edMoved() {
         // Back where it came from in the panel, near enough: it is drawn
         // there, and let go there it goes back in. Not with Alt held, which
         // leaves every part exactly where it is put.
-        held.goesBack = !!held.home && part === held.part && !window.event.altKey && isNearWhereItCameFrom(box, held.home);
+        // The bar by where the drag would have it, not where the menu's
+        // edge stops it: made wider than the list's own, it can no longer
+        // be put as far right as that one stands, and could never go back.
+        // Seen on the test machine, a bar of 27 stopped ten short of home.
+        held.goesBack = !!held.home && part === held.part && !window.event.altKey
+            && isNearWhereItCameFrom(part === "bar" ? { left: held.box.left + dx, top: held.box.top + dy } : box, held.home);
 
         if (held.goesBack) {
             box = { left: held.home.left, top: held.home.top, width: held.home.width, height: held.home.height };
-            lines = null;
+
+            // The bar is shown what it comes back to: the lines it shares
+            // with the list it stands beside.
+            lines = part === "bar" && others ? whatLinesUp(box, edBoxesOf(others)) : null;
         }
 
-        arranging.note = held.goesBack ? "<b>Back in the panel</b> &nbsp; Let go here and it goes back where it came from." : "";
+        arranging.note = !held.goesBack ? ""
+            : part === "bar" ? "<b>Back beside the list</b> &nbsp; Let go here and it is the list's own bar again, where it always stood."
+            : "<b>Back in the panel</b> &nbsp; Let go here and it goes back where it came from.";
     }
 
     edDrawLines(lines, others);
@@ -3388,7 +3469,7 @@ function edRenameWhatIsAt(x, y) {
 // Dragged back near it, the part goes back in. xniwo, 12 December 2026: a
 // part dragged back to where it was came out of the panel all the same, and
 // the way back in was a button that showed only once it was chosen.
-var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1 };
+var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1, bar: 1 };
 
 function edWhereItGoesBack(part) {
     var design = theDesign(), was, home;
@@ -3451,6 +3532,13 @@ function edPut(part, box) {
     } else if (part === "list") {
         // The box in sight: a game's own while its screen shows and has one.
         design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");
+    } else if (part === "bar") {
+        was = edBarOf(design);
+        design.bar = {
+            left: box.left, top: box.top, height: box.height,
+            width: Math.max(BAR_NARROWEST, Math.min(BAR_WIDEST, box.width)),
+            track: was.track, face: was.face, round: was.round === true
+        };
     } else if (edIconNamed(part)) {
         was = edIconOf(design, edIconNamed(part).name);
         was.left = box.left;
@@ -4029,6 +4117,12 @@ function edPartsToCheck() {
     // rest shows none, and the first anybody saw of it was over a button.
     parts.push({ name: "line", box: edTheLine() });
 
+    // A bar of the menu's own, where it was put. The list's own is part of
+    // the list.
+    if (theDesign().bar) {
+        parts.push({ name: "bar", box: edTheBar() });
+    }
+
     // Only what this disc shows, faded ones or not: the checks are about the
     // disc in hand.
     parts.push({ name: "corner", box: theBoxAround(edCornerButtons(true)) });
@@ -4585,6 +4679,7 @@ function edDrawTools() {
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
     html += edPartRow("line", "The disc's message", design.line ? "on its own" : "in the panel");
+    html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");
     html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
 
     if (noFrame) {
@@ -4624,6 +4719,26 @@ function edDrawTools() {
         }
 
         html += edKeepRow("border", !design.border);
+    } else if (part === "bar") {
+        html += "<h3>The list's bar</h3>";
+
+        if (design.bar) {
+            html += "<div class=\"edRow\">" + edNumber("Left", "bar.left", design.bar.left) + edNumber("Top", "bar.top", design.bar.top) + "</div>";
+            html += "<div class=\"edRow\">" + edNumber("Width", "bar.width", design.bar.width) + edNumber("Height", "bar.height", design.bar.height) + "</div>";
+            html += edColourRow("The slider", "bar.face", design.bar.face);
+            html += edColourRow("Behind it", "bar.track", design.bar.track);
+            html += "<div class=\"edRow\"><label>Ends</label>" + edB("Square", "edDo(function (d) { edBarOf(d).round = false; })", design.bar.round !== true)
+                + edB("Round", "edDo(function (d) { edBarOf(d).round = true; })", design.bar.round === true) + "</div>";
+            html += "<div class=\"edRow\">" + edB("Back beside the list", "edDo(function (d) { d.bar = null; })") + "</div>";
+            html += "<div class=\"edNote\">The menu's own bar. It moves whichever list is showing, and is only there when a list holds more than it shows."
+                + (theListTheBarMoves() ? "" : " This disc's list shows everything, so it is drawn here only for you to place.")
+                + " Drag it back beside the list and it is the list's own again.</div>";
+        } else {
+            html += "<div class=\"edNote\">The bar beside the list is the one Windows gives it"
+                + (theListTheBarMoves() ? ". Take hold of it and drag it anywhere, or give it a place of its own here."
+                    : ", and this disc's list shows everything, so there is none now. Give it a place of its own to put it where you like.") + "</div>";
+            html += "<div class=\"edRow\">" + edB("A place and colours of its own", "edDo(function (d) { edBarOf(d); })") + "</div>";
+        }
     } else if (part === "panel") {
         box = edBoxOf(el("panel"));
         html += "<h3>The menu's panel</h3>";
@@ -4971,7 +5086,7 @@ function edSay(box, lines, others) {
 
 function edNameOf(part) {
     return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
-        : part === "list" ? "The list"
+        : part === "list" ? "The list" : part === "bar" ? "The list's bar"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
         : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : part === "line" ? "The disc's message" : part === "background" ? "The background" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
 }
@@ -5010,6 +5125,12 @@ function edTyped(id) {
             edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
         } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list" || parts[0] === "listOfAGame") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
+        } else if (parts[0] === "bar" && design.bar) {
+            if (parts[1] === "face" || parts[1] === "track") {
+                design.bar[parts[1]] = aColourOrNothing(value) || design.bar[parts[1]];
+            } else {
+                design.bar[parts[1]] = aNumberTyped(value, design.bar[parts[1]]);
+            }
         } else if (parts[0] === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
         } else if (parts[0] === "background") {
@@ -5055,6 +5176,8 @@ function edColour(id, colour) {
     edDo(function (design) {
         if (id === "panel.colour") {
             edPanelOf(design).colour = colour;
+        } else if (id === "bar.face" || id === "bar.track") {
+            edBarOf(design)[id.substring(4)] = colour;
         } else {
             edButtonsOf(design).colour = colour;
         }

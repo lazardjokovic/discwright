@@ -121,6 +121,294 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("String(theListsBoxOn(null, true))"));
     }
 
+    // ------------------------------------------------ a bar of the menu's own
+
+    [Fact]
+    public void A_design_may_have_a_bar_of_its_own_and_the_page_agrees()
+    {
+        // The owner, 13 December 2026: the bar "should be fully customizable
+        // and be able to be moved anywhere".
+        MenuDesign? design = MenuDesign.Read("""{ "bar": { "left": 300, "top": 80, "height": 240, "width": 10, "track": "#e8d9b0", "face": "#7A5A2E", "round": true } }""");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignBar(300, 80, 240, 10, "#e8d9b0", "#7a5a2e", true), design.Bar);
+        Assert.Contains(
+            "\"bar\":{\"left\":300,\"top\":80,\"height\":240,\"width\":10,\"track\":\"#e8d9b0\",\"face\":\"#7a5a2e\",\"round\":true}",
+            string.Concat(design.Written().Where(each => !char.IsWhiteSpace(each))),
+            StringComparison.Ordinal);
+        Assert.Equal(design, MenuDesign.Read(design.Written()));
+        Assert.Equal(
+            "{left:300,top:80,height:240,width:10,track:#E8D9B0,face:#7A5A2E,round:true}",
+            Ask("shown(theDesignOf({ design: { bar: { left: 300, top: 80, height: 240, width: 10, track: '#e8d9b0', face: '#7A5A2E', round: true } } }, true).bar)"));
+        Assert.NotEqual(design, design with { Bar = new DesignBar(1, 1, 100) });
+        Assert.NotNull(new MenuDesign(Bar: new DesignBar(1, 1, 100)).OrNothingWhenPlain());
+    }
+
+    [Theory]
+    // Said with nothing but where: as wide as it comes, in the colours of the page's own bar, square.
+    [InlineData("""{ "left": 10, "top": 20, "height": 100 }""", 10, 20, 100, 12, "#060e11", "#1b2a30")]
+    // Kept on the stage, no narrower, wider, shorter or longer than may be.
+    [InlineData("""{ "left": 9999, "top": 9999, "height": 5, "width": 1 }""", 754, 440, 40, 6, "#060e11", "#1b2a30")]
+    [InlineData("""{ "left": -5, "top": -5, "height": 9999, "width": 99 }""", 0, 0, 480, 30, "#060e11", "#1b2a30")]
+    // A colour that is not one is the one it comes in.
+    [InlineData("""{ "left": 10, "top": 20, "height": 100, "track": "red", "face": "url(x)" }""", 10, 20, 100, 12, "#060e11", "#1b2a30")]
+    public void A_bar_is_kept_where_it_can_be_used(string said, int left, int top, int height, int width, string track, string face)
+    {
+        MenuDesign? design = MenuDesign.Read("{ \"bar\": " + said + " }");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignBar(left, top, height, width, track, face), design.Bar);
+        Assert.DoesNotContain("round", design.Written(), StringComparison.Ordinal);
+        Assert.Equal(
+            $"{left},{top},{height},{width},{track.ToUpperInvariant()},{face.ToUpperInvariant()},false",
+            Ask("(function () { var b = theDesignOf({ design: { bar: " + said + " } }, true).bar; return [b.left, b.top, b.height, b.width, b.track, b.face, b.round].join(','); }())"));
+    }
+
+    [Fact]
+    public void A_design_that_says_nothing_of_a_bar_has_none()
+    {
+        MenuDesign? design = MenuDesign.Read("""{ "exit": { "left": 1, "top": 1, "width": 100 }, "bar": "yes" }""");
+
+        Assert.NotNull(design);
+        Assert.Null(design.Bar);
+        Assert.DoesNotContain("bar", design.Written(), StringComparison.Ordinal);
+        Assert.Equal("null", Ask("String(theDesignOf({ design: { exit: { left: 1, top: 1, width: 100 } } }, true).bar)"));
+        Assert.Equal("null", Ask("String(theDesignOf({ design: { bar: 'yes' } }, true).bar)"));
+        Assert.Equal("[]", Ask("'[' + theRulesTheBarWears(theDesignOf({ design: { exit: { left: 1, top: 1, width: 100 } } }, true)) + theRulesTheBarWears(null) + ']'"));
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_of_its_bar()
+    {
+        string disc = await ADiscWith(new MenuDesign(Bar: new DesignBar(300, 80, 240, 10, "#e8d9b0", "#7a5a2e", true)), noFrame: true);
+        string menu = File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta"));
+
+        Assert.Contains("bar: {left: 300, top: 80, height: 240, width: 10, track: \"#e8d9b0\", face: \"#7a5a2e\", round: true}", menu, StringComparison.Ordinal);
+
+        string square = File.ReadAllText(Path.Combine(await ADiscWith(new MenuDesign(Bar: new DesignBar(300, 80, 240)), noFrame: true), "AUTORUN", "menu.hta"));
+
+        Assert.Contains("bar: {left: 300, top: 80, height: 240, width: 12, track: \"#060e11\", face: \"#1b2a30\"}", square, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    // A list showing 200 of 800, in a bar 240 long: a slider of a quarter, at the top, half way, and the end.
+    [InlineData(240, 200, 800, 0, "0 60")]
+    [InlineData(240, 200, 800, 300, "90 60")]
+    [InlineData(240, 200, 800, 600, "180 60")]
+    // Moved further than there is, or less than nothing: at an end.
+    [InlineData(240, 200, 800, 9999, "180 60")]
+    [InlineData(240, 200, 800, -50, "0 60")]
+    // Never too small to take hold of.
+    [InlineData(240, 40, 4000, 0, "0 18")]
+    [InlineData(240, 40, 4000, 3960, "222 18")]
+    // Nor longer than its bar.
+    [InlineData(40, 399, 400, 1, "0 40")]
+    // A list that shows all it holds has nothing to slide.
+    [InlineData(240, 200, 200, 0, "none")]
+    [InlineData(240, 200, 150, 0, "none")]
+    [InlineData(240, 0, 800, 0, "none")]
+    [InlineData(0, 200, 800, 0, "none")]
+    public void The_slider_is_as_much_of_the_bar_as_the_list_shows_and_as_far_down_it(int bar, int shows, int all, int at, string slider)
+    {
+        Assert.Equal(slider, Ask($"(function () {{ var s = whereTheSliderIs({bar}, {shows}, {all}, {at}); return s ? s.top + ' ' + s.height : 'none'; }}())"));
+    }
+
+    [Theory]
+    // Buttons 47 apart, 200 showing of 800: the slider half way is 300 down, which is 282 on a whole button.
+    [InlineData(240, 60, 90, 200, 800, 47, "282")]
+    [InlineData(240, 60, 0, 200, 800, 47, "0")]
+    // Near the end is the end, and not the last whole button short of it.
+    [InlineData(240, 60, 180, 200, 800, 47, "600")]
+    [InlineData(240, 60, 175, 200, 800, 47, "600")]
+    [InlineData(240, 60, 170, 200, 800, 47, "564")]
+    // Dragged past either end.
+    [InlineData(240, 60, -40, 200, 800, 47, "0")]
+    [InlineData(240, 60, 900, 200, 800, 47, "600")]
+    // No buttons to measure: to the pixel.
+    [InlineData(240, 60, 90, 200, 800, 0, "300")]
+    // Nothing to scroll, or a slider as long as its bar.
+    [InlineData(240, 60, 90, 200, 200, 47, "0")]
+    [InlineData(240, 240, 0, 200, 800, 47, "0")]
+    public void A_slider_dragged_leaves_the_list_on_a_whole_button(int bar, int sliderHigh, int sliderTop, int shows, int all, int step, string leaves)
+    {
+        Assert.Equal(leaves, Ask($"String(whereASliderLeavesAList({bar}, {sliderHigh}, {sliderTop}, {shows}, {all}, {step}))"));
+    }
+
+    [Fact]
+    public void A_slider_put_where_a_list_is_leaves_the_list_where_it_was()
+    {
+        // Every whole button of a list of 20, 47 apart, showing four of them.
+        for (int row = 0; row <= 16; row++)
+        {
+            Assert.Equal(
+                (row * 47).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Ask($"(function () {{ var s = whereTheSliderIs(300, 188, 940, {row * 47}); return String(whereASliderLeavesAList(300, s.height, s.top, 188, 940, 47)); }}())"));
+        }
+    }
+
+    [Theory]
+    // Above the slider a page up, below it a page down: four whole buttons of 47 in 200.
+    [InlineData(10, 90, 60, 200, 47, "-4")]
+    [InlineData(89, 90, 60, 200, 47, "-4")]
+    [InlineData(150, 90, 60, 200, 47, "4")]
+    [InlineData(239, 90, 60, 200, 47, "4")]
+    // On the slider itself, none: that takes hold of it.
+    [InlineData(90, 90, 60, 200, 47, "0")]
+    [InlineData(149, 90, 60, 200, 47, "0")]
+    // Never less than one, on a list that shows less than a button or has none to measure.
+    [InlineData(10, 90, 60, 30, 47, "-1")]
+    [InlineData(200, 90, 60, 200, 0, "1")]
+    public void A_press_on_the_bar_turns_a_page_of_whole_buttons(int pressed, int sliderTop, int sliderHigh, int shows, int step, string turns)
+    {
+        Assert.Equal(turns, Ask($"String(howManyButtonsAPressOnTheBarTurns({pressed}, {sliderTop}, {sliderHigh}, {shows}, {step}))"));
+    }
+
+    [Fact]
+    public void A_bar_of_the_menus_own_takes_windows_bar_off_every_list_and_is_drawn_where_it_was_put()
+    {
+        string rules = Ask("theRulesTheBarWears(theDesignOf({ design: { bar: { left: 300, top: 80, height: 240, width: 10, track: '#E8D9B0', face: '#7A5A2E' } } }, true)).replace(/\\n/g, '|')");
+
+        Assert.Equal(
+            "#gameList, #addOns, #underAll { overflow-y: hidden !important; }|"
+            + "#bar { position: absolute; left: 300px; top: 80px; width: 10px; height: 240px; background: #E8D9B0; z-index: 6; display: none; font-size: 1px; overflow: hidden; }|"
+            + "#barSlider { position: absolute; left: 0; top: 0; width: 10px; height: 18px; background: #7A5A2E; font-size: 1px; cursor: default; }|"
+            + "#barSlider:hover, #barSlider.held { background: #927854; }|",
+            rules);
+
+        // Round ends are half its width, and a light slider goes darker under the pointer.
+        string round = Ask("theRulesTheBarWears(theDesignOf({ design: { bar: { left: 300, top: 80, height: 240, width: 9, track: '#102030', face: '#E0E0E0', round: true } } }, true))");
+
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(round, "border-radius: 5px;"));
+        Assert.Contains("#barSlider:hover, #barSlider.held { background: #B8B8B8; }", round, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_menu_draws_its_bar_keeps_it_up_and_does_not_drag_the_window_by_it()
+    {
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string menu = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN);", script, StringComparison.Ordinal);
+        Assert.Contains("    placeTheWindowsButtons();\n    theBarIsThere();", script, StringComparison.Ordinal);
+        Assert.Contains("design.bar = theBarOf(given.bar);", script, StringComparison.Ordinal);
+
+        // Kept up when a list scrolls, and a few times a second for everything nothing tells it of.
+        Assert.Contains("list.attachEvent(\"onscroll\", theBarKeepsUp);", script, StringComparison.Ordinal);
+        Assert.Contains("window.setInterval(theBarKeepsUp, 300);", script, StringComparison.Ordinal);
+
+        // A press on it is not a press on the picture, which moves a menu with no frame.
+        Assert.Contains("|| String(node.id || \"\") === \"bar\") {", menu, StringComparison.Ordinal);
+        Assert.Equal("true true false", Ask("isSomethingToPress({ id: 'bar' }) + ' ' + isSomethingToPress({ id: 'barSlider', parentNode: { id: 'bar' } }) + ' ' + isSomethingToPress({ id: 'stage' })"));
+
+        // While somebody arranges, the bar is a part to move and not a bar to press.
+        Assert.Contains("typeof ARRANGING !== \"undefined\" && ARRANGING) {\n        return false;", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_bar_moves_the_first_list_showing_that_holds_more_than_it_shows()
+    {
+        const string Page = "(function () { var lists = { gameList: { offsetHeight: 0, scrollHeight: 900, clientHeight: 200 },"
+            + " addOns: { offsetHeight: 120, scrollHeight: 120, clientHeight: 120 }, underAll: { offsetHeight: 90, scrollHeight: 300, clientHeight: 90, name: 'under' } };"
+            + " document = { getElementById: function (id) { return lists[id] || null; } }; THE_LISTS_THAT_SCROLL = ['gameList', 'addOns', 'underAll'];";
+
+        // The games are not showing, the add-ons show all they hold: the buttons under them.
+        Assert.Equal("under", Ask(Page + " return theListTheBarMoves().name; }())"));
+        Assert.Equal("null", Ask(Page + " lists.underAll.scrollHeight = 90; return String(theListTheBarMoves()); }())"));
+    }
+
+    // ------------------------------------------------ the bar as a part of the page
+
+    private const string ABar = "{ left: 300, top: 80, height: 240, width: 10, track: '#E8D9B0', face: '#7A5A2E', round: true }";
+
+    [Fact]
+    public void A_bar_of_its_own_is_written_into_the_design_and_goes_with_a_template_and_with_the_panel()
+    {
+        // Left out of what the page writes, the first bar anybody placed was
+        // on the page and gone from Try it: seen on the test machine.
+        Assert.Contains(
+            "\"bar\":{\"left\":300,\"top\":80,\"height\":240,\"width\":10,\"track\":\"#E8D9B0\",\"face\":\"#7A5A2E\",\"round\":true}",
+            Ask("theDesignWritten(theDesignOf({ design: { bar: " + ABar + " } }, true)).replace(/\\s+/g, '')"),
+            StringComparison.Ordinal);
+        Assert.DoesNotContain("bar", Ask("theDesignWritten(theDesignOf({ design: { exit: { left: 1, top: 1, width: 100 } } }, true))"), StringComparison.Ordinal);
+
+        const string Dressed = "{ bar: " + ABar + ", buttons: { colour: '#102030' }, panel: { left: 10, top: 10, width: 200, height: 200 } }";
+
+        Assert.Equal(
+            "true true false",
+            Ask("(function () { var d = theDesignOf({ design: " + Dressed + " }, true);"
+                + " return !!whatAFileSays(aPartToKeep(d, 'template').text).bar + ' ' + !!whatAFileSays(aPartToKeep(d, 'panel').text).bar"
+                + " + ' ' + !!whatAFileSays(aPartToKeep(d, 'buttons').text).bar; }())"));
+    }
+
+    [Theory]
+    // Buttons ending at 686, a list from 120 and 235 tall: the bar Windows draws is 17 wide at the end of the 22 kept beside them.
+    [InlineData(686, 120, 235, "691,120,17,235")]
+    [InlineData(240, 60, 300, "245,60,17,300")]
+    public void The_lists_own_bar_stands_at_the_end_of_the_room_kept_beside_its_buttons(int buttonsRight, int top, int high, string box)
+    {
+        Assert.Equal(box, Ask($"(function () {{ var b = whereAListsOwnBarStands({buttonsRight}, {top}, {high}, BESIDE_THE_BUTTONS, A_LISTS_BAR_IS); return [b.left, b.top, b.width, b.height].join(','); }}())"));
+    }
+
+    [Theory]
+    // A panel given a colour: the bar starts in what the list's own wore on it.
+    [InlineData("{ panel: { left: 490, top: 40, width: 250, height: 400, colour: '#E8D9B0', opacity: 58 } }", "#E8D9B0 #B5A989")]
+    [InlineData("{ panel: { left: 490, top: 40, width: 250, height: 400, colour: '#2B0F14', opacity: 100 } }", "#2B0F14 #5A4448")]
+    // The panel as it comes, one that does not show, and none: the page's own.
+    [InlineData("{ panel: { left: 490, top: 40, width: 250, height: 400, colour: '#060E11', opacity: 58 } }", "#060E11 #1B2A30")]
+    [InlineData("{ panel: { left: 490, top: 40, width: 250, height: 400, colour: '#E8D9B0', opacity: 0 } }", "#060E11 #1B2A30")]
+    [InlineData("{ exit: { left: 1, top: 1, width: 100 } }", "#060E11 #1B2A30")]
+    public void A_bar_given_a_place_starts_in_the_colours_the_lists_own_wore(string design, string colours)
+    {
+        Assert.Equal(colours, Ask("(function () { var c = theColoursABarComesIn(theDesignOf({ design: " + design + " }, true)); return c.track + ' ' + c.face; }())"));
+        Assert.Equal("#060E11 #1B2A30", Ask("(function () { var c = theColoursABarComesIn(null); return c.track + ' ' + c.face; }())"));
+    }
+
+    [Fact]
+    public void The_page_treats_the_bar_as_a_part_that_moves_stretches_and_goes_back_beside_the_list()
+    {
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Moved, stretched, and let go beside the list it is the list's own again.
+        Assert.Contains("|| part === \"line\" || part === \"list\" || part === \"bar\" || !!edIconNamed(part);", editor, StringComparison.Ordinal);
+        Assert.Contains("return part === \"panel\" || part === \"list\" || part === \"bar\" || part.indexOf(\"picture\") === 0;", editor, StringComparison.Ordinal);
+        Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1, bar: 1 };", editor, StringComparison.Ordinal);
+
+        // Judged by where the drag would have it: a bar wider than the list's own is stopped short of there by the menu's edge.
+        Assert.Contains("isNearWhereItCameFrom(part === \"bar\" ? { left: held.box.left + dx, top: held.box.top + dy } : box, held.home);", editor, StringComparison.Ordinal);
+
+        // Shown what it comes back to, and told so.
+        Assert.Contains("lines = part === \"bar\" && others ? whatLinesUp(box, edBoxesOf(others)) : null;", editor, StringComparison.Ordinal);
+        Assert.Contains("<b>Back beside the list</b>", editor, StringComparison.Ordinal);
+
+        // Taken hold of where Windows draws it, while a list has one, and wherever the design put it.
+        Assert.Contains("if ((theDesign().bar || arranging.part === \"bar\" || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return \"bar\"; }", editor, StringComparison.Ordinal);
+        Assert.True(
+            editor.IndexOf("isIn(edTheBar(), x, y)) { return \"bar\"; }", StringComparison.Ordinal)
+                < editor.IndexOf("isIn(edTheList(), x, y)) { return \"list\"; }", StringComparison.Ordinal));
+        Assert.Contains("return bar ? { left: bar.left, top: bar.top, width: bar.width, height: bar.height } : edWhereTheListsBarComes();", editor, StringComparison.Ordinal);
+
+        // Never narrower or wider than a bar may be, never shorter, and it keeps what it wore.
+        Assert.Contains("width: Math.max(BAR_NARROWEST, Math.min(BAR_WIDEST, box.width)),\n            track: was.track, face: was.face, round: was.round === true", editor, StringComparison.Ordinal);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, BAR_NARROWEST, BAR_SHORTEST, false,", editor, StringComparison.Ordinal);
+
+        // Made where the list's own stands, in the colours that one wore.
+        Assert.Contains("wears = theColoursABarComesIn(design);", editor, StringComparison.Ordinal);
+        Assert.Contains("comes = edWhereTheListsBarComes() ||", editor, StringComparison.Ordinal);
+
+        // Among the parts, with tools of its own, checked with the rest, and lined up with by the others.
+        Assert.Contains("edPartRow(\"bar\", \"The list's bar\", design.bar ? \"on its own\" : \"beside the list\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edColourRow(\"The slider\", \"bar.face\", design.bar.face)", editor, StringComparison.Ordinal);
+        Assert.Contains("edColourRow(\"Behind it\", \"bar.track\", design.bar.track)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Back beside the list\", \"edDo(function (d) { d.bar = null; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("if (theDesign().bar) {\n        parts.push({ name: \"bar\", box: edTheBar() });\n    }", editor, StringComparison.Ordinal);
+        Assert.Contains("if (design.bar) { there(\"bar\", edTheBar()); }", editor, StringComparison.Ordinal);
+        Assert.Contains("} else if (id === \"bar.face\" || id === \"bar.track\") {\n            edBarOf(design)[id.substring(4)] = colour;", editor, StringComparison.Ordinal);
+
+        // And while somebody arranges it is there to be moved, whatever the disc holds.
+        Assert.Contains("if (!to && DESIGN && DESIGN.bar && typeof ARRANGING !== \"undefined\" && ARRANGING) {\n        to = { top: 0, height: Math.round(DESIGN.bar.height * 0.4) };", script, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------ a picture turned by hand
 
     // A picture 100 by 60 with its middle at 300, 200.
@@ -333,7 +621,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
 
-        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn());", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn())", script, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -2917,7 +3205,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
-            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}]}",
+            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still

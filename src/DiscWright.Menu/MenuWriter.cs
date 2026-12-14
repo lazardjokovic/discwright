@@ -518,6 +518,20 @@ public static class MenuWriter
                 ("height", JScript.Number(ofAGame.Height)))));
         }
 
+        if (design.Bar is DesignBar bar)
+        {
+            parts.Add(("bar", JScript.Fields(
+            [
+                ("left", JScript.Number(bar.Left)),
+                ("top", JScript.Number(bar.Top)),
+                ("height", JScript.Number(bar.Height)),
+                ("width", JScript.Number(bar.Width)),
+                ("track", JScript.Literal(bar.Track)),
+                ("face", JScript.Literal(bar.Face)),
+                .. bar.Round ? [("round", "true")] : Array.Empty<(string, string)>(),
+            ])));
+        }
+
         return JScript.Fields([.. parts]);
     }
 
