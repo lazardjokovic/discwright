@@ -145,11 +145,35 @@ public sealed record MenuLook(
     /// it, and the numbers are written in the invariant culture.
     /// </para>
     /// </remarks>
-    public static string TheHintsStyle(string? ink)
+    public static string TheHintsStyle(string? ink) => InItsOwnGreyOr(ink, TheHintsOwnInk);
+
+    /// <summary>
+    /// What the menu's notes are written in when nobody chose: the line the
+    /// disc talks on, the note under an add-on, and the one on a set's
+    /// install page.
+    /// </summary>
+    public const string TheNotesOwnInk = "#8FA3AA";
+
+    /// <summary>
+    /// The style the menu's notes are written in: their own grey when nobody
+    /// chose a colour, and the colour chosen, a little dimmer, when somebody
+    /// did.
+    /// </summary>
+    /// <remarks>
+    /// They kept their grey whatever was chosen, as the small lines did
+    /// until 30 November 2026, and it is a pale grey made for a dark panel.
+    /// On the two light looks that come with DiscWright, Parchment and
+    /// Slate, what the disc says while it installs could hardly be read:
+    /// seen on the test machine, 14 December 2026. The owner's rule for the
+    /// small lines is the rule here: they follow the text colour.
+    /// </remarks>
+    public static string TheNotesStyle(string? ink) => InItsOwnGreyOr(ink, TheNotesOwnInk);
+
+    private static string InItsOwnGreyOr(string? ink, string itsOwn)
     {
         if (SolidColour.Tidied(ink) is not string tidy)
         {
-            return "color: " + TheHintsOwnInk + ";";
+            return "color: " + itsOwn + ";";
         }
 
         int red = Convert.ToInt32(tidy.Substring(1, 2), 16);

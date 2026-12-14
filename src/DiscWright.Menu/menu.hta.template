@@ -3320,7 +3320,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    is two greys, so the game's own picture is the only colour in the window. */
 .btn.next { background: #0C2B2E; background: rgba(16, 58, 62, 0.55);
             border-color: #00BEC8; border-left-width: 3px; color: #FFFFFF; }
-#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; color: #8FA3AA; }
+#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; %%NOTEINK%% }
 /* How far a set has copied. Only on screen while a file is copying, because a
    bar that sits at nought under an idle menu reads as something stuck. */
 #restoreBar { margin-top: 18px; height: 4px; background: #1A2429; }
@@ -3353,7 +3353,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    a button that does nothing when you press it. */
 .btn.dead { color: #5E727A; border-color: #1A2429; box-shadow: none;
             background: #070D10; background: rgba(10, 17, 20, 0.18); cursor: default; }
-#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }
+#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; %%NOTEINK%% }
 /* In a corner away from the panel, because it is about the window rather
    than about the game. Hidden until there is a tune to turn off. Top left
    here, and placeTheCornerButtons moves it when the list is on the left or
@@ -3425,7 +3425,7 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
 /* The install page's words: the folder wraps, because a path is long and the
    panel is narrow. */
 #whereSays { margin: 0 0 12px 0; font-size: 11px; line-height: 15px; color: #CBD6DB; word-wrap: break-word; }
-#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }
+#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; %%NOTEINK%% }
 /* A design's border, over the picture and under everything that is pressed:
    nothing in this engine lets a press through a picture, so a border on top
    would be a menu nobody could press. And the pictures placed about it,

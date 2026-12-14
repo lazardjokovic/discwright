@@ -271,6 +271,55 @@ public class TheMenusFont
             StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("#3A2A14", "58, 42, 20")]
+    [InlineData("#1f2a33", "31, 42, 51")]
+    public void A_colour_chosen_is_what_the_menus_notes_are_written_in_too(string ink, string parts)
+    {
+        // What the disc says under the buttons, the note under an add-on and
+        // the one on a set's install page kept a pale grey made for a dark
+        // panel. On Parchment and Slate, whose colours these are, it could
+        // hardly be read. Test machine, 14 December 2026.
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook(Ink: ink)));
+        string worn = $"color: {SolidColour.Tidied(ink)}; color: rgba({parts}, 0.8); }}";
+
+        Assert.Contains("#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; " + worn, page, StringComparison.Ordinal);
+        Assert.Contains("#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; " + worn, page, StringComparison.Ordinal);
+        Assert.Contains("#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; " + worn, page, StringComparison.Ordinal);
+        Assert.DoesNotContain("%%NOTEINK%%", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_menus_notes_keep_their_grey_when_no_colour_was_chosen()
+    {
+        // Byte for byte what a menu with no colour chosen always said.
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook()));
+
+        Assert.Contains("#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; color: #8FA3AA; }", page, StringComparison.Ordinal);
+        Assert.Contains("#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }", page, StringComparison.Ordinal);
+        Assert.Contains("#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("%%NOTEINK%%", page, StringComparison.Ordinal);
+        Assert.Equal("color: #8FA3AA;", MenuLook.TheNotesStyle(null));
+        Assert.Equal("color: #8FA3AA;", MenuLook.TheNotesStyle("not a colour"));
+    }
+
+    [Fact]
+    public void The_menus_notes_share_of_the_colour_is_written_the_same_in_every_language()
+    {
+        System.Globalization.CultureInfo was = System.Globalization.CultureInfo.CurrentCulture;
+
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
+
+            Assert.Equal("color: #3a2a14; color: rgba(58, 42, 20, 0.8);", MenuLook.TheNotesStyle("#3A2A14"));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = was;
+        }
+    }
+
     [Fact]
     public void The_small_lines_keep_their_grey_when_no_colour_was_chosen()
     {
