@@ -428,6 +428,36 @@ function theDesignOf(disc, anywhere) {
 
     design.bar = theBarOf(given.bar);
 
+    // Where the line is when it has no place of its own: in its corner, or
+    // under the buttons. Said in a word by whoever chose. Unsaid, a design
+    // that arranges nothing is a menu as it comes, whose line is in its
+    // corner, and one that arranges something was made before the corner
+    // was the rule and keeps its line under the buttons, where whoever
+    // arranged it saw it.
+    design.lineIn = design.line ? ""
+        : given.lineIn === "corner" || given.lineIn === "panel" ? given.lineIn
+        : aDesignArrangesNothing(design) ? "corner" : "panel";
+
+    return design;
+}
+
+// Whether a tidied design arranges nothing at all: a menu as it comes.
+function aDesignArrangesNothing(design) {
+    return !design.border && !design.panel && !design.buttons && !design.corner && !design.windowButtons
+        && design.pictures.length === 0 && design.headingAlign === "left" && !(design.headingSize > 0)
+        && !design.words && !design.icons && !design.heading && !design.actions && !design.exit && !design.line
+        && !design.list && !design.bar;
+}
+
+// A design with its line where it goes: the corner worked out from where
+// the panel sits, for a line that is in its corner, so everything that
+// asks where the line is finds a place as if somebody had put it there.
+// rowAtTheFoot is whether the small buttons' row is along the foot.
+function withTheLineInItsCorner(design, sits, rowAtTheFoot) {
+    if (design && !design.line && design.lineIn === "corner") {
+        design.line = theCornerTheLineTakes(sits.left, sits.width, !!design.border, rowAtTheFoot);
+    }
+
     return design;
 }
 
@@ -634,19 +664,6 @@ function theExitSitsApart(design) {
 // Whether the line the disc talks on was put somewhere of its own.
 function theLineSitsApart(design) {
     return !!design && !!design.line;
-}
-
-// The room the line takes in the panel, of the height it has: none of it
-// once it has a place of its own, so the list no longer gives way each time
-// the disc says something.
-function theRoomTheLineTakes(design, high) {
-    return theLineSitsApart(design) ? 0 : (high || 0);
-}
-
-// The room a line with a place of its own has, down to the foot of the
-// menu, past which it scrolls.
-function theRoomOfALineApart(design) {
-    return STAGE_HIGH - design.line.top;
 }
 
 // A list's box kept on the stage, with the room its scrollbar stands in
@@ -1761,6 +1778,7 @@ function wearTheDesign() {
 
     DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
     sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);
+    DESIGN = withTheLineInItsCorner(DESIGN, sits, !(DESIGN && DESIGN.corner) && cornerIsAtTheBottom(DISC.look));
 
     panel.style.right = "auto";
     panel.style.left = sits.left + "px";

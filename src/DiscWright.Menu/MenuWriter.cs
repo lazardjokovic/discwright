@@ -502,6 +502,11 @@ public static class MenuWriter
                 ("top", JScript.Number(line.Top)),
                 ("width", JScript.Number(line.Width)))));
         }
+        else if (design.LineIn is MenuDesign.LineInItsCorner or MenuDesign.LineUnderTheButtons)
+        {
+            // One of two words this program holds, never a file's own text.
+            parts.Add(("lineIn", JScript.Literal(design.LineIn)));
+        }
 
         if (design.List is DesignList list)
         {

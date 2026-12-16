@@ -861,17 +861,258 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         const string Apart = "theDesignOf({ design: { line: { left: 100, top: 300, width: 300 } } }, true)";
 
-        Assert.Equal("0", Ask($"String(theRoomTheLineTakes({Apart}, 50))"));
-        Assert.Equal("50", Ask("String(theRoomTheLineTakes(theDesignOf({ design: {} }, true), 50))"));
-        Assert.Equal("0", Ask("String(theRoomTheLineTakes(null, undefined))"));
-        Assert.Equal("180", Ask($"String(theRoomOfALineApart({Apart}))"));
+        Assert.Equal("true", Ask($"String(theLineSitsApart({Apart}))"));
+        Assert.Equal("false", Ask("String(theLineSitsApart(theDesignOf({ design: { lineIn: 'panel' } }, true)))"));
 
         string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        // Asked only of a disc that was arranged: no other carries design.js.
-        Assert.Contains("said = DESIGNED ? theRoomTheLineTakes(DESIGN, under.offsetHeight) : (under.offsetHeight || 0);", page, StringComparison.Ordinal);
+        // Wherever it has a place of its own, its corner among them.
+        Assert.Contains("said = whereTheLineIs() ? 0 : (under.offsetHeight || 0);", page, StringComparison.Ordinal);
         Assert.Contains("kept.style.height = theRoomAListLeft(list, below, line, said, panel) + \"px\";", page, StringComparison.Ordinal);
-        Assert.Contains("    if (DESIGNED && theLineSitsApart(DESIGN)) {\n        room = theRoomOfALineApart(DESIGN);\n    }", page, StringComparison.Ordinal);
+        Assert.Contains("    if (whereTheLineIs()) {\n        room = WINDOW_HIGH_OF_A_MENU - whereTheLineIs().top;\n    }", page, StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------------- the message's corner
+
+    [Theory]
+    // The panel against the right edge, as it comes: the corner on the left.
+    [InlineData(510, 250, false, false, "{left:24,top:408,width:400}")]
+    // Against the left edge: the corner on the right, clear of the panel.
+    [InlineData(0, 250, false, false, "{left:274,top:408,width:400}")]
+    // Inside a border, clear of its foot and its side. Where the five looks put it by hand.
+    [InlineData(478, 250, true, false, "{left:40,top:372,width:398}")]
+    // The small buttons' row along the foot: above it.
+    [InlineData(510, 250, false, true, "{left:24,top:362,width:400}")]
+    // A panel nearer the middle leaves less, and the words have what there is.
+    [InlineData(300, 250, false, false, "{left:24,top:408,width:252}")]
+    // The wider side wins.
+    [InlineData(200, 250, false, false, "{left:474,top:408,width:262}")]
+    // And no room for words on either side is no corner: under the buttons.
+    [InlineData(100, 560, false, false, "null")]
+    public void The_message_goes_in_the_bottom_corner_away_from_the_panel(int panelLeft, int panelWide, bool bordered, bool rowAtTheFoot, string where)
+    {
+        // The owner, 16 December 2026: "maybe all messages by default should
+        // be in the bottom left so they never mess with the buttons".
+        Assert.Equal(where, Ask(FormattableString.Invariant(
+            $"shown(theCornerTheLineTakes({panelLeft}, {panelWide}, {(bordered ? "true" : "false")}, {(rowAtTheFoot ? "true" : "false")}))")));
+    }
+
+    [Theory]
+    // A menu as it comes: its corner.
+    [InlineData("{}", "corner")]
+    [InlineData("{ pictures: [] }", "corner")]
+    // Something arranged and nothing said: made before the corner was the
+    // rule, and left as whoever arranged it saw it.
+    [InlineData("{ exit: { left: 600, top: 430, width: 110 } }", "panel")]
+    [InlineData("{ border: 'design/1.png' }", "panel")]
+    [InlineData("{ headingSize: 30 }", "panel")]
+    // Said in a word, it is as said, whatever else there is.
+    [InlineData("{ lineIn: 'panel' }", "panel")]
+    [InlineData("{ exit: { left: 600, top: 430, width: 110 }, lineIn: 'corner' }", "corner")]
+    // Any other word is no word.
+    [InlineData("{ lineIn: 'elsewhere' }", "corner")]
+    [InlineData("{ exit: { left: 600, top: 430, width: 110 }, lineIn: 7 }", "panel")]
+    // And with a place of its own the word is idle.
+    [InlineData("{ line: { left: 100, top: 300, width: 300 }, lineIn: 'corner' }", "")]
+    public void Where_the_message_rests_is_its_corner_unless_a_design_from_before_keeps_it_under_the_buttons(string design, string rests)
+    {
+        Assert.Equal(rests, Ask("theDesignOf({ design: " + design + " }, true).lineIn"));
+
+        // And tidied twice it rests where it did: the page tidies its own
+        // design again each time something is taken into it.
+        Assert.Equal(rests, Ask("theDesignOf({ design: theDesignOf({ design: " + design + " }, true) }, true).lineIn"));
+    }
+
+    [Fact]
+    public void A_line_in_its_corner_is_given_the_corner_as_its_place_once_the_panel_is_known()
+    {
+        const string Right = "{ left: 510, top: 0, width: 250, height: 480 }";
+
+        Assert.Equal("{left:24,top:408,width:400}", Ask("shown(withTheLineInItsCorner(theDesignOf({ design: {} }, true), " + Right + ", false).line)"));
+        Assert.Equal("true", Ask("String(theLineSitsApart(withTheLineInItsCorner(theDesignOf({ design: {} }, true), " + Right + ", false)))"));
+
+        // Inside a border it stands clear of it, and over a row at the foot.
+        Assert.Equal(
+            "{left:40,top:326,width:400}",
+            Ask("shown(withTheLineInItsCorner(theDesignOf({ design: { border: 'design/1.png', lineIn: 'corner' } }, true), " + Right + ", true).line)"));
+
+        // Under the buttons, it has no place of its own.
+        Assert.Equal("false", Ask("String(theLineSitsApart(withTheLineInItsCorner(theDesignOf({ design: { lineIn: 'panel' } }, true), " + Right + ", false)))"));
+
+        // Where somebody put it is where it is.
+        Assert.Equal(
+            "{left:100,top:300,width:300}",
+            Ask("shown(withTheLineInItsCorner(theDesignOf({ design: { line: { left: 100, top: 300, width: 300 } } }, true), " + Right + ", false).line)"));
+
+        // A panel that leaves no side for words keeps the line.
+        Assert.Equal(
+            "false",
+            Ask("String(theLineSitsApart(withTheLineInItsCorner(theDesignOf({ design: {} }, true), { left: 100, top: 0, width: 560, height: 480 }, false)))"));
+
+        // No design at all is not this function's: the page's own does it.
+        Assert.Equal("null", Ask("shown(withTheLineInItsCorner(null, " + Right + ", false))"));
+
+        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Before any rule is written, so the rules that place a line and
+        // bring its backing along find it. A row somebody placed is theirs.
+        Assert.Contains(
+            "    sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);\n"
+                + "    DESIGN = withTheLineInItsCorner(DESIGN, sits, !(DESIGN && DESIGN.corner) && cornerIsAtTheBottom(DISC.look));\n",
+            script,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_menu_nobody_arranged_puts_the_message_in_its_corner_by_the_same_sum()
+    {
+        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // It carries no design.js, so the page does it, from the one sum.
+        Assert.Contains(
+            "    if (DESIGNED) {\n        wearTheDesign();\n        takeTheShapeOfTheBorder();\n    }\n",
+            page,
+            StringComparison.Ordinal);
+
+        // Asked of the design and not of the script: a preview brings
+        // design.js for a menu nobody arranged, and kept the line under the
+        // buttons where the disc would not. Seen on the test machine.
+        Assert.Contains("    if (!DESIGN) {\n        putTheLineInItsCorner();\n    }\n", page, StringComparison.Ordinal);
+        Assert.Equal("null", Ask("String(theDesignOf({}, false))"));
+        Assert.Contains(
+            "THE_LINES_CORNER = theCornerTheLineTakes(panel.offsetLeft, panel.offsetWidth, false, cornerIsAtTheBottom(DISC.look));",
+            page,
+            StringComparison.Ordinal);
+        Assert.Contains("under.style.left = (THE_LINES_CORNER.left - panel.offsetLeft) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("under.style.top = (THE_LINES_CORNER.top - panel.offsetTop) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("under.style.width = THE_LINES_CORNER.width + \"px\";", page, StringComparison.Ordinal);
+
+        // After the panel is on its side, which is what the corner is away from.
+        Assert.True(page.IndexOf("    putTheListOnItsSide();", StringComparison.Ordinal) < page.IndexOf("    if (!DESIGN) {\n        putTheLineInItsCorner();", StringComparison.Ordinal));
+        Assert.True(page.IndexOf("    putTheListOnItsSide();", StringComparison.Ordinal) > 0);
+
+        // An arranged menu is asked of its design, and no other of design.js.
+        Assert.Matches(
+            @"function whereTheLineIs\(\) \{\s*if \(DESIGNED && DESIGN\) \{\s*return theLineSitsApart\(DESIGN\) \? DESIGN\.line : null;\s*\}\s*return THE_LINES_CORNER;\s*\}",
+            page);
+
+        // Behind its words, the panel's own colour, to the letter: what
+        // design.js brings along with a part off the panel.
+        string panels = System.Text.RegularExpressions.Regex.Match(page, @"#panel \{[^}]*?(background: #[0-9A-F]{6}; background: rgba\([^)]*\);)").Groups[1].Value;
+
+        Assert.Equal("background: #060E11; background: rgba(6, 14, 17, 0.58);", panels);
+        Assert.Contains("#underAll.inItsCorner #stillWanted { margin-top: 0; padding: 0 8px; " + panels + " }", page, StringComparison.Ordinal);
+        Assert.Contains("#underAll.inItsCorner { position: absolute; }", page, StringComparison.Ordinal);
+        Assert.Contains("#underAll.inItsCorner #restoreBar { margin: 0 0 12px 0; }", page, StringComparison.Ordinal);
+        Assert.Equal("{solid:#060E11,clear:rgba(6, 14, 17, 0.58)}", Ask("shown(theSameColourThrough('#060E11', 58))"));
+    }
+
+    [Fact]
+    public void Where_the_message_rests_goes_from_arranging_to_this_program_and_back()
+    {
+        // A menu as it comes, opened and shut: still no design at all.
+        Assert.Contains("\"lineIn\": \"corner\"", Ask("theDesignWritten(theDesignOf({ design: {} }, true))"), StringComparison.Ordinal);
+        Assert.Null(MenuDesign.Read(Ask("theDesignWritten(theDesignOf({ design: {} }, true))")));
+        Assert.Null(MenuDesign.Read("""{ "lineIn": "corner" }"""));
+
+        // Under the buttons by choice, and nothing else: that is a design.
+        MenuDesign under = Assert.IsType<MenuDesign>(MenuDesign.Read(Ask("theDesignWritten(theDesignOf({ design: { lineIn: 'panel' } }, true))")));
+
+        Assert.Equal(new MenuDesign(LineIn: MenuDesign.LineUnderTheButtons), under);
+        Assert.Equal(under, MenuDesign.Read(under.Written()));
+        Assert.Equal(1, under.TheFormatItNeeds);
+
+        // In its corner on a menu with something arranged.
+        MenuDesign corner = Assert.IsType<MenuDesign>(MenuDesign.Read(
+            Ask("theDesignWritten(theDesignOf({ design: { exit: { left: 600, top: 430, width: 110 }, lineIn: 'corner' } }, true))")));
+
+        Assert.Equal(new MenuDesign(Exit: new DesignExit(600, 430, 110), LineIn: MenuDesign.LineInItsCorner), corner);
+        Assert.Equal(corner, MenuDesign.Read(corner.Written()));
+
+        // 2.1.0 knows nothing of the word and passes over it, so it asks
+        // nothing of the format.
+        Assert.Equal(1, corner.TheFormatItNeeds);
+        Assert.Equal("1", Ask("String(theFormatADesignNeeds({ lineIn: 'corner', exit: { left: 600, top: 430, width: 110 } }))"));
+
+        // One made before the word: unsaid, and written back unsaid.
+        MenuDesign before = Assert.IsType<MenuDesign>(MenuDesign.Read("""{ "exit": { "left": 600, "top": 430, "width": 110 } }"""));
+
+        Assert.Null(before.LineIn);
+        Assert.DoesNotContain("lineIn", before.Written(), StringComparison.Ordinal);
+
+        // A place of its own, and the word is dropped; any other word is none.
+        Assert.Null(MenuDesign.Read("""{ "line": { "left": 100, "top": 300, "width": 300 }, "lineIn": "corner" }""")!.LineIn);
+        Assert.Null(MenuDesign.Read("""{ "exit": { "left": 600, "top": 430, "width": 110 }, "lineIn": "elsewhere" }""")!.LineIn);
+        Assert.Null(MenuDesign.Read("""{ "lineIn": "elsewhere" }"""));
+        Assert.Null(MenuDesign.Read("""{ "lineIn": 7 }"""));
+        Assert.DoesNotContain("lineIn", Ask("theDesignWritten(theDesignOf({ design: { line: { left: 100, top: 300, width: 300 }, lineIn: 'corner' } }, true))"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_where_its_message_rests_and_a_menu_nobody_arranged_is_told_nothing()
+    {
+        string corner = await ADiscWith(new MenuDesign(Exit: new DesignExit(600, 430, 110), LineIn: MenuDesign.LineInItsCorner), noFrame: false);
+
+        Assert.Contains("lineIn: \"corner\"", File.ReadAllText(Path.Combine(corner, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+
+        string under = await ADiscWith(new MenuDesign(LineIn: MenuDesign.LineUnderTheButtons), noFrame: false);
+
+        Assert.Contains("lineIn: \"panel\"", File.ReadAllText(Path.Combine(under, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(under, "AUTORUN", "design.js")));
+
+        string before = await ADiscWith(new MenuDesign(Exit: new DesignExit(600, 430, 110)), noFrame: false);
+
+        Assert.DoesNotContain("lineIn:", File.ReadAllText(Path.Combine(before, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+
+        // Nobody arranged it: no design, no design.js, and the page's own
+        // corner. See A_menu_nobody_arranged_puts_the_message_in_its_corner.
+        string plain = await ADiscWith(null, noFrame: false);
+
+        Assert.False(File.Exists(Path.Combine(plain, "AUTORUN", "design.js")));
+        Assert.Contains("putTheLineInItsCorner();", File.ReadAllText(Path.Combine(plain, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_says_where_the_message_rests_from_the_first_so_arranging_something_else_does_not_move_it()
+    {
+        // A menu as it comes has the message in its corner. Unsaid, the
+        // first picture dropped on it would make it a design that arranges
+        // something and says nothing, which is under the buttons.
+        Assert.Equal(
+            "corner then corner then corner",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var a = theDesign().lineIn, b, c; theDesign().exit = { left: 600, top: 430, width: 110 }; b = theDesign().lineIn;"
+                + " c = theDesignOf(DISC, true).lineIn; return a + ' then ' + b + ' then ' + c;"));
+
+        // One made before keeps it under the buttons, and says so from now on.
+        Assert.Equal(
+            "panel",
+            AskOfAMenuStoodInFor("chooser", 28, "{ exit: { left: 600, top: 430, width: 110 } }", "return theDesign().lineIn;"));
+
+        // The two buttons, and beginning again.
+        Assert.Equal(
+            "panel then corner then corner",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var a, b, c; edDo(function (d) { d.line = null; d.lineIn = 'panel'; }); a = theDesignOf(DISC, true).lineIn;"
+                + " edDo(function (d) { d.line = null; d.lineIn = 'corner'; }); b = theDesignOf(DISC, true).lineIn;"
+                + " edDo(function (d) { d.line = null; d.lineIn = 'panel'; }); edStartAgain(); c = theDesign().lineIn; return a + ' then ' + b + ' then ' + c;"));
+
+        // Dragged somewhere and brought back, it rests where it rested.
+        Assert.Equal(
+            "{left:200,top:290,width:200} then corner",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out; edChoose('line'); edShowTheLineWhileItIsChosen(); drag(600, 460, 300, 300, { alt: true }); out = shown(theDesign().line);"
+                + " theDesign().line = null; return out + ' then ' + theDesignOf(DISC, true).lineIn;"));
+
+        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // The checks hold the line as the menu shows it, corner and all.
+        Assert.Contains("    return theLineSitsApart(DESIGN)\n        ? theRoomALineIsGiven(edBoxOf(line), edBoxOf(holds))", editor, StringComparison.Ordinal);
+        Assert.Contains("part === \"line\" && theDesign().lineIn === \"corner\" ? \"<b>Back in its corner</b>", editor, StringComparison.Ordinal);
+
+        // A look or a panel taken brings where its message rests.
+        Assert.Contains("        now.line = clean.line;\n        now.lineIn = clean.lineIn;\n", editor, StringComparison.Ordinal);
+        Assert.Contains("        given.line = said.line;\n        given.lineIn = said.lineIn;\n", editor, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1033,8 +1274,9 @@ public sealed class ArrangingTheMenu : IDisposable
         string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };", editor, StringComparison.Ordinal);
-        Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Back under the buttons\", \"edDo(function (d) { d.line = null; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Under the buttons\", \"edDo(function (d) { d.line = null; d.lineIn = 'panel'; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"In its corner\", \"edDo(function (d) { d.line = null; d.lineIn = 'corner'; })\")", editor, StringComparison.Ordinal);
 
         // And it goes with a panel or a whole template kept as a file.
         Assert.Contains("    if (tidy.line) { kept.line = tidy.line; }", editor, StringComparison.Ordinal);
@@ -1864,7 +2106,10 @@ public sealed class ArrangingTheMenu : IDisposable
         string saved = Ask("theDesignWritten(theDesignOf({ design: { exit: { left: 600, top: 430, width: 110 } } }, true)).replace(/\\s+/g, ' ')");
         MenuDesign expected = new(Exit: new DesignExit(600, 430, 110));
 
-        Assert.Equal(expected, MenuDesign.Read(saved));
+        // Tidied by the page, a design that arranges something says where
+        // its message rests: under the buttons, as before the corner was
+        // the rule. See theDesignOf.
+        Assert.Equal(expected with { LineIn = MenuDesign.LineUnderTheButtons }, MenuDesign.Read(saved));
         Assert.Equal(expected, MenuDesign.Read(expected.Written()));
         Assert.NotEqual(expected, new MenuDesign(Exit: new DesignExit(600, 431, 110)));
 
@@ -2771,7 +3016,10 @@ public sealed class ArrangingTheMenu : IDisposable
         string saved = Ask("theDesignWritten(theDesignOf({ design: { list: { left: 100, top: 60, width: 240, height: 300 } } }, true)).replace(/\\s+/g, ' ')");
         MenuDesign expected = new(List: new DesignList(100, 60, 240, 300));
 
-        Assert.Equal(expected, MenuDesign.Read(saved));
+        // Tidied by the page, a design that arranges something says where
+        // its message rests: under the buttons, as before the corner was
+        // the rule. See theDesignOf.
+        Assert.Equal(expected with { LineIn = MenuDesign.LineUnderTheButtons }, MenuDesign.Read(saved));
         Assert.Equal(expected, MenuDesign.Read(expected.Written()));
 
         // A list alone is a design, and two that differ only in it differ.
@@ -2827,7 +3075,10 @@ public sealed class ArrangingTheMenu : IDisposable
             Heading: new DesignHeading(30, 40, 300),
             Actions: new DesignActions(50, 400, 130, true));
 
-        Assert.Equal(expected, MenuDesign.Read(saved));
+        // Tidied by the page, a design that arranges something says where
+        // its message rests: under the buttons, as before the corner was
+        // the rule. See theDesignOf.
+        Assert.Equal(expected with { LineIn = MenuDesign.LineUnderTheButtons }, MenuDesign.Read(saved));
 
         // And what this program writes of them, it reads back the same.
         Assert.Equal(expected, MenuDesign.Read(expected.Written()));
@@ -3286,7 +3537,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
-            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null}",
+            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still
@@ -3705,7 +3956,8 @@ public sealed class ArrangingTheMenu : IDisposable
                 new DesignButtons(44, 6, DesignAlign.Center, "C:/art/button.png", "C:/art/lit.png", "#122026", 22, null),
                 new DesignCorner(50, 420, true),
                 new DesignPlace(600, 30),
-                [new DesignPicture("C:/art/logo.png", 40, 68, 300, 84)]),
+                [new DesignPicture("C:/art/logo.png", 40, 68, 300, 84)],
+                LineIn: MenuDesign.LineUnderTheButtons),
             read);
 
         // And a design of nothing saved is no design read.

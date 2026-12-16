@@ -209,6 +209,14 @@ public sealed record DesignPicture(
 /// it, or 0 for that one. Last, so every design made before it is the same
 /// design.
 /// </param>
+/// <param name="LineIn">
+/// Where the disc's message rests when it has no place of its own:
+/// <see cref="LineInItsCorner"/>, <see cref="LineUnderTheButtons"/>, or
+/// nothing when whoever made the design never said. Unsaid, a design that
+/// arranges something keeps the message under the buttons, where 2.1.0 put
+/// it and whoever arranged the menu saw it; a menu nobody arranged has it in
+/// its corner. The owner's rule of 16 December 2026. The page's lineIn.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -227,8 +235,15 @@ public sealed record MenuDesign(
     IReadOnlyDictionary<string, string>? Words = null,
     DesignLine? Line = null,
     DesignList? ListOfAGame = null,
-    DesignBar? Bar = null)
+    DesignBar? Bar = null,
+    string? LineIn = null)
 {
+    /// <summary>The message in the bottom corner away from the panel, so the buttons never move when the disc speaks.</summary>
+    public const string LineInItsCorner = "corner";
+
+    /// <summary>The message under the buttons, in the panel, the list giving way to it.</summary>
+    public const string LineUnderTheButtons = "panel";
+
     /// <summary>
     /// The words on the menu's own buttons that may be changed, the page's
     /// WORDS_A_MENU_SAYS. Only what a button says to do: what the menu says
@@ -327,6 +342,7 @@ public sealed record MenuDesign(
         && Actions == other.Actions
         && Exit == other.Exit
         && Line == other.Line
+        && LineIn == other.LineIn
         && ListOfAGame == other.ListOfAGame
         && Bar == other.Bar
         && List == other.List
@@ -343,7 +359,12 @@ public sealed record MenuDesign(
     /// This design, or nothing when no part of it was arranged, which is how
     /// a project that never touched it stays equal to one never asked.
     /// </summary>
-    public MenuDesign? OrNothingWhenPlain() => Equals(new MenuDesign()) ? null : this;
+    /// <remarks>
+    /// A design that says only that the message is in its corner arranges
+    /// nothing either: that is where a menu as it comes has it.
+    /// </remarks>
+    public MenuDesign? OrNothingWhenPlain() =>
+        Equals(new MenuDesign()) || Equals(new MenuDesign(LineIn: LineInItsCorner)) ? null : this;
 
     /// <summary>
     /// Every file the design draws with, each once, in the order they are
@@ -504,7 +525,11 @@ public sealed record MenuDesign(
             // A game's screen has a box of its own for the list only when
             // the list has one at all: design.js, the same.
             List is null ? null : TidiedList(ListOfAGame),
-            TidiedBar());
+            TidiedBar(),
+
+            // One of the two words, and only while the message has no place
+            // of its own to make the word idle.
+            Line is null && LineIn is LineInItsCorner or LineUnderTheButtons ? LineIn : null);
     }
 
     /// <summary>The bar kept on the stage, no narrower or shorter than can be used, in colours of six figures.</summary>
@@ -758,7 +783,8 @@ public sealed record MenuDesign(
                 ? new DesignBar(
                     Whole(r, "left", 0), Whole(r, "top", 0), Whole(r, "height", 200), Whole(r, "width", DesignBar.AsWideAsItComes),
                     Text(r, "track") ?? "#060e11", Text(r, "face") ?? "#1b2a30", Yes(r, "round"))
-                : null).Tidied().OrNothingWhenPlain();
+                : null,
+            Text(root, "lineIn")).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -980,6 +1006,10 @@ public sealed record MenuDesign(
             writing.WriteNumber("top", Line.Top);
             writing.WriteNumber("width", Line.Width);
             writing.WriteEndObject();
+        }
+        else if (LineIn is not null)
+        {
+            writing.WriteString("lineIn", LineIn);
         }
 
         if (List is not null)

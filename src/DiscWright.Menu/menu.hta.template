@@ -89,6 +89,9 @@ var ARRANGING = DISC.arranging === true && DISC.onADisc !== true;
 var WINDOW_WIDE = ARRANGING ? 1080 : 760;
 var WINDOW_HIGH = ARRANGING ? 600 : 480;
 
+// The menu itself is 480 high whatever window it is drawn in.
+var WINDOW_HIGH_OF_A_MENU = 480;
+
 // Whether design.js was read. It is beside the page only when the menu was
 // arranged or is being, and a page without it is the menu as it always was:
 // nothing below asks it for anything unless this is true.
@@ -99,6 +102,11 @@ if (DESIGNED) {
 }
 
 var DESIGN = DESIGNED ? theDesignOf(DISC, DISC.onADisc !== true) : null;
+
+// Where the line the disc talks on was put on a menu nobody arranged: its
+// corner, once putTheLineInItsCorner has found it, or nothing while it is
+// under the buttons. An arranged menu's is in its design: see whereTheLineIs.
+var THE_LINES_CORNER = null;
 var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
 
 window.resizeTo(WINDOW_WIDE, WINDOW_HIGH);
@@ -157,6 +165,38 @@ function putTheListOnItsSide() {
 
     panel.style.right = "auto";
     panel.style.left = "0px";
+}
+
+// The line the disc talks on, in the bottom corner away from the panel, on
+// a menu nobody arranged: see theCornerTheLineTakes for why it is not under
+// the buttons. An arranged menu carries design.js, which does the same from
+// the same corner and is asked instead. The panel holds the line, so it is
+// placed from the panel's corner, and it brings the panel's own colour
+// along behind its words, as any part off the panel does.
+function putTheLineInItsCorner() {
+    var panel = document.getElementById("panel");
+    var under = document.getElementById("underAll");
+
+    THE_LINES_CORNER = theCornerTheLineTakes(panel.offsetLeft, panel.offsetWidth, false, cornerIsAtTheBottom(DISC.look));
+
+    if (THE_LINES_CORNER === null) {
+        return;
+    }
+
+    under.className = "inItsCorner";
+    under.style.left = (THE_LINES_CORNER.left - panel.offsetLeft) + "px";
+    under.style.top = (THE_LINES_CORNER.top - panel.offsetTop) + "px";
+    under.style.width = THE_LINES_CORNER.width + "px";
+}
+
+// Where the line has a place of its own, or nothing while it is under the
+// buttons: the design's, on an arranged menu, and its corner on any other.
+function whereTheLineIs() {
+    if (DESIGNED && DESIGN) {
+        return theLineSitsApart(DESIGN) ? DESIGN.line : null;
+    }
+
+    return THE_LINES_CORNER;
 }
 
 // The small buttons that are showing, in a row in their corner. Only the
@@ -540,6 +580,12 @@ function start() {
     if (DESIGNED) {
         wearTheDesign();
         takeTheShapeOfTheBorder();
+    }
+
+    // With no design, whether or not design.js came: a preview brings it
+    // for a menu nobody arranged, and is to look as the disc will.
+    if (!DESIGN) {
+        putTheLineInItsCorner();
     }
 
     document.title = discTitle(DISC.game, DISC.discNumber, DISC.discsInSet);
@@ -1170,10 +1216,9 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // (discwright#98, 15 November).
     line = theRoomALineWithAListTakes(list);
     //
-    // Unless the line was given a place of its own, when it takes none of
-    // the panel's room: see theRoomTheLineTakes. Asked only of a disc that
-    // was arranged, which is the only kind that carries design.js.
-    said = DESIGNED ? theRoomTheLineTakes(DESIGN, under.offsetHeight) : (under.offsetHeight || 0);
+    // Unless the line has a place of its own, as it has in its corner on
+    // any menu nobody moved it on, when it takes none of the panel's room.
+    said = whereTheLineIs() ? 0 : (under.offsetHeight || 0);
     real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - said;
     room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + said);
 
@@ -1234,14 +1279,14 @@ function fitAboveWhatIsBelow(listId, belowId) {
 
     // With a place of its own it has from there to the foot of the menu,
     // and no gap over its first line.
-    if (DESIGNED && theLineSitsApart(DESIGN)) {
-        room = theRoomOfALineApart(DESIGN);
+    if (whereTheLineIs()) {
+        room = WINDOW_HIGH_OF_A_MENU - whereTheLineIs().top;
     }
 
     // In whole lines, so the last one showing is never cut through the
     // middle: 18 above the first, as #stillWanted's margin, and 16 a line.
     if (under.scrollHeight > room) {
-        under.style.height = aBoxOfWholeLines(room, DESIGNED && theLineSitsApart(DESIGN) ? 0 : 18, 16) + "px";
+        under.style.height = aBoxOfWholeLines(room, whereTheLineIs() ? 0 : 18, 16) + "px";
     }
 }
 
@@ -3333,6 +3378,12 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
             scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
             scrollbar-darkshadow-color: #060E11; }
 #restoreBarIn { height: 4px; width: 0; background: #00BEC8; }
+/* The line in its corner, on a menu nobody arranged: placed from the panel,
+   which holds it, with the panel's own colour behind its words and no gap
+   over them. What design.js writes for a line with a place of its own. */
+#underAll.inItsCorner { position: absolute; }
+#underAll.inItsCorner #stillWanted { margin-top: 0; padding: 0 8px; background: #060E11; background: rgba(6, 14, 17, 0.58); }
+#underAll.inItsCorner #restoreBar { margin: 0 0 12px 0; }
 .hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; %%HINTINK%% }
 /* The games, scrolling when there are more than the panel holds. The
    scrollbar colours are the old IE ones, the only ones an HTA reads, so it

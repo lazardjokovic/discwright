@@ -3810,7 +3810,7 @@ public sealed class TheMenuScript : IDisposable
         string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
 
         // No gap over the first line of one that was given a place of its own.
-        Assert.Contains("under.style.height = aBoxOfWholeLines(room, DESIGNED && theLineSitsApart(DESIGN) ? 0 : 18, 16) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("under.style.height = aBoxOfWholeLines(room, whereTheLineIs() ? 0 : 18, 16) + \"px\";", page, StringComparison.Ordinal);
 
         // And the two numbers are the line's own: its margin above and its
         // line's height.
