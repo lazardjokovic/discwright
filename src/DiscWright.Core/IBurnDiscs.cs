@@ -211,10 +211,19 @@ public sealed record EraseProgress(string Doing, double? HowFar)
 
 public sealed record BurnProgress(string Doing, double? HowFar, int? SecondsLeft)
 {
-    public override string ToString() =>
-        SecondsLeft is int left && left > 0
-            ? $"{Doing}, about {Clock(left)} left"
-            : Doing;
+    /// <summary>
+    /// What the window says. A count of nothing left is said too: a DVD goes on
+    /// writing and finishing for the best part of a minute after its drive has
+    /// counted down to nought, and the line used to drop the time just then,
+    /// which read as a burn that no longer knew where it was. Nothing at all,
+    /// which is a drive that never gave a time, is still said as nothing.
+    /// </summary>
+    public override string ToString() => SecondsLeft switch
+    {
+        > 0 => $"{Doing}, about {Clock(SecondsLeft.Value)} left",
+        0 => $"{Doing}, taking a little longer than the drive said",
+        _ => Doing
+    };
 
     /// <summary>A number of seconds as somebody would say it: "4 min 7 sec", "40 sec".</summary>
     public static string Clock(int seconds) =>

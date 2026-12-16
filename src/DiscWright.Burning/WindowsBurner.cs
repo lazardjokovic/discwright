@@ -381,6 +381,11 @@ internal sealed class Listening : IDisposable
 [ComVisible(true)]
 public sealed class TheWriteSoFar(Action<BurnProgress> say) : IHearAboutTheWrite
 {
+    // Whether this drive has given a time left at all during this write. One
+    // that has and then says nought has run out of its own estimate; one that
+    // never has is not estimating, and nought from it means nothing.
+    private bool _itHasSaidHowLong;
+
     public void Update(object sender, object progress)
     {
         dynamic how = progress;
@@ -403,7 +408,25 @@ public sealed class TheWriteSoFar(Action<BurnProgress> say) : IHearAboutTheWrite
             ? Math.Clamp((at - from) / (double)all, 0, 1)
             : null;
 
-        say(new BurnProgress(doing, far, left));
+        say(new BurnProgress(doing, far, TheTimeLeft(left)));
+    }
+
+    /// <summary>
+    /// The drive's count as the window should hear it: the seconds while there
+    /// are some, nought once a drive that was counting has run out, and nothing
+    /// from a drive that never counted. Without the last, the first report of
+    /// every write, which arrives before any estimate, would say the burn was
+    /// running late.
+    /// </summary>
+    private int? TheTimeLeft(int? said)
+    {
+        if (said is > 0)
+        {
+            _itHasSaidHowLong = true;
+            return said;
+        }
+
+        return _itHasSaidHowLong ? 0 : null;
     }
 
     /// <summary>
