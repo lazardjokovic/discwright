@@ -261,6 +261,68 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Fact]
+    public void Runs_the_tenth_update_after_the_ninth()
+    {
+        // As text "Update 1.10" comes before "Update 1.2". A disc rehearsed
+        // on 16 December 2026 with twelve updates ran the tenth second and
+        // called its button "Update to 1.9".
+        string names = Ask(
+            "(function () { var o = theUpdateChain(["
+            + "{name: 'Update 1.10'}, {name: 'Update 1.2'}, {name: 'Update 1.12'}, {name: 'Update 1.9'},"
+            + "{name: 'Update 1.1'}, {name: 'Update 1.11'}]);"
+            + "var s = []; for (var i = 0; i < o.length; i++) { s.push(o[i].name.substring(7)); } return s.join(' '); })()");
+
+        Assert.Equal("1.1 1.2 1.9 1.10 1.11 1.12", names);
+        Assert.Equal(
+            "Update to 1.12",
+            Ask("whatTheUpdateButtonSays([{name: 'Update 1.10'}, {name: 'Update 1.12'}, {name: 'Update 1.9'}])"));
+    }
+
+    [Fact]
+    public void Runs_updates_in_the_order_of_the_builds_GOG_numbered()
+    {
+        // Hollow Knight's own four patches, as the window names them. As
+        // text the first of them came last. The build number says which was
+        // made first, whatever the version beside it looks like.
+        string names = Ask(
+            "(function () { var o = theUpdateChain(["
+            + "{name: 'Update 1.5.12459 (88294)'}, {name: 'Update 1.5.12618 (89712)'},"
+            + "{name: 'Update 1.5.12620 (89718)'}, {name: 'Update 1.5.78.11833a (85515)'}]);"
+            + "var s = []; for (var i = 0; i < o.length; i++) { s.push(o[i].name.substring(7)); } return s.join(' | '); })()");
+
+        Assert.Equal("1.5.78.11833a (85515) | 1.5.12459 (88294) | 1.5.12618 (89712) | 1.5.12620 (89718)", names);
+
+        // The build decides even where the version would say otherwise.
+        Assert.Equal("-1", Ask("String(whichUpdateRunsFirst('Update 2.0 (100)', 'Update 1.0 (200)'))"));
+
+        // With a build on one name only, the versions decide.
+        Assert.Equal("-1", Ask("String(whichUpdateRunsFirst('Update 1.9 (900)', 'Update 1.10'))"));
+        Assert.Equal("1", Ask("String(whichUpdateRunsFirst('Update 1.10', 'Update 1.9 (900)'))"));
+    }
+
+    [Fact]
+    public void Compares_versions_a_part_at_a_time_and_numbers_as_numbers()
+    {
+        Assert.Equal("-1", Ask("String(whichVersionIsEarlier('1.9', '1.10'))"));
+        Assert.Equal("1", Ask("String(whichVersionIsEarlier('1.10', '1.9'))"));
+        Assert.Equal("0", Ask("String(whichVersionIsEarlier('1.5.2', '1.5.2'))"));
+        Assert.Equal("-1", Ask("String(whichVersionIsEarlier('1.5', '1.5.1'))"));
+        Assert.Equal("1", Ask("String(whichVersionIsEarlier('1.5.1', '1.5'))"));
+
+        // A letter after the number is later than the bare number.
+        Assert.Equal("-1", Ask("String(whichVersionIsEarlier('1.5.78.11833', '1.5.78.11833a'))"));
+
+        // Words where numbers were expected fall back to how they are written.
+        Assert.Equal("-1", Ask("String(whichVersionIsEarlier('alpha', 'beta'))"));
+
+        Assert.Equal("88294", Ask("String(theBuildOfAnUpdate('Update 1.5.12459 (88294)'))"));
+        Assert.Equal("null", Ask("String(theBuildOfAnUpdate('Update 1.5 (A)'))"));
+        Assert.Equal("null", Ask("String(theBuildOfAnUpdate(null))"));
+        Assert.Equal("1.5.12459", Ask("theVersionOfAnUpdate('Update 1.5.12459 (88294)')"));
+        Assert.Equal("1.5 (A)", Ask("theVersionOfAnUpdate('Update 1.5 (A)')"));
+    }
+
+    [Fact]
     public void Folds_the_patches_into_one_chain_and_leaves_the_rest_their_own_buttons()
     {
         // A disc with four patches showed four buttons, and the person
