@@ -361,15 +361,15 @@ public class ReadingTheDiscBack : IDisposable
     }
 
     [Fact]
-    public void Says_how_long_it_has_waited_and_why_a_program_can_take_that_long()
+    public void Says_how_long_it_has_waited_and_why_a_big_file_can_take_that_long()
     {
         Assert.Equal(
             "checking the disc, 0%, file 4 of 100: setup_hollow_knight.exe, waiting 45 s for Windows to let it be read."
-                + " A program is checked for viruses first, which can take a minute or two for a big one.",
+                + " A big file is checked for viruses first, which can take a minute or two.",
             new CheckProgress(4, 100, "setup_hollow_knight.exe", 3, 1000, Waited: 45).ToString());
         Assert.Equal(
             "checking the disc, 2 of 4: x, waiting 3 s for Windows to let it be read."
-                + " A program is checked for viruses first, which can take a minute or two for a big one.",
+                + " A big file is checked for viruses first, which can take a minute or two.",
             new CheckProgress(2, 4, "x", Waited: 3).ToString());
     }
 
