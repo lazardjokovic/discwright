@@ -192,7 +192,7 @@ function putTheLineInItsCorner() {
 // Where the line has a place of its own, or nothing while it is under the
 // buttons: the design's, on an arranged menu, and its corner on any other.
 function whereTheLineIs() {
-    if (DESIGNED) {
+    if (DESIGNED && DESIGN) {
         return theLineSitsApart(DESIGN) ? DESIGN.line : null;
     }
 
@@ -580,7 +580,11 @@ function start() {
     if (DESIGNED) {
         wearTheDesign();
         takeTheShapeOfTheBorder();
-    } else {
+    }
+
+    // With no design, whether or not design.js came: a preview brings it
+    // for a menu nobody arranged, and is to look as the disc will.
+    if (!DESIGN) {
         putTheLineInItsCorner();
     }
 

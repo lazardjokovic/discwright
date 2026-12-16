@@ -970,9 +970,15 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // It carries no design.js, so the page does it, from the one sum.
         Assert.Contains(
-            "    if (DESIGNED) {\n        wearTheDesign();\n        takeTheShapeOfTheBorder();\n    } else {\n        putTheLineInItsCorner();\n    }\n",
+            "    if (DESIGNED) {\n        wearTheDesign();\n        takeTheShapeOfTheBorder();\n    }\n",
             page,
             StringComparison.Ordinal);
+
+        // Asked of the design and not of the script: a preview brings
+        // design.js for a menu nobody arranged, and kept the line under the
+        // buttons where the disc would not. Seen on the test machine.
+        Assert.Contains("    if (!DESIGN) {\n        putTheLineInItsCorner();\n    }\n", page, StringComparison.Ordinal);
+        Assert.Equal("null", Ask("String(theDesignOf({}, false))"));
         Assert.Contains(
             "THE_LINES_CORNER = theCornerTheLineTakes(panel.offsetLeft, panel.offsetWidth, false, cornerIsAtTheBottom(DISC.look));",
             page,
@@ -982,12 +988,12 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("under.style.width = THE_LINES_CORNER.width + \"px\";", page, StringComparison.Ordinal);
 
         // After the panel is on its side, which is what the corner is away from.
-        Assert.True(page.IndexOf("    putTheListOnItsSide();", StringComparison.Ordinal) < page.IndexOf("        putTheLineInItsCorner();", StringComparison.Ordinal));
+        Assert.True(page.IndexOf("    putTheListOnItsSide();", StringComparison.Ordinal) < page.IndexOf("    if (!DESIGN) {\n        putTheLineInItsCorner();", StringComparison.Ordinal));
         Assert.True(page.IndexOf("    putTheListOnItsSide();", StringComparison.Ordinal) > 0);
 
         // An arranged menu is asked of its design, and no other of design.js.
         Assert.Matches(
-            @"function whereTheLineIs\(\) \{\s*if \(DESIGNED\) \{\s*return theLineSitsApart\(DESIGN\) \? DESIGN\.line : null;\s*\}\s*return THE_LINES_CORNER;\s*\}",
+            @"function whereTheLineIs\(\) \{\s*if \(DESIGNED && DESIGN\) \{\s*return theLineSitsApart\(DESIGN\) \? DESIGN\.line : null;\s*\}\s*return THE_LINES_CORNER;\s*\}",
             page);
 
         // Behind its words, the panel's own colour, to the letter: what
