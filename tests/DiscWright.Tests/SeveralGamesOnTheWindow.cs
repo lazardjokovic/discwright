@@ -38,7 +38,10 @@ public class SeveralGamesOnTheWindow
         // on the discs all the same. It is meant to be. The tick now says so.
         MakeADisc set = With(2500, ("One", 1000, 0), ("Two", 1000, 0), ("Three", 1000, 0));
 
-        Assert.Equal("A list of what every file should be (a set always has one)", set.Plan.TheListsTick);
+        Assert.Equal("The list of every file (a set always has it)", set.Plan.TheListsTick);
+
+        // No longer than fits: the column cut longer words off.
+        Assert.True(ThePlan.TheListsTickOnASet.Length <= 44);
 
         // Told when the plan changes, or the window would keep the old words.
         List<string?> told = [];

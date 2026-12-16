@@ -135,6 +135,13 @@ public sealed class ThePlan : INotifyPropertyChanged
     /// <summary>What the tick for the list of checksums is called, on any disc.</summary>
     public const string TheListsTickAsItComes = "A list of what every file should be";
 
+    /// <summary>What it is called on a set, which has the list either way.</summary>
+    /// <remarks>
+    /// Short, and not the name with more after it: the column is 330 wide and
+    /// cut "(a set always has one)" off after "has on". Seen on the test machine.
+    /// </remarks>
+    public const string TheListsTickOnASet = "The list of every file (a set always has it)";
+
     /// <summary>
     /// What the tick for the list of checksums says: its name, and on a set
     /// that a set has the list whether it is ticked or not.
@@ -149,7 +156,7 @@ public sealed class ThePlan : INotifyPropertyChanged
     /// </remarks>
     public string TheListsTick =>
         WhatItWouldMake is { } planned && planned.Outputs.Any(output => output.Layout.Discs.Count > 1)
-            ? TheListsTickAsItComes + " (a set always has one)"
+            ? TheListsTickOnASet
             : TheListsTickAsItComes;
 
     /// <summary>Settled below with the plan, and nothing until then. Says nothing.</summary>
