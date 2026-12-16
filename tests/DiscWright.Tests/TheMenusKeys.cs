@@ -42,6 +42,11 @@ public sealed class TheMenusKeys : IDisposable
     [Theory]
     [InlineData(38, "up")]
     [InlineData(40, "down")]
+    [InlineData(36, "first")]
+    [InlineData(35, "last")]
+    // Page Up and Page Down are still left alone.
+    [InlineData(33, "")]
+    [InlineData(34, "")]
     [InlineData(13, "press")]
     [InlineData(27, "back")]
     [InlineData(8, "back")]
@@ -85,6 +90,44 @@ public sealed class TheMenusKeys : IDisposable
     public void The_arrows_go_to_the_next_button_that_can_be_pressed(string pressable, int from, int step, int expected)
     {
         Assert.Equal(expected.ToString(System.Globalization.CultureInfo.InvariantCulture), Ask($"theNextButton({pressable}, {from}, {step})"));
+    }
+
+    [Theory]
+    // Fourteen games would be the same: the first and the last of the list's own.
+    [InlineData("[true, true, true]", "[true, true, true]", false, 0)]
+    [InlineData("[true, true, true]", "[true, true, true]", true, 2)]
+    // The small buttons come after the list's, and End stops before them:
+    // otherwise it would land on the cross that closes the menu.
+    [InlineData("[true, true, true, true, true]", "[true, true, true, false, false]", true, 2)]
+    [InlineData("[true, true, true, true, true]", "[true, true, true, false, false]", false, 0)]
+    // A dead button at either end is passed over.
+    [InlineData("[false, true, true, false, true]", "[true, true, true, true, false]", false, 1)]
+    [InlineData("[false, true, true, false, true]", "[true, true, true, true, false]", true, 2)]
+    // One button: both keys go to it.
+    [InlineData("[true]", "[true]", false, 0)]
+    [InlineData("[true]", "[true]", true, 0)]
+    // Nothing of the list can be pressed, so the keys stay where they are.
+    [InlineData("[false, true]", "[true, false]", false, -1)]
+    [InlineData("[false, true]", "[true, false]", true, -1)]
+    [InlineData("[]", "[]", true, -1)]
+    public void Home_and_End_go_to_the_ends_of_the_list_and_never_to_a_small_button(string pressable, string ofTheList, bool last, int expected)
+    {
+        Assert.Equal(
+            expected.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Ask($"theButtonAtAnEnd({pressable}, {ofTheList}, {(last ? "true" : "false")})"));
+    }
+
+    [Theory]
+    [InlineData("A", "btn", "true")]
+    [InlineData("A", "btn next dead", "true")]
+    // A small button of the corner, the cross and the dash are not the list's.
+    [InlineData("A", "corner", "false")]
+    [InlineData("A", "btnlike", "false")]
+    [InlineData("DIV", "btn", "false")]
+    [InlineData("A", "", "false")]
+    public void A_button_of_the_list_is_a_link_wearing_the_buttons_class(string tag, string classes, string expected)
+    {
+        Assert.Equal(expected, Ask($"String(isAButtonOfTheList('{tag}', '{classes}'))"));
     }
 
     [Fact]
@@ -158,7 +201,9 @@ public sealed class TheMenusKeys : IDisposable
         Assert.DoesNotContain("onmouseover", page, StringComparison.Ordinal);
         Assert.Contains("if (x === lastPointer.x && y === lastPointer.y) {", page, StringComparison.Ordinal);
         Assert.Contains("var does = whatAKeyDoes(keyCode);", page, StringComparison.Ordinal);
-        Assert.Contains("next = theNextButton(pressable, from, does === \"up\" ? -1 : 1);", page, StringComparison.Ordinal);
+        Assert.Contains(": theNextButton(pressable, from, does === \"up\" ? -1 : 1);", page, StringComparison.Ordinal);
+        Assert.Contains("? theButtonAtAnEnd(pressable, ofTheList, does === \"last\")", page, StringComparison.Ordinal);
+        Assert.Contains("ofTheList.push(isAButtonOfTheList(buttons[at].tagName, buttons[at].className));", page, StringComparison.Ordinal);
         Assert.Contains("list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);", page, StringComparison.Ordinal);
 
         // Only the list scrolls, never the page itself.
