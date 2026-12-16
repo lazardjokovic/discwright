@@ -43,6 +43,18 @@ public sealed class WindowsFonts : IFonts
         }
     }
 
+    public string? HowTheMenuDrawsIt(string path)
+    {
+        try
+        {
+            return AFontForTheMenu.HowTheMenuDrawsIt(File.ReadAllBytes(path));
+        }
+        catch (Exception cannotRead) when (cannotRead is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public double? CapHeight(string path)
     {
         try

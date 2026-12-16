@@ -618,6 +618,12 @@
                            Text="{Binding Artwork.WhatThatFontsMakerSays}"
                            Visibility="{Binding Artwork.WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatThatFontsMakerSays" />
+                <TextBlock Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Artwork.HowTheMenuDrawsThatFont}"
+                           Visibility="{Binding Artwork.HowTheMenuDrawsThatFont, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheMenuDrawsThatFont" />
 
                 <!-- How large the heading and the buttons are, discwright#98,
                      23 November 2026: a font of his own came out "quite
