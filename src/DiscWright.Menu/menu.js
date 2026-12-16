@@ -416,6 +416,73 @@ function whatAnAddOnSays(gameIsInstalled, buttons) {
         : "This adds to the game, so install the game\u00a0first.";
 }
 
+// The number GOG gives a build, which an update's name ends in: 88294 in
+// "Update 1.5.12459 (88294)". Nothing when the name ends in none.
+function theBuildOfAnUpdate(name) {
+    var found = /\((\d+)\)\s*$/.exec(String(name === null || name === undefined ? "" : name));
+
+    return found ? parseInt(found[1], 10) : null;
+}
+
+// The version an update's name says, without "Update " and without the build.
+function theVersionOfAnUpdate(name) {
+    var said = String(name === null || name === undefined ? "" : name).replace(/^Update /, "");
+
+    return said.replace(/\s*\(\d+\)\s*$/, "");
+}
+
+// Which of two versions is the earlier, a part at a time and a number as a
+// number: below nought when the first is, above when the second is.
+function whichVersionIsEarlier(one, two) {
+    var a = String(one).split("."), b = String(two).split("."), i, x, y;
+
+    for (i = 0; i < a.length || i < b.length; i++) {
+        if (i >= a.length) { return -1; }
+        if (i >= b.length) { return 1; }
+
+        x = parseInt(a[i], 10);
+        y = parseInt(b[i], 10);
+
+        if (!isNaN(x) && !isNaN(y) && x !== y) {
+            return x < y ? -1 : 1;
+        }
+
+        // The same number, or no number in one of them: as written, so that
+        // 11833 comes before 11833a.
+        if (a[i] !== b[i]) {
+            return a[i] < b[i] ? -1 : 1;
+        }
+    }
+
+    return 0;
+}
+
+// Which of two updates runs first.
+//
+// They were put in order as text until 16 December 2026, and as text
+// "Update 1.10" comes before "Update 1.2": a disc rehearsed with twelve
+// updates ran the tenth second and called itself "Update to 1.9". Hollow
+// Knight's own four went wrong the same way, "1.5.78.11833a" last where it
+// is the first. GOG's build number settles it wherever both names carry
+// one, as the window trusts it first when it judges a patch against its
+// installer, and otherwise the versions are compared as numbers.
+function whichUpdateRunsFirst(one, two) {
+    var a = theBuildOfAnUpdate(one), b = theBuildOfAnUpdate(two), byVersion;
+
+    if (a !== null && b !== null && a !== b) {
+        return a < b ? -1 : 1;
+    }
+
+    byVersion = whichVersionIsEarlier(theVersionOfAnUpdate(one), theVersionOfAnUpdate(two));
+
+    if (byVersion !== 0) {
+        return byVersion;
+    }
+
+    if (one === two) { return 0; }
+    return one < two ? -1 : 1;
+}
+
 // How the add-ons of one game are ordered.
 //
 // Patches before everything else, and among patches the earliest version first,
@@ -434,8 +501,7 @@ function addOnsInOrder(addOns) {
     }
 
     patches.sort(function (a, b) {
-        if (a.name === b.name) { return 0; }
-        return a.name < b.name ? -1 : 1;
+        return whichUpdateRunsFirst(a.name, b.name);
     });
 
     return patches.concat(others);
