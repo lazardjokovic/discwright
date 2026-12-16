@@ -588,6 +588,7 @@ function theDesignWritten(design) {
     if (tidy.actions) { kept.actions = tidy.actions; }
     if (tidy.exit) { kept.exit = tidy.exit; }
     if (tidy.line) { kept.line = tidy.line; }
+    else if (tidy.lineIn === "corner" || tidy.lineIn === "panel") { kept.lineIn = tidy.lineIn; }
     if (tidy.list) { kept.list = tidy.list; }
     if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
     if (tidy.bar) { kept.bar = tidy.bar; }
@@ -949,6 +950,7 @@ function aDesignWithAPart(design, said, folder) {
         given.actions = said.actions;
         given.exit = said.exit;
         given.line = said.line;
+        given.lineIn = said.lineIn;
         given.list = said.list;
         given.listOfAGame = said.listOfAGame;
         given.bar = said.bar;
@@ -1039,6 +1041,7 @@ function aDesignWithAPart(design, said, folder) {
         now.actions = clean.actions;
         now.exit = clean.exit;
         now.line = clean.line;
+        now.lineIn = clean.lineIn;
         now.list = clean.list;
         now.listOfAGame = clean.listOfAGame;
         now.bar = clean.bar;
@@ -1584,6 +1587,14 @@ function el(id) {
 function theDesign() {
     if (!DISC.design || typeof DISC.design !== "object") {
         DISC.design = {};
+    }
+
+    // Where the line rests is said in a word from the first, as the design
+    // came: unsaid, it would go by whether anything else is arranged, and
+    // the first picture dropped on a menu as it comes would send the line
+    // from its corner back under the buttons. See theDesignOf.
+    if (!DISC.design.line && DISC.design.lineIn !== "corner" && DISC.design.lineIn !== "panel") {
+        DISC.design.lineIn = theDesignOf(DISC, true).lineIn;
     }
 
     if (!DISC.design.pictures) {
@@ -2414,7 +2425,7 @@ function edTheWordsTheChecksMeasureBy() {
 function edTheLineForTheChecks() {
     var line = el("stillWanted"), holds = el("underAll");
 
-    return theLineSitsApart(theDesign())
+    return theLineSitsApart(DESIGN)
         ? theRoomALineIsGiven(edBoxOf(line), edBoxOf(holds))
         : theRoomALineHasInThePanel(edBoxOf(line), edBoxOf(holds));
 }
@@ -3470,6 +3481,7 @@ function edMoved() {
 
         arranging.note = !held.goesBack ? ""
             : part === "bar" ? "<b>Back beside the list</b> &nbsp; Let go here and it is the list's own bar again, where it always stood."
+            : part === "line" && theDesign().lineIn === "corner" ? "<b>Back in its corner</b> &nbsp; Let go here and it goes back where it came from."
             : "<b>Back in the panel</b> &nbsp; Let go here and it goes back where it came from.";
     }
 
@@ -4800,7 +4812,7 @@ function edDrawTools() {
     html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
-    html += edPartRow("line", "The disc's message", design.line ? "on its own" : "in the panel");
+    html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
     html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");
     html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
 
@@ -4927,12 +4939,20 @@ function edDrawTools() {
         if (design.line) {
             html += "<div class=\"edRow\">" + edNumber("Left", "line.left", design.line.left) + edNumber("Top", "line.top", design.line.top) + "</div>";
             html += "<div class=\"edRow\">" + edNumber("Width", "line.width", design.line.width) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back under the buttons", "edDo(function (d) { d.line = null; })") + "</div>";
+            html += "<div class=\"edRow\">" + edB("In its corner", "edDo(function (d) { d.line = null; d.lineIn = 'corner'; })")
+                + edB("Under the buttons", "edDo(function (d) { d.line = null; d.lineIn = 'panel'; })") + "</div>";
             html += "<div class=\"edNote\">The message is on its own, in the same place on every screen, and the list no longer gives way when the disc speaks."
                 + " What it says runs down from there to the foot of the menu. What shows here is an example.</div>";
-        } else {
+        } else if (design.lineIn === "corner") {
+            html += "<div class=\"edRow\">" + edB("Under the buttons", "edDo(function (d) { d.line = null; d.lineIn = 'panel'; })") + "</div>";
             html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
-                + " It sits under the buttons and is empty until then, so what shows here is an example. Drag it to give it a place of its own.</div>";
+                + " It sits in the bottom corner away from the panel, so the buttons never move when the disc speaks, and is empty until then: what shows here is an example."
+                + " Drag it to put it anywhere else.</div>";
+        } else {
+            html += "<div class=\"edRow\">" + edB("In its corner", "edDo(function (d) { d.line = null; d.lineIn = 'corner'; })") + "</div>";
+            html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
+                + " It sits under the buttons, where the list gives way to it each time the disc speaks, and is empty until then: what shows here is an example."
+                + " Drag it to give it a place of its own.</div>";
         }
     } else if (part === "exit") {
         html += "<h3>Exit</h3>";

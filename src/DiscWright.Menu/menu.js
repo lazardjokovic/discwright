@@ -1807,6 +1807,32 @@ function listIsOnTheLeft(look) {
     return !!look && String(look.listOn).toLowerCase() === "left";
 }
 
+// Where the line the disc talks on goes when nobody put it anywhere: the
+// bottom corner away from the panel, so the buttons never move when the
+// disc says something. Under the buttons the list gave way to it each time,
+// Exit rose with the list, and on a panel with no room to give it ran off
+// the foot (the test machine, 14 December 2026; the owner's rule of
+// 16 December). Three lines' room above the foot, clear of a border when
+// there is one and of the small buttons when their row is at the foot.
+// Nothing when neither side of the panel has room for words: it stays
+// under the buttons then.
+function theCornerTheLineTakes(panelLeft, panelWide, bordered, rowAtTheFoot) {
+    var edge = bordered ? 40 : 24, foot = bordered ? 60 : 24;
+    var onTheLeft = panelLeft, onTheRight = 760 - panelLeft - panelWide;
+    var toTheLeft = onTheLeft >= onTheRight;
+    var wide = Math.min(400, (toTheLeft ? onTheLeft : onTheRight) - 2 * edge);
+
+    if (wide < 120) {
+        return null;
+    }
+
+    return {
+        left: toTheLeft ? edge : panelLeft + panelWide + edge,
+        top: 480 - foot - 48 - (rowAtTheFoot ? 46 : 0),
+        width: wide
+    };
+}
+
 function cornerIsAtTheBottom(look) {
     return !!look && String(look.corner).toLowerCase() === "bottom";
 }

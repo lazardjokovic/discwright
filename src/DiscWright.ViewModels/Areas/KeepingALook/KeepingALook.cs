@@ -192,8 +192,9 @@ public sealed class KeepingALook : INotifyPropertyChanged
             // And with the panel, where the disc's message goes: the panel
             // the border leaves room for is too short to hold it under a
             // game with an update, a manual and extras. See the looks' own
-            // test. Not when somebody placed either: then it is theirs.
-            Line = mine.Line ?? (mine.Panel is null ? theirs.Line : null),
+            // test. Not when somebody placed either, or said it stays under
+            // the buttons: then it is theirs.
+            Line = mine.Line ?? (mine.Panel is null && mine.LineIn != MenuDesign.LineUnderTheButtons ? theirs.Line : null),
         });
 
         WhatHappened = "Wearing the border of " + called + ". The rest of the menu is as it was.";

@@ -226,6 +226,20 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
         Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design.Panel);
     }
 
+    [Fact]
+    public void Only_its_border_leaves_the_message_under_the_buttons_when_somebody_said_so()
+    {
+        MakeADisc screen = TheScreen();
+        ALookOnTheScreen.Of(screen).TakeDesign(new MenuDesign(LineIn: MenuDesign.LineUnderTheButtons));
+
+        KeepingALook keeping = new(new LooksThatHold(TheirLook), _folder, ALookOnTheScreen.Of(screen));
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        Assert.Null(screen.Options.Design!.Line);
+        Assert.Equal(MenuDesign.LineUnderTheButtons, screen.Options.Design.LineIn);
+        Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design.Panel);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
