@@ -994,6 +994,63 @@ public sealed class AFontOfOnesOwn : IDisposable
         Assert.Null(screen.Artwork.WhatThatFontsMakerSays);
     }
 
+    // ------------------------------------------------------- a variable font
+
+    [Fact]
+    public void A_font_that_holds_every_weight_in_one_file_is_said_so_of_and_no_other()
+    {
+        // Bahnschrift drew its capital T with a hairline in a real menu on
+        // 16 December 2026, and the window had said nothing.
+        Dictionary<string, byte[]> plain = TablesSaying(1000, 2000);
+        Dictionary<string, byte[]> variable = TablesSaying(1000, 2000);
+        variable["fvar"] = new byte[16];
+
+        Assert.Null(AFontForTheMenu.HowTheMenuDrawsIt(AFontOf(0x00010000, plain)));
+        Assert.Equal(
+            AFontForTheMenu.TheMenuDrawsAVariableFontInOneWeight,
+            AFontForTheMenu.HowTheMenuDrawsIt(AFontOf(0x00010000, variable)));
+        Assert.Equal(
+            AFontForTheMenu.TheMenuDrawsAVariableFontInOneWeight,
+            AFontForTheMenu.HowTheMenuDrawsIt(AFontForTheMenu.AsWoff(AFontOf(0x00010000, variable))!));
+        Assert.Null(AFontForTheMenu.HowTheMenuDrawsIt(System.Text.Encoding.ASCII.GetBytes("not a font at all")));
+    }
+
+    [Fact]
+    public void The_real_reader_says_it_of_Bahnschrift_and_not_of_Arial()
+    {
+        string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
+        string bahnschrift = Path.Combine(fonts, "bahnschrift.ttf");
+
+        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(Path.Combine(fonts, "arial.ttf")));
+        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(Path.Combine(_folder, "gone.ttf")));
+
+        // Not every Windows carries it: a server may not.
+        if (File.Exists(bahnschrift))
+        {
+            Assert.Equal(AFontForTheMenu.TheMenuDrawsAVariableFontInOneWeight, new WindowsFonts().HowTheMenuDrawsIt(bahnschrift));
+        }
+    }
+
+    [Fact]
+    public void The_window_says_how_the_menu_draws_the_chosen_font_and_stops_when_it_is_taken_away()
+    {
+        FontsThatSay fonts = new(null) { DrawnHow = AFontForTheMenu.TheMenuDrawsAVariableFontInOneWeight };
+        MakeADisc screen = TheScreen(fonts);
+        List<string> told = [];
+        screen.Artwork.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        Assert.Null(screen.Artwork.HowTheMenuDrawsThatFont);
+
+        screen.Artwork.MenuFontFile = @"C:\Windows\Fonts\bahnschrift.ttf";
+
+        Assert.Equal(AFontForTheMenu.TheMenuDrawsAVariableFontInOneWeight, screen.Artwork.HowTheMenuDrawsThatFont);
+        Assert.Contains(nameof(TheArtwork.HowTheMenuDrawsThatFont), told, StringComparer.Ordinal);
+
+        screen.Artwork.MenuFontFile = null;
+
+        Assert.Null(screen.Artwork.HowTheMenuDrawsThatFont);
+    }
+
     // -------------------------------------------------------------- the dialog
 
     [Fact]
@@ -1453,6 +1510,11 @@ public sealed class AFontOfOnesOwn : IDisposable
         public string? MakerSays { get; set; }
 
         public string? WhatItsMakerSays(string path) => MakerSays;
+
+        /// <summary>What it says of how the menu draws any file.</summary>
+        public string? DrawnHow { get; set; }
+
+        public string? HowTheMenuDrawsIt(string path) => DrawnHow;
     }
 
     /// <summary>A machine with these fonts installed, which counts how often it is asked.</summary>

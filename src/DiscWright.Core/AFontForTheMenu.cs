@@ -207,6 +207,43 @@ public static class AFontForTheMenu
 
     private const uint TheHead = 0x68656164; // head
     private const uint TheMetrics = 0x4F532F32; // OS/2
+    private const uint TheVariations = 0x66766172; // fvar
+
+    /// <summary>What the window says of a font that holds every weight in one file.</summary>
+    public const string TheMenuDrawsAVariableFontInOneWeight =
+        "It is a variable font, one file holding every weight. The menu is drawn by a part of Windows older than those, which shows one weight of it and can draw some letters thin. See what it will look like before you build.";
+
+    /// <summary>
+    /// What to know about how the menu will draw this font, in words for the
+    /// window, when there is something; nothing otherwise.
+    /// </summary>
+    /// <remarks>
+    /// Bahnschrift, which comes with Windows, was chosen from the list of
+    /// installed fonts for a disc on 16 December 2026, and the menu drew its
+    /// capital T with a hairline for a stem. It is a variable font, and the
+    /// menu is an HTA, drawn by the engine of Internet Explorer, which was
+    /// finished before such fonts were. The window had nothing to say about
+    /// it, and the list of installed fonts offers these as readily as any
+    /// other. A font says it is one by carrying a table of its variations.
+    /// This is a warning and not a refusal: some of them draw well enough,
+    /// and whoever chose it can see for themselves.
+    /// </remarks>
+    public static string? HowTheMenuDrawsIt(ReadOnlySpan<byte> file)
+    {
+        if (WhyNot(file) is not null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return TableOf(file, TheVariations) is not null ? TheMenuDrawsAVariableFontInOneWeight : null;
+        }
+        catch (InvalidDataException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>What the window says of a font whose maker marks it as never to be embedded.</summary>
     public const string ItsMakerSaysNotToEmbedIt =
@@ -399,4 +436,10 @@ public interface IFonts
     /// is no, or nothing: see <see cref="AFontForTheMenu.WhatItsMakerSays"/>.
     /// </summary>
     string? WhatItsMakerSays(string path);
+
+    /// <summary>
+    /// What to know about how the menu will draw it, or nothing: see
+    /// <see cref="AFontForTheMenu.HowTheMenuDrawsIt"/>.
+    /// </summary>
+    string? HowTheMenuDrawsIt(string path);
 }

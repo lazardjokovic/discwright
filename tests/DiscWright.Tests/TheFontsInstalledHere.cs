@@ -170,6 +170,13 @@ public class TheFontsInstalledHere
 
         Assert.Equal("{Binding Artwork.WhatThatFontsMakerSays}", (string?)maker.Attribute("Text"));
 
+        // And how the menu will draw it, under that, shown only when there is something to say.
+        System.Xml.Linq.XElement drawn = Assert.Single(dialog.Descendants(xaml + "TextBlock"), each => Id(each) == "HowTheMenuDrawsThatFont");
+
+        Assert.Equal("{Binding Artwork.HowTheMenuDrawsThatFont}", (string?)drawn.Attribute("Text"));
+        Assert.Equal("{Binding Artwork.HowTheMenuDrawsThatFont, Converter={StaticResource WhenAnything}}", (string?)drawn.Attribute("Visibility"));
+        Assert.Same(maker, drawn.ElementsBeforeSelf().Last());
+
         Assert.Equal(
             ["MenuFont", "ChooseTheMenuFont", "AnInstalledFont", "WhyNotThatFont", "WhatThatFontsMakerSays"],
             dialog.Descendants().Select(Id).Where(each => each is "MenuFont" or "ChooseTheMenuFont" or "AnInstalledFont" or "WhyNotThatFont" or "WhatThatFontsMakerSays"));

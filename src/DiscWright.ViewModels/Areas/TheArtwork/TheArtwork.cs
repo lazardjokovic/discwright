@@ -607,6 +607,13 @@ public sealed class TheArtwork : INotifyPropertyChanged
         MenuFontFile is string chosen ? _fonts?.WhatItsMakerSays(chosen) : null;
 
     /// <summary>
+    /// What to know about how the menu will draw the chosen font, or nothing:
+    /// see <see cref="AFontForTheMenu.HowTheMenuDrawsIt"/>.
+    /// </summary>
+    public string? HowTheMenuDrawsThatFont =>
+        MenuFontFile is string chosen ? _fonts?.HowTheMenuDrawsIt(chosen) : null;
+
+    /// <summary>
     /// Looks at a font file before it is accepted, and says why not if not.
     /// </summary>
     public bool ThatFontIsUsable(string path)
@@ -668,7 +675,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
          nameof(HowTheBackgroundFits), nameof(WhatThatFitDoes),
          nameof(TheBackgroundCanBeFramed), nameof(BackgroundZoom), nameof(BackgroundAcross),
          nameof(BackgroundDown), nameof(WhatTheMenuKeeps), nameof(TheBackgroundIsFramed),
-         nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays),
+         nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays), nameof(HowTheMenuDrawsThatFont),
          nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),
          nameof(TheSmallPictureIsTiled), nameof(TheTileInTheSmallPicture)];
 
