@@ -32,6 +32,38 @@ public class SeveralGamesOnTheWindow
     }
 
     [Fact]
+    public void The_tick_for_the_list_says_a_set_has_one_whether_it_is_ticked_or_not()
+    {
+        // effedia, discwright#181: unticked it for a set, and the list was
+        // on the discs all the same. It is meant to be. The tick now says so.
+        MakeADisc set = With(2500, ("One", 1000, 0), ("Two", 1000, 0), ("Three", 1000, 0));
+
+        Assert.Equal("The list of every file (a set always has it)", set.Plan.TheListsTick);
+
+        // No longer than fits: the column cut longer words off.
+        Assert.True(ThePlan.TheListsTickOnASet.Length <= 44);
+
+        // Told when the plan changes, or the window would keep the old words.
+        List<string?> told = [];
+        set.Plan.PropertyChanged += (_, changed) => told.Add(changed.PropertyName);
+        set.ADiscForEachGame = true;
+
+        // A disc for each game is three discs and no set: each is as the tick says.
+        Assert.Equal("3 games, a disc each", set.Plan.WhatItWillMake);
+        Assert.Equal("A list of what every file should be", set.Plan.TheListsTick);
+        Assert.Contains(nameof(ThePlan.TheListsTick), told);
+
+        // One disc, and nothing on the window at all.
+        Assert.Equal("A list of what every file should be", With(5000, ("One", 1000, 0)).Plan.TheListsTick);
+        Assert.Equal("A list of what every file should be", With(5000).Plan.TheListsTick);
+
+        // And the hint says the same, where the tick is.
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+
+        Assert.Contains("A set of discs has the list all the same: its discs know each other by it.", window, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_game_that_runs_on_to_the_next_disc_is_named_on_both()
     {
         // Three files of 1000 on a disc of 2500: two, and then the third
