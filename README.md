@@ -22,10 +22,10 @@ Keep the whole look as one file, with a still or a moving background, and put it
 
 **From the [Microsoft Store](https://apps.microsoft.com/detail/9NS2FK1N3KKC).** Microsoft signs the Store copy, so Windows opens it without a warning, and the Store keeps it up to date.
 
-**Or from GitHub, [DiscWright 2.1.0 for Windows](../../releases/latest):**
+**Or from GitHub, [DiscWright 2.2.0 for Windows](../../releases/latest):**
 
-- **`DiscWright-2.1.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
-- **`DiscWright-2.1.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
+- **`DiscWright-2.2.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
+- **`DiscWright-2.2.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
 Windows 10 or 11, 64-bit. Everything the app needs is inside it; there is nothing else to install.
 
@@ -87,6 +87,10 @@ The menu opens exactly as the disc will show it, before anything is built.
 
 **Arrange the menu...** opens the menu in a page where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
 
+A picture can be turned by the round handle above it, flipped, made see-through and hung off the menu's edge, and an animated GIF goes on moving. The bar of a long list is a part of its own, to drag anywhere, widen, round and colour, and so is what the disc says, which rests in the bottom corner away from the buttons until you put it somewhere else.
+
+![A picture turned by the round handle above it, then the list's bar dragged off the list, rounded and given its own colours](docs/more-to-arrange.gif)
+
 While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found.
 
 ![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
@@ -95,6 +99,10 @@ Every picture is written again by DiscWright before it is shown or put on a disc
 
 **Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc. The heading, the music and the sounds stay that disc's own.
 
+**Looks that come with it...** shows five looks that are in the app already: Midnight, Parchment, Terminal, Ember and Slate. Each has a border of its own, and the menu's window takes the border's shape. Use one whole, or take only its border and keep your own background, colours and font.
+
+![The window of looks with Midnight, Parchment, Terminal, Ember and Slate side by side, Ember chosen, and Hollow Knight's menu wearing it](docs/looks-that-come-with-it.gif)
+
 ### 5. Build it then burn it
 
 DiscWright writes the disc as a folder and as an ISO and checks every file it wrote. Then burn it, or test it first: right-click the ISO and choose **Mount**, and Windows gives you a drive with the real icon, the real name and the real menu, at no cost in discs.
@@ -102,6 +110,10 @@ DiscWright writes the disc as a folder and as an ISO and checks every file it wr
 ![Build it: the disc is built step by step, saying how far it has got, and is ready to burn](docs/build.gif)
 
 Every build writes a `discproject.json` beside the ISO. **Open one you built** loads it back, months later, to change one thing and build again. **Save it for later** writes the same file without building.
+
+A game whose folder has moved since stays under the list in red, with **Find it...** and **Leave it off** beside it, and the disc is not made until each one is found or left off. Saving keeps what was not found.
+
+![A project opened with Dead Space named in red under the list, Find it... pressed, and the game back on the list](docs/a-game-that-moved.gif)
 
 ## Bigger than one disc
 
