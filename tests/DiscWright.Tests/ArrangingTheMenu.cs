@@ -1918,7 +1918,8 @@ public sealed class ArrangingTheMenu : IDisposable
         string main = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
         string more = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml"));
 
-        Assert.Contains("Content=\"A list of what every file should be\"", main);
+        Assert.Contains("Content=\"{Binding Plan.TheListsTick}\"", main);
+        Assert.Equal("A list of what every file should be", DiscWright.ViewModels.Areas.ThePlan.TheListsTickAsItComes);
         Assert.Contains("Content=\"Disc manual as a small button\"", more);
         Assert.Contains("Content=\"Disc extras as a small button\"", more);
         Assert.Contains("Content=\"A small button that opens the disc\"", more);

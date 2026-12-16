@@ -132,6 +132,26 @@ public sealed class ThePlan : INotifyPropertyChanged
     /// </summary>
     public bool ADiscForEachGameIsAChoice { get; private set; }
 
+    /// <summary>What the tick for the list of checksums is called, on any disc.</summary>
+    public const string TheListsTickAsItComes = "A list of what every file should be";
+
+    /// <summary>
+    /// What the tick for the list of checksums says: its name, and on a set
+    /// that a set has the list whether it is ticked or not.
+    /// </summary>
+    /// <remarks>
+    /// effedia, discwright#181, 15 December 2026: unticked it for a set and
+    /// found checksums.sha256 on the discs all the same. That is meant, see
+    /// WriteTheChecksumsStep: without the list no disc of a set knows what
+    /// the others hold. The window never said so, and the tick looked broken.
+    /// Asked of each thing that would be made, as the step is: three games
+    /// with a disc each are three discs and no set.
+    /// </remarks>
+    public string TheListsTick =>
+        WhatItWouldMake is { } planned && planned.Outputs.Any(output => output.Layout.Discs.Count > 1)
+            ? TheListsTickAsItComes + " (a set always has one)"
+            : TheListsTickAsItComes;
+
     /// <summary>Settled below with the plan, and nothing until then. Says nothing.</summary>
     internal void Forget()
     {
@@ -193,6 +213,7 @@ public sealed class ThePlan : INotifyPropertyChanged
         Tell(nameof(WhatSplittingWouldDo));
         Tell(nameof(WhereEachGameGoes));
         Tell(nameof(ADiscForEachGameIsAChoice));
+        Tell(nameof(TheListsTick));
     }
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

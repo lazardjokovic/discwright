@@ -1233,7 +1233,7 @@
                         <!-- Said, because it was asked: xniwo ticked it off on
                              2.0.1 and found nothing missing, discwright#98. Only
                              the list is, and the check that reads it. -->
-                        <CheckBox Content="A list of what every file should be"
+                        <CheckBox Content="{Binding Plan.TheListsTick}"
                                   IsChecked="{Binding Checksums}"
                                   IsEnabled="{Binding NothingIsRunning}"
                                   AutomationProperties.AutomationId="Checksums">
@@ -1242,7 +1242,7 @@
                                     Puts checksums.sha256 at the top of the disc, a fingerprint of every
                                     file on it. The tick beside the music button in the disc's menu checks
                                     the disc against it, and so can sha256sum anywhere, years from now.
-                                    Left off, everything else on the disc is the same; only that check is gone.
+                                    Left off, only that check is gone. A set of discs has the list all the same: its discs know each other by it.
                                 </TextBlock>
                             </CheckBox.ToolTip>
                         </CheckBox>
