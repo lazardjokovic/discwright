@@ -1533,14 +1533,21 @@ function isAFolder(path) {
 // deciding, which cscript can check; the page does the drawing.
 // ===========================================================================
 
-// What a key does: "up", "down", "press", "back", or "" for a key the menu
-// leaves alone, Tab among them, which still walks the page as Windows does.
+// What a key does: "up", "down", "first", "last", "press", "back", or "" for
+// a key the menu leaves alone, Tab among them, which still walks the page as
+// Windows does. Home and End did nothing until a disc of fourteen games was
+// burned on 16 December 2026: with a long list, the top and the bottom were
+// thirteen presses of an arrow away.
 function whatAKeyDoes(keyCode) {
     switch (keyCode) {
         case 38:
             return "up";
         case 40:
             return "down";
+        case 36:
+            return "first";
+        case 35:
+            return "last";
         case 13:
             return "press";
         case 27:
@@ -1608,6 +1615,39 @@ function theNextButton(pressable, from, step) {
     }
 
     return -1;
+}
+
+// Which button Home or End goes to, as a place in the list of the buttons on
+// screen, or -1 when there is none: the first or the last button of the list
+// that can be pressed. Never a small button of the corner, which come after
+// the list's in that order, or End on every menu would land on the cross that
+// closes it.
+function theButtonAtAnEnd(pressable, ofTheList, last) {
+    var at;
+
+    if (last) {
+        for (at = pressable.length - 1; at >= 0; at--) {
+            if (pressable[at] && ofTheList[at]) {
+                return at;
+            }
+        }
+
+        return -1;
+    }
+
+    for (at = 0; at < pressable.length; at++) {
+        if (pressable[at] && ofTheList[at]) {
+            return at;
+        }
+    }
+
+    return -1;
+}
+
+// Whether a button on screen is one of the list's, not a small one of the
+// corner: the list's are the links that wear the button's own class.
+function isAButtonOfTheList(tagName, className) {
+    return tagName === "A" && (" " + String(className || "") + " ").indexOf(" btn ") >= 0;
 }
 
 // ===========================================================================

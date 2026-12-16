@@ -887,13 +887,14 @@ function theMouseIsOver(element) {
 // page's own history, and Enter a second press of a button Tab had reached.
 function aKeyWasPressed(keyCode, repeated) {
     var does = whatAKeyDoes(keyCode);
-    var buttons, pressable = [], from = -1, at, next, ways, screen, name;
+    var buttons, pressable = [], ofTheList = [], from = -1, at, next, ways, screen, name;
 
     if (does === "") {
         return false;
     }
 
-    // Held down, the arrows go on moving. Enter and Esc press once: held a
+    // Held down, the arrows go on moving, and Home and End are where they
+    // were going already. Enter and Esc press once: held a
     // moment too long, Enter opened a game and then started its installer.
     if (repeated && (does === "press" || does === "back")) {
         return true;
@@ -905,6 +906,7 @@ function aKeyWasPressed(keyCode, repeated) {
 
     for (at = 0; at < buttons.length; at++) {
         pressable.push(canBePressed(buttons[at]));
+        ofTheList.push(isAButtonOfTheList(buttons[at].tagName, buttons[at].className));
 
         if (buttons[at] === keys.at) {
             from = at;
@@ -945,7 +947,9 @@ function aKeyWasPressed(keyCode, repeated) {
     }
 
     keys.shown = true;
-    next = theNextButton(pressable, from, does === "up" ? -1 : 1);
+    next = does === "first" || does === "last"
+        ? theButtonAtAnEnd(pressable, ofTheList, does === "last")
+        : theNextButton(pressable, from, does === "up" ? -1 : 1);
 
     if (next >= 0) {
         // A button clicked keeps the focus, and Enter would press that one
