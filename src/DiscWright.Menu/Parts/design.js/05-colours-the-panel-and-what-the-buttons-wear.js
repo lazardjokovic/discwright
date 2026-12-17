@@ -1,0 +1,190 @@
+// A colour let through by so many parts in a hundred, both ways the page
+// writes one: solid, for an engine with no rgba, and the same let through.
+// At a hundred the two are the same, and at nought both are no colour at all.
+function theSameColourThrough(colour, opacity) {
+    var tidy = aColourOrNothing(colour) || "#000000";
+    var share = aNumberWithin(opacity, 0, 100, 100);
+
+    if (share === 0) {
+        return { solid: "transparent", clear: "transparent" };
+    }
+
+    if (share === 100) {
+        return { solid: tidy, clear: tidy };
+    }
+
+    return {
+        solid: tidy,
+        clear: "rgba("
+            + parseInt(tidy.substring(1, 3), 16) + ", "
+            + parseInt(tidy.substring(3, 5), 16) + ", "
+            + parseInt(tidy.substring(5, 7), 16) + ", "
+            + "0." + (share < 10 ? "0" : "") + share + ")"
+    };
+}
+
+// The same as a style has it: the solid one first and then the one let
+// through, so an engine that cannot read the second keeps the first.
+function aColourLetThrough(colour, opacity) {
+    var through = theSameColourThrough(colour, opacity);
+
+    return through.solid === through.clear
+        ? "background: " + through.solid + ";"
+        : "background: " + through.solid + "; background: " + through.clear + ";";
+}
+
+// Where the panel sits: where its design put it, or against the edge the
+// look chose and the whole height of the stage, as it always was. wide is
+// the panel's own width when nobody arranged it.
+function whereThePanelSits(design, look, wide) {
+    if (design && design.panel) {
+        return { left: design.panel.left, top: design.panel.top, width: design.panel.width, height: design.panel.height };
+    }
+
+    return { left: listIsOnTheLeft(look) ? 0 : STAGE_WIDE - wide, top: 0, width: wide, height: STAGE_HIGH };
+}
+
+// How wide a button is in a panel this wide: the panel less its padding of
+// twenty-two each side. What lettersAButtonHolds cuts a name by.
+function howWideAButtonIsIn(panelWidth) {
+    return panelWidth - 44;
+}
+
+// The space under each button: nine pixels as it always was, or the design's.
+function theGapUnderAButton(design) {
+    return design && design.buttons ? design.buttons.gap : 9;
+}
+
+// Where one of the small buttons goes when a design placed them: in a row
+// from where the first was put, or a column down from it. Kept on the stage
+// whatever the count, so a row put near the right edge is pushed back in
+// rather than run off it.
+function whereADesignPutsACornerButton(design, place, howMany) {
+    var step = 36, box = 30;
+    var corner = design.corner;
+    var left = corner.left, top = corner.top;
+    var runs = step * (howMany - 1) + box;
+
+    if (corner.column) {
+        if (top + runs > STAGE_HIGH) {
+            top = STAGE_HIGH - runs < 0 ? 0 : STAGE_HIGH - runs;
+        }
+
+        return { left: left, top: top + step * place };
+    }
+
+    if (left + runs > STAGE_WIDE) {
+        left = STAGE_WIDE - runs < 0 ? 0 : STAGE_WIDE - runs;
+    }
+
+    return { left: left + step * place, top: top };
+}
+
+// The rules the buttons wear when a design dressed them, as the text of a
+// style sheet, or nothing. Written after the page's own rules, so each of
+// these wins by coming later and the page's own are untouched underneath.
+//
+// A button with a picture has no edge and no colour of its own: the picture
+// is the button. The lit one is worn under the pointer and under the keys,
+// which is how a picture shows where the keys are when there is no edge to
+// ring. A dead button is the same picture, fainter.
+function theRulesTheButtonsWear(design) {
+    var buttons = design ? design.buttons : null;
+    var rules = "", pad;
+
+    if (design && design.headingAlign !== "left") {
+        rules += "h1 { text-align: " + design.headingAlign + "; }\n";
+    }
+
+    // A size of its own, in pixels, over the one the menu's text size gave
+    // it, and its line the same few pixels taller the page's own rule is.
+    if (design && design.headingSize > 0) {
+        rules += "h1 { font-size: " + design.headingSize + "px; line-height: " + theHeadingLineOf(design.headingSize) + "px; }\n";
+    }
+
+    if (!buttons) {
+        return rules;
+    }
+
+    // Ten kept clear at an end the words do not start from. With none, a
+    // name too long for its button ran from one edge of it to the other,
+    // over the worked ends of a button that wears a picture: seen on the
+    // stone design with long names, 8 December 2026. The page cuts what
+    // does not fit with three dots of its own.
+    pad = buttons.align === "left" ? "padding-left: 14px; padding-right: 0;"
+        : buttons.align === "right" ? "padding-left: 10px; padding-right: 14px;"
+        : "padding-left: 10px; padding-right: 10px;";
+
+    rules += ".btn { height: " + buttons.height + "px; line-height: " + buttons.height + "px; margin-bottom: "
+        + buttons.gap + "px; text-align: " + buttons.align + "; " + pad + " }\n";
+
+    if (buttons.picture) {
+        rules += ".btn, .btn.next, .btn.dead { background: url(\"" + asThePageAsksForAFile(buttons.picture) + "\") no-repeat center center;"
+            + " background-size: 100% 100%; border: 0 none; box-shadow: none; }\n";
+        rules += ".btn.next { color: #FFFFFF; }\n";
+        rules += ".btn.dead { opacity: 0.45; }\n";
+
+        if (buttons.pictureLit) {
+            rules += ".btn:hover, .btn[data-keys] { background-image: url(\"" + asThePageAsksForAFile(buttons.pictureLit) + "\"); box-shadow: none; }\n";
+            rules += ".btn.dead:hover, .btn.dead[data-keys] { background-image: url(\"" + asThePageAsksForAFile(buttons.picture) + "\"); }\n";
+        }
+
+        return rules;
+    }
+
+    rules += ".btn { " + aColourLetThrough(buttons.colour, buttons.opacity)
+        + (buttons.edge ? " border: 1px solid " + buttons.edge + ";" : " border: 1px solid transparent;") + " }\n";
+
+    return rules;
+}
+
+// The rules the small buttons wear when a design gave them pictures, as the
+// text of a style sheet, or nothing.
+//
+// A small button with a picture has no edge, no backing and no character:
+// the picture is the button. The character stays in the page, pushed out of
+// sight, so a button whose picture did not arrive is still a thing with a
+// name under the pointer. Every state the page puts a small button in is
+// named here, because each has a rule of the page's own that would otherwise
+// paint over the picture: the cross goes red under the pointer.
+function theRulesTheIconsWear(design) {
+    var rules = "", at, icon, id, size, picture;
+
+    for (at = 0; design && design.icons && at < ICONS_OF_A_MENU.length; at++) {
+        icon = design.icons[ICONS_OF_A_MENU[at].name];
+
+        if (!icon || !icon.picture) {
+            continue;
+        }
+
+        id = "#" + ICONS_OF_A_MENU[at].id;
+        size = icon.size || howBigAnIconComes(ICONS_OF_A_MENU[at].ofTheWindow === true);
+        picture = "url(\"" + asThePageAsksForAFile(icon.picture) + "\")";
+
+        rules += id + ", " + id + ":hover, " + id + "[data-keys], " + id + ".off, " + id + ".busy, " + id + ".dead"
+            + " { background: " + picture + " no-repeat center center; background-size: 100% 100%;"
+            + " border: 0 none; box-shadow: none; text-indent: -999px; overflow: hidden;"
+            + " width: " + size + "px; height: " + size + "px; }\n";
+
+        if (icon.pictureLit) {
+            rules += id + ":hover, " + id + "[data-keys] { background-image: url(\"" + asThePageAsksForAFile(icon.pictureLit) + "\"); }\n";
+        }
+
+        // Off, busy and dead come after lit, so the pointer over a button
+        // that is off does not light it.
+        if (icon.pictureOff) {
+            rules += id + ".off, " + id + ".off:hover, " + id + ".off[data-keys] { background-image: url(\"" + asThePageAsksForAFile(icon.pictureOff) + "\"); }\n";
+        } else {
+            rules += id + ".off { opacity: 0.45; }\n";
+        }
+
+        rules += id + ".busy, " + id + ".dead { opacity: 0.45; }\n";
+
+        if (icon.pictureLit) {
+            rules += id + ".busy:hover, " + id + ".dead:hover, " + id + ".busy[data-keys], " + id + ".dead[data-keys] { background-image: " + picture + "; }\n";
+        }
+    }
+
+    return rules;
+}
+

@@ -1,0 +1,275 @@
+// ------------------------------------------------------- on the page
+//
+// Where the parts sit and what they wear when somebody arranged them: the
+// rules are above (theDesignOf and what follows it), where cscript
+// checks them, and here is only putting them on the page. Called once when
+// the page starts and again, while somebody is arranging, after every change,
+// so the menu they are looking at is drawn by the same lines a disc is.
+
+// The panel as the page's own style left it, kept the first time so a
+// design taken away again leaves the menu as it comes.
+var PANEL_AS_IT_COMES = null;
+
+// A design saved beside a preview is the one it wears. Arranging a menu
+// saves here, and the menu opened to try it reads the same file, so what is
+// tried is what was just arranged and not what the page was written with.
+// Never on a disc: a disc's design is the one it was built with.
+function takeTheDesignSavedBesideThePage() {
+    if (DISC.onADisc === true) {
+        return;
+    }
+
+    try {
+        var files = new ActiveXObject("Scripting.FileSystemObject");
+        var saved = onTheDisc(theDisc(), "AUTORUN/design.json");
+
+        if (!files.FileExists(saved)) {
+            return;
+        }
+
+        var reading = files.OpenTextFile(saved, 1, false, -1);
+        var text = reading.ReadAll();
+        reading.Close();
+
+        // Read, never run: see whatAFileSays.
+        var said = whatAFileSays(text);
+
+        if (said && typeof said === "object") {
+            DISC.design = said;
+        }
+    } catch (cannotRead) {
+        // The design the page was written with, then.
+    }
+}
+
+// A colour and how much of it, on an element: solid for an engine with no
+// rgba, and the same let through for one that has it.
+function wearAColour(element, colour, opacity) {
+    var through = theSameColourThrough(colour, opacity);
+
+    element.style.background = through.solid;
+
+    if (through.clear !== through.solid) {
+        try {
+            element.style.background = through.clear;
+        } catch (noSuchColourHere) {
+        }
+    }
+}
+
+function wearTheDesign() {
+    var panel = document.getElementById("panel");
+    var border = document.getElementById("border");
+    var held = document.getElementById("pictures");
+    var rules = document.getElementById("designRules");
+    var sits, at, picture, shown;
+
+    if (PANEL_AS_IT_COMES === null) {
+        PANEL_AS_IT_COMES = {
+            width: panel.offsetWidth,
+            paddingTop: panel.style.paddingTop,
+            buttonWidth: DISC.look ? DISC.look.buttonWidth : ""
+        };
+    }
+
+    DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
+    sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);
+    DESIGN = withTheLineInItsCorner(DESIGN, sits, !(DESIGN && DESIGN.corner) && cornerIsAtTheBottom(DISC.look));
+
+    panel.style.right = "auto";
+    panel.style.left = sits.left + "px";
+    panel.style.top = sits.top + "px";
+    panel.style.width = sits.width + "px";
+    panel.style.height = sits.height + "px";
+
+    if (DESIGN && DESIGN.panel) {
+        wearAColour(panel, DESIGN.panel.colour, DESIGN.panel.opacity);
+
+        // Wherever it was put, it is not under the window's own cross.
+        panel.style.paddingTop = "28px";
+
+        if (DISC.look) {
+            DISC.look.buttonWidth = String(howWideAButtonIsIn(sits.width));
+        }
+    } else {
+        panel.style.background = "";
+        panel.style.paddingTop = PANEL_AS_IT_COMES.paddingTop;
+
+        if (DISC.look) {
+            DISC.look.buttonWidth = PANEL_AS_IT_COMES.buttonWidth;
+        }
+    }
+
+    // In a box of its own the list's buttons are as wide as the box, and a
+    // long name is cut to fit that and not the panel. The names that are
+    // cut are a game's add-ons, so the box is a game's screen's.
+    if (DESIGN && DESIGN.list && DISC.look) {
+        DISC.look.buttonWidth = String(theListsBoxOn(DESIGN, true).width);
+    }
+
+    putTheAddOnNoteIn(whatHoldsTheAddOnNote(DESIGN));
+
+    // Asked by what is shown, not by the name in the design: in the page that
+    // arranges a menu the same name is first nothing, while its copy is
+    // checked, and then the copy.
+    if (DESIGN && DESIGN.border && (shown = asThePageAsksForAFile(DESIGN.border)) !== "") {
+        if (border.getAttribute("data-wears") !== shown) {
+            border.src = shown;
+            border.setAttribute("data-wears", shown);
+        }
+
+        border.style.display = "block";
+    } else {
+        border.style.display = "none";
+        border.setAttribute("data-wears", "");
+    }
+
+    // The pictures placed about it. Each keeps its element from one drawing
+    // to the next, and is asked for again only when it is another picture:
+    // made anew on every move of a drag, a picture flickered as it went.
+    while (held.children.length > (DESIGN ? DESIGN.pictures.length : 0)) {
+        held.removeChild(held.lastChild);
+    }
+
+    for (at = 0; DESIGN && at < DESIGN.pictures.length; at++) {
+        picture = held.children[at];
+
+        if (!picture) {
+            picture = document.createElement("img");
+            held.appendChild(picture);
+        }
+
+        picture.id = "picture" + at;
+
+        shown = asThePageAsksForAFile(DESIGN.pictures[at].file);
+
+        if (shown !== "" && picture.getAttribute("data-wears") !== shown) {
+            picture.src = shown;
+            picture.setAttribute("data-wears", shown);
+        }
+
+        picture.style.visibility = shown === "" ? "hidden" : "visible";
+
+        picture.style.left = DESIGN.pictures[at].left + "px";
+        picture.style.top = DESIGN.pictures[at].top + "px";
+        picture.style.width = DESIGN.pictures[at].width + "px";
+        picture.style.height = DESIGN.pictures[at].height + "px";
+
+        // Solid, upright and unflipped unless the design says otherwise.
+        // Both names for the turning: this engine knows the first, and
+        // anything newer the second.
+        picture.style.opacity = DESIGN.pictures[at].opacity ? String(DESIGN.pictures[at].opacity / 100) : "";
+        picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);
+        picture.style.transform = howAPictureIsTurned(DESIGN.pictures[at]);
+    }
+
+    try {
+        if (rules.styleSheet) {
+            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+                + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
+                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN);
+        }
+    } catch (cannotWriteRules) {
+        // The buttons as they come, then: a menu all the same.
+    }
+
+    placeTheCornerButtons();
+    placeTheWindowsButtons();
+    theBarIsThere();
+
+    // And the lists fitted again to a panel that may be another size. Not
+    // before a screen is showing, which the first call is.
+    try {
+        fitThePanel();
+    } catch (nothingToFitYet) {
+    }
+
+    // The menu's own buttons in the words chosen for them: see putTheWordsOn,
+    // beside the buttons it names.
+    if (typeof putTheWordsOn === "function") {
+        putTheWordsOn();
+    }
+
+    // And the background framed, when it was given whole: see
+    // frameTheBackground, beside the rest of what the stage wears.
+    if (DISC.backgroundWhole && DISC.backgroundWhole.width > 0 && DISC.backgroundWhole.height > 0) {
+        frameTheBackground(whereTheBackgroundSits(DISC.backgroundWhole, DESIGN && DESIGN.backgroundKept ? DESIGN.backgroundKept : DISC.backgroundWhole));
+    }
+}
+
+// The cross and the dash of a menu with no frame, where a design put them,
+// or where they always sit.
+function placeTheWindowsButtons() {
+    var shut = document.getElementById("shut");
+    var tuck = document.getElementById("tuck");
+
+    if (DESIGN && DESIGN.windowButtons) {
+        tuck.style.right = "auto";
+        shut.style.right = "auto";
+        tuck.style.left = DESIGN.windowButtons.left + "px";
+        shut.style.left = (DESIGN.windowButtons.left + 28) + "px";
+        tuck.style.top = DESIGN.windowButtons.top + "px";
+        shut.style.top = DESIGN.windowButtons.top + "px";
+    } else {
+        tuck.style.left = "";
+        shut.style.left = "";
+        tuck.style.right = "";
+        shut.style.right = "";
+        tuck.style.top = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + "px";
+        shut.style.top = howFarDownTheWindowsButtonsSit(DISC.look, DESIGN) + "px";
+    }
+
+    placeTheIconsThatSitApart();
+}
+
+// Each small button a design put somewhere of its own, put there. After the
+// row and the pair are laid out, which leave these out: see anIconSitsApart.
+function placeTheIconsThatSitApart() {
+    var at, icon, button;
+
+    for (at = 0; DESIGN && DESIGN.icons && at < ICONS_OF_A_MENU.length; at++) {
+        icon = DESIGN.icons[ICONS_OF_A_MENU[at].name];
+        button = document.getElementById(ICONS_OF_A_MENU[at].id);
+
+        if (button && sitsApart(icon)) {
+            button.style.right = "auto";
+            button.style.left = icon.left + "px";
+            button.style.top = icon.top + "px";
+        }
+    }
+}
+
+// The window cut to the outline of its border, the way an old installer's
+// menu was. A page cannot do that itself, so a small program beside it does:
+// it is told the window's title, which is made up here and worn for a
+// moment so there is exactly one window it can mean. The window waits off
+// the screen until it has its shape, so nobody sees the square it began as.
+//
+// Nothing turns on it. Where the helper will not run, on a machine too old
+// for it or one that refuses a program nobody signed, the menu is the same
+// menu in a square window.
+function takeTheShapeOfTheBorder() {
+    if (!SHAPED) {
+        return;
+    }
+
+    try {
+        var title = "DiscWright " + new Date().getTime();
+
+        document.title = title;
+
+        new ActiveXObject("WScript.Shell").Run(
+            theLineThatShapesTheWindow(
+                onTheDisc(theDisc(), "AUTORUN/shape.exe"),
+                title,
+                whereAFileOfTheDesignIs(theDisc(), DESIGN.border)),
+            0, true);
+    } catch (cannotShape) {
+    }
+
+    // Still off the screen: it comes on once it is drawn, from start(), by
+    // comeOnTheScreenOnceDrawn below.
+    SHAPED = false;
+    WAITING_TO_BE_DRAWN = true;
+}
+
