@@ -282,6 +282,19 @@ function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
     return "About " + minutes + (minutes === 1 ? " minute" : " minutes") + " left.";
 }
 
+// Whether the reading has all but stood still: under a megabyte over the
+// last five looks, each {at, read}.
+//
+// Not "nothing at all". Seen through a real menu on 18 December 2026, at the
+// end of Alan Wake: with the reading over and the line at "Nearly done", the
+// installer read another 40 bytes at its last steps. That counted as moving,
+// so the bar went back from the end to 91% and the line said "About 79
+// minutes left", for the six seconds until the game was there.
+function aQuietInstallHasStalled(samples) {
+    return !!samples && samples.length > 5
+        && samples[samples.length - 1].read - samples[samples.length - 5].read < 1048576;
+}
+
 // The line under the bar and where the bar stands, as {bar, says}. bar is a
 // number out of a hundred, or -1 for a bar that only shows something is
 // going on.

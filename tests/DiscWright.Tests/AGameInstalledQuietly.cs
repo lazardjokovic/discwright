@@ -331,6 +331,27 @@ public sealed class AGameInstalledQuietly : IDisposable
         Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({Looks(looks, each)}, 69254967240, 310)"));
     }
 
+    [Theory]
+    // Too few looks to say it has stopped.
+    [InlineData("[0, 0, 0, 0, 0]", "false")]
+    // Nothing read over the last five.
+    [InlineData("[5, 9000000, 9000000, 9000000, 9000000, 9000000]", "true")]
+    // Seen at the end of a real install: 40 bytes more at its last steps.
+    [InlineData("[5, 25021199682, 25021199682, 25021199682, 25021199682, 25021199722]", "true")]
+    [InlineData("[5, 0, 100, 200000, 900000, 1048575]", "true")]
+    // A megabyte in five looks is reading, however slowly: a scratched disc.
+    [InlineData("[5, 0, 100, 200000, 900000, 1048576]", "false")]
+    [InlineData("[5, 100000000, 200000000, 300000000, 400000000, 500000000]", "false")]
+    // Only the last five count.
+    [InlineData("[0, 500000000, 900000000, 900000000, 900000000, 900000000, 900000000]", "true")]
+    public void Reading_that_has_all_but_stopped_is_stalled_and_a_trickle_does_not_unstall_it(string reads, string stalled)
+    {
+        Assert.Equal(
+            stalled,
+            Ask($"String(aQuietInstallHasStalled((function (r) {{ var s = [], i; for (i = 0; i < r.length; i++) {{ s.push({{ at: i * 1000, read: r[i] }}); }} return s; }}({reads}))))"));
+        Assert.Equal("false", Ask("String(aQuietInstallHasStalled(null))"));
+    }
+
     // ------------------------------------------------- the line under the bar
 
     [Theory]
