@@ -1,2 +1,52 @@
-# The parts of design.js, in the order they are joined. One file to a line.
-all-of-it.js
+# The parts of design.js, in the order they are joined, one file to a line.
+# Above each is what it is for. The build joins them; see DiscWright.Menu.csproj.
+
+# What design.js is and when a page has it. Then the smallest rules: a number kept
+# within bounds, a colour or nothing, a file of the design, and a box on the menu.
+01-what-a-design-is-and-its-smallest-rules.js
+
+# Rules: an added picture's box, and how it is turned and flipped.
+02-a-picture-placed-turned-and-flipped.js
+
+# Rules: the small corner buttons in a design: how big one comes, and which sit apart
+# from their row.
+03-the-small-buttons-of-a-design.js
+
+# Rules: the design a disc was given, tidied, whether it arranges anything at all, and
+# the disc's message put in its corner.
+04-a-design-read-and-tidied.js
+
+# Rules: a colour let through, where the panel sits, where a design puts a corner
+# button, and the styles the buttons and the small buttons wear.
+05-colours-the-panel-and-what-the-buttons-wear.js
+
+# Rules: the buttons under the list, Exit, the message and the list given boxes of
+# their own, and the styles of whatever sits apart.
+06-what-sits-apart-from-the-panel.js
+
+# Rules: a list's scroll bar wearing the panel's colour, and the other buttons
+# following the colour of the buttons.
+07-the-lists-scrollbars.js
+
+# The list's bar as a part of the menu's own: where it stands, its colours, its
+# slider, and a press or a drag on it.
+08-a-bar-of-the-menus-own.js
+
+# Rules: the backing a part brings when it leaves the panel, where a file of the
+# design is, and whether the window takes its border's shape.
+09-a-backing-brought-along-and-the-files-of-a-design.js
+
+# Rules: design.json read without JSON, which this engine does not have, and within
+# limits.
+10-a-designs-file-read.js
+
+# From here on it touches the page: taking the design saved beside it, wearing the
+# design, and placing the window's buttons and the small buttons that sit apart.
+11-on-the-page.js
+
+# A menu kept off the screen until its pictures have arrived, so it comes on drawn.
+12-on-to-the-screen-drawn.js
+
+# The background's zoom and place as kept, the heading's size, and the words somebody
+# gave the heading and the buttons.
+13-the-background-framed-and-the-heading.js
