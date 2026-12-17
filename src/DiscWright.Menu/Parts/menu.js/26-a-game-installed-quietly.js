@@ -1,0 +1,289 @@
+
+// ===========================================================================
+// A game installed quietly.
+//
+// Pressing Install used to open GOG's installer in front of the menu: Windows'
+// question, a language box, a licence to tick, a bar under an advert, and a
+// window that waited for Exit. Five clicks and three windows, none of them the
+// disc's. The owner asked on 17 December 2026 for what a game on a disc did
+// back in the day: say where it goes, watch one bar, play.
+//
+// GOG's installers have a mode that says and asks nothing. Measured on the
+// test machine on 16 December 2026, 20 installs of 7 games: the same files and
+// the same registry entry as clicking through. What that mode leaves out is
+// what this part puts back, because nobody else will: where the game goes,
+// whether there is room, how far it has got, and why it failed when it did.
+//
+// Only the deciding is here. The page asks Windows and draws.
+// ===========================================================================
+
+// What makes a GOG installer say nothing and ask nothing. /SILENT, the milder
+// one, still opens GOG's window with its advert: measured.
+var QUIET_SWITCHES = "/VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART";
+
+// How much of the bar the reading gets. What comes after it, the installer's
+// own last steps and the shortcuts, reads next to nothing and took 5 to 25
+// seconds on every run, so the bar waits there and the line says so.
+var QUIET_READING_ENDS_AT = 95;
+
+// Where games go on a machine that has never been told: where GOG's own
+// installer would put them.
+var WHERE_GAMES_GO_UNASKED = "C:" + BACKSLASH + "GOG Games";
+
+// Whether this game's Install can be the quiet one. DiscWright says so when
+// it makes the disc, for an installer it knows to be GOG's: a switch handed
+// to some other program's setup means whatever that program takes it to mean.
+//
+// Not a second time for a game whose quiet install has already failed while
+// this menu was open. Then it is GOG's own window, which can say what is
+// wrong in its own words, and the person is not sent round the same failure.
+function installsQuietly(game) {
+    return !!game && !!game.runs && String(game.runs).length > 0 && game.quiet === 1 && !game.quietFailed;
+}
+
+// The whole command: the installer, the switches, and the folder it is told
+// to use. Always told, because left alone a quiet install goes wherever the
+// last GOG install on the machine went, and nobody would have been shown it.
+function theQuietCommand(run, folder) {
+    return setQuote(run) + " " + QUIET_SWITCHES + " /DIR=" + setQuote(folder);
+}
+
+// The folder games go in when nobody has picked one on this page: the first
+// of the folders GOG's installers keep in the registry that can still take a
+// game, which is where this person's other GOG games are, and failing that
+// C:\GOG Games.
+//
+// kept is those folders, and canTake answers for one of them. Asked, because
+// the installers keep the folder of an install that failed too: measured, it
+// was a drive that had since been taken away.
+function whereGamesGo(picked, kept, canTake) {
+    var n, folder;
+
+    if (picked && String(picked).length > 0) {
+        return withoutTheLastSlash(picked);
+    }
+
+    for (n = 0; kept && n < kept.length; n++) {
+        folder = withoutTheLastSlash(kept[n] || "");
+
+        if (folder.length > 0 && canTake(folder)) {
+            return folder;
+        }
+    }
+
+    return WHERE_GAMES_GO_UNASKED;
+}
+
+function withoutTheLastSlash(folder) {
+    return String(folder).replace(/[\\\/]+$/, "");
+}
+
+// The folder of games somebody meant by what they picked. A folder named
+// after the game is made inside it, so somebody who picked the game's own
+// folder meant that folder, and not one of the same name inside it.
+function theFolderOfGamesPicked(picked, name) {
+    var folder = withoutTheLastSlash(picked);
+    var own = BACKSLASH + folderNameFor(name);
+
+    if (folder.length > own.length && folder.toLowerCase().slice(-own.length) === own.toLowerCase()) {
+        return folder.slice(0, folder.length - own.length);
+    }
+
+    return folder;
+}
+
+// Where this game goes: its own folder inside the folder of games.
+function whereAGameGoes(folderOfGames, name) {
+    return withoutTheLastSlash(folderOfGames) + BACKSLASH + folderNameFor(name);
+}
+
+// Why a game cannot go on a drive, in words, or nothing when it can. The
+// quiet installer checks none of this. Measured: a drive that is not there
+// ends it in three seconds with a number and no window.
+//
+// drive is the letter and colon the folder begins with, or nothing when it
+// begins with neither. kind is Windows' number for the drive, 4 a disc drive.
+function whyAGameCannotGoThere(drive, exists, kind, ready) {
+    var letter = String(drive || "").toUpperCase();
+
+    if (!/^[A-Z]:$/.test(letter)) {
+        return "That is not a folder on a drive of this PC.";
+    }
+
+    if (!exists) {
+        return "There is no drive " + letter + " on this PC.";
+    }
+
+    if (kind === 4) {
+        return "Drive " + letter + " is a disc drive, and a game cannot be installed onto a disc.";
+    }
+
+    if (!ready) {
+        return "Drive " + letter + " is not ready.";
+    }
+
+    return "";
+}
+
+// The page before a quiet install: where the game goes and whether it fits.
+//
+// needBytes is what the game takes once installed, when the disc knows, and
+// nothing when it does not. An installer's size does not give it away:
+// measured, a game was between 1 and 4.3 times its installer. So a disc that
+// does not know refuses only what is certain, a drive smaller than the
+// installer itself. free is -1 when it cannot be told, and whyNot is
+// whyAGameCannotGoThere's answer.
+//
+// Returns {headline, says, go, note, short}, as a set's page does, so the
+// page draws both the same way.
+function aQuietInstallPageSays(name, folder, needBytes, installerBytes, free, whyNot) {
+    var least = needBytes > 0 ? needBytes : installerBytes;
+    var short = !whyNot && free >= 0 && least > 0 && free < least;
+    var says = "It goes in " + folder + ".";
+
+    if (whyNot) {
+        says += " " + whyNot + " Change folder picks another place.";
+    } else if (short) {
+        says += " That drive has " + bytesInWords(free) + " free and "
+            + (needBytes > 0 ? "the game needs " : "the installer alone is ") + bytesInWords(least)
+            + ". Change folder picks another place.";
+    } else if (needBytes > 0) {
+        says += " It needs " + bytesInWords(needBytes)
+            + (free >= 0 ? ", and that drive has " + bytesInWords(free) + " free." : ".");
+    }
+
+    return {
+        headline: "Install",
+        says: says,
+        go: "Install",
+
+        // GOG's window makes a person tick this before Install works. The
+        // quiet mode never shows it, so it is said here, once and short.
+        note: whyNot || short ? "" : "Installing accepts the game's licence, EULA.txt in its folder.",
+        short: !!whyNot || short
+    };
+}
+
+// How far a quiet install is, out of a hundred, or -1 when the disc does not
+// know how much this installer reads.
+//
+// A quiet installer tells nobody anything, but Windows counts what every
+// program has read. reads is how much this kind of installer reads for each
+// byte of itself, in hundredths: measured, 290 for GOG's current kind and 120
+// for the older one. Never past where the reading ends, and never backwards.
+function howFarAQuietInstallIs(read, installerBytes, reads, before) {
+    var percent;
+
+    if (!(reads > 0) || !(installerBytes > 0)) {
+        return -1;
+    }
+
+    percent = Math.floor(QUIET_READING_ENDS_AT * read / (reads / 100 * installerBytes));
+    percent = Math.max(0, Math.min(QUIET_READING_ENDS_AT, percent));
+
+    return before > percent ? before : percent;
+}
+
+// How long is left, in words, or nothing while it cannot be told. From how
+// fast the installer has read over the last looks, each {at, read}, at in
+// thousandths of a second.
+function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
+    var first, last, rate, left, minutes;
+
+    if (!samples || samples.length < 6 || !(reads > 0) || !(installerBytes > 0)) {
+        return "";
+    }
+
+    last = samples[samples.length - 1];
+    first = samples[Math.max(0, samples.length - 16)];
+    rate = (last.read - first.read) / Math.max(1, (last.at - first.at) / 1000);
+
+    if (rate <= 0) {
+        return "";
+    }
+
+    left = (reads / 100 * installerBytes - last.read) / rate;
+
+    if (left < 50) {
+        return "Less than a minute left.";
+    }
+
+    minutes = Math.round(left / 60);
+
+    return "About " + minutes + (minutes === 1 ? " minute" : " minutes") + " left.";
+}
+
+// The line under the bar and where the bar stands, as {bar, says}. bar is a
+// number out of a hundred, or -1 for a bar that only shows something is
+// going on.
+//
+// Three stretches have nothing to count. Before the installer's working
+// program exists, Windows is reading the whole installer off the disc to see
+// who signed it. While Windows asks its question, nothing happens at all.
+// And at the end the reading is over and the installer's last steps are not.
+//
+// workers is how many of the installer's working programs are running, read
+// what they have read between them, percent howFarAQuietInstallIs's answer,
+// and stalled whether the reading has stood still for the last few looks.
+function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) {
+    if (workers === 0 && read < 1048576) {
+        return { bar: 0, says: "Starting. From a disc this can take a minute." };
+    }
+
+    if (workers < 2 && read < 4194304) {
+        return { bar: 0, says: "Windows asks whether the installer may make changes. Installing starts when you say Yes." };
+    }
+
+    if (percent < 0) {
+        return { bar: -1, says: "Installing " + name + "." };
+    }
+
+    if (percent >= QUIET_READING_ENDS_AT || (stalled && percent > 75)) {
+        return { bar: Math.max(percent, QUIET_READING_ENDS_AT), says: "Installing " + name + ". Nearly done." };
+    }
+
+    return {
+        bar: percent,
+        says: "Installing " + name + ". " + percent + "%." + (timeLeft ? " " + timeLeft : "")
+    };
+}
+
+// What a quiet install left, as {installed, says}.
+//
+// By the registry and never by the number the installer left: GOG's current
+// installers fault at the very end of every quiet install, after the game is
+// whole and registered, and leave a crash's number behind. Measured, 19 times
+// of 19, and the game was the same game. The number is good only for saying
+// why a game is not there. Inno Setup's own list: 1 could not start, 2 and 5
+// cancelled, and No to Windows' question is one of those.
+function whatAQuietInstallLeft(name, installed, code, folder) {
+    if (installed) {
+        return { installed: true, says: name + " is installed in " + folder + ". Play starts it." };
+    }
+
+    if (code === 1 || code === 2 || code === 5) {
+        return {
+            installed: false,
+            says: name + " was not installed, because the installer was not allowed to start or was cancelled. Install tries again."
+        };
+    }
+
+    return {
+        installed: false,
+        says: name + " was not installed. Install opens GOG's own installer, which says more."
+    };
+}
+
+// Whether the next Install is GOG's own window. After a failure that was not
+// somebody saying No: the same quiet try would fail the same way and say as
+// little, and GOG's window explains itself.
+function aQuietInstallFailedForGood(installed, code) {
+    return !installed && code !== 1 && code !== 2 && code !== 5;
+}
+
+// What Exit says while a game installs, in place of leaving. An installer
+// nobody can see would be left running with nothing on screen to say so, and
+// stopping one part way leaves half a game: measured, 1.6 GB of it.
+function whyTheMenuStaysWhileInstalling(name) {
+    return name + " is still installing. The menu stays until it is done.";
+}

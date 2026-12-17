@@ -2,10 +2,10 @@
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
 disc\AUTORUN\menu.hta	141381	8cbfbbf0d532a921b1830b7d66c4710f677fac693a3c3e9c34bab9b9b92bf362
 disc\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc\AUTORUN\menu.js	182522	7fefe06edcb5b187f987a502925370b4db1b721a3b4a740dfd147dc22297c210
+disc\AUTORUN\menu.js	194739	3a9d14f0b9192187563a1845d835301f5143be9b66b493c79244066dbc48d87c
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\autorun.inf	173	12125e71aac016a9153f2f43baf99197511090ac88bbd17169f85cfbf31a0c46
-disc\checksums.sha256	967	106cceb8cf5be707d120bb10feeb582f47324dba79f83be3ea4f8e0a3465178e
+disc\checksums.sha256	967	8fe3577f4dd284ab015a24833dbfed4e16bef46f722310e48d534f6d48d05721
 disc\setup_emberfall.exe	40000	98571c2d76226123e4867896b594ee89f795c235053506d899996ac500a640bb
 discproject.json	1514	ed087d27b1d7af8f87a35093fec021d850dfc510ac96cbac791eec1f8f7f5bd1
 image asked for: disc as EMBERFALL.iso, labelled EMBERFALL, disc 1 of 1, older file systems off

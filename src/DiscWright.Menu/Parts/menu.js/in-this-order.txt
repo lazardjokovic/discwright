@@ -97,3 +97,7 @@
 # The menu's own words changed for words somebody typed: a button renamed, a game's
 # name, the heading.
 25-the-words-somebody-chose.js
+
+# A game installed quietly, without GOG's window: the command, where the game goes,
+# whether it fits, how far it has got, and what is said at each turn. The deciding only.
+26-a-game-installed-quietly.js
