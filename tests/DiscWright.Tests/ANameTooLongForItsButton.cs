@@ -25,7 +25,7 @@ public sealed class ANameTooLongForItsButton : IDisposable
     public ANameTooLongForItsButton()
     {
         Directory.CreateDirectory(_folder);
-        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
         File.WriteAllText(Path.Combine(_folder, "stand.js"), StandIns, new UTF8Encoding(false));
     }
 
@@ -559,7 +559,7 @@ public sealed class ANameTooLongForItsButton : IDisposable
 
     // ------------------------------------------------------------ the page
 
-    private static string Page => File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Page => File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     [Fact]
     public void The_page_runs_names_by_the_windows_own_timer_and_clock()

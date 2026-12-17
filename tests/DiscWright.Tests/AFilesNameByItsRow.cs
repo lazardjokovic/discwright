@@ -21,7 +21,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public partial class AFilesNameByItsRow
 {
-    private static readonly string Editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+    private static readonly string Editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
     private static readonly string[] Lines = Editor.Split('\n');
 

@@ -27,7 +27,7 @@ public sealed class TheMenuChecked : IDisposable
 
         foreach (string each in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", each), Path.Combine(_folder, each));
+            File.Copy(TheMenusFiles.AsBuilt(each), Path.Combine(_folder, each));
         }
     }
 
@@ -42,7 +42,7 @@ public sealed class TheMenuChecked : IDisposable
         }
     }
 
-    private static string Editor => File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Editor => File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private static string Box(int left, int top, int wide, int high) =>
         string.Create(CultureInfo.InvariantCulture, $"{{ left: {left}, top: {top}, width: {wide}, height: {high} }}");
@@ -708,7 +708,7 @@ public sealed class TheMenuChecked : IDisposable
     [Fact]
     public void Every_game_a_set_gathers_has_its_install_page_drawn_and_measured()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         string finds = Between(editor, "function edWhatTheChecksFind() {", "\n}");
 
         // Within the loop over the games, only for one a set gathers, the
@@ -722,7 +722,7 @@ public sealed class TheMenuChecked : IDisposable
             "el(\"gameScreen\").style.display = \"block\";", "whatRunsOffTheMenu([page], arranging.outside)");
 
         // And that is the menu's own install page, drawn from those children.
-        string menu = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string menu = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         Assert.Contains("function showWhere() {", menu, StringComparison.Ordinal);
         Assert.Contains("<div id=\"whereScreen\" style=\"display: none\">", menu, StringComparison.Ordinal);
     }
@@ -732,7 +732,7 @@ public sealed class TheMenuChecked : IDisposable
     {
         foreach (string each in new[] { "menu.js", "design.js", "menu.hta.template" })
         {
-            string text = File.ReadAllText(Repository.File("src", "DiscWright.Menu", each));
+            string text = File.ReadAllText(TheMenusFiles.AsBuilt(each));
 
             Assert.DoesNotContain("whatTheChecksSay", text, StringComparison.Ordinal);
             Assert.DoesNotContain("edChecks", text, StringComparison.Ordinal);

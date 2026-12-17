@@ -85,7 +85,7 @@ public class TheMenuIsPlainAscii
         // The template's own ellipsis is the one the owner saw. A byte order
         // mark at the front is allowed: it is how the file is read here, and
         // it never reaches a disc, which gets what the writer writes.
-        byte[] bytes = File.ReadAllBytes(Repository.File("src", "DiscWright.Menu", file));
+        byte[] bytes = File.ReadAllBytes(TheMenusFiles.AsBuilt(file));
         int start = bytes is [0xEF, 0xBB, 0xBF, ..] ? 3 : 0;
 
         for (int at = start; at < bytes.Length; at++)

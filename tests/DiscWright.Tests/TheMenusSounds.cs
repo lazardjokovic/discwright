@@ -24,7 +24,7 @@ public sealed class TheMenusSounds : IDisposable
     public TheMenusSounds()
     {
         Directory.CreateDirectory(_folder);
-        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
     }
 
     public void Dispose()
@@ -234,7 +234,7 @@ public sealed class TheMenusSounds : IDisposable
     }
 
     private static string ThePage() =>
-        File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     [Fact]
     public void The_page_loads_both_from_the_disc_with_players_of_their_own()

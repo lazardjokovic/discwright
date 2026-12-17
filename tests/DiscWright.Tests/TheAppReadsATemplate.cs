@@ -245,7 +245,7 @@ public sealed class TheAppReadsATemplate : IDisposable
 
         foreach (string script in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", script), Path.Combine(_scripts, script));
+            File.Copy(TheMenusFiles.AsBuilt(script), Path.Combine(_scripts, script));
         }
 
         StringBuilder asked = new("var names = [");

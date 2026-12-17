@@ -30,7 +30,7 @@ public sealed class TheGridPartsLandOn : IDisposable
 
         foreach (string each in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", each), Path.Combine(_folder, each));
+            File.Copy(TheMenusFiles.AsBuilt(each), Path.Combine(_folder, each));
         }
     }
 
@@ -45,7 +45,7 @@ public sealed class TheGridPartsLandOn : IDisposable
         }
     }
 
-    private static string Editor => File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Editor => File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private static string Between(string text, string from, string to)
     {
@@ -605,8 +605,8 @@ public sealed class TheGridPartsLandOn : IDisposable
     {
         // How the menu is arranged, and not how it looks: the menu on the
         // disc knows nothing of it.
-        Assert.DoesNotContain("grid", File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")), StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("grid", File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("grid", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")), StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("grid", File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("grid", Between(Editor, "function edDo(", "\n}\n"), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("design.grid", Editor, StringComparison.Ordinal);
         Assert.DoesNotContain("d.grid", Editor, StringComparison.Ordinal);

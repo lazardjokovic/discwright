@@ -41,7 +41,7 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
 
         foreach (string script in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", script), Path.Combine(_folder, script));
+            File.Copy(TheMenusFiles.AsBuilt(script), Path.Combine(_folder, script));
         }
     }
 
@@ -433,7 +433,7 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
     [Fact]
     public void The_tools_offer_the_artwork_and_the_page_looks_for_as_long_as_it_is_open()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).ReplaceLineEndings("\n");
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).ReplaceLineEndings("\n");
 
         Assert.Contains("edB(\"Artwork, music and extras...\", \"edOpenTheArtwork()\")", page, StringComparison.Ordinal);
         Assert.Contains("    html += edTheDiscMovedOnSays();\n", page, StringComparison.Ordinal);
@@ -669,14 +669,14 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         // says the disc is being checked. Every test above passed, because
         // none of them loads the menu's page, and the arranging page threw.
         // In one page, two scripts declaring one name share it.
-        string arranges = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string arranges = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         HashSet<string> declared = [.. TopLevelNames(arranges)];
 
         Assert.Contains("startArranging", declared);
 
         foreach (string other in new[] { "menu.js", "design.js", "menu.hta.template" })
         {
-            string[] both = [.. TopLevelNames(File.ReadAllText(Repository.File("src", "DiscWright.Menu", other))).Where(declared.Contains)];
+            string[] both = [.. TopLevelNames(File.ReadAllText(TheMenusFiles.AsBuilt(other))).Where(declared.Contains)];
 
             Assert.True(both.Length == 0, other + " already declares " + string.Join(", ", both));
         }

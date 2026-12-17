@@ -836,7 +836,7 @@ public sealed class TheMenuScript : IDisposable
         // The page cannot be pressed by a test, so the line that joins Play to
         // startIt is read instead: without the third argument, everything
         // above is worked out and then dropped.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("wrong = startIt(doing.run, doing.from, doing.args);", page, StringComparison.Ordinal);
     }
@@ -1052,7 +1052,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_page_cuts_every_name_it_cuts_at_the_letters_the_column_holds()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int calls = page.Split("shortEnoughForAButton(").Length - 1;
 
         Assert.True(calls >= 2, "The page no longer cuts the names it did.");
@@ -2158,7 +2158,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_page_has_Stop_while_a_disc_copies_and_ends_the_copy_when_it_closes()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("<a class=\"btn\" id=\"stopTheCopy\" href=\"#\" onclick=\"stopTheCopy(); return false;\" style=\"display: none\">Stop</a>", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"stopTheCopy\").style.display = restoring.copying && theSetsCopy ? \"block\" : \"none\";", page, StringComparison.Ordinal);
@@ -2518,7 +2518,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_cross_the_row_keeps_clear_of_is_the_one_the_page_draws()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("#shut { position: absolute; right: 6px; top: 6px; width: 22px; height: 21px;", page, StringComparison.Ordinal);
         Assert.Contains("border: 1px solid #27353B;", page[page.IndexOf("#shut {", StringComparison.Ordinal)..], StringComparison.Ordinal);
@@ -2603,7 +2603,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_page_offers_the_dash_beside_the_cross_and_brings_the_menu_back_when_it_is_in_front()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("<div id=\"tuck\" style=\"display: none\" title=\"Minimise\"\n         onclick=\"tuckAway(window, new ActiveXObject('WScript.Shell')); return false;\">&#8211;</div>", page, StringComparison.Ordinal);
 
@@ -2959,7 +2959,7 @@ public sealed class TheMenuScript : IDisposable
         // The cross is 6 down and 20 tall with a line of 1 round it, which
         // the page's style says and this reads from it, so moving the cross
         // without moving the list fails here.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         System.Text.RegularExpressions.Match cross = System.Text.RegularExpressions.Regex.Match(
             page, @"#shut \{ position: absolute; right: 6px; top: (\d+)px; width: 22px; height: (\d+)px;");
 
@@ -3092,7 +3092,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_menu_asks_before_it_takes_hold_of_the_window()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int takes = page.IndexOf("function takeHoldOfTheWindow()", StringComparison.Ordinal);
         int holds = page.IndexOf("held = {", takes, StringComparison.Ordinal);
 
@@ -3280,7 +3280,7 @@ public sealed class TheMenuScript : IDisposable
     {
         // The walk itself needs a disc, so this reads it: the empty file is
         // settled before any job is started.
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js"));
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("menu.js"));
         int empty = script.IndexOf("if (here[at].bytes === 0) {", StringComparison.Ordinal);
         int certutil = script.IndexOf("startAJob(\"certutil -hashfile", StringComparison.Ordinal);
 
@@ -3425,7 +3425,7 @@ public sealed class TheMenuScript : IDisposable
         // The parts that only run with a window: waitForJob looks in on a job
         // only when there is a page to keep alive, which a test under cscript
         // is not. So the wiring is read off the script itself.
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js"));
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("menu.js"));
 
         foreach (string copy in new[] { "function copyAGameOff(", "function copyTheSetDisc(" })
         {
@@ -3511,7 +3511,7 @@ public sealed class TheMenuScript : IDisposable
     public void The_page_never_reads_the_disc_itself_while_it_waits_for_the_next_one()
     {
         // The read that froze the menu at the swap on the owner's laptop.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int start = page.IndexOf("function checkForTheNextDisc()", StringComparison.Ordinal);
         Assert.True(start >= 0, "checkForTheNextDisc is not in the template");
         string body = page[start..page.IndexOf("\nfunction ", start + 10, StringComparison.Ordinal)];
@@ -3579,7 +3579,7 @@ public sealed class TheMenuScript : IDisposable
         // 11 December 2026, nine games under Iron City's border: the wheel
         // over a button scrolled the list and the wheel in the gap between two
         // went to the border underneath and scrolled nothing.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string start = page[page.IndexOf("function start() {", StringComparison.Ordinal)..];
         string turning = page[page.IndexOf("function theWheelTurnedAList(e) {", StringComparison.Ordinal)..];
         turning = turning[..turning.IndexOf("\n}", StringComparison.Ordinal)];
@@ -3625,7 +3625,7 @@ public sealed class TheMenuScript : IDisposable
         // bar's arrow moved the list 40 pixels, its buttons 47 apart, and a
         // press the list refused still scrolled it. So the step is let happen
         // and finished from where the last one left it.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string start = page[page.IndexOf("function start() {", StringComparison.Ordinal)..];
 
         Assert.Contains("theArrowsTurnTheListsAButtonAPress();", start, StringComparison.Ordinal);
@@ -3741,7 +3741,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_room_beside_the_buttons_is_the_panels_own_padding_and_a_bar_is_seventeen()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         // The two numbers the rule is given are measured things: what the
         // panel's style keeps either side, and what a bar takes in an HTA.
@@ -3750,13 +3750,13 @@ public sealed class TheMenuScript : IDisposable
 
         // What tells a press on a bar from a press on the picture measures
         // the same seventeen from the list's right edge, wherever that is.
-        Assert.Contains("Number(at.right) - whereItStarts >= 12", File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")), StringComparison.Ordinal);
+        Assert.Contains("Number(at.right) - whereItStarts >= 12", File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")), StringComparison.Ordinal);
     }
 
     [Fact]
     public void The_page_stands_a_lists_bar_only_when_it_is_cut_short_and_takes_it_away_first()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int fits = page.IndexOf("function fitAboveWhatIsBelow(", StringComparison.Ordinal);
         int says = page.IndexOf("function standTheBarOf(", StringComparison.Ordinal);
         string fitting = page[fits..says];
@@ -3788,7 +3788,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_page_cuts_a_list_to_whole_buttons_and_lends_it_the_foot()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("lent = whatTheFootLends(room, button, theGapUnderAButtonHere(), theFootHasToLend(room, real, 16));", page, StringComparison.Ordinal);
         Assert.Contains("whole = aListOfWholeButtons(room + lent, button, theGapUnderAButtonHere());", page, StringComparison.Ordinal);
@@ -3848,7 +3848,7 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal("[]", Ask("'[' + asItWasTyped(false) + ']'"));
         Assert.Equal("[]", Ask("'[' + asItWasTyped(undefined) + ']'"));
 
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Capitals are still how the page writes a heading and a button.
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(page, "text-transform: uppercase"));
@@ -3869,7 +3869,7 @@ public sealed class TheMenuScript : IDisposable
     [Fact]
     public void The_page_gives_the_line_a_box_of_whole_lines()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         // No gap over the first line of one that was given a place of its own.
         Assert.Contains("under.style.height = aBoxOfWholeLines(room, whereTheLineIs() ? 0 : 18, 16) + \"px\";", page, StringComparison.Ordinal);
@@ -3987,25 +3987,8 @@ public sealed class TheMenuScript : IDisposable
             .ToLowerInvariant();
 
     /// <summary>
-    /// Walks up to the solution and takes menu.js from the source tree, so this
-    /// needs no assembly of ours loaded.
+    /// menu.js as the build joined it from its parts, which is the file a disc
+    /// gets: see <see cref="TheMenusFiles"/>.
     /// </summary>
-    private static string MenuScriptInTheSourceTree()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-
-        while (directory is not null
-               && !File.Exists(Path.Combine(directory.FullName, "DiscWright.slnx"))
-               && !File.Exists(Path.Combine(directory.FullName, "DiscWright.sln")))
-        {
-            directory = directory.Parent;
-        }
-
-        if (directory is null)
-        {
-            throw new InvalidOperationException("Found no DiscWright solution above " + AppContext.BaseDirectory);
-        }
-
-        return Path.Combine(directory.FullName, "src", "DiscWright.Menu", "menu.js");
-    }
+    private static string MenuScriptInTheSourceTree() => TheMenusFiles.AsBuilt("menu.js");
 }

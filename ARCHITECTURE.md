@@ -439,6 +439,7 @@ The menu scans a set, copies with progress, launches an installer, orders add-on
 So it is a file of its own, `AUTORUN/menu.js`, and the HTA includes it. The split is what makes it testable:
 
 - **`menu.js` is identical on every disc.** No substitution, no placeholder, nothing generated. So the tested file and the shipped file are the same file.
+- **In the source it is a folder of parts.** Since 17 December 2026 `menu.js`, `menu.hta.template`, `editor.js` and `design.js` are each kept as parts under `src/DiscWright.Menu/Parts/<the file's name>`, and the menu's project joins them when it is built, in the order `in-this-order.txt` gives. The engine that draws the page cannot ask for one script from another, so a disc has to get whole files, and joined at the build it gets the same ones it always did. `TheMenusFilesAreJoined` holds what they join to, to the byte, so cutting a file into parts can be shown to have changed nothing.
 - **Everything that differs from disc to disc lives in a data block in the HTA**, which is where generation and escaping belong, and where an unresolved placeholder can still be caught by its own test.
 
 Both halves were measured before anything was built on them. `mshta` loads an external script with a relative `src`, and `cscript.exe` runs the same file through a `.wsf` job with a real `src` rather than an `eval`, so a mistake in `menu.js` is reported with a line and a column instead of vanishing. Both produce identical answers from the same functions.

@@ -50,8 +50,9 @@ public class TheMenuWriter
     [Fact]
     public void Carries_the_same_logic_the_tests_run()
     {
-        // The embedded copy against the file on disk. If these ever drift, the
-        // cscript tests would be testing something the disc does not carry.
+        // What the writer hands back against the file the cscript tests run,
+        // which is the joined one from inside the program. If these ever
+        // drift, those tests would be testing something the disc does not carry.
         Assert.Equal(
             File.ReadAllText(MenuScriptInTheSourceTree()).ReplaceLineEndings("\n"),
             MenuWriter.MenuScript().ReplaceLineEndings("\n"));
@@ -373,19 +374,5 @@ public class TheMenuWriter
     private static MenuFacts Facts(string name = "Hollow Knight", bool onlyOne = true) =>
         new(name, "DiscWright." + name, 1, 1, "Install", ["Install", "Exit"], onlyOne);
 
-    internal static string MenuScriptInTheSourceTree()
-    {
-        DirectoryInfo? directory = new(AppContext.BaseDirectory);
-
-        while (directory is not null
-               && !File.Exists(Path.Combine(directory.FullName, "DiscWright.slnx"))
-               && !File.Exists(Path.Combine(directory.FullName, "DiscWright.sln")))
-        {
-            directory = directory.Parent;
-        }
-
-        return Path.Combine(
-            directory?.FullName ?? throw new InvalidOperationException("no solution above " + AppContext.BaseDirectory),
-            "src", "DiscWright.Menu", "menu.js");
-    }
+    internal static string MenuScriptInTheSourceTree() => TheMenusFiles.AsBuilt("menu.js");
 }

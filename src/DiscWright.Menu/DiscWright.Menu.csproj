@@ -15,19 +15,106 @@
     <!-- Carried inside the assembly so the writer cannot be handed a stale copy
          from beside the exe, and so the file the cscript tests run is the file
          that ends up on the disc. A test asserts the two are identical. -->
-    <EmbeddedResource Include="menu.js" />
-    <EmbeddedResource Include="menu.hta.template" />
     <EmbeddedResource Include="start-here.hta" />
     <EmbeddedResource Include="menu.ico" />
     <!-- What a preview is arranged with, and the small program that cuts a
          menu's window to the outline of its border. Shaper.cs beside it is
          what shape.exe was built from, with the .NET Framework's own csc:
          csc /target:winexe /optimize /out:shape.exe /r:System.Drawing.dll Shaper.cs -->
-    <EmbeddedResource Include="editor.js" />
-    <EmbeddedResource Include="design.js" />
     <EmbeddedResource Include="shape.exe" />
     <Compile Remove="Shaper.cs" />
     <None Include="Shaper.cs" />
   </ItemGroup>
 
+  <!-- The menu's four big files are kept as parts and joined when this is
+       built. Each has a folder under Parts named after the file it becomes,
+       and in-this-order.txt in it says which parts, in which order.
+
+       The page is drawn by the engine of Internet Explorer, which cannot ask
+       for one script from another, so what reaches a disc has to be whole
+       files. Joined here, a disc gets byte for byte the menu.js it would have
+       had as one file, and somebody reading the code gets files of a size
+       that can be read. TheMenusFilesAreJoined holds what they join to. -->
+  <ItemGroup>
+    <JoinedOfParts Include="menu.js;menu.hta.template;editor.js;design.js" />
+  </ItemGroup>
+  <UsingTask TaskName="JoinTheParts" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Folder ParameterType="System.String" Required="true" />
+      <Into ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.Collections.Generic" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        const string order = "in-this-order.txt";
+        string list = Path.Combine(Folder, order);
+
+        if (!File.Exists(list))
+        {
+            Log.LogError("{0} has no {1}, so nothing says which parts it is joined from.", Folder, order);
+            return false;
+        }
+
+        List<string> parts = File.ReadAllLines(list)
+            .Select(line => line.Trim())
+            .Where(line => line.Length > 0 && !line.StartsWith("#", StringComparison.Ordinal))
+            .ToList();
+
+        // A part nobody listed would be left off every disc without a word,
+        // and a part listed twice would be on it twice.
+        List<string> there = Directory.GetFiles(Folder)
+            .Select(Path.GetFileName)
+            .Where(name => !string.Equals(name, order, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        foreach (string unlisted in there.Except(parts, StringComparer.OrdinalIgnoreCase))
+        {
+            Log.LogError("{0} is in {1} and not in its {2}.", unlisted, Folder, order);
+        }
+
+        foreach (string gone in parts.Except(there, StringComparer.OrdinalIgnoreCase))
+        {
+            Log.LogError("{0} is in {1} of {2} and there is no such file.", gone, order, Folder);
+        }
+
+        foreach (string twice in parts.GroupBy(name => name, StringComparer.OrdinalIgnoreCase).Where(same => same.Count() > 1).Select(same => same.Key))
+        {
+            Log.LogError("{0} is in {1} of {2} more than once.", twice, order, Folder);
+        }
+
+        if (Log.HasLoggedErrors)
+        {
+            return false;
+        }
+
+        using (MemoryStream joined = new MemoryStream())
+        {
+            foreach (string part in parts)
+            {
+                byte[] bytes = File.ReadAllBytes(Path.Combine(Folder, part));
+                joined.Write(bytes, 0, bytes.Length);
+            }
+
+            byte[] whole = joined.ToArray();
+
+            // Written only when it differs, so a build that changed nothing
+            // does not look to the compiler like one that did.
+            if (!File.Exists(Into) || !File.ReadAllBytes(Into).SequenceEqual(whole))
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Into));
+                File.WriteAllBytes(Into, whole);
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="JoinTheMenusParts" BeforeTargets="PrepareResources;AssignTargetPaths">
+    <JoinTheParts Folder="$(MSBuildProjectDirectory)\Parts\%(JoinedOfParts.Identity)" Into="$(MSBuildProjectDirectory)\$(IntermediateOutputPath)joined\%(JoinedOfParts.Identity)" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)joined\%(JoinedOfParts.Identity)" LogicalName="DiscWright.Menu.%(JoinedOfParts.Identity)" />
+    </ItemGroup>
+  </Target>
 </Project>
