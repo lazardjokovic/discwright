@@ -215,7 +215,7 @@ public partial class HowLoudTheMenuIs
     [Fact]
     public void The_page_plays_its_music_and_its_sounds_at_what_the_disc_says()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("player.settings.volume = theVolume(DISC.musicVolume, 55);", page, StringComparison.Ordinal);
         Assert.Contains("sounds.move = aSoundPlayer(onTheDisc(theDisc(), DISC.moveSound), make, DISC.soundsVolume);", page, StringComparison.Ordinal);
@@ -224,7 +224,7 @@ public partial class HowLoudTheMenuIs
         // And nowhere a figure of its own any more.
         Assert.DoesNotContain("settings.volume = 55;", page, StringComparison.Ordinal);
         Assert.DoesNotContain(
-            "settings.volume = 80;", File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")), StringComparison.Ordinal);
+            "settings.volume = 80;", File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")), StringComparison.Ordinal);
     }
 
     // ------------------------------------------------------------ the project

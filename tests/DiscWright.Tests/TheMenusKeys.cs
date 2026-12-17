@@ -23,7 +23,7 @@ public sealed class TheMenusKeys : IDisposable
     public TheMenusKeys()
     {
         Directory.CreateDirectory(_folder);
-        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
     }
 
     public void Dispose()
@@ -183,7 +183,7 @@ public sealed class TheMenusKeys : IDisposable
     // ------------------------------------------------------------ the page
 
     private static string ThePage() =>
-        File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     [Fact]
     public void The_page_hands_every_key_to_the_menu_and_keeps_what_it_dealt_with()

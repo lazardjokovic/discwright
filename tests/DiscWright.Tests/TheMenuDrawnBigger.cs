@@ -29,7 +29,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         foreach (string each in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", each), Path.Combine(_folder, each));
+            File.Copy(TheMenusFiles.AsBuilt(each), Path.Combine(_folder, each));
         }
     }
 
@@ -44,7 +44,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         }
     }
 
-    private static string Editor => File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Editor => File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     // ------------------------------------------------------------ the sizes
 
@@ -63,7 +63,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             "{size:1,stageWide:760,stageHigh:480,toolsLeft:800,saysTop:512,wide:1080,high:600}",
             Ask("shown(theDeskAt(1))"));
 
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : 760;", page, StringComparison.Ordinal);
         Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : 480;", page, StringComparison.Ordinal);
@@ -562,7 +562,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     {
         foreach (string file in new[] { "menu.js", "design.js", "menu.hta.template" })
         {
-            string text = File.ReadAllText(Repository.File("src", "DiscWright.Menu", file));
+            string text = File.ReadAllText(TheMenusFiles.AsBuilt(file));
 
             // One thing on a disc is turned, and it is a picture somebody
             // turned: never the page.

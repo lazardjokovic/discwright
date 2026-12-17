@@ -36,7 +36,7 @@ public sealed class APartOfAMenuAsAFile : IDisposable
 
         foreach (string script in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", script), Path.Combine(_folder, script));
+            File.Copy(TheMenusFiles.AsBuilt(script), Path.Combine(_folder, script));
         }
     }
 

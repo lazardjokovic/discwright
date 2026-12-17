@@ -1,0 +1,2 @@
+# The parts of menu.js, in the order they are joined. One file to a line.
+all-of-it.js

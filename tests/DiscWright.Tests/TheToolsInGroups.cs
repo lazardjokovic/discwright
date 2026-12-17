@@ -27,7 +27,7 @@ public sealed partial class TheToolsInGroups : IDisposable
 
         foreach (string each in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", each), Path.Combine(_folder, each));
+            File.Copy(TheMenusFiles.AsBuilt(each), Path.Combine(_folder, each));
         }
     }
 
@@ -42,7 +42,7 @@ public sealed partial class TheToolsInGroups : IDisposable
         }
     }
 
-    private static string Editor => File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+    private static string Editor => File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private const string Open = "<div class=\"edGroup\">";
 
@@ -268,7 +268,7 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         foreach (string each in new[] { "menu.js", "design.js", "menu.hta.template" })
         {
-            string text = File.ReadAllText(Repository.File("src", "DiscWright.Menu", each));
+            string text = File.ReadAllText(TheMenusFiles.AsBuilt(each));
 
             Assert.DoesNotContain("edGroup", text, StringComparison.Ordinal);
             Assert.DoesNotContain("inGroups", text, StringComparison.Ordinal);

@@ -500,7 +500,7 @@ public sealed class AMovingBackground : IDisposable
     [Fact]
     public void The_page_starts_it_and_keeps_the_still_one_until_every_picture_is_in()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"))
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
         string start = page[page.IndexOf("function start()", StringComparison.Ordinal)..];
 
@@ -644,7 +644,7 @@ public sealed class AMovingBackground : IDisposable
 
         if (!File.Exists(script))
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), script);
+            File.Copy(TheMenusFiles.AsBuilt("menu.js"), script);
         }
 
         string job = Path.Combine(_folder, "ask.wsf");

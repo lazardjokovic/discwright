@@ -2387,7 +2387,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
 
         if (withTheDesignsRules)
         {
-            File.Copy(Repository.File("src", "DiscWright.Menu", "design.js"), Path.Combine(_folder, "design.js"), overwrite: true);
+            File.Copy(TheMenusFiles.AsBuilt("design.js"), Path.Combine(_folder, "design.js"), overwrite: true);
         }
 
         File.WriteAllText(Path.Combine(_folder, "standins.js"), StandIns(menuUrl), new UTF8Encoding(false));

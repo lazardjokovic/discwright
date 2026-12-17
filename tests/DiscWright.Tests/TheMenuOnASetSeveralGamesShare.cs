@@ -408,7 +408,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     [Fact]
     public void The_page_fits_a_buttons_words_at_the_size_chosen()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int fits = page.IndexOf("function fitTheWordsOf(", StringComparison.Ordinal);
         int ends = page.IndexOf("\n}", fits, StringComparison.Ordinal);
         string fitting = page[fits..ends];
@@ -485,7 +485,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     [Fact]
     public void A_games_screen_says_which_of_its_buttons_are_add_ons_to_fit()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         int from = page.IndexOf("function showAddOnsOf(", StringComparison.Ordinal);
         string showing = page[from..page.IndexOf("\n}", from, StringComparison.Ordinal)];
 

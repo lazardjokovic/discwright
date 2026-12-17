@@ -26,9 +26,9 @@ public sealed class ArrangingTheMenu : IDisposable
     public ArrangingTheMenu()
     {
         Directory.CreateDirectory(_folder);
-        File.Copy(Repository.File("src", "DiscWright.Menu", "menu.js"), Path.Combine(_folder, "menu.js"));
-        File.Copy(Repository.File("src", "DiscWright.Menu", "design.js"), Path.Combine(_folder, "design.js"));
-        File.Copy(Repository.File("src", "DiscWright.Menu", "editor.js"), Path.Combine(_folder, "editor.js"));
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(TheMenusFiles.AsBuilt("design.js"), Path.Combine(_folder, "design.js"));
+        File.Copy(TheMenusFiles.AsBuilt("editor.js"), Path.Combine(_folder, "editor.js"));
     }
 
     public void Dispose()
@@ -73,8 +73,8 @@ public sealed class ArrangingTheMenu : IDisposable
         // window does: the picture ran out over the tools beside it. Cut by
         // what holds them all, the size of the menu, and not picture by
         // picture: a clip of a picture's own box is turned with it.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
-        string drawn = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string drawn = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("#pictures { position: absolute; left: 0; top: 0; width: 760px; height: 480px; overflow: hidden; }\n#pictures img { position: absolute; }", page, StringComparison.Ordinal);
         Assert.Contains("<div id=\"stage\">\n    <div id=\"pictures\"></div>", page, StringComparison.Ordinal);
@@ -285,8 +285,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_menu_draws_its_bar_keeps_it_up_and_does_not_drag_the_window_by_it()
     {
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
-        string menu = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string menu = File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN);", script, StringComparison.Ordinal);
         Assert.Contains("    placeTheWindowsButtons();\n    theBarIsThere();", script, StringComparison.Ordinal);
@@ -366,8 +366,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_treats_the_bar_as_a_part_that_moves_stretches_and_goes_back_beside_the_list()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Moved, stretched, and let go beside the list it is the list's own again.
         Assert.Contains("|| part === \"line\" || part === \"list\" || part === \"bar\" || !!edIconNamed(part);", editor, StringComparison.Ordinal);
@@ -475,7 +475,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_has_a_handle_that_turns_a_picture_and_only_a_picture()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string place = editor[editor.IndexOf("function edPlaceTheTurningHandle(box) {", StringComparison.Ordinal)..];
         place = place[..place.IndexOf("\n}\n", StringComparison.Ordinal)];
         string turn = editor[editor.IndexOf("function edTurnThePictureInHand(held, at) {", StringComparison.Ordinal)..];
@@ -619,7 +619,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_menu_writes_those_rules_with_the_backing_its_page_draws()
     {
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
 
         Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn())", script, StringComparison.Ordinal);
     }
@@ -673,7 +673,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("[]", Ask("'[' + theRulesTheScrollbarsWear(theDesignOf({ design: { list: { left: 40, top: 60, width: 200, height: 300 } } })) + ']'"));
         Assert.Equal("[]", Ask("'[' + theRulesTheScrollbarsWear(null) + ']'"));
 
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
 
         Assert.Contains("+ theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)", script, StringComparison.Ordinal);
     }
@@ -722,7 +722,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.DoesNotContain("#gameOwn", backing, StringComparison.Ordinal);
 
         // The page asks for this screen's, and a name is cut to a game's.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("room = theRoomOfAListApart(DESIGNED ? theListsBoxOn(DESIGN, listId !== \"gameList\").height : 0, list.offsetTop + line);", page, StringComparison.Ordinal);
     }
@@ -775,7 +775,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " showGame(0); edListOfAGameOnItsOwn(false); out.push(String(theDesign().listOfAGame));"
                 + " return out.join(' | ');"));
 
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Dragged, stretched, and one more or fewer: each the box in sight.
         Assert.Contains("design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, \"\");", editor, StringComparison.Ordinal);
@@ -864,7 +864,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("true", Ask($"String(theLineSitsApart({Apart}))"));
         Assert.Equal("false", Ask("String(theLineSitsApart(theDesignOf({ design: { lineIn: 'panel' } }, true)))"));
 
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Wherever it has a place of its own, its corner among them.
         Assert.Contains("said = whereTheLineIs() ? 0 : (under.offsetHeight || 0);", page, StringComparison.Ordinal);
@@ -952,7 +952,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // No design at all is not this function's: the page's own does it.
         Assert.Equal("null", Ask("shown(withTheLineInItsCorner(null, " + Right + ", false))"));
 
-        string script = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Before any rule is written, so the rules that place a line and
         // bring its backing along find it. A row somebody placed is theirs.
@@ -966,7 +966,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void A_menu_nobody_arranged_puts_the_message_in_its_corner_by_the_same_sum()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // It carries no design.js, so the page does it, from the one sum.
         Assert.Contains(
@@ -1104,7 +1104,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 "var out; edChoose('line'); edShowTheLineWhileItIsChosen(); drag(600, 460, 300, 300, { alt: true }); out = shown(theDesign().line);"
                 + " theDesign().line = null; return out + ' then ' + theDesignOf(DISC, true).lineIn;"));
 
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // The checks hold the line as the menu shows it, corner and all.
         Assert.Contains("    return theLineSitsApart(DESIGN)\n        ? theRoomALineIsGiven(edBoxOf(line), edBoxOf(holds))", editor, StringComparison.Ordinal);
@@ -1249,7 +1249,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // Saying nothing it is not there to be pressed: what is under it answers.
         Assert.Equal("buttons", AskOfAMenuStoodInFor("chooser", 28, "{}", "return edPartAt(600, 460);"));
 
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("    edShowTheLineWhileItIsChosen();\n    box = arranging.part ? edBoxOfPart(arranging.part) : null;", editor, StringComparison.Ordinal);
 
@@ -1271,7 +1271,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " edDo(function (d) { d.line = null; });"
                 + " return out + ' then ' + typedIn + ' then ' + String(theDesign().line);"));
 
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };", editor, StringComparison.Ordinal);
         Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
@@ -1355,7 +1355,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("scaleX(-1)", Ask("howAPictureIsTurned({ flipAcross: true })"));
         Assert.Equal("rotate(45deg) scaleX(-1) scaleY(-1)", Ask("howAPictureIsTurned({ turned: 45, flipAcross: true, flipDown: true })"));
 
-        string drawn = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string drawn = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("picture.style.opacity = DESIGN.pictures[at].opacity ? String(DESIGN.pictures[at].opacity / 100) : \"\";", drawn, StringComparison.Ordinal);
         Assert.Contains("picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);", drawn, StringComparison.Ordinal);
@@ -1365,7 +1365,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void Moving_a_picture_or_keeping_it_as_a_file_carries_what_it_wears()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         // Dragged or stretched, kept as a part, and used from a part: each
         // told the picture again by its place alone.
@@ -1392,7 +1392,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_tools_turn_a_picture_by_quarters_flip_it_and_take_how_solid_it_is()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("edNumber(\"Solid\", \"picture.opacity\", picture.opacity || 100) + edNumber(\"Turned\", \"picture.turned\", picture.turned || 0)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Turn left\", \"edTurnPicture(\" + at + \", -90)\") + edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\")", editor, StringComparison.Ordinal);
@@ -1827,7 +1827,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         // The page fades a button by its id, and the rules know it by its
         // name. One whose id named nothing would never be faded, on any disc.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         System.Text.RegularExpressions.Match row = System.Text.RegularExpressions.Regex.Match(page, @"var CORNER_BUTTONS = \[([^\]]*)\];");
         Assert.True(row.Success, "The page no longer names its small buttons in CORNER_BUTTONS.");
 
@@ -1880,7 +1880,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // and knows nothing of arranging, so without this the first game's
         // screen brought back what the page had hidden. Read from the source;
         // the VM run looks at the page itself.
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         System.Text.RegularExpressions.Match drawn = System.Text.RegularExpressions.Regex.Match(
             editor, @"\nfunction edDrawAGamesScreen\(\).*?\n\}", System.Text.RegularExpressions.RegexOptions.Singleline);
 
@@ -2025,7 +2025,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_asks_about_what_sits_apart_only_when_there_is_a_design()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         // A disc nobody arranged has no design.js: neither question may be asked there.
         Assert.Contains("!(DESIGNED && anIconSitsApart(DESIGN, CORNER_BUTTONS[i]))", page, StringComparison.Ordinal);
@@ -2082,8 +2082,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_and_the_arranging_know_Exit_may_have_left()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         // With Exit gone the gap it left is kept for it, and nothing else's
         // when nothing else is under the list; a disc nobody arranged is not
@@ -2655,7 +2655,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_tells_the_backing_where_the_panel_is()
     {
-        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string design = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
 
         Assert.Contains("theRulesOfABackingBroughtAlong(DESIGN, sits)", design, StringComparison.Ordinal);
     }
@@ -2932,8 +2932,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_page_and_the_arranging_know_the_list_may_have_left()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         // The list and what stands over it are held together on both
         // screens, and what sits under a list is outside what holds it.
@@ -2951,7 +2951,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Matches(@"lent = whatTheFootLends\([^\n]*\s*(//[^\n]*\s*)*if \(apart\) \{\s*lent = 0;\s*\}", page);
 
         // A name is cut to the list's own width once it has one.
-        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string design = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
         Assert.Matches(@"if \(DESIGN && DESIGN\.list && DISC\.look\) \{\s*DISC\.look\.buttonWidth = String\(theListsBoxOn\(DESIGN, true\)\.width\);", design);
 
         // The line about a game's add-ons is put with them every time a
@@ -3054,7 +3054,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // quickly, only that there were two. With nothing listening for that,
         // a row pressed twice in a hurry chose nothing: seen on the VM, where
         // the behaviour itself is proved. Here, only that somebody listens.
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         Assert.Contains("glass.ondblclick = edPressedTwice;", editor, StringComparison.Ordinal);
         Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\)[^}]*\{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
@@ -3411,7 +3411,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // A background moves by the stage wearing one picture after another.
         // A design that dressed the stage as well, in a rule or by hand,
         // would cover the picture or stop it, on that disc only.
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Single(
             TheLinesThatAreNotComments(page),
@@ -3475,7 +3475,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // The same for the page. Each line of it that calls into design.js
         // says DESIGNED itself or stands just inside an if that does.
         string[] declared = WhatADesignsScriptDeclares();
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
         string[] lines = page.Split('\n');
 
         var asked = TheLinesThatAreNotComments(page)
@@ -3878,7 +3878,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void Dragging_and_stretching_ask_who_else_is_there_unless_Alt_is_held_and_show_what_lines_up()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         string moving = editor[editor.IndexOf("function edMoved()", StringComparison.Ordinal)..editor.IndexOf("function edLetGo()", StringComparison.Ordinal)];
 
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
@@ -3897,7 +3897,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void What_lined_up_is_taken_away_when_the_part_is_let_go_another_is_chosen_or_the_menu_changes()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         static string Of(string all, string from, string to) =>
             all[all.IndexOf(from, StringComparison.Ordinal)..all.IndexOf(to, StringComparison.Ordinal)];
@@ -3919,7 +3919,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void A_panel_being_moved_is_not_lined_up_with_what_it_carries()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         string others = editor[editor.IndexOf("function edWhatElseIsThere(", StringComparison.Ordinal)..editor.IndexOf("function edBoxesOf(", StringComparison.Ordinal)];
 
         // The heading, the list and the buttons under it ride in the panel,
@@ -4584,8 +4584,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void A_shaped_menu_comes_on_to_the_screen_after_its_first_screen_is_chosen_and_not_when_its_shape_is_cut()
     {
-        string template = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
-        string design = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "design.js"));
+        string template = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
+        string design = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
         string start = template[template.IndexOf("function start() {", StringComparison.Ordinal)..];
         string shaping = design[design.IndexOf("function takeTheShapeOfTheBorder() {", StringComparison.Ordinal)..];
         shaping = shaping[..shaping.IndexOf("\n}", StringComparison.Ordinal)];
@@ -4615,7 +4615,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void While_words_are_typed_the_line_under_the_menu_says_how_and_a_press_anywhere_keeps_them()
     {
-        string editor = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "editor.js"));
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
         string say = editor[editor.IndexOf("function edSay(box, lines, others) {", StringComparison.Ordinal)..];
         string pressed = editor[editor.IndexOf("function edPressed() {", StringComparison.Ordinal)..];
 
@@ -4628,7 +4628,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void Every_word_the_big_button_says_goes_through_the_one_door_that_puts_chosen_words_on()
     {
-        string page = File.ReadAllText(Repository.File("src", "DiscWright.Menu", "menu.hta.template"));
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.DoesNotContain("getElementById(\"doIt\").innerText", page, StringComparison.Ordinal);
         Assert.Contains("button.setAttribute(\"data-own\", says);", page, StringComparison.Ordinal);
