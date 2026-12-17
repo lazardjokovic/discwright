@@ -127,6 +127,107 @@ public sealed class TheMenusFilesAreJoined
         }
     }
 
+    [Theory]
+    [InlineData("menu.js")]
+    [InlineData("menu.hta.template")]
+    [InlineData("editor.js")]
+    [InlineData("design.js")]
+    public void The_list_says_above_every_part_what_it_is_for(string name)
+    {
+        // The list is the map of its folder. A part added with nothing said
+        // of it is a part somebody has to open to find out what it holds.
+        string[] lines = File.ReadAllLines(Path.Combine(TheMenusFiles.PartsOf(name), TheList));
+
+        for (int at = 0; at < lines.Length; at++)
+        {
+            string line = lines[at].Trim();
+
+            if (line.Length == 0 || line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            // Every line of words directly above it, however many there are.
+            string above = string.Concat(lines[..at].Reverse().Select(each => each.Trim()).TakeWhile(each => each.StartsWith('#')).Select(each => each.TrimStart('#').Trim()));
+
+            Assert.True(
+                above.Length >= 20,
+                $"{line} of {name} has nothing above it in {TheList} saying what it is for.");
+        }
+    }
+
+    [Theory]
+    [InlineData("menu.js")]
+    [InlineData("menu.hta.template")]
+    [InlineData("editor.js")]
+    [InlineData("design.js")]
+    public void The_parts_are_joined_in_the_order_their_names_sort(string name)
+    {
+        // A part's name begins with its place, so a folder listed by name
+        // reads in the order it is joined. A part put in the list where its
+        // name does not sort would be read in one place and run in another.
+        string[] listed = TheOrderOf(TheMenusFiles.PartsOf(name));
+
+        Assert.Equal(listed.Order(StringComparer.Ordinal), listed);
+        Assert.All(listed, part => Assert.Matches("^[0-9]{2}[a-z]?-[a-z0-9-]+\\.(js|html)$", part));
+    }
+
+    [Fact]
+    public void The_map_names_every_part_and_no_part_that_is_not_there()
+    {
+        // READING-THE-CODE.md, "Where each part of the menu lives": the table
+        // from a feature to the parts that hold it, by their numbers. A part
+        // in none of its rows cannot be found from a feature, and a number
+        // that names no part sends somebody to a file that is not there.
+        string[] columns = ["menu.js", "menu.hta.template", "design.js", "editor.js"];
+        string[] map = File.ReadAllLines(Repository.File("READING-THE-CODE.md"));
+        int head = Array.FindIndex(map, line => line.StartsWith("| What it does |", StringComparison.Ordinal));
+
+        Assert.True(head > 0, "The table \"What it does\" is gone from READING-THE-CODE.md.");
+        Assert.Equal(["What it does", .. columns], Cells(map[head]).Select(cell => cell.Trim('`')));
+
+        Dictionary<string, HashSet<string>> named = columns.ToDictionary(each => each, _ => new HashSet<string>(StringComparer.Ordinal));
+        int rows = 0;
+
+        for (int at = head + 2; at < map.Length && map[at].StartsWith('|'); at++, rows++)
+        {
+            string[] cells = Cells(map[at]);
+
+            Assert.Equal(columns.Length + 1, cells.Length);
+
+            for (int column = 0; column < columns.Length; column++)
+            {
+                foreach (string number in cells[column + 1].Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    Assert.Matches("^[0-9]{2}[a-z]?$", number);
+                    named[columns[column]].Add(number);
+                }
+            }
+        }
+
+        Assert.True(rows >= 10, "The table of the menu's parts has lost its rows.");
+
+        foreach (string name in columns)
+        {
+            string[] there = [.. TheOrderOf(TheMenusFiles.PartsOf(name)).Select(part => part[..part.IndexOf('-', StringComparison.Ordinal)])];
+
+            Assert.True(
+                named[name].SetEquals(there),
+                $"{name}: on the map and not in the folder: {string.Join(", ", named[name].Except(there).Order())}. "
+                    + $"In the folder and in no row of the map: {string.Join(", ", there.Except(named[name]).Order())}.");
+        }
+
+        // And the count the map gives for each file is the count there is.
+        foreach (string name in columns)
+        {
+            string row = Assert.Single(map, line => line.StartsWith($"| `{name}` |", StringComparison.Ordinal));
+
+            Assert.Equal(TheOrderOf(TheMenusFiles.PartsOf(name)).Length.ToString(System.Globalization.CultureInfo.InvariantCulture), Cells(row)[^1]);
+        }
+    }
+
+    private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
+
     private const string TheList = "in-this-order.txt";
 
     private static string[] TheOrderOf(string folder) =>
