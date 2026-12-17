@@ -49,6 +49,10 @@
 # to play: asking where, the bar, and the end of the copy.
 13-pressing-a-games-button-and-copying-a-game.js
 
+# A game installed quietly, the page's part: the page that asks where it goes, the
+# bar and the line while it installs, and what is shown when it is over.
+13b-a-game-installed-quietly.js
+
 # Opening a game's manual and extras, and the disc's own.
 14-the-manual-and-the-extras.js
 

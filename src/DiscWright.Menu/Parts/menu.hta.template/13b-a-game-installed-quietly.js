@@ -1,0 +1,195 @@
+// A game installed quietly: the page's part.
+//
+// Pressing Install on a game the disc says can be installed this way opens
+// no window of GOG's. The page asks where the game goes, on the same install
+// page a set uses, starts the installer saying nothing, and shows how far it
+// is on the bar. Everything that decides, every word and every sum, is in
+// menu.js under "A game installed quietly". What is here asks and draws.
+var quietly = {
+    asking: false,      // the install page on screen is this one's, not a set's
+    running: false,
+    game: null,
+    run: "",            // the installer, where it is on the disc
+    picked: "",         // the folder of games somebody picked, kept while the menu is open
+    folder: "",         // where this game goes
+    exe: "",
+    job: null,
+    read: 0,            // the most the installer has been seen to have read
+    percent: 0,
+    samples: []
+};
+
+// The page before the install: where it goes, and whether it fits.
+function askWhereAGameGoes(game, run) {
+    quietly.asking = true;
+    quietly.game = game;
+    quietly.run = String(run).split("/").join(BACKSLASH);
+
+    // Worked out afresh for every game, so that the second game on a disc
+    // follows the folder picked for the first.
+    quietly.folder = whereAGameGoes(whereGamesGo(quietly.picked, theFoldersGogKeeps(), aGameCanGoOnTheDriveOf), game.name);
+    showWhereAGameGoes();
+}
+
+function showWhereAGameGoes() {
+    var is = whatTheDriveOfAFolderIs(quietly.folder);
+    var page = aQuietInstallPageSays(
+        quietly.game.name, quietly.folder, Number(quietly.game.needs) || 0, Number(quietly.game.bytes) || 0, is.free,
+        whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready));
+
+    document.getElementById("whereName").innerText = quietly.game.name;
+    document.getElementById("whereName").style.textTransform = asItWasTyped(aGamesNameWasTyped(quietly.game));
+    document.getElementById("whereHeadline").innerText = page.headline;
+    document.getElementById("whereSays").innerText = page.says;
+    document.getElementById("whereGo").innerText = page.go;
+    document.getElementById("whereNote").innerText = page.note;
+    document.getElementById("whereGo").className = "btn next" + (page.short || checking ? " dead" : "");
+
+    document.getElementById("gameScreen").style.display = "none";
+    document.getElementById("stillWanted").style.display = "none";
+    document.getElementById("whereScreen").style.display = "block";
+
+    fitTheWordsOf(document.getElementById("whereGo"));
+    fitTheWordsOf(document.getElementById("whereChange"));
+    fitTheWordsOf(document.getElementById("whereCancel"));
+}
+
+// Back to the game's own screen, as it was.
+function hideWhereAGameGoes() {
+    quietly.asking = false;
+    document.getElementById("whereScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    document.getElementById("stillWanted").style.display = "block";
+    fitThePanel();
+}
+
+// Install, on the page: the folder shown is the answer.
+function quietGo() {
+    if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
+        return;
+    }
+
+    hideWhereAGameGoes();
+    installItQuietly();
+}
+
+// Change folder: Windows' own picker. A folder named after the game is made
+// inside whatever is picked, and the picker says so.
+function quietChange() {
+    var picked = pickAFolder("Where should " + quietly.game.name + " go? A folder named "
+        + folderNameFor(quietly.game.name) + " is made inside the one you pick.");
+
+    if (!picked) {
+        return;
+    }
+
+    quietly.picked = theFolderOfGamesPicked(picked, quietly.game.name);
+    quietly.folder = whereAGameGoes(quietly.picked, quietly.game.name);
+    showWhereAGameGoes();
+}
+
+// Cancel: nothing was started, and the next press asks again.
+function quietCancel() {
+    hideWhereAGameGoes();
+}
+
+// Started as one of the menu's own hidden jobs, the way a set's copying is,
+// and not with startIt. Measured on 16 December 2026: Windows read the whole
+// 1.18 GB installer before letting it start, and whoever asked for it to
+// start waited all that time. A job waits in a hidden cmd.exe instead, so the
+// menu can still draw and say what is going on, and it brings back the
+// number the installer left.
+function installItQuietly() {
+    var files = new ActiveXObject("Scripting.FileSystemObject");
+
+    if (!files.FileExists(quietly.run)) {
+        alert("That file is not where the menu expected it: " + quietly.run);
+        return;
+    }
+
+    quietly.exe = quietly.run.split(BACKSLASH).pop();
+    quietly.job = startAJob(theQuietCommand(quietly.run, quietly.folder));
+    quietly.running = true;
+    quietly.read = 0;
+    quietly.percent = 0;
+    quietly.samples = [];
+
+    // Held the way an installer that is watched holds the page: no second
+    // installer from another game's button, and no Back on a set.
+    restoring.busy = true;
+    restoring.installing = true;
+    holdBack();
+    sayOnTheBigButton("Installing\u2026");
+    document.getElementById("doIt").parentNode.className = "btn next dead";
+    drawAQuietInstall(whatAQuietInstallSays(quietly.game.name, 0, 0, 0, false, ""));
+    window.setTimeout(lookAtTheQuietInstall, 1000);
+}
+
+// The bar and the line under it. A bar of -1 is a full, dim bar: something
+// is going on, and no figure is claimed for it.
+function drawAQuietInstall(now) {
+    var bar = document.getElementById("restoreBar");
+    var filled = document.getElementById("restoreBarIn");
+
+    bar.style.display = "block";
+    filled.style.width = (now.bar < 0 ? 100 : Math.max(0, Math.min(100, now.bar))) + "%";
+    filled.style.filter = now.bar < 0 ? "alpha(opacity=40)" : "";
+    sayUnderneath(now.says);
+}
+
+function lookAtTheQuietInstall() {
+    var doing = whatAQuietInstallerIsDoing(quietly.exe);
+    var bytes = Number(quietly.game.bytes) || 0;
+    var reads = Number(quietly.game.reads) || 0;
+    var stalled;
+
+    if (jobIsDone(quietly.job)) {
+        theQuietInstallIsOver(jobCode(quietly.job));
+        return;
+    }
+
+    if (doing.read > quietly.read) {
+        quietly.read = doing.read;
+    }
+
+    quietly.samples.push({ at: (new Date()).getTime(), read: quietly.read });
+    quietly.percent = howFarAQuietInstallIs(quietly.read, bytes, reads, quietly.percent);
+    stalled = quietly.samples.length > 5
+        && quietly.samples[quietly.samples.length - 1].read === quietly.samples[quietly.samples.length - 5].read;
+
+    drawAQuietInstall(whatAQuietInstallSays(
+        quietly.game.name, doing.workers, quietly.read, quietly.percent, stalled,
+        howLongAQuietInstallHasLeft(quietly.samples, bytes, reads)));
+    window.setTimeout(lookAtTheQuietInstall, 1000);
+}
+
+function theQuietInstallIsOver(code) {
+    var game = quietly.game;
+    var left = whatAQuietInstallLeft(game.name, isInstalled(game), code, quietly.folder);
+    var now = gameAt(DISC.games, showing);
+
+    quietly.running = false;
+    restoring.busy = false;
+    restoring.installing = false;
+
+    // After one that broke, the next Install is GOG's own window.
+    if (aQuietInstallFailedForGood(left.installed, code)) {
+        game.quietFailed = true;
+    }
+
+    document.getElementById("restoreBar").style.display = "none";
+    document.getElementById("restoreBarIn").style.filter = "";
+
+    if (SET) {
+        showTheSet(now);
+    } else {
+        sayOnTheBigButton(whatToDoWith(now, isInstalled(now)));
+        document.getElementById("doIt").parentNode.className = "btn next";
+    }
+
+    // Somebody may have gone to another game while this one installed: the
+    // buttons on screen are that game's, and only the line is about this one.
+    showAddOnsOf(now);
+    sayUnderneath(left.says);
+    fitTheAddOns();
+}

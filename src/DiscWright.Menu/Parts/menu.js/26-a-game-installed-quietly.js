@@ -287,3 +287,99 @@ function aQuietInstallFailedForGood(installed, code) {
 function whyTheMenuStaysWhileInstalling(name) {
     return name + " is still installing. The menu stays until it is done.";
 }
+
+// ---------------------------------------------------------------------------
+// What is asked of Windows for it. Each on its own and small, so that a test
+// can stand in for the machine and everything above stays plain arithmetic.
+// ---------------------------------------------------------------------------
+
+// What the drive a folder is on is to a game going there, as
+// {drive, exists, kind, ready, free}: free is -1 when it cannot be told.
+function whatTheDriveOfAFolderIs(folder) {
+    var is = { drive: "", exists: false, kind: 0, ready: false, free: -1 };
+    var files, drive;
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+        is.drive = String(files.GetDriveName(folder));
+
+        if (!/^[A-Za-z]:$/.test(is.drive) || !files.DriveExists(is.drive)) {
+            return is;
+        }
+
+        is.exists = true;
+        drive = files.GetDrive(is.drive);
+        is.kind = Number(drive.DriveType);
+        is.ready = !!drive.IsReady;
+
+        if (is.ready) {
+            is.free = Number(drive.FreeSpace);
+        }
+    } catch (cannotTell) {
+    }
+
+    return is;
+}
+
+// Whether a game can go on the drive a folder is on at all, whatever the
+// room: the question whereGamesGo asks of a folder GOG's installers kept.
+function aGameCanGoOnTheDriveOf(folder) {
+    var is = whatTheDriveOfAFolderIs(folder);
+
+    return whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready) === "";
+}
+
+// The folders GOG's installers keep for themselves in the registry: where
+// the last game went, which is where this person's other GOG games are.
+function theFoldersGogKeeps() {
+    var keys = [
+        "HKLM" + BACKSLASH + "SOFTWARE" + BACKSLASH + "WOW6432Node" + BACKSLASH + "GOG.com" + BACKSLASH + "DefaultPackPath",
+        "HKLM" + BACKSLASH + "SOFTWARE" + BACKSLASH + "GOG.com" + BACKSLASH + "DefaultPackPath"
+    ];
+    var kept = [];
+    var shell, n;
+
+    try {
+        shell = new ActiveXObject("WScript.Shell");
+    } catch (noShell) {
+        return kept;
+    }
+
+    for (n = 0; n < keys.length; n++) {
+        try {
+            kept.push(String(shell.RegRead(keys[n])));
+        } catch (notThere) {
+        }
+    }
+
+    return kept;
+}
+
+// What the installer's programs are doing, as {workers, read}. There are two
+// of them, the one on the disc and the one it unpacks to do the work, named
+// alike but for the ending. Asked for by name as the menu already asks,
+// because the one doing the work was started with administrator rights and
+// is nobody's child that this page could hold on to. Measured: a menu without
+// those rights can still read what such a program has read.
+function whatAQuietInstallerIsDoing(exeName) {
+    var doing = { workers: 0, read: 0 };
+    var worker = String(exeName).replace(/\.exe$/i, "") + ".tmp";
+    var found;
+
+    try {
+        found = new Enumerator(wmiFor("cimv2").ExecQuery(
+            "SELECT Name, ReadTransferCount FROM Win32_Process WHERE Name = '"
+                + String(exeName).replace(/'/g, "''") + "' OR Name = '" + worker.replace(/'/g, "''") + "'"));
+
+        for (; !found.atEnd(); found.moveNext()) {
+            if (String(found.item().Name).toLowerCase() === worker.toLowerCase()) {
+                doing.workers++;
+            }
+
+            doing.read += Number(found.item().ReadTransferCount) || 0;
+        }
+    } catch (cannotAsk) {
+    }
+
+    return doing;
+}

@@ -95,6 +95,25 @@ public static class MenuWriter
     /// One add-on as the page carries it. Its parts are written only when it
     /// has them, so an add-on that is one file is written as it always was.
     /// </summary>
+    /// <summary>
+    /// What the menu needs to install a game without GOG's window, written
+    /// only for a game that can be: every other game's line is as it was.
+    /// </summary>
+    /// <remarks>
+    /// Figures of this program's own, never a project file's. See
+    /// <see cref="AQuietInstall"/> for what each is and where it came from.
+    /// </remarks>
+    private static (string Name, string Value)[] InstalledQuietly(AQuietInstall? quietly) =>
+        quietly is null
+            ? []
+            :
+            [
+                ("quiet", "1"),
+                ("reads", JScript.Number(quietly.ReadsInHundredths)),
+                ("bytes", JScript.Number(quietly.InstallerBytes)),
+                .. quietly.InstalledBytes > 0 ? [("needs", JScript.Number(quietly.InstalledBytes))] : Array.Empty<(string, string)>(),
+            ];
+
     private static string AnAddOn(MenuAddOn addOn) =>
         addOn.Parts is { Count: > 0 } parts
             ? JScript.Fields(
@@ -247,6 +266,7 @@ public static class MenuWriter
         }
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(
+            [
                 ("name", JScript.Literal(game.Name)),
 
                 // What to look up, which the menu needs and nobody reads.
@@ -262,7 +282,9 @@ public static class MenuWriter
                 // menu works out which discs a game needs from everything
                 // under its folder but these.
                 ("apart", JScript.ListOf(game.Apart ?? [])),
-                ("addOns", JScript.ArrayOf(game.AddOns.Select(AnAddOn))))))).Append('\n');
+                ("addOns", JScript.ArrayOf(game.AddOns.Select(AnAddOn))),
+                .. InstalledQuietly(game.Quietly),
+            ])))).Append('\n');
         data.Append('}');
 
         // The page somebody arranges has a frame whatever the menu will have:
@@ -830,7 +852,8 @@ public sealed record MenuGame(
     string Plays = "",
     string Manual = "",
     string Extras = "",
-    IReadOnlyList<string>? Apart = null)
+    IReadOnlyList<string>? Apart = null,
+    AQuietInstall? Quietly = null)
 {
     /// <summary>Its add-ons, or none.</summary>
     public IReadOnlyList<MenuAddOn> AddOns => Given ?? [];

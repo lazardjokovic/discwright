@@ -308,6 +308,45 @@ public sealed class AGameInstalledQuietly : IDisposable
             Ask("whyTheMenuStaysWhileInstalling('Hollow Knight')"));
     }
 
+    // ------------------------------------------------ what Windows is asked
+
+    [Fact]
+    public void The_drive_this_is_running_on_is_there_and_ready_and_has_its_room_told()
+    {
+        string drive = Path.GetPathRoot(_folder)![..2];
+
+        Assert.Equal(
+            drive.ToUpperInvariant() + "|true|true|true|true",
+            Ask("(function (d) { return [d.drive.toUpperCase(), d.exists, d.ready, d.free > 0, aGameCanGoOnTheDriveOf("
+                + $"'{drive}' + BACKSLASH + 'Games')].join('|'); }}(whatTheDriveOfAFolderIs('{drive}' + BACKSLASH + 'Games' + BACKSLASH + 'Hollow Knight')))"));
+    }
+
+    [Theory]
+    [InlineData("'Games' + BACKSLASH + 'Hollow Knight'")]
+    [InlineData("BACKSLASH + BACKSLASH + 'server' + BACKSLASH + 'share'")]
+    [InlineData("''")]
+    public void A_folder_on_no_drive_of_this_PC_is_told_as_one(string folder)
+    {
+        Assert.Equal(
+            "false|-1|false",
+            Ask($"(function (d) {{ return [d.exists, d.free, aGameCanGoOnTheDriveOf({folder})].join('|'); }}(whatTheDriveOfAFolderIs({folder})))"));
+    }
+
+    [Fact]
+    public void An_installer_that_is_not_running_has_no_programs_and_has_read_nothing()
+    {
+        Assert.Equal(
+            "0|0",
+            Ask("(function (d) { return d.workers + '|' + d.read; }(whatAQuietInstallerIsDoing('setup_no_such_game_at_all.exe')))"));
+    }
+
+    [Fact]
+    public void The_folders_GOG_keeps_are_a_list_whether_or_not_GOG_was_ever_here()
+    {
+        // This machine may have a GOG game on it or none: either way a list.
+        Assert.Matches("^[0-2]$", Ask("theFoldersGogKeeps().length"));
+    }
+
     private string ThePage(string needs, string installer, string free, string whyNot) =>
         Ask("(function (p) { return [p.headline, p.says, p.go, p.note, p.short].join('|'); }(aQuietInstallPageSays("
             + $"'Hollow Knight', 'C:\\\\GOG Games\\\\Hollow Knight', {needs}, {installer}, {free}, {whyNot})))");

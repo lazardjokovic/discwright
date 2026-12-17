@@ -68,6 +68,13 @@ function doTheThing() {
         return;
     }
 
+    // An installer the disc says is GOG's is run saying nothing, and the
+    // page asks where the game goes first, since nothing else will.
+    if (doing.act === "install" && installsQuietly(game)) {
+        askWhereAGameGoes(game, doing.run);
+        return;
+    }
+
     wrong = startIt(doing.run, doing.from, doing.args);
 
     if (wrong) {
