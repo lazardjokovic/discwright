@@ -226,6 +226,21 @@ public sealed class TheMenusFilesAreJoined
         }
     }
 
+    [Fact]
+    public void The_script_that_decides_never_reaches_for_the_page()
+    {
+        // menu.js is where the menu decides, and cscript runs it in the tests
+        // with no page at all. A line of it that named the page would run on
+        // a disc and fail in every test, or worse, be left out of the tests
+        // because it could not run there. Drawing belongs in the page.
+        string[] code = [.. File.ReadAllLines(TheMenusFiles.AsBuilt("menu.js")).Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal))];
+
+        foreach (string ofThePage in new[] { "document.", "getElementById", ".innerHTML", "attachEvent" })
+        {
+            Assert.DoesNotContain(code, line => line.Contains(ofThePage, StringComparison.Ordinal));
+        }
+    }
+
     private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
 
     private const string TheList = "in-this-order.txt";
