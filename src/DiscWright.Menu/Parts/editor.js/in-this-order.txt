@@ -1,2 +1,111 @@
-# The parts of editor.js, in the order they are joined. One file to a line.
-all-of-it.js
+# The parts of editor.js, in the order they are joined, one file to a line.
+# Above each is what it is for. The build joins them; see DiscWright.Menu.csproj.
+
+# What the arranging page is, and the first of the rules with no page in them, which
+# cscript can check: the tools in groups, the grid, and where a dragged box ends up.
+01-what-this-is-and-how-a-dragged-box-snaps.js
+
+# Rules: how far a picture is turned by its round handle, where the handle stands, and
+# what a box becomes when one of its handles is dragged.
+02-a-picture-turned-and-a-box-stretched.js
+
+# Rules: the lines a part shares with the others, which the page draws while dragging.
+03-what-lines-up.js
+
+# Rules: how many buttons a list shows whole, its box in whole buttons and clear of its
+# bar, and a picture's size brought down to fit the menu.
+04-how-much-a-list-shows.js
+
+# Rules: a design as the text of design.json, which format it needs, and how the small
+# buttons' pictures are held in the file.
+05-a-design-written-down.js
+
+# Rules: the sizes the menu can be drawn at while it is arranged, and which of them fit
+# the screen. Only the drawing is bigger; the menu is the size it always was.
+06-how-big-the-page-is-drawn.js
+
+# Rules: any part of a menu kept as a file of its own, and a design that takes one in.
+07-a-part-kept-as-a-file.js
+
+# Rules: whether a point is in a box, the box that holds some boxes, and what of a box
+# is outside another.
+08-inside-and-outside-a-box.js
+
+# Rules: what sits on what, what runs off the menu, how much is cut away, and the words
+# "Before it goes on a disc" says. The measuring is in part 26.
+09-the-checks-as-rules.js
+
+# From here on everything touches the page. What the page holds while arranging, and
+# startArranging, which builds the desk, the tools and the handles round the menu.
+10-the-page-starts.js
+
+# The notes the page leaves for DiscWright: open Artwork, music and extras, show the
+# disc as it is now, and noticing that the disc has moved on.
+11-what-the-page-asks-of-discwright.js
+
+# The grid drawn over the menu, another size chosen, and the size and the grid kept for
+# the next time the page opens.
+12-the-grid-and-the-size-kept.js
+
+# Where on the screen the page's window was, kept so a page DiscWright writes again
+# opens in the same place.
+13-where-the-page-was.js
+
+# Finding the menu's parts on the page: the small buttons, the window's buttons, Install
+# and the rest, Exit, the headings, and the line the disc's message is written on.
+14-where-things-are-the-buttons-and-the-line.js
+
+# Finding the list on the screen that is showing, how tall it is and how many it shows.
+15-where-things-are-the-list.js
+
+# Every part with its name and its box, which part is under the pointer, and which
+# parts can be moved or stretched.
+16-where-things-are-every-part.js
+
+# The list's scroll bar as a part that can be taken hold of.
+17-the-bar-a-list-scrolls-by.js
+
+# A part chosen: the box and handles drawn round it, the turning handle, the lines it
+# shares with others, and the sentence that says what it is lined up with.
+18-choosing-a-part.js
+
+# Where the pointer is on the menu, and a press or a double press on it.
+19-the-pointer.js
+
+# A button or the heading renamed in place by a double click.
+20-renaming-where-it-is.js
+
+# The pointer moved with a part in hand, letting go, a part put back where it came
+# from, and a part put at a place.
+21-dragging-and-letting-go.js
+
+# After every change: saved beside the page and kept to go back to. Undo, Redo, and the
+# keys the page answers.
+22-changing-undoing-and-the-keys.js
+
+# A picture from the machine is never shown as given: the page asks DiscWright for a
+# checked copy and waits for it.
+23-pictures-checked-first.js
+
+# Choosing a border, an added picture, a button's picture and a small button's picture.
+24-choosing-files.js
+
+# Over a menu that takes its border's shape, what is outside the shape drawn as the desk.
+25-what-is-cut-away-drawn.js
+
+# Measuring the parts on the page for the checks of part 9, on every screen and the
+# install page, and showing what they found.
+26-the-checks-on-the-page.js
+
+# Asking which file, reading a part's file and writing one, for the rules of part 7.
+27-parts-kept-as-files-on-the-page.js
+
+# The column of tools: what it shows for the part that is chosen.
+28-the-tools.js
+
+# What a number typed, a colour, a step, a turn, a flip and the other tools change.
+29-what-the-tools-do.js
+
+# The background zoomed and dragged with Ctrl and the wheel, and the heading sized the
+# same way.
+30-the-background-zoomed-and-moved.js

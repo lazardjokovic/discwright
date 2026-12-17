@@ -1,0 +1,164 @@
+// ----------------------------------------------------- what the tools do
+
+// A number or a colour typed into one of the boxes.
+/*
+ * What a box for a number was left holding, as a number, or what the part
+ * had before when it is no number at all. Letters typed into "top" used to
+ * come to nothing, which the tidying then read as 0, so a slip of the hand
+ * threw the panel to the top of the menu.
+ */
+function aNumberTyped(text, asItWas) {
+    return /^ *-?[0-9]{1,6}(\.[0-9]{1,3})? *$/.test(String(text)) ? Number(text) : asItWas;
+}
+
+function edTyped(id) {
+    var value = el(id).value, parts = id.split("."), at;
+
+    edDo(function (design) {
+        var box;
+
+        if (parts[0] === "panel") {
+            box = edPanelOf(design);
+
+            if (parts[1] === "colour") {
+                box.colour = aColourOrNothing(value) || box.colour;
+            } else {
+                box[parts[1]] = aNumberTyped(value, box[parts[1]]);
+            }
+        } else if (parts[0] === "picture") {
+            at = Number(arranging.part.substring(7));
+            design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
+        } else if (parts[0] === "buttons") {
+            edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
+        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list" || parts[0] === "listOfAGame") && design[parts[0]]) {
+            design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
+        } else if (parts[0] === "bar" && design.bar) {
+            if (parts[1] === "face" || parts[1] === "track") {
+                design.bar[parts[1]] = aColourOrNothing(value) || design.bar[parts[1]];
+            } else {
+                design.bar[parts[1]] = aNumberTyped(value, design.bar[parts[1]]);
+            }
+        } else if (parts[0] === "headingSize") {
+            design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
+        } else if (parts[0] === "background") {
+            // In hundreds, as the boxes show them.
+            box = edBackgroundKept();
+            box[parts[1]] = aNumberTyped(value, Math.round(box[parts[1]] * 100)) / 100;
+            design.backgroundKept = theBackgroundKeptOf(box);
+        } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
+            box = edIconOf(design, edIconNamed(arranging.part).name);
+            box[parts[1]] = aNumberTyped(value, box[parts[1]]);
+        }
+
+        // Tidied at once, so a number off the stage is put back on it.
+        DISC.design = theDesignOf(DISC, true);
+    });
+}
+
+// A picture turned a quarter one way or the other, from wherever it is.
+function edTurnPicture(at, by) {
+    edDo(function (design) {
+        if (design.pictures[at]) {
+            design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;
+        }
+    });
+}
+
+// A picture flipped across or down, or put back: as it is seen, turned or
+// not. A design flips a picture before it turns it, so that Turn right is
+// always clockwise, and flipping one already turned is then the same flip
+// with the turn the other way round. Without that, a picture turned a
+// quarter and flipped across came out upside down instead, seen on the test
+// machine.
+function edFlipPicture(at, which) {
+    edDo(function (design) {
+        if (design.pictures[at]) {
+            design.pictures[at][which] = design.pictures[at][which] !== true;
+            design.pictures[at].turned = aFlipTurnsItBack(design.pictures[at].turned);
+        }
+    });
+}
+
+function edColour(id, colour) {
+    edDo(function (design) {
+        if (id === "panel.colour") {
+            edPanelOf(design).colour = colour;
+        } else if (id === "bar.face" || id === "bar.track") {
+            edBarOf(design)[id.substring(4)] = colour;
+        } else {
+            edButtonsOf(design).colour = colour;
+        }
+    });
+}
+
+function edStep(id, by) {
+    var parts = id.split(".");
+
+    edDo(function (design) {
+        var of = parts[0] === "panel" ? edPanelOf(design)
+            : parts[0] === "icon" ? edIconOf(design, edIconNamed(arranging.part).name)
+            : edButtonsOf(design);
+
+        // A small button nobody sized starts from the size it comes in.
+        if (parts[0] === "icon" && !of.size) {
+            of.size = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true);
+        }
+
+        of[parts[1]] = Number(of[parts[1]]) + by;
+        DISC.design = theDesignOf(DISC, true);
+    });
+}
+
+function edAlign(what, how) {
+    edDo(function (design) {
+        if (what === "heading") {
+            design.headingAlign = how;
+        } else {
+            edButtonsOf(design).align = how;
+        }
+    });
+}
+
+function edCornerRuns(column) {
+    edDo(function (design) {
+        var box = theBoxAround(edCornerButtons()) || { left: 16, top: 16 };
+
+        design.corner = { left: box.left, top: box.top, column: column };
+    });
+}
+
+function edShow(which) {
+    if (which === "chooser") {
+        showChooser();
+    } else {
+        edDrawAGamesScreen();
+    }
+
+    wearTheDesign();
+    edDrawChosen();
+    edDrawTools();
+
+    // And what is said of the part chosen, which may be another size on this
+    // screen and is called by what it holds here.
+    edSay();
+}
+
+// Not asked first: Undo brings the arrangement back, and a box to press
+// through is one more thing between somebody and what they asked for.
+function edStartAgain() {
+    edDo(function () { DISC.design = { pictures: [] }; });
+    edChoose("");
+}
+
+// The menu itself, opened beside this window, as a disc would open it:
+// its real size, its real frame or none, and the shape of its border.
+function edTryIt() {
+    edSave();
+
+    try {
+        new ActiveXObject("WScript.Shell").Run("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/menu.hta") + "\"", 1, false);
+    } catch (cannotOpen) {
+        alert("The menu would not open: " + cannotOpen.message);
+    }
+}
+

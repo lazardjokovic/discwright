@@ -1,0 +1,201 @@
+// ------------------------------------------- the background, zoomed and moved
+
+// The page frames the background live, from the whole picture the app wrote
+// beside it, and saves the framing beside the design for the app to keep: the
+// one setting Artwork, music and extras shows too. Asked for by the owner on
+// 11 December 2026, Ctrl and the wheel first: see TheBackgroundWhole.
+
+// How many times bigger one notch of the wheel zooms.
+var A_NOTCH_ZOOMS = 1.1;
+
+// Whether this menu has a background picture at all: one given whole to be
+// framed, or one that is fitted some other way and cannot be.
+function edHasABackground() {
+    var stage = el("stage");
+
+    return !!DISC.backgroundWhole || !!(stage && stage.currentStyle && String(stage.currentStyle.backgroundImage).indexOf("url(") >= 0);
+}
+
+// How it is framed now, tidied: as arranged, or as it was framed when the
+// page was opened.
+function edBackgroundKept() {
+    var whole = DISC.backgroundWhole;
+
+    return theBackgroundKeptOf(theDesign().backgroundKept)
+        || (whole ? aFraming(whole.across, whole.down, whole.zoom) : null)
+        || aFraming(0.5, 0.5, 1);
+}
+
+// A whole number of hundreds, as the boxes and the words show it.
+function inHundreds(fraction) {
+    return Math.round(fraction * 100);
+}
+
+// What the row in Its parts says beside it.
+function edBackgroundNote() {
+    var kept;
+
+    if (!DISC.backgroundWhole) {
+        return "not filled";
+    }
+
+    kept = edBackgroundKept();
+
+    return Math.abs(kept.zoom - 1) < 0.005 && Math.abs(kept.across - 0.5) < 0.005 && Math.abs(kept.down - 0.5) < 0.005
+        ? "as shown" : inHundreds(kept.zoom) + "%";
+}
+
+// The framing in words, under the menu.
+function edBackgroundSaid() {
+    var kept = edBackgroundKept();
+
+    return DISC.backgroundWhole
+        ? "zoomed " + inHundreds(kept.zoom) + "%, " + inHundreds(kept.across) + "% across, " + inHundreds(kept.down) + "% down"
+        : "fitted some other way than filling the menu";
+}
+
+// The background zoomed by so much, keeping the point of it under (x, y)
+// where it is, as a photograph zooms under the pointer. Stops at the zoom
+// that just covers the menu and at THE_MOST_ZOOM, and never shows past an
+// edge of the picture.
+function theBackgroundZoomedAt(whole, kept, by, x, y) {
+    var now = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
+    var u = (x - now.left) / now.width, v = (y - now.top) / now.height;
+    var zoom = aFractionWithin(tidy.zoom * by, 1, THE_MOST_ZOOM, tidy.zoom);
+    var width = whole.width * zoom, height = whole.height * zoom;
+
+    return aFraming(
+        width - STAGE_WIDE > 0.5 ? -(x - u * width) / (width - STAGE_WIDE) : 0.5,
+        height - STAGE_HIGH > 0.5 ? -(y - v * height) / (height - STAGE_HIGH) : 0.5,
+        zoom);
+}
+
+// The background moved by (dx, dy) on the menu, from how it was framed when
+// it was taken hold of. A picture no bigger than the menu that way has
+// nowhere to go and stays in the middle.
+function theBackgroundDragged(whole, kept, dx, dy) {
+    var was = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
+
+    return aFraming(
+        was.width - STAGE_WIDE > 0.5 ? -(was.left + dx) / (was.width - STAGE_WIDE) : 0.5,
+        was.height - STAGE_HIGH > 0.5 ? -(was.top + dy) / (was.height - STAGE_HIGH) : 0.5,
+        tidy.zoom);
+}
+
+// Ctrl and the wheel: the background zoomed where the pointer is, and chosen.
+// Anything else the wheel does is the page's own, the tools scrolling. The
+// page's own size is Drawn at, in the tools, so Ctrl and the wheel are not
+// that.
+function edWheel() {
+    var e = window.event, at, notches;
+
+    if (!e.ctrlKey) {
+        return true;
+    }
+
+    e.returnValue = false;
+    notches = (e.wheelDelta || 0) / 120;
+
+    // Over the heading, or with the heading chosen, the heading: bigger or
+    // smaller a pixel a notch. Chosen counts because a heading made smaller
+    // slips out from under the pointer, and the next notch would otherwise
+    // zoom the background behind it. Anywhere else, the background.
+    if (arranging.part === "heading" || edIsOverTheHeading(edPoint())) {
+        if (arranging.part !== "heading") {
+            edChoose("heading");
+        }
+
+        edSizeTheHeading(notches);
+        return false;
+    }
+
+    if (!DISC.backgroundWhole) {
+        if (edHasABackground()) {
+            edChoose("background");
+        }
+
+        return false;
+    }
+
+    at = edPoint();
+
+    if (notches === 0) {
+        return false;
+    }
+
+    if (arranging.part !== "background") {
+        edChoose("background");
+    }
+
+    edDo(function (design) {
+        design.backgroundKept = theBackgroundZoomedAt(DISC.backgroundWhole, edBackgroundKept(), Math.pow(A_NOTCH_ZOOMS, notches), at.x, at.y);
+    });
+
+    return false;
+}
+
+// The tools when the background is chosen.
+function edBackgroundTools() {
+    var whole = DISC.backgroundWhole, kept, html = "<h3>The background</h3>";
+
+    if (!whole) {
+        return html + "<div class=\"edNote\">It can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
+    }
+
+    kept = edBackgroundKept();
+
+    html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
+        + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001) + "</div>";
+    html += "<div class=\"edRow\">" + edNumber("Across %", "background.across", inHundreds(kept.across))
+        + edNumber("Down %", "background.down", inHundreds(kept.down)) + "</div>";
+    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })")
+        + edB("Not zoomed", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })") + "</div>";
+    html += "<div class=\"edNote\">Ctrl and the wheel zoom it where the pointer is, and dragging where no other part is moves it. 100% just covers the menu."
+        + " The same as the background's zoom in Artwork, music and extras: changed here, changed there.</div>";
+    html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001
+        ? "Past " + inHundreds(whole.softPast) + "% the menu is bigger than the picture has pixels for, so it softens."
+        : "Sharp up to " + inHundreds(Math.min(whole.softPast, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
+
+    if (DISC.backgroundWhole.moves) {
+        html += "<div class=\"edNote\">It moves, so while arranging it is drawn from smaller pictures, and may look softer here than it will on the disc.</div>";
+    }
+
+    return html;
+}
+
+// The size the heading is drawn at now: its own, or the look's.
+function edHeadingSize() {
+    var design = DISC.design || {};
+
+    return design.headingSize > 0 ? design.headingSize : edTheLooksHeadingSize();
+}
+
+function edTheLooksHeadingSize() {
+    return Number(DISC.theLooksHeadingSize) > 0 ? Number(DISC.theLooksHeadingSize) : 15;
+}
+
+// The heading a pixel bigger or smaller for each notch, from the size it is
+// drawn at, so the first notch from the look's size starts from that.
+function edSizeTheHeading(notches) {
+    if (!notches) {
+        return;
+    }
+
+    edDo(function (design) {
+        design.headingSize = theHeadingSizeOf(Math.round(edHeadingSize() + notches));
+    });
+}
+
+// Whether a point of the menu is on the heading's words.
+function edIsOverTheHeading(at) {
+    var box = edBoxOfPart("heading");
+
+    return !!box && at.x >= box.left && at.x <= box.left + box.width && at.y >= box.top && at.y <= box.top + box.height;
+}
+
+// The zoom a notch in or out from the tools, about the middle of the menu.
+function edZoomTheBackground(notches) {
+    edDo(function (design) {
+        design.backgroundKept = theBackgroundZoomedAt(DISC.backgroundWhole, edBackgroundKept(), Math.pow(A_NOTCH_ZOOMS, notches), STAGE_WIDE / 2, STAGE_HIGH / 2);
+    });
+}

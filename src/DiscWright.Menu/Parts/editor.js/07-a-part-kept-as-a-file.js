@@ -1,0 +1,424 @@
+// ------------------------------------------------- a part kept as a file
+//
+// Any part of a menu can be kept as a file of its own and used in another
+// menu: a border, the panel, the buttons, the small buttons, one picture, or
+// the whole arrangement as a template. The owner, 6 December 2026: "people
+// should be able to search / upload all parts of the menu not just the full
+// templates".
+//
+// A part is a folder: one small file that says what kind of part it is and
+// where things go, and its pictures beside it, named by their names alone.
+// The file is the same file a whole design is kept in, with only that part's
+// lines in it. Nothing in a part can name a file anywhere but beside itself.
+
+// The kinds there are, as a file says them. The first is what a file that
+// says no kind is taken to be, which is what every design file was before.
+var KINDS_OF_PART = ["template", "border", "panel", "buttons", "small-buttons", "picture", "icons"];
+
+// Twenty megabytes: far more than any picture a menu this size needs.
+var MOST_A_PARTS_PICTURE_WEIGHS = 20 * 1024 * 1024;
+
+// The last part of a path: the file's own name.
+function theNameAlone(path) {
+    var said = String(path === null || path === undefined ? "" : path);
+    var cut = Math.max(said.lastIndexOf("\\"), said.lastIndexOf("/"));
+
+    return cut < 0 ? said : said.substring(cut + 1);
+}
+
+// The folder a file is in, with no slash after it.
+function theFolderOf(path) {
+    var said = String(path === null || path === undefined ? "" : path);
+    var cut = Math.max(said.lastIndexOf("\\"), said.lastIndexOf("/"));
+
+    return cut < 0 ? "" : said.substring(0, cut);
+}
+
+// A picture a part names: a picture's name and nothing else. No folder, no
+// drive, no two dots, so the only place it can be is beside the part's file.
+function aPictureBesideAPart(name) {
+    var said = String(name === null || name === undefined ? "" : name);
+
+    return /^[^\\\/:*?"<>|'\r\n]{1,120}\.(png|jpe?g|gif|bmp)$/i.test(said) && said.indexOf("..") < 0 ? said : "";
+}
+
+// One part of a design as its own file holds it, with the pictures that
+// have to go beside it. Null when that part is as the menu comes: there is
+// nothing to keep. at is which picture, for a picture.
+function aPartToKeep(design, kind, at) {
+    var tidy = theDesignOf({ design: design || {} }, true);
+    var says = { format: 1, kind: oneWordOf(kind, KINDS_OF_PART) };
+    var whole = says.kind === "template";
+    var files = [], named = {}, some = false, each, picture;
+
+    // A file under its own name, or with a number after it when another
+    // picture of this part already has that name.
+    function beside(file) {
+        var name = theNameAlone(file), dot = name.lastIndexOf(".");
+        var stem = dot < 0 ? name : name.substring(0, dot), end = dot < 0 ? "" : name.substring(dot);
+        var as = name, count = 1;
+
+        while (named["as " + as.toLowerCase()] !== undefined && named["as " + as.toLowerCase()] !== file) {
+            count++;
+            as = stem + "-" + count + end;
+        }
+
+        if (named["as " + as.toLowerCase()] === undefined) {
+            named["as " + as.toLowerCase()] = file;
+            files.push({ from: file, as: as });
+        }
+
+        return as;
+    }
+
+    if ((whole || says.kind === "border") && tidy.border) {
+        says.border = beside(tidy.border);
+        some = true;
+
+        if (tidy.shaped) {
+            says.shaped = true;
+        }
+    }
+
+    if ((whole || says.kind === "panel") && tidy.panel) {
+        says.panel = tidy.panel;
+        some = true;
+    }
+
+    // How the heading sits goes with the panel it sits in, and so do the
+    // heading and what sits under the list when they were put outside it:
+    // together they are where the words of the menu are.
+    if ((whole || says.kind === "panel") && tidy.headingAlign !== "left") {
+        says.headingAlign = tidy.headingAlign;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.headingSize > 0) {
+        says.headingSize = tidy.headingSize;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.heading) {
+        says.heading = tidy.heading;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.actions) {
+        says.actions = tidy.actions;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.exit) {
+        says.exit = tidy.exit;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.line) {
+        says.line = tidy.line;
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.list) {
+        says.list = tidy.list;
+
+        if (tidy.listOfAGame) {
+            says.listOfAGame = tidy.listOfAGame;
+        }
+
+        some = true;
+    }
+
+    if ((whole || says.kind === "panel") && tidy.bar) {
+        says.bar = tidy.bar;
+        some = true;
+    }
+
+    if ((whole || says.kind === "buttons") && tidy.buttons) {
+        says.buttons = {
+            height: tidy.buttons.height,
+            gap: tidy.buttons.gap,
+            align: tidy.buttons.align,
+            picture: tidy.buttons.picture ? beside(tidy.buttons.picture) : "",
+            pictureLit: tidy.buttons.pictureLit ? beside(tidy.buttons.pictureLit) : "",
+            colour: tidy.buttons.colour,
+            opacity: tidy.buttons.opacity,
+            edge: tidy.buttons.edge
+        };
+        some = true;
+    }
+
+    // What the buttons say goes with how they look.
+    if ((whole || says.kind === "buttons") && tidy.words) {
+        says.words = tidy.words;
+        some = true;
+    }
+
+    if ((whole || says.kind === "small-buttons") && tidy.corner) {
+        says.corner = tidy.corner;
+        some = true;
+    }
+
+    if (whole && tidy.windowButtons) {
+        says.windowButtons = tidy.windowButtons;
+        some = true;
+    }
+
+    // What the small buttons wear is a part of its own, "icons", and where
+    // each sits goes with where the row is. A template has both.
+    each = theIconsAsAFileHoldsThem(tidy.icons, whole || says.kind === "icons", whole || says.kind === "small-buttons", beside);
+
+    if (each) {
+        says.icons = each;
+        some = true;
+    }
+
+    if (whole || says.kind === "picture") {
+        for (each = 0; each < tidy.pictures.length; each++) {
+            if (whole || each === at) {
+                picture = tidy.pictures[each];
+                says.pictures = says.pictures || [];
+                says.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
+                some = true;
+            }
+        }
+    }
+
+    says.format = theFormatADesignNeeds(says);
+
+    return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
+}
+
+// A design with a part from a file put into it. said is what the file says,
+// already read by whatAFileSays, and folder is where the file is.
+//
+// Only what the file's kind is about is taken from it, whatever else it
+// holds: a border's file cannot move the buttons. Every picture is looked
+// for beside the file and nowhere else. And all of it goes through
+// theDesignOf, like every design, so no number is off the stage and no
+// colour is anything but a colour.
+//
+// The answer is the new design and the pictures it now names, or the reason
+// in refused. The design handed in is not changed.
+function aDesignWithAPart(design, said, folder) {
+    var given = {}, kind, whole, clean, now, at, took = false, files = [], buttons, picture;
+
+    function beside(name) {
+        var bare = aPictureBesideAPart(name);
+
+        return bare ? folder + "\\" + bare : "";
+    }
+
+    if (!said || typeof said !== "object" || said instanceof Array) {
+        return { refused: "That file is not a part of a menu or a template." };
+    }
+
+    if (said.format !== undefined && !(Number(said.format) <= THE_NEWEST_FORMAT)) {
+        return { refused: "That was made by a newer DiscWright than this one." };
+    }
+
+    kind = oneWordOf(said.kind, KINDS_OF_PART);
+    whole = kind === "template";
+
+    if (whole || kind === "border") {
+        given.border = beside(said.border);
+        given.shaped = said.shaped === true;
+    }
+
+    if (whole || kind === "panel") {
+        given.panel = said.panel;
+        given.headingAlign = said.headingAlign;
+        given.headingSize = said.headingSize;
+        given.heading = said.heading;
+        given.actions = said.actions;
+        given.exit = said.exit;
+        given.line = said.line;
+        given.lineIn = said.lineIn;
+        given.list = said.list;
+        given.listOfAGame = said.listOfAGame;
+        given.bar = said.bar;
+    }
+
+    if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
+        buttons = said.buttons;
+        given.buttons = {
+            height: buttons.height,
+            gap: buttons.gap,
+            align: buttons.align,
+            picture: beside(buttons.picture),
+            pictureLit: beside(buttons.pictureLit),
+            colour: buttons.colour,
+            opacity: buttons.opacity,
+            edge: buttons.edge
+        };
+    }
+
+    if (whole || kind === "buttons") {
+        given.words = said.words;
+    }
+
+    if (whole || kind === "small-buttons") {
+        given.corner = said.corner;
+    }
+
+    if (whole) {
+        given.windowButtons = said.windowButtons;
+    }
+
+    // The small buttons, each picture looked for beside the file. Which of
+    // what is said here is taken, what they wear or where they sit, is
+    // decided once, below, where it is put into the menu.
+    if ((whole || kind === "icons" || kind === "small-buttons") && said.icons && typeof said.icons === "object") {
+        given.icons = {};
+
+        for (at = 0; at < ICONS_OF_A_MENU.length; at++) {
+            picture = said.icons[ICONS_OF_A_MENU[at].name];
+
+            if (picture && typeof picture === "object") {
+                given.icons[ICONS_OF_A_MENU[at].name] = {
+                    picture: beside(picture.picture),
+                    pictureLit: beside(picture.pictureLit),
+                    pictureOff: beside(picture.pictureOff),
+                    size: picture.size,
+                    left: picture.left,
+                    top: picture.top
+                };
+            }
+        }
+    }
+
+    if ((whole || kind === "picture") && said.pictures instanceof Array) {
+        given.pictures = [];
+
+        for (at = 0; at < said.pictures.length && at < 20; at++) {
+            picture = said.pictures[at];
+
+            if (picture && typeof picture === "object") {
+                given.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
+            }
+        }
+    }
+
+    clean = theDesignOf({ design: given }, true);
+    now = theDesignOf({ design: design || {} }, true);
+
+    // What is in clean is only what the file's kind is about: given was
+    // filled by kind above, and that is the one place a kind is held to.
+    if (whole) {
+        took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list);
+        now = clean;
+    }
+
+    if (clean.border) {
+        now.border = clean.border;
+        now.shaped = clean.shaped;
+        took = true;
+    }
+
+    if (clean.panel) {
+        now.panel = clean.panel;
+        now.headingAlign = clean.headingAlign;
+        now.headingSize = clean.headingSize;
+        now.heading = clean.heading;
+        now.actions = clean.actions;
+        now.exit = clean.exit;
+        now.line = clean.line;
+        now.lineIn = clean.lineIn;
+        now.list = clean.list;
+        now.listOfAGame = clean.listOfAGame;
+        now.bar = clean.bar;
+        took = true;
+    }
+
+    if (clean.buttons) {
+        now.buttons = clean.buttons;
+        took = true;
+    }
+
+    if (clean.words) {
+        now.words = clean.words;
+        took = true;
+    }
+
+    if (clean.corner) {
+        now.corner = clean.corner;
+        took = true;
+    }
+
+    // A set of icons dresses the buttons it has pictures for and leaves
+    // each where it sits. The small buttons' own file puts each where it
+    // says, or back in the row, and leaves what each wears.
+    for (at = 0; !whole && (kind === "icons" || kind === "small-buttons") && at < ICONS_OF_A_MENU.length; at++) {
+        picture = clean.icons ? clean.icons[ICONS_OF_A_MENU[at].name] : null;
+        buttons = now.icons ? now.icons[ICONS_OF_A_MENU[at].name] : null;
+
+        if (kind === "icons" && picture && picture.picture) {
+            now.icons = now.icons || {};
+            now.icons[ICONS_OF_A_MENU[at].name] = {
+                picture: picture.picture, pictureLit: picture.pictureLit, pictureOff: picture.pictureOff, size: picture.size,
+                left: buttons ? buttons.left : undefined, top: buttons ? buttons.top : undefined
+            };
+            took = true;
+        }
+
+        if (kind === "small-buttons" && (picture || clean.corner) && !ICONS_OF_A_MENU[at].ofTheWindow) {
+            if (picture || buttons) {
+                now.icons = now.icons || {};
+                now.icons[ICONS_OF_A_MENU[at].name] = {
+                    picture: buttons ? buttons.picture : "", pictureLit: buttons ? buttons.pictureLit : "",
+                    pictureOff: buttons ? buttons.pictureOff : "", size: buttons ? buttons.size : 0,
+                    left: picture ? picture.left : undefined, top: picture ? picture.top : undefined
+                };
+            }
+
+            took = took || sitsApart(picture);
+        }
+    }
+
+    // Tidied once more, so a button left saying nothing is dropped.
+    now.icons = theIconsOfTheDesign(now.icons, true);
+
+    // A picture is added to the ones there are, never in place of them.
+    if (kind === "picture") {
+        if (clean.pictures.length > 0 && now.pictures.length >= 20) {
+            return { refused: "This menu has twenty pictures already, which is as many as one holds." };
+        }
+
+        for (at = 0; at < clean.pictures.length && now.pictures.length < 20; at++) {
+            now.pictures.push(clean.pictures[at]);
+            took = true;
+        }
+    }
+
+    if (!took) {
+        return { refused: whole ? "That template arranges nothing." : "That file says it is a part of a menu, but the part is not in it." };
+    }
+
+    // Every picture the taken part names, for whoever asked to see it is there.
+    if ((whole || kind === "border") && clean.border) { files.push(clean.border); }
+
+    if ((whole || kind === "buttons") && clean.buttons) {
+        if (clean.buttons.picture) { files.push(clean.buttons.picture); }
+        if (clean.buttons.pictureLit) { files.push(clean.buttons.pictureLit); }
+    }
+
+    if (whole || kind === "picture") {
+        for (at = 0; at < clean.pictures.length; at++) {
+            files.push(clean.pictures[at].file);
+        }
+    }
+
+    // Only of a kind that dresses them: the small buttons' own file takes no picture.
+    for (at = 0; (whole || kind === "icons") && clean.icons && at < ICONS_OF_A_MENU.length; at++) {
+        picture = clean.icons[ICONS_OF_A_MENU[at].name];
+
+        if (picture && picture.picture) {
+            files.push(picture.picture);
+            if (picture.pictureLit) { files.push(picture.pictureLit); }
+            if (picture.pictureOff) { files.push(picture.pictureOff); }
+        }
+    }
+
+    return { design: now, kind: kind, files: files };
+}
+

@@ -1,0 +1,243 @@
+// -------------------------------------------------------------- the page
+//
+// From here on everything touches the page, and nothing here can be run
+// under cscript. It was driven in the real mshta instead: see the prototype's
+// write-up.
+
+var arranging = {
+    part: "",          // which part is chosen: "panel", "buttons", "list", "heading", "corner", "windowButtons", "border", "picture0"...
+    held: null,        // a drag in hand
+    linedUp: false,    // the part in hand shares a line with another: see edDrawLines
+    inTheWay: false,   // the part in hand is on another or off the menu: see isAPartInTheWay
+    fading: 0,         // the timer that takes away what the keys showed lining up
+    undo: [],          // designs as text, oldest first
+    redo: [],
+    outsideOf: "",     // which border the cut-away drawing was made from
+    outside: null,     // what that border cuts away, one to a pixel as whatIsOutside gives it, or null
+    checked: null,     // what the checks last found, see edChecks
+    checkedFor: "",    // what they went by when they found it, see edWhatTheChecksGoBy
+    checking: null,    // the timer that has them look again, see edCheckSoon
+    game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
+    cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
+    size: 1,           // how big the menu is drawn: see theDeskAt
+    grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
+    movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
+    sizes: [1]         // the sizes the screen has room for, read once when arranging starts
+};
+
+var ED_COLOURS = ["#060E11", "#000000", "#FFFFFF", "#1B2A30", "#2A1A0E", "#3A2B12", "#0C2B2E", "#2B0F14", "#101C3A", "#E8D9B0"];
+
+function el(id) {
+    return document.getElementById(id);
+}
+
+// The design as it stands, never null while arranging.
+function theDesign() {
+    if (!DISC.design || typeof DISC.design !== "object") {
+        DISC.design = {};
+    }
+
+    // Where the line rests is said in a word from the first, as the design
+    // came: unsaid, it would go by whether anything else is arranged, and
+    // the first picture dropped on a menu as it comes would send the line
+    // from its corner back under the buttons. See theDesignOf.
+    if (!DISC.design.line && DISC.design.lineIn !== "corner" && DISC.design.lineIn !== "panel") {
+        DISC.design.lineIn = theDesignOf(DISC, true).lineIn;
+    }
+
+    if (!DISC.design.pictures) {
+        DISC.design.pictures = [];
+    }
+
+    return DISC.design;
+}
+
+function startArranging() {
+    var sheet = document.createStyleSheet();
+    var stage = el("stage");
+    var glass, tools, says, pick, grid, at, kept, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
+
+    sheet.cssText =
+        "body { background: #23272E; }"
+        + "#edGlass { position: absolute; left: 0; top: 0; width: 760px; height: 480px; z-index: 50; background: url(about:blank); cursor: default; }"
+        + ".edRenaming { background: #0B1418; color: #FFFFFF; border: 1px solid #FFD24A; padding: 0 6px; box-sizing: border-box; margin: 0; } .edRenaming::-ms-clear { display: none; }"
+        + "#edOutside { position: absolute; left: 0; top: 0; z-index: 40; display: none; }"
+        + "#edGrid { position: absolute; left: 0; top: 0; z-index: 45; display: none; }"
+        + "#edChosen { position: absolute; border: 1px dashed #FFD24A; display: none; box-sizing: border-box; }"
+        + ".edHandle { position: absolute; width: 9px; height: 9px; background: #FFD24A; border: 1px solid #23272E; font-size: 1px; }"
+        + "#edChosen.edLinedUp { border-color: #FF4AD2; }"
+        // In the way wins over lined up: a part can be both, and being on
+        // another part is the one that stops a disc being right.
+        // Two pixels and a wash of the same red over the part: one red pixel
+        // was lost among the lines of what it was lined up with, seen on the
+        // test machine.
+        + "#edChosen.edInTheWay { border: 2px solid #FF5A4A; background: rgba(255, 90, 74, 0.25); }"
+        + "#edChosen.edInTheWay .edHandle { background: #FF5A4A; }"
+        + "#edChosen #edHturn, #edChosen.edInTheWay #edHturn { width: 11px; height: 11px; border-radius: 7px; background: #7FD4FF; cursor: crosshair; }"
+        + "#edGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
+        // A dark edge either side of each line and round each box: one
+        // pixel of the lines' colour alone was lost on a bright picture,
+        // and on one with that colour in it could not be seen at all.
+        + ".edLine { position: absolute; background: #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); font-size: 1px; z-index: 60; }"
+        + ".edWith { position: absolute; border: 1px solid #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); background: rgba(255, 74, 210, 0.1);"
+        + " box-sizing: border-box; font-size: 1px; z-index: 59; }"
+        + "#edTools { position: absolute; left: 800px; top: 0; width: 280px; height: 600px; background: #2E333B; color: #D7DCE2;"
+        + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
+        + "#edTools h2 { margin: 0; padding: 12px 14px 8px 14px; font-size: 13px; font-weight: bold; color: #FFFFFF; letter-spacing: 0; text-transform: none; }"
+        // A group is a box with its heading on its top edge, the way a
+        // window's own groups are drawn. It is drawn in the margin the rows
+        // already had: 6 outside it, its edge, and 7 inside are the 14 a
+        // row came in by from each side, so everything in a group sits
+        // exactly where it sat before.
+        + "#edTools .edGroup { margin: 18px 6px 6px 6px; padding: 0 0 4px 0; border: 1px solid #4F5763; border-radius: 4px; }"
+        + "#edTools .edGroup .edRow, #edTools .edGroup .edNote { margin-left: 7px; margin-right: 7px; }"
+        + "#edTools .edGroup .edPart { padding-left: 7px; padding-right: 7px; }"
+        + "#edTools .edGroup .edFileOf { margin-left: 67px; }"
+        // A table, not an inline block, so the heading is as wide as its
+        // words and still a block: on a line of its own its line's height
+        // would not let the negative margin pull the first row up to it.
+        + "#edTools h3 { display: table; position: relative; top: -9px; margin: 0 0 -6px 8px; padding: 0 6px; background: #2E333B;"
+        + " font-size: 12px; line-height: 16px; font-weight: bold; color: #FFFFFF; }"
+        + ".edPart { display: block; padding: 5px 14px; color: #D7DCE2; text-decoration: none; cursor: default; }"
+        + ".edPart:hover { background: #3A404A; }"
+        + ".edPart.on { background: #FFD24A; color: #1B1D21; }"
+        + ".edPart span { float: right; color: #8C95A1; }"
+        + ".edPart.on span { color: #5A4A10; }"
+        + ".edRow { margin: 5px 14px; line-height: 22px; }"
+        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; width: 56px; color: #AEB6C1; }"
+        + ".edRow input.n { width: 44px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: inherit; font-size: 12px; padding: 1px 3px; }"
+        + ".edRow input.c { width: 64px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: Consolas, monospace; font-size: 12px; padding: 1px 3px; }"
+        + ".edB { display: inline-block; padding: 2px 9px; margin: 0 4px 4px 0; border: 1px solid #5B6370; background: #3A404A; color: #FFFFFF; text-decoration: none; cursor: default; line-height: 18px; }"
+        + ".edB:hover { background: #4A515D; }"
+        + ".edB.on { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
+        + ".edB.off { color: #7A828E; border-color: #454B55; background: #2E333B; }"
+        + ".edSizes label { width: 52px; } .edSizes .edB { padding: 2px 6px; margin-right: 3px; }"
+        + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
+        + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
+        + ".edFile { color: #FFD24A; word-wrap: break-word; }"
+        // A check: a tick or a cross, and what it found. The cross is the
+        // red the tools already say a problem in.
+        + ".edCheck { color: #D7DCE2; } .edCheck b { display: inline-block; width: 14px; font-weight: bold; }"
+        + ".edCheck b.ok { color: #7FD18B; } .edCheck b.no { color: #FF8A7A; } .edCheck .edB { margin: 0 0 0 4px; padding: 0 6px; }"
+        // The name of a file chosen in the row above it: up against that row, in under its buttons, with a rule down its side,
+        // and well clear of the row after. xniwo, discwright#98, 8 December 2026: the names "are closer to the next option to add a
+        // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
+        + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
+        + "#edSays { position: absolute; left: 20px; top: 512px; width: 760px; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
+        + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
+        + "#edSays b { color: #FFFFFF; }"
+        + "#edSays .edLinedUpWith { color: #FF8AE2; }";
+
+    // The stage on a desk, with room about it, so its own edge can be seen.
+    stage.style.left = "20px";
+    stage.style.top = "20px";
+
+    // What is cut away from a window that takes its border's shape.
+    pick = document.createElement("canvas");
+    pick.id = "edOutside";
+    pick.width = STAGE_WIDE;
+    pick.height = STAGE_HIGH;
+    stage.appendChild(pick);
+
+    // The grid, over the menu and under the sheet that takes the presses.
+    grid = document.createElement("canvas");
+    grid.id = "edGrid";
+    grid.width = STAGE_WIDE;
+    grid.height = STAGE_HIGH;
+    stage.appendChild(grid);
+
+    // A sheet over the whole menu that takes every press, so a button being
+    // arranged is not a button being pressed. It needs something behind it:
+    // in this engine a box of nothing lets a press fall through.
+    glass = document.createElement("div");
+    glass.id = "edGlass";
+
+    html = "<div id=\"edChosen\">";
+
+    for (at = 0; at < handles.length; at++) {
+        html += "<div class=\"edHandle\" id=\"edH" + handles[at] + "\"></div>";
+    }
+
+    // The one a picture is turned by. A handle like the rest, so a press on
+    // it is taken as theirs is, and round and blue so it is not one of them.
+    html += "<div class=\"edHandle\" id=\"edHturn\" title=\"Drag to turn the picture. Alt turns it freely.\"></div>";
+    html += "</div><div id=\"edGuides\"></div>";
+    glass.innerHTML = html;
+    stage.appendChild(glass);
+
+    glass.onmousedown = edPressed;
+    glass.onmousemove = edMoved;
+    glass.onmouseup = edLetGo;
+    glass.onlosecapture = edLetGo;
+    glass.ondblclick = edPressedTwice;
+
+    tools = document.createElement("div");
+    tools.id = "edTools";
+    document.body.appendChild(tools);
+
+    says = document.createElement("div");
+    says.id = "edSays";
+    document.body.appendChild(says);
+
+    document.onkeydown = edKey;
+    document.onmousewheel = edWheel;
+    document.onmousemove = null;
+    document.title = "Arranging the menu of " + DISC.game;
+
+    // Only the small buttons this disc will show, as Try it shows them. See
+    // edShowTheSmallButtons, and theSmallButtonsShownWhileArranging for why.
+    arranging.showTheOthers = false;
+    edShowTheSmallButtons();
+
+    // The heading as the window has it, so that a heading typed here and
+    // then undone goes back to it, in the window as well. See edRename.
+    theDesign().menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
+
+    arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
+    kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
+    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
+
+    theDesign();
+    wearTheDesign();
+    edChoose("");
+    edDrawTheOutside();
+
+    if (kept.grid > 0) {
+        edGrid(kept.grid);
+    }
+
+    edGoWhereThePageWas();
+}
+
+// The menu drawn at this size, the tools and the words moved to make room,
+// and the window made the size of it all.
+//
+// Drawn bigger by a transform and not by zoom, so that nothing inside the
+// menu is laid out again: every part keeps its own pixels, and only what is
+// read off the screen is turned back into them, in edBoxOf and edPoint.
+function edPlaceTheDesk(size) {
+    var desk = theDeskAt(size), stage = el("stage"), tools = el("edTools"), says = el("edSays");
+
+    arranging.size = size;
+    stage.style.msTransformOrigin = "0 0";
+    stage.style.msTransform = size === 1 ? "" : "scale(" + size + ")";
+    tools.style.left = desk.toolsLeft + "px";
+    tools.style.height = desk.high + "px";
+    says.style.top = desk.saysTop + "px";
+    says.style.width = desk.stageWide + "px";
+
+    // The page's own fitting, told what to fit. It adds the frame to the
+    // window the page has now, so the window is first asked for the inside
+    // alone, as the head of the page does.
+    WINDOW_WIDE = desk.wide;
+    WINDOW_HIGH = desk.high;
+
+    try {
+        window.resizeTo(desk.wide, desk.high);
+    } catch (cannotResize) {
+    }
+
+    fitTheWindow();
+    edLookWhetherTheDiscMovedOn();
+}
+
