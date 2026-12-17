@@ -69,6 +69,49 @@ public sealed class AGameInstalledQuietly : IDisposable
         Assert.Equal("-1", Ask("(' ' + QUIET_SWITCHES + ' ').indexOf(' /SILENT ')"));
     }
 
+    // ------------------------------------------------- every part of it
+
+    [Theory]
+    [InlineData(0, "")]
+    [InlineData(1, "D:\\Alan Wake\\setup_alan_wake_1.1_(80728)-1.bin")]
+    [InlineData(3, "D:\\Alan Wake\\setup_alan_wake_1.1_(80728)-1.bin|D:\\Alan Wake\\setup_alan_wake_1.1_(80728)-2.bin|D:\\Alan Wake\\setup_alan_wake_1.1_(80728)-3.bin")]
+    public void An_installers_parts_are_named_after_it_and_numbered_from_one(int howMany, string parts)
+    {
+        Assert.Equal(
+            parts,
+            Ask($"thePartsOfAQuietInstaller('D:\\\\Alan Wake\\\\setup_alan_wake_1.1_(80728).exe', {howMany}).join('|')"));
+    }
+
+    [Fact]
+    public void A_disc_that_was_told_nothing_of_parts_asks_for_none()
+    {
+        // Every disc made before parts were told, and every game in one file.
+        Assert.Equal("0", Ask("thePartsOfAQuietInstaller('D:\\\\setup_x.exe', undefined).length"));
+        Assert.Equal("0", Ask("thePartsOfAQuietInstaller('D:\\\\setup_x.exe', 'many').length"));
+    }
+
+    [Theory]
+    // All there.
+    [InlineData("", "")]
+    // Measured: with one out of reach the installer opens a box of GOG's and
+    // waits on it for ever, so it is never started.
+    [InlineData("-2.bin", "Alan Wake cannot be installed from this disc. Part 2 of 3 of its installer is not on it: setup_alan_wake-2.bin")]
+    [InlineData("-1.bin", "Alan Wake cannot be installed from this disc. Part 1 of 3 of its installer is not on it: setup_alan_wake-1.bin")]
+    // The first that is missing is the one named.
+    [InlineData(".bin", "Alan Wake cannot be installed from this disc. Part 1 of 3 of its installer is not on it: setup_alan_wake-1.bin")]
+    // The installer itself.
+    [InlineData(".exe", "That file is not where the menu expected it: D:\\Alan Wake\\setup_alan_wake.exe")]
+    public void A_quiet_installer_is_not_started_with_a_part_of_it_missing(string missing, string why)
+    {
+        string exists = missing.Length == 0
+            ? "function (path) { return true; }"
+            : $"function (path) {{ return path.indexOf('{missing}') < 0; }}";
+
+        Assert.Equal(
+            why,
+            Ask($"whyAQuietInstallerCannotStart('Alan Wake', 'D:\\\\Alan Wake\\\\setup_alan_wake.exe', 3, {exists})"));
+    }
+
     // ------------------------------------------------------- where it goes
 
     [Theory]

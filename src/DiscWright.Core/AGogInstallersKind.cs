@@ -22,6 +22,14 @@ namespace DiscWright.Core;
 /// says 5.5.0, at byte 146,480. Those two are the kinds measured on the test
 /// machine the day before.
 /// </para>
+/// <para>
+/// Inno Setup makes many programs' installers, and a file called
+/// <c>setup_something.exe</c> is all it takes to be found as a GOG download.
+/// So the file has to say it is GOG's as well: every one of GOG's carries
+/// "GOG.com" as its company, in the two-byte letters Windows keeps such
+/// facts in. Read the same day from the sixteen game and add-on installers
+/// there, at byte 189,740 in the current kind and 240,020 in the older.
+/// </para>
 /// </remarks>
 public static class AGogInstallersKind
 {
@@ -29,6 +37,8 @@ public static class AGogInstallersKind
     public const int HowMuchOfTheFrontToRead = 1024 * 1024;
 
     private static readonly byte[] TheMark = Encoding.ASCII.GetBytes("Inno Setup Setup Data (");
+
+    private static readonly byte[] GogsName = Encoding.Unicode.GetBytes("GOG.com");
 
     /// <summary>
     /// What the menu is told to install this game quietly, or nothing when
@@ -46,11 +56,13 @@ public static class AGogInstallersKind
             return null;
         }
 
-        if (TheVersionOfInnoSetupIn(theFrontOfItsInstaller) is not string version)
+        if (!SaysItIsGogs(theFrontOfItsInstaller)
+            || TheVersionOfInnoSetupIn(theFrontOfItsInstaller) is not string version)
         {
             return null;
         }
 
+        int howMany = game.ThePartsOfItsInstaller.Count;
         long parts = game.ThePartsOfItsInstaller.Sum(part => part.Bytes);
         long all = game.Installer.Bytes + parts;
 
@@ -58,20 +70,28 @@ public static class AGogInstallersKind
         // without a window of GOG's and read 1.21 times all of itself.
         if (version.StartsWith("5.5.", StringComparison.Ordinal))
         {
-            return new AQuietInstall(all, AQuietInstall.TheOlderKindReads);
+            return new AQuietInstall(all, AQuietInstall.TheOlderKindReads, Parts: howMany);
         }
 
-        // GOG's current kind, all in one file. Measured on six.
-        if (version.StartsWith("5.6.", StringComparison.Ordinal) && parts == 0)
+        // GOG's current kind. All in one file, measured on six. In parts, a
+        // small .exe beside its .bin files, which is how a big modern game
+        // arrives, measured on two: it reads a little more of itself.
+        if (version.StartsWith("5.6.", StringComparison.Ordinal))
         {
-            return new AQuietInstall(all, AQuietInstall.TheCurrentKindReads);
+            return new AQuietInstall(
+                all,
+                howMany == 0 ? AQuietInstall.TheCurrentKindReads : AQuietInstall.TheCurrentKindInPartsReads,
+                Parts: howMany);
         }
 
-        // The current kind in parts, a small .exe beside its .bin files, is
-        // how a big modern game arrives, and none was tried. Nor was any
-        // other version. GOG's own window, until one has been.
+        // No other version was tried. GOG's own window, until one has been.
         return null;
     }
+
+    /// <summary>
+    /// Whether the front of an installer names GOG as the company it is from.
+    /// </summary>
+    public static bool SaysItIsGogs(ReadOnlySpan<byte> theFront) => theFront.IndexOf(GogsName) >= 0;
 
     /// <summary>
     /// The version Inno Setup wrote into an installer, such as "5.6.2", or

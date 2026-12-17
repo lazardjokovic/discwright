@@ -48,6 +48,44 @@ function theQuietCommand(run, folder) {
     return setQuote(run) + " " + QUIET_SWITCHES + " /DIR=" + setQuote(folder);
 }
 
+// The numbered parts a quiet installer cannot run without, as paths beside
+// it. GOG names them after the installer: setup_x.exe has setup_x-1.bin and
+// onward. howMany is what the disc was told when it was made.
+function thePartsOfAQuietInstaller(run, howMany) {
+    var stem = String(run).replace(/\.exe$/i, ""), parts = [], n;
+
+    for (n = 1; n <= (Number(howMany) || 0); n++) {
+        parts.push(stem + "-" + n + ".bin");
+    }
+
+    return parts;
+}
+
+// Why a quiet installer is not started, in words, or nothing when it can be.
+//
+// Looked for before anything runs, because with a part out of reach GOG's
+// installer does not fail. Measured on 17 December 2026 with the second part
+// of two taken away: told to say nothing, it still opened a box of its own
+// in the first second, "Installer needs the next part (.BIN) file", and
+// waited on it for fifteen minutes with nothing installed. exists answers
+// for one path.
+function whyAQuietInstallerCannotStart(name, run, howMany, exists) {
+    var parts = thePartsOfAQuietInstaller(run, howMany), n;
+
+    if (!exists(run)) {
+        return "That file is not where the menu expected it: " + run;
+    }
+
+    for (n = 0; n < parts.length; n++) {
+        if (!exists(parts[n])) {
+            return name + " cannot be installed from this disc. Part " + (n + 1) + " of " + parts.length
+                + " of its installer is not on it: " + parts[n].split(BACKSLASH).pop();
+        }
+    }
+
+    return "";
+}
+
 // The folder games go in when nobody has picked one on this page: the first
 // of the folders GOG's installers keep in the registry that can still take a
 // game, which is where this person's other GOG games are, and failing that
