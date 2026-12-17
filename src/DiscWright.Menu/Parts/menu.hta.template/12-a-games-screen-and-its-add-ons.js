@@ -1,0 +1,188 @@
+// One game's own screen.
+function showGame(index) {
+    var game = gameAt(DISC.games, index);
+
+    if (!game) {
+        showChooser();
+        return;
+    }
+
+    // Another game's screen says nothing of the last one's.
+    if (index !== showing) {
+        forgetWhatAGameSaid();
+    }
+
+    // Which one the buttons are about. Without this the one big button has no
+    // idea what it is for, which is how it came to do nothing at all.
+    showing = index;
+
+    document.getElementById("chooserScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    // Headed with the game, unless this screen is the whole of the menu,
+    // which it is on a disc of one, and then with what was asked for.
+    if (DISC.games.length < 2) {
+        headTheMainMenu("gameName", game.name, aGamesNameWasTyped(game));
+    } else {
+        document.getElementById("gameName").innerText = game.name;
+        document.getElementById("gameName").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));
+    }
+
+    if (SET) {
+        // What another game's screen left is not this one's: the button
+        // that removes a copy removes the copy of the game it was offered
+        // for, and on a set several games share that is not always this one.
+        if (DISC.games.length > 1) {
+            document.getElementById("removeTheCopy").style.display = "none";
+        }
+
+        showTheSet(game);
+        offerTheCopyThatIsThere(game);
+    } else {
+        sayOnTheBigButton(whatToDoWith(game, isInstalled(game)));
+    }
+
+    showAddOnsOf(game);
+
+    // Only what this disc can honour. A Manual button on a disc with no manual
+    // is a promise discovered by somebody who has already burned it. The
+    // game's own, and the disc's only on a disc of one game: see theManualFor.
+    document.getElementById("manual").style.display = theManualFor(game, DISC) ? "block" : "none";
+    document.getElementById("extras").style.display = theExtrasFor(game, DISC) ? "block" : "none";
+
+    // Only offered when there is somewhere to go back to.
+    document.getElementById("back").style.display = DISC.games.length > 1 ? "block" : "none";
+
+    // The disc's own small buttons belong to the main menu, which this is
+    // only on a disc of one game.
+    showTheDiscsOwn(false);
+
+    fitTheAddOns();
+}
+
+// A game's add-ons get the room above Manual, Extras, Back and Exit, and
+// scroll past it, the way the list of games does: see chooserListRoom. A base
+// game with seven DLC installers ran Exit off the bottom of the panel, and the
+// page itself never scrolls, so nothing under the add-ons could be reached
+// (a reader on Reddit, 2026-11-14). Measured after everything around them is
+// shown or hidden, so it is called again whenever Remove the copy comes or
+// goes above them.
+var addOnButtons = [];
+
+function fitTheAddOns() {
+    // The buttons whose words change, made to hold them, before the room
+    // under them is shared out.
+    fitTheWordsOf(document.getElementById("doIt").parentNode);
+    fitTheWordsOf(document.getElementById("removeTheCopy"));
+
+    fitAboveWhatIsBelow("addOns", "gameBelow");
+
+    // And each add-on's, whose names are somebody else's and as long as
+    // they like: drawn closer before the button's dots cut them. Since
+    // 2.0.7, with the column's width a choice. After the list has its height,
+    // because a scrollbar that has to stay inside it takes 17 pixels of it.
+    for (var i = 0; i < addOnButtons.length; i++) {
+        fitTheWordsOf(document.getElementById(addOnButtons[i]).parentNode);
+    }
+}
+
+// A button made to hold its words: see HOW_WORDS_ARE_SQUEEZED in menu.js.
+// Tried loosest first every time, so a short word after a long one gets
+// its letters back. wide says how wide the words want to be, and is the
+// button's own answer unless a test hands in another.
+function fitTheWordsOf(box, wide) {
+    if (!box || !box.style) {
+        return;
+    }
+
+    var wants = wide || function (it) { return it.scrollWidth; };
+
+    var how = theSqueezeThatFits(function (how) {
+        var at = atTheSizeChosen(how, DISC.look);
+
+        box.style.letterSpacing = at.spacing;
+        box.style.fontSize = at.size;
+
+        return !(wants(box) > box.clientWidth);
+    });
+
+    how = atTheSizeChosen(how, DISC.look);
+    box.style.letterSpacing = how.spacing;
+    box.style.fontSize = how.size;
+}
+
+// The add-ons of one game, under it, and DEAD until the game is installed.
+//
+// Whether it is installed is a question for the machine the disc is in, and
+// menu.js asks it: GOG writes what it installs into the registry, and the disc
+// remembers the name it was registered under.
+function showAddOnsOf(game) {
+    var list = document.getElementById("addOns");
+    var chain = theUpdateChain(game.addOns || []);
+    var others = theOtherAddOns(game.addOns || []);
+    var installed = isInstalled(game);
+
+    // Dead before the game is installed, and all of them while one of them
+    // is installing: one installer at a time.
+    var dead = anAddOnMayStart(installed, addOnRunning !== null) ? '' : ' dead';
+    var names = [], says, html = "", i;
+
+    // The patches are one button, since 2026-11-09: four patch buttons
+    // asked the person holding the disc to know the order, and the order
+    // is the menu's job. The chain runs by itself, oldest first.
+    if (chain.length > 0) {
+        html += '<a class="btn' + dead + '" href="#" onclick="runTheUpdate(); return false;">'
+             + '<span id="theUpdate"></span></a>';
+    }
+
+    for (i = 0; i < others.length; i++) {
+        html += '<a class="btn' + dead + '" href="#" onclick="runTheAddOn(' + i + '); return false;">'
+             + '<span id="addOn' + i + '"></span></a>';
+    }
+
+    list.innerHTML = html;
+
+    // Which buttons fitTheAddOns makes hold their words: these, and no
+    // others, since an add-on that is gone has no button to fit.
+    addOnButtons = [];
+
+    if (chain.length > 0) {
+        addOnButtons.push("theUpdate");
+    }
+
+    for (i = 0; i < others.length; i++) {
+        addOnButtons.push("addOn" + i);
+    }
+
+    // Set as text afterwards, for the same reason the chooser does: the name
+    // came from somebody else's file.
+    if (chain.length > 0) {
+        document.getElementById("theUpdate").innerText =
+            shortEnoughForAButton(whatTheUpdateButtonSays(game.addOns || []), lettersAButtonHolds(DISC.look));
+        rememberTheWholeName(document.getElementById("theUpdate"), whatTheUpdateButtonSays(game.addOns || []));
+        document.getElementById("theUpdate").parentNode.title = whatTheUpdateChainIs(game.addOns || []);
+    }
+
+    for (i = 0; i < others.length; i++) {
+        names.push(others[i].name);
+    }
+
+    says = whatTheAddOnButtonsSay(names, game.name);
+
+    for (i = 0; i < others.length; i++) {
+        // The one that is installing says so, as the game's own button does.
+        document.getElementById("addOn" + i).innerText =
+            addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i
+            ? "Installing\u2026"
+            : shortEnoughForAButton(says[i], lettersAButtonHolds(DISC.look));
+        rememberTheWholeName(
+            document.getElementById("addOn" + i),
+            addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i ? null : says[i]);
+        document.getElementById("addOn" + i).parentNode.title = others[i].name;
+    }
+
+    var buttons = (chain.length > 0 ? 1 : 0) + others.length;
+    var line = buttons > 0 ? whatAnAddOnSays(installed, buttons) : "";
+    document.getElementById("addOnNote").innerText = line;
+    document.getElementById("addOnNote").style.display = line === "" ? "none" : "block";
+}
+

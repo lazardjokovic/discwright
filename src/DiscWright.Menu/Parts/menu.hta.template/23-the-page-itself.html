@@ -1,0 +1,97 @@
+<body onload="start()">
+<div id="stage">
+    <div id="pictures"></div>
+    <img id="border" alt="" />
+    <div id="panel">
+
+        <div id="chooserScreen" style="display: none">
+            <h1 id="discName"></h1>
+            <!-- The list and what stands over it, held together so a design
+                 can give them a box of their own: see theRulesOfWhatSitsApart.
+                 With no design this is a box of nothing, and changes nothing. -->
+            <div id="chooserOwn">
+                <p class="hint">Pick a game</p>
+                <div id="gameList"></div>
+            </div>
+            <!-- The room the list leaves in the panel when it has a box of its
+                 own, kept so nothing under it moves: see theRoomAListLeft.
+                 Empty and no height otherwise. -->
+            <div id="chooserRoom"></div>
+            <!-- Exit belongs to this screen too, under the list rather than in
+                 it, so it stays put however far the list scrolls. It had none,
+                 discwright#98. The disc's own manual and extras sit here on a
+                 disc of several games, apart from any one game's. -->
+            <div id="chooserBelow">
+                <a class="btn" id="chooserManual" href="#" onclick="openTheDiscsManual(); return false;">Manual</a>
+                <a class="btn" id="chooserExtras" href="#" onclick="openTheDiscsExtras(); return false;">Extras</a>
+                <a class="btn" id="chooserExit" href="#" onclick="doExit(); return false;">Exit</a>
+            </div>
+        </div>
+
+        <div id="gameScreen" style="display: none">
+            <h1 id="gameName"></h1>
+            <!-- A game's own list, held together as the main menu's is. -->
+            <div id="gameOwn">
+                <a class="btn next" href="#" onclick="doTheThing(); return false;"><span id="doIt"></span></a>
+                <a class="btn" id="removeTheCopy" href="#" onclick="removeTheCopyNow(); return false;" style="display: none"></a>
+                <a class="btn" id="stopTheCopy" href="#" onclick="stopTheCopy(); return false;" style="display: none">Stop</a>
+                <div id="addOns"></div>
+            </div>
+            <div id="gameRoom"></div>
+            <!-- Under the add-ons and outside them, so however far they scroll,
+                 Manual, Extras, Back and Exit stay on the panel. -->
+            <div id="gameBelow">
+                <div id="addOnNote"></div>
+                <a class="btn" id="manual" href="#" onclick="openTheManual(); return false;">Manual</a>
+                <a class="btn" id="extras" href="#" onclick="openTheExtras(); return false;">Extras</a>
+                <a class="btn" id="back" href="#" onclick="goBack(); return false;">Back</a>
+                <a class="btn" id="gameExit" href="#" onclick="doExit(); return false;">Exit</a>
+            </div>
+        </div>
+
+        <!-- The install page, for a set: where the installer is joined, asked
+             before anything is copied. Drawn in the panel rather than in a
+             dialog, so it reads as a step of installing, the way an installer's
+             own pages did. -->
+        <div id="whereScreen" style="display: none">
+            <h1 id="whereName"></h1>
+            <p class="hint" id="whereHeadline"></p>
+            <div id="whereSays"></div>
+            <a class="btn next" id="whereGo" href="#" onclick="whereGo(); return false;"></a>
+            <a class="btn" id="whereChange" href="#" onclick="whereChange(); return false;">Change folder</a>
+            <a class="btn" id="whereCancel" href="#" onclick="whereCancel(); return false;">Cancel</a>
+            <div id="whereNote"></div>
+        </div>
+        <!-- The bar and the line under everything, in a box that takes the
+             room the screen leaves and scrolls inside it, discwright#98. -->
+        <div id="underAll">
+            <div id="restoreBar" style="display: none"><div id="restoreBarIn"></div></div>
+            <div id="stillWanted"></div>
+        </div>
+    </div>
+
+    <!-- The small buttons, in the order they sit. Each is hidden until the
+         disc has what it is for, and placeTheCornerButtons lays out the ones
+         showing. -->
+    <div id="mute" class="corner" style="display: none" title="Sound on or off"
+         onclick="toggleTheSound(); return false;">&#9835;</div>
+
+    <div id="sums" class="corner" style="display: none" title="Check every file against what was burned"
+         onclick="checkThisDisc(); return false;">&#10003;</div>
+
+    <div id="discManual" class="corner wing" style="display: none" title="The disc's manual"
+         onclick="openTheDiscsManual(); return false;">&amp;</div>
+
+    <div id="discExtras" class="corner wing" style="display: none" title="The disc's extras"
+         onclick="openTheDiscsExtras(); return false;">3</div>
+
+    <div id="openDisc" class="corner wing" style="display: none" title="Open the disc in Explorer"
+         onclick="openTheDiscItself(); return false;">1</div>
+
+    <div id="tuck" style="display: none" title="Minimise"
+         onclick="tuckAway(window, new ActiveXObject('WScript.Shell')); return false;">&#8211;</div>
+    <div id="shut" style="display: none" title="Close"
+         onclick="doExit(); return false;">&#215;</div>
+</div>
+</body>
+</html>

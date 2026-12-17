@@ -1,0 +1,176 @@
+</script>
+
+<style>
+/* Tahoma as it comes, because it is on every Windows this disc can reach,
+   back to 95. The faces that read better either arrived with Windows 10 or
+   came with Office, and a disc that has to work in ten years cannot ask.
+   Whichever face is chosen is one of six that came with Windows itself, with
+   one like it after it for a machine that has lost it.
+
+   A font of somebody's own is on the disc beside this page, as WOFF, which
+   is the form this engine loads whatever the font's own flags say: measured
+   on 2026-11-20, a TrueType file was passed over unless it was flagged as
+   one that may be installed. A machine too old to load it wears the face
+   after it. */
+%%OWNFONT%%
+body {
+    margin: 0;
+    font-family: %%FONT%%;
+    background: #0C1316;
+    color: %%INK%%;
+    overflow: hidden;
+    cursor: default;
+}
+#stage { position: absolute; left: 0; top: 0; width: 760px; height: 480px;
+         %%BACKDROP%% }
+#panel { position: absolute; right: 0; top: 0; width: %%PANELWIDTH%%; height: 480px;
+         background: #060E11; background: rgba(6, 14, 17, 0.58);
+         padding: 28px 22px; box-sizing: border-box; }
+h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spacing: 1.5px;
+     text-transform: uppercase; line-height: %%HEADLINE%%; }
+.btn { display: block; height: 38px; line-height: 38px; margin-bottom: 9px;
+       padding-left: 14px; font-size: %%BUTTONSIZE%%; font-weight: bold; letter-spacing: 1.5px;
+       text-transform: uppercase; color: %%BUTTONINK%%;
+       background: #080F12; background: rgba(18, 32, 38, 0.22);
+       border: 1px solid #27353B; text-decoration: none; overflow: hidden;
+       white-space: nowrap; text-overflow: ellipsis;
+       width: 100%; box-sizing: border-box; }
+/* A game's add-ons scroll the same way, a base game with seven DLC beside it
+   being more buttons than the panel holds. */
+#addOns { width: 100%; overflow-x: hidden; overflow-y: auto;
+          scrollbar-face-color: #1B2A30; scrollbar-track-color: #060E11;
+          scrollbar-arrow-color: #8FA3AA; scrollbar-shadow-color: #060E11;
+          scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
+          scrollbar-darkshadow-color: #060E11; }
+/* One accent, on one button: whichever is the thing to do next. Everything else
+   is two greys, so the game's own picture is the only colour in the window. */
+.btn.next { background: #0C2B2E; background: rgba(16, 58, 62, 0.55);
+            border-color: #00BEC8; border-left-width: 3px; color: #FFFFFF; }
+#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; %%NOTEINK%% }
+/* How far a set has copied. Only on screen while a file is copying, because a
+   bar that sits at nought under an idle menu reads as something stuck. */
+#restoreBar { margin-top: 18px; height: 4px; background: #1A2429; }
+/* Scrolling also keeps the margins above the bar and the line inside the
+   box, so its height is everything they take, gap included. Its bar is dark
+   like the lists' own: left to Windows it was white on the dark panel. */
+#underAll { overflow-x: hidden; overflow-y: auto;
+            scrollbar-face-color: #1B2A30; scrollbar-track-color: #060E11;
+            scrollbar-arrow-color: #8FA3AA; scrollbar-shadow-color: #060E11;
+            scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
+            scrollbar-darkshadow-color: #060E11; }
+#restoreBarIn { height: 4px; width: 0; background: #00BEC8; }
+/* The line in its corner, on a menu nobody arranged: placed from the panel,
+   which holds it, with the panel's own colour behind its words and no gap
+   over them. What design.js writes for a line with a place of its own. */
+#underAll.inItsCorner { position: absolute; }
+#underAll.inItsCorner #stillWanted { margin-top: 0; padding: 0 8px; background: #060E11; background: rgba(6, 14, 17, 0.58); }
+#underAll.inItsCorner #restoreBar { margin: 0 0 12px 0; }
+.hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; %%HINTINK%% }
+/* The games, scrolling when there are more than the panel holds. The
+   scrollbar colours are the old IE ones, the only ones an HTA reads, so it
+   is a dark bar on the dark panel rather than a grey Windows one. */
+#gameList { overflow-x: hidden; overflow-y: auto; margin-bottom: 9px;
+            scrollbar-face-color: #1B2A30; scrollbar-track-color: #060E11;
+            scrollbar-arrow-color: #8FA3AA; scrollbar-shadow-color: #060E11;
+            scrollbar-highlight-color: #060E11; scrollbar-3dlight-color: #060E11;
+            scrollbar-darkshadow-color: #060E11; }
+/* The button the arrow keys are on, drawn only once a key has been used.
+   A ring inside the border in the heading's colour, which is the one a person
+   chose to read on their own picture: inside, because a list clips anything
+   drawn outside its buttons, and a ring, because a thicker border would move
+   the words. Before the dead buttons' rule, so a button that dies under the
+   keys looks dead. */
+.btn[data-keys] { border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
+/* A button that cannot be pressed yet looks like one, rather than looking like
+   a button that does nothing when you press it. */
+.btn.dead { color: #5E727A; border-color: #1A2429; box-shadow: none;
+            background: #070D10; background: rgba(10, 17, 20, 0.18); cursor: default; }
+#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; %%NOTEINK%% }
+/* In a corner away from the panel, because it is about the window rather
+   than about the game. Hidden until there is a tune to turn off. Top left
+   here, and placeTheCornerButtons moves it when the list is on the left or
+   the bottom corner was asked for.
+
+   THE BOTTOM USED TO BE UNDER THE WINDOW'S FRAME. Anchored there this was
+   invisible: the page reported it displayed and nothing was on screen,
+   which is how it passed a reading of the DOM and failed a photograph.
+   fitTheWindow puts the whole stage on screen now, which is what makes the
+   bottom corner a place a button can be.
+
+   NEARLY SOLID BEHIND, so it can be read on any picture. It was nearly
+   clear, 0.22, and on a pale wallpaper pale ink on a pale box was a faint
+   square with nothing in it: discwright#98, 15 November, the banner
+   screenshot. Darker than the panel's 0.58 too, because on plain white that
+   still comes out a mid grey, and this is a box a tenth of an inch across
+   with one thin character in it. */
+.corner { position: absolute; left: 16px; top: 16px; width: 28px; height: 28px;
+          line-height: 28px; text-align: center; font-size: 15px; cursor: default;
+          color: #CBD6DB; border: 1px solid #27353B; border-radius: %%CORNERRADIUS%%;
+          %%BUTTONBACKING%% }
+/* The shape and the backing of every small button, the cross and the dash
+   below included, are a choice since 2.0.7: xniwo, discwright#98, 26
+   November 2026, "optional rounded corners or custom transparency". Square
+   and nearly solid as they come, for the reason above. */
+#mute.off { color: #5E727A; border-color: #1A2429; }
+/* The same ring on a small button the keys are on. Named by id, so it is
+   drawn over the music's grey when the music is off, and before the check's
+   rule, so a check that is running looks taken rather than ringed. */
+#mute[data-keys], #sums[data-keys], #discManual[data-keys], #discExtras[data-keys],
+#openDisc[data-keys], #tuck[data-keys], #shut[data-keys] {
+    border-color: %%INK%%; box-shadow: inset 0 0 0 1px %%INK%%; }
+/* Grey while the check works, so a press that is already being answered
+   looks taken rather than ignored. */
+#sums.busy, #sums.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }
+#discManual.dead, #discExtras.dead, #openDisc.dead { color: #5E727A; border-color: #1A2429; box-shadow: none; }
+/* The book, the pages and the open folder are Wingdings, which has been on
+   every Windows since 3.1: a picture that needs no file on the disc and no
+   font newer than the machine. Each says what it is when hovered, which is
+   also what is left if the font is not there. */
+.corner.wing { font-family: Wingdings; font-size: 17px; }
+/* The cross a menu with no frame closes by: top right, where a window keeps
+   its own, above the list when the list is on that side. Always Arial, so
+   it is the same cross whatever the menu is written in. Red under the
+   pointer, as Windows' own is.
+
+   21 HIGH INSIDE, AN ODD NUMBER, so a glyph one pixel thick has a middle row
+   to sit on, and each line height is the one that leaves as many empty rows
+   above its glyph as below. Measured in the real mshta on 27 November 2026,
+   every line height from 14 to 23 at 20 and at 21 high: at 20 high and the
+   19 and 17 these had, the cross had 5 rows above it and 8 below and the
+   dash 9 and 10, the "risen (very) slightly" xniwo saw, discwright#98. At 21
+   high, 22 gives the cross 7 and 7 and 18 gives the dash 10 and 10.
+   howFarDownTheWindowsButtonsSit says how far down both sit. */
+#shut { position: absolute; right: 6px; top: 6px; width: 22px; height: 21px;
+        line-height: 22px; text-align: center; font-family: Arial, sans-serif;
+        font-size: 15px; cursor: default; color: #CBD6DB; z-index: 5;
+        border: 1px solid #27353B; border-radius: %%WINDOWRADIUS%%;
+        %%BUTTONBACKING%% }
+#shut:hover { background: #C42B1C; border-color: #C42B1C; color: #FFFFFF; }
+/* The dash that minimises, beside the cross and the same size, as a window's
+   own minimise sits beside its close. */
+#tuck { position: absolute; right: 34px; top: 6px; width: 22px; height: 21px;
+        line-height: 18px; text-align: center; font-family: Arial, sans-serif;
+        font-size: 15px; cursor: default; color: #CBD6DB; z-index: 5;
+        border: 1px solid #27353B; border-radius: %%WINDOWRADIUS%%;
+        %%BUTTONBACKING%% }
+#tuck:hover { background: #1B2A30; border-color: #3A4A52; color: #FFFFFF; }
+/* The install page's words: the folder wraps, because a path is long and the
+   panel is narrow. */
+#whereSays { margin: 0 0 12px 0; font-size: 11px; line-height: 15px; color: #CBD6DB; word-wrap: break-word; }
+#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; %%NOTEINK%% }
+/* A design's border, over the picture and under everything that is pressed:
+   nothing in this engine lets a press through a picture, so a border on top
+   would be a menu nobody could press. And the pictures placed about it,
+   under the border. */
+#border { position: absolute; left: 0; top: 0; width: 760px; height: 480px; display: none; }
+/* The size of the menu, and nothing of a picture shows past its edge: one
+   may hang off the menu, turned or not, and the page that arranges does not
+   end where a disc's window does. */
+#pictures { position: absolute; left: 0; top: 0; width: 760px; height: 480px; overflow: hidden; }
+#pictures img { position: absolute; }
+</style>
+<!-- What a design dresses the buttons in, written by wearTheDesign. After the
+     page's own rules, so each of its rules wins by coming later. -->
+<style id="designRules"></style>
+</head>
+

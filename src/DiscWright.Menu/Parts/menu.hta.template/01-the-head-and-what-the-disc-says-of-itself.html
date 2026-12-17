@@ -1,0 +1,119 @@
+﻿<html>
+<head>
+<!-- An HTA is IE5 in quirks mode by default, and IE5 has no rgba: every
+     see-through colour in here would be dropped and come out solid. This
+     line is what makes the menu render in an engine that has it.
+
+     IE=9 RATHER THAN IE=edge, AND THE DIFFERENCE IS THE ICON. From document
+     mode 10 upwards the HTA host stops applying the icon= attribute on the
+     tag below, so the window wears Windows' blank default and the disc's own
+     picture never appears. Mode 9 applies it and still has rgba. Measured on
+     this machine, one mode at a time, by rendering a page in each and
+     photographing its title bar:
+
+         mode  5   icon yes   rgba no, dropped to the hex before it
+         mode  7   icon yes   rgba no
+         mode  8   icon yes   rgba no
+         mode  9   icon yes   rgba yes      <- the only one with both
+         mode 10   icon NO    rgba yes
+         mode 11   icon NO    rgba yes
+
+     Moving this line below the hta:application tag does not help; mode 10
+     and 11 ignore the attribute wherever it is.
+
+     It also moves the box model from quirks to standards, which is why the
+     panel below has to be told its width includes its padding. -->
+<meta http-equiv="X-UA-Compatible" content="IE=9" />
+<title>%%TITLE%%</title>
+<hta:application
+    id="discwright"
+    applicationname="%%APPNAME%%"
+    singleinstance="%%SINGLE%%"
+    icon="%%ICON%%"
+    border="%%BORDER%%"
+    borderstyle="normal"
+    caption="%%CAPTION%%"
+    maximizebutton="no"
+    minimizebutton="yes"
+    scroll="no"
+    showintaskbar="yes"
+    innerborder="no"
+    contextmenu="no"
+    selection="no" />
+
+<script language="JScript" src="menu.js"></script>
+%%DESIGN%%
+%%EDITOR%%
+
+<script language="JScript">
+// Everything that differs from one disc to the next. menu.js is identical on
+// every disc and nothing is substituted into it; this block is the only
+// generated script on the disc.
+var DISC = %%DATA%%;
+
+// Which game is on screen. The chooser sets it, and the buttons read it.
+var showing = 0;
+
+
+// Where the disc is. Worked out once, from this page's own address, because
+// AutoRun can start a disc file with no drive letter at all.
+var WHERE = null;
+
+// The Media Player control, once there is one, and whether it is sounding.
+var player = null;
+
+// Whether the menu has been asked to be quiet: the music and its own sounds
+// alike, the owner's choice of 4 December 2026. Somebody who presses the note
+// wants quiet, not a tune exchanged for clicks.
+var quiet = false;
+
+function theDisc() {
+    if (WHERE === null) {
+        WHERE = theDiscIsAbove(document.URL);
+    }
+
+    return WHERE;
+}
+
+// Sized HERE, in the head, before the body exists.
+//
+// Done from body onload instead, mshta shows its own default window first and
+// only then resizes: measured on a real CD-RW at 4793 ms showing 1440x753, then
+// 7402 ms before the menu appeared at 760x480. Two and a half seconds of a
+// wrong-sized empty window, every time a disc went in.
+//
+// Somebody arranging the menu has it in a larger window, with what they
+// arrange it with beside it. And a menu that will take the shape of its
+// border waits off the screen until it has: see takeTheShapeOfTheBorder.
+var ARRANGING = DISC.arranging === true && DISC.onADisc !== true;
+var WINDOW_WIDE = ARRANGING ? 1080 : 760;
+var WINDOW_HIGH = ARRANGING ? 600 : 480;
+
+// The menu itself is 480 high whatever window it is drawn in.
+var WINDOW_HIGH_OF_A_MENU = 480;
+
+// Whether design.js was read. It is beside the page only when the menu was
+// arranged or is being, and a page without it is the menu as it always was:
+// nothing below asks it for anything unless this is true.
+var DESIGNED = typeof wearTheDesign === "function";
+
+if (DESIGNED) {
+    takeTheDesignSavedBesideThePage();
+}
+
+var DESIGN = DESIGNED ? theDesignOf(DISC, DISC.onADisc !== true) : null;
+
+// Where the line the disc talks on was put on a menu nobody arranged: its
+// corner, once putTheLineInItsCorner has found it, or nothing while it is
+// under the buttons. An arranged menu's is in its design: see whereTheLineIs.
+var THE_LINES_CORNER = null;
+var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
+
+window.resizeTo(WINDOW_WIDE, WINDOW_HIGH);
+
+if (SHAPED) {
+    window.moveTo(-4000, -4000);
+} else {
+    putTheWindowInTheMiddle();
+}
+
