@@ -21,9 +21,19 @@ var quietly = {
 
 // The page before the install: where it goes, and whether it fits.
 function askWhereAGameGoes(game, run) {
-    quietly.asking = true;
+    var wrong;
+
     quietly.game = game;
     quietly.run = String(run).split("/").join(BACKSLASH);
+    wrong = whyItCannotStartQuietly();
+
+    // Said before anybody is asked where it goes, and nothing is begun.
+    if (wrong) {
+        alert(wrong);
+        return;
+    }
+
+    quietly.asking = true;
 
     // Worked out afresh for every game, so that the second game on a disc
     // follows the folder picked for the first.
@@ -100,10 +110,12 @@ function quietCancel() {
 // menu can still draw and say what is going on, and it brings back the
 // number the installer left.
 function installItQuietly() {
-    var files = new ActiveXObject("Scripting.FileSystemObject");
+    // Asked again here: the disc may have been changed while the page asking
+    // where the game goes was up.
+    var wrong = whyItCannotStartQuietly();
 
-    if (!files.FileExists(quietly.run)) {
-        alert("That file is not where the menu expected it: " + quietly.run);
+    if (wrong) {
+        alert(wrong);
         return;
     }
 
@@ -123,6 +135,16 @@ function installItQuietly() {
     document.getElementById("doIt").parentNode.className = "btn next dead";
     drawAQuietInstall(whatAQuietInstallSays(quietly.game.name, 0, 0, 0, false, ""));
     window.setTimeout(lookAtTheQuietInstall, 1000);
+}
+
+// Whether the installer and every part of it are where the disc said, in
+// words when one is not.
+function whyItCannotStartQuietly() {
+    var files = new ActiveXObject("Scripting.FileSystemObject");
+
+    return whyAQuietInstallerCannotStart(
+        quietly.game.name, quietly.run, quietly.game.parts,
+        function (path) { return files.FileExists(path); });
 }
 
 // The bar and the line under it. A bar of -1 is a full, dim bar: something

@@ -31,7 +31,14 @@ namespace DiscWright.Core;
 /// What the game takes once installed, or nothing when that is not known. An
 /// installer's size does not give it away: measured, between 1 and 4.3 times.
 /// </param>
-public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0)
+/// <param name="Parts">
+/// How many numbered parts the installer has beside it, none for one that is
+/// all in one file. Told because of what a quiet installer does when one is
+/// not there: measured on 17 December 2026, it opens a box of GOG's asking
+/// where part 2 is, in the first second, and waits on it for ever. So the
+/// menu looks for every part before it starts anything.
+/// </param>
+public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0, int Parts = 0)
 {
     /// <summary>
     /// What GOG's current kind of installer reads, all in one file. Measured
@@ -39,6 +46,16 @@ public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, l
     /// less for the three smallest.
     /// </summary>
     public const int TheCurrentKindReads = 290;
+
+    /// <summary>
+    /// What the current kind reads when it comes in parts, a small .exe
+    /// beside its .bin files. Measured on 17 December 2026 on two: Alan Wake
+    /// in two parts, 2.99, the same to the megabyte both times it was
+    /// installed, and The Witcher in three, 3.21. Between them, so that the
+    /// bar of the one stops a little short and the other waits a minute on
+    /// "Nearly done", and neither creeps or jumps far.
+    /// </summary>
+    public const int TheCurrentKindInPartsReads = 310;
 
     /// <summary>
     /// What GOG's older kind reads. Measured on one, Dead Space in four

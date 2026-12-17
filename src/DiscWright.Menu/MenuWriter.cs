@@ -112,6 +112,7 @@ public static class MenuWriter
                 ("reads", JScript.Number(quietly.ReadsInHundredths)),
                 ("bytes", JScript.Number(quietly.InstallerBytes)),
                 .. quietly.InstalledBytes > 0 ? [("needs", JScript.Number(quietly.InstalledBytes))] : Array.Empty<(string, string)>(),
+                .. quietly.Parts > 0 ? [("parts", JScript.Number(quietly.Parts))] : Array.Empty<(string, string)>(),
             ];
 
     private static string AnAddOn(MenuAddOn addOn) =>

@@ -108,6 +108,69 @@ public sealed class APageThatInstallsQuietly : IDisposable
     }
 
     [Fact]
+    public void A_game_in_parts_is_asked_about_when_every_part_is_on_the_disc()
+    {
+        File.WriteAllText(Path.Combine(_disc, "setup_hollow_knight-1.bin"), "part one");
+        File.WriteAllText(Path.Combine(_disc, "setup_hollow_knight-2.bin"), "part two");
+
+        string[] went = OnThePage(
+            ADisc(HollowKnight with { Parts = 2 }),
+            "showGame(0); doTheThing();\n"
+            + "out.push(screenIs() + ' alerts=' + alerts.length);\n"
+            + "quietGo(); out.push('started ' + jobs.length + ' alerts=' + alerts.length);\n");
+
+        Assert.Equal(["asking alerts=0", "started 1 alerts=0"], went);
+    }
+
+    [Fact]
+    public void A_game_with_a_part_missing_from_the_disc_is_said_so_and_nothing_is_asked_or_started()
+    {
+        // Measured: started like this, GOG's installer opens a box of its
+        // own asking where part 2 is, and waits on it for ever.
+        File.WriteAllText(Path.Combine(_disc, "setup_hollow_knight-1.bin"), "part one");
+
+        string[] went = OnThePage(
+            ADisc(HollowKnight with { Parts = 2 }),
+            "showGame(0); doTheThing();\n"
+            + "out.push(screenIs());\n"
+            + "out.push(alerts.join(' / '));\n"
+            + "out.push('started ' + jobs.length + ' windows ' + windows.length);\n"
+            + "out.push(now());\n");
+
+        Assert.Equal(
+            [
+                "game",
+                "Hollow Knight cannot be installed from this disc. Part 2 of 2 of its installer is not on it: setup_hollow_knight-2.bin",
+                "started 0 windows 0",
+                "Install | no bar |",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_part_gone_while_the_page_was_asking_is_caught_before_the_installer_starts()
+    {
+        // The disc changed, or taken out, with the page up.
+        File.WriteAllText(Path.Combine(_disc, "setup_hollow_knight-1.bin"), "part one");
+
+        string[] went = OnThePage(
+            ADisc(HollowKnight with { Parts = 1 }),
+            "showGame(0); doTheThing(); out.push(screenIs());\n"
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFile(DISCROOT + BACKSLASH + 'setup_hollow_knight-1.bin');\n"
+            + "quietGo();\n"
+            + "out.push(alerts.join(' / '));\n"
+            + "out.push('started ' + jobs.length);\n");
+
+        Assert.Equal(
+            [
+                "asking",
+                "Hollow Knight cannot be installed from this disc. Part 1 of 1 of its installer is not on it: setup_hollow_knight-1.bin",
+                "started 0",
+            ],
+            went);
+    }
+
+    [Fact]
     public void A_game_the_disc_does_not_say_is_GOGs_opens_its_installer_as_it_always_did()
     {
         string[] went = OnThePage(
@@ -328,6 +391,12 @@ public sealed class APageThatInstallsQuietly : IDisposable
 
         // What the game takes is left out when nobody knows it.
         Assert.Contains("quiet: 1, reads: 290, bytes: 1241513984}", MenuWriter.MenuPage(ADisc(HollowKnight)), StringComparison.Ordinal);
+
+        // And how many parts, only for an installer that has them.
+        Assert.Contains(
+            "quiet: 1, reads: 310, bytes: 8360420845, parts: 2}",
+            MenuWriter.MenuPage(ADisc(new AQuietInstall(8360420845, 310, Parts: 2))),
+            StringComparison.Ordinal);
     }
 
     private string[] OnThePage(MenuFacts disc, string test)

@@ -11,7 +11,7 @@ namespace DiscWright.Tests;
 /// </summary>
 /// <remarks>
 /// Being wrong here is a game that will not install from its own disc, so
-/// each of these is a kind that must not be marked, beside the two that are.
+/// each of these is a kind that must not be marked, beside the three that are.
 /// The marks and where they sit are the ones read off real installers on
 /// 17 December 2026.
 /// </remarks>
@@ -63,19 +63,61 @@ public class TellingAnInstallersKind
     {
         // Dead Space: a 28 MB .exe and three .bin files, 8.1 GB between them.
         Assert.Equal(
-            new AQuietInstall(29_391_968 + 3 * 2_900_000_000L, 120),
+            new AQuietInstall(29_391_968 + 3 * 2_900_000_000L, 120, Parts: 3),
             AGogInstallersKind.HowItInstallsQuietly(
                 AGame(GameKind.GogInstaller, 29_391_968, 2_900_000_000, 2_900_000_000, 2_900_000_000),
                 AFrontThatSays("5.5.0")));
     }
 
     [Fact]
-    public void The_current_kind_in_parts_keeps_GOGs_own_window_because_none_was_tried()
+    public void GOGs_current_kind_in_parts_installs_quietly_and_reads_3_1_times_all_of_itself()
     {
-        // How a big modern game arrives: The Witcher, Metro Exodus.
+        // How a big modern game arrives. Alan Wake, as measured: an .exe of
+        // under 1 MB and two .bin files.
+        Assert.Equal(
+            new AQuietInstall(935_008L + 4_294_040_574 + 4_065_445_263, 310, Parts: 2),
+            AGogInstallersKind.HowItInstallsQuietly(
+                AGame(GameKind.GogInstaller, 935_008, 4_294_040_574, 4_065_445_263), AFrontThatSays("5.6.2")));
+    }
+
+    [Theory]
+    [InlineData("5.6.2")]
+    [InlineData("5.5.0")]
+    public void A_setup_made_the_same_way_that_does_not_say_it_is_GOGs_keeps_its_own_window(string version)
+    {
+        // Any program's installer can be called setup_something.exe and be
+        // made with the same Inno Setup. Silenced, it would install and the
+        // menu, looking where GOG's write, would never see that it had.
         Assert.Null(
             AGogInstallersKind.HowItInstallsQuietly(
-                AGame(GameKind.GogInstaller, 1_294_496, 4_000_000_000, 4_000_000_000), AFrontThatSays("5.6.2")));
+                AGame(GameKind.GogInstaller, 50_000_000), AFrontThatSays(version, gogs: false)));
+    }
+
+    [Fact]
+    public void GOGs_name_counts_only_the_way_Windows_keeps_a_files_company()
+    {
+        byte[] front = AFrontThatSays("5.6.2", gogs: false);
+
+        // In one-byte letters it is any text that mentions GOG: a web
+        // address in a licence, a readme packed inside.
+        Encoding.ASCII.GetBytes("https://www.GOG.com/support").CopyTo(front, 1_000);
+
+        Assert.False(AGogInstallersKind.SaysItIsGogs(front));
+        Assert.Null(AGogInstallersKind.HowItInstallsQuietly(AGame(GameKind.GogInstaller, 50_000_000), front));
+    }
+
+    [Theory]
+    [InlineData(189_740)]
+    [InlineData(240_020)]
+    public void GOGs_name_is_found_where_GOGs_installers_carry_it(int at)
+    {
+        byte[] front = new byte[at + 64];
+
+        Encoding.Unicode.GetBytes("GOG.com").CopyTo(front, at);
+
+        Assert.True(AGogInstallersKind.SaysItIsGogs(front));
+        Assert.False(AGogInstallersKind.SaysItIsGogs(new byte[at + 64]));
+        Assert.False(AGogInstallersKind.SaysItIsGogs([]));
     }
 
     [Theory]
@@ -206,11 +248,18 @@ public class TellingAnInstallersKind
             null);
     }
 
-    private static byte[] AFrontThatSays(string version, int at = 71_692)
+    private static byte[] AFrontThatSays(string version, int at = 71_692, bool gogs = true)
     {
-        byte[] front = new byte[at + 64];
+        const int WhereGogsNameIs = 189_740;
+
+        byte[] front = new byte[Math.Max(at, WhereGogsNameIs) + 64];
 
         Encoding.ASCII.GetBytes($"Inno Setup Setup Data ({version})").CopyTo(front, at);
+
+        if (gogs)
+        {
+            Encoding.Unicode.GetBytes("GOG.com").CopyTo(front, WhereGogsNameIs);
+        }
 
         return front;
     }
