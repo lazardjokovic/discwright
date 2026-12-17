@@ -283,6 +283,32 @@ public sealed class APageThatInstallsQuietly : IDisposable
     }
 
     [Fact]
+    public void Nearly_done_stays_nearly_done_while_the_installer_does_its_last_steps()
+    {
+        // Seen through a real menu: the reading over at 91%, "Nearly done",
+        // then 40 bytes more, and the bar went back and the line said
+        // "About 79 minutes left" until the game was there.
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            "showGame(0); doTheThing(); whereGo();\n"
+            + "for (var i = 0; i < 30; i++) { look(2, i * 115000000); }\n"
+            + "out.push(now());\n"
+            + "for (i = 0; i < 6; i++) { look(2, 3335000000); }\n"
+            + "out.push(now());\n"
+            + "out.push(look(2, 3335000040));\n"
+            + "out.push(look(2, 3335000040));\n");
+
+        Assert.Equal(
+            [
+                "Installing... (dead) | 87% | Installing Hollow Knight. 87%. Less than a minute left.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
+            ],
+            went);
+    }
+
+    [Fact]
     public void An_installer_of_a_kind_nobody_measured_gets_a_bar_that_claims_no_figure()
     {
         string[] went = OnThePage(

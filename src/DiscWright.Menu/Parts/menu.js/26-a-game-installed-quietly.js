@@ -228,25 +228,44 @@ function howFarAQuietInstallIs(read, installerBytes, reads, before) {
     return before > percent ? before : percent;
 }
 
+// How far along a quiet install has to be before a time is put on the rest,
+// in hundredths of all it will read, and over how many looks back its speed
+// is taken.
+//
+// Seen through a real menu on 18 December 2026, Alan Wake from a disc's
+// folder: for its first minute an installer reads a few megabytes while it
+// unpacks itself, and the line under the bar said "About 4997 minutes left",
+// then 1305, then 188, then 52. From four hundredths on, the same run said
+// between 9 and 25 for what was 13. Over 16 looks it still went from 10 to
+// 21 and back inside a minute, so the speed is taken over more of them.
+var QUIET_TIME_LEFT_FROM = 4;
+var QUIET_TIME_LEFT_OVER = 45;
+
 // How long is left, in words, or nothing while it cannot be told. From how
 // fast the installer has read over the last looks, each {at, read}, at in
 // thousandths of a second.
 function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
-    var first, last, rate, left, minutes;
+    var first, last, rate, left, minutes, all;
 
-    if (!samples || samples.length < 6 || !(reads > 0) || !(installerBytes > 0)) {
+    if (!samples || samples.length < 20 || !(reads > 0) || !(installerBytes > 0)) {
         return "";
     }
 
+    all = reads / 100 * installerBytes;
     last = samples[samples.length - 1];
-    first = samples[Math.max(0, samples.length - 16)];
+
+    if (last.read < all * QUIET_TIME_LEFT_FROM / 100) {
+        return "";
+    }
+
+    first = samples[Math.max(0, samples.length - QUIET_TIME_LEFT_OVER)];
     rate = (last.read - first.read) / Math.max(1, (last.at - first.at) / 1000);
 
     if (rate <= 0) {
         return "";
     }
 
-    left = (reads / 100 * installerBytes - last.read) / rate;
+    left = (all - last.read) / rate;
 
     if (left < 50) {
         return "Less than a minute left.";
@@ -254,7 +273,26 @@ function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
 
     minutes = Math.round(left / 60);
 
+    // A game of 60 GB from a disc is hours, and "About 166 minutes" is a sum
+    // left for the reader to do.
+    if (minutes >= 90) {
+        return "About " + Math.round(minutes / 60) + " hours left.";
+    }
+
     return "About " + minutes + (minutes === 1 ? " minute" : " minutes") + " left.";
+}
+
+// Whether the reading has all but stood still: under a megabyte over the
+// last five looks, each {at, read}.
+//
+// Not "nothing at all". Seen through a real menu on 18 December 2026, at the
+// end of Alan Wake: with the reading over and the line at "Nearly done", the
+// installer read another 40 bytes at its last steps. That counted as moving,
+// so the bar went back from the end to 91% and the line said "About 79
+// minutes left", for the six seconds until the game was there.
+function aQuietInstallHasStalled(samples) {
+    return !!samples && samples.length > 5
+        && samples[samples.length - 1].read - samples[samples.length - 5].read < 1048576;
 }
 
 // The line under the bar and where the bar stands, as {bar, says}. bar is a

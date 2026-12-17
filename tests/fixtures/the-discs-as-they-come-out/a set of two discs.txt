@@ -1,22 +1,22 @@
 # a set of two discs: every file as it came out, its size, and its SHA-256.
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
 disc D1\01 - Emberfall\setup_emberfall.exe.dwpart01	3145728	758412689e541313fdaa3771899dbc4b2c1dfbff725ca61d2a125171b3186977
-disc D1\AUTORUN\menu.hta	152113	238addc0d885a07ad3f55aafa27e395c6ed2f2227046c82b41d17cdbee49095f
+disc D1\AUTORUN\menu.hta	151971	a08d18d632ffc45121d3b04fd896051751f6f6ad24ee7267945b57777833a166
 disc D1\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc D1\AUTORUN\menu.js	202354	a42457ed492a6081c7e5766c5ac276429bb22a54718facd15383546b101b5f84
-disc D1\Disc set.txt	4962	c9f24bef955d6f701188734ca99c17273ef837c461d5d3c6f556a5e07813c16e
+disc D1\AUTORUN\menu.js	204075	ff5ce5a6eb15f87b6f3c6c4fd83414bc8fb1ce8a6d89efc0a513eb7e9a168370
+disc D1\Disc set.txt	4962	9dfe6d48ee2abd853aefd929b6b928b901721afc945c6595f9a0ef5cdd48c833
 disc D1\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc D1\autorun.inf	177	b8f0b81a0d7234c33dc60fd9ccf6a0ab7afda3b07f4f93cc001bf98d53217205
-disc D1\checksums.sha256	992	55a5565b5fb9e4c51c809bcc5efcfa9b3797645fc262633667810aef789ad906
+disc D1\checksums.sha256	992	ade369fab8a59b1276f61cf74344b3f3e07913a7490435c48879778a327369bd
 disc D2\01 - Emberfall\setup_emberfall.exe.dwpart02	1048576	fd862fc23e03997c6ad35c06b9faa2d8f364c31d64ef6758fb7f7f24d46bb52a
 disc D2\02 - Lanternhold\setup_lanternhold.exe	1048576	755efb1a6a4a6d59849ec0f51598260bb1cc55c2d17fc58729f5c00633cc8bac
-disc D2\AUTORUN\menu.hta	152113	77ce68744ce20927f8d640fbf1c848c1c85420ce40a4bd5003356348c08070df
+disc D2\AUTORUN\menu.hta	151971	303674e47b027837e0ee0d5ab8854183afda837752fd33c0fe7250b2e33c5ba4
 disc D2\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc D2\AUTORUN\menu.js	202354	a42457ed492a6081c7e5766c5ac276429bb22a54718facd15383546b101b5f84
-disc D2\Disc set.txt	4962	403a3e68dd742afb9ee943d281163f499e7ea14e4aebdcb1ca2b0dbc4bbc6867
+disc D2\AUTORUN\menu.js	204075	ff5ce5a6eb15f87b6f3c6c4fd83414bc8fb1ce8a6d89efc0a513eb7e9a168370
+disc D2\Disc set.txt	4962	9f51fab52756c97df2ad4b471b3d03e127397f4df1bb9c0d43d72c3bec87863d
 disc D2\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc D2\autorun.inf	177	61e75587582c2312cdb0949c5215624f1e8a772511c97171f901005904c6b9f1
-disc D2\checksums.sha256	1097	c06af5e6785c8bd6006e0aa43d2ad98c317dd252d225c72bfa52ac347df21ab9
+disc D2\checksums.sha256	1097	3f68521657c8dce6d72f3c2a1649f4ef3c8207b532ec2527f93d6ff3173e6744
 discproject.json	1875	3985fcb5bfd959bfad261b4247b370d209d31139d88d53687e0874daf914bade
 image asked for: disc D1 as TWO DISCS D1.iso, labelled TWO DISCS, disc 1 of 2, older file systems off
 image asked for: disc D2 as TWO DISCS D2.iso, labelled TWO DISCS, disc 2 of 2, older file systems off

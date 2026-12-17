@@ -258,27 +258,98 @@ public sealed class AGameInstalledQuietly : IDisposable
         Assert.Equal("-1", Ask($"howFarAQuietInstallIs(500000000, 1241513984, {reads}, 0)"));
     }
 
+    /// <summary>
+    /// A look every second: <paramref name="looks"/> of them reading
+    /// <paramref name="each"/> bytes apiece, after <paramref name="slowFirst"/>
+    /// that read a megabyte apiece.
+    /// </summary>
+    private static string Looks(int looks, long each, int slowFirst = 0) =>
+        $"(function () {{ var s = [], read = 0, i; for (i = 0; i < {slowFirst}; i++) {{ s.push({{ at: s.length * 1000, read: read }}); read += 1000000; }}"
+        + $" for (i = 0; i < {looks}; i++) {{ s.push({{ at: s.length * 1000, read: read }}); read += {each}; }} return s; }}())";
+
     [Theory]
     // Too few looks to say.
-    [InlineData("[{ at: 0, read: 0 }, { at: 1000, read: 1000000 }]", "")]
+    [InlineData(19, 100_000_000, "")]
     // Standing still says nothing rather than for ever.
-    [InlineData("[{at:0,read:5},{at:1000,read:5},{at:2000,read:5},{at:3000,read:5},{at:4000,read:5},{at:5000,read:5}]", "")]
-    // 100 MB a second with 3.1 GB to go: half a minute.
-    [InlineData("[{at:0,read:0},{at:1000,read:100000000},{at:2000,read:200000000},{at:3000,read:300000000},{at:4000,read:400000000},{at:5000,read:500000000}]", "Less than a minute left.")]
-    // 10 MB a second with 3.55 GB to go: six minutes.
-    [InlineData("[{at:0,read:0},{at:1000,read:10000000},{at:2000,read:20000000},{at:3000,read:30000000},{at:4000,read:40000000},{at:5000,read:50000000}]", "About 6 minutes left.")]
-    public void The_time_left_comes_from_how_fast_it_has_been_reading(string samples, string says)
+    [InlineData(40, 0, "")]
+    // 100 MB a second with 0.7 GB to go: seconds.
+    [InlineData(30, 100_000_000, "Less than a minute left.")]
+    // 10 MB a second with 3.3 GB to go: five and a half minutes.
+    [InlineData(30, 10_000_000, "About 6 minutes left.")]
+    // 40 MB a second with 2.4 GB to go: a minute, and not "1 minutes".
+    [InlineData(30, 40_000_000, "About 1 minute left.")]
+    public void The_time_left_comes_from_how_fast_it_has_been_reading(int looks, long each, string says)
     {
-        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({samples}, 1241513984, 290)"));
+        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({Looks(looks, each)}, 1241513984, 290)"));
+    }
+
+    [Theory]
+    // Seen through a real menu: a few megabytes in the first minute, and
+    // "About 4997 minutes left" under the bar. Under four hundredths of the
+    // way, nothing is said.
+    [InlineData(60, 1_000_000, "")]
+    [InlineData(40, 3_500_000, "")]
+    // Four hundredths of 3.6 GB is 144 MB.
+    [InlineData(40, 3_700_000, "About 16 minutes left.")]
+    public void No_time_is_put_on_the_rest_until_the_install_has_got_going(int looks, long each, string says)
+    {
+        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({Looks(looks, each)}, 1241513984, 290)"));
     }
 
     [Fact]
-    public void One_minute_is_not_said_as_minutes()
+    public void The_speed_is_the_speed_of_the_last_looks_and_not_of_a_slow_start()
+    {
+        // A hundred slow looks, then forty-five at 20 MB a second: 2.6 GB to
+        // go at 20 MB a second is two minutes, and at the average since the
+        // start it would have been seven.
+        Assert.Equal(
+            "About 2 minutes left.",
+            Ask($"howLongAQuietInstallHasLeft({Looks(46, 20_000_000, slowFirst: 100)}, 1241513984, 290)"));
+    }
+
+    [Fact]
+    public void A_burst_in_the_last_seconds_does_not_halve_what_is_said()
+    {
+        // Seen: over 16 looks the line went from 10 minutes to 21 and back
+        // inside a minute. Ten minutes at 20 MB a second and then fifteen
+        // looks at 60: over the last 45 that is 100 minutes to go, and over
+        // the last 16 it would have been 56.
+        string looks =
+            "(function () { var s = [], read = 0, i; for (i = 0; i < 615; i++) { s.push({ at: i * 1000, read: read }); read += i < 600 ? 20000000 : 60000000; } return s; }())";
+
+        Assert.Equal("About 2 hours left.", Ask($"howLongAQuietInstallHasLeft({looks}, 69254967240, 310)"));
+    }
+
+    [Theory]
+    // Metro Exodus, 64.5 GB of installer, from a disc at 20 MB a second.
+    [InlineData(600, 20_000_000, "About 3 hours left.")]
+    [InlineData(600, 30_000_000, "About 2 hours left.")]
+    // Under an hour and a half it is still minutes.
+    [InlineData(600, 40_000_000, "About 79 minutes left.")]
+    public void A_long_install_is_told_in_hours(int looks, long each, string says)
+    {
+        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({Looks(looks, each)}, 69254967240, 310)"));
+    }
+
+    [Theory]
+    // Too few looks to say it has stopped.
+    [InlineData("[0, 0, 0, 0, 0]", "false")]
+    // Nothing read over the last five.
+    [InlineData("[5, 9000000, 9000000, 9000000, 9000000, 9000000]", "true")]
+    // Seen at the end of a real install: 40 bytes more at its last steps.
+    [InlineData("[5, 25021199682, 25021199682, 25021199682, 25021199682, 25021199722]", "true")]
+    [InlineData("[5, 0, 100, 200000, 900000, 1048575]", "true")]
+    // A megabyte in five looks is reading, however slowly: a scratched disc.
+    [InlineData("[5, 0, 100, 200000, 900000, 1048576]", "false")]
+    [InlineData("[5, 100000000, 200000000, 300000000, 400000000, 500000000]", "false")]
+    // Only the last five count.
+    [InlineData("[0, 500000000, 900000000, 900000000, 900000000, 900000000, 900000000]", "true")]
+    public void Reading_that_has_all_but_stopped_is_stalled_and_a_trickle_does_not_unstall_it(string reads, string stalled)
     {
         Assert.Equal(
-            "About 1 minute left.",
-            Ask("howLongAQuietInstallHasLeft([{at:0,read:0},{at:1000,read:50000000},{at:2000,read:100000000},{at:3000,read:150000000},"
-                + "{at:4000,read:200000000},{at:5000,read:250000000}], 1241513984, 290)"));
+            stalled,
+            Ask($"String(aQuietInstallHasStalled((function (r) {{ var s = [], i; for (i = 0; i < r.length; i++) {{ s.push({{ at: i * 1000, read: r[i] }}); }} return s; }}({reads}))))"));
+        Assert.Equal("false", Ask("String(aQuietInstallHasStalled(null))"));
     }
 
     // ------------------------------------------------- the line under the bar
