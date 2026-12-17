@@ -55,6 +55,20 @@ public sealed class DiscBuilder(
     /// would hash a half-made disc and still look like it worked. The rest
     /// could be in any order and are in the order somebody would describe them.
     /// </remarks>
+    /// <summary>
+    /// The first bytes of a file, as many as asked for or all there are. Read
+    /// to tell what kind of installer a game's is: see AGogInstallersKind.
+    /// </summary>
+    private static byte[] TheFrontOfAFile(string path, int howMany)
+    {
+        using System.IO.FileStream file = new(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
+        byte[] front = new byte[(int)Math.Min(howMany, file.Length)];
+
+        file.ReadExactly(front);
+
+        return front;
+    }
+
     private IReadOnlyList<IBuildStep> StepsFor() =>
     [
         new CopyTheFilesStep(),
@@ -65,7 +79,7 @@ public sealed class DiscBuilder(
         new WriteTheAutorunStep(),
         new CopyTheArtworkStep(images, fonts),
         new CopyTheDesignStep(System.IO.File.Exists, images),
-        new WriteTheMenuStep(fonts: fonts, pictures: images),
+        new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile),
         new WriteTheChecksumsStep(files, hasher)
     ];
 

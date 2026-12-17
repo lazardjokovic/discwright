@@ -41,7 +41,7 @@ namespace DiscWright.Menu;
 /// </param>
 public sealed class WriteTheMenuStep(
     bool forADisc = true, bool playsMusic = true, IFonts? fonts = null, IImages? pictures = null,
-    bool toArrange = false) : IBuildStep
+    bool toArrange = false, Func<string, int, byte[]>? theFrontOfAFile = null) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc. Uppercase, as v1 writes it.</summary>
     private const string Folder = "AUTORUN";
@@ -284,7 +284,37 @@ public sealed class WriteTheMenuStep(
     /// would agree until somebody changed one of them, and then the menu's only
     /// button would point at a folder that is not there.
     /// </remarks>
-    private static List<MenuGame> GamesOn(BuildContext context)
+    /// <summary>
+    /// What the menu is told to install this game without GOG's window, or
+    /// nothing: see <see cref="AGogInstallersKind"/>.
+    /// </summary>
+    /// <remarks>
+    /// Nothing too when the installer's file cannot be read here. That is a
+    /// game whose Install opens GOG's own window, as every game's did, and
+    /// not a disc that cannot be made.
+    /// </remarks>
+    private AQuietInstall? HowItInstallsQuietly(GameFolder game)
+    {
+        if (theFrontOfAFile is null || game.Kind != GameKind.GogInstaller || game.Installer is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return AGogInstallersKind.HowItInstallsQuietly(
+                game,
+                theFrontOfAFile(
+                    System.IO.Path.Combine(game.Path, game.Installer.RelativePath),
+                    AGogInstallersKind.HowMuchOfTheFrontToRead));
+        }
+        catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    private List<MenuGame> GamesOn(BuildContext context)
     {
         IReadOnlyList<GameFolder> games = context.Project.Games;
         List<MenuGame> onTheMenu = [];
@@ -351,7 +381,7 @@ public sealed class WriteTheMenuStep(
                 ? [.. game.OwnOrNone.Select(own => WithForwardSlashes(own.OnTheDisc(folder)))]
                 : null;
 
-            onTheMenu.Add(new MenuGame(game.Name, runs, folder, addOns, game.MatchName, plays, manual, extras, apart));
+            onTheMenu.Add(new MenuGame(game.Name, runs, folder, addOns, game.MatchName, plays, manual, extras, apart, HowItInstallsQuietly(game)));
         }
 
         return onTheMenu;
