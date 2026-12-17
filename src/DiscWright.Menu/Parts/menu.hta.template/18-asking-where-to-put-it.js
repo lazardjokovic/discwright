@@ -50,6 +50,12 @@ function hideWhere() {
 // Copy and install, or Install when a whole copy is already there: the
 // folder shown is the answer, and the press carries on where it stopped.
 function whereGo() {
+    // The same page asks where a game installed quietly goes.
+    if (quietly.asking) {
+        quietGo();
+        return;
+    }
+
     if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
         return;
     }
@@ -63,7 +69,14 @@ function whereGo() {
 // its own inside whatever was picked, so it never spills into somebody's
 // Downloads. Closing the picker changes nothing.
 function whereChange() {
-    var picked = pickAFolder("Where should the " + theNameOnTheSet() + " installer go?");
+    var picked;
+
+    if (quietly.asking) {
+        quietChange();
+        return;
+    }
+
+    picked = pickAFolder("Where should the " + theNameOnTheSet() + " installer go?");
 
     if (!picked) {
         return;
@@ -75,6 +88,11 @@ function whereChange() {
 
 // Cancel: nothing is copied, and the next press asks again.
 function whereCancel() {
+    if (quietly.asking) {
+        quietCancel();
+        return;
+    }
+
     theSetStops();
     hideWhere();
 }

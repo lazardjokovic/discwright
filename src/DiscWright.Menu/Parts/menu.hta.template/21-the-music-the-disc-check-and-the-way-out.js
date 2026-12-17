@@ -166,6 +166,12 @@ function sayTheCheck(words) {
 }
 
 function doExit() {
+    // Not while a game installs out of sight: see whyTheMenuStaysWhileInstalling.
+    if (quietly.running) {
+        sayUnderneath(whyTheMenuStaysWhileInstalling(quietly.game.name));
+        return;
+    }
+
     theCopyGoesWithTheMenu();
 
     // Stopped by hand, because the control outlives the window often enough

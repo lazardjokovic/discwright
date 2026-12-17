@@ -241,6 +241,29 @@ public sealed class TheMenusFilesAreJoined
         }
     }
 
+    [Fact]
+    public void No_name_is_declared_twice_at_the_top_of_the_menus_scripts()
+    {
+        // The four are read into one page and share every name. A second
+        // "var quiet" for a game installing quietly took the place of the one
+        // that says the sound is off, on 17 December 2026, and only the
+        // music button's tests noticed. Nothing compiles these scripts, so a
+        // name used twice is two things answering to one word.
+        string[] declared =
+        [
+            .. TheFourScripts
+                .SelectMany(name => File.ReadAllLines(TheMenusFiles.AsBuilt(name)))
+                .Select(line => System.Text.RegularExpressions.Regex.Match(line, "^(?:var|function) ([A-Za-z_$][A-Za-z0-9_$]*)"))
+                .Where(found => found.Success)
+                .Select(found => found.Groups[1].Value),
+        ];
+
+        Assert.True(declared.Length > 500, "This no longer finds what the scripts declare.");
+        Assert.Empty(declared.GroupBy(name => name, StringComparer.Ordinal).Where(same => same.Count() > 1).Select(same => same.Key));
+    }
+
+    private static readonly string[] TheFourScripts = ["menu.js", "menu.hta.template", "design.js", "editor.js"];
+
     private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
 
     private const string TheList = "in-this-order.txt";

@@ -77,7 +77,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 | The file | What it is | Parts |
 |---|---|---|
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 26 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 23 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 24 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 13 |
 | `editor.js` | The arranging page. Never on a disc. | 30 |
 
@@ -93,7 +93,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A window with no frame, dragged; the way into the disc and the disc's own things | 11 | 03 | | |
 | Which screen opens, what a button stands for, and pressing it | 03, 07, 09 | 10, 12, 13 | | |
 | Is the game already installed | 05, 06, 18 | 12 | | |
-| A game installed quietly, without GOG's window | 26 | | | |
+| A game installed quietly, without GOG's window | 26 | 13b, 18, 21 | | |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | The keyboard and the pointer over a button | 12 | 09 | | |
@@ -141,7 +141,7 @@ Decided on 17 December 2026, when the menu's files had been cut into parts. Most
 | 4 | **The machine stays behind an interface.** No area and no rule touches the drive, the disk or Windows itself. | `TheArchitecture` |
 | 5 | **The menu decides in `menu.js` and draws in the page.** What can be decided without a page goes in `menu.js`, where `cscript` runs it in a test. `menu.js` never names the page. | `TheMenusFilesAreJoined.The_script_that_decides_never_reaches_for_the_page`, and the tests of `TheMenuScript` |
 | 6 | **A part of the menu is on the list and on the map**, with words saying what it is for. | `TheMenusFilesAreJoined`, and the build |
-| 7 | **Nothing a part of the menu offers is renamed or taken away before all four folders of `Parts` are searched for it.** The parts of a file are one script, and the page, `design.js` and `editor.js` call into `menu.js` too. Nothing compiles them, so a name that is gone is found only when it is used. | **A habit.** The tests that run the scripts catch much of it, not all. |
+| 7 | **Nothing a part of the menu offers is renamed or taken away before all four folders of `Parts` are searched for it.** The parts of a file are one script, and the page, `design.js` and `editor.js` call into `menu.js` too. Nothing compiles them, so a name that is gone is found only when it is used. | **A habit**, but for one half of it: `TheMenusFilesAreJoined.No_name_is_declared_twice_at_the_top_of_the_menus_scripts` catches a name given to two things. A name taken away is still found only by the tests that run the scripts. |
 | 8 | **A test is seen to fail before it is trusted.** Break the code on purpose, watch the right test fail, put it back. Say which results came from a developer's PC and which from CI. | **A habit.** |
 | 9 | **A file held to a size only gets smaller.** One at its size loses lines before it gains any. | `TheAreasStayApart.The_main_pieces_only_ever_get_smaller` |
 
