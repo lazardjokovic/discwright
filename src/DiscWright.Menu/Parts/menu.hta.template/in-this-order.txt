@@ -1,2 +1,85 @@
-# The parts of menu.hta.template, in the order they are joined. One file to a line.
-all-of-it.html
+# The parts of menu.hta.template, in the order they are joined, one file to a line.
+# Above each is what it is for. The build joins them; see DiscWright.Menu.csproj.
+
+# The top of the page: its window as mshta is asked for it, the scripts it reads, and
+# DISC, the one block written for each disc. The %%PLACEHOLDERS%% here are filled in by
+# MenuWriter. The page's own script opens here and runs to part 21.
+01-the-head-and-what-the-disc-says-of-itself.html
+
+# The window sized to the menu, the list put on its side, the disc's message in its
+# corner, the small corner buttons placed, and the window's own way out.
+02-the-window-fitted-and-where-things-go.js
+
+# A window with no frame dragged by its background, the way into the disc, the
+# disc's own manual and extras, and the window's icon.
+03-the-window-dragged-and-the-discs-own-things.js
+
+# A list scrolled by the wheel and by its arrows, a whole button a step.
+04-a-list-scrolled.js
+
+# The window put in the middle of the screen, and the room the heading, the buttons
+# under a list and the message leave for the list.
+05-the-room-a-list-is-left.js
+
+# start, which the page runs when it has loaded: everything set up, in order.
+06-starting.js
+
+# A background that moves, shown a picture at a time.
+07-a-background-that-moves.js
+
+# The menu's own sounds, loaded and played.
+08-the-sounds.js
+
+# The arrow keys, Enter, Esc, Home and End, the pointer over a button, and bringing a
+# button into sight. The deciding is in menu.js; this is the page's side.
+09-the-keys-and-the-pointer.js
+
+# Which screen is showing, finding a button by its name, what happens after a press,
+# and putting words on a button.
+10-what-a-button-says.js
+
+# The main menu of a disc with several games: its heading, its list fitted to the
+# room there is, the list's bar, and the line under the buttons.
+11-the-main-menu-and-its-list.js
+
+# One game's screen: Install or Play, and its add-ons fitted under it.
+12-a-games-screen-and-its-add-ons.js
+
+# What pressing a game's button does, and a folder of game files copied off the disc
+# to play: asking where, the bar, and the end of the copy.
+13-pressing-a-games-button-and-copying-a-game.js
+
+# Opening a game's manual and extras, and the disc's own.
+14-the-manual-and-the-extras.js
+
+# Running an add-on and watching it, and running the updates in their order.
+15-add-ons-and-the-update.js
+
+# A set, on this disc's menu: its file read, the one big button and the line under it
+# drawn, and seeing which disc is in the drive.
+16-a-set-shown.js
+
+# The big button of a set pressed, and what happens when all of it is here.
+17-a-set-begun.js
+
+# The install page of a set: which folder it is put back together in, with Change and
+# Cancel.
+18-asking-where-to-put-it.js
+
+# This disc's share copied, the copy stopped, the pieces put back together, and the
+# wait for the next disc.
+19-a-set-copied-disc-by-disc.js
+
+# The installer run from the folder the set was copied to, watched, and the offer to
+# remove the copy afterwards.
+20-installing-from-the-folder-and-the-copy-left.js
+
+# The music and its button, the disc check, Exit, and the copy going when the menu
+# goes. The page's script ends with this part.
+21-the-music-the-disc-check-and-the-way-out.js
+
+# The script closed, and the styles: how the menu looks before any design is worn.
+22-the-styles.html
+
+# The page itself: the stage, the panel, the screens and their buttons.
+23-the-page-itself.html
