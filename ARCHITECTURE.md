@@ -53,7 +53,9 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 
 **The window binds to the area, not through the main piece.** Forwarding a property from `MakeADisc` to an area would compile and show the right value once, then go stale without a word, because the area's change notification names its own property and not the forwarded one. So when an area moves, the window's bindings move to its path, `Look.TheFont` rather than `TheMenusFont`, and `TheWindowStaysJoinedUp` proves every one of them resolves.
 
-**Not yet.** The menu's page, `menu.hta.template` and `menu.js`, stays one file per side for now, because the Linux port lifts the template word for word. Declaring each menu setting once, in one table, comes after the areas.
+**The menu's files are parts too.** Since 17 December 2026 `menu.js`, `menu.hta.template`, `design.js` and `editor.js` are each a folder of parts under `src/DiscWright.Menu/Parts`, joined when the menu's project is built, so a disc gets the same whole files it always did. `READING-THE-CODE.md` has the map, "Where each part of the menu lives", and `TheMenusFilesAreJoined` holds what the parts join to, to the byte: a move between parts leaves it as it was.
+
+**Not yet.** Declaring each menu setting once, in one table, with its name in the project file, its default and where the page reads it.
 
 ## The projects
 

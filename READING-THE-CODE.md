@@ -70,6 +70,55 @@ One thing is shared and is not an area: **the work**, `TheWork`, beside `MakeADi
 
 A second is shared the same way: **the games on it**, `TheGamesOnIt`, beside `MakeADisc`. It holds what was found, the tree of ticks over it, what will be written and the row that is picked, because the window shows one list of games and every part that changes them changes that one. The screen holds it as `OnIt`, and the window still binds to the screen's `Games` and `WhatGoesOnIt`, which read it. Its tests are `TheGamesOnItAreShared`.
 
+## Where each part of the menu lives
+
+The disc's menu and the page it is arranged on are four files, and each is kept as a folder of parts under `src/DiscWright.Menu/Parts`, joined when the menu's project is built:
+
+| The file | What it is | Parts |
+|---|---|---|
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 25 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 23 |
+| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 13 |
+| `editor.js` | The arranging page. Never on a disc. | 30 |
+
+The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
+
+**Each folder has `in-this-order.txt`.** It lists the parts in the order they are joined and says above each, in plain words, what it is for. That list is the detailed map: open it first. A part's name begins with a number, which is its place, so a folder listed by name reads in the order it is joined.
+
+The table below goes the other way, from a feature to the parts that hold it in each file, by their numbers. `TheMenusFilesAreJoined` fails if a part is in none of its rows, or if a row names a part that is not there.
+
+| What it does | `menu.js` | `menu.hta.template` | `design.js` | `editor.js` |
+|---|---|---|---|---|
+| Starting up, the window, its size and its title | 01 | 01, 02, 05, 06 | | |
+| A window with no frame, dragged; the way into the disc and the disc's own things | 11 | 03 | | |
+| Which screen opens, what a button stands for, and pressing it | 03, 07, 09 | 10, 12, 13 | | |
+| Is the game already installed | 05, 06, 18 | 12 | | |
+| Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
+| A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
+| The keyboard and the pointer over a button | 12 | 09 | | |
+| Sounds, music, and a background that moves | 13 | 07, 08, 21 | | |
+| The manual, the extras and the small corner buttons | 10, 15 | 14 | 03 | |
+| A folder of game files copied off the disc to play | 16 | 13 | | |
+| Names too long for a button, and words somebody typed | 17, 18, 25 | 10 | 13 | 20 |
+| A set of discs: its file, the copy, the swap, the join, the install | 19, 20, 21, 22, 23 | 16, 17, 18, 19, 20 | | |
+| The disc check | 24 | 21 | | |
+| The styles and the page itself | | 22, 23 | | |
+| An arranged menu drawn: the design read, colours, what sits apart, files, coming on to the screen | | | 01, 02, 04, 05, 06, 09, 10, 11, 12, 13 | |
+| Arranging: dragging, snapping, stretching, turning, what lines up | | | 02 | 01, 02, 03, 08, 18, 19, 21 |
+| Arranging: the page, its size, the grid, where it was, what it asks of DiscWright | | | | 06, 10, 11, 12, 13 |
+| Arranging: finding the parts on the page | | | | 14, 15, 16, 17 |
+| Arranging: a design written down, parts kept as files, undo and the keys | | | 10 | 05, 07, 22, 27 |
+| Arranging: pictures checked first, choosing files, what is cut away | | | | 23, 24, 25 |
+| Arranging: "Before it goes on a disc", the checks | | | | 09, 26 |
+| Arranging: the tools, and the background zoomed | | | 13 | 28, 29, 30 |
+
+**Changing the menu.** Find the row, then the part, in `in-this-order.txt`. The tests run and read the joined files, as built, through `TheMenusFiles`, so nothing in a test names a part.
+
+- **A change that is meant to change the menu** changes the checksums in `tests/fixtures/the-menus-files-joined.txt`, and the reference discs when the file is one a disc carries. Run the suite once with `DISCWRIGHT_WRITE_THE_DISCS=1`, and read what was written again before committing it.
+- **A move between parts** must leave those checksums exactly as they were. That is the whole proof that it changed nothing, and it is why a move is never in the same pull request as a change.
+- **A new part** is a file in the folder and a line in `in-this-order.txt` with words above it saying what it is for. The build refuses a part that is not on the list, a part on the list that is not there, and a part listed twice. Give it a number that sorts where it is joined, `12b-` between `12-` and `13-`.
+- **One trap.** A part is not a script of its own: the parts of one file share everything, as they did when they were one file, and a part cut from the middle of the page's script begins and ends in the middle of it. Nothing may be added between two parts that was not there before.
+
 ## How a change is made
 
 - **Adding a feature:** find its row above. It goes in that area, its panel and its tests. If it belongs to no row, it is a new area: a folder under `Areas`, a panel, tests, and a row here. Nothing new goes into `MakeADisc` or `MainWindow`, and a test holds their sizes so they can only shrink.
@@ -238,7 +287,7 @@ Push back on anything that reads oddly. Several of the better decisions in here 
 
 So you are not looking for it:
 
-- **The menu's page split by screen.** `menu.hta.template` and `menu.js` carry every screen of the menu in two files. The Linux port lifts the template word for word, so splitting it costs a second repository's work as well, and it waits until the areas are done.
+- **A menu's screens as files of their own on the disc.** Since 17 December 2026 the menu's four files are kept as parts and joined at the build: see "Where each part of the menu lives". What a disc carries is still one page and one script holding every screen, because the engine that draws it cannot ask for one script from another, and because the Linux port lifts the joined template word for word.
 - **One table of the menu's settings.** A new setting of the look still travels through several files by hand. Declaring each once, with its name in the project file, its default and where the page reads it, comes after the areas.
 
 ## A PowerShell to C# phrasebook
