@@ -128,6 +128,24 @@ The table below goes the other way, from a feature to the parts that hold it in 
 
 Every area's own file opens by saying, in plain words, **what it is for, what it owns, what it reads and what it never does**. Read those four first and you have the area. The why and the history come after.
 
+### The rules every change follows
+
+Decided on 17 December 2026, when the menu's files had been cut into parts. Most were already kept; here they are in one place, each with what holds it. A rule a test holds cannot be broken without the build saying so. The two that are habits are marked, because nothing else will catch them.
+
+| | The rule | What holds it |
+|---|---|---|
+| 1 | **A move is never a change.** A pull request that moves code changes nothing else, and what the discs carry comes out as it was. | `TheDiscsAsTheyComeOut`, `TheMenusFilesAreJoined`, `TheWindowStaysJoinedUp` |
+| 2 | **A feature lives in one area.** Nothing new goes into `MakeADisc`, `MainWindow` or any file held to a size. What fits no area is a new area: a folder, tests, and a row on the map. | `TheAreasStayApart`: the sizes, the map |
+| 3 | **Areas never reach each other.** What two share goes in `Core`, or the main piece hands it to both. | `TheAreasStayApart.No_area_reaches_into_another_or_into_the_main_piece` |
+| 4 | **The machine stays behind an interface.** No area and no rule touches the drive, the disk or Windows itself. | `TheArchitecture` |
+| 5 | **The menu decides in `menu.js` and draws in the page.** What can be decided without a page goes in `menu.js`, where `cscript` runs it in a test. `menu.js` never names the page. | `TheMenusFilesAreJoined.The_script_that_decides_never_reaches_for_the_page`, and the tests of `TheMenuScript` |
+| 6 | **A part of the menu is on the list and on the map**, with words saying what it is for. | `TheMenusFilesAreJoined`, and the build |
+| 7 | **Nothing a part of the menu offers is renamed or taken away before all four folders of `Parts` are searched for it.** The parts of a file are one script, and the page, `design.js` and `editor.js` call into `menu.js` too. Nothing compiles them, so a name that is gone is found only when it is used. | **A habit.** The tests that run the scripts catch much of it, not all. |
+| 8 | **A test is seen to fail before it is trusted.** Break the code on purpose, watch the right test fail, put it back. Say which results came from a developer's PC and which from CI. | **A habit.** |
+| 9 | **A file held to a size only gets smaller.** One at its size loses lines before it gains any. | `TheAreasStayApart.The_main_pieces_only_ever_get_smaller` |
+
+Two things are known not to follow the rules yet, and are not excuses for a third: the window's XAML is one file and not a panel an area, and a setting of the menu is named in several places and not declared once.
+
 ## The order to read in, for the middle
 
 | | File | Why here |
