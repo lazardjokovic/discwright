@@ -1,0 +1,347 @@
+using System.Diagnostics;
+using System.Text;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// What the menu decides when it installs a game without GOG's window: the
+/// command, where the game goes, whether it fits, how far it has got, and what
+/// it says at each turn. Asked of <c>menu.js</c> itself, by <c>cscript</c>.
+/// </summary>
+/// <remarks>
+/// The quiet mode of GOG's installers leaves out what GOG's window did for the
+/// person, and nobody but the menu is left to do it. Each of these is one of
+/// those things, and the figures in them are the ones measured on the test
+/// machine on 16 December 2026.
+/// </remarks>
+public sealed class AGameInstalledQuietly : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwquiet_" + Guid.NewGuid().ToString("N")[..8]);
+
+    public AGameInstalledQuietly()
+    {
+        Directory.CreateDirectory(_folder);
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    // --------------------------------------------------- which games, and how
+
+    [Theory]
+    [InlineData("{ runs: 'setup.exe', quiet: 1 }", "true")]
+    // Not one DiscWright said is GOG's: the switches mean nothing certain to another setup.
+    [InlineData("{ runs: 'setup.exe' }", "false")]
+    [InlineData("{ runs: 'setup.exe', quiet: 0 }", "false")]
+    // A folder of game files has nothing to install.
+    [InlineData("{ runs: '', quiet: 1 }", "false")]
+    [InlineData("{ quiet: 1 }", "false")]
+    [InlineData("null", "false")]
+    // It failed once while this menu was open: GOG's own window next.
+    [InlineData("{ runs: 'setup.exe', quiet: 1, quietFailed: true }", "false")]
+    public void Only_an_installer_the_disc_says_is_GOGs_is_installed_quietly(string game, string quietly)
+    {
+        Assert.Equal(quietly, Ask($"String(installsQuietly({game}))"));
+    }
+
+    [Fact]
+    public void The_command_is_the_installer_the_four_switches_and_the_folder_it_is_told()
+    {
+        // The four that were measured to open nothing and ask nothing, and
+        // the folder always, or it goes wherever the last GOG install went.
+        Assert.Equal(
+            "\"D:\\Hollow Knight\\setup_hollow_knight.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /DIR=\"E:\\Games\\Hollow Knight\"",
+            Ask("theQuietCommand('D:\\\\Hollow Knight\\\\setup_hollow_knight.exe', 'E:\\\\Games\\\\Hollow Knight')"));
+    }
+
+    [Fact]
+    public void The_milder_switch_that_still_opens_GOGs_window_is_not_among_them()
+    {
+        Assert.Equal("-1", Ask("(' ' + QUIET_SWITCHES + ' ').indexOf(' /SILENT ')"));
+    }
+
+    // ------------------------------------------------------- where it goes
+
+    [Theory]
+    // What somebody picked on the page comes first.
+    [InlineData("'E:\\\\Games\\\\'", "['D:\\\\GOG']", "true", "E:\\Games")]
+    // Then where GOG's installers put this person's other games.
+    [InlineData("''", "['D:\\\\GOG Games\\\\']", "true", "D:\\GOG Games")]
+    [InlineData("null", "['', 'D:\\\\GOG']", "true", "D:\\GOG")]
+    // That one is kept from an install that failed too: a drive since gone does not count.
+    [InlineData("''", "['Q:\\\\Gone']", "false", "C:\\GOG Games")]
+    // A machine with no GOG game on it yet.
+    [InlineData("''", "[]", "true", "C:\\GOG Games")]
+    [InlineData("''", "null", "true", "C:\\GOG Games")]
+    public void Games_go_where_somebody_picked_then_where_GOGs_go_then_the_usual_folder(string picked, string kept, string canTake, string goes)
+    {
+        Assert.Equal(goes, Ask($"whereGamesGo({picked}, {kept}, function () {{ return {canTake}; }})"));
+    }
+
+    [Theory]
+    [InlineData("E:\\\\Games", "Hollow Knight", "E:\\Games\\Hollow Knight")]
+    [InlineData("E:\\\\Games\\\\", "Hollow Knight", "E:\\Games\\Hollow Knight")]
+    // A name a folder cannot have is tidied the way the rest of the menu tidies it.
+    [InlineData("C:\\\\GOG Games", "Ultima: Martian Dreams", "C:\\GOG Games\\Ultima  Martian Dreams")]
+    public void A_game_goes_in_a_folder_of_its_own_name_inside(string games, string name, string goes)
+    {
+        Assert.Equal(goes, Ask($"whereAGameGoes('{games}', '{name}')"));
+    }
+
+    [Theory]
+    [InlineData("E:\\\\Games", "E:\\Games")]
+    // Somebody who picks the game's own folder means that folder.
+    [InlineData("E:\\\\Games\\\\Hollow Knight", "E:\\Games")]
+    [InlineData("E:\\\\Games\\\\hollow knight\\\\", "E:\\Games")]
+    // A folder that only ends the same way is somebody else's.
+    [InlineData("E:\\\\Not Hollow Knight", "E:\\Not Hollow Knight")]
+    public void Picking_the_games_own_folder_does_not_make_one_of_the_same_name_inside_it(string picked, string means)
+    {
+        Assert.Equal(means, Ask($"theFolderOfGamesPicked('{picked}', 'Hollow Knight')"));
+    }
+
+    [Theory]
+    [InlineData("'C:'", "true", 2, "true", "")]
+    [InlineData("'e:'", "true", 2, "true", "")]
+    [InlineData("''", "false", 0, "false", "That is not a folder on a drive of this PC.")]
+    [InlineData("'\\\\\\\\server'", "false", 0, "false", "That is not a folder on a drive of this PC.")]
+    [InlineData("'q:'", "false", 0, "false", "There is no drive Q: on this PC.")]
+    [InlineData("'D:'", "true", 4, "true", "Drive D: is a disc drive, and a game cannot be installed onto a disc.")]
+    [InlineData("'F:'", "true", 1, "false", "Drive F: is not ready.")]
+    public void A_drive_that_cannot_take_a_game_is_refused_in_words(string drive, string exists, int kind, string ready, string why)
+    {
+        // The quiet installer checks none of it: a drive that is not there
+        // ended it in three seconds with a number and no window.
+        Assert.Equal(why, Ask($"whyAGameCannotGoThere({drive}, {exists}, {kind}, {ready})"));
+    }
+
+    // ---------------------------------------------------------- the page
+
+    [Fact]
+    public void The_page_says_where_it_goes_and_what_it_needs_and_no_more()
+    {
+        Assert.Equal(
+            "Install|It goes in C:\\GOG Games\\Hollow Knight. It needs 4.9 GB, and that drive has 120 GB free.|Install|"
+                + "Installing accepts the game's licence, EULA.txt in its folder.|false",
+            ThePage("5261334938", "1241513984", "128849018880", "''"));
+    }
+
+    [Fact]
+    public void A_disc_that_does_not_know_what_the_game_takes_says_only_where_it_goes()
+    {
+        Assert.Equal(
+            "Install|It goes in C:\\GOG Games\\Hollow Knight.|Install|Installing accepts the game's licence, EULA.txt in its folder.|false",
+            ThePage("0", "1241513984", "128849018880", "''"));
+    }
+
+    [Fact]
+    public void A_drive_without_room_for_the_game_is_refused_before_anything_starts()
+    {
+        // Daggerfall given 135 MB ran for 26 seconds, left 456 files of half
+        // a game, registered nothing and showed nothing.
+        Assert.Equal(
+            "Install|It goes in C:\\GOG Games\\Hollow Knight. That drive has 1 GB free and the game needs 4.9 GB. "
+                + "Change folder picks another place.|Install||true",
+            ThePage("5261334938", "1241513984", "1073741824", "''"));
+    }
+
+    [Fact]
+    public void A_disc_that_does_not_know_refuses_only_a_drive_smaller_than_the_installer()
+    {
+        Assert.Equal(
+            "Install|It goes in C:\\GOG Games\\Hollow Knight. That drive has 512 MB free and the installer alone is 1.2 GB. "
+                + "Change folder picks another place.|Install||true",
+            ThePage("0", "1241513984", "536870912", "''"));
+
+        // Room for the installer and no word of what the game takes: let it.
+        Assert.EndsWith("|false", ThePage("0", "1241513984", "2147483648", "''"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_drive_that_cannot_take_a_game_at_all_holds_Install_and_says_why()
+    {
+        Assert.Equal(
+            "Install|It goes in D:\\Hollow Knight. Drive D: is a disc drive, and a game cannot be installed onto a disc. "
+                + "Change folder picks another place.|Install||true",
+            Ask("(function (p) { return [p.headline, p.says, p.go, p.note, p.short].join('|'); }(aQuietInstallPageSays("
+                + "'Hollow Knight', 'D:\\\\Hollow Knight', 0, 1241513984, -1, whyAGameCannotGoThere('D:', true, 4, true))))"));
+    }
+
+    [Fact]
+    public void Room_that_cannot_be_told_is_not_a_reason_to_refuse()
+    {
+        Assert.Equal(
+            "Install|It goes in C:\\GOG Games\\Hollow Knight. It needs 4.9 GB.|Install|Installing accepts the game's licence, EULA.txt in its folder.|false",
+            ThePage("5261334938", "1241513984", "-1", "''"));
+    }
+
+    // ------------------------------------------------------- how far it is
+
+    [Theory]
+    // Hollow Knight as measured: 1.16 GB, reading 2.93 times itself.
+    [InlineData("0", "1241513984", 290, 0, 0)]
+    [InlineData("1241513984", "1241513984", 290, 0, 32)]
+    [InlineData("2483027968", "1241513984", 290, 0, 65)]
+    // Never past where the reading ends, however much it reads.
+    [InlineData("3637635973", "1241513984", 290, 0, 95)]
+    [InlineData("9999999999", "1241513984", 290, 0, 95)]
+    // The older kind reads 1.2 times itself: Dead Space would have crept to 40% and jumped.
+    [InlineData("4365336576", "8730673152", 120, 0, 39)]
+    [InlineData("11000000000", "8730673152", 120, 0, 95)]
+    // Never backwards: the count is of the programs running, and one of them ends.
+    [InlineData("1241513984", "1241513984", 290, 60, 60)]
+    public void The_bar_is_what_the_installer_has_read_against_what_its_kind_reads(string read, string bytes, int reads, int before, int percent)
+    {
+        Assert.Equal(percent.ToString(System.Globalization.CultureInfo.InvariantCulture), Ask($"howFarAQuietInstallIs({read}, {bytes}, {reads}, {before})"));
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("undefined")]
+    [InlineData("null")]
+    public void A_disc_that_does_not_know_what_an_installer_reads_claims_no_figure(string reads)
+    {
+        // A percentage from a guess is a bar that creeps and jumps. -1 is a
+        // bar that only shows something is going on.
+        Assert.Equal("-1", Ask($"howFarAQuietInstallIs(500000000, 1241513984, {reads}, 0)"));
+    }
+
+    [Theory]
+    // Too few looks to say.
+    [InlineData("[{ at: 0, read: 0 }, { at: 1000, read: 1000000 }]", "")]
+    // Standing still says nothing rather than for ever.
+    [InlineData("[{at:0,read:5},{at:1000,read:5},{at:2000,read:5},{at:3000,read:5},{at:4000,read:5},{at:5000,read:5}]", "")]
+    // 100 MB a second with 3.1 GB to go: half a minute.
+    [InlineData("[{at:0,read:0},{at:1000,read:100000000},{at:2000,read:200000000},{at:3000,read:300000000},{at:4000,read:400000000},{at:5000,read:500000000}]", "Less than a minute left.")]
+    // 10 MB a second with 3.55 GB to go: six minutes.
+    [InlineData("[{at:0,read:0},{at:1000,read:10000000},{at:2000,read:20000000},{at:3000,read:30000000},{at:4000,read:40000000},{at:5000,read:50000000}]", "About 6 minutes left.")]
+    public void The_time_left_comes_from_how_fast_it_has_been_reading(string samples, string says)
+    {
+        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({samples}, 1241513984, 290)"));
+    }
+
+    [Fact]
+    public void One_minute_is_not_said_as_minutes()
+    {
+        Assert.Equal(
+            "About 1 minute left.",
+            Ask("howLongAQuietInstallHasLeft([{at:0,read:0},{at:1000,read:50000000},{at:2000,read:100000000},{at:3000,read:150000000},"
+                + "{at:4000,read:200000000},{at:5000,read:250000000}], 1241513984, 290)"));
+    }
+
+    // ------------------------------------------------- the line under the bar
+
+    [Theory]
+    // Nothing of the installer running yet: Windows is reading it off the disc.
+    [InlineData(0, "0", 0, "false", "''", "0|Starting. From a disc this can take a minute.")]
+    // Its first program is there and has read next to nothing: Windows is asking.
+    [InlineData(1, "2000000", 0, "false", "''", "0|Windows asks whether the installer may make changes. Installing starts when you say Yes.")]
+    // At work.
+    [InlineData(2, "1900000000", 53, "false", "'About 1 minute left.'", "53|Installing Hollow Knight. 53%. About 1 minute left.")]
+    [InlineData(2, "1900000000", 53, "false", "''", "53|Installing Hollow Knight. 53%.")]
+    // The reading is over and the installer's last steps are not.
+    [InlineData(2, "3637635973", 95, "false", "''", "95|Installing Hollow Knight. Nearly done.")]
+    // A small game stops reading short of what its kind reads: said the same way.
+    [InlineData(2, "900000000", 80, "true", "''", "95|Installing Hollow Knight. Nearly done.")]
+    // Standing still early is a pause, not the end.
+    [InlineData(2, "900000000", 40, "true", "''", "40|Installing Hollow Knight. 40%.")]
+    // A disc that does not know what this installer reads: no figure, and no claim.
+    [InlineData(2, "900000000", -1, "false", "''", "-1|Installing Hollow Knight.")]
+    public void The_line_says_what_is_happening_and_never_more(int workers, string read, int percent, string stalled, string timeLeft, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask($"(function (s) {{ return s.bar + '|' + s.says; }}(whatAQuietInstallSays('Hollow Knight', {workers}, {read}, {percent}, {stalled}, {timeLeft})))"));
+    }
+
+    // ------------------------------------------------------ what it left
+
+    [Theory]
+    // The current installers fault at the very end of every quiet install, with the game whole.
+    [InlineData("true", -1073740771, "true|Hollow Knight is installed in C:\\GOG Games\\Hollow Knight. Play starts it.")]
+    [InlineData("true", 0, "true|Hollow Knight is installed in C:\\GOG Games\\Hollow Knight. Play starts it.")]
+    // No to Windows' question, or cancelled.
+    [InlineData("false", 2, "false|Hollow Knight was not installed, because the installer was not allowed to start or was cancelled. Install tries again.")]
+    [InlineData("false", 5, "false|Hollow Knight was not installed, because the installer was not allowed to start or was cancelled. Install tries again.")]
+    [InlineData("false", 1, "false|Hollow Knight was not installed, because the installer was not allowed to start or was cancelled. Install tries again.")]
+    // Anything else: GOG's own window can say what this cannot.
+    [InlineData("false", 3, "false|Hollow Knight was not installed. Install opens GOG's own installer, which says more.")]
+    // It closed saying all was well and the game is not registered: the registry is believed.
+    [InlineData("false", 0, "false|Hollow Knight was not installed. Install opens GOG's own installer, which says more.")]
+    [InlineData("false", -1073740771, "false|Hollow Knight was not installed. Install opens GOG's own installer, which says more.")]
+    public void Whether_it_is_installed_is_the_registrys_to_say_and_never_the_number(string installed, int code, string left)
+    {
+        Assert.Equal(
+            left,
+            Ask($"(function (l) {{ return l.installed + '|' + l.says; }}(whatAQuietInstallLeft('Hollow Knight', {installed}, {code}, 'C:\\\\GOG Games\\\\Hollow Knight')))"));
+    }
+
+    [Theory]
+    [InlineData("true", 3, "false")]
+    // Somebody said No: the same quiet try is the right one again.
+    [InlineData("false", 2, "false")]
+    [InlineData("false", 5, "false")]
+    [InlineData("false", 1, "false")]
+    // It broke: the next Install is GOG's own window.
+    [InlineData("false", 3, "true")]
+    [InlineData("false", 4, "true")]
+    [InlineData("false", -1073740771, "true")]
+    public void Only_a_failure_nobody_chose_sends_the_next_press_to_GOGs_own_window(string installed, int code, string forGood)
+    {
+        Assert.Equal(forGood, Ask($"String(aQuietInstallFailedForGood({installed}, {code}))"));
+    }
+
+    [Fact]
+    public void Exit_while_a_game_installs_says_why_the_menu_stays()
+    {
+        Assert.Equal(
+            "Hollow Knight is still installing. The menu stays until it is done.",
+            Ask("whyTheMenuStaysWhileInstalling('Hollow Knight')"));
+    }
+
+    private string ThePage(string needs, string installer, string free, string whyNot) =>
+        Ask("(function (p) { return [p.headline, p.says, p.go, p.note, p.short].join('|'); }(aQuietInstallPageSays("
+            + $"'Hollow Knight', 'C:\\\\GOG Games\\\\Hollow Knight', {needs}, {installer}, {free}, {whyNot})))");
+
+    private string Ask(string expression)
+    {
+        string job = Path.Combine(_folder, "ask.wsf");
+
+        File.WriteAllText(
+            job,
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\">\n    WScript.Echo("
+                + expression + ");\n  </script>\n</job>\n",
+            new UTF8Encoding(false));
+
+        ProcessStartInfo how = new()
+        {
+            FileName = "cscript.exe",
+            WorkingDirectory = _folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        how.ArgumentList.Add("//nologo");
+        how.ArgumentList.Add(job);
+
+        using Process? running = Process.Start(how);
+        Assert.NotNull(running);
+
+        string output = WaitingForAScript.WhatItSaid(running, 30_000);
+
+        Assert.True(running.ExitCode == 0, $"cscript failed for `{expression}`:\n{output}");
+
+        return output.Trim();
+    }
+}
