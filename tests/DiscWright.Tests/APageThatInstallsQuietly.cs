@@ -371,8 +371,85 @@ public sealed class APageThatInstallsQuietly : IDisposable
 
         Assert.Equal(
             [
-                "Install | no bar | Hollow Knight was not installed. Install opens GOG's own installer, which says more.",
+                "Install | no bar | Hollow Knight was not installed. The installer stopped part way. Install opens GOG's own installer, which says more.",
                 "game | started 1 | windows setup_hollow_knight.exe",
+            ],
+            went);
+    }
+
+    /// <summary>The folder of games stood in a real place, and an installer that copies half a game into it.</summary>
+    private const string AnInstallerThatCopies =
+        "var fso = new ActiveXObject('Scripting.FileSystemObject');\n"
+        + "kept = [DISCROOT + BACKSLASH + 'games']; var goes = kept[0] + BACKSLASH + 'Hollow Knight';\n"
+        + "function copies(name) { if (!fso.FolderExists(kept[0])) { fso.CreateFolder(kept[0]); } if (!fso.FolderExists(goes)) { fso.CreateFolder(goes); } fso.CreateTextFile(goes + BACKSLASH + name).Close(); }\n"
+        + "function holds() { var list = [], each; if (!fso.FolderExists(goes)) { return 'gone'; } for (each = new Enumerator(fso.GetFolder(goes).Files); !each.atEnd(); each.moveNext()) { list.push(each.item().Name); } return list.join(',') || 'empty'; }\n";
+
+    [Fact]
+    public void An_install_that_broke_part_way_has_what_it_copied_removed_and_says_so()
+    {
+        // Measured: a damaged part left 7 GB, no uninstaller and the same
+        // number as somebody saying No.
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            AnInstallerThatCopies
+            + "showGame(0); doTheThing(); whereGo(); look(2, 500000000);\n"
+            + "copies('half.pak'); fso.GetFile(goes + BACKSLASH + 'half.pak').Attributes = 1;\n"
+            + "over = true; code = 5; tick();\n"
+            + "out.push(tail(now()));\n"
+            + "out.push('its folder ' + holds() + ', the folder of games there ' + fso.FolderExists(kept[0]));\n"
+            + "over = false; doTheThing(); out.push(screenIs() + ' | windows ' + windows.join(','));\n");
+
+        Assert.Equal(
+            [
+                "Install | no bar | Hollow Knight was not installed. The installer stopped part way, and what it had copied was removed. Install opens GOG's own installer, which says more.",
+                "its folder gone, the folder of games there true",
+                "game | windows setup_hollow_knight.exe",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_folder_that_was_there_before_the_install_is_never_removed()
+    {
+        // An older install, or a folder somebody keeps saves in.
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            AnInstallerThatCopies
+            + "copies('save.dat');\n"
+            + "showGame(0); doTheThing(); whereGo(); look(2, 500000000);\n"
+            + "copies('half.pak');\n"
+            + "over = true; code = 5; tick();\n"
+            + "out.push(tail(now()));\n"
+            + "out.push('its folder ' + holds());\n");
+
+        Assert.Equal(
+            [
+                "Install | no bar | Hollow Knight was not installed. The installer stopped part way, and what it had copied is still in <disc>\\games\\Hollow Knight. Install opens GOG's own installer, which says more.",
+                "its folder half.pak,save.dat",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void No_to_Windows_question_removes_nothing_even_from_a_folder_that_appeared_meanwhile()
+    {
+        // The same number a break leaves. Nothing was read, so nothing in
+        // that folder is this install's.
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            AnInstallerThatCopies
+            + "showGame(0); doTheThing(); whereGo(); look(1, 600000);\n"
+            + "copies('somebody elses.txt');\n"
+            + "over = true; code = 5; tick();\n"
+            + "out.push(tail(now()));\n"
+            + "out.push('its folder ' + holds());\n"
+            + "over = false; doTheThing(); out.push(screenIs() + ' | windows ' + windows.length);\n");
+
+        Assert.Equal(
+            [
+                "Install | no bar | Hollow Knight was not installed, because the installer was not allowed to start or was cancelled. Install tries again.",
+                "its folder somebody elses.txt",
+                "asking | windows 0",
             ],
             went);
     }

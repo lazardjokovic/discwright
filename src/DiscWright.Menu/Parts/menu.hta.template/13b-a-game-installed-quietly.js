@@ -12,6 +12,7 @@ var quietly = {
     run: "",            // the installer, where it is on the disc
     picked: "",         // the folder of games somebody picked, kept while the menu is open
     folder: "",         // where this game goes
+    wasThere: false,    // whether that folder was there before the installer was started
     exe: "",
     job: null,
     read: 0,            // the most the installer has been seen to have read
@@ -119,6 +120,10 @@ function installItQuietly() {
         return;
     }
 
+    // Seen before anything is started, so that an install that breaks can
+    // be told what in the folder is its own.
+    quietly.wasThere = new ActiveXObject("Scripting.FileSystemObject").FolderExists(quietly.folder);
+
     quietly.exe = quietly.run.split(BACKSLASH).pop();
     quietly.job = startAJob(theQuietCommand(quietly.run, quietly.folder));
     quietly.running = true;
@@ -135,6 +140,28 @@ function installItQuietly() {
     document.getElementById("doIt").parentNode.className = "btn next dead";
     drawAQuietInstall(whatAQuietInstallSays(quietly.game.name, 0, 0, 0, false, ""));
     window.setTimeout(lookAtTheQuietInstall, 1000);
+}
+
+// Takes away what an install that broke had copied, when the menu may, and
+// answers what became of it: "removed", "there", or nothing when there was
+// nothing.
+function removeWhatABrokenInstallLeft() {
+    var files = new ActiveXObject("Scripting.FileSystemObject");
+    var does = whatIsDoneWithWhatABrokenInstallLeft(
+        quietly.folder, quietly.wasThere, files.FolderExists(quietly.folder));
+
+    if (does === "nothing") {
+        return "";
+    }
+
+    if (does === "remove") {
+        try {
+            files.DeleteFolder(withoutTheLastSlash(quietly.folder), true);
+        } catch (wouldNotGo) {
+        }
+    }
+
+    return files.FolderExists(quietly.folder) ? "there" : "removed";
 }
 
 // Whether the installer and every part of it are where the disc said, in
@@ -187,7 +214,10 @@ function lookAtTheQuietInstall() {
 
 function theQuietInstallIsOver(code) {
     var game = quietly.game;
-    var left = whatAQuietInstallLeft(game.name, isInstalled(game), code, quietly.folder);
+    var installed = isInstalled(game);
+    var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
+    var left = whatAQuietInstallLeft(
+        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft() : "");
     var now = gameAt(DISC.games, showing);
 
     quietly.running = false;
@@ -195,7 +225,7 @@ function theQuietInstallIsOver(code) {
     restoring.installing = false;
 
     // After one that broke, the next Install is GOG's own window.
-    if (aQuietInstallFailedForGood(left.installed, code)) {
+    if (aQuietInstallFailedForGood(left.installed, code, quietly.read)) {
         game.quietFailed = true;
     }
 

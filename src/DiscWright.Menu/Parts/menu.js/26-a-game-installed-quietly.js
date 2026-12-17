@@ -26,6 +26,12 @@ var QUIET_SWITCHES = "/VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART";
 // seconds on every run, so the bar waits there and the line says so.
 var QUIET_READING_ENDS_AT = 95;
 
+// How much the installer's programs have to have read before the install
+// counts as begun. Below it nothing has been unpacked: Windows' question is
+// still up, or was answered No. Measured, an installer that was refused had
+// read under 1 MB, and one that got going passed this within seconds.
+var QUIET_BEGUN_AT = 4194304;
+
 // Where games go on a machine that has never been told: where GOG's own
 // installer would put them.
 var WHERE_GAMES_GO_UNASKED = "C:" + BACKSLASH + "GOG Games";
@@ -268,7 +274,7 @@ function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) 
         return { bar: 0, says: "Starting. From a disc this can take a minute." };
     }
 
-    if (workers < 2 && read < 4194304) {
+    if (workers < 2 && read < QUIET_BEGUN_AT) {
         return { bar: 0, says: "Windows asks whether the installer may make changes. Installing starts when you say Yes." };
     }
 
@@ -292,14 +298,17 @@ function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) 
 // installers fault at the very end of every quiet install, after the game is
 // whole and registered, and leave a crash's number behind. Measured, 19 times
 // of 19, and the game was the same game. The number is good only for saying
-// why a game is not there. Inno Setup's own list: 1 could not start, 2 and 5
-// cancelled, and No to Windows' question is one of those.
-function whatAQuietInstallLeft(name, installed, code, folder) {
+// why a game is not there, and not even that alone: see below.
+//
+// read is what the installer's programs had read when it ended, and remains
+// what became of the folder after an install that broke: "removed", "there",
+// or nothing when it had put nothing anywhere.
+function whatAQuietInstallLeft(name, installed, code, folder, read, remains) {
     if (installed) {
         return { installed: true, says: name + " is installed in " + folder + ". Play starts it." };
     }
 
-    if (code === 1 || code === 2 || code === 5) {
+    if (aQuietInstallNeverBegan(code, read)) {
         return {
             installed: false,
             says: name + " was not installed, because the installer was not allowed to start or was cancelled. Install tries again."
@@ -308,15 +317,60 @@ function whatAQuietInstallLeft(name, installed, code, folder) {
 
     return {
         installed: false,
-        says: name + " was not installed. Install opens GOG's own installer, which says more."
+        says: name + " was not installed."
+            + (read >= QUIET_BEGUN_AT
+                ? " The installer stopped part way"
+                    + (remains === "removed" ? ", and what it had copied was removed."
+                        : remains === "there" ? ", and what it had copied is still in " + folder + "."
+                        : ".")
+                : "")
+            + " Install opens GOG's own installer, which says more."
     };
+}
+
+// Whether a quiet install that left no game never got going: somebody said
+// No to Windows' question, or it could not start.
+//
+// Inno Setup's number does not say so alone. Its list has 1 for could not
+// start and 2 and 5 for cancelled, and No to Windows' question is one of
+// those. But 5 is also what an install that broke leaves. Measured on 17
+// December 2026 with a megabyte of an installer's second part damaged, as a
+// scratch does: five minutes in, with 7 GB copied, it stopped without a
+// word and left 5. What it had read by then tells the two apart.
+function aQuietInstallNeverBegan(code, read) {
+    return (code === 1 || code === 2 || code === 5) && !(read >= QUIET_BEGUN_AT);
 }
 
 // Whether the next Install is GOG's own window. After a failure that was not
 // somebody saying No: the same quiet try would fail the same way and say as
 // little, and GOG's window explains itself.
-function aQuietInstallFailedForGood(installed, code) {
-    return !installed && code !== 1 && code !== 2 && code !== 5;
+function aQuietInstallFailedForGood(installed, code, read) {
+    return !installed && !aQuietInstallNeverBegan(code, read);
+}
+
+// What is done with the folder the game was going in, after a quiet install
+// that broke: "nothing" when there is none, "remove", or "leave".
+//
+// GOG's installer takes back what it did when it gives up, and does not
+// manage it: measured, the same damaged part left 184 files and 7 GB, no
+// uninstaller and no entry in Windows' list of programs, so nothing on the
+// machine would ever offer to take them away. The menu does it then, and
+// only when it saw for itself, before it started the installer, that the
+// folder was not there: then everything in it is what this install put
+// there. A folder that was there already is somebody's, whatever is in it,
+// and so is anything that is not a folder inside a drive.
+function whatIsDoneWithWhatABrokenInstallLeft(folder, wasThereBefore, isThereNow) {
+    var inside = withoutTheLastSlash(String(folder || ""));
+
+    if (!isThereNow) {
+        return "nothing";
+    }
+
+    if (wasThereBefore || !/^[A-Za-z]:\\[^\\]/.test(inside)) {
+        return "leave";
+    }
+
+    return "remove";
 }
 
 // What Exit says while a game installs, in place of leaving. An installer
