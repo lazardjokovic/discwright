@@ -1,2 +1,99 @@
-# The parts of menu.js, in the order they are joined. One file to a line.
-all-of-it.js
+# The parts of menu.js, in the order they are joined, one file to a line.
+# Above each is what it is for. The build joins them; see DiscWright.Menu.csproj.
+
+# What menu.js is and what may not be in it. Then the window's title, and how fast a
+# copy is going and how far along it is.
+01-what-this-is-the-title-and-how-fast-a-copy-goes.js
+
+# How much room a list of games has, how many whole buttons it shows, where the wheel
+# and the arrows leave it, and where a bar of the menu's own stands.
+02-the-room-a-list-has-and-its-bar.js
+
+# Which screen the menu opens on, the game a button stands for, and what to do with it.
+03-which-screen-and-what-a-button-does.js
+
+# Whether an add-on can run yet and what it says, and the order updates run in: by
+# build, then by version, 1.2 before 1.10.
+04-add-ons-and-updates-in-their-order.js
+
+# Is this game already on the machine? First, telling that two names are one game:
+# what GOG registered against what the folder was called.
+05-the-same-game-by-its-name.js
+
+# Finding the installed copy: reading GOG's keys in the registry, and where the game is.
+06-the-installed-copy-in-the-registry.js
+
+# Where the disc's top is from the menu, a path on the disc, a game's folder, and what
+# pressing a game's button or an add-on's does: install, play or run.
+07-where-a-game-is-on-the-disc-and-what-pressing-does.js
+
+# The patches of a game folded into one Update button: the chain, what the button
+# says, and the command that runs them in order.
+08-the-patches-as-one-update-button.js
+
+# A disc or a preview, why nothing runs or is checked in a preview, starting a program,
+# and whether something is there at all.
+09-starting-things-and-why-nothing-runs.js
+
+# A game's manual and extras, a disc of several games, which of the disc's own things
+# are small corner buttons, and the main menu's heading.
+10-the-manual-the-extras-and-the-small-buttons.js
+
+# A menu whose window has no frame: dragging it by its background, what counts as
+# something to press, a press on a scroll bar, and the button that opens the disc.
+11-a-window-with-no-frame.js
+
+# The keyboard: what a key does, which buttons the keys reach, the next button, and
+# Home and End.
+12-the-keyboard.js
+
+# The menu's own sounds and their loudness, and when the next picture of a moving
+# background is due.
+13-the-sounds-and-a-background-that-moves.js
+
+# How far a wheel scrolls, the way back, opening a manual or a folder, where a game is
+# copied to, and sizing the window to show all of the menu.
+14-scrolling-going-back-and-opening-things.js
+
+# Which side the list is on, the corner the disc's message takes, and where the small
+# buttons and the window's own buttons go.
+15-where-the-corner-buttons-and-the-line-go.js
+
+# A folder of game files copied off the disc to play: what there is to copy, how much
+# in all, whether it all arrived, and what to run after.
+16-copying-a-game-off-the-disc.js
+
+# How many letters a button holds, and a name too long for it running along the button
+# while the pointer is on it.
+17-a-name-too-long-for-its-button.js
+
+# Words squeezed to fit a button, an add-on's name without the game's name or its
+# version, what the add-on buttons say, and whether a game is installed.
+18-words-squeezed-and-what-an-add-ons-button-says.js
+
+# A set of discs. Reading "Disc set.txt": every file on every disc, the files cut
+# between discs, which disc this is, and what is on it.
+19-a-set-its-file-read.js
+
+# What a set's button, its bar and its lines say, opening the tray, watching the
+# installer, removing the copy, and which hard drives have room.
+20-a-set-what-it-says-while-it-installs.js
+
+# A set that several games share: a game's share of it, which discs hold it, what its
+# button and line say, and the commands that copy and join.
+21-a-set-several-games-share.js
+
+# Reading a list off the disc as UTF-8, and running a command and waiting for it
+# without freezing the page.
+22-reading-a-list-and-running-a-command.js
+
+# The engine: copying each disc's share, asking for the next disc, stopping, and
+# joining the pieces after the last one.
+23-the-engine-that-copies-a-set.js
+
+# The disc check: every file read back against checksums.sha256, and what it says.
+24-checking-the-disc-itself.js
+
+# The menu's own words changed for words somebody typed: a button renamed, a game's
+# name, the heading.
+25-the-words-somebody-chose.js
