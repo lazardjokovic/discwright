@@ -340,7 +340,69 @@ public sealed class AGameInstalledQuietly : IDisposable
     [InlineData("false", -1073740771, "true")]
     public void Only_a_failure_nobody_chose_sends_the_next_press_to_GOGs_own_window(string installed, int code, string forGood)
     {
-        Assert.Equal(forGood, Ask($"String(aQuietInstallFailedForGood({installed}, {code}))"));
+        Assert.Equal(forGood, Ask($"String(aQuietInstallFailedForGood({installed}, {code}, 600000))"));
+    }
+
+    [Theory]
+    // Measured: No to Windows' question, the installer's own program had read under 1 MB.
+    [InlineData(5, "600000", "true")]
+    [InlineData(2, "0", "true")]
+    [InlineData(1, "4194303", "true")]
+    // Measured: a damaged part, five minutes and 18 GB of reading in, left the same 5.
+    [InlineData(5, "18916592845", "false")]
+    [InlineData(5, "4194304", "false")]
+    [InlineData(2, "50000000", "false")]
+    // No number of Inno Setup's for a refusal, whatever was read.
+    [InlineData(3, "0", "false")]
+    [InlineData(-1073740771, "0", "false")]
+    // A menu that could not ask Windows what was read believes the number.
+    [InlineData(5, "undefined", "true")]
+    public void A_refusal_and_a_break_leave_the_same_number_and_what_was_read_tells_them_apart(int code, string read, string neverBegan)
+    {
+        Assert.Equal(neverBegan, Ask($"String(aQuietInstallNeverBegan({code}, {read}))"));
+        Assert.Equal(neverBegan == "true" ? "false" : "true", Ask($"String(aQuietInstallFailedForGood(false, {code}, {read}))"));
+    }
+
+    [Theory]
+    [InlineData("'removed'", "Alan Wake was not installed. The installer stopped part way, and what it had copied was removed. Install opens GOG's own installer, which says more.")]
+    [InlineData("'there'", "Alan Wake was not installed. The installer stopped part way, and what it had copied is still in Q:\\Games\\Alan Wake. Install opens GOG's own installer, which says more.")]
+    // It had put nothing anywhere yet.
+    [InlineData("''", "Alan Wake was not installed. The installer stopped part way. Install opens GOG's own installer, which says more.")]
+    [InlineData("undefined", "Alan Wake was not installed. The installer stopped part way. Install opens GOG's own installer, which says more.")]
+    public void An_install_that_broke_part_way_says_so_and_what_became_of_what_it_had_copied(string remains, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask($"whatAQuietInstallLeft('Alan Wake', false, 5, 'Q:\\\\Games\\\\Alan Wake', 18916592845, {remains}).says"));
+    }
+
+    [Fact]
+    public void A_number_that_is_no_refusal_with_nothing_read_claims_no_part_way()
+    {
+        Assert.Equal(
+            "Alan Wake was not installed. Install opens GOG's own installer, which says more.",
+            Ask("whatAQuietInstallLeft('Alan Wake', false, 3, 'Q:\\\\Games\\\\Alan Wake', 0, '').says"));
+    }
+
+    [Theory]
+    // Not there before the installer started, there now: all of it is this install's.
+    [InlineData("C:\\\\GOG Games\\\\Alan Wake", "false", "true", "remove")]
+    [InlineData("E:\\\\Alan Wake", "false", "true", "remove")]
+    [InlineData("E:\\\\Games\\\\Alan Wake\\\\", "false", "true", "remove")]
+    // It was there already: somebody's folder, whatever is in it. Saves, an older install.
+    [InlineData("C:\\\\GOG Games\\\\Alan Wake", "true", "true", "leave")]
+    // The installer made nothing, or took it all back itself.
+    [InlineData("C:\\\\GOG Games\\\\Alan Wake", "false", "false", "nothing")]
+    [InlineData("C:\\\\GOG Games\\\\Alan Wake", "true", "false", "nothing")]
+    // Never a drive, and never anything this cannot read as a folder inside one.
+    [InlineData("E:\\\\", "false", "true", "leave")]
+    [InlineData("E:", "false", "true", "leave")]
+    [InlineData("", "false", "true", "leave")]
+    [InlineData("Alan Wake", "false", "true", "leave")]
+    [InlineData("\\\\\\\\server\\\\share\\\\Alan Wake", "false", "true", "leave")]
+    public void What_a_broken_install_left_is_removed_only_from_a_folder_it_made_itself(string folder, string wasThere, string isThere, string does)
+    {
+        Assert.Equal(does, Ask($"whatIsDoneWithWhatABrokenInstallLeft('{folder}', {wasThere}, {isThere})"));
     }
 
     [Fact]
