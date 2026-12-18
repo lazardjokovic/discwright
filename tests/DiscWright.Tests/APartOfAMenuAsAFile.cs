@@ -480,6 +480,49 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     [Fact]
+    public void The_install_bar_goes_with_the_panel_and_a_whole_template_and_with_no_other_kind()
+    {
+        // It sits over the message, and the message goes with the panel.
+        const string Coloured = "var I = { panel: { left: 10, top: 20, width: 200, height: 300 }, buttons: { colour: '#102030' }, progress: { fill: '#7a5a2e', track: '#e8d9b0', height: 8, round: true } };\n";
+        const string Said = "progress:{fill:#7A5A2E,track:#E8D9B0,height:8,round:true}";
+
+        Assert.Contains(Said, Ask(Coloured + "var P = aPartToKeep(I, 'panel');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.Contains(Said, Ask(Coloured + "var P = aPartToKeep(I, 'template');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+        Assert.DoesNotContain("progress", Ask(Coloured + "var P = aPartToKeep(I, 'buttons');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+
+        // The bar alone, with nothing else arranged, is still something to keep.
+        Assert.Contains(Said, Ask("var P = aPartToKeep({ progress: { fill: '#7a5a2e', track: '#e8d9b0', height: 8, round: true } }, 'template');\n", "shown(whatAFileSays(P.text))"), StringComparison.Ordinal);
+
+        // Taken from a panel's file and from a template, and a template of the bar alone is one.
+        const string AMenuWithABar = "var M = { progress: { fill: '#111111' } }; var G = aDesignWithAPart(M, whatAFileSays(given()), 'E:\\\\p');";
+
+        Assert.Equal(
+            "{fill:#7A5A2E,track:#1A2429,height:4,round:false}",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}, "progress": {"fill": "#7a5a2e"}}""",
+                "(function () { " + AMenuWithABar + " return shown(G.design.progress); }())"));
+        Assert.Equal(
+            "{fill:#00BEC8,track:#E8D9B0,height:10,round:false}",
+            AskOfAFile(
+                """{"kind": "template", "progress": {"track": "#e8d9b0", "height": 10}}""",
+                "(function () { " + AMenuWithABar + " return String(G.refused) + shown(G.design.progress); }())").Replace("undefined", string.Empty, StringComparison.Ordinal));
+
+        // A panel that says nothing of the bar puts this menu's back as it comes.
+        Assert.Equal(
+            "null",
+            AskOfAFile(
+                """{"kind": "panel", "panel": {"left": 10, "top": 20, "width": 200, "height": 300}}""",
+                "(function () { " + AMenuWithABar + " return shown(G.design.progress); }())"));
+
+        // The buttons' file that says a bar is not listened to: this menu keeps its own.
+        Assert.Equal(
+            "{fill:#111111,track:#1A2429,height:4,round:false}",
+            AskOfAFile(
+                """{"kind": "buttons", "buttons": {"colour": "#102030"}, "progress": {"fill": "#7a5a2e"}}""",
+                "(function () { " + AMenuWithABar + " return shown(G.design.progress); }())"));
+    }
+
+    [Fact]
     public void Where_the_list_sits_goes_with_the_panel_and_with_no_other_kind()
     {
         const string AMenuWithTheListMoved = "var M = { list: { left: 5, top: 5, width: 90, height: 100 } }; var G = aDesignWithAPart(M, whatAFileSays(given()), 'E:\\\\p');";

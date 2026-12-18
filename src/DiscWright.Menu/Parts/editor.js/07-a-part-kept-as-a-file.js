@@ -133,6 +133,12 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    // The install bar sits over the message, so it goes where that goes.
+    if ((whole || says.kind === "panel") && tidy.progress) {
+        says.progress = tidy.progress;
+        some = true;
+    }
+
     if ((whole || says.kind === "buttons") && tidy.buttons) {
         says.buttons = {
             height: tidy.buttons.height,
@@ -236,6 +242,7 @@ function aDesignWithAPart(design, said, folder) {
         given.list = said.list;
         given.listOfAGame = said.listOfAGame;
         given.bar = said.bar;
+        given.progress = said.progress;
     }
 
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
@@ -305,7 +312,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress);
         now = clean;
     }
 
@@ -327,6 +334,7 @@ function aDesignWithAPart(design, said, folder) {
         now.list = clean.list;
         now.listOfAGame = clean.listOfAGame;
         now.bar = clean.bar;
+        now.progress = clean.progress;
         took = true;
     }
 

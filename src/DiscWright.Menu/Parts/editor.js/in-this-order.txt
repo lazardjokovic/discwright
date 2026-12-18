@@ -65,6 +65,10 @@
 # The list's scroll bar as a part that can be taken hold of.
 17-the-bar-a-list-scrolls-by.js
 
+# The install bar's tools, with the message's, and the bar drawn part full while the
+# message is the part chosen.
+17b-the-install-bar.js
+
 # A part chosen: the box and handles drawn round it, the turning handle, the lines it
 # shares with others, and the sentence that says what it is lined up with.
 18-choosing-a-part.js

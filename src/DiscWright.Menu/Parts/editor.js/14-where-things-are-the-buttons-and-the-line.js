@@ -300,6 +300,8 @@ function theRoomALineIsGiven(words, holds) {
 function edShowTheLineWhileItIsChosen() {
     var line = el("stillWanted");
 
+    edShowTheInstallBarWithTheLine();
+
     if (arranging.part === "line" && (line.style.display === "none" || line.innerText === "")) {
         line.innerText = edTheLinesExample();
         line.style.display = "block";

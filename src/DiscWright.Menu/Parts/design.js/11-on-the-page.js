@@ -167,7 +167,8 @@ function wearTheDesign() {
         if (rules.styleSheet) {
             rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
-                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN);
+                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
+                + theRulesTheInstallBarWears(DESIGN);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

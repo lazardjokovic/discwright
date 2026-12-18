@@ -223,6 +223,8 @@ function edDrawTools() {
                 + " It sits under the buttons, where the list gives way to it each time the disc speaks, and is empty until then: what shows here is an example."
                 + " Drag it to give it a place of its own.</div>";
         }
+
+        html += edTheInstallBarsTools(design);
     } else if (part === "exit") {
         html += "<h3>Exit</h3>";
 

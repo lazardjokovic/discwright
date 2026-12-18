@@ -122,6 +122,7 @@ function theDesignWritten(design) {
     if (tidy.list) { kept.list = tidy.list; }
     if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
     if (tidy.bar) { kept.bar = tidy.bar; }
+    if (tidy.progress) { kept.progress = tidy.progress; }
 
     // Beside the design rather than part of it: the app hands it to the
     // background's own framing, the one setting Artwork, music and extras

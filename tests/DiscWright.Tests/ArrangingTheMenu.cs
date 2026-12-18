@@ -178,6 +178,207 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
+    public void A_design_may_say_how_its_install_bar_looks_and_the_page_agrees()
+    {
+        // The owner, 18 December 2026: the progress bar "should be
+        // customizable in arrange menu".
+        MenuDesign? design = MenuDesign.Read("""{ "progress": { "fill": "#7A5A2E", "track": "#e8d9b0", "height": 8, "round": true } }""");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignProgress("#7a5a2e", "#e8d9b0", 8, true), design.Progress);
+        Assert.Contains(
+            "\"progress\":{\"fill\":\"#7a5a2e\",\"track\":\"#e8d9b0\",\"height\":8,\"round\":true}",
+            string.Concat(design.Written().Where(each => !char.IsWhiteSpace(each))),
+            StringComparison.Ordinal);
+        Assert.Equal(design, MenuDesign.Read(design.Written()));
+        Assert.Equal(
+            "{fill:#7A5A2E,track:#E8D9B0,height:8,round:true}",
+            Ask("shown(theDesignOf({ design: { progress: { fill: '#7A5A2E', track: '#e8d9b0', height: 8, round: true } } }, true).progress)"));
+        Assert.NotEqual(design, design with { Progress = new DesignProgress() });
+        Assert.NotEqual(design, design with { Progress = null });
+        Assert.NotNull(new MenuDesign(Progress: new DesignProgress()).OrNothingWhenPlain());
+
+        // A DiscWright from before it reads the design and draws the bar as
+        // it always came, so the design does not ask for the newer format.
+        Assert.Equal(1, design.TheFormatItNeeds);
+        Assert.Equal("1", Ask("theFormatADesignNeeds({ progress: { fill: '#7A5A2E', track: '#E8D9B0', height: 8, round: true } })"));
+
+        // And arranging it alone does not move the message out of its corner.
+        Assert.Equal("corner", Ask("theDesignOf({ design: { progress: { height: 8 } } }, true).lineIn"));
+    }
+
+    [Theory]
+    // Said with nothing: the bar as it always came.
+    [InlineData("{ }", "#00bec8", "#1a2429", 4)]
+    // No thinner or thicker than may be.
+    [InlineData("""{ "height": 1 }""", "#00bec8", "#1a2429", 2)]
+    [InlineData("""{ "height": 99 }""", "#00bec8", "#1a2429", 16)]
+    [InlineData("""{ "height": 16 }""", "#00bec8", "#1a2429", 16)]
+    [InlineData("""{ "height": 2 }""", "#00bec8", "#1a2429", 2)]
+    // A colour that is not one is the one it comes in, each on its own.
+    [InlineData("""{ "fill": "red", "track": "#102030" }""", "#00bec8", "#102030", 4)]
+    [InlineData("""{ "fill": "#A0B0C0", "track": "url(x)" }""", "#a0b0c0", "#1a2429", 4)]
+    public void An_install_bar_is_kept_to_what_can_be_drawn(string said, string fill, string track, int height)
+    {
+        MenuDesign? design = MenuDesign.Read("{ \"progress\": " + said + " }");
+
+        Assert.NotNull(design);
+        Assert.Equal(new DesignProgress(fill, track, height), design.Progress);
+        Assert.DoesNotContain("round", design.Written(), StringComparison.Ordinal);
+        Assert.Equal(
+            $"{fill.ToUpperInvariant()},{track.ToUpperInvariant()},{height},false",
+            Ask("(function () { var b = theDesignOf({ design: { progress: " + said + " } }, true).progress; return [b.fill, b.track, b.height, b.round].join(','); }())"));
+    }
+
+    [Fact]
+    public void A_design_that_says_nothing_of_the_install_bar_leaves_it_as_it_came()
+    {
+        MenuDesign? design = MenuDesign.Read("""{ "exit": { "left": 1, "top": 1, "width": 100 }, "progress": "yes" }""");
+
+        Assert.NotNull(design);
+        Assert.Null(design.Progress);
+        Assert.DoesNotContain("progress", design.Written(), StringComparison.Ordinal);
+        Assert.Equal("null", Ask("String(theDesignOf({ design: { exit: { left: 1, top: 1, width: 100 } } }, true).progress)"));
+        Assert.Equal("null", Ask("String(theDesignOf({ design: { progress: 'yes' } }, true).progress)"));
+        Assert.Equal(
+            "[]",
+            Ask("'[' + theRulesTheInstallBarWears(theDesignOf({ design: { exit: { left: 1, top: 1, width: 100 } } }, true)) + theRulesTheInstallBarWears(null) + ']'"));
+
+        // The page's own rules are then the only ones, in the colours it always had.
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
+
+        Assert.Contains("#restoreBar { margin-top: 18px; height: 4px; background: #1A2429; }", page, StringComparison.Ordinal);
+        Assert.Contains("#restoreBarIn { height: 4px; width: 0; background: #00BEC8; }", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_install_bar_is_drawn_in_the_colours_thickness_and_ends_the_design_says()
+    {
+        Assert.Equal(
+            "#restoreBar { height: 8px; background: #E8D9B0; font-size: 1px; overflow: hidden; } | #restoreBarIn { height: 8px; background: #7A5A2E; } |",
+            Ask("theRulesTheInstallBarWears(theDesignOf({ design: { progress: { fill: '#7a5a2e', track: '#e8d9b0', height: 8 } } }, true)).split('\\n').join(' | ')"));
+
+        // Round ends are half its thickness, an odd one rounded up.
+        Assert.Equal(
+            "#restoreBar { height: 7px; background: #1A2429; font-size: 1px; overflow: hidden; border-radius: 4px; } | #restoreBarIn { height: 7px; background: #00BEC8; border-radius: 4px; } |",
+            Ask("theRulesTheInstallBarWears(theDesignOf({ design: { progress: { height: 7, round: true } } }, true)).split('\\n').join(' | ')"));
+
+        // Neither rule says how far it is filled or whether it shows: the
+        // page's own script sets those as a game installs.
+        Assert.Equal("no", Ask("/width|display/.test(theRulesTheInstallBarWears({ progress: { fill: '#000000', track: '#FFFFFF', height: 4, round: true } })) ? 'yes' : 'no'"));
+
+        // Written with the rest of what a design draws, after them.
+        string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("+ theRulesTheBarWears(DESIGN)\n                + theRulesTheInstallBarWears(DESIGN);", script, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_is_told_of_its_install_bar()
+    {
+        string disc = await ADiscWith(new MenuDesign(Progress: new DesignProgress("#7a5a2e", "#e8d9b0", 8, true)), noFrame: true);
+        string menu = File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta"));
+
+        Assert.Contains("progress: {fill: \"#7a5a2e\", track: \"#e8d9b0\", height: 8, round: true}", menu, StringComparison.Ordinal);
+        Assert.True(File.Exists(Path.Combine(disc, "AUTORUN", "design.js")));
+
+        string square = File.ReadAllText(Path.Combine(await ADiscWith(new MenuDesign(Progress: new DesignProgress()), noFrame: true), "AUTORUN", "menu.hta"));
+
+        Assert.Contains("progress: {fill: \"#00bec8\", track: \"#1a2429\", height: 4}", square, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_install_bar_is_drawn_part_full_while_the_message_is_chosen_and_put_away_after()
+    {
+        // A menu at rest shows no bar, so there would be nothing to look at
+        // while its colours are chosen.
+        Assert.Equal(
+            "block 60% | none 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var first; arranging.part = 'line'; edShowTheLineWhileItIsChosen();"
+                + " first = things.restoreBar.style.display + ' ' + things.restoreBarIn.style.width;"
+                + " arranging.part = 'panel'; edShowTheLineWhileItIsChosen();"
+                + " return first + ' | ' + things.restoreBar.style.display + ' ' + things.restoreBarIn.style.width;"));
+
+        // Chosen again it is not started over, and once put away it is left
+        // alone: a game installing in a menu tried from here has the bar then.
+        Assert.Equal(
+            "block 61% block 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var first; arranging.part = 'line'; edShowTheLineWhileItIsChosen(); things.restoreBarIn.style.width = '61%'; edShowTheLineWhileItIsChosen();"
+                + " first = things.restoreBar.style.display + ' ' + things.restoreBarIn.style.width;"
+                + " arranging.part = 'exit'; edShowTheLineWhileItIsChosen(); things.restoreBar.style.display = 'block'; arranging.part = 'panel'; edShowTheLineWhileItIsChosen();"
+                + " return first + ' ' + things.restoreBar.style.display + ' ' + things.restoreBarIn.style.width;"));
+    }
+
+    [Fact]
+    public void The_install_bars_tools_are_with_the_messages_and_change_the_design()
+    {
+        // Untouched, the tools offer one button and the design says nothing.
+        Assert.Equal(
+            "undefined | pressed | {fill:#00BEC8,track:#1A2429,height:4,round:false}",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var before, did; edChoose('line'); before = String(theDesign().progress);"
+                + " did = pressTheButton('Colours of its own');"
+                + " return before + ' | ' + did + ' | ' + shown(theDesign().progress);"));
+
+        // A swatch, a colour typed, one that is no colour, thicker and thinner, the ends.
+        Assert.Equal(
+            "{fill:#FF0000,track:#1A2429,height:4,round:false}"
+            + " {fill:#FF0000,track:#00FF00,height:4,round:false}"
+            + " {fill:#FF0000,track:#00FF00,height:4,round:false}"
+            + " {fill:#FF0000,track:#00FF00,height:6,round:false}"
+            + " {fill:#FF0000,track:#00FF00,height:5,round:true}",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var a, b, c, d; edChoose('line'); edColour('progress.fill', '#FF0000'); a = shown(theDesign().progress);"
+                + " typed('progress.track', '#00ff00'); b = shown(theDesign().progress);"
+                + " typed('progress.fill', 'red'); typed('progress.height', '9'); c = shown(theDesign().progress);"
+                + " pressTheButton('+'); pressTheButton('+'); d = shown(theDesign().progress);"
+                + " pressTheButton('&#8211;'); pressTheButton('Round');"
+                + " return a + ' ' + b + ' ' + c + ' ' + d + ' ' + shown(theDesign().progress);"));
+
+        // No thicker or thinner than may be, however often it is pressed.
+        Assert.Equal(
+            "16 2",
+            AskOfAMenuStoodInFor("chooser", 28, "{ progress: { height: 15 } }",
+                "var most, at; edChoose('line'); for (at = 0; at < 5; at++) { edStep('progress.height', 1); } most = theDesign().progress.height;"
+                + " for (at = 0; at < 30; at++) { edStep('progress.height', -1); }"
+                + " return most + ' ' + theDesign().progress.height;"));
+
+        // Put back, the design says nothing of it again, and what is saved says so too.
+        Assert.Equal(
+            "true true pressed null false",
+            AskOfAMenuStoodInFor("chooser", 28, "{ progress: { fill: '#112233', round: true } }",
+                "var had, did; edChoose('line'); had = theDesignWritten(theDesign()).indexOf('\"progress\"') !== -1;"
+                + " did = pressTheButton('The usual bar');"
+                + " return had + ' ' + (things.edTools.innerHTML.indexOf('Colours of its own') !== -1) + ' ' + did + ' '"
+                + " + String(theDesign().progress) + ' ' + (theDesignWritten(theDesign()).indexOf('progress') !== -1);"));
+
+        // The tools are drawn under the message's, whichever way the message rests, and nowhere else.
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("        html += edTheInstallBarsTools(design);\n    } else if (part === \"exit\") {", editor, StringComparison.Ordinal);
+        Assert.Equal(2, editor.Split("edTheInstallBarsTools(").Length - 1);
+        Assert.Equal(
+            "true true false",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var inCorner, apart; edChoose('line'); inCorner = things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1;"
+                + " edDo(function (d) { d.line = { left: 40, top: 300, width: 300 }; }); apart = things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1;"
+                + " edChoose('panel');"
+                + " return inCorner + ' ' + apart + ' ' + (things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1);"));
+    }
+
+    [Fact]
+    public void What_is_saved_while_arranging_carries_the_install_bar_to_this_program()
+    {
+        string saved = AskOfAMenuStoodInFor("chooser", 28, "{}",
+            "edChoose('line'); edColour('progress.fill', '#B8743A'); edColour('progress.track', '#3A1A0E'); edStep('progress.height', 2); pressTheButton('Round');"
+            + " return theDesignWritten(theDesign());");
+
+        Assert.Equal(new DesignProgress("#b8743a", "#3a1a0e", 6, true), MenuDesign.Read(saved)!.Progress);
+    }
+
+    [Fact]
     public async Task A_disc_is_told_of_its_bar()
     {
         string disc = await ADiscWith(new MenuDesign(Bar: new DesignBar(300, 80, 240, 10, "#e8d9b0", "#7a5a2e", true)), noFrame: true);
@@ -288,7 +489,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string menu = File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN);", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)\n", script, StringComparison.Ordinal);
         Assert.Contains("    placeTheWindowsButtons();\n    theBarIsThere();", script, StringComparison.Ordinal);
         Assert.Contains("design.bar = theBarOf(given.bar);", script, StringComparison.Ordinal);
 
@@ -3538,7 +3739,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
-            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,lineIn:panel}",
+            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,progress:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still
@@ -4227,6 +4428,8 @@ public sealed class ArrangingTheMenu : IDisposable
             // The line the disc talks on, under them all and saying nothing.
             node("underAll", panel, 510, 452, 200, 50);
             node("stillWanted", panel, 510, 470, 200, 32);
+            node("restoreBar", panel, 510, 452, 200, 4);
+            node("restoreBarIn", panel, 510, 452, 0, 4);
             things.stillWanted.style.display = "none";
             things.stillWanted.innerText = "";
         }());
