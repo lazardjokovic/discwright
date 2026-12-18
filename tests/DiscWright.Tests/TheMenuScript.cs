@@ -1770,12 +1770,14 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Fact]
-    public void The_button_says_install_and_which_disc_and_nothing_about_copying()
+    public void The_button_says_install_whichever_disc_is_in_and_nothing_about_copying()
     {
         // From the person's side that is what it does. The copying is how
-        // the install works rather than what they came to do.
-        Assert.Equal("Install disc 2 of 3", Ask("restoreButtonSays({complete: false}, 2, 3, false)"));
-        Assert.Equal("Install disc 1 of 3", Ask("restoreButtonSays({complete: false}, 0, 3, false)"));
+        // the install works rather than what they came to do. And one word:
+        // it said "Install disc 2 of 3" until the owner settled it on
+        // 18 December 2026.
+        Assert.Equal("Install", Ask("restoreButtonSays({complete: false}, 2, 3, false)"));
+        Assert.Equal("Install", Ask("restoreButtonSays({complete: false}, 0, 3, false)"));
         Assert.Equal("Install", Ask("restoreButtonSays({complete: true}, 3, 3, false)"));
         Assert.Equal("Play", Ask("restoreButtonSays({complete: false}, 1, 3, true)"));
     }
@@ -1786,9 +1788,9 @@ public sealed class TheMenuScript : IDisposable
         // The owner asked what a non GOG game does. The same copy and join,
         // then the game's exe runs from the folder, so the button says what
         // it would say on one disc, with the disc number after it.
-        Assert.Equal("Copy and play disc 1 of 2", Ask("restoreButtonSays({complete: false}, 1, 2, false, 'Copy and play')"));
+        Assert.Equal("Copy and play", Ask("restoreButtonSays({complete: false}, 1, 2, false, 'Copy and play')"));
         Assert.Equal("Copy and play", Ask("restoreButtonSays({complete: true}, 2, 2, false, 'Copy and play')"));
-        Assert.Equal("Install disc 1 of 2", Ask("restoreButtonSays({complete: false}, 1, 2, false, undefined)"));
+        Assert.Equal("Install", Ask("restoreButtonSays({complete: false}, 1, 2, false, undefined)"));
     }
 
     [Fact]

@@ -226,7 +226,11 @@ public sealed class ASetInstalledQuietly : IDisposable
             + "doTheThing(); out.push(pageIs());\n"
             + "whereGo();\n"
             + "pump(function () { return restoring.wanting > 0; });\n"
-            + "out.push(now() + ' | asking ' + settling.asking);\n"
+            + "out.push(now() + ' | asking ' + settling.asking + ' | bar ' + el('restoreBar').style.display + ' ' + el('restoreBarIn').style.width);\n"
+
+            // Only the game it was begun for is drawn this way: another game's set, at work
+            // on a disc several games share, keeps its own line and bar.
+            + "(function () { var mine = asOne.game; asOne.game = { name: 'Another' }; out.push('as one for another game: ' + aSetIsBusyAsOne() + ', for this one: ' + (asOne.game = mine, aSetIsBusyAsOne())); }());\n"
             + "discTwoGoesIn();\n"
             + "pump(function () { return quietJobs.length > 0; });\n"
             + "out.push('windows ' + windows.length + ' | ' + tail(quietJobs[0]));\n"
@@ -235,35 +239,65 @@ public sealed class ASetInstalledQuietly : IDisposable
             // Another press while it installs starts nothing.
             + "doTheThing(); out.push('started ' + quietJobs.length + ' page ' + pageIs());\n"
             + "doing = { workers: 2, read: 31 }; tick(); out.push(now() + ' | ' + el('restoreBarIn').style.width);\n"
+            + "(function () { var part = new ActiveXObject('Scripting.FileSystemObject').OpenTextFile(theShare().dir + BACKSLASH + 'setup_big-1.bin'); out.push('put together: ' + part.ReadAll()); part.Close(); }());\n"
             + "installedNow = true; over = true; code = -1073740771; tick();\n"
             + "out.push(now() + ' | bar ' + el('restoreBar').style.display);\n"
-            + "out.push('remove: ' + el('removeTheCopy').style.display + ' ' + el('removeTheCopy').innerText + ' | timers ' + window.timers.length + ' alerts ' + alerts.length);\n");
+            + "out.push('remove: ' + (el('removeTheCopy').style.display || 'never shown') + ' | timers ' + window.timers.length + ' alerts ' + alerts.length + ' | as one ' + asOne.on);\n");
 
         Same(
             [
-                "Install disc 1 of 2 | Nothing is copied yet. Install copies this disc, then asks for disc 2.",
+                "Install | It comes on 2 discs. Install asks for each in turn.",
 
                 // One question, and nothing of an installer or of copying.
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\Games\\Big Game. It needs at least 47 bytes while it installs, and that drive has room. | Install | Installing accepts the game's licence, EULA.txt in its folder.",
                 // The page is done with: another game's page on this set is its own again.
-                "Install disc 1 of 2 (dead) | Put disc 2 in. This carries on by itself once it is there. | asking false",
+                // One word on the button from the press to the end, and the bar stays
+                // where the first disc left it while the second is waited for.
+                "Installing... (dead) | Put disc 2 in. Installing carries on by itself once it is there. | asking false | bar block 48%",
 
                 // Every file there: the installer is run from beside the game, saying nothing, into the folder asked about.
+                "as one for another game: false, for this one: true",
                 "windows 0 | \"<temp>\\Games\\Big Game installer\\setup_big.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /DIR=\"<temp>\\Games\\Big Game\"",
-                "Installing... (dead) | Starting. From a disc this can take a minute. | bar block",
+
+                // The discs were six tenths of the one bar, and the installing is the rest of it:
+                // the figure goes on from where it was and does not start again.
+                "Installing... (dead) | Installing Big Game. 60%. | bar block",
                 "started 1 page no page",
-                "Installing... (dead) | Installing Big Game. 47%. | 47%",
+                "Installing... (dead) | Installing Big Game. 78%. | 78%",
+                "put together: ABCDEFG",
                 "Play | Big Game is installed in <temp>\\Games\\Big Game. Play starts it. | bar none",
 
-                // And what was copied off the discs is offered back, as after any set.
-                "remove: block Remove the copy, 20 bytes | timers 0 alerts 0",
+                // And what was copied off the discs is gone by itself: it was the means.
+                // And it is over: whatever this set does next is not drawn as this install.
+                "remove: never shown | timers 0 alerts 0 | as one false",
             ],
             went);
 
-        string copy = Path.Combine(_games, "Big Game installer");
+        Assert.False(Directory.Exists(Path.Combine(_games, "Big Game installer")), "the installer's copy is removed once the game is installed");
+    }
 
-        Assert.Equal("ABCDEFG", File.ReadAllText(Path.Combine(copy, "setup_big-1.bin")));
-        Assert.Equal("the installer", File.ReadAllText(Path.Combine(copy, "setup_big.exe")));
+    [Fact]
+    public void A_copy_that_will_not_be_removed_is_offered_on_its_button_as_it_always_was()
+    {
+        string[] went = OnThePage(
+            "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return quietJobs.length > 0; });\n"
+
+            // Something has a file of the copy open, as a virus scanner might.
+            + "var held = new ActiveXObject('Scripting.FileSystemObject').OpenTextFile(theShare().dir + BACKSLASH + 'setup_big-1.bin');\n"
+            + "installedNow = true; over = true; code = -1073740771; tick();\n"
+            + "out.push(now());\n"
+            + "out.push('remove: ' + el('removeTheCopy').style.display + ' ' + el('removeTheCopy').innerText + ' | alerts ' + alerts.length);\n"
+            + "held.Close();\n");
+
+        Same(
+            [
+                "Play | Big Game is installed in <temp>\\Games\\Big Game. Play starts it.",
+                "remove: block Remove the copy, 20 bytes | alerts 0",
+            ],
+            went);
     }
 
     [Fact]
@@ -291,7 +325,7 @@ public sealed class ASetInstalledQuietly : IDisposable
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\Elsewhere\\Big Game. It needs at least 47 bytes while it installs, and that drive has room. | Install | Installing accepts the game's licence, EULA.txt in its folder.",
                 "Where should Big Game go? A folder named Big Game is made inside the one you pick.",
                 "<temp>\\Elsewhere\\Big Game installer",
-                "no page | Install disc 1 of 2 | Nothing is copied yet. Install copies this disc, then asks for disc 2. | timers 0 | asking false",
+                "no page | Install | It comes on 2 discs. Install asks for each in turn. | timers 0 | asking false",
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\Elsewhere\\Big Game. It needs at least 47 bytes while it installs, and that drive has room. | Install | Installing accepts the game's licence, EULA.txt in its folder.",
             ],
             went);

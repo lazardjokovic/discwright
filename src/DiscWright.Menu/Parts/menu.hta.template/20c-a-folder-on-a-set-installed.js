@@ -55,6 +55,7 @@ function setFolderGo() {
 
     gatheringAFolder.asking = false;
     theShare().asked = true;
+    aSetGoesAsOne(gameAt(DISC.games, showing), false);
     hideWhere();
     restoreGo();
 }
@@ -96,6 +97,7 @@ function aSetsFolderIsInstalledNow(game, dir) {
     could = writeAFolderGameDown(written);
 
     theSetStops();
+    aSetIsDoneAsOne();
     showTheSet(game);
     sayUnderneath(whatAFolderInstallLeft(game.name, folder, 0, "", false, written.exe, "", could).says);
 

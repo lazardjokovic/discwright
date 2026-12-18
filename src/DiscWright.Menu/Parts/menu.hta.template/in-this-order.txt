@@ -93,6 +93,10 @@
 # goes, and the game written down once every file is copied.
 20c-a-folder-on-a-set-installed.js
 
+# A game on several discs installed as one thing, the page's part: the one bar kept
+# from the first disc to the end of the install, and the copy removed afterwards.
+20d-a-set-installed-as-one.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js

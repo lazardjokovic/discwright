@@ -1,0 +1,126 @@
+
+// ===========================================================================
+// A game on several discs, installed as one thing.
+//
+// The owner, on 18 December 2026, after seeing a set installed: the button
+// said "Install disc 1 of 2", the bar filled and emptied once for every disc
+// and once more for the installer, and the line talked of copying files. His
+// rule: a game on several discs says "Install", and there is ONE bar for all
+// of it, the discs being copied and then the installing, which only the last
+// disc sets going. And the copy the installer was put together in is removed
+// by itself once the game is installed, since it was only ever the means.
+//
+// What is here decides and says. The page's part is in menu.hta.template
+// under the same name.
+
+// How much of the one bar the copying off the discs is, out of a hundred,
+// for a game that has an installer to run afterwards. Reading the discs is
+// the slow part: a CD gives a megabyte or so a second, and the installer
+// then reads the same bytes back off the hard drive many times faster.
+var A_SETS_COPYING_IS = 60;
+
+// How far a set is, out of a hundred, never 100 and never behind was.
+//
+// copied of all is what has come off the discs in bytes. installing says
+// the installer is running, and installPercent is how far that is, below
+// zero when nobody can tell. A folder of game files has no installer, and
+// its copying is the whole of the bar.
+function howFarASetIs(copied, all, installing, installPercent, hasAnInstaller, was) {
+    var copying = hasAnInstaller ? A_SETS_COPYING_IS : 100;
+    var far;
+
+    if (installing) {
+        far = copying + (installPercent > 0 ? Math.floor(((100 - copying) * Math.min(100, installPercent)) / 100) : 0);
+    } else {
+        far = all > 0 ? Math.floor((copying * Math.max(0, Math.min(copied, all))) / all) : 0;
+    }
+
+    if (far > 99) {
+        far = 99;
+    }
+
+    return was > far ? was : far;
+}
+
+// How much of a set has come off its discs, in bytes, as {read, all}.
+//
+// By the bytes and not by how many files: a game's files are of every size,
+// and two small ones of three are not two thirds of anything. A piece whose
+// finished file is whole counts, since it was used and deleted. sizeOf
+// answers a path with the file's size, or less than nothing when it is not
+// there, as it does for setScan.
+function howMuchOfASetIsHere(rows, joins, sizeOf) {
+    var joined = {};
+    var read = 0;
+    var all = 0;
+    var i, k;
+
+    for (i = 0; i < joins.length; i++) {
+        if (sizeOf(joins[i].path) === joins[i].bytes) {
+            for (k = 0; k < joins[i].pieces.length; k++) {
+                joined[joins[i].pieces[k]] = true;
+            }
+        }
+    }
+
+    for (i = 0; i < rows.length; i++) {
+        all += rows[i].bytes;
+
+        if (joined[rows[i].path] || sizeOf(rows[i].path) === rows[i].bytes) {
+            read += rows[i].bytes;
+        }
+    }
+
+    return { read: read, all: all };
+}
+
+// The line under the bar while the discs are read. One thing is going on as
+// far as anybody at the screen is concerned, and it is the installing.
+function whatASetSaysAsOne(name, percent, wanting) {
+    if (wanting) {
+        return "Put disc " + wanting + " in. Installing carries on by itself once it is there.";
+    }
+
+    return "Installing " + name + ". " + percent + "%.";
+}
+
+// The line under the bar once the installer runs, from what a quiet install
+// says of itself (now, whatAQuietInstallSays's answer). Windows' question
+// and "Nearly done" are said as they are. The figure is the whole bar's and
+// not the installer's own, which would start again from nothing.
+function whatASetsQuietInstallSays(name, now, percent, timeLeft) {
+    var says = String(now && now.says || "");
+
+    if (says.indexOf("Windows asks") === 0 || says.indexOf("Nearly done") >= 0) {
+        return says;
+    }
+
+    return "Installing " + name + ". " + percent + "%." + (now && now.bar > 0 && timeLeft ? " " + timeLeft : "");
+}
+
+// The line under the button before anything is pressed. Nothing of copying:
+// what somebody needs to know is that discs will be asked for.
+function whatASetSaysBeforeAsOne(scan, discs) {
+    if (!scan || !scan.total) {
+        return "This disc says it is part of a set, but its list of files is missing.";
+    }
+
+    if (scan.complete || (scan.pending && scan.ok === scan.total)) {
+        return "Every disc has been read. Install finishes it.";
+    }
+
+    if (scan.ok > 0) {
+        return "Part of it has been read off the discs already. Install carries on from there.";
+    }
+
+    return "It comes on " + discs + " discs. Install asks for each in turn.";
+}
+
+// Whether the copy an installer was put together in is removed without
+// anybody pressing anything: after a good install, when it was asked about
+// in this window, and only a folder the menu may remove at all. After an
+// install that failed it stays, so that trying again does not mean feeding
+// every disc in a second time.
+function aSetsCopyIsRemovedByItself(installed, askedHere, mayRemove) {
+    return installed === true && !!askedHere && !!mayRemove;
+}

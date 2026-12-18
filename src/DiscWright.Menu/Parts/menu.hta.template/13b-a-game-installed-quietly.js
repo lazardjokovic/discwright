@@ -185,6 +185,9 @@ function drawAQuietInstall(now) {
     var bar = document.getElementById("restoreBar");
     var filled = document.getElementById("restoreBarIn");
 
+    // On a set this is the end of one bar that began with the first disc.
+    now = aSetsQuietInstallAsOne(now);
+
     bar.style.display = "block";
     filled.style.width = (now.bar < 0 ? 100 : Math.max(0, Math.min(100, now.bar))) + "%";
     filled.style.filter = now.bar < 0 ? "alpha(opacity=40)" : "";
@@ -209,9 +212,10 @@ function lookAtTheQuietInstall() {
     quietly.samples.push({ at: (new Date()).getTime(), read: quietly.read });
     quietly.percent = howFarAQuietInstallIs(quietly.read, bytes, reads, quietly.percent);
 
+    quietly.timeLeft = howLongAQuietInstallHasLeft(quietly.samples, bytes, reads);
     now = whatAQuietInstallSays(
         quietly.game.name, doing.workers, quietly.read, quietly.percent, aQuietInstallHasStalled(quietly.samples),
-        howLongAQuietInstallHasLeft(quietly.samples, bytes, reads));
+        quietly.timeLeft);
     quietly.percent = howFarAQuietInstallIsKept(quietly.percent, now);
     drawAQuietInstall(now);
     window.setTimeout(lookAtTheQuietInstall, 1000);
@@ -228,6 +232,7 @@ function theQuietInstallIsOver(code) {
     quietly.running = false;
     restoring.busy = false;
     restoring.installing = false;
+    aSetIsDoneAsOne();
 
     // After one that broke, the next Install is GOG's own window.
     if (aQuietInstallFailedForGood(left.installed, code, quietly.read)) {
@@ -250,9 +255,10 @@ function theQuietInstallIsOver(code) {
     sayUnderneath(left.says);
     fitTheAddOns();
 
-    // On a set, what was copied off the discs to install it from is offered
-    // back, as it is after an installer with a window of its own.
+    // On a set, what was copied off the discs to install it from is removed
+    // by itself once the game is installed, and offered back when it is not
+    // removed.
     if (now === game) {
-        offerTheCopyThatIsThere(game);
+        theSetsCopyAfterAQuietInstall(game, left.installed);
     }
 }
