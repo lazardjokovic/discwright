@@ -179,12 +179,13 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Fact]
-    public void Says_copy_and_play_for_a_game_that_has_nothing_to_install()
+    public void Says_install_for_a_game_that_is_a_folder_of_files_too()
     {
         // A game run off a disc cannot save: the disc is read only, and the
         // first time it tries to write a save it either fails or silently
-        // writes nowhere.
-        Assert.Equal("Copy and play", Ask("whatToDoWith({name: 'x', runs: '', plays: 'Game.exe'})"));
+        // writes nowhere. So the menu puts it on the machine, and that is
+        // installing it: it said "Copy and play" until 17 December 2026.
+        Assert.Equal("Install", Ask("whatToDoWith({name: 'x', runs: '', plays: 'Game.exe'})"));
     }
 
     [Fact]
@@ -200,9 +201,27 @@ public sealed class TheMenuScript : IDisposable
         // it was never going to run, and the two halves of the program
         // disagreed about the same disc. Watched on a real disc, 2026-11-05,
         // case 7 part 3: copied, nothing started, button had said play.
-        Assert.Equal("Copy and open", Ask("whatToDoWith({name: 'x', runs: '', plays: ''})"));
-        Assert.Equal("Copy and open", Ask("whatToDoWith({name: 'x', runs: ''})"));
-        Assert.Equal("Copy and open", Ask("whatToDoWith({name: 'x'})"));
+        //
+        // It is installed like any other now, and what it says once it is on
+        // the machine is Open, by what is on the machine.
+        Assert.Equal("Install", Ask("whatToDoWith({name: 'x', runs: '', plays: ''})"));
+        Assert.Equal("Install", Ask("whatToDoWith({name: 'x', runs: ''})"));
+        Assert.Equal("Install", Ask("whatToDoWith({name: 'x'})"));
+        Assert.Equal("Open", Ask("whatToDoWith({name: 'x', runs: '', plays: ''}, 'opens')"));
+        Assert.Equal("Open", Ask("whatToDoWith({name: 'x'}, 'opens')"));
+    }
+
+    [Theory]
+    [InlineData("null", "Install")]
+    [InlineData("{ exe: 'C:/Games/x/x.exe', dir: 'C:/Games/x' }", "Play")]
+    // On the machine with nothing to start it: a folder of files nobody
+    // picked a program out of.
+    [InlineData("{ exe: '', dir: 'C:/Games/x' }", "Open")]
+    public void The_button_says_what_can_be_done_with_what_is_on_the_machine(string where, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask("(function () { whereTheGameIs = function () { return " + where + "; }; return whatTheBigButtonSays({ name: 'x', runs: '', plays: 'x.exe' }); }())"));
     }
 
     [Fact]
@@ -583,10 +602,10 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Fact]
-    public void Still_says_copy_and_play_for_a_game_with_no_installer()
+    public void Says_install_for_a_game_with_no_installer_that_is_not_on_the_machine()
     {
         Assert.Equal(
-            "Copy and play",
+            "Install",
             Ask("whatToDoWith({ name: 'A Game', runs: '', plays: 'A Game.exe' }, false)"));
     }
 
@@ -1090,17 +1109,6 @@ public sealed class TheMenuScript : IDisposable
 
     // ------------------------------------------------- copying it off the disc
 
-    [Fact]
-    public void Offers_somewhere_under_the_person_s_own_profile()
-    {
-        // A game copied somewhere they cannot write to half copies and stops,
-        // and a game that cannot write cannot save, which is the whole reason
-        // it is coming off the disc.
-        Assert.Equal(
-            @"C:\Users\somebody\Games\Arcanum",
-            Ask(@"whereToCopyTo('C:\\Users\\somebody', 'Arcanum')"));
-    }
-
     [Theory]
     [InlineData("Half-Life: Opposing Force", "Half-Life  Opposing Force")]
     [InlineData("What/Who?", "What Who")]
@@ -1112,7 +1120,7 @@ public sealed class TheMenuScript : IDisposable
         // is legal in a string and not in a folder.
         Assert.Equal(
             @"C:\Users\somebody\Games" + ((char)92) + expected,
-            Ask(@"whereToCopyTo('C:\\Users\\somebody', '" + name + "')"));
+            Ask(@"whereAGameGoes('C:\\Users\\somebody\\Games', '" + name + "')"));
     }
 
     [Theory]
@@ -2292,82 +2300,6 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(
             "20",
             Ask("restoreBarPercent({done: 200, all: 1000, startedAt: 0, rate: 100}, 3000)"));
-    }
-    [Fact]
-    public void Opens_the_folder_when_nothing_was_picked_to_start_the_game()
-    {
-        // CASE 7 PART 3, AND THE REASON THIS IS A FUNCTION. The disc holds two
-        // things that could be the game and the question of which one starts it
-        // was cancelled when the disc was built, so the menu copies the folder
-        // and opens it and runs nothing.
-        //
-        // It was judged by hand on a real disc on 2026-11-05 and only two
-        // thirds of it could be judged: the copy was whole and nothing had
-        // started, and whether Explorer ever opened could not be established
-        // afterwards, because a window that has been closed leaves nothing
-        // behind. All of this lived in the page then, where no test could ask
-        // it anything. Now it can be asked directly.
-        const string game = "{ name: 'Two Of Them', runs: '', plays: '' }";
-
-        Assert.Equal("open", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games\\\\Two', 0, 0, null).act"));
-        Assert.Equal("C:\\Games\\Two", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games\\\\Two', 0, 0, null).what"));
-    }
-
-    [Fact]
-    public void Runs_the_one_that_was_picked_and_nothing_else()
-    {
-        // Case 7 part 2: two things that could be the game, one of them chosen
-        // when the disc was built, so that one runs and the other is copied and
-        // left alone.
-        const string game = "{ name: 'Two Of Them', runs: '', plays: 'TheGame.exe' }";
-
-        Assert.Equal("run", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games\\\\Two', 0, 0, null).act"));
-        Assert.Equal(
-            "C:\\Games\\Two\\TheGame.exe",
-            Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games\\\\Two', 0, 0, null).what"));
-    }
-
-    [Fact]
-    public void Starts_nothing_on_top_of_a_copy_that_is_not_whole()
-    {
-        // A half copied game that runs is worse than one that does not: it
-        // fails somewhere later and nobody connects it to the disc.
-        const string game = "{ name: 'A Game', runs: '', plays: 'TheGame.exe' }";
-
-        Assert.Equal(
-            "stop",
-            Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 0, 0, 'data\\\\things.pak').act"));
-        Assert.Contains(
-            "starting with data",
-            Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 0, 0, 'data\\\\things.pak').say"),
-            StringComparison.Ordinal);
-
-        // And the same when robocopy was the one that said no.
-        Assert.Equal("stop", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 2, 0, null).act"));
-        Assert.Contains(
-            "2 of the files would not copy",
-            Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 2, 0, null).say"),
-            StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Says_so_when_the_copy_is_still_read_only_rather_than_letting_saves_fail_later()
-    {
-        // The attribute is cleared per file, and a file that would not give it
-        // up is said out loud. A game that runs and then cannot save is a fault
-        // nobody would connect to a disc they copied an hour earlier.
-        const string game = "{ name: 'A Game', runs: '', plays: 'TheGame.exe' }";
-        string said = Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 0, 3, null).say");
-
-        Assert.Contains("3 of the copied files are still read-only", said, StringComparison.Ordinal);
-        Assert.Contains("may not be able to save", said, StringComparison.Ordinal);
-
-        // It is a warning and not a refusal: the game is there and it still runs.
-        Assert.Equal("run", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 0, 3, null).act"));
-
-        // And nothing is said when every file gave it up, which is the
-        // ordinary case and must not raise a dialog.
-        Assert.Equal("null", Ask("whatToDoAfterACopy(" + game + ", 'C:\\\\Games', 0, 0, null).say"));
     }
     [Fact]
     public void Leaves_the_pieces_alone_when_one_of_them_is_still_missing()

@@ -45,13 +45,16 @@
 # One game's screen: Install or Play, and its add-ons fitted under it.
 12-a-games-screen-and-its-add-ons.js
 
-# What pressing a game's button does, and a folder of game files copied off the disc
-# to play: asking where, the bar, and the end of the copy.
+# What pressing a game's button does.
 13-pressing-a-games-button-and-copying-a-game.js
 
 # A game installed quietly, the page's part: the page that asks where it goes, the
 # bar and the line while it installs, and what is shown when it is over.
 13b-a-game-installed-quietly.js
+
+# A folder of game files installed, the page's part: the same page asking where it
+# goes, the bar while it is copied, and what is shown when it is over.
+13c-a-folder-of-files-installed.js
 
 # Opening a game's manual and extras, and the disc's own.
 14-the-manual-and-the-extras.js

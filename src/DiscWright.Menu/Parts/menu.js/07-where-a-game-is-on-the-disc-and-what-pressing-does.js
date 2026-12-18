@@ -116,6 +116,12 @@ function whatPressingItDoes(game, where, discFolder) {
     // Already on the machine. Play what is installed, from where it is
     // installed, and do not offer to install over the top of a save game.
     if (where) {
+        // A folder of files nobody picked a program out of: installed, and
+        // its folder is what there is to open.
+        if (!where.exe) {
+            return { act: "open", run: where.dir, from: "" };
+        }
+
         return { act: "play", run: where.exe, from: where.from || where.dir, args: where.args || "" };
     }
 
@@ -127,10 +133,10 @@ function whatPressingItDoes(game, where, discFolder) {
         };
     }
 
-    // Nothing to install, so it gets copied off the disc and played from
-    // where it landed. A game run from the disc cannot save: the disc is read
-    // only, and the first time it tries to write a save it either fails or
-    // silently writes nowhere.
+    // Nothing on the disc to install it, so the menu installs it: copied
+    // off the disc to where the page says. A game run from the disc cannot
+    // save: the disc is read only, and the first time it tries to write a
+    // save it either fails or silently writes nowhere.
     return { act: "copy", run: theGamesFolder(discFolder, game.folder), from: "" };
 }
 

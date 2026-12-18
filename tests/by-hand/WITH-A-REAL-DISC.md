@@ -182,7 +182,7 @@ proves the game starts.
 
 1. Burn `fixtures\files-one-to-run`. Nothing is asked when it goes on.
 
-**Expect on the disc:** **Copy and play** copies the folder and **runs it**.
+**Expect on the disc:** **Install** asks where it goes and copies the folder there with a bar, and then **Play** runs it.
 
 2. Burn `fixtures\files-two-to-run`. **You are asked which file starts it.**
 

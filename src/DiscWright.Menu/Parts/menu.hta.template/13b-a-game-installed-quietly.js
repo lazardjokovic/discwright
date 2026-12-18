@@ -44,12 +44,17 @@ function askWhereAGameGoes(game, run) {
 
 function showWhereAGameGoes() {
     var is = whatTheDriveOfAFolderIs(quietly.folder);
-    var page = aQuietInstallPageSays(
-        quietly.game.name, quietly.folder, Number(quietly.game.needs) || 0, Number(quietly.game.bytes) || 0, is.free,
-        whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready));
 
-    document.getElementById("whereName").innerText = quietly.game.name;
-    document.getElementById("whereName").style.textTransform = asItWasTyped(aGamesNameWasTyped(quietly.game));
+    drawWhereAGameGoes(quietly.game, aQuietInstallPageSays(
+        quietly.game.name, quietly.folder, Number(quietly.game.needs) || 0, Number(quietly.game.bytes) || 0, is.free,
+        whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready)));
+}
+
+// Draws the page that asks where a game goes, for a game installed quietly
+// and for a folder of files alike: page is {headline, says, go, note, short}.
+function drawWhereAGameGoes(game, page) {
+    document.getElementById("whereName").innerText = game.name;
+    document.getElementById("whereName").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));
     document.getElementById("whereHeadline").innerText = page.headline;
     document.getElementById("whereSays").innerText = page.says;
     document.getElementById("whereGo").innerText = page.go;
@@ -144,11 +149,11 @@ function installItQuietly() {
 
 // Takes away what an install that broke had copied, when the menu may, and
 // answers what became of it: "removed", "there", or nothing when there was
-// nothing.
-function removeWhatABrokenInstallLeft() {
+// nothing. folder is where the game was going, and wasThere whether that
+// folder was there before anything was started.
+function removeWhatABrokenInstallLeft(folder, wasThere) {
     var files = new ActiveXObject("Scripting.FileSystemObject");
-    var does = whatIsDoneWithWhatABrokenInstallLeft(
-        quietly.folder, quietly.wasThere, files.FolderExists(quietly.folder));
+    var does = whatIsDoneWithWhatABrokenInstallLeft(folder, wasThere, files.FolderExists(folder));
 
     if (does === "nothing") {
         return "";
@@ -156,12 +161,12 @@ function removeWhatABrokenInstallLeft() {
 
     if (does === "remove") {
         try {
-            files.DeleteFolder(withoutTheLastSlash(quietly.folder), true);
+            files.DeleteFolder(withoutTheLastSlash(folder), true);
         } catch (wouldNotGo) {
         }
     }
 
-    return files.FolderExists(quietly.folder) ? "there" : "removed";
+    return files.FolderExists(folder) ? "there" : "removed";
 }
 
 // Whether the installer and every part of it are where the disc said, in
@@ -214,7 +219,7 @@ function theQuietInstallIsOver(code) {
     var installed = isInstalled(game);
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var left = whatAQuietInstallLeft(
-        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft() : "");
+        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere) : "");
     var now = gameAt(DISC.games, showing);
 
     quietly.running = false;
@@ -232,7 +237,7 @@ function theQuietInstallIsOver(code) {
     if (SET) {
         showTheSet(now);
     } else {
-        sayOnTheBigButton(whatToDoWith(now, isInstalled(now)));
+        sayOnTheBigButton(whatTheBigButtonSays(now));
         document.getElementById("doIt").parentNode.className = "btn next";
     }
 

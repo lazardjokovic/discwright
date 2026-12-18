@@ -11,52 +11,6 @@ function whatToRunAfterCopying(game, destination) {
     return onTheDisc(destination, game.plays);
 }
 
-// What to do once a game has finished copying.
-//
-// THE DECISION IS HERE AND THE PAGE ONLY ACTS ON IT. All of this used to be
-// written out in the page, where no test could reach it, and the cost showed
-// the first time it was judged: part 3 of case 7 says the menu copies the
-// folder and opens it, and after the press there was nothing left to look at.
-// The copy was there and nothing had started, which is two thirds of an
-// answer, and whether Explorer ever opened could not be established at all.
-// A decision that can be asked the question directly can be judged.
-//
-// Returns {act, what, say}. act is "stop" when the copy is not whole, "run"
-// when the disc knows what starts the game, and "open" when it does not, which
-// is the ordinary answer for a folder nobody picked a launcher out of. say is
-// a warning to show first, or nothing.
-function whatToDoAfterACopy(game, where, bad, stuck, missing) {
-    var plays;
-
-    // Not whole, so nothing is started on top of it. A half copied game that
-    // runs is worse than one that does not: it fails somewhere later and
-    // nobody connects it to the disc.
-    if (bad > 0 || missing) {
-        return {
-            act: "stop",
-            what: where,
-            say: (missing
-                ? "Some of it did not arrive, starting with " + missing + "."
-                : bad + " of the files would not copy.")
-                + "\n\nIt is in " + where + "."
-        };
-    }
-
-    plays = whatToRunAfterCopying(game, where);
-
-    return {
-        act: plays ? "run" : "open",
-        what: plays || where,
-
-        // Said rather than swallowed. A game whose files are still read-only
-        // runs and then cannot save, and that is a fault nobody would connect
-        // to a disc they copied an hour earlier.
-        say: stuck > 0
-            ? stuck + " of the copied files are still read-only, so the game may not be able to save."
-                + "\n\nRight click the folder, Properties, and clear Read-only: " + where
-            : null
-    };
-}
 // Everything that has to be copied, as a flat list with sizes.
 //
 // Gathered before anything is copied, because the bar needs to know the whole

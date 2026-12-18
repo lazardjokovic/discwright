@@ -1710,7 +1710,7 @@ public partial class MainWindow : Window
             this,
             $"Which file starts {game.Name}?",
             "Nothing is guessed here. A disc whose only button runs the wrong file is worse than one that "
-                + "copies the folder and opens it, which is what this does if you would rather not say.",
+                + "installs the folder and opens it, which is what this does if you would rather not say.",
             game.LauncherCandidates,
             file => file.RelativePath) is ListedFile chosen
             ? game with { LauncherCandidates = [chosen] }
