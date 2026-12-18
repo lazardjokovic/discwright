@@ -195,6 +195,7 @@ function lookAtTheQuietInstall() {
     var doing = whatAQuietInstallerIsDoing(quietly.exe);
     var bytes = Number(quietly.game.bytes) || 0;
     var reads = Number(quietly.game.reads) || 0;
+    var now;
 
     if (jobIsDone(quietly.job)) {
         theQuietInstallIsOver(jobCode(quietly.job));
@@ -208,9 +209,11 @@ function lookAtTheQuietInstall() {
     quietly.samples.push({ at: (new Date()).getTime(), read: quietly.read });
     quietly.percent = howFarAQuietInstallIs(quietly.read, bytes, reads, quietly.percent);
 
-    drawAQuietInstall(whatAQuietInstallSays(
+    now = whatAQuietInstallSays(
         quietly.game.name, doing.workers, quietly.read, quietly.percent, aQuietInstallHasStalled(quietly.samples),
-        howLongAQuietInstallHasLeft(quietly.samples, bytes, reads)));
+        howLongAQuietInstallHasLeft(quietly.samples, bytes, reads));
+    quietly.percent = howFarAQuietInstallIsKept(quietly.percent, now);
+    drawAQuietInstall(now);
     window.setTimeout(lookAtTheQuietInstall, 1000);
 }
 

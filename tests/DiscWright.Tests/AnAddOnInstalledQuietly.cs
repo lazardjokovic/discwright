@@ -196,6 +196,29 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void Nearly_done_once_said_is_not_taken_back_when_the_installer_reads_on()
+    {
+        // Seen on a real set on 18 December 2026: five seconds without
+        // reading at 91%, "Nearly done", and then "92%" again.
+        string[] went = OnThePage(
+            "showGame(0); runTheAddOn(0);\n"
+            + "out.push(look(2, 3464324654));\n"
+            + "for (var n = 0; n < 6; n++) { look(2, 3464324654); }\n"
+            + "out.push(now());\n"
+            + "out.push(look(2, 3500000000));\n"
+            + "out.push(look(2, 3550000000));\n");
+
+        Assert.Equal(
+            [
+                "Play (dead) | 3 of 3 dead | 91% | Installing The Two Colonels. 91%.",
+                "Play (dead) | 3 of 3 dead | 95% | Installing The Two Colonels. Nearly done.",
+                "Play (dead) | 3 of 3 dead | 95% | Installing The Two Colonels. Nearly done.",
+                "Play (dead) | 3 of 3 dead | 95% | Installing The Two Colonels. Nearly done.",
+            ],
+            went);
+    }
+
+    [Fact]
     public void One_that_breaks_is_said_so_and_its_button_opens_GOGs_own_window_the_next_time()
     {
         string[] went = OnThePage(

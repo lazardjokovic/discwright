@@ -65,6 +65,7 @@ function lookAtTheQuietAddOn() {
     var doing = whatAQuietInstallerIsDoing(addOnQuietly.exe);
     var bytes = Number(addOnQuietly.addOn.bytes) || 0;
     var reads = Number(addOnQuietly.addOn.reads) || 0;
+    var now;
 
     if (jobIsDone(addOnQuietly.job)) {
         theQuietAddOnIsOver(jobCode(addOnQuietly.job));
@@ -78,10 +79,12 @@ function lookAtTheQuietAddOn() {
     addOnQuietly.samples.push({ at: (new Date()).getTime(), read: addOnQuietly.read });
     addOnQuietly.percent = howFarAQuietInstallIs(addOnQuietly.read, bytes, reads, addOnQuietly.percent);
 
-    drawAQuietInstall(whatAQuietInstallSays(
+    now = whatAQuietInstallSays(
         addOnQuietly.name, doing.workers, addOnQuietly.read, addOnQuietly.percent,
         aQuietInstallHasStalled(addOnQuietly.samples),
-        howLongAQuietInstallHasLeft(addOnQuietly.samples, bytes, reads)));
+        howLongAQuietInstallHasLeft(addOnQuietly.samples, bytes, reads));
+    addOnQuietly.percent = howFarAQuietInstallIsKept(addOnQuietly.percent, now);
+    drawAQuietInstall(now);
     window.setTimeout(lookAtTheQuietAddOn, 1000);
 }
 
