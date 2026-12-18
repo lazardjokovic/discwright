@@ -2,6 +2,13 @@
 // a set copies anything, the way an installer always asked. Its words are
 // installPageSays in menu.js; this draws them and takes the answer.
 function showWhere() {
+    // A game installed quietly is asked where the game goes, and nothing
+    // about its installer: see "A set installed quietly".
+    if (aSetIsInstalledQuietly()) {
+        showWhereASetsGameGoes();
+        return;
+    }
+
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var dir = theRestoreFolder();
     var free = -1;
@@ -62,6 +69,12 @@ function whereGo() {
         return;
     }
 
+    // And where a game on a set goes, when it is installed quietly.
+    if (settling.asking) {
+        setQuietGo();
+        return;
+    }
+
     if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
         return;
     }
@@ -87,6 +100,11 @@ function whereChange() {
         return;
     }
 
+    if (settling.asking) {
+        setQuietChange();
+        return;
+    }
+
     picked = pickAFolder("Where should the " + theNameOnTheSet() + " installer go?");
 
     if (!picked) {
@@ -106,6 +124,11 @@ function whereCancel() {
 
     if (putting.asking) {
         folderCancel();
+        return;
+    }
+
+    if (settling.asking) {
+        setQuietCancel();
         return;
     }
 

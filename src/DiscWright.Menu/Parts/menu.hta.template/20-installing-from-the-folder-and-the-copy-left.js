@@ -33,6 +33,12 @@ function installFromTheFolder() {
         return;
     }
 
+    // A game installed quietly is installed from here with the bar, and no
+    // window of its installer's is opened.
+    if (installASetsGameQuietly(game, run)) {
+        return;
+    }
+
     // Said first, and drawn, before the start that can hold the window: see
     // startingTheInstallerSays in menu.js.
     restoring.busy = true;

@@ -246,4 +246,10 @@ function theQuietInstallIsOver(code) {
     showAddOnsOf(now);
     sayUnderneath(left.says);
     fitTheAddOns();
+
+    // On a set, what was copied off the discs to install it from is offered
+    // back, as it is after an installer with a window of its own.
+    if (now === game) {
+        offerTheCopyThatIsThere(game);
+    }
 }
