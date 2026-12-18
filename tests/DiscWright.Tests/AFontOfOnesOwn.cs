@@ -720,7 +720,7 @@ public sealed class AFontOfOnesOwn : IDisposable
         // And what reads pictures beside it, since 2.0.7: see AMovingBackground.
         // A disc's is handed what reads the front of an installer too: see
         // TellingAnInstallersKind.
-        Assert.Contains("new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile)", builder, StringComparison.Ordinal);
+        Assert.Contains("new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile, aPieceOfAFile: APieceOfAFile)", builder, StringComparison.Ordinal);
         Assert.Contains(
             "new WriteTheMenuStep(forADisc: false, playsMusic: theFirst, fonts: fonts, pictures: pictures, toArrange: toArrange)",
             preview,

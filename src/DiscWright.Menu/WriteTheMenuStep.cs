@@ -41,7 +41,8 @@ namespace DiscWright.Menu;
 /// </param>
 public sealed class WriteTheMenuStep(
     bool forADisc = true, bool playsMusic = true, IFonts? fonts = null, IImages? pictures = null,
-    bool toArrange = false, Func<string, int, byte[]>? theFrontOfAFile = null) : IBuildStep
+    bool toArrange = false, Func<string, int, byte[]>? theFrontOfAFile = null,
+    Func<string, long, int, byte[]>? aPieceOfAFile = null) : IBuildStep
 {
     /// <summary>Where the menu lives on a disc. Uppercase, as v1 writes it.</summary>
     private const string Folder = "AUTORUN";
@@ -302,11 +303,10 @@ public sealed class WriteTheMenuStep(
 
         try
         {
-            return AGogInstallersKind.HowItInstallsQuietly(
-                game,
-                theFrontOfAFile(
-                    System.IO.Path.Combine(game.Path, game.Installer.RelativePath),
-                    AGogInstallersKind.HowMuchOfTheFrontToRead));
+            string installer = System.IO.Path.Combine(game.Path, game.Installer.RelativePath);
+            byte[] front = theFrontOfAFile(installer, AGogInstallersKind.HowMuchOfTheFrontToRead);
+
+            return WithWhatItTakes(AGogInstallersKind.HowItInstallsQuietly(game, front), installer, front);
         }
         catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException)
         {
@@ -336,6 +336,14 @@ public sealed class WriteTheMenuStep(
             return null;
         }
     }
+
+    // What the game takes once installed, read from the installer's own
+    // list: see TheSizeAGogGameTakes. As it was where the file cannot be
+    // read from the middle here.
+    private AQuietInstall? WithWhatItTakes(AQuietInstall? quietly, string installer, byte[] front) =>
+        aPieceOfAFile is null
+            ? quietly
+            : TheSizeAGogGameTakes.Told(quietly, front, (from, howMany) => aPieceOfAFile(installer, from, howMany));
 
     private List<MenuGame> GamesOn(BuildContext context)
     {
