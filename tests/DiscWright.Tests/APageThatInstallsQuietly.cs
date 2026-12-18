@@ -296,11 +296,18 @@ public sealed class APageThatInstallsQuietly : IDisposable
             + "for (i = 0; i < 6; i++) { look(2, 3335000000); }\n"
             + "out.push(now());\n"
             + "out.push(look(2, 3335000040));\n"
-            + "out.push(look(2, 3335000040));\n");
+            + "out.push(look(2, 3335000040));\n"
+
+            // And seen on a real set the same night: the installer had only
+            // paused, and read on. What was said is not taken back.
+            + "out.push(look(2, 3400000000));\n"
+            + "out.push(look(2, 3450000000));\n");
 
         Assert.Equal(
             [
                 "Installing... (dead) | 87% | Installing Hollow Knight. 87%. Less than a minute left.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
                 "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
                 "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
                 "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",

@@ -330,6 +330,19 @@ function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) 
     };
 }
 
+// How far a quiet install is kept as being once something has been drawn:
+// never behind what was drawn. percent is what was kept, and drawn what
+// whatAQuietInstallSays just answered.
+//
+// Seen through a real menu on 18 December 2026, on Hollow Knight: the
+// installer stopped reading for five seconds at 91%, the line said "Nearly
+// done" with the bar at its end, the reading went on, and the line went
+// back to "92%" with the bar behind where it had been. What has been said
+// is not taken back.
+function howFarAQuietInstallIsKept(percent, drawn) {
+    return drawn && drawn.bar > percent ? drawn.bar : percent;
+}
+
 // What a quiet install left, as {installed, says}.
 //
 // By the registry and never by the number the installer left: GOG's current

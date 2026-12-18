@@ -352,6 +352,19 @@ public sealed class AGameInstalledQuietly : IDisposable
         Assert.Equal("false", Ask("String(aQuietInstallHasStalled(null))"));
     }
 
+    [Theory]
+    // Drawn further on than what was kept: that is where it stands now.
+    [InlineData(91, "{ bar: 95 }", "95")]
+    // Drawn where it was, behind it, or as a bar that claims no figure: kept.
+    [InlineData(91, "{ bar: 91 }", "91")]
+    [InlineData(50, "{ bar: 0 }", "50")]
+    [InlineData(-1, "{ bar: -1 }", "-1")]
+    [InlineData(40, "null", "40")]
+    public void How_far_an_install_is_kept_as_being_is_never_behind_what_was_drawn(int kept, string drawn, string now)
+    {
+        Assert.Equal(now, Ask($"String(howFarAQuietInstallIsKept({kept}, {drawn}))"));
+    }
+
     // ------------------------------------------------- the line under the bar
 
     [Theory]
