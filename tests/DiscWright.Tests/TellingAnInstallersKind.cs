@@ -216,14 +216,112 @@ public class TellingAnInstallersKind
         Assert.Equal(0, read);
     }
 
-    private static async Task<string> TheMenuWrittenFor(GameFolder game, Func<string, int, byte[]>? theFrontOfAFile)
+    // ------------------------------------------------------------ an add-on
+
+    private static AddOn AnAddOn(string file, long bytes, params long[] parts) =>
+        new(
+            0,
+            @"C:\downloads\" + file,
+            "The Two Colonels",
+            bytes,
+            parts.Length == 0
+                ? null
+                : [.. parts.Select((each, at) => new AddOnPart(@"C:\downloads\" + Path.GetFileNameWithoutExtension(file) + $"-{at + 1}.bin", each))]);
+
+    [Fact]
+    public void An_add_on_that_is_an_installer_of_GOGs_installs_quietly_as_a_game_does()
+    {
+        // Measured on Metro Exodus's two: one file read 2.98 times itself.
+        Assert.Equal(
+            new AQuietInstall(1_244_369_488, AQuietInstall.TheCurrentKindReads),
+            AGogInstallersKind.HowAnAddOnInstallsQuietly(
+                AnAddOn("setup_metro_exodus_-_the_two_colonels_1.0.8.39_(64bit)_(62346).exe", 1_244_369_488), AFrontThatSays("5.6.2")));
+
+        // And one in parts is counted with its parts, and says how many.
+        Assert.Equal(
+            new AQuietInstall(900_000L + 4_000_000_000 + 2_000_000_000, AQuietInstall.TheCurrentKindInPartsReads, Parts: 2),
+            AGogInstallersKind.HowAnAddOnInstallsQuietly(
+                AnAddOn("SETUP_metro_exodus_-_sams_story.EXE", 900_000, 4_000_000_000, 2_000_000_000), AFrontThatSays("5.6.2")));
+    }
+
+    [Theory]
+    // A patch: what one does with something to change was never seen.
+    [InlineData("patch_hollow_knight_1.5.12618_(89712)_to_1.5.12620_(89718).exe", "5.6.2", true)]
+    // Something else somebody added, though it is made the same way.
+    [InlineData("Soundtrack Installer.exe", "5.6.2", true)]
+    [InlineData("setup_bonus.msi", "5.6.2", true)]
+    // Named like GOG's and not saying it is.
+    [InlineData("setup_some_mod.exe", "5.6.2", false)]
+    // A version nobody tried, and no mark at all.
+    [InlineData("setup_dlc.exe", "6.2.0", true)]
+    [InlineData("setup_dlc.exe", "", true)]
+    public void Any_other_add_on_keeps_its_own_window(string file, string version, bool gogs)
+    {
+        byte[] front = version.Length == 0 ? new byte[400_000] : AFrontThatSays(version, gogs: gogs);
+
+        Assert.Null(AGogInstallersKind.HowAnAddOnInstallsQuietly(AnAddOn(file, 50_000_000), front));
+    }
+
+    [Fact]
+    public async Task The_menu_a_disc_carries_is_told_of_an_add_on_that_installs_quietly_and_of_one_that_does_not()
+    {
+        List<string> read = [];
+        AddOn colonels = AnAddOn("setup_metro_exodus_-_the_two_colonels.exe", 1_244_369_488);
+        AddOn sam = AnAddOn("setup_metro_exodus_-_sams_story.exe", 900_000, 4_000_000_000) with { Name = "Sam's Story" };
+        AddOn other = AnAddOn("Soundtrack Installer.exe", 5_000_000) with { Name = "Soundtrack" };
+
+        string page = await TheMenuWrittenFor(
+            AGame(GameKind.GogInstaller, 1_241_037_720),
+            (path, _) =>
+            {
+                read.Add(path);
+
+                return AFrontThatSays("5.6.2");
+            },
+            [colonels, sam, other]);
+
+        Assert.Contains(
+            "{name: \"The Two Colonels\", runs: \"Add-ons/setup_metro_exodus_-_the_two_colonels.exe\", quiet: 1, reads: 290, bytes: 1244369488, bins: 0}",
+            page,
+            StringComparison.Ordinal);
+
+        // Its parts as where each is, which a set needs, and how many beside.
+        Assert.Contains(
+            "{name: \"Sam's Story\", runs: \"Add-ons/setup_metro_exodus_-_sams_story.exe\", parts: [\"Add-ons/setup_metro_exodus_-_sams_story-1.bin\"], quiet: 1, reads: 310, bytes: 4000900000, bins: 1}",
+            page,
+            StringComparison.Ordinal);
+        Assert.Contains("{name: \"Soundtrack\", runs: \"Add-ons/Soundtrack Installer.exe\"}", page, StringComparison.Ordinal);
+
+        // Each from the front of its own file, where it was added from.
+        Assert.Contains(@"C:\downloads\setup_metro_exodus_-_the_two_colonels.exe", read);
+        Assert.Contains(@"C:\downloads\setup_metro_exodus_-_sams_story.exe", read);
+    }
+
+    [Fact]
+    public async Task An_add_on_whose_file_cannot_be_read_keeps_its_own_window_and_the_disc_is_still_made()
+    {
+        string page = await TheMenuWrittenFor(
+            AGame(GameKind.GogInstaller, 1_241_037_720),
+            (path, _) => path.Contains("colonels", StringComparison.Ordinal) ? throw new IOException("The file is in use.") : AFrontThatSays("5.6.2"),
+            [AnAddOn("setup_metro_exodus_-_the_two_colonels.exe", 1_244_369_488)]);
+
+        Assert.Contains("{name: \"The Two Colonels\", runs: \"Add-ons/setup_metro_exodus_-_the_two_colonels.exe\"}", page, StringComparison.Ordinal);
+
+        // And with nothing to read files with, none is marked.
+        Assert.DoesNotContain(
+            "bins:",
+            await TheMenuWrittenFor(AGame(GameKind.GogInstaller, 1_241_037_720), null, [AnAddOn("setup_dlc.exe", 5_000_000)]),
+            StringComparison.Ordinal);
+    }
+
+    private static async Task<string> TheMenuWrittenFor(GameFolder game, Func<string, int, byte[]>? theFrontOfAFile, IReadOnlyList<AddOn>? addOns = null)
     {
         RecordingWriter wrote = new();
         PlannedDisc disc = new(1, [], 0);
 
         await new WriteTheMenuStep(theFrontOfAFile: theFrontOfAFile).Run(
             new BuildContext(
-                new DiscProject("HOLLOW KNIGHT", [game], new DiscOptions(), Artwork: null, Extras: null, AddOns: []),
+                new DiscProject("HOLLOW KNIGHT", [game], new DiscOptions(), Artwork: null, Extras: null, AddOns: addOns ?? []),
                 new DiscLayout([disc], 1_000_000, true),
                 disc,
                 @"C:\stage",

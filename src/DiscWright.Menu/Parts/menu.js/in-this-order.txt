@@ -105,3 +105,7 @@
 # A folder of game files installed like a game: where it goes, what the page and
 # the bar say, what is left, and where it is written down. The deciding only.
 27-a-folder-of-files-installed.js
+
+# An add-on installed quietly, without GOG's window: which, the command, and how it
+# is known to be installed. The deciding only.
+28-an-add-on-installed-quietly.js

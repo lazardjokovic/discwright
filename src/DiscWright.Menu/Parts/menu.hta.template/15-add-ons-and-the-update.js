@@ -28,6 +28,13 @@ function runTheAddOn(which) {
 
     var what = whatAnAddOnRuns(others[which], installed, from);
 
+    // One the disc says is GOG's is run saying nothing, with the game's bar.
+    if (anAddOnInstallsQuietly(others[which])) {
+        installTheAddOnQuietly(
+            game, which, others[which], whatTheAddOnButtonsSay([others[which].name], game.name)[0], what);
+        return;
+    }
+
     var wrong = startIt(what, "");
 
     if (wrong) {

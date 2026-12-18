@@ -56,15 +56,60 @@ public static class AGogInstallersKind
             return null;
         }
 
-        if (!SaysItIsGogs(theFrontOfItsInstaller)
-            || TheVersionOfInnoSetupIn(theFrontOfItsInstaller) is not string version)
+        return HowAnInstallerInstallsQuietly(
+            game.Installer.Bytes,
+            game.ThePartsOfItsInstaller.Count,
+            game.ThePartsOfItsInstaller.Sum(part => part.Bytes),
+            theFrontOfItsInstaller);
+    }
+
+    /// <summary>
+    /// What the menu is told to install an add-on quietly, or nothing when
+    /// its button is to open the add-on's own window as it always did.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// An add-on that is an installer of GOG's own, which is what a game's
+    /// extra content arrives as: named <c>setup_</c> like the game's, made
+    /// the same way, and saying it is GOG's. Measured on the test machine on
+    /// 18 December 2026 with the two there are to try, Metro Exodus's The
+    /// Two Colonels in one file and Sam's Story in two parts: run with the
+    /// same switches and told no folder, each found the game's folder by
+    /// itself, showed no window, and registered itself beside the game.
+    /// </para>
+    /// <para>
+    /// Not a patch. A patch says nothing of whose it is, and none on the
+    /// development PC could be run against a game older than itself, so what
+    /// one does when it really has something to change was never seen.
+    /// </para>
+    /// </remarks>
+    /// <param name="addOn">The add-on as it was added.</param>
+    /// <param name="theFrontOfItsInstaller">The first bytes of its file.</param>
+    public static AQuietInstall? HowAnAddOnInstallsQuietly(AddOn addOn, ReadOnlySpan<byte> theFrontOfItsInstaller)
+    {
+        string file = Path.GetFileName(addOn.Path);
+
+        if (!file.StartsWith("setup_", StringComparison.OrdinalIgnoreCase)
+            || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
             return null;
         }
 
-        int howMany = game.ThePartsOfItsInstaller.Count;
-        long parts = game.ThePartsOfItsInstaller.Sum(part => part.Bytes);
-        long all = game.Installer.Bytes + parts;
+        return HowAnInstallerInstallsQuietly(
+            addOn.Bytes,
+            addOn.PartsOrNone.Count,
+            addOn.PartsOrNone.Sum(part => part.Bytes),
+            theFrontOfItsInstaller);
+    }
+
+    private static AQuietInstall? HowAnInstallerInstallsQuietly(long bytes, int howMany, long parts, ReadOnlySpan<byte> theFront)
+    {
+        if (!SaysItIsGogs(theFront) || TheVersionOfInnoSetupIn(theFront) is not string version)
+        {
+            return null;
+        }
+
+        long all = bytes + parts;
 
         // GOG's older kind. Measured on one, in four parts: it installed
         // without a window of GOG's and read 1.21 times all of itself.

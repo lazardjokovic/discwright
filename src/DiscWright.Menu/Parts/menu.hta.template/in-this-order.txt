@@ -62,6 +62,10 @@
 # Running an add-on and watching it, and running the updates in their order.
 15-add-ons-and-the-update.js
 
+# An add-on installed quietly, the page's part: started saying nothing, the game's
+# bar while it installs, and what is shown when it is over.
+15b-an-add-on-installed-quietly.js
+
 # A set, on this disc's menu: its file read, the one big button and the line under it
 # drawn, and seeing which disc is in the drive.
 16-a-set-shown.js
