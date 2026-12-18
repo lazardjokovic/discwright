@@ -69,6 +69,22 @@ public sealed class DiscBuilder(
         return front;
     }
 
+    /// <summary>
+    /// Bytes from a place in a file, as many as asked for or all there are
+    /// after it. Read to tell what a game takes once installed, which its
+    /// installer keeps near its end: see TheSizeAGogGameTakes.
+    /// </summary>
+    private static byte[] APieceOfAFile(string path, long from, int howMany)
+    {
+        using System.IO.FileStream file = new(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite);
+        byte[] piece = new byte[(int)Math.Max(0, Math.Min(howMany, file.Length - from))];
+
+        file.Seek(Math.Min(from, file.Length), System.IO.SeekOrigin.Begin);
+        file.ReadExactly(piece);
+
+        return piece;
+    }
+
     private IReadOnlyList<IBuildStep> StepsFor() =>
     [
         new CopyTheFilesStep(),
@@ -79,7 +95,7 @@ public sealed class DiscBuilder(
         new WriteTheAutorunStep(),
         new CopyTheArtworkStep(images, fonts),
         new CopyTheDesignStep(System.IO.File.Exists, images),
-        new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile),
+        new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile, aPieceOfAFile: APieceOfAFile),
         new WriteTheChecksumsStep(files, hasher)
     ];
 
