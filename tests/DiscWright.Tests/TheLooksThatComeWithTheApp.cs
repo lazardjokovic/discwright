@@ -264,6 +264,66 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     }
 
     [Theory]
+    [InlineData("Midnight", "#4e78a8", "#14263e", true)]
+    [InlineData("Parchment", "#7a5a2e", "#d8c596", false)]
+    public void One_worn_whole_brings_its_install_bar_to_the_disc(string name, string fill, string track, bool round)
+    {
+        // The look's own file, unpacked by what the program unpacks a look
+        // with, through the door the looks' buttons go through.
+        MakeADisc screen = TheScreen();
+        KeepingALook keeping = new(new LooksAsFiles(new WindowsImages()), Path.Combine(_folder, "looks"), ALookOnTheScreen.Of(screen));
+
+        keeping.UseOneThatComesWithIt(TheLooksThatComeWithIt.WrittenInto(TheLooksThatComeWithIt.Named(name)!, _folder), name);
+
+        Assert.Equal("Wearing " + name + ", a look that comes with DiscWright.", keeping.WhatHappened);
+        Assert.Equal(new DesignProgress(fill, track, 6, round), screen.Options.Design!.Progress);
+    }
+
+    [Fact]
+    public void Only_its_border_leaves_the_install_bar_as_it_was()
+    {
+        // The bar goes with a look's colours, which stay the menu's own
+        // when only the border is taken.
+        AKeptLook theirs = TheirLook with { Design = TheirLook.Design! with { Progress = new DesignProgress("#b8743a", "#3a1a0e", 6, true) } };
+        DesignProgress mine = new("#aa3300", "#221100", 10);
+
+        MakeADisc arranged = TheScreen();
+        ALookOnTheScreen.Of(arranged).TakeDesign(new MenuDesign(Progress: mine));
+        new KeepingALook(new LooksThatHold(theirs), _folder, ALookOnTheScreen.Of(arranged))
+            .UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        Assert.Equal(mine, arranged.Options.Design!.Progress);
+        Assert.Equal(@"C:\looks\1\border.png", arranged.Options.Design.Border);
+
+        MakeADisc plain = TheScreen();
+        new KeepingALook(new LooksThatHold(theirs), _folder, ALookOnTheScreen.Of(plain))
+            .UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        Assert.Null(plain.Options.Design!.Progress);
+        Assert.Equal(@"C:\looks\1\border.png", plain.Options.Design.Border);
+    }
+
+    [Fact]
+    public void A_look_kept_from_a_disc_holds_its_install_bar_and_gives_it_to_the_next()
+    {
+        DesignProgress mine = new("#aa3300", "#221100", 10, true);
+        string file = Path.Combine(_folder, "mine.dwlook");
+        Directory.CreateDirectory(_folder);
+
+        MakeADisc first = TheScreen();
+        ALookOnTheScreen.Of(first).TakeDesign(new MenuDesign(Progress: mine));
+        KeepingALook keeping = new(new LooksAsFiles(new WindowsImages()), Path.Combine(_folder, "looks"), ALookOnTheScreen.Of(first));
+        keeping.Keep(file);
+
+        Assert.True(File.Exists(file), keeping.WhatHappened);
+
+        MakeADisc second = TheScreen();
+        new KeepingALook(new LooksAsFiles(new WindowsImages()), Path.Combine(_folder, "looks"), ALookOnTheScreen.Of(second)).Use(file);
+
+        Assert.Equal(mine, second.Options.Design!.Progress);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void One_that_will_not_open_changes_nothing_and_says_why(bool onlyItsBorder)
