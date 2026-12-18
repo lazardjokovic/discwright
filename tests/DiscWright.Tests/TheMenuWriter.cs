@@ -147,7 +147,7 @@ public class TheMenuWriter
         // the engine cannot quietly drift apart, which is the other thing that
         // went wrong on this disc.
         Assert.Contains("copyAGameOff({", page, StringComparison.Ordinal);
-        Assert.Contains("window.setTimeout(lookAtTheFolderInstall, 500);", page, StringComparison.Ordinal);
+        Assert.Contains("window.setTimeout(lookAtTheFolderInstall, 1000);", page, StringComparison.Ordinal);
         Assert.Contains("restoreBarPercent(putting.progress, now)", page, StringComparison.Ordinal);
         Assert.Contains("whatAFolderInstallLeft(", page, StringComparison.Ordinal);
         Assert.Contains("writeAFolderGameDown(whatIsWrittenOfAFolderGame(game, putting.folder))", page, StringComparison.Ordinal);

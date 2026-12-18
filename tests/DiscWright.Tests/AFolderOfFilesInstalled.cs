@@ -104,7 +104,10 @@ public sealed class AFolderOfFilesInstalled : IDisposable
     [InlineData(42.9, 0, "'About 3 minutes left.'", "42|Installing Arcanum. 42%. About 3 minutes left.")]
     // Never backwards: the estimate inside a file can be ahead of what the next file starts at.
     [InlineData(40, 44, "''", "44|Installing Arcanum. 44%.")]
-    [InlineData(250, 0, "''", "100|Installing Arcanum. 100%.")]
+    [InlineData(98, 0, "'Less than a minute left.'", "98|Installing Arcanum. 98%. Less than a minute left.")]
+    // The last file closing and every file looked for: nothing to count, and no time put on it.
+    [InlineData(99, 0, "'Less than a minute left.'", "99|Installing Arcanum. Nearly done.")]
+    [InlineData(250, 0, "''", "100|Installing Arcanum. Nearly done.")]
     [InlineData(-3, 0, "''", "0|Installing Arcanum. 0%.")]
     public void The_line_under_the_bar_says_installing_and_how_far_and_never_copying(double percent, int before, string timeLeft, string says)
     {

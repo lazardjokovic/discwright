@@ -94,8 +94,11 @@ function folderCancel() {
 
 // The copying is copyAGameOff in menu.js, one file at a time as a hidden
 // job, so the menu can still draw. This starts it, holds the page the way an
-// installer that is watched holds it, and looks twice a second at how far
-// it has got.
+// installer that is watched holds it, and looks once a second at how far
+// it has got. Once a second and not twice, because the time left is worked
+// out over the last 45 looks: at twice a second that was 22 seconds, and on
+// a real machine one large file slowing took "About 3 minutes left" to 18
+// and back.
 function installTheFolder() {
     var files = new ActiveXObject("Scripting.FileSystemObject");
 
@@ -137,7 +140,7 @@ function installTheFolder() {
         }
     });
 
-    window.setTimeout(lookAtTheFolderInstall, 500);
+    window.setTimeout(lookAtTheFolderInstall, 1000);
 }
 
 function lookAtTheFolderInstall() {
@@ -155,7 +158,7 @@ function lookAtTheFolderInstall() {
     putting.percent = said.bar;
     putting.samples.push({ at: now, read: said.bar / 100 * putting.all });
     drawAQuietInstall(said);
-    window.setTimeout(lookAtTheFolderInstall, 500);
+    window.setTimeout(lookAtTheFolderInstall, 1000);
 }
 
 function theFolderInstallIsOver(files, bad, stuck) {

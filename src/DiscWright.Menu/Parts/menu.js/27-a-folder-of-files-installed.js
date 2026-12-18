@@ -78,11 +78,20 @@ function aFolderInstallPageSays(name, folder, bytes, free, whyNot) {
 // The line under the bar and where the bar stands, as {bar, says}, while a
 // folder of files is installed. percent is how much of it is on the machine,
 // never backwards, and timeLeft howLongAQuietInstallHasLeft's answer.
+//
+// At the end there is nothing to count: the last file is closing and every
+// file is looked for. Seen through a real menu on 18 December 2026, 9 GB in
+// 453 files: the line said "99%." for fifty seconds, and "Nearly done" is
+// what that is.
 function whatAFolderInstallSays(name, percent, before, timeLeft) {
     var bar = Math.max(0, Math.min(100, Math.floor(Number(percent) || 0)));
 
     if (before > bar) {
         bar = before;
+    }
+
+    if (bar >= 99) {
+        return { bar: bar, says: "Installing " + name + ". Nearly done." };
     }
 
     return {
