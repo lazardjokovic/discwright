@@ -220,11 +220,17 @@ function showTheSet(game) {
 
     // One game with the set to itself says what it always said. On a set
     // several games share, the button says where this one is.
+    //
+    // A folder of files on the machine that nobody picked a program for
+    // says Open, as it does on any disc: Play would promise a game that is
+    // never going to be started.
     sayOnTheBigButton(restoring.installing
         ? "Installing\u2026"
-        : (DISC.games.length > 1
-            ? aSharedSetsButtonSays(sits, share, scan, isInstalled(game), whatToDoWith(game, false))
-            : restoreButtonSays(scan, SET.discIn, SET.of, isInstalled(game), whatToDoWith(game, false))));
+        : (aGameOnTheMachineOnlyOpens(game)
+            ? "Open"
+            : (DISC.games.length > 1
+                ? aSharedSetsButtonSays(sits, share, scan, isInstalled(game), whatToDoWith(game, false))
+                : restoreButtonSays(scan, SET.discIn, SET.of, isInstalled(game), whatToDoWith(game, false)))));
     document.getElementById("doIt").parentNode.className = "btn next" + (restoring.busy || checking ? " dead" : "");
 
     // The check is dead while the set is being worked on, the owner's catch

@@ -1522,7 +1522,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
-    public async Task A_folder_of_game_files_on_a_set_can_be_written_to_once_copied_and_starts_what_the_disc_knows_starts_it()
+    public async Task A_folder_of_game_files_on_a_set_is_installed_where_it_was_asked_about_and_can_be_written_to()
     {
         string folder = Path.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
@@ -1547,27 +1547,42 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] said = Page(discs, 1,
             "showGame(0);\n"
             + "out.push('before: ' + el('doIt').innerText);\n"
-            + "doTheThing(); whereGo();\n"
-            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return started.length > 0; });\n"
-            + "out.push('started: ' + started.join(' + ') + ' | closed=' + closed + ' busy=' + restoring.busy + ' opened=' + opened.length);\n");
+            + "doTheThing();\n"
+            + "out.push('page: ' + el('whereHeadline').innerText + ' | ' + tag(el('whereSays').innerText).split(' It needs ')[0] + ' | ' + el('whereGo').innerText + ' | note=' + el('whereNote').innerText);\n"
+            + "whereGo();\n"
+            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return written.length > 0; });\n"
+            + "out.push('written: ' + written.join(' + '));\n"
+            + "out.push('then: ' + state() + ' | started=' + started.length + ' opened=' + opened.length + ' closed=' + closed + ' busy=' + restoring.busy + ' remove=' + shown('removeTheCopy'));\n");
 
         Same(
             [
                 "before: Install disc 1 of 2",
-                "close",
-                "started: <HDD>/Loose installer/game.exe in <HDD>/Loose installer | closed=true busy=false opened=0",
+
+                // One question in the words every install's page uses, and
+                // nothing of an installer, which this game has not got.
+                "page: Install | Loose comes on 2 discs. It goes in <HDD>/home/Games/Loose. | Install | note=",
+
+                // Written down where it is, with what starts it, so the
+                // button says Play now and the next time the disc goes in.
+                "written: <HDD>/home/Games/Loose | Loose | <HDD>/home/Games/Loose/game.exe",
+
+                // Nothing is started behind anybody's back, and the menu stays.
+                "then: Play | Loose is installed in <HDD>/home/Games/Loose. Play starts it. | back live | started=0 opened=0 closed=false busy=false remove=hidden",
             ],
             said);
 
         // A game copied so that it can save can save.
+        string there = Path.Combine(_hdd, "home", "Games", "Loose");
+
         Assert.All(
-            Directory.EnumerateFiles(Path.Combine(_hdd, "Loose installer"), "*", SearchOption.AllDirectories),
+            Directory.EnumerateFiles(there, "*", SearchOption.AllDirectories),
             file => Assert.False(File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly), file));
-        Assert.Equal(3, Directory.EnumerateFiles(Path.Combine(_hdd, "Loose installer"), "*", SearchOption.AllDirectories).Count());
+        Assert.Equal(3, Directory.EnumerateFiles(there, "*", SearchOption.AllDirectories).Count());
+        Assert.False(Directory.Exists(Path.Combine(_hdd, "Loose installer")), "nothing is put in a folder named for an installer");
     }
 
     [Fact]
-    public async Task With_nothing_known_to_start_it_the_folder_is_opened_and_the_button_comes_back()
+    public async Task With_nothing_known_to_start_it_the_button_says_Open_and_opens_nothing_by_itself()
     {
         string folder = Path.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
@@ -1586,10 +1601,20 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         string[] said = Page(discs, 1,
             "showGame(0); doTheThing(); whereGo();\n"
-            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return opened.length > 0; });\n"
-            + "out.push(opened.join(' + ') + ' | started=' + started.length + ' closed=' + closed + ' | ' + el('doIt').innerText + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' busy=' + restoring.busy);\n");
+            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return written.length > 0; });\n"
+            + "out.push(written.join(' + '));\n"
+            + "out.push(state() + ' | started=' + started.length + ' opened=' + opened.length + ' closed=' + closed + ' busy=' + restoring.busy);\n"
 
-        Assert.Equal(["open <HDD>/Loose installer | started=0 closed=false | Install busy=false"], said);
+            // And pressed, it opens the folder the game went in.
+            + "doTheThing(); out.push(opened.join(' + ') + ' | started=' + started.length);\n");
+
+        Same(
+            [
+                "<HDD>/home/Games/Loose | Loose | nothing starts it",
+                "Open | Loose is installed in <HDD>/home/Games/Loose. Open shows its folder. | back live | started=0 opened=0 closed=false busy=false",
+                "open C:/Games/Loose | started=0",
+            ],
+            said);
     }
 
     // ============================================== a disc swapped by hand first
@@ -1784,7 +1809,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
-    public async Task A_folder_of_game_files_spread_over_a_set_other_games_share_starts_from_its_own_folder_in_the_copy()
+    public async Task A_folder_of_game_files_spread_over_a_set_other_games_share_is_written_down_in_its_own_folder_there()
     {
         string folder = Path.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
@@ -1804,14 +1829,18 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             "showGame(1);\n"
             + "out.push('before: ' + el('doIt').innerText);\n"
             + "doTheThing(); whereGo();\n"
-            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn && !restoring.copying) { putIn(restoring.wanting); } return started.length > 0; });\n"
-            + "out.push('started: ' + started.join(' + ') + ' | closed=' + closed + ' busy=' + restoring.busy);\n");
+            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn && !restoring.copying) { putIn(restoring.wanting); } return written.length > 0; });\n"
+            + "out.push('written: ' + written.join(' + '));\n"
+            + "out.push('then: ' + state() + ' | started=' + started.length + ' closed=' + closed + ' busy=' + restoring.busy);\n");
 
         Same(
             [
                 "before: Install from " + discs.Length + " discs",
-                "close",
-                "started: <HDD>/Loose installer/02 - Loose/game.exe in <HDD>/Loose installer/02 - Loose | closed=true busy=false",
+
+                // The game's files are in its own folder on such a disc, and
+                // so they are where it went: that folder is the game.
+                "written: <HDD>/home/Games/Loose/02 - Loose | Loose | <HDD>/home/Games/Loose/02 - Loose/game.exe",
+                "then: Play | Loose is installed in <HDD>/home/Games/Loose/02 - Loose. Play starts it. | back live | started=0 closed=false busy=false",
             ],
             said);
     }
@@ -2058,7 +2087,16 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             + "function addOnNamed(part) { var o = theOtherAddOns(gameAt(DISC.games, showing).addOns); for (var i = 0; i < o.length; i++) { if (o[i].name.indexOf(part) >= 0) { return i; } } throw new Error('no add-on named ' + part); }\n"
             + "function addOnsAre() { return el('addOns').innerHTML.indexOf('btn dead') >= 0 ? 'dead' : 'live'; }\n"
             + "var started = [], opened = [], ejected = 0, looks = 0, installedNow = {}, runningNow = false;\n"
-            + "whereTheGameIs = function (name) { return installedNow[name] ? { exe: 'C:/Games/' + name + '/game.exe', dir: 'C:/Games/' + name } : null; };\n"
+            + "whereTheGameIs = function (name) { return installedNow[name] ? { exe: installedNow[name] === 'opens' ? '' : 'C:/Games/' + name + '/game.exe', dir: 'C:/Games/' + name } : null; };\n"
+
+            // What a folder of files is written down as, kept here and never
+            // written on the machine the tests run on, and the folders it
+            // would go in by itself, which are that machine's own.
+            + "var written = [];\n"
+            + "writeAFolderGameDown = function (w) { written.push(tag(w.path) + ' | ' + w.gameName + ' | ' + (w.exe ? tag(w.exe) : 'nothing starts it')); installedNow[w.gameName] = w.exe ? true : 'opens'; return true; };\n"
+            + "whereTheLastFolderGameWent = function () { return ''; };\n"
+            + "thePersonsOwnFolder = function () { return HDD + BACKSLASH + 'home'; };\n"
+            + "theFoldersGogKeeps = function () { return []; };\n"
             + "startIt = function (what, from) { var why = whyNothingRuns(); if (why) { return why; } started.push(tag(what) + (from ? ' in ' + tag(from) : '')); return null; };\n"
             + "startTheCommand = function (line) { started.push(tag(line)); return null; };\n"
             + "openTheFolder = function (where) { var why = whyNothingRuns(); if (why) { return why; } opened.push('open ' + tag(where)); return null; };\n"

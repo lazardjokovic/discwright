@@ -9,6 +9,13 @@ function showWhere() {
         return;
     }
 
+    // And a folder of game files, which has no installer at all: see "A
+    // folder of game files on a set, installed like a game".
+    if (aSetsFolderIsInstalled()) {
+        showWhereASetsFolderGoes();
+        return;
+    }
+
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var dir = theRestoreFolder();
     var free = -1;
@@ -75,6 +82,12 @@ function whereGo() {
         return;
     }
 
+    // And where a folder of files on a set goes.
+    if (gatheringAFolder.asking) {
+        setFolderGo();
+        return;
+    }
+
     if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
         return;
     }
@@ -105,6 +118,11 @@ function whereChange() {
         return;
     }
 
+    if (gatheringAFolder.asking) {
+        setFolderChange();
+        return;
+    }
+
     picked = pickAFolder("Where should the " + theNameOnTheSet() + " installer go?");
 
     if (!picked) {
@@ -129,6 +147,11 @@ function whereCancel() {
 
     if (settling.asking) {
         setQuietCancel();
+        return;
+    }
+
+    if (gatheringAFolder.asking) {
+        setFolderCancel();
         return;
     }
 

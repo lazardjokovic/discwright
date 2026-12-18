@@ -89,6 +89,10 @@
 # goes, and the installer handed to the quiet install once every file is copied.
 20b-a-set-installed-quietly.js
 
+# A folder of game files on a set, the page's part: the one page that asks where it
+# goes, and the game written down once every file is copied.
+20c-a-folder-on-a-set-installed.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js

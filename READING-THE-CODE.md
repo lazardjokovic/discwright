@@ -76,8 +76,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 29 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 27 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 30 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 28 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 13 |
 | `editor.js` | The arranging page. Never on a disc. | 30 |
 
@@ -97,6 +97,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A folder of game files installed like a game | 16, 23, 27 | 13c, 18 | | |
 | An add-on installed quietly, without GOG's window | 28 | 15b | | |
 | A set installed quietly, asked once where the game goes | 29 | 20b | | |
+| A folder of game files on a set, installed like a game | 30 | 20c | | |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | The keyboard and the pointer over a button | 12 | 09 | | |
