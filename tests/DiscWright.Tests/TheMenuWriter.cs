@@ -105,7 +105,8 @@ public class TheMenuWriter
 
         // The suggested folder tidied the name and the one actually made did
         // not, so a game with a colon in its name could not be copied at all.
-        Assert.Contains("folderNameFor(game ? game.name : \"Game\")", page, StringComparison.Ordinal);
+        Assert.Contains("folderNameFor(putting.game.name)", page, StringComparison.Ordinal);
+        Assert.Contains("whereAGameGoes(quietly.picked, putting.game.name)", page, StringComparison.Ordinal);
         Assert.Contains("could not be made: \"", page, StringComparison.Ordinal);
     }
 
@@ -146,10 +147,10 @@ public class TheMenuWriter
         // the engine cannot quietly drift apart, which is the other thing that
         // went wrong on this disc.
         Assert.Contains("copyAGameOff({", page, StringComparison.Ordinal);
-        Assert.Contains("keepTheGameBarMoving();", page, StringComparison.Ordinal);
-        Assert.Contains("window.setTimeout(keepTheGameBarMoving, 500);", page, StringComparison.Ordinal);
-        Assert.Contains("restoreBarPercent(copying, (new Date()).getTime())", page, StringComparison.Ordinal);
-        Assert.Contains("whatToDoAfterACopy(game, where, bad, stuck,", page, StringComparison.Ordinal);
+        Assert.Contains("window.setTimeout(lookAtTheFolderInstall, 500);", page, StringComparison.Ordinal);
+        Assert.Contains("restoreBarPercent(putting.progress, now)", page, StringComparison.Ordinal);
+        Assert.Contains("whatAFolderInstallLeft(", page, StringComparison.Ordinal);
+        Assert.Contains("writeAFolderGameDown(whatIsWrittenOfAFolderGame(game, putting.folder))", page, StringComparison.Ordinal);
 
         // And the page no longer carries a copy loop of its own.
         Assert.DoesNotContain("files.CopyFile(", page, StringComparison.Ordinal);

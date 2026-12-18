@@ -56,6 +56,12 @@ function whereGo() {
         return;
     }
 
+    // And where a folder of game files goes.
+    if (putting.asking) {
+        folderGo();
+        return;
+    }
+
     if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
         return;
     }
@@ -76,6 +82,11 @@ function whereChange() {
         return;
     }
 
+    if (putting.asking) {
+        folderChange();
+        return;
+    }
+
     picked = pickAFolder("Where should the " + theNameOnTheSet() + " installer go?");
 
     if (!picked) {
@@ -90,6 +101,11 @@ function whereChange() {
 function whereCancel() {
     if (quietly.asking) {
         quietCancel();
+        return;
+    }
+
+    if (putting.asking) {
+        folderCancel();
         return;
     }
 

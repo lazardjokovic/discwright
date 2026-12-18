@@ -591,7 +591,7 @@ Three things on that screen are decisions:
 
 **`gameAt` is bounds checked**, because the index comes from whatever the menu was told. An index past the end in JScript is not an error: it is `undefined`, the next line asks `undefined` for its name, and the whole menu stops with nothing on screen to say why.
 
-**A game with nothing to install says "Copy and play" rather than "Play".** A game run off a disc cannot save: the disc is read only, and the first time it tries to write a save it either fails or silently writes nowhere.
+**A game with nothing to install says "Install" rather than "Play", and the menu installs it.** A game run off a disc cannot save: the disc is read only, and the first time it tries to write a save it either fails or silently writes nowhere. It said "Copy and play" until 17 December 2026, when the owner asked for what a game on a disc always said. The menu copies the folder to where its install page says, with the bar an installer gets, and writes down where it went under the person's own key in the registry, `Software\DiscWright\Games`, shaped as GOG shapes its own, so the button says Play after and the next time the disc is put in.
 
 ### Where a game's folder is decided
 
@@ -814,7 +814,8 @@ The one big button was wired to close the window, and the add-on buttons to noth
 |---|---|
 | Play | runs the installed executable, from where it is installed |
 | Install | runs the installer on the disc |
-| Copy and play | opens the game's folder, which is the honest offer for a game that is just files |
+| Install, on a folder of files | the menu copies it to the machine itself and writes down where |
+| Open | shows the folder of an installed game nobody picked a program out of, which is the honest offer for a game that is just files |
 | an add-on | runs it, and only once its game is on the machine |
 
 **Deciding and doing are separate.** `whatPressingItDoes` works out which of the three acts it is and where the thing lives; `startIt` does it. Both are in `menu.js`, which matters more here than anywhere else in the program: **an HTA is invisible to UI Automation**, so nothing can press a button in that page, and whatever logic stays in the page can never be tested at all.

@@ -189,13 +189,17 @@ function edTheGameShown() {
 
 // The words that are this disc's own, for the checks: see whatTheChecksSay.
 // A game's first button says Install until it is installed and Play after,
-// unless it is a folder copied off the disc, or a game of a set, when it
-// says something else, and the checks call its buttons what they are.
+// unless it is a folder of files nobody picked a program out of, which says
+// Open once it is installed, or a game of a set, which says how many discs,
+// and the checks call its buttons what they are.
 function edTheChecksWords() {
-    var installers = !SET, at;
+    var installers = !SET, at, game;
 
     for (at = 0; at < DISC.games.length; at++) {
-        if (whatToDoWith(DISC.games[at], false) !== "Install") {
+        game = DISC.games[at];
+
+        if (whatToDoWith(game, false) !== "Install"
+                || (isAFolderOfFiles(game) && !(game.plays && String(game.plays).length > 0))) {
             installers = false;
         }
     }

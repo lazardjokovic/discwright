@@ -73,22 +73,12 @@ function openTheFolder(where) {
     }
 }
 
-// Where to offer to copy a game to.
-//
-// Under the person's own profile, because a game copied somewhere they cannot
-// write to is a game that half copies and then stops, and because a game run
-// from a folder it cannot write to cannot save, which is the whole reason it
-// is being copied off the disc in the first place.
-function whereToCopyTo(home, name) {
-    return onTheDisc(onTheDisc(String(home || ""), "Games"), folderNameFor(name));
-}
-
 // A game's name as a folder Windows will make.
 //
-// On its own because two places need it and only one of them had it: the
-// suggestion above tidied the name, and the folder actually made from the
-// one somebody picked did not, so a game with a colon in its name, which is
-// most of the ones with a subtitle, could not be copied off the disc at all.
+// On its own because two places needed it and only one of them had it: the
+// folder offered tidied the name, and the folder actually made from the one
+// somebody picked did not, so a game with a colon in its name, which is most
+// of the ones with a subtitle, could not be copied off the disc at all.
 function folderNameFor(name) {
     var tidy = String(name || "Game").replace(/[\/:*?"<>|]/g, " ");
 

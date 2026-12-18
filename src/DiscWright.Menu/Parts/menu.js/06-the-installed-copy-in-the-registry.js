@@ -13,7 +13,11 @@
 // program is DOSBox, which needs -conf "..\dosbox_game.conf" and the DOSBOX
 // folder to start in: run bare, from the game's folder, it stopped at Z:\>
 // and did nothing, xniwo's Duke Nukem 2, discwright#98, 30 November 2026.
-function theInstalledCopyOf(entries, match, exists, folderOf, joined) {
+//
+// folderIsThere is asked only of what the menu wrote down itself about a
+// folder of files with no program picked out of it: installed while its
+// folder is there, with nothing to run and the folder to open.
+function theInstalledCopyOf(entries, match, exists, folderOf, joined, folderIsThere) {
     var best = null, bestSure = 0, at, entry, sure, exe;
 
     for (at = 0; at < entries.length; at++) {
@@ -29,6 +33,14 @@ function theInstalledCopyOf(entries, match, exists, folderOf, joined) {
             : null;
 
         if (!exe) {
+            // Half a step less sure than it is, so that a copy as sure that
+            // can be played is the one found, whichever was read first.
+            if (entry.ours && !entry.exe && entry.path && folderIsThere && folderIsThere(entry.path)
+                    && sure - 0.5 > bestSure) {
+                best = { exe: "", dir: entry.path, from: entry.path, args: "" };
+                bestSure = sure - 0.5;
+            }
+
             continue;
         }
 
@@ -115,12 +127,17 @@ function whereTheGameIs(match) {
         }
     }
 
+    // After GOG's, so that a game GOG registered is the one played when
+    // both are there: the folders of files the menu installed itself.
+    entries = entries.concat(theFolderGamesWrittenDown(registry, match));
+
     return theInstalledCopyOf(
         entries,
         match,
         function (path) { return files.FileExists(path); },
         function (path) { return files.GetParentFolderName(path); },
-        function (folder, file) { return files.BuildPath(folder, file); });
+        function (folder, file) { return files.BuildPath(folder, file); },
+        function (folder) { return files.FolderExists(folder); });
 }
 
 // The names of the keys under one key, or an empty list.

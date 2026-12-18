@@ -38,7 +38,7 @@ function showGame(index) {
         showTheSet(game);
         offerTheCopyThatIsThere(game);
     } else {
-        sayOnTheBigButton(whatToDoWith(game, isInstalled(game)));
+        sayOnTheBigButton(whatTheBigButtonSays(game));
     }
 
     showAddOnsOf(game);

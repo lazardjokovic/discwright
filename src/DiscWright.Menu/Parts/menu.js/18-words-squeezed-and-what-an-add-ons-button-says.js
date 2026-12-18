@@ -152,3 +152,12 @@ function isInstalled(game) {
     return whereTheGameIs(game.match || game.name) !== null;
 }
 
+// What the one coloured button says of this game on this machine: Install,
+// Play, or Open when what is on the machine has nothing to start it, which
+// is a folder of files nobody picked a program out of.
+function whatTheBigButtonSays(game) {
+    var where = game ? whereTheGameIs(game.match || game.name) : null;
+
+    return whatToDoWith(game, where === null ? false : (where.exe ? true : "opens"));
+}
+

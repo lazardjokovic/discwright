@@ -98,7 +98,7 @@ function watchTheInstaller(game, run) {
         if (SET) {
             showTheSet(game);
         } else {
-            sayOnTheBigButton(whatToDoWith(now, isInstalled(now)));
+            sayOnTheBigButton(whatTheBigButtonSays(now));
             document.getElementById("doIt").parentNode.className = "btn next";
         }
 

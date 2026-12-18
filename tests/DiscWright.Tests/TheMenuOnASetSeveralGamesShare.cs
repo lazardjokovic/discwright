@@ -1553,7 +1553,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "before: Copy and play disc 1 of 2",
+                "before: Install disc 1 of 2",
                 "close",
                 "started: <HDD>/Loose installer/game.exe in <HDD>/Loose installer | closed=true busy=false opened=0",
             ],
@@ -1589,7 +1589,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return opened.length > 0; });\n"
             + "out.push(opened.join(' + ') + ' | started=' + started.length + ' closed=' + closed + ' | ' + el('doIt').innerText + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' busy=' + restoring.busy);\n");
 
-        Assert.Equal(["open <HDD>/Loose installer | started=0 closed=false | Copy and open busy=false"], said);
+        Assert.Equal(["open <HDD>/Loose installer | started=0 closed=false | Install busy=false"], said);
     }
 
     // ============================================== a disc swapped by hand first
@@ -1809,7 +1809,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "before: Copy and play from " + discs.Length + " discs",
+                "before: Install from " + discs.Length + " discs",
                 "close",
                 "started: <HDD>/Loose installer/02 - Loose/game.exe in <HDD>/Loose installer/02 - Loose | closed=true busy=false",
             ],

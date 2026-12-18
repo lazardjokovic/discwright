@@ -24,10 +24,15 @@ function gameAt(games, index) {
 
 // What the one coloured button on a game's screen says.
 //
-// A game with an installer is installed. A game with nothing to install is
-// copied and played from wherever it was copied to, because a game run off a
-// disc cannot save: the disc is read only, and the first time it tries to write
-// a save it either fails or silently writes nowhere.
+// installed is true, false, or "opens" for a game that is on the machine
+// with nothing to start it.
+//
+// Every game is installed, and played once it is. A game with an installer
+// is installed by it. A game that is a folder of files is put on the machine
+// by the menu, because a game run off a disc cannot save: the disc is read
+// only, and the first time it tries to write a save it either fails or
+// silently writes nowhere. That said "Copy and play" until the owner asked,
+// on 17 December 2026, for what a game on a disc always said.
 function whatToDoWith(game, installed) {
     if (!game) {
         return "";
@@ -39,21 +44,16 @@ function whatToDoWith(game, installed) {
         return "Play";
     }
 
-    if (game.runs && game.runs.length > 0) {
-        return "Install";
+    // On the machine, AND NOTHING WAS PICKED TO START IT, so nothing is
+    // going to be started, and the button does not promise a game it is
+    // never going to run: a disc did once, seen on a real one, 2026-11-05,
+    // case 7 part 3. Its folder is what there is to open. Said by what is
+    // on the machine and not by what the disc knows, because the copy there
+    // is not always this disc's: see whatTheBigButtonSays.
+    if (installed === "opens") {
+        return "Open";
     }
 
-    // NOTHING WAS PICKED TO START IT, so nothing is going to be started.
-    // The menu copies the folder and opens it, and the window that built
-    // the disc says exactly that when the question of which file starts the
-    // game is cancelled. The button said "Copy and play" regardless, so the
-    // disc promised a game it was never going to run and the two halves of
-    // the program disagreed about the same disc. Seen on a real disc,
-    // 2026-11-05, case 7 part 3.
-    if (!game.plays || String(game.plays).length === 0) {
-        return "Copy and open";
-    }
-
-    return "Copy and play";
+    return "Install";
 }
 

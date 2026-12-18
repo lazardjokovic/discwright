@@ -588,9 +588,10 @@ public sealed class TheMenuChecked : IDisposable
     [Theory]
     [InlineData("['a.exe']|['b.exe']", "null", "Install and Play|Install and Play|G1")]
     [InlineData("['a.exe']", "null", "Install and Play|Install and Play|G0")]
-    [InlineData("['a.exe']|[]", "null", "The game's own buttons|Every game's own buttons|G1")]
-    [InlineData("[]|['a.exe']", "null", "The game's own buttons|Every game's own buttons|G1")]
-    [InlineData("[]", "null", "The game's own buttons|The game's own buttons|G0")]
+    // A folder of files is installed and played like any other game.
+    [InlineData("['a.exe']|[]", "null", "Install and Play|Install and Play|G1")]
+    [InlineData("[]|['a.exe']", "null", "Install and Play|Install and Play|G1")]
+    [InlineData("[]", "null", "Install and Play|Install and Play|G0")]
     [InlineData("['a.exe']|['b.exe']", "{}", "The game's own buttons|Every game's own buttons|G1")]
     public void A_games_own_buttons_are_called_Install_and_Play_only_on_a_disc_whose_every_game_is_installed(string runs, string set, string words)
     {
@@ -599,6 +600,19 @@ public sealed class TheMenuChecked : IDisposable
         Assert.Equal(
             words,
             Ask("(function () { DISC = { games: [" + games + "] }; SET = " + set + "; var w = edTheChecksWords(); return w.list + '|' + w.lists + '|' + w.game(DISC.games.length - 1); }())"));
+    }
+
+    [Theory]
+    [InlineData("{ name: 'G0', runs: [], plays: '' }", "The game's own buttons|The game's own buttons")]
+    [InlineData("{ name: 'G0', runs: [] }", "The game's own buttons|The game's own buttons")]
+    [InlineData("{ name: 'G0', runs: ['a.exe'], plays: 'g.exe' }, { name: 'G1', runs: [], plays: '' }", "The game's own buttons|Every game's own buttons")]
+    // An installer is what starts the installing, whatever plays after.
+    [InlineData("{ name: 'G0', runs: ['a.exe'] }", "Install and Play|Install and Play")]
+    public void A_folder_of_files_with_no_program_picked_does_not_say_Play_and_the_checks_do_not_call_it_that(string games, string words)
+    {
+        Assert.Equal(
+            words,
+            Ask("(function () { DISC = { games: [" + games + "] }; SET = null; var w = edTheChecksWords(); return w.list + '|' + w.lists; }())"));
     }
 
     [Fact]
