@@ -115,15 +115,24 @@ public static class MenuWriter
                 .. quietly.Parts > 0 ? [("parts", JScript.Number(quietly.Parts))] : Array.Empty<(string, string)>(),
             ];
 
+    // An add-on's parts are already told as where each one is, which a set
+    // needs, so how many a quiet install wants is told as "bins".
     private static string AnAddOn(MenuAddOn addOn) =>
-        addOn.Parts is { Count: > 0 } parts
-            ? JScript.Fields(
-                ("name", JScript.Literal(addOn.Name)),
-                ("runs", JScript.Literal(addOn.Runs)),
-                ("parts", JScript.ListOf(parts)))
-            : JScript.Fields(
-                ("name", JScript.Literal(addOn.Name)),
-                ("runs", JScript.Literal(addOn.Runs)));
+        JScript.Fields(
+        [
+            ("name", JScript.Literal(addOn.Name)),
+            ("runs", JScript.Literal(addOn.Runs)),
+            .. addOn.Parts is { Count: > 0 } parts ? [("parts", JScript.ListOf(parts))] : Array.Empty<(string, string)>(),
+            .. addOn.Quietly is null
+                ? []
+                : new[]
+                {
+                    ("quiet", "1"),
+                    ("reads", JScript.Number(addOn.Quietly.ReadsInHundredths)),
+                    ("bytes", JScript.Number(addOn.Quietly.InstallerBytes)),
+                    ("bins", JScript.Number(addOn.Quietly.Parts)),
+                },
+        ]);
 
     /// <summary>
     /// The shell, carrying this disc's own facts and nothing else generated.
@@ -868,4 +877,8 @@ public sealed record MenuGame(
 /// has its -1.bin, as paths on the disc. On a set they may be on another disc
 /// than the installer, and the menu has to know before it starts one.
 /// </param>
-public sealed record MenuAddOn(string Name, string Runs, IReadOnlyList<string>? Parts = null);
+/// <param name="Quietly">
+/// What the menu needs to install it without a window of GOG's, or nothing
+/// when its button opens the add-on's own installer.
+/// </param>
+public sealed record MenuAddOn(string Name, string Runs, IReadOnlyList<string>? Parts = null, AQuietInstall? Quietly = null);

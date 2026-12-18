@@ -314,6 +314,29 @@ public sealed class WriteTheMenuStep(
         }
     }
 
+    /// <summary>
+    /// The same for an add-on, from the front of its own file, and nothing
+    /// when that cannot be read here: its button opens its own window then.
+    /// </summary>
+    private AQuietInstall? HowItInstallsQuietly(AddOn addOn)
+    {
+        if (theFrontOfAFile is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return AGogInstallersKind.HowAnAddOnInstallsQuietly(
+                addOn,
+                theFrontOfAFile(addOn.Path, AGogInstallersKind.HowMuchOfTheFrontToRead));
+        }
+        catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     private List<MenuGame> GamesOn(BuildContext context)
     {
         IReadOnlyList<GameFolder> games = context.Project.Games;
@@ -349,7 +372,8 @@ public sealed class WriteTheMenuStep(
                         // Its parts, where the build put them: beside it and
                         // under their own names.
                         [.. addOn.PartsOrNone.Select(part =>
-                            Join(Join(folder, AddOn.Folder), System.IO.Path.GetFileName(part.Path)))]))
+                            Join(Join(folder, AddOn.Folder), System.IO.Path.GetFileName(part.Path)))],
+                        HowItInstallsQuietly(addOn)))
             ];
 
             // Only when there is exactly one. Several is a question nobody
