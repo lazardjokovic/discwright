@@ -113,3 +113,7 @@
 # A set installed quietly: one question, where the game goes, and where its installer
 # is put back together beside it. The deciding only.
 29-a-set-installed-quietly.js
+
+# A folder of game files on a set, installed like a game: whether, and what its page
+# says. The deciding only.
+30-a-folder-on-a-set-installed.js

@@ -13,6 +13,12 @@ function installFromTheFolder() {
         // as the window was open. Then what the disc knows starts the game
         // is started, from the game's own folder inside the copy, or that
         // folder is opened for whoever knows which file it is.
+        // Asked about on the page that asks where a game goes: it is
+        // installed now, written down, and Play is the button's to offer.
+        if (aSetsFolderIsInstalledNow(game, dir)) {
+            return;
+        }
+
         var folder = theGamesFolder(dir, game ? game.folder : "");
         var plays = whatToRunAfterCopying(game, folder);
 
