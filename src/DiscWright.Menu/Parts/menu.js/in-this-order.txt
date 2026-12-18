@@ -109,3 +109,7 @@
 # An add-on installed quietly, without GOG's window: which, the command, and how it
 # is known to be installed. The deciding only.
 28-an-add-on-installed-quietly.js
+
+# A set installed quietly: one question, where the game goes, and where its installer
+# is put back together beside it. The deciding only.
+29-a-set-installed-quietly.js
