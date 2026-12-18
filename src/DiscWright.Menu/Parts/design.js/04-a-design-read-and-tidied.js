@@ -164,6 +164,7 @@ function theDesignOf(disc, anywhere) {
     }
 
     design.bar = theBarOf(given.bar);
+    design.progress = theInstallBarOf(given.progress);
 
     // Where the line is when it has no place of its own: in its corner, or
     // under the buttons. Said in a word by whoever chose. Unsaid, a design

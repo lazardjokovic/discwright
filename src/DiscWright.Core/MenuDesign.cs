@@ -146,6 +146,41 @@ public sealed record DesignBar(
     public const int Shortest = 40;
 }
 
+/// <summary>
+/// The bar that fills while a game installs, as a design may have it: its two
+/// colours, how thick it is and whether its ends are round. Where it is, a
+/// design does not say: it sits over the disc's message and goes where that
+/// goes. The owner, 18 December 2026: the progress bar "should be
+/// customizable in arrange menu and default templates should have default
+/// progress bars added to them". The page's progress.
+/// </summary>
+/// <remarks>
+/// A DiscWright from before this reads such a design and draws the bar as it
+/// always came, so a design needs no newer format for it.
+/// </remarks>
+/// <param name="Fill">The colour of the part that has filled.</param>
+/// <param name="Track">The colour of what it fills.</param>
+/// <param name="Height">How thick it is, in pixels.</param>
+/// <param name="Round">Whether its ends are round.</param>
+public sealed record DesignProgress(
+    string Fill = DesignProgress.FillsIn, string Track = DesignProgress.RunsIn, int Height = DesignProgress.AsThickAsItComes, bool Round = false)
+{
+    /// <summary>The colour the bar fills in when nobody said. The page's INSTALL_BAR_FILLS_IN.</summary>
+    public const string FillsIn = "#00bec8";
+
+    /// <summary>The colour it runs in when nobody said.</summary>
+    public const string RunsIn = "#1a2429";
+
+    /// <summary>How thick the bar is when nobody said.</summary>
+    public const int AsThickAsItComes = 4;
+
+    /// <summary>The thinnest, which can still be seen.</summary>
+    public const int Thinnest = 2;
+
+    /// <summary>The thickest, which does not crowd the message under it.</summary>
+    public const int Thickest = 16;
+}
+
 /// <summary>A picture placed on the menu, over the background and under the border.</summary>
 /// <param name="File">Its file.</param>
 /// <param name="Left">Where its left edge is.</param>
@@ -236,7 +271,8 @@ public sealed record MenuDesign(
     DesignLine? Line = null,
     DesignList? ListOfAGame = null,
     DesignBar? Bar = null,
-    string? LineIn = null)
+    string? LineIn = null,
+    DesignProgress? Progress = null)
 {
     /// <summary>The message in the bottom corner away from the panel, so the buttons never move when the disc speaks.</summary>
     public const string LineInItsCorner = "corner";
@@ -345,6 +381,7 @@ public sealed record MenuDesign(
         && LineIn == other.LineIn
         && ListOfAGame == other.ListOfAGame
         && Bar == other.Bar
+        && Progress == other.Progress
         && List == other.List
         && HeadingSize == other.HeadingSize
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -529,8 +566,19 @@ public sealed record MenuDesign(
 
             // One of the two words, and only while the message has no place
             // of its own to make the word idle.
-            Line is null && LineIn is LineInItsCorner or LineUnderTheButtons ? LineIn : null);
+            Line is null && LineIn is LineInItsCorner or LineUnderTheButtons ? LineIn : null,
+            TidiedProgress());
     }
+
+    /// <summary>The install bar in colours of six figures, no thinner or thicker than may be.</summary>
+    private DesignProgress? TidiedProgress() =>
+        Progress is null
+            ? null
+            : new DesignProgress(
+                SolidColour.Tidied(Progress.Fill) ?? DesignProgress.FillsIn,
+                SolidColour.Tidied(Progress.Track) ?? DesignProgress.RunsIn,
+                Math.Clamp(Progress.Height, DesignProgress.Thinnest, DesignProgress.Thickest),
+                Progress.Round);
 
     /// <summary>The bar kept on the stage, no narrower or shorter than can be used, in colours of six figures.</summary>
     private DesignBar? TidiedBar()
@@ -784,7 +832,12 @@ public sealed record MenuDesign(
                     Whole(r, "left", 0), Whole(r, "top", 0), Whole(r, "height", 200), Whole(r, "width", DesignBar.AsWideAsItComes),
                     Text(r, "track") ?? "#060e11", Text(r, "face") ?? "#1b2a30", Yes(r, "round"))
                 : null,
-            Text(root, "lineIn")).Tidied().OrNothingWhenPlain();
+            Text(root, "lineIn"),
+            Part(root, "progress") is JsonElement fills
+                ? new DesignProgress(
+                    Text(fills, "fill") ?? DesignProgress.FillsIn, Text(fills, "track") ?? DesignProgress.RunsIn,
+                    Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
+                : null).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1043,6 +1096,21 @@ public sealed record MenuDesign(
             writing.WriteString("face", Bar.Face);
 
             if (Bar.Round)
+            {
+                writing.WriteBoolean("round", true);
+            }
+
+            writing.WriteEndObject();
+        }
+
+        if (Progress is not null)
+        {
+            writing.WriteStartObject("progress");
+            writing.WriteString("fill", Progress.Fill);
+            writing.WriteString("track", Progress.Track);
+            writing.WriteNumber("height", Progress.Height);
+
+            if (Progress.Round)
             {
                 writing.WriteBoolean("round", true);
             }

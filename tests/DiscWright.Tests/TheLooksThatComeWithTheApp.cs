@@ -87,6 +87,29 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     }
 
     [Theory]
+    [InlineData("Midnight", "#4e78a8", "#14263e", true)]
+    [InlineData("Parchment", "#7a5a2e", "#d8c596", false)]
+    [InlineData("Terminal", "#1faa3a", "#002a10", false)]
+    [InlineData("Ember", "#b8743a", "#3a1a0e", true)]
+    [InlineData("Slate", "#5c6b7a", "#e6ebf0", true)]
+    public void Each_has_an_install_bar_in_its_own_colours(string name, string fill, string track, bool round)
+    {
+        // The owner, 18 December 2026: "default templates should have default
+        // progress bars added to them". Each fills in the colour of its
+        // buttons' edge, or near it, over the colour of its buttons, thick
+        // enough to be seen beside the border, with ends like its buttons'.
+        ALookThatComesWithIt which = TheLooksThatComeWithIt.Named(name)!;
+        string file = TheLooksThatComeWithIt.WrittenInto(which, _folder);
+
+        AKeptLook look = Assert.IsType<Outcome<AKeptLook>.Ok>(
+            new LooksAsFiles(new WindowsImages()).Use(file, Path.Combine(_folder, "unpacked"))).Value;
+
+        Assert.Equal(new DesignProgress(fill, track, 6, round), look.Design!.Progress);
+        Assert.Equal(round, look.Look!.ButtonShape == MenuButtonShape.Round);
+        Assert.Equal(track, look.Design.Buttons!.Colour);
+    }
+
+    [Theory]
     [MemberData(nameof(EveryOne))]
     public void Each_has_a_small_picture_and_weighs_little(string name)
     {

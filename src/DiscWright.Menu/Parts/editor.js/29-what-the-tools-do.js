@@ -38,6 +38,8 @@ function edTyped(id) {
             } else {
                 design.bar[parts[1]] = aNumberTyped(value, design.bar[parts[1]]);
             }
+        } else if (parts[0] === "progress" && design.progress && (parts[1] === "fill" || parts[1] === "track")) {
+            design.progress[parts[1]] = aColourOrNothing(value) || design.progress[parts[1]];
         } else if (parts[0] === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
         } else if (parts[0] === "background") {
@@ -85,6 +87,8 @@ function edColour(id, colour) {
             edPanelOf(design).colour = colour;
         } else if (id === "bar.face" || id === "bar.track") {
             edBarOf(design)[id.substring(4)] = colour;
+        } else if (id === "progress.fill" || id === "progress.track") {
+            edInstallBarOf(design)[id.substring(9)] = colour;
         } else {
             edButtonsOf(design).colour = colour;
         }
@@ -97,6 +101,7 @@ function edStep(id, by) {
     edDo(function (design) {
         var of = parts[0] === "panel" ? edPanelOf(design)
             : parts[0] === "icon" ? edIconOf(design, edIconNamed(arranging.part).name)
+            : parts[0] === "progress" ? edInstallBarOf(design)
             : edButtonsOf(design);
 
         // A small button nobody sized starts from the size it comes in.

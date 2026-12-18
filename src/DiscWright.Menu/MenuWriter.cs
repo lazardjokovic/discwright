@@ -572,6 +572,17 @@ public static class MenuWriter
             ])));
         }
 
+        if (design.Progress is DesignProgress progress)
+        {
+            parts.Add(("progress", JScript.Fields(
+            [
+                ("fill", JScript.Literal(progress.Fill)),
+                ("track", JScript.Literal(progress.Track)),
+                ("height", JScript.Number(progress.Height)),
+                .. progress.Round ? [("round", "true")] : Array.Empty<(string, string)>(),
+            ])));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

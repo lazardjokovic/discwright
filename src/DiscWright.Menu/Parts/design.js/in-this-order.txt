@@ -32,6 +32,10 @@
 # slider, and a press or a drag on it.
 08-a-bar-of-the-menus-own.js
 
+# The bar that fills while a game installs, as a part of a design: its two colours,
+# how thick it is and its ends, and the rules it is drawn by.
+08b-the-install-bar.js
+
 # Rules: the backing a part brings when it leaves the panel, where a file of the
 # design is, and whether the window takes its border's shape.
 09-a-backing-brought-along-and-the-files-of-a-design.js
