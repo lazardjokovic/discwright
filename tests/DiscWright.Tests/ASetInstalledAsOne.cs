@@ -68,6 +68,39 @@ public sealed class ASetInstalledAsOne : IDisposable
     }
 
     [Theory]
+    // Disc 2 is about to be read, with one of its files here already from before a pause.
+    // The copy counts that one itself as it goes past it, so it is not counted here as well.
+    [InlineData("2", "10 of 1000")]
+    // Disc 1 about to be read again: its file is the copy's to count, disc 2's is not.
+    [InlineData("1", "300 of 1000")]
+    // No disc about to be read, as when one has just finished: everything here counts.
+    [InlineData("undefined", "310 of 1000")]
+    [InlineData("3", "310 of 1000")]
+    public void What_is_here_from_the_disc_about_to_be_read_is_left_for_the_copy_to_count(string disc, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask("(function (there) { var is = howMuchOfASetIsHere("
+                + "[{ disc: 1, path: 'a', bytes: 10 }, { disc: 2, path: 'b', bytes: 300 }, { disc: 2, path: 'c', bytes: 690 }], [],"
+                + " function (p) { return there.hasOwnProperty(p) ? there[p] : -1; }, " + disc + ");"
+                + " return is.read + ' of ' + is.all; }({ a: 10, b: 300 }))"));
+    }
+
+    [Fact]
+    public void A_piece_already_put_together_still_counts_when_its_disc_is_read_again()
+    {
+        // Its piece is gone, used and deleted, so the copy has nothing here
+        // to count for it: it stays counted.
+        Assert.Equal(
+            "700 of 710",
+            Ask("(function (there) { var is = howMuchOfASetIsHere("
+                + "[{ disc: 1, path: 'x.01', bytes: 300 }, { disc: 2, path: 'x.02', bytes: 400 }, { disc: 2, path: 'a', bytes: 10 }],"
+                + " [{ path: 'x', bytes: 700, pieces: ['x.01', 'x.02'] }],"
+                + " function (p) { return there.hasOwnProperty(p) ? there[p] : -1; }, 2);"
+                + " return is.read + ' of ' + is.all; }({ x: 700 }))"));
+    }
+
+    [Theory]
     // By the bytes, and not by how many files: two small files of three are not two thirds.
     [InlineData("[{ path: 'a', bytes: 10 }, { path: 'b', bytes: 10 }, { path: 'c', bytes: 980 }], [], { a: 10, b: 10 }", "20 of 1000")]
     [InlineData("[{ path: 'a', bytes: 10 }, { path: 'c', bytes: 980 }], [], {}", "0 of 990")]
@@ -79,6 +112,7 @@ public sealed class ASetInstalledAsOne : IDisposable
     [InlineData("[{ path: 'x.01', bytes: 300 }, { path: 'x.02', bytes: 400 }], [{ path: 'x', bytes: 700, pieces: ['x.01', 'x.02'] }], { 'x.01': 300 }", "300 of 700")]
     public void What_has_come_off_the_discs_is_counted_in_bytes(string set, string says)
     {
+        // See below for a disc about to be read, which is left out.
         string[] parts = SplitTheLast(set);
 
         Assert.Equal(

@@ -76,8 +76,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 32 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 30 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 33 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 31 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 13 |
 | `editor.js` | The arranging page. Never on a disc. | 30 |
 
@@ -100,6 +100,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A folder of game files on a set, installed like a game | 30 | 20c | | |
 | A game on several discs, installed as one thing: one bar, one word | 31 | 20d | | |
 | Uninstalling a game from the menu | 32 | 20e | | |
+| An install paused and carried on | 33 | 20f | | |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | The keyboard and the pointer over a button | 12 | 09 | | |

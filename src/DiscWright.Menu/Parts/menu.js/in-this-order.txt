@@ -125,3 +125,7 @@
 # Uninstalling a game from the menu: which copy, what the page says, what is run and
 # what it left. GOG's own uninstaller, or the folder of a folder of game files.
 32-uninstalling-a-game.js
+
+# An install paused and carried on: whether a set is paused, what its small button
+# and its big one say, and the line under the bar that is left standing.
+33-an-install-paused.js

@@ -179,6 +179,13 @@ function sayTheSet(scan) {
         words = theSetsLineAsOne();
     }
 
+    // Paused, the bar is left standing and the line says where.
+    var paused = aSetIsPaused();
+
+    if (paused) {
+        words = whatAPausedSetSays(asOne.percent);
+    }
+
     theLineIsTheChecks = false;
     line.innerText = words;
     line.style.display = words ? "block" : "none";
@@ -186,8 +193,9 @@ function sayTheSet(scan) {
     // Stop, under the big button, while a disc of the set is copying and
     // at no other time: see stopTheCopy.
     document.getElementById("stopTheCopy").style.display = restoring.copying && theSetsCopy ? "block" : "none";
+    theStopButtonFollows();
 
-    if (aSetIsBusyAsOne()) {
+    if (aSetIsBusyAsOne() || paused) {
         // The one bar stays where it is between discs.
         bar.style.display = "block";
         filled.style.width = asOne.percent + "%";
@@ -243,7 +251,7 @@ function showTheSet(game) {
     // never going to be started.
     sayOnTheBigButton(restoring.installing || aSetIsBusyAsOne()
         ? "Installing\u2026"
-        : (aGameOnTheMachineOnlyOpens(game)
+        : aSetIsPaused() ? A_PAUSED_SET_SAYS_ON_ITS_BUTTON : (aGameOnTheMachineOnlyOpens(game)
             ? "Open"
             : (DISC.games.length > 1
                 ? aSharedSetsButtonSays(sits, share, scan, isInstalled(game), whatToDoWith(game, false))

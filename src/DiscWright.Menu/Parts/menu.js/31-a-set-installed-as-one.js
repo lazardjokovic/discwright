@@ -49,7 +49,13 @@ function howFarASetIs(copied, all, installing, installPercent, hasAnInstaller, w
 // finished file is whole counts, since it was used and deleted. sizeOf
 // answers a path with the file's size, or less than nothing when it is not
 // there, as it does for setScan.
-function howMuchOfASetIsHere(rows, joins, sizeOf) {
+//
+// leavingOut is the disc about to be read, when one is. What is already here
+// from that disc is left out, because the copy counts it itself as it goes
+// past it. Counted in both, a disc carried on with after a pause drew its
+// bar too far: 88% where 80% had been read, seen in the pause's own tests on
+// 18 December 2026, and a bar never goes back.
+function howMuchOfASetIsHere(rows, joins, sizeOf, leavingOut) {
     var joined = {};
     var read = 0;
     var all = 0;
@@ -65,6 +71,10 @@ function howMuchOfASetIsHere(rows, joins, sizeOf) {
 
     for (i = 0; i < rows.length; i++) {
         all += rows[i].bytes;
+
+        if (leavingOut > 0 && rows[i].disc === leavingOut && sizeOf(rows[i].path) === rows[i].bytes) {
+            continue;
+        }
 
         if (joined[rows[i].path] || sizeOf(rows[i].path) === rows[i].bytes) {
             read += rows[i].bytes;
