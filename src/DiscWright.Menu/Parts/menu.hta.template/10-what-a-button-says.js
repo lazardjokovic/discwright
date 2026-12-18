@@ -80,6 +80,9 @@ function sayOnTheBigButton(says) {
     button.setAttribute("data-own", says);
     button.innerText = inTheWordsChosen(says, DESIGN ? DESIGN.words : null);
     button.style.textTransform = asItWasTyped(theWordsWereChosen(says, DESIGN ? DESIGN.words : null));
+
+    // Uninstall is offered when this button says the game is on the machine.
+    theUninstallButtonFollows(says);
 }
 
 // Every button of the menu's own in the words chosen for it, or its own

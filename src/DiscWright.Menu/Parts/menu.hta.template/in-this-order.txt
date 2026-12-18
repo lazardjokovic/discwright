@@ -97,6 +97,10 @@
 # from the first disc to the end of the install, and the copy removed afterwards.
 20d-a-set-installed-as-one.js
 
+# Uninstalling a game, the page's part: the small button, the page that says what goes,
+# and the hidden job watched to its end.
+20e-uninstalling-a-game.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js

@@ -121,3 +121,7 @@
 # A game on several discs, installed as one thing: how far the one bar is, what the
 # line says, and whether the copy is removed by itself. The deciding only.
 31-a-set-installed-as-one.js
+
+# Uninstalling a game from the menu: which copy, what the page says, what is run and
+# what it left. GOG's own uninstaller, or the folder of a folder of game files.
+32-uninstalling-a-game.js

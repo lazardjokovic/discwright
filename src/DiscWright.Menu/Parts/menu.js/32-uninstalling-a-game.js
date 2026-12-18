@@ -1,0 +1,268 @@
+
+// ===========================================================================
+// Uninstalling a game from the disc's menu.
+//
+// The owner, on 18 December 2026: the menu installs a game, so it takes it
+// off again too, the way a game's own disc did. One small button on the
+// screen of a game that is on the machine, one page that says what goes, and
+// then the thing that put it there takes it away: GOG's own uninstaller for
+// a game GOG's installer installed, and the folder removed for a folder of
+// game files the menu copied itself.
+//
+// Measured on 18 December 2026, on Hollow Knight: GOG's uninstaller asked
+// quietly still asks one thing, "Do you want to keep all saved games?", and
+// waits for ever for the answer. That question is the person's to answer,
+// so it is said beforehand that it is coming, and nothing answers it for
+// them.
+//
+// What is here decides and says. The page's part is in menu.hta.template
+// under the same name.
+
+// What GOG's uninstaller is told: no windows of its own beyond its one
+// question, and never a restart.
+var QUIET_UNINSTALL_SWITCHES = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART";
+
+// Whether the Uninstall button is on a game's screen: when the big button
+// says the game is on this machine, and nothing is at work.
+function uninstallIsOffered(bigButtonSays, busy) {
+    return !busy && (bigButtonSays === "Play" || bigButtonSays === "Open");
+}
+
+// Which copy on the machine is uninstalled, and how, or null.
+//
+// gogs is what GOG registered that might be this game, each {name, path,
+// uninstaller, dependsOn}, and ours the folders of files the menu wrote
+// down, each {name, path, key}. The surest match by name, GOG's first as it
+// is for playing. Never anything that depends on another game: that is an
+// add-on, and its name begins with its game's. And never one of GOG's
+// whose uninstaller is not there, since there is nothing to run.
+function whichCopyIsUninstalled(gogs, ours, name, exists) {
+    var best = null, sure = 0, i, how;
+
+    for (i = 0; i < gogs.length; i++) {
+        how = howSureTheSameGame(gogs[i].name, name);
+
+        if (how > sure && !gogs[i].dependsOn && gogs[i].uninstaller && exists(gogs[i].uninstaller)) {
+            sure = how;
+            best = { kind: "gog", name: gogs[i].name, folder: withoutTheLastSlash(gogs[i].path), uninstaller: gogs[i].uninstaller };
+        }
+    }
+
+    if (best) {
+        return best;
+    }
+
+    for (i = 0; i < ours.length; i++) {
+        how = howSureTheSameGame(ours[i].name, name);
+
+        if (how > sure && ours[i].path) {
+            sure = how;
+            best = { kind: "folder", name: ours[i].name, folder: withoutTheLastSlash(ours[i].path), key: ours[i].key };
+        }
+    }
+
+    return best;
+}
+
+// Why a folder of game files may not be removed, in words, or nothing.
+//
+// The folder is read out of the registry, where anything can be written,
+// and it is about to be deleted with everything in it. So never a drive,
+// never the person's own folder or anything it sits inside, and never
+// Windows' or the folder programs are installed in.
+function whyAFolderGameCannotBeRemoved(folder, home, windows, programs) {
+    var where = withoutTheLastSlash(String(folder || "")).toLowerCase();
+    var i, kept = [home, windows].concat(programs || []);
+
+    if (!/^[a-z]:\\[^\\]/.test(where)) {
+        return "That is not a folder the menu removes.";
+    }
+
+    for (i = 0; i < kept.length; i++) {
+        var keep = withoutTheLastSlash(String(kept[i] || "")).toLowerCase();
+
+        if (keep && (keep === where || keep.indexOf(where + "\\") === 0)) {
+            return "Other things are kept in that folder, so the menu does not remove it.";
+        }
+    }
+
+    return "";
+}
+
+// The page before anything is uninstalled: what goes, and from where. The
+// shape every page that asks hands back.
+function anUninstallPageSays(name, how, whyNot) {
+    var says;
+
+    if (!how) {
+        return {
+            headline: "Uninstall",
+            says: "Nothing was found on this PC to uninstall " + name + " with. Apps, in Windows' Settings, can remove it.",
+            go: "Uninstall", note: "", short: true
+        };
+    }
+
+    says = name + " is removed from " + how.folder + ".";
+
+    if (how.kind === "gog") {
+        says += " Its uninstaller asks whether to keep your saved games.";
+    } else if (whyNot) {
+        says = name + " is in " + how.folder + ". " + whyNot;
+    } else {
+        says += " Everything in that folder goes, saved games kept there too.";
+    }
+
+    return { headline: "Uninstall", says: says, go: "Uninstall", note: "", short: how.kind === "folder" && !!whyNot };
+}
+
+// What a folder is called for the moment between being taken and being
+// gone.
+var A_FOLDER_BEING_REMOVED_ENDS = ".dwremoving";
+
+// What is run, for the hidden job.
+//
+// A folder is renamed first and removed under its new name. Windows will
+// not rename a folder while anything inside it is open, so a game that is
+// still running, or a folder open in a window, stops it before one file is
+// gone. Removing it as it stood took the files it could and left the rest:
+// seen in this menu's own tests on 18 December 2026, a game with its program
+// deleted and its data left, which neither plays nor says it is installed.
+function theUninstallCommand(how) {
+    var taken;
+
+    if (how.kind === "gog") {
+        return setQuote(how.uninstaller) + " " + QUIET_UNINSTALL_SWITCHES;
+    }
+
+    taken = String(how.folder).split(BACKSLASH).pop() + A_FOLDER_BEING_REMOVED_ENDS;
+
+    return "ren " + setQuote(how.folder) + " " + setQuote(taken)
+        + " && rd /s /q " + setQuote(how.folder + A_FOLDER_BEING_REMOVED_ENDS);
+}
+
+// The line while it goes.
+function whatAnUninstallSays(name, how) {
+    return "Uninstalling " + name + "."
+        + (how.kind === "gog" ? " Its uninstaller asks whether to keep your saved games." : "");
+}
+
+// What an uninstall left, as {uninstalled, says}. stillThere is whether
+// the copy is still on the machine: GOG's by its registry, a folder by the
+// folder.
+function whatAnUninstallLeft(name, how, stillThere) {
+    if (!stillThere) {
+        return { uninstalled: true, says: name + " is uninstalled." };
+    }
+
+    if (how.kind === "gog") {
+        return {
+            uninstalled: false,
+            says: name + " was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again."
+        };
+    }
+
+    return {
+        uninstalled: false,
+        says: name + " was not removed completely. Something in " + how.folder + " is in use: close the game and press Uninstall again."
+    };
+}
+
+// What there is on this machine to uninstall the game with, or null.
+function whatThereIsToUninstall(name) {
+    var UNDER_LOCAL_MACHINE = 0x80000002;
+    var bases = ["SOFTWARE" + BACKSLASH + "WOW6432Node" + BACKSLASH + "GOG.com" + BACKSLASH + "Games",
+                 "SOFTWARE" + BACKSLASH + "GOG.com" + BACKSLASH + "Games"];
+    var files, registry, at, ids, which, key, found, gogs = [], ours = [];
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+        registry = wmiFor("default").Get("StdRegProv");
+    } catch (noRegistry) {
+        return null;
+    }
+
+    for (at = 0; at < bases.length; at++) {
+        ids = keysUnder(registry, UNDER_LOCAL_MACHINE, bases[at]);
+
+        for (which = 0; which < ids.length; which++) {
+            key = bases[at] + BACKSLASH + ids[which];
+            found = oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "gameName");
+
+            if (found && isTheSameGame(found, name)) {
+                gogs.push({
+                    name: found,
+                    path: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "path"),
+                    uninstaller: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "uninstallCommand"),
+                    dependsOn: oneStringFrom(registry, UNDER_LOCAL_MACHINE, key, "dependsOn")
+                });
+            }
+        }
+    }
+
+    ids = keysUnder(registry, UNDER_THE_PERSONS_OWN_KEY, WHERE_FOLDER_GAMES_ARE_WRITTEN);
+
+    for (which = 0; which < ids.length; which++) {
+        key = WHERE_FOLDER_GAMES_ARE_WRITTEN + BACKSLASH + ids[which];
+        found = oneStringFrom(registry, UNDER_THE_PERSONS_OWN_KEY, key, "gameName");
+
+        if (found && isTheSameGame(found, name)) {
+            ours.push({ name: found, path: oneStringFrom(registry, UNDER_THE_PERSONS_OWN_KEY, key, "path"), key: key });
+        }
+    }
+
+    return whichCopyIsUninstalled(gogs, ours, name, function (path) { return files.FileExists(path); });
+}
+
+// Whether what was to be uninstalled is still on the machine.
+function aCopyIsStillThere(how) {
+    var still;
+
+    try {
+        if (how.kind === "folder") {
+            return new ActiveXObject("Scripting.FileSystemObject").FolderExists(how.folder);
+        }
+
+        still = whatThereIsToUninstall(how.name);
+
+        return !!still && still.kind === "gog" && still.uninstaller === how.uninstaller;
+    } catch (cannotTell) {
+        return true;
+    }
+}
+
+// Takes a folder of files the menu wrote down out of the registry again,
+// and answers whether it could.
+function forgetAFolderGame(key) {
+    var asking;
+
+    try {
+        asking = wmiFor("default").Get("StdRegProv");
+
+        var how = asking.Methods_.Item("DeleteKey").InParameters.SpawnInstance_();
+
+        how.hDefKey = UNDER_THE_PERSONS_OWN_KEY;
+        how.sSubKeyName = key;
+
+        return asking.ExecMethod_("DeleteKey", how).ReturnValue === 0;
+    } catch (wouldNotGo) {
+        return false;
+    }
+}
+
+// Why this folder of files may not be removed on this machine, or nothing.
+function whyThisFolderGameStays(folder) {
+    var shell;
+
+    try {
+        shell = new ActiveXObject("WScript.Shell");
+
+        return whyAFolderGameCannotBeRemoved(
+            folder,
+            shell.ExpandEnvironmentStrings("%USERPROFILE%"),
+            shell.ExpandEnvironmentStrings("%SystemRoot%"),
+            [shell.ExpandEnvironmentStrings("%ProgramFiles%"), shell.ExpandEnvironmentStrings("%ProgramFiles(x86)%"),
+             shell.ExpandEnvironmentStrings("%ProgramData%")]);
+    } catch (cannotTell) {
+        return "The menu could not tell whether that folder is safe to remove.";
+    }
+}

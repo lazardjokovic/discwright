@@ -64,7 +64,13 @@ function hideWhere() {
 // Copy and install, or Install when a whole copy is already there: the
 // folder shown is the answer, and the press carries on where it stopped.
 function whereGo() {
-    // The same page asks where a game installed quietly goes.
+    // The same page asks whether a game is to be uninstalled.
+    if (uninstalling.asking) {
+        uninstallGo();
+        return;
+    }
+
+    // And where a game installed quietly goes.
     if (quietly.asking) {
         quietGo();
         return;
@@ -135,6 +141,11 @@ function whereChange() {
 
 // Cancel: nothing is copied, and the next press asks again.
 function whereCancel() {
+    if (uninstalling.asking) {
+        uninstallCancel();
+        return;
+    }
+
     if (quietly.asking) {
         quietCancel();
         return;

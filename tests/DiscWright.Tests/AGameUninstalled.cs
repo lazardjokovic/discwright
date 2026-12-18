@@ -1,0 +1,447 @@
+using System.Diagnostics;
+using System.Text;
+using DiscWright.Core;
+using DiscWright.Menu;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// Uninstalling a game from the disc's menu: the small button on a game that
+/// is on the machine, the page that says what goes, and what is run.
+/// </summary>
+/// <remarks>
+/// The owner, on 18 December 2026: the menu installs a game, so it takes it
+/// off again. The decisions are asked of <c>menu.js</c> by <c>cscript</c>.
+/// The page is its own script: a folder of game files is really installed
+/// into this test's own folder and really removed from it, with what is
+/// written down kept in a registry key of this test's own. GOG's uninstaller
+/// is stood in for, since running a real one takes a real game.
+/// </remarks>
+public sealed class AGameUninstalled : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwuninstall_" + Guid.NewGuid().ToString("N")[..8]);
+
+    private readonly string _key = "DiscWright-Test-" + Guid.NewGuid().ToString("N")[..8];
+
+    private readonly string _disc;
+
+    private readonly string _hdd;
+
+    public AGameUninstalled()
+    {
+        _disc = Path.Combine(_folder, "disc");
+        _hdd = Path.Combine(_folder, "hdd");
+        Directory.CreateDirectory(Path.Combine(_disc, "AUTORUN"));
+        Directory.CreateDirectory(Path.Combine(_disc, "Loose", "data"));
+        Directory.CreateDirectory(_hdd);
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
+
+        File.WriteAllBytes(Path.Combine(_disc, "Loose", "game.exe"), new byte[300]);
+        File.WriteAllBytes(Path.Combine(_disc, "Loose", "data", "things.pak"), new byte[600]);
+        File.WriteAllText(Path.Combine(_disc, "setup_third.exe"), "an installer");
+    }
+
+    public void Dispose()
+    {
+        Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\" + _key, throwOnMissingSubKey: false);
+
+        try
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
+    }
+
+    // ------------------------------------------------------------- decisions
+
+    [Theory]
+    [InlineData("'Play', false", "true")]
+    [InlineData("'Open', false", "true")]
+    // Not on the machine, or run straight off the disc: nothing to take off.
+    [InlineData("'Install', false", "false")]
+    [InlineData("'Play from disc', false", "false")]
+    // And never while something is at work.
+    [InlineData("'Play', true", "false")]
+    [InlineData("'Installing', false", "false")]
+    public void Uninstall_is_offered_for_a_game_that_is_on_the_machine_and_idle(string asked, string offered)
+    {
+        Assert.Equal(offered, Ask($"String(uninstallIsOffered({asked}))"));
+    }
+
+    private const string There = "function (p) { return p.indexOf('gone') < 0; }";
+
+    [Theory]
+    // GOG's, by its own uninstaller.
+    [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus\\\\', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins000.exe', dependsOn: '' }], []",
+        "gog|Metro Exodus|D:\\G\\Metro Exodus|D:\\G\\Metro Exodus\\unins000.exe")]
+    // Never an add-on in the game's place, though its name begins with the game's and it is listed first.
+    [InlineData("[{ name: 'Metro Exodus - Sam\\'s Story', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins002.exe', dependsOn: '1407287452' },"
+        + " { name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins000.exe', dependsOn: null }], []",
+        "gog|Metro Exodus|D:\\G\\Metro Exodus|D:\\G\\Metro Exodus\\unins000.exe")]
+    [InlineData("[{ name: 'Metro Exodus - Sam\\'s Story', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins002.exe', dependsOn: '1407287452' }], []",
+        "nothing")]
+    // Whatever it is called: something that depends on another game is not the game.
+    [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins001.exe', dependsOn: '1407287452' }], []", "nothing")]
+    // One whose uninstaller is not there has nothing to run.
+    [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\gone\\\\unins000.exe', dependsOn: '' }], []", "nothing")]
+    [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: null, dependsOn: '' }], []", "nothing")]
+    // A folder of files the menu wrote down, by its folder.
+    [InlineData("[], [{ name: 'Metro Exodus', path: 'D:\\\\Games\\\\Metro Exodus', key: 'Software\\\\DiscWright\\\\Games\\\\Metro Exodus' }]",
+        "folder|Metro Exodus|D:\\Games\\Metro Exodus|Software\\DiscWright\\Games\\Metro Exodus")]
+    // GOG's first when both are there, as it is for playing.
+    [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins000.exe', dependsOn: '' }],"
+        + " [{ name: 'Metro Exodus', path: 'D:\\\\Games\\\\Metro Exodus', key: 'k' }]",
+        "gog|Metro Exodus|D:\\G\\Metro Exodus|D:\\G\\Metro Exodus\\unins000.exe")]
+    // One written down with no folder is nothing to remove.
+    [InlineData("[], [{ name: 'Metro Exodus', path: '', key: 'k' }]", "nothing")]
+    [InlineData("[], []", "nothing")]
+    public void The_copy_that_is_uninstalled_is_the_game_itself(string copies, string which)
+    {
+        Assert.Equal(
+            which,
+            Ask($"(function (h) {{ return h ? h.kind + '|' + h.name + '|' + h.folder + '|' + (h.uninstaller || h.key) : 'nothing'; }}(whichCopyIsUninstalled({copies}, 'Metro Exodus', {There})))"));
+    }
+
+    private const string Kept = "'C:\\\\Users\\\\dw', 'C:\\\\Windows', ['C:\\\\Program Files', 'C:\\\\Program Files (x86)', 'C:\\\\ProgramData']";
+
+    [Theory]
+    [InlineData("C:\\\\Users\\\\dw\\\\Games\\\\Bright Falls", "")]
+    [InlineData("D:\\\\Bright Falls", "")]
+    [InlineData("C:\\\\Program Files\\\\Bright Falls", "")]
+    // Never a drive, and never something that is not a folder on one.
+    [InlineData("D:\\\\", "That is not a folder the menu removes.")]
+    [InlineData("D:", "That is not a folder the menu removes.")]
+    [InlineData("", "That is not a folder the menu removes.")]
+    [InlineData("\\\\\\\\server\\\\share\\\\Bright Falls", "That is not a folder the menu removes.")]
+    [InlineData("Games\\\\Bright Falls", "That is not a folder the menu removes.")]
+    // Never the person's own folder, Windows', or where programs are, nor anything they sit inside.
+    [InlineData("C:\\\\Users\\\\dw", "Other things are kept in that folder, so the menu does not remove it.")]
+    [InlineData("C:\\\\users\\\\DW\\\\", "Other things are kept in that folder, so the menu does not remove it.")]
+    [InlineData("C:\\\\Users", "Other things are kept in that folder, so the menu does not remove it.")]
+    [InlineData("C:\\\\Windows", "Other things are kept in that folder, so the menu does not remove it.")]
+    [InlineData("C:\\\\Program Files (x86)", "Other things are kept in that folder, so the menu does not remove it.")]
+    [InlineData("C:\\\\ProgramData", "Other things are kept in that folder, so the menu does not remove it.")]
+    public void A_folder_that_holds_other_things_is_never_removed(string folder, string why)
+    {
+        Assert.Equal(why, Ask($"whyAFolderGameCannotBeRemoved('{folder}', {Kept})"));
+    }
+
+    [Theory]
+    [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, ''",
+        "Uninstall|Hollow Knight is removed from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
+    [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, ''",
+        "Uninstall|Bright Falls is removed from D:\\Games\\Bright Falls. Everything in that folder goes, saved games kept there too.|Uninstall||false")]
+    // A folder the menu will not remove: said, and the button is dead.
+    [InlineData("'Bright Falls', { kind: 'folder', folder: 'C:\\\\Users\\\\dw' }, 'Other things are kept in that folder, so the menu does not remove it.'",
+        "Uninstall|Bright Falls is in C:\\Users\\dw. Other things are kept in that folder, so the menu does not remove it.|Uninstall||true")]
+    // Nothing found to do it with.
+    [InlineData("'Bright Falls', null, ''",
+        "Uninstall|Nothing was found on this PC to uninstall Bright Falls with. Apps, in Windows' Settings, can remove it.|Uninstall||true")]
+    public void The_page_says_what_goes_and_from_where(string asked, string page)
+    {
+        Assert.Equal(
+            page,
+            Ask($"(function (p) {{ return p.headline + '|' + p.says + '|' + p.go + '|' + p.note + '|' + p.short; }}(anUninstallPageSays({asked})))"));
+    }
+
+    [Theory]
+    // GOG's own uninstaller, asked to show nothing but its one question.
+    [InlineData("{ kind: 'gog', uninstaller: 'D:\\\\G\\\\Hollow Knight\\\\unins000.exe' }", "\"D:\\G\\Hollow Knight\\unins000.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART")]
+    // A folder is taken under another name first, which Windows refuses while anything in it is open.
+    [InlineData("{ kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }", "ren \"D:\\Games\\Bright Falls\" \"Bright Falls.dwremoving\" && rd /s /q \"D:\\Games\\Bright Falls.dwremoving\"")]
+    public void What_is_run_is_the_games_own_uninstaller_or_the_folders_removal(string how, string command)
+    {
+        Assert.Equal(command, Ask($"theUninstallCommand({how})"));
+    }
+
+    [Theory]
+    [InlineData("'Hollow Knight', { kind: 'gog' }, false", "true|Hollow Knight is uninstalled.")]
+    [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, false", "true|Bright Falls is uninstalled.")]
+    [InlineData("'Hollow Knight', { kind: 'gog' }, true",
+        "false|Hollow Knight was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again.")]
+    [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, true",
+        "false|Bright Falls was not removed completely. Something in D:\\Games\\Bright Falls is in use: close the game and press Uninstall again.")]
+    public void What_it_left_is_judged_by_what_is_still_on_the_machine(string asked, string left)
+    {
+        Assert.Equal(left, Ask($"(function (l) {{ return l.uninstalled + '|' + l.says; }}(whatAnUninstallLeft({asked})))"));
+    }
+
+    [Fact]
+    public void While_it_goes_the_line_says_that_the_question_about_saved_games_is_coming()
+    {
+        Assert.Equal(
+            "Uninstalling Hollow Knight. Its uninstaller asks whether to keep your saved games.",
+            Ask("whatAnUninstallSays('Hollow Knight', { kind: 'gog' })"));
+        Assert.Equal("Uninstalling Bright Falls.", Ask("whatAnUninstallSays('Bright Falls', { kind: 'folder' })"));
+    }
+
+    // ---------------------------------------------------------------- the page
+
+    // Names nothing on the machine that runs the suite is installed as.
+    private const string Loose = "Loose Of This Test";
+
+    private static MenuFacts ADisc() =>
+        new(
+            "Loose", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+            Games:
+            [
+                new MenuGame(Loose, string.Empty, "Loose", Plays: "game.exe"),
+                new MenuGame("Third Of This Test", "setup_third.exe", string.Empty),
+            ]);
+
+    private string AMachine =>
+        "function el(id) { return document.getElementById(id); }\n"
+        + "var HDD = " + ThePageOnADiscOfASet.AsJScript(_hdd) + ";\n"
+        + "WHERE_FOLDER_GAMES_ARE_WRITTEN = 'Software' + BACKSLASH + '" + _key + "' + BACKSLASH + 'Games';\n"
+        + "function tag(p) { return String(p).split(HDD).join('<HDD>'); }\n"
+        + "thePersonsOwnFolder = function () { return HDD + BACKSLASH + 'home'; };\n"
+        + "theFoldersGogKeeps = function () { return []; };\n"
+
+        // Never Windows' own folder picker in the middle of the suite.
+        + "pickAFolder = function () { return null; };\n"
+        + "installerIsRunning = function () { return false; };\n"
+        + "function buttonIs() { return el('doIt').innerText.split(String.fromCharCode(8230)).join('...') + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : ''); }\n"
+        + "function now() { return buttonIs() + ' | ' + tag(el('stillWanted').innerText) + ' | uninstall ' + el('uninstallIt').style.display; }\n"
+        + "function pageIs() { return el('whereScreen').style.display === 'block' ? tag(el('whereHeadline').innerText + ' | ' + el('whereSays').innerText + ' | ' + el('whereGo').innerText + (el('whereGo').className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' | change ' + (el('whereChange').style.display || 'shown')) : 'no page, change ' + (el('whereChange').style.display || 'shown'); }\n"
+        + "function there(dir) { return new ActiveXObject('Scripting.FileSystemObject').FolderExists(dir); }\n"
+        + "function installTheLooseOne() { showGame(0); doTheThing(); whereGo(); pump(function () { return !putting.running; }); }\n"
+        + "var GAME = HDD + BACKSLASH + 'home' + BACKSLASH + 'Games' + BACKSLASH + '" + Loose + "';\n";
+
+    [Fact]
+    public void A_folder_of_game_files_is_removed_with_its_folder_and_the_button_says_Install_again()
+    {
+        string[] went = OnThePage(
+            "showGame(0); out.push(now());\n"
+            + "installTheLooseOne(); out.push(now() + ' | folder ' + there(GAME));\n"
+            + "uninstallIt(); out.push(pageIs());\n"
+            + "whereGo(); out.push(now() + ' | page ' + pageIs());\n"
+
+            // Another press while it goes starts nothing and asks nothing.
+            + "uninstallIt(); doTheThing(); out.push('pressed again: ' + pageIs());\n"
+            + "pump(function () { return !uninstalling.running; });\n"
+            + "out.push(now() + ' | folder ' + there(GAME) + ' | busy ' + restoring.busy + ' timers ' + window.timers.length);\n"
+
+            // And forgotten: the menu opened another day says Install too.
+            + "out.push('written down still: ' + (whereTheGameIs('" + Loose + "') !== null));\n");
+
+        Same(
+            [
+                "Install |  | uninstall none",
+                "Play | " + Loose + " is installed in <HDD>\\home\\Games\\" + Loose + ". Play starts it. | uninstall block | folder true",
+                "Uninstall | " + Loose + " is removed from <HDD>\\home\\Games\\" + Loose + ". Everything in that folder goes, saved games kept there too. | Uninstall | change none",
+                "Uninstalling... (dead) | Uninstalling " + Loose + ". | uninstall none | page no page, change shown",
+                "pressed again: no page, change shown",
+                "Install | " + Loose + " is uninstalled. | uninstall none | folder false | busy false timers 0",
+                "written down still: false",
+            ],
+            went);
+
+        Assert.False(Directory.Exists(Path.Combine(_hdd, "home", "Games", Loose)));
+
+        // Forgotten in the registry itself, and not only unfindable because its folder is gone.
+        using Microsoft.Win32.RegistryKey? games = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\" + _key + @"\Games");
+        Assert.Empty(games?.GetSubKeyNames() ?? []);
+
+        // Nothing beside it was touched.
+        Assert.True(Directory.Exists(Path.Combine(_hdd, "home", "Games")));
+    }
+
+    [Fact]
+    public void Cancel_touches_nothing_and_gives_the_page_back_as_it_was()
+    {
+        string[] went = OnThePage(
+            "installTheLooseOne();\n"
+            + "uninstallIt(); whereCancel();\n"
+            + "out.push(now() + ' | page ' + pageIs() + ' | folder ' + there(GAME) + ' | asking ' + uninstalling.asking);\n"
+);
+
+        Same(
+            [
+                "Play | " + Loose + " is installed in <HDD>\\home\\Games\\" + Loose + ". Play starts it. | uninstall block | page no page, change shown | folder true | asking false",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_folder_with_something_in_use_stays_written_down_and_Uninstall_tries_again()
+    {
+        string[] went = OnThePage(
+            "installTheLooseOne();\n"
+
+            // The game is running: one of its files is open.
+            + "var held = new ActiveXObject('Scripting.FileSystemObject').OpenTextFile(GAME + BACKSLASH + 'data' + BACKSLASH + 'things.pak');\n"
+            + "uninstallIt(); whereGo(); pump(function () { return !uninstalling.running; });\n"
+            + "out.push('written down: ' + keysUnder(wmiFor('default').Get('StdRegProv'), UNDER_THE_PERSONS_OWN_KEY, WHERE_FOLDER_GAMES_ARE_WRITTEN).length);\n"
+            + "out.push(now() + ' | folder ' + there(GAME) + ' | its program ' + new ActiveXObject('Scripting.FileSystemObject').FileExists(GAME + BACKSLASH + 'game.exe'));\n"
+            + "held.Close();\n"
+            + "uninstallIt(); whereGo(); pump(function () { return !uninstalling.running; });\n"
+            + "out.push(now() + ' | folder ' + there(GAME));\n");
+
+        Same(
+            [
+                // Still written down, since it is still there.
+                "written down: 1",
+
+                // Nothing of it was touched: it still plays, and Uninstall is still there.
+                "Play | " + Loose + " was not removed completely. Something in <HDD>\\home\\Games\\" + Loose + " is in use: close the game and press Uninstall again. | uninstall block | folder true | its program true",
+                "Install | " + Loose + " is uninstalled. | uninstall none | folder false",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_folder_the_menu_will_not_remove_is_said_and_nothing_is_run()
+    {
+        string[] went = OnThePage(
+            "installTheLooseOne();\n"
+            + "var jobs = []; startAJob = function (command) { jobs.push(command); return {}; };\n"
+            + "whyThisFolderGameStays = function () { return 'Other things are kept in that folder, so the menu does not remove it.'; };\n"
+            + "uninstallIt(); out.push(pageIs());\n"
+            + "whereGo(); out.push(pageIs() + ' | jobs ' + jobs.length + ' | running ' + uninstalling.running + ' | folder ' + there(GAME));\n"
+            + "whereCancel();\n");
+
+        Same(
+            [
+                "Uninstall | " + Loose + " is in <HDD>\\home\\Games\\" + Loose + ". Other things are kept in that folder, so the menu does not remove it. | Uninstall (dead) | change none",
+                "Uninstall | " + Loose + " is in <HDD>\\home\\Games\\" + Loose + ". Other things are kept in that folder, so the menu does not remove it. | Uninstall (dead) | change none | jobs 0 | running false | folder true",
+            ],
+            went);
+    }
+
+    // GOG's uninstaller and its registry, stood in for.
+    private const string AGogGame =
+        "var jobs = [], over = false, gone = false;\n"
+        + "var HOW = { kind: 'gog', name: 'Third Of This Test', folder: 'D:' + BACKSLASH + 'G' + BACKSLASH + 'Third', uninstaller: 'D:' + BACKSLASH + 'G' + BACKSLASH + 'Third' + BACKSLASH + 'unins000.exe' };\n"
+        + "whereTheGameIs = function (name) { return !gone && name.indexOf('Third') === 0 ? { exe: 'D:/G/Third/third.exe', dir: 'D:/G/Third' } : null; };\n"
+        + "whatThereIsToUninstall = function (name) { return !gone && name.indexOf('Third') === 0 ? HOW : null; };\n"
+        + "startAJob = function (command) { jobs.push(command); return {}; };\n"
+        + "jobIsDone = function () { return over; }; jobCode = function () { return 0; };\n";
+
+    [Fact]
+    public void A_game_GOGs_installer_installed_is_taken_off_by_GOGs_own_uninstaller()
+    {
+        string[] went = OnThePage(
+            AGogGame
+            + "showGame(1); out.push(now());\n"
+            + "uninstallIt(); out.push(pageIs());\n"
+            + "whereGo(); out.push(jobs.join(' + '));\n"
+            + "out.push(now());\n"
+
+            // Still going: the person is answering its question.
+            + "tick(); tick(); out.push(now() + ' | timers ' + window.timers.length);\n"
+            + "gone = true; over = true; tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length + ' busy ' + restoring.busy);\n");
+
+        Same(
+            [
+                "Play |  | uninstall block",
+                "Uninstall | Third Of This Test is removed from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "\"D:\\G\\Third\\unins000.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Install | Third Of This Test is uninstalled. | uninstall none | timers 0 busy false",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void Windows_question_answered_No_leaves_the_game_and_Uninstall_to_try_again()
+    {
+        string[] went = OnThePage(
+            AGogGame
+            + "showGame(1); uninstallIt(); whereGo();\n"
+            + "over = true; tick();\n"
+            + "out.push(now() + ' | busy ' + restoring.busy);\n"
+            + "uninstallIt(); out.push(pageIs()); whereGo(); out.push('started ' + jobs.length);\n");
+
+        Same(
+            [
+                "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | busy false",
+                "Uninstall | Third Of This Test is removed from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "started 2",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void With_nothing_found_to_uninstall_it_with_the_page_says_so_and_nothing_is_run()
+    {
+        string[] went = OnThePage(
+            AGogGame
+            + "whatThereIsToUninstall = function () { return null; };\n"
+            + "showGame(1); uninstallIt(); out.push(pageIs());\n"
+            + "whereGo(); out.push('jobs ' + jobs.length + ' running ' + uninstalling.running);\n");
+
+        Same(
+            [
+                "Uninstall | Nothing was found on this PC to uninstall Third Of This Test with. Apps, in Windows' Settings, can remove it. | Uninstall (dead) | change none",
+                "jobs 0 running false",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_preview_uninstalls_nothing()
+    {
+        string[] went = OnThePage(
+            AGogGame
+            + "thisIsADisc = false;\n"
+            + "showGame(1); uninstallIt();\n"
+            + "out.push(pageIs() + ' | alerts ' + alerts.length + ' | jobs ' + jobs.length);\n");
+
+        Same(["no page, change shown | alerts 1 | jobs 0"], went);
+    }
+
+    private static void Same(string[] expected, string[] went) =>
+        Assert.True(expected.SequenceEqual(went), "went:\n" + string.Join("\n", went));
+
+    private string[] OnThePage(string test)
+    {
+        string went = ThePageOnADiscOfASet.RunIn(
+            _folder,
+            ThePageOnADiscOfASet.PageScriptFor(ADisc()),
+            new Uri(Path.Combine(_disc, "AUTORUN", "menu.hta")).AbsoluteUri,
+            "function tick() { var due = window.timers; window.timers = []; for (var i = 0; i < due.length; i++) { due[i](); } }\n"
+                + AMachine + test + "WScript.Echo(out.join('\\n'));\n");
+
+        return went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private string Ask(string expression)
+    {
+        string job = Path.Combine(_folder, "ask.wsf");
+
+        File.WriteAllText(
+            job,
+            "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\">\n    WScript.Echo("
+                + expression + ");\n  </script>\n</job>\n",
+            new UTF8Encoding(false));
+
+        ProcessStartInfo how = new()
+        {
+            FileName = "cscript.exe",
+            WorkingDirectory = _folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            CreateNoWindow = true
+        };
+
+        how.ArgumentList.Add("//nologo");
+        how.ArgumentList.Add(job);
+
+        using Process? running = Process.Start(how);
+        Assert.NotNull(running);
+
+        string output = WaitingForAScript.WhatItSaid(running, 30_000);
+
+        Assert.True(running.ExitCode == 0, $"cscript failed for `{expression}`:\n{output}");
+
+        return output.Trim();
+    }
+}

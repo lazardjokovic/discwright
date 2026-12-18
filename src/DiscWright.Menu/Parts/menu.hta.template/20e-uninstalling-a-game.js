@@ -1,0 +1,119 @@
+// Uninstalling a game from the disc's menu: the page's part.
+//
+// One small button on the screen of a game that is on the machine, the page
+// that says what goes, and then a hidden job that is watched to its end.
+// Everything that decides and every word is in menu.js under "Uninstalling
+// a game from the disc's menu". What is here asks, starts and watches.
+var uninstalling = {
+    asking: false,      // the page on screen is this one's
+    running: false,     // something is being uninstalled
+    game: null,         // which game
+    how: null,          // whichCopyIsUninstalled's answer for it
+    job: null           // the hidden job
+};
+
+// The small button comes and goes with what the big one says.
+function theUninstallButtonFollows(says) {
+    var button = document.getElementById("uninstallIt");
+
+    if (button) {
+        button.style.display = uninstallIsOffered(
+            says, restoring.busy || quietly.running || uninstalling.running || addOnRunning !== null) ? "block" : "none";
+    }
+}
+
+// Uninstall, pressed: the page that says what goes.
+function uninstallIt() {
+    var game = gameAt(DISC.games, showing);
+    var why = whyNothingRuns();
+
+    if (why) {
+        alert(why);
+        return;
+    }
+
+    if (!game || uninstalling.running || restoring.busy || quietly.running || addOnRunning !== null) {
+        return;
+    }
+
+    uninstalling.game = game;
+    uninstalling.how = whatThereIsToUninstall(game.match || game.name);
+    uninstalling.asking = true;
+
+    // Nothing to choose on this page but yes or no.
+    document.getElementById("whereChange").style.display = "none";
+    drawWhereAGameGoes(game, anUninstallPageSays(
+        game.name, uninstalling.how,
+        uninstalling.how && uninstalling.how.kind === "folder" ? whyThisFolderGameStays(uninstalling.how.folder) : ""));
+}
+
+function hideTheUninstallPage() {
+    uninstalling.asking = false;
+    document.getElementById("whereChange").style.display = "";
+    document.getElementById("whereScreen").style.display = "none";
+    document.getElementById("gameScreen").style.display = "block";
+    document.getElementById("stillWanted").style.display = "block";
+    fitThePanel();
+}
+
+// Cancel: nothing is touched.
+function uninstallCancel() {
+    hideTheUninstallPage();
+}
+
+// Uninstall, on the page.
+function uninstallGo() {
+    if (document.getElementById("whereGo").className.indexOf("dead") >= 0) {
+        return;
+    }
+
+    hideTheUninstallPage();
+
+    uninstalling.job = startAJob(theUninstallCommand(uninstalling.how));
+    uninstalling.running = true;
+
+    // Held the way an install holds the page.
+    restoring.busy = true;
+    holdBack();
+    sayOnTheBigButton("Uninstalling\u2026");
+    document.getElementById("doIt").parentNode.className = "btn next dead";
+    sayUnderneath(whatAnUninstallSays(uninstalling.game.name, uninstalling.how));
+    window.setTimeout(lookAtTheUninstall, 1000);
+}
+
+function lookAtTheUninstall() {
+    if (!jobIsDone(uninstalling.job)) {
+        window.setTimeout(lookAtTheUninstall, 1000);
+        return;
+    }
+
+    jobCode(uninstalling.job);
+    theUninstallIsOver();
+}
+
+function theUninstallIsOver() {
+    var game = uninstalling.game;
+    var how = uninstalling.how;
+    var left = whatAnUninstallLeft(game.name, how, aCopyIsStillThere(how));
+    var now = gameAt(DISC.games, showing);
+
+    // A folder of files that is gone is forgotten, so the button says
+    // Install again and not Play of a game that is not there.
+    if (left.uninstalled && how.kind === "folder") {
+        forgetAFolderGame(how.key);
+    }
+
+    uninstalling.running = false;
+    restoring.busy = false;
+
+    if (SET) {
+        showTheSet(now);
+    } else {
+        sayOnTheBigButton(whatTheBigButtonSays(now));
+    }
+
+    document.getElementById("doIt").parentNode.className = "btn next";
+    showAddOnsOf(now);
+    sayUnderneath(left.says);
+    fitTheAddOns();
+}
