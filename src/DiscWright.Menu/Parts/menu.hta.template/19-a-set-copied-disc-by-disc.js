@@ -70,6 +70,7 @@ function stopTheCopy() {
 
     restoring.stopping = true;
     document.getElementById("stopTheCopy").className = "btn dead";
+    theStopButtonFollows();
 }
 
 // Puts back together every cut file whose pieces are all here, and goes on

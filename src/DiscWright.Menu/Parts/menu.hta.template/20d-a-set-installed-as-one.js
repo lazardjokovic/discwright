@@ -42,11 +42,13 @@ function aSetIsBusyAsOne() {
     return asOne.on && !!SET && restoring.busy && !restoring.what && asOne.game === gameAt(DISC.games, showing);
 }
 
-// What has come off the discs so far, counted from the folder.
-function countTheSetAsOne() {
+// What has come off the discs so far, counted from the folder. Before a
+// disc is read, what is here from that disc is left to the copy to count.
+function countTheSetAsOne(discAboutToBeRead) {
     var mine = theGathering();
     var is = howMuchOfASetIsHere(
-        mine.rows, mine.joins, sizeOfUnder(new ActiveXObject("Scripting.FileSystemObject"), theRestoreFolder()));
+        mine.rows, mine.joins, sizeOfUnder(new ActiveXObject("Scripting.FileSystemObject"), theRestoreFolder()),
+        discAboutToBeRead);
 
     asOne.all = is.all;
     asOne.before = is.read;
@@ -59,7 +61,7 @@ function aSetsDiscBeginsAsOne() {
         return;
     }
 
-    countTheSetAsOne();
+    countTheSetAsOne(SET.discIn);
     asOne.counted = false;
 }
 

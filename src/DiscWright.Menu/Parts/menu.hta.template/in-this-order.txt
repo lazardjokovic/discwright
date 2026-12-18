@@ -101,6 +101,10 @@
 # and the hidden job watched to its end.
 20e-uninstalling-a-game.js
 
+# An install paused and carried on, the page's part: whether the set on screen is
+# paused, and the small button under the bar saying Pause or Stop.
+20f-an-install-paused.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js
