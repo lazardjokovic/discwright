@@ -151,15 +151,10 @@ function aSharedSetsButtonSays(where, share, scan, installed, verb) {
         return "Play";
     }
 
-    if (where === "here" || !share || share.discs.length === 0 || (scan && scan.complete)) {
-        return does;
-    }
-
-    if (where === "elsewhere" || share.discs.length === 1) {
-        return does + " from disc " + share.discs[0];
-    }
-
-    return does + " from " + share.discs.length + " discs";
+    // One word wherever the game is: the owner's rule of 18 December 2026.
+    // It said "Install from disc 2" and "Install from 2 discs" before, and
+    // which discs are wanted is said on the line underneath.
+    return does;
 }
 
 // The line under the button for a game that is whole on one disc of a set

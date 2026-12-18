@@ -154,6 +154,13 @@ function sayTheSet(scan) {
     } else if (sits === "gathered" || restoring.what) {
         scan = scan || scanTheSet();
         words = restoreSentence(scan, SET.discIn, restoring, theShare().dir);
+
+        // A game that installs as one thing says nothing of copying before
+        // it is pressed: see "A game on several discs, installed as one
+        // thing".
+        if (!restoring.busy && sits === "gathered" && aSetsGameGoesAsOne()) {
+            words = whatASetSaysBeforeAsOne(scan, SET.of);
+        }
     } else if (restoring.wanting) {
         // Its disc is being waited for, which is the one thing to say.
         words = restoreSentence(null, SET.discIn, restoring, "");
@@ -166,6 +173,12 @@ function sayTheSet(scan) {
         words = "Stopped. " + words;
     }
 
+    // At work as one thing: one line and one bar, from the first disc to the
+    // end of the install.
+    if (aSetIsBusyAsOne()) {
+        words = theSetsLineAsOne();
+    }
+
     theLineIsTheChecks = false;
     line.innerText = words;
     line.style.display = words ? "block" : "none";
@@ -174,7 +187,11 @@ function sayTheSet(scan) {
     // at no other time: see stopTheCopy.
     document.getElementById("stopTheCopy").style.display = restoring.copying && theSetsCopy ? "block" : "none";
 
-    if (restoring.copying && restoring.all > 0) {
+    if (aSetIsBusyAsOne()) {
+        // The one bar stays where it is between discs.
+        bar.style.display = "block";
+        filled.style.width = asOne.percent + "%";
+    } else if (restoring.copying && restoring.all > 0) {
         bar.style.display = "block";
         filled.style.width = restoring.percent + "%";
     } else if (restoring.copied) {
@@ -224,7 +241,7 @@ function showTheSet(game) {
     // A folder of files on the machine that nobody picked a program for
     // says Open, as it does on any disc: Play would promise a game that is
     // never going to be started.
-    sayOnTheBigButton(restoring.installing
+    sayOnTheBigButton(restoring.installing || aSetIsBusyAsOne()
         ? "Installing\u2026"
         : (aGameOnTheMachineOnlyOpens(game)
             ? "Open"

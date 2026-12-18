@@ -219,22 +219,24 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         Same(
             [
                 "Install",
-                "Install from disc 1",
-                "Install from 2 discs",
+                "Install",
+                "Install",
                 "Install",
                 "Play",
                 "Play",
                 "Play",
                 "Copy and play",
-                "Copy and play from disc 1",
-                "Copy and open from 2 discs",
+                "Copy and play",
+                "Copy and open",
                 "Install",
                 "Install",
-                "Copy and play from disc 12",
-                "Copy and play from 7 discs",
+                "Copy and play",
+                "Copy and play",
             ],
             said);
 
+        // One word wherever the game is, since 18 December 2026: which discs
+        // are wanted is the line's to say.
         // Twenty-six is what shortEnoughForAButton holds a button to.
         Assert.All(said, each => Assert.True(each.Length <= 26, each));
     }
@@ -636,15 +638,15 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         Same(
             [
                 "disc 1 Harbour Tales: Install | (no line) | back live",
-                "disc 1 Lanternhold: Install from 2 discs | Nothing is copied yet. Still to come: discs 2, 3. | back live",
-                "disc 1 Quiet Orchard: Install from disc 3 | " + theOrchard + " | back live",
+                "disc 1 Lanternhold: Install | Nothing is copied yet. Still to come: discs 2, 3. | back live",
+                "disc 1 Quiet Orchard: Install | " + theOrchard + " | back live",
 
-                "disc 2 Harbour Tales: Install from disc 1 | " + theTales + " | back live",
-                "disc 2 Lanternhold: Install from 2 discs | Nothing is copied yet. Install copies this disc, then asks for disc 3. | back live",
-                "disc 2 Quiet Orchard: Install from disc 3 | " + theOrchard + " | back live",
+                "disc 2 Harbour Tales: Install | " + theTales + " | back live",
+                "disc 2 Lanternhold: Install | Nothing is copied yet. Install copies this disc, then asks for disc 3. | back live",
+                "disc 2 Quiet Orchard: Install | " + theOrchard + " | back live",
 
-                "disc 3 Harbour Tales: Install from disc 1 | " + theTales + " | back live",
-                "disc 3 Lanternhold: Install from 2 discs | Nothing is copied yet. Install copies this disc, then asks for disc 2. | back live",
+                "disc 3 Harbour Tales: Install | " + theTales + " | back live",
+                "disc 3 Lanternhold: Install | Nothing is copied yet. Install copies this disc, then asks for disc 2. | back live",
                 "disc 3 Quiet Orchard: Install | (no line) | back live",
 
                 "list=Harbour Tales [On disc 1] Lanternhold [On discs 2 and 3] Quiet Orchard [On disc 3]",
@@ -735,9 +737,9 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "pressed: Install from disc 3 (dead) | " + wait + " | back live | started=0 page=hidden",
+                "pressed: Install (dead) | " + wait + " | back live | started=0 page=hidden",
                 "disc 1 seen: ejected=1 looks=1 started=0",
-                "disc 2 in: Install from disc 3 (dead) | " + wait + " | back live | ejected=1 started=0",
+                "disc 2 in: Install (dead) | " + wait + " | back live | ejected=1 started=0",
                 "disc 3 in: Installing... (dead) | Installing Quiet Orchard. This menu waits for the installer and says when it is done. | back dead"
                     + " | title=THREE GAMES (disc 3 of 3) discIn=3",
                 "started: <D3>/03 - Quiet Orchard/setup_quiet_orchard.exe in <D3>/03 - Quiet Orchard | ejected=1 page=hidden",
@@ -762,7 +764,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "believes: Install from disc 3 discIn=1",
+                "believes: Install discIn=1",
                 "started: <D3>/03 - Quiet Orchard/setup_quiet_orchard.exe in <D3>/03 - Quiet Orchard | ejected=0 discIn=3",
             ],
             said);
@@ -791,7 +793,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "waiting: busy=true wanting=3 Install from disc 3 (dead) | Put disc 3 in. This carries on by itself once it is there. | back live",
+                "waiting: busy=true wanting=3 Install (dead) | Put disc 3 in. This carries on by itself once it is there. | back live",
                 "back: busy=false wanting=0 list=block game=none",
                 "disc 3 in afterwards: started=0 timers=0",
                 "another: Install | (no line) | back live",
@@ -854,7 +856,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "disc 2 copied: Install from 2 discs (dead) | Put disc 3 in. This carries on by itself once it is there. | back live | ejected=1",
+                "disc 2 copied: Install (dead) | Put disc 3 in. This carries on by itself once it is there. | back live | ejected=1",
 
                 // Disc 2 also holds Harbour Tales's extras. They stayed on it.
                 "there: Lanternhold installer/02 - Lanternhold/setup_lanternhold-1.bin, Lanternhold installer/02 - Lanternhold/setup_lanternhold.exe",
@@ -916,12 +918,12 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             [
                 // The drive is asked which disc is in it before anything
                 // else, and for that moment nothing can be pressed.
-                "looking: Install from 2 discs (dead) | Nothing is copied yet. Still to come: discs 2, 3. | back dead",
-                "pressed: Install from 2 discs (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | there=Lanternhold installer",
+                "looking: Install (dead) | Nothing is copied yet. Still to come: discs 2, 3. | back dead",
+                "pressed: Install (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | there=Lanternhold installer",
                 // Nothing of it is on disc 1, and disc 1 is not said to have
                 // been copied, nought bytes of it.
                 "disc 1 seen: ejected=1 there=Lanternhold installer said copied=[]",
-                "disc 3 copied: Install from 2 discs (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | ejected=2",
+                "disc 3 copied: Install (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | ejected=2",
                 "there: Lanternhold installer/02 - Lanternhold/setup_lanternhold-2.bin, Lanternhold installer/02 - Lanternhold/setup_lanternhold-3.bin",
                 "started: <HDD>/Lanternhold installer/02 - Lanternhold/setup_lanternhold.exe in <HDD>/Lanternhold installer",
             ],
@@ -966,7 +968,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
                 "joining: back=dead game=block",
                 "waiting: back=live there=Lanternhold installer/02 - Lanternhold/setup_lanternhold-1.bin, Lanternhold installer/02 - Lanternhold/setup_lanternhold.exe",
                 "back: list=block busy=false wanting=0",
-                "again: Install from 2 discs | 2 of 4 files copied so far. Now put disc 3 in. | back live",
+                "again: Install | 2 of 4 files copied so far. Now put disc 3 in. | back live",
                 "pressed: page=hidden",
                 "started=1 there=4 files",
             ],
@@ -1134,7 +1136,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "before: Install from 2 discs | Nothing is copied yet. Install copies this disc, then asks for disc 2. | back live | add-ons dead",
+                "before: Install | Nothing is copied yet. Install copies this disc, then asks for disc 2. | back live | add-ons dead",
 
                 // First is on disc 1 too, and none of it came.
                 "disc 1 copied: Second installer/02 - Second/Add-ons/setup_second_isles.exe, Second installer/02 - Second/setup_second.exe",
@@ -1397,9 +1399,9 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         Same(
             [
                 "a preview",
-                "Harbour Tales: Install from disc 1 | Harbour Tales is on disc 1, not on this one. The button above asks for it, and carries on by itself once it is in. | back live",
-                "Lanternhold: Install from 2 discs | Nothing is copied yet. Install copies this disc, then asks for disc 3. | back live",
-                "Quiet Orchard: Install from disc 3 | Quiet Orchard is on disc 3, not on this one. The button above asks for it, and carries on by itself once it is in. | back live",
+                "Harbour Tales: Install | Harbour Tales is on disc 1, not on this one. The button above asks for it, and carries on by itself once it is in. | back live",
+                "Lanternhold: Install | Nothing is copied yet. Install copies this disc, then asks for disc 3. | back live",
+                "Quiet Orchard: Install | Quiet Orchard is on disc 3, not on this one. The button above asks for it, and carries on by itself once it is in. | back live",
                 "alerts=3 the same=true | This is a preview of the menu. Nothing starts from here, because the disc has not been made yet.",
                 "started=0 timers=0 busy=false page=hidden",
             ],
@@ -1483,7 +1485,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "Install disc 1 of 3 | Nothing is copied yet. Install copies this disc, then asks for the rest: discs 2, 3. | back live",
+                "Install | Nothing is copied yet. Install copies this disc, then asks for the rest: discs 2, 3. | back live",
                 "This is a preview of the menu. Nothing starts from here, because the disc has not been made yet.",
             ],
             said);
@@ -1513,7 +1515,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "would not join: 1 file(s) could not be put back together: | Install disc 3 of 3 | "
+                "would not join: 1 file(s) could not be put back together: | Install | "
                     + "Every file is here. One file was cut to fit and still has to be put back together. | back live | started=0 timers=0 ejected=2",
                 "again: <HDD>/Big installer/setup_big.exe in <HDD>/Big installer | alerts=0 page=hidden",
                 "there: Big installer/setup_big-1.bin, Big installer/setup_big.exe",
@@ -1556,7 +1558,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "before: Install disc 1 of 2",
+                "before: Install",
 
                 // One question in the words every install's page uses, and
                 // nothing of an installer, which this game has not got.
@@ -1641,7 +1643,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
                 "pressed: Install (dead) | Put disc 1 in. This carries on by itself once it is there. | back live | started=0 alerts=0",
 
                 // It knows now which disc is in, and says where the game is.
-                "looked: Install from disc 1 (dead) | Put disc 1 in. This carries on by itself once it is there. | back live"
+                "looked: Install (dead) | Put disc 1 in. This carries on by itself once it is there. | back live"
                     + " | discIn=3 title=THREE GAMES (disc 3 of 3) ejected=1",
                 "started: <D1>/01 - Harbour Tales/setup_harbour_tales.exe in <D1>/01 - Harbour Tales | discIn=1 alerts=0",
             ],
@@ -1681,7 +1683,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "Install from 2 discs (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | discIn=3 alerts=0",
+                "Install (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | discIn=3 alerts=0",
                 "there: Lanternhold installer/02 - Lanternhold/setup_lanternhold-2.bin, Lanternhold installer/02 - Lanternhold/setup_lanternhold-3.bin",
             ],
             said);
@@ -1701,7 +1703,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "Install from 2 discs (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | discIn=2 alerts=0 there=Lanternhold installer",
+                "Install (dead) | Put disc 2 in. This carries on by itself once it is there. | back live | discIn=2 alerts=0 there=Lanternhold installer",
                 "disc 2 in: 2 files, alerts=0",
             ],
             said);
@@ -1835,7 +1837,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Same(
             [
-                "before: Install from " + discs.Length + " discs",
+                "before: Install",
 
                 // The game's files are in its own folder on such a disc, and
                 // so they are where it went: that folder is the game.

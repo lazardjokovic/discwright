@@ -4,6 +4,7 @@ function copyThisDisc() {
     restoring.wanting = 0;
     restoring.stopped = false;
     restoring.stopping = false;
+    aSetsDiscBeginsAsOne();
 
     theSetsCopy = {
         files: files,

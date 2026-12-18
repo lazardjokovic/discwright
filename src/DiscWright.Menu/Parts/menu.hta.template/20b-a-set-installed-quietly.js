@@ -56,6 +56,7 @@ function setQuietGo() {
 
     settling.asking = false;
     theShare().asked = true;
+    aSetGoesAsOne(gameAt(DISC.games, showing), true);
     hideWhere();
     restoreGo();
 }
@@ -95,6 +96,7 @@ function installASetsGameQuietly(game, run) {
     // The set is done with: what follows is the quiet install's, which
     // holds the page itself.
     theSetStops();
+    aSetGoesAsOne(game, true);
     showTheSet(game);
 
     quietly.game = game;

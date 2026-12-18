@@ -117,3 +117,7 @@
 # A folder of game files on a set, installed like a game: whether, and what its page
 # says. The deciding only.
 30-a-folder-on-a-set-installed.js
+
+# A game on several discs, installed as one thing: how far the one bar is, what the
+# line says, and whether the copy is removed by itself. The deciding only.
+31-a-set-installed-as-one.js

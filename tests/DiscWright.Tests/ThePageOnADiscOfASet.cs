@@ -176,12 +176,12 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         Assert.Equal(
             [
                 // Before anything is pressed: the button, and the line under it.
-                "button=Install disc 1 of 2",
+                "button=Install",
                 "line=Nothing is copied yet. Install copies this disc, then asks for disc 2.",
 
                 // Disc 1 copied, and the page asking for the next one without
                 // anybody pressing anything else.
-                "button=Install disc 1 of 2",
+                "button=Install",
                 "line=Put disc 2 in. This carries on by itself once it is there.",
                 "bar=drawn button=btn next dead",
                 "press again=0",

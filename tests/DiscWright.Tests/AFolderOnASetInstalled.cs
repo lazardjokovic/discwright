@@ -147,7 +147,7 @@ public sealed class AFolderOnASetInstalled : IDisposable
         + "ejectTheDisc = function () { return false; };\n"
         + "function tail(text) { return String(text).split(TEMP).join('<temp>'); }\n"
         + "function pageIs() { return el('whereScreen').style.display === 'block' ? tail(el('whereHeadline').innerText + ' | ' + el('whereSays').innerText.replace(/that drive has [0-9.]+ [MG]B free/, 'that drive has room') + ' | ' + el('whereGo').innerText + ' | note=' + el('whereNote').innerText) : 'no page'; }\n"
-        + "function now() { return el('doIt').innerText + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' | ' + tail(el('stillWanted').innerText); }\n"
+        + "function now() { return el('doIt').innerText.split(String.fromCharCode(8230)).join('...') + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' | ' + tail(el('stillWanted').innerText); }\n"
         + "function discTwoGoesIn() { document.URL = " + ThePageOnADiscOfASet.AsJScript(new Uri(Path.Combine(_disc2, "AUTORUN", "menu.hta")).AbsoluteUri) + "; WHERE = null; }\n"
         + "SET = loadTheSet();\n"
 
@@ -164,7 +164,7 @@ public sealed class AFolderOnASetInstalled : IDisposable
             + "doTheThing(); out.push(pageIs());\n"
             + "whereGo();\n"
             + "pump(function () { return restoring.wanting > 0; });\n"
-            + "out.push(now() + ' | asking ' + gatheringAFolder.asking);\n"
+            + "out.push(now() + ' | asking ' + gatheringAFolder.asking + ' | bar ' + el('restoreBar').style.display + ' ' + el('restoreBarIn').style.width);\n"
             + "discTwoGoesIn();\n"
             + "pump(function () { return written.length > 0; });\n"
             + "out.push(written.join(' + '));\n"
@@ -175,9 +175,10 @@ public sealed class AFolderOnASetInstalled : IDisposable
 
         Same(
             [
-                "Install disc 1 of 2 | Nothing is copied yet. Install copies this disc, then asks for disc 2.",
+                "Install | It comes on 2 discs. Install asks for each in turn.",
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\home\\Games\\Big Game. It needs 22 bytes, and that drive has room. | Install | note=",
-                "Install disc 1 of 2 (dead) | Put disc 2 in. This carries on by itself once it is there. | asking false",
+                // With no installer to run afterwards the discs are the whole of the bar.
+                "Installing... (dead) | Put disc 2 in. Installing carries on by itself once it is there. | asking false | bar block 73%",
                 "<temp>\\home\\Games\\Big Game | Big Game | <temp>\\home\\Games\\Big Game\\game.exe",
 
                 // Nothing is started behind anybody's back, the menu stays,
@@ -246,7 +247,7 @@ public sealed class AFolderOnASetInstalled : IDisposable
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\Elsewhere\\Big Game. It needs 22 bytes, and that drive has room. | Install | note=",
                 "Where should Big Game go? A folder named Big Game is made inside the one you pick.",
                 "<temp>\\Elsewhere\\Big Game",
-                "no page | Install disc 1 of 2 | Nothing is copied yet. Install copies this disc, then asks for disc 2. | timers 0 | asking false",
+                "no page | Install | It comes on 2 discs. Install asks for each in turn. | timers 0 | asking false",
                 "Install | Big Game comes on 2 discs. It goes in <temp>\\Elsewhere\\Big Game. It needs 22 bytes, and that drive has room. | Install | note=",
             ],
             went);

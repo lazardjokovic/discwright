@@ -13,13 +13,11 @@ function restoreButtonSays(scan, discIn, discsInSet, installed, verb) {
         return "Play";
     }
 
-    if (scan && scan.complete) {
-        return verb || "Install";
-    }
-
-    // No comma: "Install disc 1 of 2", one thing to do, the way the owner
-    // read it on 2026-11-10 and asked for it.
-    return (verb || "Install") + " disc " + (discIn > 0 ? discIn : 1) + " of " + discsInSet;
+    // One word, whichever disc is in and however many there are. It said
+    // "Install disc 1 of 2" from 2026-11-10, and on 18 December 2026 the
+    // owner settled it: a game on several discs always says "Install". Which
+    // disc is wanted is the line's to say, and the title's.
+    return verb || "Install";
 }
 
 // Opens the tray the disc is in, so that "put disc 2 in" arrives with the
