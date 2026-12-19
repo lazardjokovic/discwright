@@ -110,22 +110,171 @@ function aQuietUpdateGoesOn(left, knewWhereToBegin) {
     return left === "applied" || (left === "refused" && !knewWhereToBegin);
 }
 
-// What is said while a patch runs, as the bar and the line under it. at is
-// which patch of how many, counted from nought.
+// How few steps an update may take and still be given a figure. Under
+// this the bar would stand still and then jump: of the seven patches read
+// on 19 December 2026, three take 2 or 4 steps.
+var QUIET_UPDATE_STEPS_FOR_A_FIGURE = 20;
+
+// How many steps the patches of a chain take between them, from the one
+// the update begins at, or 0 when that cannot be said: one of them does
+// not say, or they are too few.
 //
-// The bar has no figure. A patch reads the game it changes and not itself:
-// measured, 355 MB for a patch of 4 MB, so nothing on the disc says how far
-// it is.
-function whatAQuietUpdateSays(name, at, of, workers, read) {
+// A patch reads the game it changes and not itself: measured, 355 MB for a
+// patch of 4 MB, so what it has read says nothing of how far it is. What it
+// writes into its log does. The disc says how many pieces each patch takes
+// out of itself, counted in the patch when the disc was made, and the patch
+// writes a line for each as it goes.
+function theStepsAQuietUpdateTakes(chain, first) {
+    var all = 0, i, steps;
+
+    for (i = first; chain && i < chain.length; i++) {
+        steps = Number(chain[i].steps) || 0;
+
+        if (!(steps > 0)) {
+            return 0;
+        }
+
+        all += steps;
+    }
+
+    return all >= QUIET_UPDATE_STEPS_FOR_A_FIGURE ? all : 0;
+}
+
+// The steps of the patches that have gone already, from the one the update
+// began at to the one before this. One that was passed over counts as gone:
+// it is one bar for the whole update, and it never goes back.
+function theStepsOfThePatchesBefore(chain, first, at) {
+    var all = 0, i;
+
+    for (i = first; chain && i < at && i < chain.length; i++) {
+        all += Number(chain[i].steps) || 0;
+    }
+
+    return all;
+}
+
+// The whole command for a patch: as an add-on's, and a log where the menu
+// is going to read how far it is.
+function theQuietPatchCommand(run, log) {
+    return theQuietAddOnCommand(run) + (log ? " /LOG=" + setQuote(log) : "");
+}
+
+// How many steps a patch's log shows it has taken: the lines that say it
+// took a piece out of itself, under a name of thirty-two letters. -1 for a
+// log that could not be read, which is not the same as none yet.
+//
+// Only whole lines, because the patch is writing the last one. And whatever
+// stands before the name, because that is somebody's own folder and may
+// have spaces in it.
+function theStepsInAPatchsLog(text) {
+    var lines;
+
+    if (text === null || text === undefined) {
+        return -1;
+    }
+
+    lines = String(text).match(/Extracting temporary file: [^\r\n]*\\[0-9a-f]{32}\r?\n/g);
+
+    return lines ? lines.length : 0;
+}
+
+// How far an update is, out of a hundred, or -1 when there is no saying.
+// done is the steps taken, of how many, readable whether the log could be
+// read this time, and before what was said last.
+//
+// Never backwards. And no figure at all only while nothing has ever been
+// read: a log that cannot be read once in the middle leaves the bar where
+// it was.
+function howFarAQuietUpdateIs(done, of, readable, before) {
+    var percent;
+
+    if (!(of > 0)) {
+        return -1;
+    }
+
+    if (!readable && !(done > 0) && !(before > 0)) {
+        return -1;
+    }
+
+    percent = Math.max(0, Math.min(100, Math.floor(100 * done / of)));
+
+    return before > percent ? before : percent;
+}
+
+// What is said while a patch runs, as the bar and the line under it. at is
+// which patch of how many, counted from nought, percent
+// howFarAQuietUpdateIs's answer, and timeLeft the words for how long.
+//
+// With a figure it is one bar for the whole update, however many patches,
+// and the line does not count them. Without one the bar only shows that
+// something is going on, and which patch of how many is all there is to say.
+function whatAQuietUpdateSays(name, at, of, workers, read, percent, timeLeft) {
+    var sofar = percent > 0 ? percent : 0;
+
     if (workers === 0 && read < 1048576) {
-        return { bar: 0, says: "Starting the update." };
+        return { bar: sofar, says: "Starting the update." };
     }
 
     if (workers < 2 && read < QUIET_BEGUN_AT) {
-        return { bar: 0, says: "Windows asks whether the update may make changes. Updating starts when you say Yes." };
+        return { bar: sofar, says: "Windows asks whether the update may make changes. Updating starts when you say Yes." };
     }
 
-    return { bar: -1, says: "Updating " + name + "." + (of > 1 ? " Update " + (at + 1) + " of " + of + "." : "") };
+    if (!(percent >= 0)) {
+        return { bar: -1, says: "Updating " + name + "." + (of > 1 ? " Update " + (at + 1) + " of " + of + "." : "") };
+    }
+
+    if (percent >= 100) {
+        return { bar: 100, says: "Updating " + name + ". Nearly done." };
+    }
+
+    return { bar: percent, says: "Updating " + name + ". " + percent + "%." + (timeLeft ? " " + timeLeft : "") };
+}
+
+// Where a patch is told to write its log: a file of the menu's own, in the
+// person's temporary folder.
+function whereAPatchsLogGoes() {
+    var shell = new ActiveXObject("WScript.Shell");
+
+    return onTheDisc(
+        shell.ExpandEnvironmentStrings("%TEMP%"),
+        "dwpatch_" + (new Date()).getTime() + "_" + Math.floor(Math.random() * 1000000) + ".log").split("/").join(BACKSLASH);
+}
+
+// What a patch has written into its log so far: nothing before there is
+// one, and null when it cannot be read.
+//
+// Read while the patch writes it. Seen through a real menu on 19 December
+// 2026: the patch runs with Windows' leave and the menu without, and the
+// menu read the log every second of the 50, in 5 thousandths at the most.
+function aPatchsLogSoFar(path) {
+    var files, stream, all;
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (!files.FileExists(path)) {
+            return "";
+        }
+
+        stream = files.OpenTextFile(path, 1, false);
+        all = stream.AtEndOfStream ? "" : stream.ReadAll();
+        stream.Close();
+
+        return all;
+    } catch (cannotRead) {
+        return null;
+    }
+}
+
+// The log is the menu's own and nobody is left to read it.
+function forgetAPatchsLog(path) {
+    try {
+        var files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (path && files.FileExists(path)) {
+            files.DeleteFile(path, true);
+        }
+    } catch (leaveIt) { }
 }
 
 // The version an Update button says it goes to, or nothing: the button's

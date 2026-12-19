@@ -335,8 +335,13 @@ public sealed class WriteTheMenuStep(
             {
                 int howMuch = (int)Math.Min(addOn.Bytes, AGogInstallersKind.HowMuchOfTheEndToRead);
 
-                return AGogInstallersKind.HowAPatchInstallsQuietly(
-                    addOn, front, aPieceOfAFile(addOn.Path, addOn.Bytes - howMuch, howMuch));
+                // And how many steps it takes in its own list, which is what
+                // lets the menu say how far it is.
+                return TheStepsAGogPatchTakes.Told(
+                    AGogInstallersKind.HowAPatchInstallsQuietly(
+                        addOn, front, aPieceOfAFile(addOn.Path, addOn.Bytes - howMuch, howMuch)),
+                    front,
+                    (from, howMany) => aPieceOfAFile(addOn.Path, from, howMany));
             }
 
             return AGogInstallersKind.HowAnAddOnInstallsQuietly(addOn, front);

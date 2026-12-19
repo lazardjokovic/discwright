@@ -38,7 +38,13 @@ namespace DiscWright.Core;
 /// where part 2 is, in the first second, and waits on it for ever. So the
 /// menu looks for every part before it starts anything.
 /// </param>
-public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0, int Parts = 0)
+/// <param name="Steps">
+/// How many steps a patch takes, or nothing when its file does not say. A
+/// patch reads the game it changes and not itself, so what it has read says
+/// nothing of how far it is. What it writes into its log does: see
+/// <see cref="TheStepsAGogPatchTakes"/>.
+/// </param>
+public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0, int Parts = 0, int Steps = 0)
 {
     /// <summary>
     /// What GOG's current kind of installer reads, all in one file. Measured
