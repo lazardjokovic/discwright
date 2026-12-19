@@ -289,6 +289,22 @@ public class TheMenusFont
         Assert.DoesNotContain("%%NOTEINK%%", page, StringComparison.Ordinal);
     }
 
+    [Theory]
+    // No colour chosen: byte for byte what it always said.
+    [InlineData(null, "#CBD6DB")]
+    // Parchment's and Slate's, on whose pale panels the pale grey could not be read.
+    [InlineData("#3A2A14", "#3a2a14")]
+    [InlineData("#1f2a33", "#1f2a33")]
+    public void Where_a_game_goes_and_what_it_needs_is_written_in_the_colour_chosen(string? ink, string worn)
+    {
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook(Ink: ink)));
+
+        Assert.Contains(
+            "#whereSays { margin: 0 0 12px 0; font-size: 11px; line-height: 15px; color: " + worn + "; word-wrap: break-word; }",
+            page,
+            StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_menus_notes_keep_their_grey_when_no_colour_was_chosen()
     {
