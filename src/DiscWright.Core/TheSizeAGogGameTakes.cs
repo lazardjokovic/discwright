@@ -121,6 +121,16 @@ public static class TheSizeAGogGameTakes
     }
 
     /// <summary>
+    /// Everything the list says, unpacked, from the list as it is in the
+    /// file. Nothing when it is not the kind that was measured, is cut
+    /// short, or will not unpack.
+    /// </summary>
+    public static byte[]? EverythingItsListSays(ReadOnlySpan<byte> itsList) =>
+        itsList.Length < TheListsNameTakes || !itsList.StartsWith(TheKindThatWasMeasured)
+            ? null
+            : AStretch(itsList[TheListsNameTakes..], out _);
+
+    /// <summary>
     /// What the game takes once installed, in bytes, from the installer's
     /// list as it is in the file. Nothing, which is 0, when it is not the
     /// kind that was measured, is cut short, or carries no notes.

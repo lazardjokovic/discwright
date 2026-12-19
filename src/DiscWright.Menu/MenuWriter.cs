@@ -132,6 +132,9 @@ public static class MenuWriter
                     ("bytes", JScript.Number(addOn.Quietly.InstallerBytes)),
                     ("bins", JScript.Number(addOn.Quietly.Parts)),
                 },
+
+            // Only a patch has steps, and only one whose file says how many.
+            .. addOn.Quietly is { Steps: > 0 } patch ? [("steps", JScript.Number(patch.Steps))] : Array.Empty<(string, string)>(),
         ]);
 
     /// <summary>

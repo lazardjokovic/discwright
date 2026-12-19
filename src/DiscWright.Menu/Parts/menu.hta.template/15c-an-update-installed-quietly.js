@@ -2,8 +2,9 @@
 //
 // Pressing Update on a game whose patches the disc says can be run this way
 // opens no window of GOG's. The patches are started one after the other
-// saying nothing, the game's bar shows that it is going on, and what GOG
-// says of the game's version says whether each one took. Everything that
+// saying nothing, the game's bar shows how far the whole update is from
+// what each patch writes into its log, and what GOG says of the game's
+// version says whether each one took. Everything that
 // decides and every word is in menu.js under "An update installed quietly".
 // What is here starts and draws.
 var updateQuietly = {
@@ -21,7 +22,12 @@ var updateQuietly = {
     exe: "",
     job: null,
     before: null,       // what GOG said of every game's version before this patch
-    read: 0
+    read: 0,
+    total: 0,           // the steps of every patch that is run, or 0 for a bar with no figure
+    log: "",            // where this patch writes what it is doing
+    steps: 0,           // how many steps this patch has taken
+    percent: -1,
+    samples: []         // the steps taken at each look, for how long is left
 };
 
 // The whole chain, begun at the patch that is for the game as it is. from
@@ -46,6 +52,9 @@ function updateTheGameQuietly(game, chain, from) {
     updateQuietly.first = updateQuietly.at;
     updateQuietly.applied = 0;
     updateQuietly.last = "";
+    updateQuietly.total = theStepsAQuietUpdateTakes(chain, updateQuietly.first);
+    updateQuietly.percent = -1;
+    updateQuietly.samples = [];
 
     if (!startTheNextPatch()) {
         return;
@@ -81,8 +90,10 @@ function startTheNextPatch() {
 
     updateQuietly.exe = where.split(BACKSLASH).pop();
     updateQuietly.before = theVersionsGogHas(theGamesGogKnows());
-    updateQuietly.job = startAJob(theQuietAddOnCommand(where));
+    updateQuietly.log = updateQuietly.total > 0 ? whereAPatchsLogGoes() : "";
+    updateQuietly.job = startAJob(theQuietPatchCommand(where, updateQuietly.log));
     updateQuietly.read = 0;
+    updateQuietly.steps = 0;
     window.setTimeout(lookAtTheQuietUpdate, 1000);
 
     return true;
@@ -93,7 +104,23 @@ function drawTheQuietUpdate(workers, read) {
         updateQuietly.name,
         updateQuietly.at - updateQuietly.first,
         updateQuietly.knew ? updateQuietly.chain.length - updateQuietly.first : updateQuietly.chain.length,
-        workers, read));
+        workers, read, updateQuietly.percent,
+        howLongAQuietInstallHasLeft(updateQuietly.samples, updateQuietly.total, 100)));
+}
+
+// How far the whole update is, from what this patch's log says and the
+// patches that have gone.
+function lookAtThePatchsLog() {
+    var seen = theStepsInAPatchsLog(aPatchsLogSoFar(updateQuietly.log));
+    var done;
+
+    if (seen > updateQuietly.steps) {
+        updateQuietly.steps = seen;
+    }
+
+    done = theStepsOfThePatchesBefore(updateQuietly.chain, updateQuietly.first, updateQuietly.at) + updateQuietly.steps;
+    updateQuietly.samples.push({ at: (new Date()).getTime(), read: done });
+    updateQuietly.percent = howFarAQuietUpdateIs(done, updateQuietly.total, seen >= 0, updateQuietly.percent);
 }
 
 function lookAtTheQuietUpdate() {
@@ -110,6 +137,10 @@ function lookAtTheQuietUpdate() {
         updateQuietly.read = doing.read;
     }
 
+    if (updateQuietly.total > 0) {
+        lookAtThePatchsLog();
+    }
+
     drawTheQuietUpdate(doing.workers, updateQuietly.read);
     window.setTimeout(lookAtTheQuietUpdate, 1000);
 }
@@ -121,6 +152,7 @@ function theQuietPatchIsOver(code) {
         code, updateQuietly.read);
     var wasTheLast = updateQuietly.at === updateQuietly.chain.length - 1;
 
+    forgetAPatchsLog(updateQuietly.log);
     updateQuietly.last = left;
 
     if (left === "applied") {

@@ -186,6 +186,188 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
             Ask($"(function (n) {{ return n.bar + '|' + n.says; }}(whatAQuietUpdateSays('Hollow Knight', {at}, {of}, {workers}, {read})))"));
     }
 
+    // ------------------------------------------------------------- how far
+
+    private const string AChainThatSaysItsSteps =
+        "[{runs:'a.exe',steps:4},{runs:'b.exe',steps:1802},{runs:'c.exe',steps:1015},{runs:'d.exe',steps:603}]";
+
+    [Theory]
+    // Every patch that is run, added together.
+    [InlineData(AChainThatSaysItsSteps, 0, "3424")]
+    [InlineData(AChainThatSaysItsSteps, 2, "1618")]
+    [InlineData(AChainThatSaysItsSteps, 3, "603")]
+    // One that does not say, anywhere among those run, and there is no figure.
+    [InlineData("[{runs:'a.exe',steps:900},{runs:'b.exe'},{runs:'c.exe',steps:603}]", 0, "0")]
+    [InlineData("[{runs:'a.exe',steps:900},{runs:'b.exe',steps:0},{runs:'c.exe',steps:603}]", 1, "0")]
+    [InlineData("[{runs:'a.exe'},{runs:'b.exe',steps:603}]", 1, "603")]
+    // Too few to be worth one: the bar would stand still and then jump.
+    [InlineData("[{runs:'a.exe',steps:4}]", 0, "0")]
+    [InlineData("[{runs:'a.exe',steps:19}]", 0, "0")]
+    [InlineData("[{runs:'a.exe',steps:20}]", 0, "20")]
+    [InlineData("[{runs:'a.exe',steps:4},{runs:'b.exe',steps:16}]", 0, "20")]
+    // Nothing to run.
+    [InlineData("[]", 0, "0")]
+    [InlineData("null", 0, "0")]
+    [InlineData(AChainThatSaysItsSteps, 4, "0")]
+    public void The_steps_of_an_update_are_those_of_every_patch_it_runs(string chain, int first, string steps)
+    {
+        Assert.Equal(steps, Ask($"String(theStepsAQuietUpdateTakes({chain}, {first}))"));
+    }
+
+    [Theory]
+    [InlineData(0, 0, "0")]
+    [InlineData(0, 1, "4")]
+    [InlineData(0, 3, "2821")]
+    [InlineData(2, 3, "1015")]
+    [InlineData(2, 2, "0")]
+    [InlineData(1, 9, "3420")]
+    public void The_patches_that_have_gone_count_for_all_their_steps(int first, int at, string steps)
+    {
+        Assert.Equal(steps, Ask($"String(theStepsOfThePatchesBefore({AChainThatSaysItsSteps}, {first}, {at}))"));
+    }
+
+    [Fact]
+    public void A_patch_is_told_where_to_write_its_log_only_when_the_menu_is_going_to_read_it()
+    {
+        Assert.Equal(
+            "\"X:\\Add-ons\\p.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /LOG=\"C:\\Users\\A B\\Temp\\dwpatch_1.log\"",
+            Ask("theQuietPatchCommand('X:\\\\Add-ons\\\\p.exe', 'C:\\\\Users\\\\A B\\\\Temp\\\\dwpatch_1.log')"));
+        Assert.Equal(
+            "\"X:\\Add-ons\\p.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART",
+            Ask("theQuietPatchCommand('X:\\\\Add-ons\\\\p.exe', '')"));
+    }
+
+    private const string APiece = "18ae0259e631d3b4d65ff55f59b00fdd";
+
+    // A log as a patch writes it, each line ended, as script text.
+    private static string ALog(params string[] lines) =>
+        "[" + string.Join(",", lines.Select(ThePageOnADiscOfASet.AsJScript)) + ",''].join('\\r\\n')";
+
+    private static string AStep(string folder = @"C:\Users\dw\AppData\Local\Temp\is-EDJOK.tmp", string name = APiece) =>
+        $@"2026-12-19 17:00:39.511   Extracting temporary file: {folder}\{name}";
+
+    [Fact]
+    public void A_step_is_a_whole_line_of_the_log_that_says_a_piece_was_taken_out()
+    {
+        Assert.Equal(
+            "3",
+            Ask($"String(theStepsInAPatchsLog({ALog("2026-12-19 17:00:37.100   Setup version: Inno Setup version 5.6.2 (u)", AStep(), AStep(name: "fd6d79e79f3f6ee76bdc8763542e8040"), "2026-12-19 17:00:40.000   -- File entry --", AStep())}))"));
+
+        // Somebody's own folder, with spaces in it.
+        Assert.Equal("2", Ask($"String(theStepsInAPatchsLog({ALog(AStep(@"C:\Users\Ana Maria\App Data\Temp\is-1.tmp"), AStep(@"D:\T e m p"))}))"));
+
+        // The patch's own files are not the game's pieces.
+        Assert.Equal(
+            "0",
+            Ask($"String(theStepsInAPatchsLog({ALog(AStep(name: "xdelta3.exe"), AStep(name: "background.png"), AStep(name: "18ae0259e631d3b4d65ff55f59b00fd"), AStep(name: APiece + ".tmp"))}))"));
+
+        // The last line, while the patch is still writing it, is not counted.
+        Assert.Equal("1", Ask($"String(theStepsInAPatchsLog({ALog(AStep())} + {ThePageOnADiscOfASet.AsJScript(AStep())}))"));
+
+        // Lines ended the other way count the same.
+        Assert.Equal("2", Ask($"String(theStepsInAPatchsLog([{ThePageOnADiscOfASet.AsJScript(AStep())}, {ThePageOnADiscOfASet.AsJScript(AStep())}, ''].join('\\n')))"));
+    }
+
+    [Theory]
+    // Nothing written yet is none. A log that could not be read is not that.
+    [InlineData("''", "0")]
+    [InlineData("'Setup started'", "0")]
+    [InlineData("null", "-1")]
+    [InlineData("undefined", "-1")]
+    public void A_log_with_nothing_in_it_is_no_steps_and_one_that_cannot_be_read_says_so(string log, string steps)
+    {
+        Assert.Equal(steps, Ask($"String(theStepsInAPatchsLog({log}))"));
+    }
+
+    [Theory]
+    [InlineData(0, 603, "true", -1, "0")]
+    [InlineData(301, 603, "true", 0, "49")]
+    [InlineData(602, 603, "true", 49, "99")]
+    [InlineData(603, 603, "true", 99, "100")]
+    // More lines than the list named is still the end.
+    [InlineData(700, 603, "true", 0, "100")]
+    // Never backwards.
+    [InlineData(100, 603, "true", 40, "40")]
+    // A log that cannot be read: no figure while nothing ever was, and where
+    // it stood once something was.
+    [InlineData(0, 603, "false", -1, "-1")]
+    [InlineData(0, 603, "false", 0, "-1")]
+    [InlineData(301, 603, "false", 49, "49")]
+    [InlineData(0, 603, "false", 30, "30")]
+    [InlineData(1015, 1618, "false", -1, "62")]
+    // Nothing to go by.
+    [InlineData(50, 0, "true", -1, "-1")]
+    public void How_far_an_update_is_goes_by_the_steps_taken_of_all_there_are(int done, int of, string readable, int before, string percent)
+    {
+        Assert.Equal(percent, Ask($"String(howFarAQuietUpdateIs({done}, {of}, {readable}, {before}))"));
+    }
+
+    [Theory]
+    [InlineData(2, 300000000, 0, "''", "0|Updating Hollow Knight. 0%.")]
+    [InlineData(2, 300000000, 49, "''", "49|Updating Hollow Knight. 49%.")]
+    [InlineData(2, 300000000, 49, "'About 2 minutes left.'", "49|Updating Hollow Knight. 49%. About 2 minutes left.")]
+    [InlineData(2, 300000000, 100, "'Less than a minute left.'", "100|Updating Hollow Knight. Nearly done.")]
+    // One bar for the whole update: between its patches it stays where it was.
+    [InlineData(0, 0, 62, "''", "62|Starting the update.")]
+    [InlineData(1, 2000000, 62, "''", "62|Windows asks whether the update may make changes. Updating starts when you say Yes.")]
+    [InlineData(0, 0, -1, "''", "0|Starting the update.")]
+    // No figure: as it was, and which patch of how many is all there is to say.
+    [InlineData(2, 300000000, -1, "'About 2 minutes left.'", "-1|Updating Hollow Knight. Update 2 of 3.")]
+    public void With_a_figure_the_line_says_how_far_and_how_long_and_does_not_count_the_patches(
+        int workers, long read, int percent, string timeLeft, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask($"(function (n) {{ return n.bar + '|' + n.says; }}(whatAQuietUpdateSays('Hollow Knight', 1, 3, {workers}, {read}, {percent}, {timeLeft})))"));
+    }
+
+    [Fact]
+    public void A_patchs_log_is_read_while_the_patch_holds_it_open_and_is_deleted_after()
+    {
+        string log = Path.Combine(_folder, "a patch.log");
+        string asScript = ThePageOnADiscOfASet.AsJScript(log);
+
+        // Before there is one.
+        Assert.Equal("[] 0", Ask($"'[' + aPatchsLogSoFar({asScript}) + '] ' + theStepsInAPatchsLog(aPatchsLogSoFar({asScript}))"));
+
+        // Held open for writing, as the patch holds it.
+        using (FileStream writing = new(log, FileMode.Create, FileAccess.Write, FileShare.Read))
+        {
+            writing.Write(Encoding.ASCII.GetBytes(AStep() + "\r\n" + AStep() + "\r\n" + AStep()));
+            writing.Flush();
+
+            Assert.Equal("2", Ask($"String(theStepsInAPatchsLog(aPatchsLogSoFar({asScript})))"));
+        }
+
+        // Held so that nobody else may read it: said, and nothing falls over.
+        using (new FileStream(log, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Equal("null -1", Ask($"aPatchsLogSoFar({asScript}) + ' ' + theStepsInAPatchsLog(aPatchsLogSoFar({asScript}))"));
+        }
+
+        // An empty one is read as nothing, not as an error.
+        File.WriteAllText(log, string.Empty);
+        Assert.Equal("[]", Ask($"'[' + aPatchsLogSoFar({asScript}) + ']'"));
+
+        Assert.Equal("done", Ask($"(function () {{ forgetAPatchsLog({asScript}); forgetAPatchsLog({asScript}); forgetAPatchsLog(''); return 'done'; }}())"));
+        Assert.False(File.Exists(log));
+    }
+
+    [Fact]
+    public void A_patchs_log_goes_into_the_persons_temporary_folder_under_a_name_of_the_menus_own()
+    {
+        string where = Ask("whereAPatchsLogGoes()");
+
+        // As Windows names it to a program, which on some machines is the
+        // short form of the folder's name.
+        Assert.Equal(
+            Environment.GetEnvironmentVariable("TEMP")!.TrimEnd(Path.DirectorySeparatorChar),
+            Path.GetDirectoryName(where),
+            ignoreCase: true);
+        Assert.Matches(@"^dwpatch_\d+_\d+\.log$", Path.GetFileName(where));
+        Assert.False(File.Exists(where));
+    }
+
     [Theory]
     [InlineData("1.5.12620", 1, "true", "applied", "true|Hollow Knight is updated to 1.5.12620.")]
     [InlineData("", 2, "true", "applied", "true|Hollow Knight is updated.")]
@@ -264,6 +446,30 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
                 new MenuGame("The Other", "setup_other.exe", string.Empty),
             ]);
 
+    private static MenuFacts ADiscThatSaysItsSteps(int theSeconds = 1015) =>
+        new(
+            "Hollow Knight", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+            Games:
+            [
+                new MenuGame(
+                    "Hollow Knight", "setup_hollow_knight.exe", string.Empty,
+                    Given:
+                    [
+                        new MenuAddOn("Update 1.5.12459 (88294)", "Add-ons/" + First, null, new AQuietInstall(650_795_800, 0, Steps: 1802)),
+                        new MenuAddOn("Update 1.5.12618 (89712)", "Add-ons/" + Second, null, new AQuietInstall(29_569_640, 0, Steps: theSeconds)),
+                        new MenuAddOn("Update 1.5.12620 (89718)", "Add-ons/" + Third, null, new AQuietInstall(4_132_400, 0, Steps: 603)),
+                    ]),
+            ]);
+
+    // The patch's log stood in for: where it goes, what it says so far, and
+    // which were deleted. No file is written and none is read.
+    private const string APatchsLogStoodInFor =
+        "var logs = [], log = '', forgotten = [];\n"
+        + "whereAPatchsLogGoes = function () { logs.push('T:\\\\dwpatch' + logs.length + '.log'); log = ''; return logs[logs.length - 1]; };\n"
+        + "aPatchsLogSoFar = function () { return log; };\n"
+        + "forgetAPatchsLog = function (path) { if (path) { forgotten.push(path); } };\n"
+        + "function wrote(steps, workers, read) { var i; log = 'Setup started\\r\\n'; for (i = 0; i < steps; i++) { log += '   Extracting temporary file: C:\\\\Users\\\\A B\\\\Temp\\\\is-X.tmp\\\\0123456789abcdef0123456789abcdef\\r\\n'; } return look(workers, read); }\n";
+
     private const string AMachineStoodInFor =
         "function el(id) { return document.getElementById(id); }\n"
         + "var windows = [], jobs = [], installedNow = { 'Hollow Knight': true }, doing = { workers: 0, read: 0 }, over = false, code = 0, version = '1.5.12618', build = '59544680182392866';\n"
@@ -321,6 +527,160 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
                 "Play | 0 of 2 dead | no bar | Hollow Knight is updated to 1.5.12620.",
                 "timers 0 busy false failed undefined",
                 "jobs 1 | Play | 0 of 2 dead | no bar | Hollow Knight is already at 1.5.12620. There is nothing to update.",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void The_bar_says_how_far_the_update_is_from_what_the_patch_writes_into_its_log()
+    {
+        string[] went = OnThePage(
+            ADiscThatSaysItsSteps(),
+            APatchsLogStoodInFor
+            + "showGame(0); runTheUpdate();\n"
+            + "out.push(tail(jobs[0]));\n"
+            + "out.push(look(0, 0));\n"
+            + "out.push(look(1, 2000000));\n"
+            + "out.push(wrote(0, 2, 5000000));\n"
+            + "out.push(wrote(301, 2, 100000000));\n"
+
+            // The log cannot be read for a moment: the bar stays where it was.
+            + "log = null; out.push(look(2, 150000000));\n"
+            + "out.push(wrote(602, 2, 300000000));\n"
+            + "out.push(wrote(603, 2, 300000000));\n"
+            + "out.push(took('1.5.12620', '59545516053866453'));\n"
+            + "out.push('logs ' + logs.join() + ' forgotten ' + forgotten.join() + ' timers ' + window.timers.length);\n");
+
+        Assert.Equal(
+            [
+                // The patch is told where to write what it is doing.
+                "\"<disc>\\Add-ons\\" + Third + "\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /LOG=\"T:\\dwpatch0.log\"",
+                "Play (dead) | 1 of 1 dead | 0% | Starting the update.",
+                "Play (dead) | 1 of 1 dead | 0% | Windows asks whether the update may make changes. Updating starts when you say Yes.",
+                "Play (dead) | 1 of 1 dead | 0% | Updating Hollow Knight. 0%.",
+                "Play (dead) | 1 of 1 dead | 49% | Updating Hollow Knight. 49%.",
+                "Play (dead) | 1 of 1 dead | 49% | Updating Hollow Knight. 49%.",
+                "Play (dead) | 1 of 1 dead | 99% | Updating Hollow Knight. 99%.",
+                "Play (dead) | 1 of 1 dead | 100% | Updating Hollow Knight. Nearly done.",
+                "Play | 0 of 1 dead | no bar | Hollow Knight is updated to 1.5.12620.",
+                "logs T:\\dwpatch0.log forgotten T:\\dwpatch0.log timers 0",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void Two_patches_are_one_bar_that_never_goes_back_between_them()
+    {
+        string[] went = OnThePage(
+            ADiscThatSaysItsSteps(),
+            APatchsLogStoodInFor
+            + "version = '1.5.12459'; showGame(0); runTheUpdate();\n"
+            + "out.push(wrote(809, 2, 300000000));\n"
+            + "out.push(took('1.5.12618', '59544680182392866'));\n"
+            + "out.push(tail(jobs[1]));\n"
+            + "out.push(look(1, 2000000));\n"
+            + "out.push(wrote(0, 2, 5000000));\n"
+            + "out.push(wrote(603, 2, 300000000));\n"
+            + "out.push(took('1.5.12620', '59545516053866453'));\n"
+            + "out.push('forgotten ' + forgotten.join());\n");
+
+        Assert.Equal(
+            [
+                // Half of the first, of 1,618 steps between the two.
+                "Play (dead) | 1 of 1 dead | 50% | Updating Hollow Knight. 50%.",
+                "Play (dead) | 1 of 1 dead | 50% | Starting the update.",
+                "\"<disc>\\Add-ons\\" + Third + "\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /LOG=\"T:\\dwpatch1.log\"",
+
+                // The first has gone: all its steps count, whatever its log said last.
+                "Play (dead) | 1 of 1 dead | 62% | Windows asks whether the update may make changes. Updating starts when you say Yes.",
+                "Play (dead) | 1 of 1 dead | 62% | Updating Hollow Knight. 62%.",
+                "Play (dead) | 1 of 1 dead | 100% | Updating Hollow Knight. Nearly done.",
+                "Play | 0 of 1 dead | no bar | Hollow Knight is updated to 1.5.12620.",
+                "forgotten T:\\dwpatch0.log,T:\\dwpatch1.log",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void Tried_again_after_stopping_part_way_the_bar_begins_again_for_what_is_left()
+    {
+        string[] went = OnThePage(
+            ADiscThatSaysItsSteps(),
+            APatchsLogStoodInFor
+            + "version = '1.5.12459'; showGame(0); runTheUpdate();\n"
+            + "wrote(809, 2, 300000000); took('1.5.12618', '59544680182392866');\n"
+
+            // Windows' question answered No for the second.
+            + "out.push(left(5, 2000000));\n"
+
+            // Update again: the one patch that is left, and its own 603 steps.
+            + "runTheUpdate(); out.push(now());\n"
+            + "out.push(wrote(0, 2, 5000000));\n"
+            + "out.push(wrote(301, 2, 300000000));\n"
+            + "out.push('samples ' + updateQuietly.samples.length + ' of ' + updateQuietly.total);\n");
+
+        Assert.Equal(
+            [
+                "Play | 0 of 1 dead | no bar | Hollow Knight is updated, but not all the way. The last update did not start. Its button tries again.",
+                "Play (dead) | 1 of 1 dead | 0% | Starting the update.",
+                "Play (dead) | 1 of 1 dead | 0% | Updating Hollow Knight. 0%.",
+                "Play (dead) | 1 of 1 dead | 49% | Updating Hollow Knight. 49%.",
+                "samples 2 of 603",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void How_long_is_left_is_said_once_the_update_has_been_watched_for_a_while()
+    {
+        string[] went = OnThePage(
+            ADiscThatSaysItsSteps(),
+            APatchsLogStoodInFor
+            + "showGame(0); runTheUpdate();\n"
+            + "var i; for (i = 1; i <= 19; i++) { wrote(i * 10, 2, 300000000); }\n"
+            + "out.push(lineIs());\n"
+            + "out.push(wrote(200, 2, 300000000));\n");
+
+        Assert.Equal(
+            [
+                "Updating Hollow Knight. 31%.",
+                "Play (dead) | 1 of 1 dead | 33% | Updating Hollow Knight. 33%. Less than a minute left.",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_patch_that_does_not_say_its_steps_or_a_log_that_cannot_be_read_leaves_the_bar_with_no_figure()
+    {
+        // The second of the two that are run does not say: neither is told to write a log.
+        string[] went = OnThePage(
+            ADiscThatSaysItsSteps(theSeconds: 0),
+            APatchsLogStoodInFor
+            + "version = '1.5.12459'; showGame(0); runTheUpdate();\n"
+            + "out.push(tail(jobs[0]));\n"
+            + "out.push(wrote(500, 2, 300000000));\n"
+            + "out.push('logs ' + logs.length);\n");
+
+        Assert.Equal(
+            [
+                "\"<disc>\\Add-ons\\" + Second + "\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART",
+                "Play (dead) | 1 of 1 dead | 100% dim | Updating Hollow Knight. Update 1 of 2.",
+                "logs 0",
+            ],
+            went);
+
+        // A log that cannot be read from the start: no figure, until it can.
+        went = OnThePage(
+            ADiscThatSaysItsSteps(),
+            APatchsLogStoodInFor
+            + "showGame(0); runTheUpdate();\n"
+            + "log = null; out.push(look(2, 300000000));\n"
+            + "out.push(wrote(301, 2, 300000000));\n");
+
+        Assert.Equal(
+            [
+                "Play (dead) | 1 of 1 dead | 100% dim | Updating Hollow Knight.",
+                "Play (dead) | 1 of 1 dead | 49% | Updating Hollow Knight. 49%.",
             ],
             went);
     }
