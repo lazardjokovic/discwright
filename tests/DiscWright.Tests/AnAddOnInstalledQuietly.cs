@@ -242,6 +242,23 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void One_whose_installer_is_already_running_is_said_so_and_nothing_is_started()
+    {
+        string[] went = OnThePage(
+            "var asked = []; installerIsRunning = function (exe) { asked.push(exe); return true; };\n"
+            + "showGame(0); runTheAddOn(0);\n"
+            + "out.push('started ' + jobs.length + ' windows ' + windows.length + ' | ' + now());\n"
+            + "out.push(alerts.join(' / ') + ' | asked of ' + asked.join());\n");
+
+        Assert.Equal(
+            [
+                "started 0 windows 0 | Play | 0 of 3 dead | no bar |",
+                "The Two Colonels is already being installed. Wait for that to finish, and press this again only if it is still wanted. | asked of setup_colonels.exe",
+            ],
+            went);
+    }
+
+    [Fact]
     public void One_with_a_part_missing_from_the_disc_is_said_so_and_nothing_is_started()
     {
         // Measured on a game: started like this, GOG's installer puts up a

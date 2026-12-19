@@ -112,6 +112,28 @@ public sealed class AGameInstalledQuietly : IDisposable
             Ask($"whyAQuietInstallerCannotStart('Alan Wake', 'D:\\\\Alan Wake\\\\setup_alan_wake.exe', 3, {exists})"));
     }
 
+    [Fact]
+    public void A_quiet_installer_is_not_started_while_the_same_one_is_already_running()
+    {
+        const string There = "function (path) { return true; }";
+        const string Start = "whyAQuietInstallerCannotStart('Alan Wake', 'D:\\\\Alan Wake\\\\setup_alan_wake.exe', 0, ";
+
+        // Seen through a real menu: started again, GOG's installer puts up
+        // "setup is already running" and waits on it for ever.
+        Assert.Equal(
+            "Alan Wake is already being installed. Wait for that to finish, and press this again only if it is still wanted.",
+            Ask(Start + There + ", function (exe) { return exe === 'setup_alan_wake.exe'; })"));
+
+        // Some other installer running is nothing to it, and neither is nobody to ask.
+        Assert.Equal(string.Empty, Ask(Start + There + ", function (exe) { return exe === 'setup_other.exe'; })"));
+        Assert.Equal(string.Empty, Ask(Start + There + ")"));
+
+        // A file that is not there is said first.
+        Assert.Equal(
+            "That file is not where the menu expected it: D:\\Alan Wake\\setup_alan_wake.exe",
+            Ask(Start + "function (path) { return false; }, function (exe) { return true; })"));
+    }
+
     // ------------------------------------------------------- where it goes
 
     [Theory]

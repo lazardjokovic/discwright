@@ -75,11 +75,23 @@ function thePartsOfAQuietInstaller(run, howMany) {
 // in the first second, "Installer needs the next part (.BIN) file", and
 // waited on it for fifteen minutes with nothing installed. exists answers
 // for one path.
-function whyAQuietInstallerCannotStart(name, run, howMany, exists) {
+//
+// And not while the same installer is already running, which running
+// answers for a program's name. Seen through a real menu on 19 December
+// 2026: a menu was closed just as it started Hollow Knight's installer, the
+// disc's menu was opened again and Install pressed, and the second
+// installer, told to say nothing, put up a box of GOG's, "Hollow Knight
+// setup is already running", and waited on it for ever with the menu at
+// "Nearly done". The first one was installing the game all the while.
+function whyAQuietInstallerCannotStart(name, run, howMany, exists, running) {
     var parts = thePartsOfAQuietInstaller(run, howMany), n;
 
     if (!exists(run)) {
         return "That file is not where the menu expected it: " + run;
+    }
+
+    if (running && running(String(run).split(BACKSLASH).pop())) {
+        return name + " is already being installed. Wait for that to finish, and press this again only if it is still wanted.";
     }
 
     for (n = 0; n < parts.length; n++) {
