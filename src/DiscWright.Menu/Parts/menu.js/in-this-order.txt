@@ -129,3 +129,7 @@
 # An install paused and carried on: whether a set is paused, what its small button
 # and its big one say, and the line under the bar that is left standing.
 33-an-install-paused.js
+
+# An update installed quietly: where in the chain of patches it begins for the game
+# as it is, what one patch left, and what is said while it runs and when it is over.
+34-an-update-installed-quietly.js

@@ -66,6 +66,10 @@
 # bar while it installs, and what is shown when it is over.
 15b-an-add-on-installed-quietly.js
 
+# An update installed quietly, the page's part: each patch started saying nothing,
+# one after the other, the game's bar meanwhile, and what is shown when it is over.
+15c-an-update-installed-quietly.js
+
 # A set, on this disc's menu: its file read, the one big button and the line under it
 # drawn, and seeing which disc is in the drive.
 16-a-set-shown.js
