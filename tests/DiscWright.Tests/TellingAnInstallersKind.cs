@@ -314,12 +314,110 @@ public class TellingAnInstallersKind
             StringComparison.Ordinal);
     }
 
-    private static async Task<string> TheMenuWrittenFor(GameFolder game, Func<string, int, byte[]>? theFrontOfAFile, IReadOnlyList<AddOn>? addOns = null)
+    private const string AHollowKnightPatch = "patch_hollow_knight_1.5.12618_(89712)_to_1.5.12620_(89718).exe";
+
+    // The end of a file signed by somebody, as the patches read on 19
+    // December 2026 have it: the name some 3 KB before the end.
+    private static byte[] AnEndSignedBy(string who)
+    {
+        byte[] end = new byte[AGogInstallersKind.HowMuchOfTheEndToRead];
+
+        Encoding.ASCII.GetBytes(who).CopyTo(end, end.Length - 3_250);
+
+        return end;
+    }
+
+    [Fact]
+    public void A_patch_of_GOGs_is_run_quietly_and_told_no_figure_for_what_it_reads()
+    {
+        // Measured on Hollow Knight: 355 MB read for a patch of 4 MB. It
+        // reads the game, so nothing in its file says how much.
+        Assert.Equal(
+            new AQuietInstall(4_132_400, 0),
+            AGogInstallersKind.HowAPatchInstallsQuietly(
+                AnAddOn(AHollowKnightPatch, 4_132_400), AFrontThatSays("5.6.2", gogs: false), AnEndSignedBy("GOG  sp. z o.o")));
+
+        // Signed with the company's name written with one space, should it be.
+        Assert.NotNull(
+            AGogInstallersKind.HowAPatchInstallsQuietly(
+                AnAddOn("PATCH_alan_wake.EXE", 98_116_712), AFrontThatSays("5.6.1", gogs: false), AnEndSignedBy("GOG sp. z o.o")));
+    }
+
+    [Theory]
+    // Signed by somebody else, or by nobody.
+    [InlineData(AHollowKnightPatch, "5.6.2", "Some Modder Ltd", 0)]
+    [InlineData(AHollowKnightPatch, "5.6.2", "", 0)]
+    // Made another way, or not saying how.
+    [InlineData(AHollowKnightPatch, "5.5.0", "GOG  sp. z o.o", 0)]
+    [InlineData(AHollowKnightPatch, "6.2.0", "GOG  sp. z o.o", 0)]
+    [InlineData(AHollowKnightPatch, "", "GOG  sp. z o.o", 0)]
+    // Not named as a patch of GOG's is, and one in parts, which none is.
+    [InlineData("setup_hollow_knight.exe", "5.6.2", "GOG  sp. z o.o", 0)]
+    [InlineData("Update 1.5.exe", "5.6.2", "GOG  sp. z o.o", 0)]
+    [InlineData("patch_hollow_knight.msi", "5.6.2", "GOG  sp. z o.o", 0)]
+    [InlineData(AHollowKnightPatch, "5.6.2", "GOG  sp. z o.o", 1)]
+    public void Any_other_patch_keeps_its_own_window(string file, string version, string signedBy, int parts)
+    {
+        byte[] front = version.Length == 0 ? new byte[400_000] : AFrontThatSays(version, gogs: false);
+        AddOn patch = parts == 0 ? AnAddOn(file, 4_132_400) : AnAddOn(file, 4_132_400, 1_000_000);
+
+        Assert.Null(AGogInstallersKind.HowAPatchInstallsQuietly(patch, front, AnEndSignedBy(signedBy)));
+    }
+
+    [Fact]
+    public void Who_signed_a_file_is_read_from_its_end_however_short()
+    {
+        Assert.True(AGogInstallersKind.IsSignedAsGogs(AnEndSignedBy("GOG  sp. z o.o")));
+        Assert.False(AGogInstallersKind.IsSignedAsGogs(AnEndSignedBy("GOG")));
+        Assert.False(AGogInstallersKind.IsSignedAsGogs([]));
+        Assert.True(AGogInstallersKind.IsSignedAsGogs(Encoding.ASCII.GetBytes("GOG  sp. z o.o")));
+    }
+
+    [Fact]
+    public async Task The_menu_a_disc_carries_is_told_of_a_patch_that_runs_quietly_from_the_end_of_its_file()
+    {
+        List<string> asked = [];
+        AddOn patch = AnAddOn(AHollowKnightPatch, 4_132_400) with { Name = "Update 1.5.12620 (89718)" };
+        AddOn small = AnAddOn("patch_hollow_knight_tiny.exe", 5_000) with { Name = "Update tiny" };
+        AddOn theirs = AnAddOn("patch_somebodys_mod.exe", 4_000_000) with { Name = "Update mod" };
+
+        string page = await TheMenuWrittenFor(
+            AGame(GameKind.GogInstaller, 1_241_037_720),
+            (path, _) => AFrontThatSays("5.6.2", gogs: !path.Contains("patch_", StringComparison.Ordinal)),
+            [patch, small, theirs],
+            (path, from, howMany) =>
+            {
+                asked.Add($"{Path.GetFileName(path)} {from} {howMany}");
+
+                return path.Contains("mod", StringComparison.Ordinal) ? new byte[howMany] : AnEndSignedBy("GOG  sp. z o.o");
+            });
+
+        Assert.Contains(
+            "{name: \"Update 1.5.12620 (89718)\", runs: \"Add-ons/" + AHollowKnightPatch + "\", quiet: 1, reads: 0, bytes: 4132400, bins: 0}",
+            page,
+            StringComparison.Ordinal);
+        Assert.Contains("{name: \"Update mod\", runs: \"Add-ons/patch_somebodys_mod.exe\"}", page, StringComparison.Ordinal);
+
+        // The last 16 KB of each, and all of one that is shorter.
+        Assert.Contains(AHollowKnightPatch + " 4116016 16384", asked);
+        Assert.Contains("patch_hollow_knight_tiny.exe 0 5000", asked);
+
+        // With nothing to read the middle of a file with, a patch keeps its window.
+        Assert.DoesNotContain(
+            "quiet: 1",
+            await TheMenuWrittenFor(
+                AGame(GameKind.FilesWithLauncher, 0), (_, _) => AFrontThatSays("5.6.2", gogs: false), [patch]),
+            StringComparison.Ordinal);
+    }
+
+    private static async Task<string> TheMenuWrittenFor(
+        GameFolder game, Func<string, int, byte[]>? theFrontOfAFile, IReadOnlyList<AddOn>? addOns = null,
+        Func<string, long, int, byte[]>? aPieceOfAFile = null)
     {
         RecordingWriter wrote = new();
         PlannedDisc disc = new(1, [], 0);
 
-        await new WriteTheMenuStep(theFrontOfAFile: theFrontOfAFile).Run(
+        await new WriteTheMenuStep(theFrontOfAFile: theFrontOfAFile, aPieceOfAFile: aPieceOfAFile).Run(
             new BuildContext(
                 new DiscProject("HOLLOW KNIGHT", [game], new DiscOptions(), Artwork: null, Extras: null, AddOns: addOns ?? []),
                 new DiscLayout([disc], 1_000_000, true),

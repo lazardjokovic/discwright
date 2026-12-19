@@ -327,9 +327,19 @@ public sealed class WriteTheMenuStep(
 
         try
         {
-            return AGogInstallersKind.HowAnAddOnInstallsQuietly(
-                addOn,
-                theFrontOfAFile(addOn.Path, AGogInstallersKind.HowMuchOfTheFrontToRead));
+            byte[] front = theFrontOfAFile(addOn.Path, AGogInstallersKind.HowMuchOfTheFrontToRead);
+
+            // A patch says whose it is at its end, where it is signed.
+            if (aPieceOfAFile is not null
+                && System.IO.Path.GetFileName(addOn.Path).StartsWith("patch_", StringComparison.OrdinalIgnoreCase))
+            {
+                int howMuch = (int)Math.Min(addOn.Bytes, AGogInstallersKind.HowMuchOfTheEndToRead);
+
+                return AGogInstallersKind.HowAPatchInstallsQuietly(
+                    addOn, front, aPieceOfAFile(addOn.Path, addOn.Bytes - howMuch, howMuch));
+            }
+
+            return AGogInstallersKind.HowAnAddOnInstallsQuietly(addOn, front);
         }
         catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException)
         {

@@ -40,6 +40,15 @@ public static class AGogInstallersKind
 
     private static readonly byte[] GogsName = Encoding.Unicode.GetBytes("GOG.com");
 
+    /// <summary>How much of the end of a patch is worth reading for who signed it.</summary>
+    public const int HowMuchOfTheEndToRead = 16 * 1024;
+
+    // GOG's name as the one who signed a file, the way it stands in the
+    // signature at the file's end. With two spaces in every one read, and
+    // with one as well, should a later signature be written as the company is.
+    private static readonly byte[][] GogsNameAsItSigns =
+        [Encoding.ASCII.GetBytes("GOG  sp. z o.o"), Encoding.ASCII.GetBytes("GOG sp. z o.o")];
+
     /// <summary>
     /// What the menu is told to install this game quietly, or nothing when
     /// it is to open the installer's own window as it always did.
@@ -78,9 +87,8 @@ public static class AGogInstallersKind
     /// itself, showed no window, and registered itself beside the game.
     /// </para>
     /// <para>
-    /// Not a patch. A patch says nothing of whose it is, and none on the
-    /// development PC could be run against a game older than itself, so what
-    /// one does when it really has something to change was never seen.
+    /// Not a patch, which is told its own way: see
+    /// <see cref="HowAPatchInstallsQuietly"/>.
     /// </para>
     /// </remarks>
     /// <param name="addOn">The add-on as it was added.</param>
@@ -100,6 +108,75 @@ public static class AGogInstallersKind
             addOn.PartsOrNone.Count,
             addOn.PartsOrNone.Sum(part => part.Bytes),
             theFrontOfItsInstaller);
+    }
+
+    /// <summary>
+    /// What the menu is told to run a patch quietly, or nothing when the
+    /// Update button is to open the patch's own window as it always did.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A patch of GOG's is named <c>patch_</c>, is one file, and is made as
+    /// the current kind of installer is. Unlike an installer it does not
+    /// name GOG as its company, so whose it is is told from its end, where
+    /// the name of whoever signed it stands: read on 19 December 2026 from
+    /// the seven patches on the development PC, every one says GOG there,
+    /// some 3 KB before the end.
+    /// </para>
+    /// <para>
+    /// Measured on the test machine the same day, on Hollow Knight at
+    /// 1.5.12618 with its patch to 1.5.12620: run with the switches a game
+    /// is, it showed no window and left the game the same, file for file, as
+    /// 1.5.12620 from its own installer.
+    /// </para>
+    /// <para>
+    /// It is told no figure for what it reads. A patch reads the game it
+    /// changes, 355 MB for one of 4 MB, and nothing in its file says how
+    /// much that will be: the menu shows a bar with no figure.
+    /// </para>
+    /// </remarks>
+    /// <param name="addOn">The patch as it was added.</param>
+    /// <param name="theFrontOfItsFile">The first bytes of its file.</param>
+    /// <param name="theEndOfItsFile">
+    /// The last bytes of its file, <see cref="HowMuchOfTheEndToRead"/> of
+    /// them or all there are.
+    /// </param>
+    public static AQuietInstall? HowAPatchInstallsQuietly(
+        AddOn addOn, ReadOnlySpan<byte> theFrontOfItsFile, ReadOnlySpan<byte> theEndOfItsFile)
+    {
+        string file = Path.GetFileName(addOn.Path);
+
+        if (!file.StartsWith("patch_", StringComparison.OrdinalIgnoreCase)
+            || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            || addOn.PartsOrNone.Count > 0)
+        {
+            return null;
+        }
+
+        if (!IsSignedAsGogs(theEndOfItsFile)
+            || TheVersionOfInnoSetupIn(theFrontOfItsFile) is not string version
+            || !version.StartsWith("5.6.", StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        return new AQuietInstall(addOn.Bytes, ReadsInHundredths: 0);
+    }
+
+    /// <summary>
+    /// Whether the end of a file names GOG as the one who signed it.
+    /// </summary>
+    public static bool IsSignedAsGogs(ReadOnlySpan<byte> theEnd)
+    {
+        foreach (byte[] name in GogsNameAsItSigns)
+        {
+            if (theEnd.IndexOf(name) >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static AQuietInstall? HowAnInstallerInstallsQuietly(long bytes, int howMany, long parts, ReadOnlySpan<byte> theFront)

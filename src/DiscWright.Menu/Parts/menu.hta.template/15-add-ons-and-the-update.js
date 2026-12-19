@@ -172,13 +172,22 @@ function runTheUpdate() {
     var addOns = game ? (game.addOns || []) : [];
     var installed = isInstalled(game);
 
-    if (!theUpdateCommand(addOns, installed, theDisc())) {
+    // One at a time, as an add-on is: a second press while the patches run
+    // quietly would start them a second time.
+    if (!theUpdateCommand(addOns, installed, theDisc()) || addOnRunning !== null) {
         return;
     }
 
     var from = whereTheyRunFrom(theUpdateChain(addOns), whatTheUpdateButtonSays(addOns), runTheUpdate);
 
     if (from === null) {
+        return;
+    }
+
+    // Patches the disc says are GOG's are run saying nothing, with the
+    // game's bar: see "An update installed quietly".
+    if (anUpdateInstallsQuietly(theUpdateChain(addOns))) {
+        updateTheGameQuietly(game, theUpdateChain(addOns), from);
         return;
     }
 
