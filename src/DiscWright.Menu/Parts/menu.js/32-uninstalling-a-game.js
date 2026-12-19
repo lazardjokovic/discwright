@@ -148,12 +148,37 @@ function whatAnUninstallSays(name, how) {
         + (how.kind === "gog" ? " Its uninstaller asks whether to keep your saved games." : "");
 }
 
+// Whether a file in a game's folder is its uninstaller's own, which GOG's
+// uninstaller takes away itself a moment after it has ended.
+function isAnUninstallersOwn(fileName) {
+    return /^unins[0-9]+[.](exe|dat|msg|ini)$/i.test(String(fileName));
+}
+
+// What is said of what an uninstaller left in the game's folder, or nothing
+// when it left nothing. left is {files, bytes}.
+//
+// GOG's uninstaller takes away what its installer put there and leaves the
+// rest: measured on the test machine, 19 December 2026, two files of Hollow
+// Knight, about 10 MB of each older game and 112 MB of Metro Exodus. The
+// menu said "is uninstalled" and no more, which is true of the game and
+// leaves somebody wondering what the folder still on the drive is.
+function whatWasLeftBehindSays(left, folder) {
+    if (!left || !(left.files > 0)) {
+        return "";
+    }
+
+    return " " + (left.files === 1 ? "1 file" : left.files + " files")
+        + (left.bytes >= 1024 ? " (" + bytesInWords(left.bytes) + ")" : "")
+        + (left.files === 1 ? " is" : " are") + " left in " + folder + ".";
+}
+
 // What an uninstall left, as {uninstalled, says}. stillThere is whether
 // the copy is still on the machine: GOG's by its registry, a folder by the
-// folder.
-function whatAnUninstallLeft(name, how, stillThere) {
+// folder. left is what is still in a GOG game's folder, {files, bytes},
+// when anybody looked.
+function whatAnUninstallLeft(name, how, stillThere, left) {
     if (!stillThere) {
-        return { uninstalled: true, says: name + " is uninstalled." };
+        return { uninstalled: true, says: name + " is uninstalled." + (how.kind === "gog" ? whatWasLeftBehindSays(left, how.folder) : "") };
     }
 
     if (how.kind === "gog") {
