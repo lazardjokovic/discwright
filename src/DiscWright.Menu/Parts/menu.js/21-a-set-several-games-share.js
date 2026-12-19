@@ -221,6 +221,22 @@ function whatAddOnsAreMadeOf(addOns) {
     return paths;
 }
 
+// Where a game's add-ons are in the set: in its own share of it when they
+// are there, and otherwise in everything the set lists.
+//
+// One game on a set keeps its add-ons in the disc's own Add-ons folder, and
+// a game's share leaves the disc's own folders out, so that they are not
+// copied in beside its installer. Asked of the share alone, the add-ons of
+// one game on a set were never found. Seen through a real menu on 20
+// December 2026: Hollow Knight on two discs, its patches on disc 2, Update
+// pressed with disc 1 in, and the menu said "That file is not where the menu
+// expected it" where it should have asked for disc 2.
+function whereAddOnsAreInTheSet(share, everything, joins, paths) {
+    var found = whereTheyAreInTheSet(share.rows, share.joins, paths);
+
+    return found.known ? found : whereTheyAreInTheSet(everything, joins, paths);
+}
+
 // Where those files are in the set: {rows, joins, discs, cut, known}.
 //
 // cut says one of them was cut to fit, so it is whole on no disc at all and
