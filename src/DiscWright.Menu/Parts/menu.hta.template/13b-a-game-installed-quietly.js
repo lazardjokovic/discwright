@@ -176,7 +176,8 @@ function whyItCannotStartQuietly() {
 
     return whyAQuietInstallerCannotStart(
         quietly.game.name, quietly.run, quietly.game.parts,
-        function (path) { return files.FileExists(path); });
+        function (path) { return files.FileExists(path); },
+        function (exe) { return installerIsRunning(exe); });
 }
 
 // The bar and the line under it. A bar of -1 is a full, dim bar: something

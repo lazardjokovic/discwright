@@ -148,6 +148,50 @@ public sealed class APageThatInstallsQuietly : IDisposable
     }
 
     [Fact]
+    public void A_game_whose_installer_is_already_running_is_said_so_and_nothing_is_asked_or_started()
+    {
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            "var asked = []; installerIsRunning = function (exe) { asked.push(exe); return true; };\n"
+            + "showGame(0); doTheThing();\n"
+            + "out.push(screenIs());\n"
+            + "out.push(alerts.join(' / '));\n"
+            + "out.push('started ' + jobs.length + ' windows ' + windows.length + ' asked of ' + asked.join());\n"
+
+            // It has gone: Install is what it was.
+            + "installerIsRunning = function () { return false; }; doTheThing(); out.push(screenIs() + ' alerts=' + alerts.length);\n");
+
+        Assert.Equal(
+            [
+                "game",
+                "Hollow Knight is already being installed. Wait for that to finish, and press this again only if it is still wanted.",
+                "started 0 windows 0 asked of setup_hollow_knight.exe",
+                "asking alerts=1",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void One_started_elsewhere_while_the_page_was_asking_is_caught_before_the_installer_starts()
+    {
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            "showGame(0); doTheThing(); out.push(screenIs());\n"
+            + "installerIsRunning = function () { return true; };\n"
+            + "quietGo();\n"
+            + "out.push(alerts.join(' / '));\n"
+            + "out.push('started ' + jobs.length);\n");
+
+        Assert.Equal(
+            [
+                "asking",
+                "Hollow Knight is already being installed. Wait for that to finish, and press this again only if it is still wanted.",
+                "started 0",
+            ],
+            went);
+    }
+
+    [Fact]
     public void A_part_gone_while_the_page_was_asking_is_caught_before_the_installer_starts()
     {
         // The disc changed, or taken out, with the page up.

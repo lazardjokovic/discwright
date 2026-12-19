@@ -686,6 +686,24 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void A_patch_that_is_already_running_is_said_so_and_nothing_is_started_or_held()
+    {
+        string[] went = OnThePage(
+            ADisc(),
+            "var asked = []; installerIsRunning = function (exe) { asked.push(exe); return true; };\n"
+            + "showGame(0); runTheUpdate();\n"
+            + "out.push('jobs ' + jobs.length + ' | ' + now() + ' | timers ' + window.timers.length + ' busy ' + restoring.busy);\n"
+            + "out.push(alerts.join(' / ') + ' | asked of ' + asked.join());\n");
+
+        Assert.Equal(
+            [
+                "jobs 0 | Play | 0 of 2 dead | no bar |  | timers 0 busy false",
+                "Update 1.5.12620 (89718) is already being installed. Wait for that to finish, and press this again only if it is still wanted. | asked of " + Third,
+            ],
+            went);
+    }
+
+    [Fact]
     public void Two_patches_behind_runs_both_one_after_the_other()
     {
         string[] went = OnThePage(

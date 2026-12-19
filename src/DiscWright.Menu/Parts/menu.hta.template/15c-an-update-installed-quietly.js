@@ -81,7 +81,8 @@ function startTheNextPatch() {
     var patch = updateQuietly.chain[updateQuietly.at];
     var where = String(onTheDisc(updateQuietly.from, patch.runs)).split("/").join(BACKSLASH);
     var wrong = whyAQuietInstallerCannotStart(
-        patch.name, where, 0, function (path) { return files.FileExists(path); });
+        patch.name, where, 0, function (path) { return files.FileExists(path); },
+        function (exe) { return installerIsRunning(exe); });
 
     if (wrong) {
         alert(wrong);

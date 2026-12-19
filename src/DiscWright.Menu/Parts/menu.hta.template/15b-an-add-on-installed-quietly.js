@@ -25,7 +25,8 @@ function installTheAddOnQuietly(game, which, addOn, name, run) {
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var where = String(run).split("/").join(BACKSLASH);
     var wrong = whyAQuietInstallerCannotStart(
-        name, where, addOn.bins, function (path) { return files.FileExists(path); });
+        name, where, addOn.bins, function (path) { return files.FileExists(path); },
+        function (exe) { return installerIsRunning(exe); });
 
     // Said before anything is started: with a part missing GOG's installer
     // puts up a box of its own and waits on it for ever.
