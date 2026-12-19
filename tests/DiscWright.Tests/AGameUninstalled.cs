@@ -133,9 +133,9 @@ public sealed class AGameUninstalled : IDisposable
 
     [Theory]
     [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, ''",
-        "Uninstall|Hollow Knight is removed from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
+        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
     [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, ''",
-        "Uninstall|Bright Falls is removed from D:\\Games\\Bright Falls. Everything in that folder goes, saved games kept there too.|Uninstall||false")]
+        "Uninstall|Press Uninstall to remove Bright Falls from D:\\Games\\Bright Falls. Everything in that folder goes, saved games kept there too.|Uninstall||false")]
     // A folder the menu will not remove: said, and the button is dead.
     [InlineData("'Bright Falls', { kind: 'folder', folder: 'C:\\\\Users\\\\dw' }, 'Other things are kept in that folder, so the menu does not remove it.'",
         "Uninstall|Bright Falls is in C:\\Users\\dw. Other things are kept in that folder, so the menu does not remove it.|Uninstall||true")]
@@ -233,7 +233,7 @@ public sealed class AGameUninstalled : IDisposable
             [
                 "Install |  | uninstall none",
                 "Play | " + Loose + " is installed in <HDD>\\home\\Games\\" + Loose + ". Play starts it. | uninstall block | folder true",
-                "Uninstall | " + Loose + " is removed from <HDD>\\home\\Games\\" + Loose + ". Everything in that folder goes, saved games kept there too. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove " + Loose + " from <HDD>\\home\\Games\\" + Loose + ". Everything in that folder goes, saved games kept there too. | Uninstall | change none",
                 "Uninstalling... (dead) | Uninstalling " + Loose + ". | uninstall none | page no page, change shown",
                 "pressed again: no page, change shown",
                 "Install | " + Loose + " is uninstalled. | uninstall none | folder false | busy false timers 0",
@@ -340,7 +340,7 @@ public sealed class AGameUninstalled : IDisposable
         Same(
             [
                 "Play |  | uninstall block",
-                "Uninstall | Third Of This Test is removed from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
                 "\"D:\\G\\Third\\unins000.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
                 "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none",
                 "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
@@ -362,7 +362,7 @@ public sealed class AGameUninstalled : IDisposable
         Same(
             [
                 "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | busy false",
-                "Uninstall | Third Of This Test is removed from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
                 "started 2",
             ],
             went);

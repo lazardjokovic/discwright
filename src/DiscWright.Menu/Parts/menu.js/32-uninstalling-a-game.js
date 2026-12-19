@@ -102,7 +102,9 @@ function anUninstallPageSays(name, how, whyNot) {
         };
     }
 
-    says = name + " is removed from " + how.folder + ".";
+    // What pressing the button will do, not what has been done: nothing
+    // goes until Uninstall is pressed on this page.
+    says = "Press Uninstall to remove " + name + " from " + how.folder + ".";
 
     if (how.kind === "gog") {
         says += " Its uninstaller asks whether to keep your saved games.";
