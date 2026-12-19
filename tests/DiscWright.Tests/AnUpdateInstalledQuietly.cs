@@ -358,7 +358,12 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
     {
         string where = Ask("whereAPatchsLogGoes()");
 
-        Assert.Equal(Path.GetTempPath().TrimEnd('\\'), Path.GetDirectoryName(where), ignoreCase: true);
+        // As Windows names it to a program, which on some machines is the
+        // short form of the folder's name.
+        Assert.Equal(
+            Environment.GetEnvironmentVariable("TEMP")!.TrimEnd(Path.DirectorySeparatorChar),
+            Path.GetDirectoryName(where),
+            ignoreCase: true);
         Assert.Matches(@"^dwpatch_\d+_\d+\.log$", Path.GetFileName(where));
         Assert.False(File.Exists(where));
     }
