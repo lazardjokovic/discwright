@@ -44,9 +44,13 @@ function loadTheSet() {
     }
 
     var text = readTheSetFile();
+    var all = setRowsFrom(text);
 
+    // all is every file the set lists, the disc's own among them: a game's
+    // add-ons are looked for there when its own share does not have them.
     return {
-        rows: theGamesPartOf(setRowsFrom(text), DISC.oursNotTheGame),
+        all: all,
+        rows: theGamesPartOf(all, DISC.oursNotTheGame),
         joins: setJoinsFrom(text),
         discIn: whichDiscTheSetFileSays(text) || DISC.discNumber,
         of: DISC.discsInSet,

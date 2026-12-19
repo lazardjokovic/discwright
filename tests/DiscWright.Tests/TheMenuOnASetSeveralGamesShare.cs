@@ -328,6 +328,30 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
+    public void A_games_add_ons_are_looked_for_in_its_share_first_and_then_in_all_the_set_lists()
+    {
+        Assert.Equal(
+            [
+                // One game on a set: its share has left the disc's own Add-ons folder out.
+                "rows 1 discs 2 known true",
+
+                // In its share, as with several games on a set, and the share is what answers.
+                "rows 1 discs 3 known true",
+
+                // In neither.
+                "rows 0 discs  known false",
+            ],
+            Words(
+                "var all = [{ disc: 1, path: 'setup.exe', bytes: 9 }, { disc: 2, path: 'Add-ons/patch.exe', bytes: 5 }];"
+                    + "var alone = { rows: [all[0]], joins: [] };"
+                    + "var shared = { rows: [{ disc: 3, path: 'Add-ons/patch.exe', bytes: 5 }], joins: [] };"
+                    + "function w(f) { return 'rows ' + f.rows.length + ' discs ' + f.discs.join(',') + ' known ' + f.known; }",
+                "w(whereAddOnsAreInTheSet(alone, all, [], ['Add-ons/patch.exe']))",
+                "w(whereAddOnsAreInTheSet(shared, all, [], ['Add-ons/patch.exe']))",
+                "w(whereAddOnsAreInTheSet(alone, all, [], ['Add-ons/never.exe']))"));
+    }
+
+    [Fact]
     public void The_install_page_says_which_discs_a_game_is_on_and_as_it_did_for_a_game_with_the_set_to_itself()
     {
         string[] said = Words(
@@ -1106,6 +1130,87 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
+    public async Task The_update_of_one_game_alone_on_a_set_says_which_disc_it_is_on_too()
+    {
+        // One game on a set keeps its patches in the disc's own Add-ons
+        // folder, which a game's share of the set leaves out. Seen through a
+        // real menu, 20 December 2026: "That file is not where the menu
+        // expected it", with the patches a disc away.
+        GameFolder orchard = OnTheDisk("Quiet Orchard", 600, 600);
+        string two = AFile(@"Orchard alone own\patch_quiet_orchard_1_to_2.exe", 120);
+        string three = AFile(@"Orchard alone own\patch_quiet_orchard_2_to_3.exe", 32);
+
+        string[] discs = await Built(
+            new DiscProject("ONE GAME", [orchard], new DiscOptions())
+            {
+                AddOns = [new AddOn(0, two, "Update 2", 120), new AddOn(0, three, "Update 3", 32)]
+            },
+            1000);
+
+        string[] said = Page(discs, 1,
+            "installedNow['Quiet Orchard'] = true; showGame(0);\n"
+            + "out.push('disc 1 holds: ' + under(ROOTS.D1)); out.push('disc 2 holds: ' + under(ROOTS.D2));\n"
+            + "runTheUpdate();\n"
+            + "out.push('from disc 1: ' + alerts.join(' / ') + ' | started=' + started.length + ' busy=' + restoring.busy + ' page=' + shown('whereScreen'));\n"
+            + "alerts = []; putIn(2); runTheUpdate();\n"
+            + "out.push('from disc 2: ' + started.join(' + ') + ' | alerts=' + alerts.length);\n");
+
+        Same(
+            [
+                "disc 1 holds: AUTORUN/menu.hta, AUTORUN/menu.ico, AUTORUN/menu.js, Disc set.txt, Start Here.hta, autorun.inf, checksums.sha256, setup_quiet_orchard.exe",
+                "disc 2 holds: AUTORUN/menu.hta, AUTORUN/menu.ico, AUTORUN/menu.js, Add-ons/patch_quiet_orchard_1_to_2.exe, Add-ons/patch_quiet_orchard_2_to_3.exe, "
+                    + "Disc set.txt, Start Here.hta, autorun.inf, checksums.sha256, setup_quiet_orchard-1.bin",
+                "from disc 1: Update to 3 is on disc 2. Put disc 2 in and press this again. | started=0 busy=false page=hidden",
+                "from disc 2: cmd /s /c \"\"<D2>/Add-ons/patch_quiet_orchard_1_to_2.exe\" && \"<D2>/Add-ons/patch_quiet_orchard_2_to_3.exe\"\" | alerts=0",
+            ],
+            said);
+    }
+
+    [Fact]
+    public async Task An_add_on_of_one_game_alone_on_a_set_spread_over_discs_is_fetched_and_then_runs()
+    {
+        // The same fault, for an add-on whose installer is on one disc and
+        // its part on the next: it ran from the disc in the drive, where
+        // half of it was.
+        GameFolder orchard = OnTheDisk("Quiet Orchard", 300);
+        string isles = AFile(@"Orchard isles own\setup_orchard_isles.exe", 200);
+        string part = AFile(@"Orchard isles own\setup_orchard_isles-1.bin", 600);
+
+        string[] discs = await Built(
+            new DiscProject("ONE GAME", [orchard], new DiscOptions())
+            {
+                AddOns = [new AddOn(0, isles, "The Isles", 200, [new AddOnPart(part, 600)])]
+            },
+            1000);
+
+        string[] said = Page(discs, 1,
+            "installedNow['Quiet Orchard'] = true; showGame(0);\n"
+            + "out.push('disc 1 holds: ' + under(ROOTS.D1).split('AUTORUN/menu.js, ')[1].split(', Disc set')[0]); out.push('disc 2 holds: ' + under(ROOTS.D2).split('AUTORUN/menu.js, ')[1].split(', Disc set')[0]);\n"
+            + "runTheAddOn(0);\n"
+            + "out.push('pressed: page=' + shown('whereScreen') + ' go=' + el('whereGo').innerText + ' started=' + started.length + ' alerts=' + alerts.length);\n"
+            + "out.push('says: ' + tag(el('whereSays').innerText).split(' It needs ')[0]);\n"
+            + "whereGo(); pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push('disc 1 copied: ' + lineIs());\n"
+            + "putIn(2); pump(function () { return started.length > 0; });\n"
+            + "out.push('started: ' + started.join(' + '));\n"
+            + "out.push('there: ' + under(HDD));\n");
+
+        Same(
+            [
+                "disc 1 holds: Add-ons/setup_orchard_isles.exe",
+                "disc 2 holds: Add-ons/setup_orchard_isles-1.bin",
+                "pressed: page=block go=Copy and install started=0 alerts=0",
+                "says: The Isles is spread over discs 1 and 2, so it cannot run from one of them. It is copied off them and put back together in <HDD>/Quiet Orchard installer.",
+                "disc 1 copied: Put disc 2 in. This carries on by itself once it is there.",
+
+                // Run from where it is whole, and the game's own installer is not fetched with it.
+                "started: <HDD>/Quiet Orchard installer/Add-ons/setup_orchard_isles.exe",
+                "there: Quiet Orchard installer/Add-ons/setup_orchard_isles-1.bin, Quiet Orchard installer/Add-ons/setup_orchard_isles.exe",
+            ],
+            said);
+    }
+
+    [Fact]
     public async Task An_add_on_runs_from_the_copy_its_game_was_installed_from_while_that_is_there()
     {
         Spread spread = await ASetWithAnAddOnSpreadOverTwoDiscs();
@@ -1758,7 +1863,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         // fetched. Starting it says what is wrong, if anything is.
         string[] said = Page(spread.Discs, 1,
             "installedNow['Second'] = true; showGame(1);\n"
-            + "SET.rows = []; SET.joins = []; SET.shares = [];\n"
+            + "SET.all = []; SET.rows = []; SET.joins = []; SET.shares = [];\n"
             + "runTheAddOn(addOnNamed('soundtrack'));\n"
             + "out.push(started.join(' + ') + ' | alerts=' + alerts.length + ' page=' + shown('whereScreen') + ' busy=' + restoring.busy);\n");
 

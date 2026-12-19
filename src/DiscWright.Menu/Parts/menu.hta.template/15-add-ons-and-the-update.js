@@ -128,7 +128,7 @@ function whereTheyRunFrom(addOns, name, again) {
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var share = theShare();
     var paths = whatAddOnsAreMadeOf(addOns);
-    var found = whereTheyAreInTheSet(share.rows, share.joins, paths);
+    var found = whereAddOnsAreInTheSet(share, SET.all, SET.joins, paths);
     var onThisDisc = true;
     var i;
 
