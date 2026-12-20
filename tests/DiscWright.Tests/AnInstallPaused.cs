@@ -112,6 +112,54 @@ public sealed class AnInstallPaused : IDisposable
             Ask("(function (says) { return says.substring(0, 7) + '|' + says.length + '|' + says.charCodeAt(7); }(whatStoppingACopyIsCalled(true, true)))"));
     }
 
+    [Theory]
+    // A disc is read: there, and live.
+    [InlineData("true, true, false", "shown live")]
+    [InlineData("true, false, false", "shown live")]
+    // From the press until the copy has ended: there, greyed.
+    [InlineData("true, true, true", "shown greyed")]
+    // A set installed as one thing between its discs, or while its installer runs: in its place, greyed.
+    [InlineData("false, true, false", "shown greyed")]
+    // Nothing at work.
+    [InlineData("false, false, false", "not shown")]
+    public void The_small_button_keeps_its_place_for_as_long_as_a_set_installs_as_one(string asked, string stands)
+    {
+        Assert.Equal(
+            stands,
+            Ask($"(function (s) {{ return s.shown ? 'shown ' + (s.live ? 'live' : 'greyed') : 'not shown'; }}(howTheSmallButtonStands({asked})))"));
+    }
+
+    [Fact]
+    public void Between_discs_the_small_button_stays_where_it_was_so_Exit_never_moves_under_the_pointer()
+    {
+        string[] went = OnThePage(
+            "var GOES = TEMP + BACKSLASH + 'home' + BACKSLASH + 'Games' + BACKSLASH + 'Big Game';\n"
+            + "out.push('before: ' + small());\n"
+            + "held = '2 of 3';\n"
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.copying === held; });\n"
+            + "out.push('a disc is read: ' + small());\n"
+            + "held = '';\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push('the next disc is waited for: ' + small() + ' | ' + now());\n"
+
+            // Pressed where there is nothing to pause, it does nothing.
+            + "stopTheCopy(); out.push('pressed then: ' + small() + ' | stopping ' + restoring.stopping + ' | busy ' + restoring.busy);\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return written.length > 0; });\n"
+            + "out.push('over: ' + small() + ' | ' + dots(el('doIt').innerText));\n");
+
+        Same(
+            [
+                "before: not shown",
+                "a disc is read: Pause",
+                "the next disc is waited for: Pause (dead) | Installing... (dead) | Put disc 2 in. Installing carries on by itself once it is there.",
+                "pressed then: Pause (dead) | stopping false | busy true",
+                "over: not shown | Play",
+            ],
+            went);
+    }
+
     [Fact]
     public void The_line_says_where_it_was_paused_and_what_Resume_does()
     {

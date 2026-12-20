@@ -194,9 +194,13 @@ function sayTheSet(scan) {
     line.innerText = words;
     line.style.display = words ? "block" : "none";
 
-    // Stop, under the big button, while a disc of the set is copying and
-    // at no other time: see stopTheCopy.
-    document.getElementById("stopTheCopy").style.display = restoring.copying && theSetsCopy ? "block" : "none";
+    // Stop, under the big button, while a disc of the set is copying: see
+    // stopTheCopy. A set installed as one thing keeps it in its place,
+    // greyed, for as long as it is at work.
+    var small = howTheSmallButtonStands(!!(restoring.copying && theSetsCopy), aSetIsBusyAsOne(), restoring.stopping);
+
+    document.getElementById("stopTheCopy").style.display = small.shown ? "block" : "none";
+    document.getElementById("stopTheCopy").className = small.live ? "btn" : "btn dead";
     theStopButtonFollows();
 
     if (aSetIsBusyAsOne() || paused) {

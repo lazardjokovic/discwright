@@ -45,6 +45,20 @@ function whatStoppingACopyIsCalled(asOne, ending) {
     return ending ? "Pausing\u2026" : "Pause";
 }
 
+// How the small button under the bar stands, as {shown, live}. copying is
+// whether a disc is being read now, asOneBusy whether a set installed as
+// one thing is at work, ending from the press until the copy has ended.
+//
+// It used to be there only while a disc was read. Seen on 20 December 2026
+// with a set whose discs read in seconds: the pointer was on its way to
+// Pause when the disc ended, the button went, Exit moved up into its place
+// and took the press, and the menu closed in the middle of an install. So
+// while a set installs as one thing the button keeps its place, greyed
+// when there is nothing to pause, and Exit stays where it was.
+function howTheSmallButtonStands(copying, asOneBusy, ending) {
+    return { shown: !!(copying || asOneBusy), live: !!(copying && !ending) };
+}
+
 // The line under a paused set's bar.
 function whatAPausedSetSays(percent) {
     return "Paused" + (percent > 0 ? " at " + percent + "%" : "") + ". Resume carries on from there.";
