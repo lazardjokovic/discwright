@@ -142,6 +142,15 @@ public sealed class AGameUninstalled : IDisposable
     // Nothing found to do it with.
     [InlineData("'Bright Falls', null, ''",
         "Uninstall|Nothing was found on this PC to uninstall Bright Falls with. Apps, in Windows' Settings, can remove it.|Uninstall||true")]
+    [InlineData("'Bright Falls', null, '', true",
+        "Uninstall|Nothing was found on this PC to uninstall Bright Falls with. Apps, in Windows' Settings, can remove it.|Uninstall||true")]
+    // The game is running: said, the button is dead, and nothing else is.
+    [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, '', true",
+        "Uninstall|Hollow Knight is running. Close it, then press Uninstall again.|Uninstall||true")]
+    [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, '', true",
+        "Uninstall|Bright Falls is running. Close it, then press Uninstall again.|Uninstall||true")]
+    [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, '', false",
+        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
     public void The_page_says_what_goes_and_from_where(string asked, string page)
     {
         Assert.Equal(
@@ -215,6 +224,61 @@ public sealed class AGameUninstalled : IDisposable
     }
 
     [Theory]
+    // The game's own program, and one in a folder under it.
+    [InlineData("['C:\\\\Windows\\\\explorer.exe', 'D:\\\\G\\\\Hollow Knight\\\\Hollow Knight.exe']", "D:\\\\G\\\\Hollow Knight", "true")]
+    [InlineData("['D:\\\\G\\\\Hollow Knight\\\\DOSBOX\\\\dosbox.exe']", "D:\\\\G\\\\Hollow Knight", "true")]
+    // Windows does not mind how a path is cased or whether the folder ends in a slash.
+    [InlineData("['d:\\\\g\\\\HOLLOW KNIGHT\\\\hollow knight.exe']", "D:\\\\G\\\\Hollow Knight\\\\", "true")]
+    // A folder that only begins the same is another game.
+    [InlineData("['D:\\\\G\\\\Hollow Knight 2\\\\game.exe']", "D:\\\\G\\\\Hollow Knight", "false")]
+    [InlineData("['C:\\\\Windows\\\\explorer.exe']", "D:\\\\G\\\\Hollow Knight", "false")]
+    // The folder's name further along a path is some other folder.
+    [InlineData("['Z:\\\\mirror\\\\D:\\\\G\\\\Hollow Knight\\\\game.exe']", "D:\\\\G\\\\Hollow Knight", "false")]
+    [InlineData("[]", "D:\\\\G\\\\Hollow Knight", "false")]
+    // A program whose path Windows would not give, and one that is the folder's own name.
+    [InlineData("[null, '', 'D:\\\\G\\\\Hollow Knight']", "D:\\\\G\\\\Hollow Knight", "false")]
+    // Never a drive alone, nor nothing: everything would be the game.
+    [InlineData("['D:\\\\G\\\\Hollow Knight\\\\Hollow Knight.exe']", "D:\\\\", "false")]
+    [InlineData("['D:\\\\G\\\\Hollow Knight\\\\Hollow Knight.exe']", "D:", "false")]
+    [InlineData("['D:\\\\G\\\\Hollow Knight\\\\Hollow Knight.exe']", "", "false")]
+    public void A_game_is_running_when_a_program_runs_out_of_its_folder(string programs, string folder, string running)
+    {
+        Assert.Equal(running, Ask($"String(somethingRunsOutOf({programs}, '{folder}'))"));
+    }
+
+    [Fact]
+    public void A_program_really_running_out_of_a_folder_is_seen_and_is_not_once_it_has_ended()
+    {
+        // Asked of Windows itself: a stand-in would only prove the stand-in.
+        string game = Path.Combine(_folder, "A Game");
+        string beside = Path.Combine(_folder, "A Game Too");
+        Directory.CreateDirectory(Path.Combine(game, "bin"));
+        Directory.CreateDirectory(beside);
+        string program = Path.Combine(game, "bin", "game.exe");
+        File.Copy(Path.Combine(Environment.SystemDirectory, "cmd.exe"), program);
+
+        string asked = $"aGameIsRunningFrom({ThePageOnADiscOfASet.AsJScript(game)}) + '|' + aGameIsRunningFrom({ThePageOnADiscOfASet.AsJScript(beside)})";
+
+        using Process running = Process.Start(new ProcessStartInfo(program, "/c ping -n 120 127.0.0.1 >nul")
+        {
+            CreateNoWindow = true,
+            UseShellExecute = false,
+        })!;
+
+        try
+        {
+            Assert.Equal("true|false", Ask(asked));
+        }
+        finally
+        {
+            running.Kill(entireProcessTree: true);
+            running.WaitForExit();
+        }
+
+        Assert.Equal("false|false", Ask(asked));
+    }
+
+    [Theory]
     // The first look at a folder with something in it: looked at again.
     [InlineData("null", "{ files: 2, bytes: 1300000 }", 1, "false")]
     // Seen on Metro Exodus: two files, and one a moment later.
@@ -270,6 +334,10 @@ public sealed class AGameUninstalled : IDisposable
         // Never Windows' own folder picker in the middle of the suite.
         + "pickAFolder = function () { return null; };\n"
         + "installerIsRunning = function () { return false; };\n"
+
+        // Never this PC's own list of programs in the middle of the suite.
+        + "var runningFrom = null, askedOf = [];\n"
+        + "aGameIsRunningFrom = function (folder) { askedOf.push(folder); return folder === runningFrom; };\n"
         + "function buttonIs() { return el('doIt').innerText.split(String.fromCharCode(8230)).join('...') + (el('doIt').parentNode.className.indexOf('dead') >= 0 ? ' (dead)' : ''); }\n"
         + "function now() { return buttonIs() + ' | ' + tag(el('stillWanted').innerText) + ' | uninstall ' + el('uninstallIt').style.display; }\n"
         + "function pageIs() { return el('whereScreen').style.display === 'block' ? tag(el('whereHeadline').innerText + ' | ' + el('whereSays').innerText + ' | ' + el('whereGo').innerText + (el('whereGo').className.indexOf('dead') >= 0 ? ' (dead)' : '') + ' | change ' + (el('whereChange').style.display || 'shown')) : 'no page, change ' + (el('whereChange').style.display || 'shown'); }\n"
@@ -523,6 +591,31 @@ public sealed class AGameUninstalled : IDisposable
                 "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | busy false",
                 "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
                 "started 2",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_game_that_is_running_is_said_so_on_the_page_and_nothing_is_run()
+    {
+        // Seen through a real menu on 20 December 2026: GOG's uninstaller
+        // waited two minutes on a running game and removed nothing.
+        string[] went = OnThePage(
+            AGogGame
+            + "runningFrom = HOW.folder;\n"
+            + "showGame(1); uninstallIt(); out.push(pageIs());\n"
+            + "whereGo(); out.push('jobs ' + jobs.length + ' running ' + uninstalling.running + ' | asked of ' + askedOf.join(', '));\n"
+
+            // Closed, and Uninstall pressed again: the page as it always was.
+            + "uninstallCancel(); runningFrom = null;\n"
+            + "uninstallIt(); out.push(pageIs()); whereGo(); out.push('jobs ' + jobs.length);\n");
+
+        Same(
+            [
+                "Uninstall | Third Of This Test is running. Close it, then press Uninstall again. | Uninstall (dead) | change none",
+                "jobs 0 running false | asked of D:\\G\\Third",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "jobs 1",
             ],
             went);
     }

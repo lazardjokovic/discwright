@@ -46,7 +46,8 @@ function uninstallIt() {
     document.getElementById("whereChange").style.display = "none";
     drawWhereAGameGoes(game, anUninstallPageSays(
         game.name, uninstalling.how,
-        uninstalling.how && uninstalling.how.kind === "folder" ? whyThisFolderGameStays(uninstalling.how.folder) : ""));
+        uninstalling.how && uninstalling.how.kind === "folder" ? whyThisFolderGameStays(uninstalling.how.folder) : "",
+        !!uninstalling.how && aGameIsRunningFrom(uninstalling.how.folder)));
 }
 
 function hideTheUninstallPage() {

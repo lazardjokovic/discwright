@@ -89,15 +89,70 @@ function whyAFolderGameCannotBeRemoved(folder, home, windows, programs) {
     return "";
 }
 
+// Whether any of these programs is running out of this folder or one under
+// it. programs are the full paths of what is running, a path that could not
+// be read left empty.
+//
+// Never a drive alone: everything on it would be "the game".
+function somethingRunsOutOf(programs, folder) {
+    var at = withoutTheLastSlash(String(folder || "")).toLowerCase();
+    var i;
+
+    if (at.length < 4) {
+        return false;
+    }
+
+    for (i = 0; i < programs.length; i++) {
+        if (String(programs[i] || "").toLowerCase().indexOf(at + BACKSLASH) === 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Whether the game in this folder is running now. Not when Windows will
+// not say: the uninstaller is then left to find out, as it always was.
+function aGameIsRunningFrom(folder) {
+    var programs = [];
+    var found;
+
+    try {
+        found = new Enumerator(wmiFor("cimv2").ExecQuery("SELECT ExecutablePath FROM Win32_Process"));
+
+        for (; !found.atEnd(); found.moveNext()) {
+            programs.push(found.item().ExecutablePath);
+        }
+    } catch (cannotAsk) {
+        return false;
+    }
+
+    return somethingRunsOutOf(programs, folder);
+}
+
 // The page before anything is uninstalled: what goes, and from where. The
-// shape every page that asks hands back.
-function anUninstallPageSays(name, how, whyNot) {
+// shape every page that asks hands back. running is whether the game is
+// running now.
+//
+// Seen through a real menu on 20 December 2026, Hollow Knight left running:
+// GOG's uninstaller, run quietly, waited two minutes, removed nothing, and
+// the line said it "was not allowed to start or was cancelled". Neither was
+// so, and nothing told the person what to do.
+function anUninstallPageSays(name, how, whyNot, running) {
     var says;
 
     if (!how) {
         return {
             headline: "Uninstall",
             says: "Nothing was found on this PC to uninstall " + name + " with. Apps, in Windows' Settings, can remove it.",
+            go: "Uninstall", note: "", short: true
+        };
+    }
+
+    if (running) {
+        return {
+            headline: "Uninstall",
+            says: name + " is running. Close it, then press Uninstall again.",
             go: "Uninstall", note: "", short: true
         };
     }
