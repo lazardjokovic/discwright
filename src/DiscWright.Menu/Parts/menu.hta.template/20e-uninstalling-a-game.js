@@ -17,11 +17,19 @@ var uninstalling = {
 // The small button comes and goes with what the big one says.
 function theUninstallButtonFollows(says) {
     var button = document.getElementById("uninstallIt");
+    var busy = restoring.busy || quietly.running || uninstalling.running || addOnRunning !== null;
+    var held = uninstallIsHeld(says, busy);
 
     if (button) {
-        button.style.display = uninstallIsOffered(
-            says, restoring.busy || quietly.running || uninstalling.running || addOnRunning !== null) ? "block" : "none";
+        button.style.display = held || uninstallIsOffered(says, busy) ? "block" : "none";
+        button.className = held ? "btn dead" : "btn";
     }
+}
+
+// The same again where work begins or ends without the big button being
+// said anew: an add-on or an update on a game that is on the machine.
+function theUninstallButtonIsLookedAtAgain() {
+    theUninstallButtonFollows(document.getElementById("doIt").getAttribute("data-own"));
 }
 
 // Uninstall, pressed: the page that says what goes.

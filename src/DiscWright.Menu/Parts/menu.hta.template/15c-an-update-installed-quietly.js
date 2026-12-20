@@ -69,6 +69,7 @@ function updateTheGameQuietly(game, chain, from) {
     restoring.installing = true;
     holdBack();
     document.getElementById("doIt").parentNode.className = "btn next dead";
+    theUninstallButtonIsLookedAtAgain();
     withdrawTheCopysOffer();
     showAddOnsOf(game);
     drawTheQuietUpdate(0, 0);

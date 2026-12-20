@@ -56,6 +56,7 @@ function installTheAddOnQuietly(game, which, addOn, name, run) {
     restoring.installing = true;
     holdBack();
     document.getElementById("doIt").parentNode.className = "btn next dead";
+    theUninstallButtonIsLookedAtAgain();
     withdrawTheCopysOffer();
     showAddOnsOf(game);
     drawAQuietInstall(whatAQuietInstallSays(name, 0, 0, 0, false, ""));

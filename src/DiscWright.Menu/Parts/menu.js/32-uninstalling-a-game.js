@@ -28,6 +28,14 @@ function uninstallIsOffered(bigButtonSays, busy) {
     return !busy && (bigButtonSays === "Play" || bigButtonSays === "Open");
 }
 
+// Whether the Uninstall button stays where it is, drawn dead: on a game that
+// is on the machine while an add-on or an update is at work. Left as it
+// was it looked as though it would answer and did nothing; taken away,
+// Exit would move up under the pointer of somebody about to press it.
+function uninstallIsHeld(bigButtonSays, busy) {
+    return !!busy && (bigButtonSays === "Play" || bigButtonSays === "Open");
+}
+
 // Which copy on the machine is uninstalled, and how, or null.
 //
 // gogs is what GOG registered that might be this game, each {name, path,

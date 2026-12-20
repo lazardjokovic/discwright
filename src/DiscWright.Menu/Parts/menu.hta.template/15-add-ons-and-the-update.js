@@ -53,6 +53,7 @@ function watchTheAddOn(game, which, name, exeName) {
     var polls = 0;
 
     addOnRunning = { game: game, which: which, name: name };
+    theUninstallButtonIsLookedAtAgain();
     withdrawTheCopysOffer();
     showAddOnsOf(game);
     sayUnderneath(whatInstallingSays(name));
@@ -72,6 +73,7 @@ function watchTheAddOn(game, which, name, exeName) {
         }
 
         addOnRunning = null;
+        theUninstallButtonIsLookedAtAgain();
 
         // Whichever game is on screen gets its buttons back, because all of
         // them were held. The line is said only on the screen of the game
