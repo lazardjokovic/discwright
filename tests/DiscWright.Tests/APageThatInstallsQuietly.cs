@@ -360,6 +360,38 @@ public sealed class APageThatInstallsQuietly : IDisposable
     }
 
     [Fact]
+    public void A_big_games_installer_pausing_in_the_middle_is_not_told_as_nearly_done()
+    {
+        // Seen through a real menu on 20 December 2026, Metro Exodus, 64 GB
+        // of installer, twice: a few seconds without reading at 77%, and the
+        // line said "Nearly done" for the eight minutes the rest took.
+        string[] went = OnThePage(
+            ADisc(new AQuietInstall(64_000_000_000, AQuietInstall.TheCurrentKindReads)),
+            "showGame(0); doTheThing(); whereGo();\n"
+            + "function said() { return now().replace(/([0-9]%[.]) .*$/, '$1'); }\n"
+            + "for (var i = 0; i < 1900; i++) { look(2, i * 80000000); }\n"
+            + "out.push(said());\n"
+            + "for (i = 0; i < 6; i++) { look(2, 151920000000); }\n"
+            + "out.push(said());\n"
+            + "look(2, 154000000000);\n"
+            + "out.push(said());\n"
+
+            // Standing still for a good while is the end, whatever the disc
+            // thought was left.
+            + "for (i = 0; i < 25; i++) { look(2, 154000000000); }\n"
+            + "out.push(said());\n");
+
+        Assert.Equal(
+            [
+                "Installing... (dead) | 77% | Installing Hollow Knight. 77%.",
+                "Installing... (dead) | 77% | Installing Hollow Knight. 77%.",
+                "Installing... (dead) | 78% | Installing Hollow Knight. 78%.",
+                "Installing... (dead) | 95% | Installing Hollow Knight. Nearly done.",
+            ],
+            went);
+    }
+
+    [Fact]
     public void An_installer_of_a_kind_nobody_measured_gets_a_bar_that_claims_no_figure()
     {
         string[] went = OnThePage(

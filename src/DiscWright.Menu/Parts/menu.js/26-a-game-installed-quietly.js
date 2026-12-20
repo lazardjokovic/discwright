@@ -307,6 +307,51 @@ function aQuietInstallHasStalled(samples) {
         && samples[samples.length - 1].read - samples[samples.length - 5].read < 1048576;
 }
 
+// How many looks the reading has to stand still before that alone is taken
+// for its end, and how few looks the rest must be worth for a short stop to
+// be taken for it.
+var QUIET_STOOD_STILL_FOR = 20;
+var QUIET_THE_REST_IS_SHORT_UNDER = 60;
+
+// Whether the reading of a quiet install is over, so that what is left is
+// the installer's last steps: it has stalled, and either next to nothing was
+// left to read or it has stood still for a good while. samples are the
+// looks, each {at, read}.
+//
+// Seen through a real menu on 20 December 2026, Metro Exodus, 64 GB of
+// installer, twice: an installer stops reading for a few seconds now and
+// then, in the middle of its work. Any stall past three quarters was taken
+// for the end, so the line said "Nearly done" with 27 GB still to read, and
+// stood there for eight minutes, then nine. On a small game the same stop
+// comes seconds from the end and nobody could tell.
+//
+// Counted in looks and not by the clock: a look is a second or a little
+// more, and the answer must not turn on how busy the machine is. A disc that
+// does not know how much this installer reads has nothing left by this sum,
+// so any stall is its end, as it always was: its bar claims no figure that
+// could be wrong.
+function theReadingOfAQuietInstallIsOver(samples, installerBytes, reads) {
+    var last, first, looks, perLook;
+
+    if (!aQuietInstallHasStalled(samples)) {
+        return false;
+    }
+
+    last = samples[samples.length - 1];
+
+    if (samples.length > QUIET_STOOD_STILL_FOR
+            && last.read - samples[samples.length - QUIET_STOOD_STILL_FOR].read < 1048576) {
+        return true;
+    }
+
+    looks = Math.min(samples.length - 1, QUIET_TIME_LEFT_OVER);
+    first = samples[samples.length - 1 - looks];
+    perLook = (last.read - first.read) / looks;
+
+    return !(perLook > 0)
+        || (reads / 100 * installerBytes - last.read) / perLook < QUIET_THE_REST_IS_SHORT_UNDER;
+}
+
 // The line under the bar and where the bar stands, as {bar, says}. bar is a
 // number out of a hundred, or -1 for a bar that only shows something is
 // going on.
@@ -318,7 +363,8 @@ function aQuietInstallHasStalled(samples) {
 //
 // workers is how many of the installer's working programs are running, read
 // what they have read between them, percent howFarAQuietInstallIs's answer,
-// and stalled whether the reading has stood still for the last few looks.
+// and stalled whether the reading is over, theReadingOfAQuietInstallIsOver's
+// answer.
 function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) {
     if (workers === 0 && read < 1048576) {
         return { bar: 0, says: "Starting. From a disc this can take a minute." };

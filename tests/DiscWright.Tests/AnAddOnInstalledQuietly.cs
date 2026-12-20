@@ -219,6 +219,31 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void An_add_on_pausing_with_a_good_deal_left_is_not_told_as_nearly_done()
+    {
+        // The game's own rule, seen on Metro Exodus on 20 December 2026: a
+        // few seconds without reading are the end only with little left.
+        // Here a slow disc, 10 MB a look, stops with eighty looks' worth to go.
+        string[] went = OnThePage(
+            "showGame(0); runTheAddOn(0);\n"
+            + "function said() { return now().replace(/([0-9]%[.]) .*$/, '$1'); }\n"
+            + "for (var n = 0; n < 291; n++) { look(2, n * 10000000); }\n"
+            + "out.push(said());\n"
+            + "for (n = 0; n < 6; n++) { look(2, 2900000000); }\n"
+            + "out.push(said());\n"
+            + "for (n = 0; n < 25; n++) { look(2, 2900000000); }\n"
+            + "out.push(said());\n");
+
+        Assert.Equal(
+            [
+                "Play (dead) | 3 of 3 dead | 76% | Installing The Two Colonels. 76%.",
+                "Play (dead) | 3 of 3 dead | 76% | Installing The Two Colonels. 76%.",
+                "Play (dead) | 3 of 3 dead | 95% | Installing The Two Colonels. Nearly done.",
+            ],
+            went);
+    }
+
+    [Fact]
     public void One_that_breaks_is_said_so_and_its_button_opens_GOGs_own_window_the_next_time()
     {
         string[] went = OnThePage(
