@@ -214,6 +214,28 @@ public sealed class AGameUninstalled : IDisposable
         Assert.Equal(its ? "true" : "false", Ask($"String(isAnUninstallersOwn('{name}'))"));
     }
 
+    [Theory]
+    // The first look at a folder with something in it: looked at again.
+    [InlineData("null", "{ files: 2, bytes: 1300000 }", 1, "false")]
+    // Seen on Metro Exodus: two files, and one a moment later.
+    [InlineData("{ files: 2, bytes: 1300000 }", "{ files: 1, bytes: 1253424 }", 2, "false")]
+    [InlineData("{ files: 1, bytes: 1253424 }", "{ files: 1, bytes: 1253424 }", 3, "true")]
+    // As many files and not as many bytes is still changing.
+    [InlineData("{ files: 1, bytes: 1253424 }", "{ files: 1, bytes: 900 }", 2, "false")]
+    // It is not waited for without end: the fifth look is said whatever it holds.
+    [InlineData("{ files: 9, bytes: 900 }", "{ files: 8, bytes: 800 }", 4, "false")]
+    [InlineData("{ files: 9, bytes: 900 }", "{ files: 8, bytes: 800 }", 5, "true")]
+    // And as many bytes in fewer files.
+    [InlineData("{ files: 2, bytes: 900 }", "{ files: 1, bytes: 900 }", 2, "false")]
+    // Nothing left, or a folder that cannot be read: nothing to wait for.
+    [InlineData("null", "{ files: 0, bytes: 0 }", 1, "true")]
+    [InlineData("null", "null", 1, "true")]
+    public void What_was_left_is_counted_once_the_folder_holds_what_it_held_a_look_ago(
+        string before, string now, int looks, string settled)
+    {
+        Assert.Equal(settled, Ask($"String(whatWasLeftBehindHasSettled({before}, {now}, {looks}))"));
+    }
+
     [Fact]
     public void While_it_goes_the_line_says_that_the_question_about_saved_games_is_coming()
     {
@@ -382,7 +404,25 @@ public sealed class AGameUninstalled : IDisposable
             AGogGame
             + "HOW.folder = HDD + BACKSLASH + 'G' + BACKSLASH + 'Third';\n"
             + "showGame(1); uninstallIt(); whereGo();\n"
+
+            // Not at the first look: an uninstaller that has gone is still
+            // clearing up. Seen on Metro Exodus, 20 December 2026: "2 files
+            // are left" was said, and one was there two seconds later.
             + "gone = true; over = true; tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFile(HOW.folder + BACKSLASH + 'NAMES.DAT');\n"
+            + "tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+
+            // The same on two looks running: that is what is left.
+            + "tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+
+            // Installed and uninstalled again from the same menu: the look
+            // the last uninstall ended on is not this one's first.
+            + "gone = false; over = false; showGame(1); uninstallIt(); whereGo(); gone = true; over = true; tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+            + "tick();\n"
             + "out.push(now() + ' | timers ' + window.timers.length);\n"
 
             // And with the folder gone whole, as Dead Space's was: nothing more is said.
@@ -392,8 +432,51 @@ public sealed class AGameUninstalled : IDisposable
 
         Same(
             [
-                "Install | Third Of This Test is uninstalled. 3 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Install | Third Of This Test is uninstalled. 2 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Install | Third Of This Test is uninstalled. 2 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
                 "Install | Third Of This Test is uninstalled. | uninstall none",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_folder_that_never_settles_is_said_as_it_stands_at_the_fifth_look()
+    {
+        string third = Path.Combine(_hdd, "G", "Third");
+        Directory.CreateDirectory(third);
+
+        foreach (int n in Enumerable.Range(1, 9))
+        {
+            File.WriteAllBytes(Path.Combine(third, $"LEFT{n}.DAT"), new byte[2048]);
+        }
+
+        // One file fewer at every look, for as long as anybody looks.
+        string[] went = OnThePage(
+            AGogGame
+            + "HOW.folder = HDD + BACKSLASH + 'G' + BACKSLASH + 'Third';\n"
+            + "showGame(1); uninstallIt(); whereGo();\n"
+            + "gone = true; over = true;\n"
+            + "for (var n = 1; n < 9 && (n === 1 || window.timers.length > 0); n++) {\n"
+            + "    tick();\n"
+            + "    out.push(n + ': ' + now() + ' | timers ' + window.timers.length);\n"
+            + "    new ActiveXObject('Scripting.FileSystemObject').DeleteFile(HOW.folder + BACKSLASH + 'LEFT' + n + '.DAT');\n"
+            + "}\n"
+
+            // The next uninstall from the same menu counts its looks from one.
+            + "gone = false; over = false; showGame(1); uninstallIt(); whereGo(); gone = true; over = true; tick();\n"
+            + "out.push('again: ' + now() + ' | timers ' + window.timers.length);\n");
+
+        Same(
+            [
+                "1: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "2: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "3: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "4: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "5: Install | Third Of This Test is uninstalled. 5 files (10 KB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
+                "again: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
             ],
             went);
     }
@@ -440,6 +523,28 @@ public sealed class AGameUninstalled : IDisposable
                 "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | busy false",
                 "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
                 "started 2",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_game_that_was_not_uninstalled_has_nothing_counted_and_is_said_at_once()
+    {
+        // The folder is as full as it ever was: nothing in it is "left".
+        string third = Path.Combine(_hdd, "G", "Third");
+        Directory.CreateDirectory(third);
+        File.WriteAllBytes(Path.Combine(third, "third.exe"), new byte[4096]);
+
+        string[] went = OnThePage(
+            AGogGame
+            + "HOW.folder = HDD + BACKSLASH + 'G' + BACKSLASH + 'Third';\n"
+            + "showGame(1); uninstallIt(); whereGo();\n"
+            + "over = true; tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n");
+
+        Same(
+            [
+                "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | timers 0",
             ],
             went);
     }

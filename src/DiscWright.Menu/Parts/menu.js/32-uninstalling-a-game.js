@@ -154,6 +154,30 @@ function isAnUninstallersOwn(fileName) {
     return /^unins[0-9]+[.](exe|dat|msg|ini)$/i.test(String(fileName));
 }
 
+// How many looks, a second apart, a folder is given to settle once its
+// uninstaller has gone.
+var LEFT_BEHIND_SETTLES_WITHIN = 5;
+
+// Whether what an uninstaller left can be counted and said: the folder holds
+// what it held a look ago, or has been looked at often enough. before and
+// now are {files, bytes}, before nothing on the first look, and looks how
+// many there have been, this one counted.
+//
+// Seen through a real menu on 20 December 2026, Metro Exodus with both its
+// add-ons: counted the moment the uninstaller ended, the line said "2 files
+// (1 MB) are left", and two seconds later one file was there. An uninstaller
+// that has gone is still clearing up after itself for a moment.
+//
+// Nothing there, or a folder that cannot be read, has nothing to wait for:
+// nothing is said of either.
+function whatWasLeftBehindHasSettled(before, now, looks) {
+    if (!now || !(now.files > 0) || looks >= LEFT_BEHIND_SETTLES_WITHIN) {
+        return true;
+    }
+
+    return !!before && before.files === now.files && before.bytes === now.bytes;
+}
+
 // What is said of what an uninstaller left in the game's folder, or nothing
 // when it left nothing. left is {files, bytes}.
 //
