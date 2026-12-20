@@ -91,10 +91,46 @@ function lookAtTheUninstall() {
     theUninstallIsOver();
 }
 
+// What is still in a folder, as {files, bytes}, with the uninstaller's own
+// files at the top of it left out: they go by themselves a moment later.
+// Nothing when the folder is gone or cannot be read.
+function whatIsStillIn(folder) {
+    var files = new ActiveXObject("Scripting.FileSystemObject");
+    var left = { files: 0, bytes: 0 };
+
+    function look(at, top) {
+        var each = new Enumerator(files.GetFolder(at).Files);
+        var under = new Enumerator(files.GetFolder(at).SubFolders);
+
+        for (; !each.atEnd(); each.moveNext()) {
+            if (!(top && isAnUninstallersOwn(each.item().Name))) {
+                left.files++;
+                left.bytes += Number(each.item().Size);
+            }
+        }
+
+        for (; !under.atEnd(); under.moveNext()) {
+            look(String(under.item().Path), false);
+        }
+    }
+
+    try {
+        if (folder && files.FolderExists(folder)) {
+            look(folder, true);
+        }
+    } catch (cannotRead) {
+        return null;
+    }
+
+    return left;
+}
+
 function theUninstallIsOver() {
     var game = uninstalling.game;
     var how = uninstalling.how;
-    var left = whatAnUninstallLeft(game.name, how, aCopyIsStillThere(how));
+    var stillThere = aCopyIsStillThere(how);
+    var left = whatAnUninstallLeft(
+        game.name, how, stillThere, !stillThere && how.kind === "gog" ? whatIsStillIn(how.folder) : null);
     var now = gameAt(DISC.games, showing);
 
     // A folder of files that is gone is forgotten, so the button says

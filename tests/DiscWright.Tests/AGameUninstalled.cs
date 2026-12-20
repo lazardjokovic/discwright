@@ -171,6 +171,49 @@ public sealed class AGameUninstalled : IDisposable
         Assert.Equal(left, Ask($"(function (l) {{ return l.uninstalled + '|' + l.says; }}(whatAnUninstallLeft({asked})))"));
     }
 
+    [Theory]
+    // Nothing left, nobody looked, or a folder that could not be read: as it always said.
+    [InlineData("{ files: 0, bytes: 0 }", "Hollow Knight is uninstalled.")]
+    [InlineData("null", "Hollow Knight is uninstalled.")]
+    [InlineData("undefined", "Hollow Knight is uninstalled.")]
+    // What GOG's uninstaller left, counted and sized.
+    [InlineData("{ files: 20, bytes: 10485760 }", "Hollow Knight is uninstalled. 20 files (10 MB) are left in D:\\G\\Hollow Knight.")]
+    [InlineData("{ files: 1, bytes: 2048 }", "Hollow Knight is uninstalled. 1 file (2 KB) is left in D:\\G\\Hollow Knight.")]
+    // Too small to give a size for.
+    [InlineData("{ files: 2, bytes: 0 }", "Hollow Knight is uninstalled. 2 files are left in D:\\G\\Hollow Knight.")]
+    [InlineData("{ files: 159, bytes: 117440512 }", "Hollow Knight is uninstalled. 159 files (112 MB) are left in D:\\G\\Hollow Knight.")]
+    public void What_GOGs_uninstaller_left_in_the_folder_is_said_in_one_short_sentence(string left, string says)
+    {
+        Assert.Equal(
+            says,
+            Ask($"whatAnUninstallLeft('Hollow Knight', {{ kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }}, false, {left}).says"));
+    }
+
+    [Fact]
+    public void What_is_left_is_not_said_of_a_folder_of_files_or_of_an_uninstall_that_did_not_happen()
+    {
+        // A folder of files is removed whole or not at all, and says so itself.
+        Assert.Equal(
+            "Bright Falls is uninstalled.",
+            Ask("whatAnUninstallLeft('Bright Falls', { kind: 'folder', folder: 'D:\\\\B' }, false, { files: 3, bytes: 9 }).says"));
+        Assert.Equal(
+            "Hollow Knight was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again.",
+            Ask("whatAnUninstallLeft('Hollow Knight', { kind: 'gog', folder: 'D:\\\\G' }, true, { files: 3, bytes: 9 }).says"));
+    }
+
+    [Theory]
+    [InlineData("unins000.exe", true)]
+    [InlineData("UNINS001.DAT", true)]
+    [InlineData("unins000.msg", true)]
+    [InlineData("unins000.ini", true)]
+    [InlineData("uninstall notes.txt", false)]
+    [InlineData("unins000.exe.bak", false)]
+    [InlineData("game.exe", false)]
+    public void The_uninstallers_own_files_are_told_from_what_it_left(string name, bool its)
+    {
+        Assert.Equal(its ? "true" : "false", Ask($"String(isAnUninstallersOwn('{name}'))"));
+    }
+
     [Fact]
     public void While_it_goes_the_line_says_that_the_question_about_saved_games_is_coming()
     {
@@ -321,6 +364,39 @@ public sealed class AGameUninstalled : IDisposable
         + "whatThereIsToUninstall = function (name) { return !gone && name.indexOf('Third') === 0 ? HOW : null; };\n"
         + "startAJob = function (command) { jobs.push(command); return {}; };\n"
         + "jobIsDone = function () { return over; }; jobCode = function () { return 0; };\n";
+
+    [Fact]
+    public void What_GOGs_uninstaller_leaves_in_the_folder_is_counted_and_said_when_it_is_over()
+    {
+        // As GOG's uninstaller leaves a folder: something of the game's, a
+        // folder under it, and its own two files, which go a moment later.
+        string third = Path.Combine(_hdd, "G", "Third");
+        Directory.CreateDirectory(Path.Combine(third, "DOSBOX"));
+        File.WriteAllBytes(Path.Combine(third, "NAMES.DAT"), new byte[300]);
+        File.WriteAllBytes(Path.Combine(third, "DOSBOX", "dosbox.exe"), new byte[2 * 1024 * 1024]);
+        File.WriteAllBytes(Path.Combine(third, "DOSBOX", "unins000.exe"), new byte[100]);
+        File.WriteAllBytes(Path.Combine(third, "unins000.exe"), new byte[5000]);
+        File.WriteAllBytes(Path.Combine(third, "unins000.dat"), new byte[5000]);
+
+        string[] went = OnThePage(
+            AGogGame
+            + "HOW.folder = HDD + BACKSLASH + 'G' + BACKSLASH + 'Third';\n"
+            + "showGame(1); uninstallIt(); whereGo();\n"
+            + "gone = true; over = true; tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+
+            // And with the folder gone whole, as Dead Space's was: nothing more is said.
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFolder(HOW.folder, true);\n"
+            + "gone = false; over = false; showGame(1); uninstallIt(); whereGo(); gone = true; over = true; tick();\n"
+            + "out.push(now());\n");
+
+        Same(
+            [
+                "Install | Third Of This Test is uninstalled. 3 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
+                "Install | Third Of This Test is uninstalled. | uninstall none",
+            ],
+            went);
+    }
 
     [Fact]
     public void A_game_GOGs_installer_installed_is_taken_off_by_GOGs_own_uninstaller()
