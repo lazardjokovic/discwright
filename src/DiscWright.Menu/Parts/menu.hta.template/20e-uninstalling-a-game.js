@@ -9,7 +9,9 @@ var uninstalling = {
     running: false,     // something is being uninstalled
     game: null,         // which game
     how: null,          // whichCopyIsUninstalled's answer for it
-    job: null           // the hidden job
+    job: null,          // the hidden job
+    left: null,         // what was in the folder at the last look after it
+    looks: 0            // how many such looks there have been
 };
 
 // The small button comes and goes with what the big one says.
@@ -88,7 +90,27 @@ function lookAtTheUninstall() {
     }
 
     jobCode(uninstalling.job);
-    theUninstallIsOver();
+    uninstalling.left = null;
+    uninstalling.looks = 0;
+    lookAtWhatIsLeft();
+}
+
+// What GOG's uninstaller left is counted once the folder has stopped
+// changing, and the uninstall is over then.
+function lookAtWhatIsLeft() {
+    var how = uninstalling.how;
+    // Nothing to count while the game is still there: nothing was removed.
+    var now = aCopyIsStillThere(how) ? null : whatIsStillIn(how.folder);
+
+    uninstalling.looks++;
+
+    if (!whatWasLeftBehindHasSettled(uninstalling.left, now, uninstalling.looks)) {
+        uninstalling.left = now;
+        window.setTimeout(lookAtWhatIsLeft, 1000);
+        return;
+    }
+
+    theUninstallIsOver(now);
 }
 
 // What is still in a folder, as {files, bytes}, with the uninstaller's own
@@ -125,12 +147,12 @@ function whatIsStillIn(folder) {
     return left;
 }
 
-function theUninstallIsOver() {
+// leftBehind is what GOG's uninstaller left in the folder, or nothing.
+function theUninstallIsOver(leftBehind) {
     var game = uninstalling.game;
     var how = uninstalling.how;
     var stillThere = aCopyIsStillThere(how);
-    var left = whatAnUninstallLeft(
-        game.name, how, stillThere, !stillThere && how.kind === "gog" ? whatIsStillIn(how.folder) : null);
+    var left = whatAnUninstallLeft(game.name, how, stillThere, leftBehind);
     var now = gameAt(DISC.games, showing);
 
     // A folder of files that is gone is forgotten, so the button says
