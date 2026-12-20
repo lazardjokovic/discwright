@@ -73,6 +73,23 @@ public sealed class AGameUninstalled : IDisposable
         Assert.Equal(offered, Ask($"String(uninstallIsOffered({asked}))"));
     }
 
+    // Seen on the test machine: while an update ran, Play and Update were
+    // drawn dead and Uninstall beside them looked alive, and did nothing.
+    [Theory]
+    [InlineData("'Play', true", "true")]
+    [InlineData("'Open', true", "true")]
+    [InlineData("'Play', false", "false")]
+    [InlineData("'Open', false", "false")]
+    [InlineData("'Install', true", "false")]
+    [InlineData("'Play from disc', true", "false")]
+    [InlineData("'Uninstalling', true", "false")]
+    [InlineData("'Play', 1", "true")]
+    [InlineData("'Play', undefined", "false")]
+    public void Uninstall_is_held_in_its_place_on_a_game_that_is_there_while_something_is_at_work(string asked, string held)
+    {
+        Assert.Equal(held, Ask($"String(uninstallIsHeld({asked}))"));
+    }
+
     private const string There = "function (p) { return p.indexOf('gone') < 0; }";
 
     [Theory]

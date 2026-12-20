@@ -532,6 +532,19 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void Uninstall_stays_where_it_is_drawn_dead_while_the_update_runs_and_answers_again_after()
+    {
+        string[] went = OnThePage(
+            ADisc(),
+            "function uninstallIs() { return el('uninstallIt').style.display + ' [' + el('uninstallIt').className + ']'; }\n"
+            + "showGame(0); out.push(uninstallIs()); runTheUpdate(); out.push(uninstallIs());\n"
+            + "uninstallIt(); out.push('asking ' + uninstalling.asking + ' ' + uninstallIs());\n"
+            + "took('1.5.12620', '59545516053866453'); out.push(uninstallIs());\n");
+
+        Assert.Equal(["block [btn]", "block [btn dead]", "asking false block [btn dead]", "block [btn]"], went);
+    }
+
+    [Fact]
     public void The_bar_says_how_far_the_update_is_from_what_the_patch_writes_into_its_log()
     {
         string[] went = OnThePage(

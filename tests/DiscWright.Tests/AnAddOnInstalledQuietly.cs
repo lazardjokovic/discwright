@@ -338,6 +338,27 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void Uninstall_stays_where_it_is_drawn_dead_while_an_add_on_installs_and_answers_again_after()
+    {
+        string[] went = OnThePage(
+            "function uninstallIs() { return el('uninstallIt').style.display + ' [' + el('uninstallIt').className + ']'; }\n"
+            + "showGame(0); out.push(uninstallIs()); runTheAddOn(0); out.push(uninstallIs());\n"
+
+            // Pressed meanwhile: no page.
+            + "uninstallIt(); out.push('asking ' + uninstalling.asking + ' ' + uninstallIs());\n"
+            + "registered['0:2063590233'] = '2026-12-18 01:24:58'; over = true; tick(); out.push(uninstallIs());\n"
+
+            // And the same for one that opens GOG's own window.
+            + "runTheAddOn(2); out.push(addOnRunning !== null && windows.length + ' window, ' + uninstallIs());\n"
+            + "for (var i = 0; i < 40 && addOnRunning !== null; i++) { tick(); }\n"
+            + "out.push((addOnRunning === null) + ' ' + uninstallIs());\n");
+
+        Assert.Equal(
+            ["block [btn]", "block [btn dead]", "asking false block [btn dead]", "block [btn]", "1 window, block [btn dead]", "true block [btn]"],
+            went);
+    }
+
+    [Fact]
     public void An_add_on_the_disc_does_not_say_is_GOGs_opens_its_own_window_as_it_always_did()
     {
         string[] went = OnThePage(
