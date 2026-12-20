@@ -215,8 +215,8 @@ function lookAtTheQuietInstall() {
 
     quietly.timeLeft = howLongAQuietInstallHasLeft(quietly.samples, bytes, reads);
     now = whatAQuietInstallSays(
-        quietly.game.name, doing.workers, quietly.read, quietly.percent, aQuietInstallHasStalled(quietly.samples),
-        quietly.timeLeft);
+        quietly.game.name, doing.workers, quietly.read, quietly.percent,
+        theReadingOfAQuietInstallIsOver(quietly.samples, bytes, reads), quietly.timeLeft);
     quietly.percent = howFarAQuietInstallIsKept(quietly.percent, now);
     drawAQuietInstall(now);
     window.setTimeout(lookAtTheQuietInstall, 1000);

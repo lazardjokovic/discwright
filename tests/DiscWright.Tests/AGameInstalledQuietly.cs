@@ -375,6 +375,57 @@ public sealed class AGameInstalledQuietly : IDisposable
     }
 
     [Theory]
+    // Still reading: nothing is over.
+    [InlineData(1900, 80000000, 0, "64000000000", 290, "false")]
+    // Seen on Metro Exodus, 64 GB of installer: a few seconds without
+    // reading at 77%, with 33 GB still to read. That is a pause.
+    [InlineData(1900, 80000000, 4, "64000000000", 290, "false")]
+    [InlineData(1900, 80000000, 18, "64000000000", 290, "false")]
+    // Twenty looks without reading is no pause, however much the disc
+    // thought was left: the figure for what an installer reads is a measure
+    // of other games.
+    [InlineData(1900, 80000000, 19, "64000000000", 290, "true")]
+    // The same few seconds with under sixty looks' worth left is the end.
+    [InlineData(2262, 80000000, 4, "64000000000", 290, "false")]
+    [InlineData(2280, 80000000, 4, "64000000000", 290, "true")]
+    // A small game: any stop that late is seconds from the end, as it was.
+    [InlineData(30, 115000000, 4, "1241513984", 290, "true")]
+    // A disc that does not know what this installer reads has no rest to weigh.
+    [InlineData(1900, 80000000, 4, "64000000000", 0, "true")]
+    [InlineData(1900, 80000000, 4, "0", 290, "true")]
+    // Nothing read in all the looks there are.
+    [InlineData(1, 0, 6, "64000000000", 290, "true")]
+    // Too few looks to say it has stopped at all.
+    [InlineData(1, 0, 3, "64000000000", 290, "false")]
+    public void A_stop_in_the_reading_is_the_end_only_with_little_left_or_after_a_good_while(
+        int steady, long each, int still, string installer, int reads, string over)
+    {
+        Assert.Equal(
+            over,
+            Ask("String(theReadingOfAQuietInstallIsOver((function (steady, each, still) { var s = [], i, r = 0;"
+                + " for (i = 0; i < steady; i++) { r = i * each; s.push({ at: i * 1000, read: r }); }"
+                + " for (i = 0; i < still; i++) { s.push({ at: (steady + i) * 1000, read: r }); } return s; }"
+                + $"({steady}, {each}, {still})), {installer}, {reads}))"));
+        Assert.Equal("false", Ask("String(theReadingOfAQuietInstallIsOver(null, 64000000000, 290))"));
+    }
+
+    [Fact]
+    public void How_long_a_stop_lasts_is_counted_in_looks_and_not_by_the_clock()
+    {
+        // The same looks an hour apart or a thousandth apart: a busy machine
+        // must not turn a pause into the end, or the end into a pause.
+        foreach (string apart in new[] { "1", "3600000" })
+        {
+            Assert.Equal(
+                "false|true",
+                Ask("(function (apart) { function looks(steady) { var s = [], i; for (i = 0; i < steady; i++) { s.push({ at: i * apart, read: i * 80000000 }); }"
+                    + " for (i = 0; i < 4; i++) { s.push({ at: (steady + i) * apart, read: (steady - 1) * 80000000 }); } return s; }"
+                    + " return theReadingOfAQuietInstallIsOver(looks(1900), 64000000000, 290) + '|' + theReadingOfAQuietInstallIsOver(looks(2280), 64000000000, 290); }"
+                    + $"({apart}))"));
+        }
+    }
+
+    [Theory]
     // Drawn further on than what was kept: that is where it stands now.
     [InlineData(91, "{ bar: 95 }", "95")]
     // Drawn where it was, behind it, or as a bar that claims no figure: kept.

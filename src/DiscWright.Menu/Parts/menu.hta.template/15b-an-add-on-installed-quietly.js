@@ -82,7 +82,7 @@ function lookAtTheQuietAddOn() {
 
     now = whatAQuietInstallSays(
         addOnQuietly.name, doing.workers, addOnQuietly.read, addOnQuietly.percent,
-        aQuietInstallHasStalled(addOnQuietly.samples),
+        theReadingOfAQuietInstallIsOver(addOnQuietly.samples, bytes, reads),
         howLongAQuietInstallHasLeft(addOnQuietly.samples, bytes, reads));
     addOnQuietly.percent = howFarAQuietInstallIsKept(addOnQuietly.percent, now);
     drawAQuietInstall(now);
