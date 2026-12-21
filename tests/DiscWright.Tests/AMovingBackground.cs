@@ -133,6 +133,52 @@ public sealed class AMovingBackground : IDisposable
         Assert.Equal([100, 250], MovingBackground.Keeping([said, 250]).Select(picture => picture.Milliseconds));
     }
 
+    // xniwo, discwright#98, 20 December 2026: a long strip of text added to
+    // a menu as a GIF "seems to skip most of it": of its 3,150 pictures a
+    // hundred were kept. The hundred was reckoned for a picture the size of
+    // the menu. Measured in the menu's engine on 21 December 2026, a GIF
+    // costs four bytes for every pixel of every picture, whatever its size,
+    // so a small one can keep many more for the same memory.
+    [Theory]
+    // The size of the menu: about what it always kept.
+    [InlineData(760, 480, 107)]
+    // Small ones keep more, for the same 150 MB.
+    [InlineData(300, 300, 436)]
+    [InlineData(400, 100, 800)]
+    // A strip across the menu: more than was ever measured, so the most measured.
+    [InlineData(760, 60, 800)]
+    [InlineData(1, 1, 800)]
+    // Bigger than the menu: never fewer than it kept before.
+    [InlineData(1520, 960, 100)]
+    [InlineData(4096, 4096, 100)]
+    // A size nobody can read is the size it was reckoned for.
+    [InlineData(0, 0, 100)]
+    [InlineData(-5, 20, 100)]
+    public void How_many_pictures_an_animation_keeps_goes_by_the_memory_they_take(int wide, int high, int most)
+    {
+        Assert.Equal(most, MovingBackground.MostPicturesOf(wide, high));
+    }
+
+    [Fact]
+    public void An_animation_given_room_for_more_keeps_more_and_still_runs_at_its_own_speed()
+    {
+        int[] times = [.. Enumerable.Range(0, 1000).Select(at => 40 + (at % 3) * 10)];
+
+        // All of a short one.
+        Assert.Equal(250, MovingBackground.Keeping([.. times.Take(250)], 436).Count);
+
+        // And of a long one as many as there is room for, spread through it.
+        IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(times, 436);
+
+        Assert.Equal(436, kept.Count);
+        Assert.Equal(0, kept[0].From);
+        Assert.True(kept[^1].From >= 995, $"the last kept picture is {kept[^1].From}");
+        Assert.Equal(times.Sum(), kept.Sum(picture => picture.Milliseconds));
+
+        // Said nothing, it is the hundred a moving background keeps.
+        Assert.Equal(MovingBackground.MostPictures, MovingBackground.Keeping(times).Count);
+    }
+
     [Fact]
     public void A_long_animation_keeps_pictures_spread_through_it_and_runs_at_its_own_speed()
     {

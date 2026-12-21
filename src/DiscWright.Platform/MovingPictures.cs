@@ -124,8 +124,9 @@ internal static class MovingPictures
     /// nothing is written.
     /// </summary>
     /// <remarks>
-    /// No more pictures than a moving background keeps, spread through it the
-    /// same way: see <see cref="MovingBackground.Keeping"/>. And no bigger,
+    /// No more pictures than fit in the memory an animation may take at its
+    /// size, spread through it as a moving background's are: see
+    /// <see cref="MovingBackground.MostPicturesOf"/>. And no bigger,
     /// either way or in bytes, than any picture of a design may be; one that
     /// is goes on as its first picture, as every GIF did until 2.1.0.
     /// </remarks>
@@ -149,8 +150,10 @@ internal static class MovingPictures
             return false;
         }
 
+        (int wholeWide, int wholeHigh) = TheSizeOfAGif(decoder);
         IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(
-            [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)]);
+            [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)],
+            MovingBackground.MostPicturesOf(wholeWide, wholeHigh));
         Dictionary<int, int> shows = kept.ToDictionary(picture => picture.From, picture => picture.Milliseconds);
         List<AGifWritten.APicture> pictures = [];
         int width = 0;
@@ -237,7 +240,8 @@ internal static class MovingPictures
     /// The same, as the pixels themselves: alpha, red, green and blue in one
     /// number each, a row after a row. The pixels are lent for the call only.
     /// </summary>
-    private static void TheGifsCanvases(WicDecoder decoder, Action<int, int[], int, int> each)
+    /// <summary>How big a GIF is as a whole, which a picture of it need not be.</summary>
+    private static (int Wide, int High) TheSizeOfAGif(WicDecoder decoder)
     {
         int width = decoder.Metadata is WicMetadata whole && Number(whole, "/logscrdesc/Width") is int w and > 0
             ? w
@@ -245,6 +249,13 @@ internal static class MovingPictures
         int height = decoder.Metadata is WicMetadata again && Number(again, "/logscrdesc/Height") is int h and > 0
             ? h
             : decoder.Frames[0].PixelHeight;
+
+        return (width, height);
+    }
+
+    private static void TheGifsCanvases(WicDecoder decoder, Action<int, int[], int, int> each)
+    {
+        (int width, int height) = TheSizeOfAGif(decoder);
 
         int[] canvas = new int[width * height];
 
