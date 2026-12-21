@@ -65,6 +65,10 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// <summary>What somebody chose to leave off, so the line stops naming it.</summary>
     private readonly HashSet<string> _leftOff = new(StringComparer.OrdinalIgnoreCase);
 
+    // The rows of a game that went while it was on the list, as they were
+    // ticked, so finding it again brings the ticks back with it.
+    private readonly Dictionary<AGameNotFound, AThingOnTheDisc> _rowsOfTheGone = new(ReferenceEqualityComparer.Instance);
+
     /// <summary>Reopening, handed the games on the disc and what it reads them with.</summary>
     /// <param name="onIt">The games on the disc, which a game found again joins.</param>
     /// <param name="work">Where a refusal to read a folder is said.</param>
@@ -156,6 +160,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _kept.Clear();
         _kept.AddRange(back.Kept);
         NotFound.Clear();
+        _rowsOfTheGone.Clear();
 
         foreach (AGameNotFound missing in back.NotFound)
         {
@@ -173,6 +178,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _leftOff.Clear();
         _kept.Clear();
         NotFound.Clear();
+        _rowsOfTheGone.Clear();
         WhatDidNotComeBack = null;
     }
 
@@ -240,7 +246,9 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
             // First of the red rows, since the list is walked from its end:
             // they come out in the order they were on the list.
-            NotFound.Insert(0, AGameNotFound.Of(game, _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == which), keptForIt));
+            AGameNotFound gone = AGameNotFound.Of(game, _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == which), keptForIt);
+            NotFound.Insert(0, gone);
+            _rowsOfTheGone[gone] = _onIt.Tree[at];
             _kept.RemoveAll(each => each.IsOf(game.Path));
 
             // Off the list as taking it off does, so a patch of a game after
@@ -279,6 +287,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             return;
         }
 
+        _rowsOfTheGone.Remove(missing);
         AnswerTheRefusal(before);
         SayItAgain();
         _whatChanged();
@@ -362,14 +371,25 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
                     _onIt.AddOnsAsFound.Add(here);
                 }
 
-                _onIt.Tree.Add(TheTreeOfWhatGoesOn.For(
+                AThingOnTheDisc row = TheTreeOfWhatGoesOn.For(
                     found.Game,
                     _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
-                    _takeTheTicks));
+                    _takeTheTicks);
+
+                // Ticked as it was when it went, if it went while on the
+                // list; a game a project did not find has no ticks to keep.
+                bool remembered = _rowsOfTheGone.Remove(missing, out AThingOnTheDisc? itWas);
+                _onIt.Tree.Add(remembered ? row.RememberingFrom(itWas!, missing.Folder, folder) : row);
 
                 NotFound.Remove(missing);
                 _stillGone.AddRange(found.StillGone);
                 _kept.AddRange(found.Kept);
+
+                // Which carries the ticks into the game and its add-ons.
+                if (remembered)
+                {
+                    _takeTheTicks();
+                }
 
                 AnswerTheRefusal(before);
                 _arrived(found.Game);

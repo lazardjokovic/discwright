@@ -636,6 +636,66 @@ public class TheNewsAfterOpening : IDisposable
     }
 
     [Fact]
+    public async Task One_that_has_gone_and_is_found_again_keeps_what_was_unticked_in_it()
+    {
+        // The night of 20 December 2026 left this open: a game found again
+        // was read afresh, so what somebody had unticked in it came back
+        // ticked, and went onto the disc without anybody asking for it.
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithBothGamesThere());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        AThingOnTheDisc Row(string named) =>
+            screen.WhatGoesOnIt.SelectMany(game => game.EveryThing()).First(row => row.ItsPath.EndsWith(named, StringComparison.Ordinal));
+
+        Row("patch_moved_game_1_to_2.exe").IsOn = false;
+        Assert.Empty(screen.AsAProject().AddOnsOrNone);
+
+        Directory.Delete(Moved, recursive: true);
+        await screen.Building.MakeIt();
+        Assert.Single(screen.Reopening.NotFound);
+
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(now, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(now, "manual.pdf"), "a manual");
+
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
+
+        // Still unticked, where it is now, and so still off the disc.
+        Assert.False(Row("patch_moved_game_1_to_2.exe").IsOn);
+        Assert.StartsWith(now, Row("patch_moved_game_1_to_2.exe").ItsPath, StringComparison.OrdinalIgnoreCase);
+        Assert.Empty(screen.AsAProject().AddOnsOrNone);
+
+        // And what was ticked is ticked.
+        Assert.True(Row("manual.pdf").IsOn);
+        Assert.True(Row("setup_moved_game.exe").IsOn);
+
+        await screen.Building.MakeIt();
+        Assert.Equal(1, builder.Builds);
+
+        // And a save writes it without the patch, as the window has it.
+        screen.Saving.SaveItForLater();
+        Assert.Empty(builder.Saved!.AddOnsOrNone);
+    }
+
+    [Fact]
+    public void One_a_project_did_not_find_is_found_with_everything_ticked_as_before()
+    {
+        // A project file says nothing of ticks, so a game it did not find
+        // has no rows to remember, and comes back whole.
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        Assert.Single(screen.Reopening.NotFound);
+
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(now, "patch_moved_game_1_to_2.exe"), "a patch");
+
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
+
+        Assert.Single(screen.AsAProject().AddOnsOrNone);
+    }
+
+    [Fact]
     public async Task A_patch_of_a_game_after_the_one_that_went_stays_with_its_own_game()
     {
         (MakeADisc screen, _) = TheScreenOnThisDisk();

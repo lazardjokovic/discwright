@@ -221,12 +221,37 @@ public static class TheTreeOfWhatGoesOn
     /// from and the only things of a row that survive it.
     /// </para>
     /// </remarks>
-    public static AThingOnTheDisc Remembering(this AThingOnTheDisc rebuilt, AThingOnTheDisc before)
+    public static AThingOnTheDisc Remembering(this AThingOnTheDisc rebuilt, AThingOnTheDisc before) =>
+        rebuilt.Remembering(before, path => path);
+
+    /// <summary>
+    /// The same, for a game read again from the folder it has moved to: each
+    /// row is matched by where it sits inside the game's folder, since every
+    /// path in front of that has changed.
+    /// </summary>
+    /// <remarks>
+    /// A game that went while it was on the list and was found again with
+    /// Find it was read afresh, so what somebody had unticked in it came back
+    /// ticked and went onto the disc without anybody asking. Left open on the
+    /// night of 20 December 2026.
+    /// </remarks>
+    public static AThingOnTheDisc RememberingFrom(this AThingOnTheDisc rebuilt, AThingOnTheDisc before, string was, string now)
+    {
+        string from = was.TrimEnd('\\', '/');
+        string to = now.TrimEnd('\\', '/');
+
+        return rebuilt.Remembering(before, path =>
+            path.StartsWith(from + "\\", StringComparison.OrdinalIgnoreCase) || path.StartsWith(from + "/", StringComparison.OrdinalIgnoreCase)
+                ? to + path[from.Length..]
+                : path);
+    }
+
+    private static AThingOnTheDisc Remembering(this AThingOnTheDisc rebuilt, AThingOnTheDisc before, Func<string, string> whereItIsNow)
     {
         Dictionary<string, AThingOnTheDisc> was = new(StringComparer.OrdinalIgnoreCase);
         foreach (AThingOnTheDisc row in before.EveryRow())
         {
-            was[row.ItsPath] = row;
+            was[whereItIsNow(row.ItsPath)] = row;
         }
 
         foreach (AThingOnTheDisc row in rebuilt.EveryRow())
