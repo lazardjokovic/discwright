@@ -86,7 +86,13 @@ public partial class App : Application
         // rather than done from wherever the download finished.
         UpdatingFromGitHub updater = new(
             AppContext.BaseDirectory,
-            () => Dispatcher.BeginInvoke(() => Shutdown()));
+            () => Dispatcher.BeginInvoke(() =>
+            {
+                // Asked for, and not to be called off: the question about an
+                // unsaved disc is for a close somebody could still take back.
+                BeforeItCloses.AnUpdateIsClosingIt();
+                Shutdown();
+            }));
 
         // The installer an earlier Update ran, which nothing else would
         // delete. A Store copy never ran one.
@@ -132,6 +138,10 @@ public partial class App : Application
         TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
         MainWindow window = new(screen, reader, disk, burner, look) { TheLog = log };
+
+        // Closed with a disc on it that is kept nowhere as it stands, it
+        // asks first.
+        BeforeItCloses.Watch(window, screen);
         window.Show();
 
         // After it is on screen, because anything this asks about needs a

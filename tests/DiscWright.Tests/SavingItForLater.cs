@@ -372,6 +372,245 @@ public class SavingItForLater
         Assert.Contains("if (_arranged is not { IsFollowing: true })", window[letting..(letting + 400)], StringComparison.Ordinal);
     }
 
+    // ------------------------------------------- closing with it unsaved
+    //
+    // xniwo, 20 December 2026: closing DiscWright asked nothing, and the disc
+    // on the window was gone. The owner, 21 December: ask, but only when
+    // something changed since it was last saved or built.
+
+    [Fact]
+    public void Closing_an_empty_window_asks_nothing()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        // A folder named, and still nothing on the disc.
+        screen.OutputFolder = @"C:\out";
+        Assert.Null(screen.Saving.WhatClosingAsks());
+    }
+
+    [Fact]
+    public void Closing_with_a_disc_never_saved_asks_and_offers_to_save_it()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        WhatClosingAsks asked = Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks());
+
+        Assert.Equal("This disc has not been saved", asked.Headline);
+        Assert.Equal(
+            @"Closing now loses what is on the window. Saving keeps it in C:\out\hollow, and Open one you built brings it back.",
+            asked.Because);
+        Assert.Equal("Save it for later and close", asked.SaveAndClose);
+        Assert.Equal("Close without saving", asked.CloseWithoutSaving);
+        Assert.Equal("Stay", asked.Stay);
+    }
+
+    [Fact]
+    public void With_nowhere_to_save_it_closing_still_asks_and_says_how_to_save()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = string.Empty;
+
+        WhatClosingAsks asked = Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks());
+
+        Assert.Null(asked.SaveAndClose);
+        Assert.Equal(
+            "Closing now loses what is on the window. To save it, stay and say where the disc goes, then press Save it for later.",
+            asked.Because);
+    }
+
+    [Fact]
+    public void Closing_after_saving_asks_nothing_until_something_changes()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        screen.Saving.SaveItForLater();
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        // A name typed since.
+        screen.Label = "HOLLOW";
+        WhatClosingAsks asked = Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks());
+        Assert.Equal("This disc has changed since it was saved", asked.Headline);
+        Assert.Equal(
+            @"Closing now loses the changes. Saving keeps it in C:\out\hollow, and Open one you built brings it back.",
+            asked.Because);
+
+        // And typed back to what was saved: there is nothing to lose.
+        screen.Label = string.Empty;
+        screen.Saving.SaveItForLater();
+        screen.Label = "X";
+        screen.Label = string.Empty;
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        // A game added, a tick changed, an add-on taken on: each is a change.
+        screen.Adding.Add(AGame("Celeste"));
+        Assert.NotNull(screen.Saving.WhatClosingAsks());
+        screen.Saving.SaveItForLater();
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        screen.Options = screen.Options with { Checksums = !screen.Options.Checksums };
+        Assert.NotNull(screen.Saving.WhatClosingAsks());
+    }
+
+    [Fact]
+    public void Saving_from_the_question_saves_and_says_it_did()
+    {
+        ABuilderThatKeepsTheRecipe builder = new();
+        MakeADisc screen = TheScreen(builder);
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        Assert.True(screen.Saving.SaveItBeforeClosing());
+
+        Assert.NotNull(builder.Saved);
+        Assert.Null(screen.Saving.WhatClosingAsks());
+    }
+
+    [Fact]
+    public void A_save_that_fails_keeps_the_window_open_and_says_why()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatCannotWrite());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        Assert.False(screen.Saving.SaveItBeforeClosing());
+
+        Assert.Equal(@"It could not be saved in C:\out\hollow: The disk is full.", screen.Saving.HowTheSaveWent);
+        Assert.NotNull(screen.Saving.WhatClosingAsks());
+    }
+
+    [Fact]
+    public async Task Closing_after_a_disc_was_built_asks_nothing_until_something_changes()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+        Assert.NotNull(screen.Saving.WhatClosingAsks());
+
+        await screen.Building.MakeIt();
+        Assert.Null(screen.Work.ItWentWrong);
+
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        screen.Label = "HOLLOW";
+        WhatClosingAsks asked = Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks());
+        Assert.Equal("This disc has changed since it was built", asked.Headline);
+    }
+
+    [Fact]
+    public async Task A_build_that_made_no_disc_does_not_count_as_keeping_it()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatRefuses());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        await screen.Building.MakeIt();
+        Assert.NotNull(screen.Work.ItWentWrong);
+
+        Assert.Equal("This disc has not been saved", Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks()).Headline);
+    }
+
+    [Fact]
+    public async Task Closing_while_a_disc_is_being_made_is_not_this_questions_business()
+    {
+        ABuilderThatWaitsAndKeeps builder = new();
+        MakeADisc screen = TheScreen(builder);
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        Task making = screen.Building.MakeIt();
+        await builder.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
+        // Nothing can be saved while the build runs, so there is nothing to
+        // offer. What a close does to a build is the build's to say.
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        builder.LetItFinish();
+        await making;
+        Assert.Null(screen.Saving.WhatClosingAsks());
+    }
+
+    [Fact]
+    public void Closing_a_project_just_opened_asks_nothing_until_something_changes()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+
+        screen.OpenThis(new Reopened(
+            new DiscProject(
+                "OPENED",
+                [AGame("Celeste"), AGame("Doom")],
+                new DiscOptions(Checksums: false, LegacyFileSystems: false, CutFiles: false)),
+            null,
+            null,
+            [],
+            []));
+
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        screen.Label = "OPENED AND CHANGED";
+        Assert.Equal(
+            "This disc has changed since it was opened",
+            Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks()).Headline);
+    }
+
+    [Fact]
+    public void Starting_a_new_disc_leaves_nothing_to_ask_about_and_the_next_one_is_unsaved()
+    {
+        MakeADisc screen = TheScreen(new ABuilderThatKeepsTheRecipe());
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.OutputFolder = @"C:\out\hollow";
+        screen.Saving.SaveItForLater();
+
+        screen.StartAgain();
+        Assert.Null(screen.Saving.WhatClosingAsks());
+
+        // The same game again is a new disc, not the one that was saved.
+        screen.Adding.Add(AGame("Hollow Knight"));
+        Assert.Equal("This disc has not been saved", Assert.IsType<WhatClosingAsks>(screen.Saving.WhatClosingAsks()).Headline);
+    }
+
+    [Fact]
+    public void The_window_asks_before_it_closes_and_an_update_closes_without_asking()
+    {
+        string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
+        string asking = File.ReadAllText(Repository.File("src", "DiscWright.App", "BeforeItCloses.xaml.cs"));
+
+        Assert.Contains("BeforeItCloses.Watch(window, screen);", app, StringComparison.Ordinal);
+        Assert.Contains("BeforeItCloses.AnUpdateIsClosingIt();", app, StringComparison.Ordinal);
+        Assert.Contains("window.Closing +=", asking, StringComparison.Ordinal);
+
+        // Closed by its cross or Esc, the question means Stay: never the
+        // answer that throws the disc away.
+        Assert.Contains("Leaving? answer = asking._answered ?? Leaving.Stay;", asking, StringComparison.Ordinal);
+    }
+
+    private sealed class ABuilderThatCannotWrite : IBuildDiscs
+    {
+        public Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct) =>
+            Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs([]));
+
+        public void SaveTheRecipe(DiscProject project, Medium medium, string outputFolder) =>
+            throw new IOException("The disk is full.");
+    }
+
+    private sealed class ABuilderThatRefuses : IBuildDiscs
+    {
+        public Task<Outcome<BuiltDiscs>> Build(
+            DiscProject project, Medium medium, string outputFolder,
+            IProgress<BuildProgress>? progress, CancellationToken ct) =>
+            Task.FromResult<Outcome<BuiltDiscs>>(Refusals.ThereIsNothingToPutOnADisc());
+    }
+
     private static MakeADisc TheScreen(IBuildDiscs builder) =>
         new(new TheMachine(
             new NoEncoding(),
