@@ -2196,6 +2196,17 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains(Ring, rules, StringComparison.Ordinal);
         Assert.True(rules.IndexOf(NoRing, StringComparison.Ordinal) > rules.IndexOf(Ring, StringComparison.Ordinal));
 
+        // And under the pointer the same ring, fainter: one wide where the
+        // keys' is two. It comes before the keys' rule, so a button the
+        // pointer is on and the keys are on wears the keys' ring, and a
+        // busy or a dead one wears none.
+        const string Fainter = "#shut:hover { box-shadow: inset 0 0 0 1px; }";
+        const string NoFainter = "#shut.busy:hover, #shut.dead:hover { box-shadow: none; }";
+        Assert.Contains(Fainter, rules, StringComparison.Ordinal);
+        Assert.True(rules.IndexOf(Ring, StringComparison.Ordinal) > rules.IndexOf(Fainter, StringComparison.Ordinal));
+        Assert.True(rules.IndexOf(NoFainter, StringComparison.Ordinal) > rules.IndexOf(Fainter, StringComparison.Ordinal));
+        Assert.DoesNotContain("#mute:hover { box-shadow", rules, StringComparison.Ordinal);
+
         // One with a lit picture is shown by that picture, and has no ring.
         Assert.DoesNotContain("#mute[data-keys], #mute:hover[data-keys]", rules, StringComparison.Ordinal);
 
