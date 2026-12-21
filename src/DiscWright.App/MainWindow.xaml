@@ -1093,8 +1093,8 @@
                 </TextBlock>
 
                 <!-- The other way, which was the only way until then. Here
-                     only while it has something to decide: several games,
-                     and more than one disc between them. -->
+                     whenever there are several games, even ones that would
+                     fit on one disc, so each can have a disc of its own. -->
                 <CheckBox Margin="0,8,0,0"
                           Content="Give each game a disc of its own"
                           IsChecked="{Binding ADiscForEachGame}"

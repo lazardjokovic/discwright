@@ -231,8 +231,10 @@ public class TheMainWindowWithoutAWindow
         Assert.Equal("2 games, a disc each", window.Plan.WhatItWillMake);
 
         // A bigger disc turns two discs into one, which is exactly the thing
-        // somebody is trying out when they change that dropdown.
+        // somebody is trying out when they change that dropdown: with a disc
+        // each no longer asked for.
         window.Medium = ADiscHolding(5000);
+        window.ADiscForEachGame = false;
 
         Assert.Equal("one disc", window.Plan.WhatItWillMake);
     }

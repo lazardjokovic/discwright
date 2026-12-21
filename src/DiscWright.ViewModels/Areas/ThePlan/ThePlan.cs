@@ -15,7 +15,7 @@ namespace DiscWright.ViewModels.Areas;
 /// before they build anything, whether it is one disc or a set, how full the
 /// disc is, whether a file has to be cut between discs, and which game lands
 /// on which disc. These are the lines under the list that say so, and the
-/// tick for a disc for each game, offered only when it is a real choice.
+/// tick for a disc for each game, offered whenever there are several games.
 /// </para>
 /// <para>
 /// <strong>What it owns.</strong> The last plan worked out, how many discs it
@@ -125,10 +125,9 @@ public sealed class ThePlan : INotifyPropertyChanged
     public string WhereEachGameGoes { get; private set; } = string.Empty;
 
     /// <summary>
-    /// Whether "Give each game a disc of its own" has anything to decide:
-    /// several games, and more than one disc between them. Shown too while
-    /// it is ticked or the plan is refused, so there is always a way back
-    /// out of it.
+    /// Whether "Give each game a disc of its own" is offered: whenever there
+    /// are several games, even ones that would fit on one disc, and whether
+    /// or not the plan is refused.
     /// </summary>
     public bool ADiscForEachGameIsAChoice { get; private set; }
 
@@ -184,8 +183,7 @@ public sealed class ThePlan : INotifyPropertyChanged
     /// <param name="planned">What building would make.</param>
     /// <param name="cutFiles">Whether cutting files between discs is ticked.</param>
     /// <param name="moreThanOneGame">Whether there is more than one game on the window.</param>
-    /// <param name="aDiscForEachGameIsTicked">Whether a disc for each game is ticked.</param>
-    internal void Planned(PlannedBuild planned, bool cutFiles, bool moreThanOneGame, bool aDiscForEachGameIsTicked)
+    internal void Planned(PlannedBuild planned, bool cutFiles, bool moreThanOneGame)
     {
         WhatItWillMake = planned.InWords;
         Discs = planned.Discs;
@@ -204,7 +202,10 @@ public sealed class ThePlan : INotifyPropertyChanged
         WhereEachGameGoes = planned.WhereEachGameGoes.Length > 0
             ? planned.WhereEachGameGoes + " They go on in the order of the list."
             : string.Empty;
-        ADiscForEachGameIsAChoice = moreThanOneGame && (planned.Discs > 1 || aDiscForEachGameIsTicked);
+        // Offered whenever there are games to give a disc each, even when
+        // they would fit on one: xniwo, discwright#98, 20 December 2026, so
+        // every game can have the same look on a disc of its own.
+        ADiscForEachGameIsAChoice = moreThanOneGame;
     }
 
     /// <summary>Says again what it will make and how much that is.</summary>

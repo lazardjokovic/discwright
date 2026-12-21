@@ -127,37 +127,49 @@ public class SeveralGamesOnTheWindow
         Assert.Equal("2 games on 3 discs", screen.Plan.WhatItWillMake);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void With_one_game_or_games_that_fit_on_one_disc_there_is_nothing_to_choose_and_nothing_to_say(bool oneGame)
+    [Fact]
+    public void With_one_game_there_is_nothing_to_choose_and_nothing_to_say()
     {
-        MakeADisc screen = oneGame
-            ? With(1500, ("Big", 1000, 2))
-            : With(5000, ("One", 1000, 0), ("Two", 1000, 0));
+        MakeADisc screen = With(1500, ("Big", 1000, 2));
 
-        Assert.Equal(oneGame ? "a set of 3 discs" : "one disc", screen.Plan.WhatItWillMake);
+        Assert.Equal("a set of 3 discs", screen.Plan.WhatItWillMake);
         Assert.Equal(string.Empty, screen.Plan.WhereEachGameGoes);
         Assert.False(screen.Plan.ADiscForEachGameIsAChoice);
     }
 
     [Fact]
-    public void While_it_is_ticked_the_box_stays_so_there_is_a_way_back_out_of_it()
+    public void Games_that_fit_on_one_disc_are_still_offered_a_disc_each()
+    {
+        // xniwo, discwright#98, 20 December 2026: offered always, so every
+        // game can have the same look on a disc of its own.
+        MakeADisc screen = With(5000, ("One", 1000, 0), ("Two", 1000, 0));
+
+        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
+        Assert.Equal(string.Empty, screen.Plan.WhereEachGameGoes);
+        Assert.True(screen.Plan.ADiscForEachGameIsAChoice);
+
+        screen.ADiscForEachGame = true;
+
+        Assert.Equal("2 games, a disc each", screen.Plan.WhatItWillMake);
+    }
+
+    [Fact]
+    public void The_box_stays_whatever_the_disc_and_goes_with_the_second_game()
     {
         MakeADisc screen = With(1500, ("One", 1000, 0), ("Two", 1000, 0));
         screen.ADiscForEachGame = true;
         Assert.Equal("2 games, a disc each", screen.Plan.WhatItWillMake);
 
-        // A disc that holds both. Nothing is left for the box to decide,
-        // and it stays because it is ticked.
+        // A disc that holds both: still offered, ticked or not.
         screen.Medium = ADisc(5000);
 
-        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
+        Assert.Equal("2 games, a disc each", screen.Plan.WhatItWillMake);
         Assert.True(screen.Plan.ADiscForEachGameIsAChoice);
 
         screen.ADiscForEachGame = false;
 
-        Assert.False(screen.Plan.ADiscForEachGameIsAChoice);
+        Assert.Equal("one disc", screen.Plan.WhatItWillMake);
+        Assert.True(screen.Plan.ADiscForEachGameIsAChoice);
 
         // And it goes with the games, ticked or not.
         screen.ADiscForEachGame = true;
@@ -195,8 +207,9 @@ public class SeveralGamesOnTheWindow
         MakeADisc unnamed = With(1500, ("One", 1000, 0), ("Two", 1000, 0));
         unnamed.Label = string.Empty;
 
+        // Nothing said, and the box offered all the same: there are two games.
         Assert.Equal(string.Empty, unnamed.Plan.WhereEachGameGoes);
-        Assert.False(unnamed.Plan.ADiscForEachGameIsAChoice);
+        Assert.True(unnamed.Plan.ADiscForEachGameIsAChoice);
 
         // Taken off again, the line goes with them.
         MakeADisc emptied = With(1500, ("One", 1000, 0), ("Two", 1000, 0));
@@ -210,7 +223,7 @@ public class SeveralGamesOnTheWindow
     }
 
     [Fact]
-    public void A_bigger_disc_that_holds_them_all_takes_the_line_and_the_box_away()
+    public void A_bigger_disc_that_holds_them_all_takes_the_line_away_and_leaves_the_box()
     {
         MakeADisc screen = With(1500, ("One", 1000, 0), ("Two", 1000, 0));
         Assert.Equal("Disc 1: One. Disc 2: Two. They go on in the order of the list.", screen.Plan.WhereEachGameGoes);
@@ -219,7 +232,7 @@ public class SeveralGamesOnTheWindow
 
         Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal(string.Empty, screen.Plan.WhereEachGameGoes);
-        Assert.False(screen.Plan.ADiscForEachGameIsAChoice);
+        Assert.True(screen.Plan.ADiscForEachGameIsAChoice);
     }
 
     [Fact]
