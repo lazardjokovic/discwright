@@ -163,6 +163,52 @@ function edBackgroundTools() {
     return html;
 }
 
+// Where a heading that was hidden is not drawn: "main" when it is only the
+// main menu that has none and that is the screen shown, "all" when the
+// disc's one screen is its main menu, and nothing when it is drawn.
+//
+// xniwo, 20 December 2026, with No heading on the main menu ticked: "The
+// custom title image/text is hidden, but font size can be changed." It
+// could, and nothing on the screen moved. The size is not taken away,
+// because on a disc of several it is the size every game's screen is
+// headed at; what was missing was being told so.
+function edWhereTheHeadingIsNotDrawn(look, games, screen) {
+    if (!look || look.headingHidden !== true) {
+        return "";
+    }
+
+    if (games < 2) {
+        return "all";
+    }
+
+    return screen === "chooserScreen" ? "main" : "";
+}
+
+function edTheHeadingIsNotDrawn() {
+    return edWhereTheHeadingIsNotDrawn(DISC.look, DISC.games.length, theScreenShowing());
+}
+
+// What the heading's tools say first when it is not drawn, with the way to
+// the screen it is drawn on when there is one.
+function edWhatAHiddenHeadingSays(where) {
+    if (where === "main") {
+        return "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, so nothing changed here shows on this screen."
+            + " The heading is on each game's screen, at this size and in this place.</div>"
+            + "<div class=\"edRow\">" + edB("Show a game's screen", "edShow('game')") + "</div>";
+    }
+
+    if (where === "all") {
+        return "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, and this disc's one screen is its main menu:"
+            + " nothing changed here shows until that is unticked, in Artwork, music and extras.</div>";
+    }
+
+    return "";
+}
+
+function edTheHiddenHeadingSays() {
+    return edWhatAHiddenHeadingSays(edTheHeadingIsNotDrawn());
+}
+
 // The size the heading is drawn at now: its own, or the look's.
 function edHeadingSize() {
     var design = DISC.design || {};
