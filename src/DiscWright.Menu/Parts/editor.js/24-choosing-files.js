@@ -77,6 +77,7 @@ function edAddPicture() {
     // Measured on the copy DiscWright wrote, once it has, like everything
     // else this page shows. A picture it refused is never placed: the page
     // has said why.
+    edAskAfresh(file);
     edWhenChecked(file, function (copy) {
         if (copy) {
             probe.src = asThePageAsksForAFile(file);

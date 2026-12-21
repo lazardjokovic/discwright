@@ -76,11 +76,12 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
 
                 Directory.CreateDirectory(answers);
 
-                string? copy = TheCopyOf(wanted, answers, number);
-
-                if (copy is null)
+                // The refusal carries why, in plain letters, for the page to
+                // say. It was an empty file, and the page had one sentence
+                // for every reason: see WhyNot.
+                if (TheCopyOf(wanted, answers, number) is null)
                 {
-                    File.WriteAllText(Path.Combine(answers, number + ".no"), string.Empty);
+                    File.WriteAllText(Path.Combine(answers, number + ".no"), WhyNot(wanted), System.Text.Encoding.ASCII);
                 }
 
                 File.Delete(ask);
@@ -90,6 +91,54 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
                 // Caught while the page was still writing it, or held for a
                 // moment: the next look answers it.
             }
+        }
+    }
+
+    /// <summary>Why a picture was refused, as a sentence's beginning for the page to finish.</summary>
+    /// <remarks>
+    /// xniwo, 20 December 2026, of GIFs added as pictures: "Some gifs also
+    /// just fail to import at all." His kind, of 39.7 MB, was refused with
+    /// "That picture would not open as a picture". It would have opened: it
+    /// was over the weight a picture may be, and nothing said so, or how
+    /// much that is. Worked out after the refusal and apart from it, so
+    /// what is let through is decided in one place and only described here.
+    /// </remarks>
+    private string WhyNot(string wanted)
+    {
+        const string NotAPicture = "That file would not open as a picture";
+
+        try
+        {
+            if (!Path.IsPathFullyQualified(wanted) || !Pictures.Contains(Path.GetExtension(wanted).ToLowerInvariant()))
+            {
+                return "That is not a kind of picture a menu can show";
+            }
+
+            if (!File.Exists(wanted))
+            {
+                return "That picture is not where it was chosen from";
+            }
+
+            long weighs = new FileInfo(wanted).Length;
+
+            if (weighs > WindowsImages.MostAPictureOfADesignWeighs)
+            {
+                return string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    $"That picture is {weighs / 1048576.0:0.0} MB, and the most a picture on a menu can be is {WindowsImages.MostAPictureOfADesignWeighs / 1048576} MB");
+            }
+
+            ImageFacts facts = pictures.Read(wanted);
+
+            return facts.Readable && Math.Max(facts.Width, facts.Height) > WindowsImages.MostAPictureOfADesignMeasures
+                ? string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    $"That picture is {facts.Width} by {facts.Height}, and the most a picture on a menu can measure is {WindowsImages.MostAPictureOfADesignMeasures} either way")
+                : NotAPicture;
+        }
+        catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return NotAPicture;
         }
     }
 

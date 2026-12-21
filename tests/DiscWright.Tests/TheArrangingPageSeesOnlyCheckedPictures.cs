@@ -98,6 +98,70 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         Assert.Equal(["1.no"], TheAnswers());
     }
 
+    // xniwo, 20 December 2026, of GIFs added as pictures: "Some gifs also
+    // just fail to import at all." On the test machine his kind of GIF, of
+    // 39.7 MB, was refused with "That picture would not open as a picture",
+    // which it would have: it was only over the 20 MB a picture may weigh,
+    // and nothing said so. The answer now carries why.
+    [Fact]
+    public void A_picture_refused_for_its_weight_is_told_what_it_weighs_and_what_it_may()
+    {
+        string given = Path.Combine(_folder, "a long animation.gif");
+
+        using (FileStream big = new(given, FileMode.Create))
+        {
+            big.SetLength(41_628_467);
+        }
+
+        PageAsks("1", given);
+        new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
+
+        Assert.Equal(["1.no"], TheAnswers());
+        Assert.Equal("That picture is 39.7 MB, and the most a picture on a menu can be is 20 MB", TheRefusal(1));
+    }
+
+    [Fact]
+    public void A_picture_refused_for_its_size_is_told_what_it_measures_and_what_it_may()
+    {
+        string given = Path.Combine(_folder, "a banner.png");
+
+        using (Bitmap wide = new(4097, 8, PixelFormat.Format32bppArgb))
+        {
+            wide.Save(given, ImageFormat.Png);
+        }
+
+        PageAsks("1", given);
+        new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
+
+        Assert.Equal(["1.no"], TheAnswers());
+        Assert.Equal("That picture is 4097 by 8, and the most a picture on a menu can measure is 4096 either way", TheRefusal(1));
+    }
+
+    [Fact]
+    public void A_picture_refused_for_anything_else_is_told_which()
+    {
+        string notOne = Path.Combine(_folder, "border.png");
+        File.WriteAllText(notOne, "<script>this is not a picture</script>");
+
+        PageAsks("1", notOne);
+        PageAsks("2", Path.Combine(_folder, "gone.png"));
+        PageAsks("3", @"C:\Windows\notepad.exe");
+        new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
+
+        Assert.Equal("That file would not open as a picture", TheRefusal(1));
+        Assert.Equal("That picture is not where it was chosen from", TheRefusal(2));
+        Assert.Equal("That is not a kind of picture a menu can show", TheRefusal(3));
+
+        // Plain letters and nothing else, because the page reads it that way.
+        for (int number = 1; number <= 3; number++)
+        {
+            Assert.All(TheRefusal(number), letter => Assert.InRange(letter, ' ', '~'));
+        }
+    }
+
+    private string TheRefusal(int number) =>
+        File.ReadAllText(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder, number + ".no"));
+
     [Theory]
     [InlineData("border.png")]
     [InlineData(@"AUTORUN\..\border.png")]
@@ -576,6 +640,43 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             "standin.js");
 
         Assert.Equal("1 [] | " + Copy(1), said);
+    }
+
+    // The page's half of the same: it says what the answer said, and a
+    // picture refused is asked about afresh when it is chosen again. It was
+    // remembered as refused for as long as the page was open, so choosing
+    // it a second time said nothing at all, and one made smaller in the
+    // meantime was still not taken: "the editor would add no more pictures
+    // until it was started again" is what that looks like.
+    [Fact]
+    public void A_refused_picture_says_why_and_says_it_again_when_it_is_chosen_again()
+    {
+        File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
+        string big = Path.Combine(_folder, "a long animation.gif");
+        File.WriteAllText(big, "anything");
+
+        string said = Ask(
+            "edAskForAPicture = function () { return " + Js(big) + "; };\n"
+                + "var later = []; window.setTimeout = function (then) { later.push(then); return 1; };\n"
+                + "function refuse(number, why) {\n"
+                + "    var checked = edCheckingFolder('checked');\n"
+                + "    if (!files.FolderExists(checked)) { files.CreateFolder(checked); }\n"
+                + "    var writing = files.CreateTextFile(checked + '/' + number + '.no', true, false); writing.Write(why); writing.Close();\n"
+                + "    edLookForTheChecks();\n"
+                + "}\n"
+                + "edAddPicture();\n"
+                + "refuse(1, 'That picture is 39.7 MB, and the most a picture on a menu can be is 20 MB');\n"
+                + "edAddPicture();\n"
+                + "var askedAgain = files.FileExists(edCheckingFolder('asked') + '/2.txt');\n"
+                + "refuse(2, '');\n",
+            "told.join(' | ') + ' | asked again: ' + askedAgain + ' | placed: [' + images[0].src + ']'",
+            "standin.js");
+
+        Assert.Equal(
+            "That picture is 39.7 MB, and the most a picture on a menu can be is 20 MB, so it is not shown: a long animation.gif"
+            + " | That picture would not open as a picture, so it is not shown: a long animation.gif"
+            + " | asked again: true | placed: []",
+            said);
     }
 
     /// <summary>How the page names the checked copy of the picture asked about with this number.</summary>
