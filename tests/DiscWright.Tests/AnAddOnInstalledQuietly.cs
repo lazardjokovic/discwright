@@ -371,6 +371,39 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void An_add_on_is_not_started_on_a_game_that_is_running_and_the_menu_says_to_close_it()
+    {
+        string[] went = OnThePage(
+            "var askedOf = [], runs = true;\n"
+            + "aGameIsRunningFrom = function (folder) { askedOf.push(folder); return runs; };\n"
+            + "showGame(0); runTheAddOn(0);\n"
+            + "out.push('started ' + jobs.length + ' windows ' + windows.length + ' | asked of ' + askedOf.join() + ' | ' + alerts.join(' / ') + ' | ' + now());\n"
+
+            // Closed, and pressed again: it starts, and nothing more is said.
+            + "runs = false; alerts = []; runTheAddOn(0);\n"
+            + "out.push('started ' + jobs.length + ' | alerts ' + alerts.length + ' | ' + buttonIs());\n");
+
+        Assert.Equal(
+            [
+                "started 0 windows 0 | asked of C:/G | Metro Exodus is running. Close it, then press The Two Colonels again. | Play | 0 of 3 dead | no bar |",
+                "started 1 | alerts 0 | Play (dead)",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void An_add_on_that_opens_its_own_window_is_not_asked_about_since_its_installer_says_so_itself()
+    {
+        string[] went = OnThePage(
+            "var askedOf = [];\n"
+            + "aGameIsRunningFrom = function (folder) { askedOf.push(folder); return true; };\n"
+            + "showGame(0); runTheAddOn(2);\n"
+            + "out.push('windows ' + windows.join(',') + ' | asked ' + askedOf.length + ' | alerts ' + alerts.length);\n");
+
+        Assert.Equal(["windows Soundtrack Installer.exe | asked 0 | alerts 0"], went);
+    }
+
+    [Fact]
     public void Before_its_game_is_installed_an_add_on_starts_nothing()
     {
         string[] went = OnThePage(

@@ -17,6 +17,14 @@ function runTheAddOn(which) {
         return;
     }
 
+    // One run saying nothing is not started on a game that is running.
+    // Asked before any disc is, so nothing is fetched for a press that
+    // comes to nothing.
+    if (anAddOnInstallsQuietly(others[which])
+            && aRunningGameIsLeftAlone(game, whatTheAddOnButtonsSay([others[which].name], game.name)[0])) {
+        return;
+    }
+
     var from = whereTheyRunFrom(
         [others[which]],
         whatTheAddOnButtonsSay([others[which].name], game.name)[0],
@@ -177,6 +185,11 @@ function runTheUpdate() {
     // One at a time, as an add-on is: a second press while the patches run
     // quietly would start them a second time.
     if (!theUpdateCommand(addOns, installed, theDisc()) || addOnRunning !== null) {
+        return;
+    }
+
+    // And not on a game that is running, as an add-on is not.
+    if (anUpdateInstallsQuietly(theUpdateChain(addOns)) && aRunningGameIsLeftAlone(game, "Update")) {
         return;
     }
 
