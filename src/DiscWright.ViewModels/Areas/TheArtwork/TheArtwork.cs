@@ -149,8 +149,9 @@ public sealed class TheArtwork : INotifyPropertyChanged
                 _backgroundColourText = string.Empty;
             }
 
-            // Which part is kept belongs to the picture it was framed on.
-            // Another picture starts in the middle, as every picture does.
+            // Which part is kept belongs to the picture it was framed on, and
+            // so does which way it is turned. Another picture starts in the
+            // middle and the right way round, as every picture does.
             bool theSamePicture = string.Equals(path, Art().BackgroundPath, StringComparison.OrdinalIgnoreCase);
 
             ChangeTheArtwork(Art() with
@@ -158,6 +159,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
                 BackgroundPath = path,
                 BackgroundColour = path is null ? Art().BackgroundColour : null,
                 Kept = theSamePicture ? Art().Kept : null,
+                Flipped = theSamePicture ? Art().Flipped : BackgroundFlip.None,
             });
 
             Tell(nameof(BackgroundColourText));
@@ -189,8 +191,9 @@ public sealed class TheArtwork : INotifyPropertyChanged
                 BackgroundColour = colour,
                 BackgroundPath = colour is null ? Art().BackgroundPath : null,
 
-                // The part kept goes with the picture it was framed on.
+                // The part kept and the flip go with the picture.
                 Kept = colour is null ? Art().Kept : null,
+                Flipped = colour is null ? Art().Flipped : BackgroundFlip.None,
             });
 
             Tell(nameof(BackgroundColourText));
@@ -249,6 +252,45 @@ public sealed class TheArtwork : INotifyPropertyChanged
             }
         }
     }
+
+    /// <summary>
+    /// Whether the background picture is turned over left to right, xniwo,
+    /// discwright#98, 20 December 2026. See <see cref="BackgroundFlip"/>.
+    /// </summary>
+    public bool FlipAcross
+    {
+        get => Art().Flipped.HasFlag(BackgroundFlip.Across);
+        set => FlipTheBackground(value ? Art().Flipped | BackgroundFlip.Across : Art().Flipped & ~BackgroundFlip.Across);
+    }
+
+    /// <summary>Whether the background picture is turned upside down.</summary>
+    public bool FlipDown
+    {
+        get => Art().Flipped.HasFlag(BackgroundFlip.Down);
+        set => FlipTheBackground(value ? Art().Flipped | BackgroundFlip.Down : Art().Flipped & ~BackgroundFlip.Down);
+    }
+
+    /// <summary>Whether there is a picture to turn over: a colour has no sides.</summary>
+    public bool TheBackgroundCanBeFlipped => Art().BackgroundPath is not null;
+
+    /// <summary>Which way the background picture is turned, for a look to keep.</summary>
+    public BackgroundFlip TheFlip() => Art().Flipped;
+
+    /// <summary>
+    /// The background turned as asked, for a look put on. Nothing is turned
+    /// without a picture, so a look of a colour cannot leave a flip behind
+    /// for the next picture chosen.
+    /// </summary>
+    public void FlipTheBackground(BackgroundFlip flipped) =>
+        ChangeTheArtwork(Art() with { Flipped = Art().BackgroundPath is null ? BackgroundFlip.None : flipped });
+
+    /// <summary>
+    /// The background picture as the window draws it, turned as asked, or
+    /// nothing. The small picture, its tiles and its frame all draw this, so
+    /// the part dragged into the frame is a part of what is seen.
+    /// </summary>
+    public APictureTurned? TheBackgroundShown =>
+        Art().BackgroundPath is string path ? new APictureTurned(path, Art().Flipped) : null;
 
     /// <summary>What the way chosen does, in a sentence for under the list.</summary>
     public string WhatThatFitDoes => WaysToFit.For(Art().HowItFits).WhatItDoes;
@@ -676,6 +718,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
          nameof(TheBackgroundCanBeFramed), nameof(BackgroundZoom), nameof(BackgroundAcross),
          nameof(BackgroundDown), nameof(WhatTheMenuKeeps), nameof(TheBackgroundIsFramed),
          nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays), nameof(HowTheMenuDrawsThatFont),
+         nameof(FlipAcross), nameof(FlipDown), nameof(TheBackgroundCanBeFlipped), nameof(TheBackgroundShown),
          nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),
          nameof(TheSmallPictureIsTiled), nameof(TheTileInTheSmallPicture)];
 

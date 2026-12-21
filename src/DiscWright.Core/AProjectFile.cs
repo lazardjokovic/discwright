@@ -147,6 +147,10 @@ public static class AProjectFile
                     // so a number typed into the file cannot blank a menu.
                     BackgroundKept: TheKeptPartIn(root),
 
+                    // Absent unless the picture is turned over, and anything
+                    // but the three words is as it comes.
+                    BackgroundFlipped: FlipsInWords.Read(Text(root, "BgFlip")),
+
                     // Absent unless somebody chose a font file of their own.
                     MenuFontPath: Text(root, "MenuFontFile")));
         }

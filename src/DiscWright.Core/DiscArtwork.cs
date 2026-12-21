@@ -43,6 +43,11 @@ namespace DiscWright.Core;
 /// nothing for the middle. It belongs to the picture: choosing another
 /// picture takes it off, and no other way to fit reads it.
 /// </param>
+/// <param name="Flipped">
+/// Whether the background picture is turned over, across, down or both,
+/// before it is fitted: see <see cref="BackgroundFlip"/>. It belongs to the
+/// picture, as the part kept does: choosing another picture takes it off.
+/// </param>
 /// <param name="BackgroundMoves">
 /// Whether the background is an animation, so the disc's plan sets aside
 /// room for its pictures: see <see cref="MovingBackground"/>. Learned from
@@ -59,7 +64,8 @@ public sealed record DiscArtwork(
     BackgroundFit? Shape = null,
     KeptPart? Kept = null,
     string? MenuFontPath = null,
-    bool BackgroundMoves = false)
+    bool BackgroundMoves = false,
+    BackgroundFlip Flipped = BackgroundFlip.None)
 {
     /// <summary>The part of the background that is kept, the middle when none was chosen.</summary>
     public KeptPart WhatIsKept => Kept ?? KeptPart.TheMiddle;

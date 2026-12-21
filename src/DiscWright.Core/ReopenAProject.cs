@@ -200,7 +200,11 @@ public static class ReopenAProject
                 opened.Artwork.BackgroundColour)
                 .Fitting(opened.Artwork.HowItFits)
                 .Keeping(opened.Artwork.BackgroundPath is null ? null : opened.Artwork.BackgroundKept)
-                with { MenuFontPath = string.IsNullOrWhiteSpace(opened.Artwork.MenuFontPath) ? null : opened.Artwork.MenuFontPath },
+                with
+                {
+                    MenuFontPath = string.IsNullOrWhiteSpace(opened.Artwork.MenuFontPath) ? null : opened.Artwork.MenuFontPath,
+                    Flipped = opened.Artwork.BackgroundPath is null ? BackgroundFlip.None : opened.Artwork.BackgroundFlipped,
+                },
             Extras: new DiscExtras(
                 opened.ManualPath,
                 opened.ExtrasFolderPath,

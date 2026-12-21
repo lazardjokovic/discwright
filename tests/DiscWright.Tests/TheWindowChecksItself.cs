@@ -160,6 +160,7 @@ public class TheWindowChecksItself
     [InlineData("the background fitted inside")]
     [InlineData("the background tiled")]
     [InlineData("the part of the background kept")]
+    [InlineData("the background turned over")]
     [InlineData("the disc icon")]
     [InlineData("the cover")]
     [InlineData("the disc face")]
@@ -374,6 +375,7 @@ public class TheWindowChecksItself
         nameof(TheMenusLook.MenuWithoutAFrame),
         nameof(TheArtwork.HowTheBackgroundFits),
         nameof(TheArtwork.BackgroundZoom), nameof(TheArtwork.BackgroundAcross), nameof(TheArtwork.BackgroundDown),
+        nameof(TheArtwork.FlipAcross), nameof(TheArtwork.FlipDown),
     ];
 
     /// <summary>The row of the dropdown that stands for this size.</summary>
@@ -393,6 +395,11 @@ public class TheWindowChecksItself
                 screen.Artwork.BackgroundZoom = 2;
                 screen.Artwork.BackgroundAcross = 0.2;
                 screen.Artwork.BackgroundDown = 0.9;
+                break;
+            case "the background turned over":
+                screen.Artwork.Background = @"C:\art\back.png";
+                screen.Artwork.FlipAcross = true;
+                screen.Artwork.FlipDown = true;
                 break;
             case "the disc icon": screen.Artwork.DiscIcon = @"C:\art\icon.png"; break;
             case "the cover": screen.Artwork.Cover = @"C:\art\cover.png"; break;
@@ -449,6 +456,11 @@ public class TheWindowChecksItself
                 screen.Artwork.BackgroundZoom = 1;
                 screen.Artwork.BackgroundAcross = 0.5;
                 screen.Artwork.BackgroundDown = 0.5;
+                screen.Artwork.Background = null;
+                break;
+            case "the background turned over":
+                screen.Artwork.FlipAcross = false;
+                screen.Artwork.FlipDown = false;
                 screen.Artwork.Background = null;
                 break;
             case "the disc icon": screen.Artwork.DiscIcon = null; break;

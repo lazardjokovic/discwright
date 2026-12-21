@@ -163,7 +163,7 @@
                                     Visibility="{Binding Artwork.Background, Converter={StaticResource WhenAnything}}" />
 
                             <!-- Fitted inside or stretched: one picture. -->
-                            <Image Source="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                            <Image Source="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
                                    Stretch="{Binding Artwork.HowTheSmallPictureIsDrawn}"
                                    Margin="2"
                                    Visibility="{Binding Artwork.TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}"
@@ -176,7 +176,7 @@
                                     ClipToBounds="True"
                                     Visibility="{Binding Artwork.TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                    <ImageBrush ImageSource="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
                                                 TileMode="Tile"
                                                 Stretch="Fill"
                                                 AlignmentX="Left"
@@ -209,7 +209,7 @@
                                     MouseWheel="ZoomWithTheWheel"
                                     KeyDown="NudgeThePicture">
                                 <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Artwork.Background, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                    <ImageBrush ImageSource="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
                                                 Viewbox="{Binding Artwork.WhatTheMenuKeeps, Converter={StaticResource AsARect}}"
                                                 ViewboxUnits="RelativeToBoundingBox"
                                                 Stretch="Fill" />
@@ -303,6 +303,23 @@
                                    TextWrapping="Wrap"
                                    Text="{Binding Artwork.WhatThatFitDoes}"
                                    AutomationProperties.AutomationId="WhatThatFitDoes" />
+
+                        <!-- Turned over before it is fitted, so the small
+                             picture, its frame and the disc all show it the
+                             same way: xniwo, discwright#98, 20 December 2026.
+                             Only for a picture; a colour has no sides. A wrap
+                             panel, because this column can be narrow. -->
+                        <WrapPanel Margin="0,8,0,0"
+                                   Visibility="{Binding Artwork.TheBackgroundCanBeFlipped, Converter={StaticResource WhenSo}}">
+                            <CheckBox Content="Flip left to right"
+                                      Margin="0,0,14,4"
+                                      IsChecked="{Binding Artwork.FlipAcross}"
+                                      AutomationProperties.AutomationId="FlipAcross" />
+                            <CheckBox Content="Flip upside down"
+                                      Margin="0,0,0,4"
+                                      IsChecked="{Binding Artwork.FlipDown}"
+                                      AutomationProperties.AutomationId="FlipDown" />
+                        </WrapPanel>
 
                         <!-- Which part is kept, for a picture filled and
                              cropped. Gone for the other three ways and for

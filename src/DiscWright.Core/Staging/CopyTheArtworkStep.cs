@@ -84,7 +84,8 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                 stillWide,
                 stillHigh,
                 artwork.HowItFits,
-                asAWhole is null ? artwork.Kept : null);
+                asAWhole is null ? artwork.Kept : null,
+                artwork.Flipped);
 
             // And when it moves, each of its kept pictures beside it, fitted
             // the same way. The still one stays: it is what the menu is drawn
@@ -103,7 +104,8 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                     asAWhole?.Width ?? MenuWidth,
                     asAWhole?.Height ?? MenuHeight,
                     artwork.HowItFits,
-                    asAWhole is null ? artwork.Kept : null);
+                    asAWhole is null ? artwork.Kept : null,
+                    artwork.Flipped);
             }
         }
 

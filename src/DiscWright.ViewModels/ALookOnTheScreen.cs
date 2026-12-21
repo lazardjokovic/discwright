@@ -34,7 +34,9 @@ public static class ALookOnTheScreen
         () => screen.Artwork.TheInstalledFont,
         () => screen.Artwork.TheInstalledFonts,
         screen.Artwork.TheFraming,
-        screen.Artwork.FrameTheBackground);
+        screen.Artwork.FrameTheBackground,
+        screen.Artwork.TheFlip,
+        screen.Artwork.FlipTheBackground);
 
     /// <summary>
     /// What takes each save of the page a menu is arranged in: the design to
