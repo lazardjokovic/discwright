@@ -65,7 +65,7 @@ public static class OnTheDisc
     {
         if (howManyGames > 1)
         {
-            return $"{number:00} - {Tidied(name)}";
+            return $"{number:00} - {AsAFolder(name)}";
         }
 
         // One game is the disc, so its files sit at the root of it, which is
@@ -76,7 +76,45 @@ public static class OnTheDisc
         // quietly replaced by ours and nobody would be told: the disc would
         // build, burn, and be missing something somebody chose to put on it.
         // It gets a folder of its own instead, and keeps everything.
-        return ReservedDiscNames.WouldBeWrittenOver(itsFiles.Concat(itsOwn)) ? Tidied(name) : string.Empty;
+        return ReservedDiscNames.WouldBeWrittenOver(itsFiles.Concat(itsOwn)) ? AsAFolder(name) : string.Empty;
+    }
+
+    /// <summary>The most of a game's name its folder on the disc is called by.</summary>
+    public const int MostOfANameInAFolder = 60;
+
+    /// <summary>A game's name as the folder its files go in: tidied, and no longer than a folder can stand.</summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, 20 December 2026, on 2.2.0: "A really long game title can crash
+    /// DW with a system error." The folder was the whole name. Tried on the
+    /// test machine, a name of 251 letters stopped the build with Windows'
+    /// own "The filename, directory name, or volume label syntax is
+    /// incorrect", a folder's name having 255 to be in and this one a number
+    /// in front. Worse, one of about 220 built, and its game would not start
+    /// from the disc, because the path to its installer was over 260.
+    /// </para>
+    /// <para>
+    /// Sixty leaves a game's own files most of that 260. The name on the
+    /// menu is not this and is never cut. Two long names that begin alike
+    /// still get a folder each, by the number in front; a lone game needs no
+    /// telling apart.
+    /// </para>
+    /// </remarks>
+    private static string AsAFolder(string name)
+    {
+        string tidied = Tidied(name);
+
+        if (tidied.Length <= MostOfANameInAFolder)
+        {
+            return tidied;
+        }
+
+        // Not through the middle of a character written as a pair.
+        int keep = char.IsHighSurrogate(tidied[MostOfANameInAFolder - 1]) ? MostOfANameInAFolder - 1 : MostOfANameInAFolder;
+
+        // Tidied again, because a cut can land on a space or a dot, which a
+        // folder's name can be written with and never opened by.
+        return Tidied(tidied[..keep]);
     }
 
     /// <summary>A name that is safe to use as a folder on a disc.</summary>

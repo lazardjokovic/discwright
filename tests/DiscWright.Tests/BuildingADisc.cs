@@ -436,6 +436,29 @@ public sealed class BuildingADisc : IDisposable
         Assert.Equal(Path.Combine(_out, "One", "disc"), built.Discs[0].Folder);
     }
 
+    // xniwo, 20 December 2026: "A really long game title can crash DW with
+    // a system error." Built for real, because the refusal was Windows' own:
+    // on the test machine 251 letters stopped the build with "The filename,
+    // directory name, or volume label syntax is incorrect".
+    [Theory]
+    [InlineData(251)]
+    [InlineData(400)]
+    public async Task Builds_a_game_with_a_very_long_name_into_a_short_folder_and_keeps_its_name_whole_on_the_menu(int letters)
+    {
+        string name = new('a', letters);
+
+        BuiltDiscs built = await Build(Project(AGogDownload("One", 500) with { Name = name }, AGogDownload("Two", 500)));
+
+        BuiltDisc disc = Assert.Single(built.Discs);
+        string folder = "01 - " + new string('a', 60);
+        string menu = File.ReadAllText(On(disc, @"AUTORUN\menu.hta"));
+
+        Assert.True(File.Exists(On(disc, folder + @"\setup_one.exe")));
+        Assert.Contains("name: \"" + name + "\"", menu, StringComparison.Ordinal);
+        Assert.Contains(folder + "/setup_one.exe", menu, StringComparison.Ordinal);
+        Assert.True(File.Exists(On(disc, @"02 - Two\setup_two.exe")));
+    }
+
     [Fact]
     public async Task Names_a_compilation_after_the_disc_and_not_after_one_game()
     {
