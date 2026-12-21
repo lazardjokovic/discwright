@@ -298,8 +298,8 @@ public static class Refusals
     /// </remarks>
     public static Refusal TheseGamesAreNotFound(IReadOnlyList<string> names) =>
         new(names.Count == 1
-                ? $"{names[0]} is not where the project left it"
-                : $"{names.Count} games are not where the project left them",
+                ? $"{names[0]} is not where it was"
+                : $"{names.Count} games are not where they were",
             (names.Count == 1 ? "" : string.Join(", ", names) + ". ")
                 + "Under the list, Find it... says where "
                 + (names.Count == 1 ? "it is" : "each one is")

@@ -546,6 +546,153 @@ public class TheNewsAfterOpening : IDisposable
 
     // ------------------------------------------------------------- helpers
 
+    // ------------------------------------ a game that goes while it is on the list
+
+    // xniwo, 20 December 2026, on 2.2.0: "if you remove a game that's in the
+    // list and you click 'Preview' or 'Arrange' it'll just show nothing
+    // happen, if you click 'Make the disc' it'll show an error ... but it
+    // doesn't say which game is missing". A project opened again already had
+    // an answer for a game that is not there: a red row with Find it... and
+    // Leave it off. A game that went while the window was open had none.
+
+    [Fact]
+    public async Task A_game_that_has_gone_since_it_was_added_becomes_a_red_row_when_the_disc_is_asked_for()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithBothGamesThere());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.Equal(2, screen.WhatGoesOnIt.Count);
+
+        Directory.Delete(Moved, recursive: true);
+        await screen.Building.MakeIt();
+
+        Assert.Equal(0, builder.Builds);
+
+        AGameNotFound gone = Assert.Single(screen.Reopening.NotFound);
+        Assert.Equal("Moved Game", gone.Name);
+        Assert.Equal(Moved, gone.Folder);
+        Assert.Equal(Path.Combine(Moved, "manual.pdf"), Assert.Single(gone.Game.OwnOrNone).Path);
+        Assert.Equal(Path.Combine(Moved, "patch_moved_game_1_to_2.exe"), Assert.Single(gone.AddOns).Installer);
+
+        // Off the list, with its patch, and the one that is there stays.
+        Assert.Equal("Still Here", Assert.Single(screen.AsAProject().Games).Name);
+        Assert.Empty(screen.AsAProject().AddOnsOrNone);
+        Assert.Single(screen.WhatGoesOnIt);
+
+        // And it says which, with what to do about it.
+        Assert.Equal("Moved Game is not where it was", screen.Work.ItWentWrong!.Headline);
+        Assert.Contains("Find it...", screen.Work.ItWentWrong.Because, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_preview_and_arranging_say_which_game_has_gone_too()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithBothGamesThere());
+        Directory.Delete(Moved, recursive: true);
+
+        screen.Preview.PreviewTheMenu(Path.Combine(_root, "preview"));
+
+        Assert.Equal("Moved Game", Assert.Single(screen.Reopening.NotFound).Name);
+        Assert.Equal("Moved Game is not where it was", screen.Work.ItWentWrong!.Headline);
+        Assert.Empty(screen.Preview.ThePreviews);
+
+        Assert.Null(screen.Preview.ArrangeTheMenu(Path.Combine(_root, "arrange")));
+        Assert.Single(screen.Reopening.NotFound);
+        Assert.Equal("Moved Game is not where it was", screen.Work.ItWentWrong!.Headline);
+    }
+
+    [Fact]
+    public async Task One_that_has_gone_is_found_again_or_left_off_like_any_other_and_a_save_keeps_it()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithBothGamesThere());
+        screen.OutputFolder = Path.Combine(_root, "out");
+        Directory.Delete(Moved, recursive: true);
+        await screen.Building.MakeIt();
+
+        // A save writes it back, as it does one a project did not find.
+        screen.Saving.SaveItForLater();
+        string saved = AsSaved(builder, screen);
+        Assert.Contains(Json(Moved), saved, StringComparison.Ordinal);
+        Assert.Contains("\"GameName\": \"Moved Game\"", saved, StringComparison.Ordinal);
+        Assert.Contains(Json(Path.Combine(Moved, "patch_moved_game_1_to_2.exe")), saved, StringComparison.Ordinal);
+        Assert.Contains(Json(Path.Combine(Moved, "manual.pdf")), saved, StringComparison.Ordinal);
+
+        // Found where it is now, it is back with its name, manual and patch.
+        string now = AGameFolder(Path.Combine(_root, "elsewhere", "Moved"), "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(now, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(now, "manual.pdf"), "a manual");
+
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.Null(screen.Work.ItWentWrong);
+        Assert.Equal("Moved Game", screen.AsAProject().Games[1].Name);
+        Assert.Equal(1, Assert.Single(screen.AsAProject().AddOnsOrNone).BelongsTo);
+
+        await screen.Building.MakeIt();
+        Assert.Equal(1, builder.Builds);
+    }
+
+    [Fact]
+    public async Task A_patch_of_a_game_after_the_one_that_went_stays_with_its_own_game()
+    {
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+
+        // The one that will go is first, and the one with the patch second.
+        AGameFolder(Moved, "setup_moved_game.exe");
+        AGameFolder(Here, "setup_still_here.exe");
+        File.WriteAllText(Path.Combine(Here, "patch_still_here_1_to_2.exe"), "a patch");
+
+        string json = $$"""
+            {
+              "Label": "TWO GAMES",
+              "Games": [
+                { "Folder": {{Json(Moved)}}, "GameName": "Moved Game" },
+                { "Folder": {{Json(Here)}}, "GameName": "Still Here" },
+                { "Folder": {{Json(Here)}}, "Kind": "AddOn", "Parent": 1, "Setup": {{Json(Path.Combine(Here, "patch_still_here_1_to_2.exe"))}} }
+              ]
+            }
+            """;
+
+        screen.OpenThis(ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value, Reader, Disk, SizeOf));
+        screen.OutputFolder = Path.Combine(_root, "out");
+        Assert.Equal(1, Assert.Single(screen.AsAProject().AddOnsOrNone).BelongsTo);
+
+        Directory.Delete(Moved, recursive: true);
+        await screen.Building.MakeIt();
+
+        Assert.Equal("Still Here", Assert.Single(screen.AsAProject().Games).Name);
+        Assert.Equal(0, Assert.Single(screen.AsAProject().AddOnsOrNone).BelongsTo);
+        Assert.Empty(Assert.Single(screen.Reopening.NotFound).AddOns);
+    }
+
+    [Fact]
+    public async Task Games_that_are_all_there_are_left_alone()
+    {
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithBothGamesThere());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        await screen.Building.MakeIt();
+
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.Equal(2, screen.AsAProject().Games.Count);
+        Assert.Equal(1, builder.Builds);
+    }
+
+    /// <summary>The project of two games with the second one there, patch and manual and all.</summary>
+    private Reopened AProjectWithBothGamesThere()
+    {
+        AGameFolder(Moved, "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(Moved, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(Moved, "manual.pdf"), "a manual");
+
+        return AProjectWithAGameThatMoved();
+    }
+
     private string Another => Path.Combine(_root, "Another");
 
     private string TheManual => Path.Combine(_root, "kept apart", "manual.pdf");

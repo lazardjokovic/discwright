@@ -293,11 +293,17 @@ public class AttachingAnAddOnByHand
 
     private sealed class ADiskWithADlcFolder : IFileSystem
     {
-        public bool FolderExists(string path) => string.Equals(path, @"D:\DLC", StringComparison.OrdinalIgnoreCase);
+        // The games on the list are there too, as a game on a list is: since
+        // 21 December 2026 one that is not there is taken off it when a disc
+        // is asked for.
+        public bool FolderExists(string path) =>
+            IsTheDlcFolder(path) || path.StartsWith(@"C:\games\", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsTheDlcFolder(string path) => string.Equals(path, @"D:\DLC", StringComparison.OrdinalIgnoreCase);
 
         public FolderListing List(string path) => new(
             path,
-            FolderExists(path)
+            IsTheDlcFolder(path)
                 ?
                 [
                     new ListedFile("setup_two_dlc.exe", 2),

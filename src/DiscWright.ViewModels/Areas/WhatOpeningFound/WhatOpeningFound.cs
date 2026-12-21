@@ -196,6 +196,77 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         NotFound.Count == 0 ? null : Refusals.TheseGamesAreNotFound([.. NotFound.Select(each => each.Name)]);
 
     /// <summary>
+    /// Looks whether every game on the list is still where it was added
+    /// from, moves any that is not to the games not found, and says why a
+    /// build, a preview or arranging cannot start yet, or nothing.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, 20 December 2026, on 2.2.0: with a game removed while it is on
+    /// the list, Preview and Arrange did nothing and said nothing, and Make
+    /// the disc showed an error that did not say which game. The build has
+    /// named it since, and stopped before writing. This is the other half:
+    /// the game gets the red row a project's missing game gets, so there is
+    /// something to do about it, Find it... or Leave it off, and the same
+    /// before a preview and before arranging.
+    /// </para>
+    /// <para>
+    /// Looked at when one of the three is asked for, not on a clock: that is
+    /// when a game that is not there matters, and a drive unplugged for a
+    /// minute while nothing is being made should not take a game off the
+    /// list. Only a folder that is not there at all: a single file gone from
+    /// a game that is still there is the build's to name.
+    /// </para>
+    /// <para>
+    /// What it had ticked is not kept: found again it is read again, as one
+    /// found again after opening is.
+    /// </para>
+    /// </remarks>
+    public Refusal? AGameHasGone()
+    {
+        bool any = false;
+
+        for (int at = _onIt.Games.Count - 1; at >= 0 && _onIt.Tree.Count == _onIt.Games.Count; at--)
+        {
+            GameFolder game = _onIt.Games[at];
+
+            if (_disk.FolderExists(game.Path))
+            {
+                continue;
+            }
+
+            int which = at;
+            KeptThoughGone[] keptForIt = [.. _kept.Where(each => each.IsOf(game.Path))];
+
+            // First of the red rows, since the list is walked from its end:
+            // they come out in the order they were on the list.
+            NotFound.Insert(0, AGameNotFound.Of(game, _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == which), keptForIt));
+            _kept.RemoveAll(each => each.IsOf(game.Path));
+
+            // Off the list as taking it off does, so a patch of a game after
+            // it stays with its own game.
+            _onIt.Games.RemoveAt(at);
+            _onIt.AsFound.RemoveAt(at);
+            _onIt.Tree.RemoveAt(at);
+            IReadOnlyList<AddOn> asFound = AddOn.AfterTheGameAt(_onIt.AddOnsAsFound, at);
+            IReadOnlyList<AddOn> going = AddOn.AfterTheGameAt(_onIt.AddOns, at);
+            _onIt.AddOnsAsFound.Clear();
+            _onIt.AddOnsAsFound.AddRange(asFound);
+            _onIt.AddOns.Clear();
+            _onIt.AddOns.AddRange(going);
+            any = true;
+        }
+
+        if (any)
+        {
+            SayItAgain();
+            _whatChanged();
+        }
+
+        return AGameIsNotFound();
+    }
+
+    /// <summary>
     /// Takes a game off the not found, so the disc is made without it and a
     /// save no longer names it.
     /// </summary>

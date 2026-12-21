@@ -30,7 +30,7 @@
                 <TextBlock TextWrapping="Wrap"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource RefusalInk}"
-                           Text="Not where the project left them. The disc is made once each one is found or left off." />
+                           Text="Not where they were. The disc is made once each one is found or left off." />
                 <ItemsControl ItemsSource="{Binding Reopening.NotFound}"
                               AutomationProperties.AutomationId="TheGamesNotFound">
                     <ItemsControl.ItemTemplate>
