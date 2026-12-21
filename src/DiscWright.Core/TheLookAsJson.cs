@@ -45,6 +45,11 @@ public static class TheLookAsJson
         // everything an older version reads.
         writing.WriteString("MusicLoudness", look.MusicLoudness.ToString());
         writing.WriteString("SoundsLoudness", look.SoundsLoudness.ToString());
+
+        // Whether the games' names are in capitals, since 2.3.0, and last.
+        // A file from before says nothing, and is names as the list has
+        // them.
+        writing.WriteBoolean("NamesInCapitals", look.NamesInCapitals);
         writing.WriteEndObject();
     }
 
@@ -98,7 +103,10 @@ public static class TheLookAsJson
             // And how loud, the same way: a word no step has, a number, or
             // nothing at all, is the menu as loud as it always was.
             MenuLoudnesses.Named(Text(look, "MusicLoudness")) ?? MenuLoudness.AsItIs,
-            MenuLoudnesses.Named(Text(look, "SoundsLoudness")) ?? MenuLoudness.AsItIs)
+            MenuLoudnesses.Named(Text(look, "SoundsLoudness")) ?? MenuLoudness.AsItIs,
+
+            // Only the word itself, as every yes or no here is read.
+            Yes(look, "NamesInCapitals"))
             .OrNothingWhenPlain();
     }
 

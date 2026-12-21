@@ -185,6 +185,7 @@ public class TheWindowChecksItself
     [InlineData("a button that opens the disc")]
     [InlineData("the menu's heading")]
     [InlineData("no heading on the menu")]
+    [InlineData("game names in capitals")]
     [InlineData("the menu's font")]
     [InlineData("the menu's text size")]
     [InlineData("the menu's column width")]
@@ -369,7 +370,7 @@ public class TheWindowChecksItself
         nameof(TheMenusLook.ListOnTheLeft), nameof(TheMenusLook.CornerAtTheBottom),
         nameof(TheMenusLook.DiscsOwnAsSmallButtons), nameof(TheMenusLook.OpenTheDiscButton),
         nameof(TheMenusLook.DiscManualAsASmallButton), nameof(TheMenusLook.DiscExtrasAsASmallButton),
-        nameof(TheMenusLook.MenuHeading), nameof(TheMenusLook.MenuHeadingHidden), nameof(TheMenusLook.TheMenusFont), nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth), nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking), nameof(TheMenusLook.TheMusicsLoudness), nameof(TheMenusLook.TheSoundsLoudness), nameof(TheArtwork.TheFontSought), nameof(TheArtwork.MenuFontFile), nameof(TheArtwork.TheInstalledFont), nameof(TheMenusLook.MenuInkText),
+        nameof(TheMenusLook.MenuHeading), nameof(TheMenusLook.MenuHeadingHidden), nameof(TheMenusLook.NamesInCapitals), nameof(TheMenusLook.TheMenusFont), nameof(TheMenusLook.TheMenusTextSize), nameof(TheMenusLook.TheMenusColumnWidth), nameof(TheMenusLook.TheSmallButtonsShape), nameof(TheMenusLook.TheSmallButtonsBacking), nameof(TheMenusLook.TheMusicsLoudness), nameof(TheMenusLook.TheSoundsLoudness), nameof(TheArtwork.TheFontSought), nameof(TheArtwork.MenuFontFile), nameof(TheArtwork.TheInstalledFont), nameof(TheMenusLook.MenuInkText),
         nameof(TheMenusLook.MenuWithoutAFrame),
         nameof(TheArtwork.HowTheBackgroundFits),
         nameof(TheArtwork.BackgroundZoom), nameof(TheArtwork.BackgroundAcross), nameof(TheArtwork.BackgroundDown),
@@ -430,6 +431,7 @@ public class TheWindowChecksItself
             case "the menu's text colour": screen.Look.MenuInkText = "#FFE9B0"; break;
             case "a menu with no frame": screen.Look.MenuWithoutAFrame = true; break;
             case "no heading on the menu": screen.Look.MenuHeadingHidden = true; break;
+            case "game names in capitals": screen.Look.NamesInCapitals = true; break;
             default: throw new ArgumentOutOfRangeException(nameof(what), what, "No such thing to choose.");
         }
     }
@@ -486,6 +488,7 @@ public class TheWindowChecksItself
             case "the menu's text colour": screen.Look.MenuInkText = string.Empty; break;
             case "a menu with no frame": screen.Look.MenuWithoutAFrame = false; break;
             case "no heading on the menu": screen.Look.MenuHeadingHidden = false; break;
+            case "game names in capitals": screen.Look.NamesInCapitals = false; break;
             default: throw new ArgumentOutOfRangeException(nameof(what), what, "No such thing to put back.");
         }
     }

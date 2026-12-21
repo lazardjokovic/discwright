@@ -498,22 +498,29 @@ public sealed class ThePageOnADiscOfASet : IDisposable
     }
 
     [Theory]
-    // Nothing typed: every name in the menu's capitals.
-    [InlineData(2, null, false, "list=[] first=[] second=[]", "game=[]")]
-    // The first game renamed: its button and its own screen, and nothing else.
-    [InlineData(2, null, true, "list=[] first=[none] second=[]", "game=[none]")]
-    // A heading typed: over the list, and a game's screen is still the game's.
-    [InlineData(2, "My Shelf", false, "list=[none] first=[] second=[]", "game=[]")]
+    // Every game's name as the list has it, renamed or not: the list over
+    // them keeps the menu's capitals.
+    [InlineData(2, null, false, false, "list=[] first=[none] second=[none]", "game=[none]")]
+    [InlineData(2, null, true, false, "list=[] first=[none] second=[none]", "game=[none]")]
+    // The look asks for capitals: every game's name, renamed or not.
+    [InlineData(2, null, false, true, "list=[] first=[uppercase] second=[uppercase]", "game=[uppercase]")]
+    [InlineData(2, null, true, true, "list=[] first=[uppercase] second=[uppercase]", "game=[uppercase]")]
+    // A heading typed: over the list as typed, and a game's screen is still the game's.
+    [InlineData(2, "My Shelf", false, false, "list=[none] first=[none] second=[none]", "game=[none]")]
+    [InlineData(2, "My Shelf", false, true, "list=[none] first=[uppercase] second=[uppercase]", "game=[uppercase]")]
     // A disc of one, where the game's screen is the main menu.
-    [InlineData(1, null, true, "", "game=[none]")]
-    [InlineData(1, "My Shelf", false, "", "game=[none]")]
-    [InlineData(1, null, false, "", "game=[]")]
-    public void What_somebody_typed_is_written_as_typed_and_the_rest_in_capitals(
-        int games, string? heading, bool renamed, string onTheList, string onAGame)
+    [InlineData(1, null, true, false, "", "game=[none]")]
+    [InlineData(1, null, false, false, "", "game=[none]")]
+    [InlineData(1, null, false, true, "", "game=[uppercase]")]
+    [InlineData(1, "My Shelf", false, false, "", "game=[none]")]
+    [InlineData(1, "My Shelf", false, true, "", "game=[none]")]
+    public void A_games_name_is_written_as_the_list_has_it_and_in_capitals_when_the_look_says_so(
+        int games, string? heading, bool renamed, bool capitals, string onTheList, string onAGame)
     {
-        // The owner, 13 December 2026: capitals by default, and what a
-        // person typed stays as they typed it.
-        string disc = Path.Combine(_folder, "typed " + games + heading + renamed);
+        // The owner, 21 December 2026: the menu shows a game's name as the
+        // list shows it, and capitals are a tick in the look. Before, a name
+        // was in capitals unless somebody had typed a different one.
+        string disc = Path.Combine(_folder, "typed " + games + heading + renamed + capitals);
         Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
 
         string went = Run(
@@ -521,7 +528,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 "Headed", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
                 Games: [.. Enumerable.Range(1, games).Select(number => new MenuGame(
                     number == 1 && renamed ? "Half-Life" : "Game " + number, "good.txt", string.Empty, MatchName: "Game " + number))],
-                Look: new MenuLook(Heading: heading))),
+                Look: new MenuLook(Heading: heading, NamesInCapitals: capitals))),
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
                 "function c(e) { return '[' + (e.style.textTransform || '') + ']'; }\n"

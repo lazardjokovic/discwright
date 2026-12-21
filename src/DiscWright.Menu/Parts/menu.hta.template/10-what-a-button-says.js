@@ -94,7 +94,7 @@ function putTheWordsOn() {
         button = document.getElementById(id);
 
         // Words somebody chose are written as they typed them, and the
-        // menu's own in its capitals: see aGamesNameWasTyped.
+        // menu's own in its capitals: see theWordsWereChosen.
         if (button) {
             button.innerText = inTheWordsChosen(THE_BUTTONS_OWN_WORDS[id], words);
             button.style.textTransform = asItWasTyped(theWordsWereChosen(THE_BUTTONS_OWN_WORDS[id], words));
@@ -117,7 +117,7 @@ function putTheWordsOn() {
         if (document.getElementById("chooserScreen").style.display !== "none") {
             headTheMainMenu("discName", DISC.game);
         } else if (DISC.games.length < 2 && DISC.games.length > 0) {
-            headTheMainMenu("gameName", DISC.games[0].name, aGamesNameWasTyped(DISC.games[0]));
+            headTheMainMenu("gameName", DISC.games[0].name, true);
         }
     }
 }
