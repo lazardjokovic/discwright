@@ -204,6 +204,11 @@ public sealed class ThePreview : INotifyPropertyChanged
                     break;
             }
         }
+        catch (TheFolderIsInUse held)
+        {
+            // A menu left open from the last preview, playing its tune.
+            _work.ItWentWrong = Refusals.AMenuFromBeforeIsStillOpen(held.Folder);
+        }
         catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
         {
             // A preview writes real files: the artwork and the music are
@@ -261,6 +266,12 @@ public sealed class ThePreview : INotifyPropertyChanged
                     _work.ItWentWrong = refused.Refusal;
                     break;
             }
+        }
+        catch (TheFolderIsInUse held)
+        {
+            // xniwo's box of 20 December 2026: a menu opened by Try it,
+            // left open after its page was closed.
+            _work.ItWentWrong = Refusals.AMenuFromBeforeIsStillOpen(held.Folder);
         }
         catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
         {

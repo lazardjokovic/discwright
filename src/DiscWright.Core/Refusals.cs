@@ -464,6 +464,23 @@ public static class Refusals
             $"{file} is not there any more. Nothing has been built. Put it back and build again, "
                 + "or take the add-on off the list.");
 
+    /// <summary>
+    /// The folder a preview or the arranging page is written to is held
+    /// open, most often by a menu opened from the last one.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, 20 December 2026, on 2.2.0, pressing Arrange the menu:
+    /// "Something went wrong while writing the menu to arrange ... is in
+    /// use: Access to the path ... is denied." A menu playing its tune holds
+    /// the file it plays, and one left open from Try it was nobody's to
+    /// close but his. The same thing as <see cref="TheLastBuildIsStillOpen"/>,
+    /// which a build had a sentence for and these two did not.
+    /// </remarks>
+    public static Refusal AMenuFromBeforeIsStillOpen(string folder) =>
+        new("A menu opened before is still open",
+            $"Something has {folder} open, most likely a menu opened by Try it or by See what it will look like. "
+                + "Nothing has been changed. Close that menu and press the button again.");
+
     public static Refusal SomethingNobodyExpected(string doing, string said) =>
         new($"Something went wrong while {doing}",
             "This one is not accounted for, which means it is worth reporting. Nothing has been lost that "

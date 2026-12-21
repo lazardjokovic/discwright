@@ -155,13 +155,44 @@ function edStartAgain() {
     edChoose("");
 }
 
-// The menu itself, opened beside this window, as a disc would open it:
-// its real size, its real frame or none, and the shape of its border.
-function edTryIt() {
-    edSave();
+// What starts the menu Try it opens. On its own so a test can stand in for it.
+function edAShell() {
+    return new ActiveXObject("WScript.Shell");
+}
+
+// Shuts the menu Try it opened last, if it is still open. Asked to close
+// as its own cross would, so it stops its tune and lets go of the file.
+function edShutWhatWasTried() {
+    var tried = arranging.tried;
+
+    arranging.tried = null;
 
     try {
-        new ActiveXObject("WScript.Shell").Run("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/menu.hta") + "\"", 1, false);
+        if (tried && tried.Status === 0) {
+            tried.Terminate();
+        }
+    } catch (cannotShut) {
+    }
+}
+
+// The menu itself, opened beside this window, as a disc would open it:
+// its real size, its real frame or none, and the shape of its border.
+//
+// One at a time, and none left behind. xniwo, 20 December 2026: "'Try it'
+// in the editor can be clicked multiple times and open several preview
+// windows." Each press was another menu, and nothing ever closed one but
+// the person. Left open after this page was closed, a menu playing its
+// tune held the folder the next page is written to, and Arrange the menu
+// then said "is in use: Access to the path ... is denied".
+//
+// Started so that it can be shut again, which Run does not allow: what Exec
+// hands back knows whether the menu is still open and can close it.
+function edTryIt() {
+    edSave();
+    edShutWhatWasTried();
+
+    try {
+        arranging.tried = edAShell().Exec("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/menu.hta") + "\"");
     } catch (cannotOpen) {
         alert("The menu would not open: " + cannotOpen.message);
     }
