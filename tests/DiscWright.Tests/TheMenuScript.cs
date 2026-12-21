@@ -2825,6 +2825,16 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Fact]
+    public void A_DLC_called_what_its_installer_calls_itself_is_said_without_the_games_name()
+    {
+        // Since 21 December 2026 a DLC is called what its installer reports,
+        // "Metro Exodus - Sam's Story", where its file gave "sams story".
+        Assert.Equal(
+            "Sam's Story|The Two Colonels",
+            Ask("whatTheAddOnButtonsSay([\"Metro Exodus - Sam's Story\", 'Metro Exodus - The Two Colonels'], 'Metro Exodus').join('|')"));
+    }
+
+    [Fact]
     public void No_add_ons_are_no_buttons()
     {
         Assert.Equal("0", Ask("String(whatTheAddOnButtonsSay([], 'Metro Exodus').length)"));

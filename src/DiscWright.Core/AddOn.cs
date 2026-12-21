@@ -152,7 +152,10 @@ public sealed partial record AddOn(
     /// <strong>Never from the product name inside the file.</strong> Every GOG
     /// patch reports the product name of the game it patches, so all four
     /// Hollow Knight patches call themselves "Hollow Knight", and a disc built
-    /// from them would offer four identical buttons.
+    /// from them would offer four identical buttons. The one exception, since
+    /// 21 December 2026, is a DLC whose installer names the DLC: that is
+    /// <see cref="AnAddOnsName"/>, which falls back to this for everything
+    /// else.
     /// </para>
     /// <para>
     /// A patch is named after the version it moves <em>to</em>, because that is

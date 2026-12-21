@@ -4383,7 +4383,8 @@ public class TheMainWindowWithoutAWindow
         IKeepTheSetsPlace? note = null,
         WhereDiscsWouldGo? places = null,
         IUpdateThisCopy? updater = null,
-        IRemoveADiscFolder? remover = null) =>
+        IRemoveADiscFolder? remover = null,
+        GameFolderReader? reader = null) =>
         new(new TheMachine(
             new Codepage1252(),
             builder ?? new BuilderThatWorks(),
@@ -4403,7 +4404,8 @@ public class TheMainWindowWithoutAWindow
             places,
             new AClockThatMovesItself().Patience,
             updater,
-            remover));
+            remover,
+            Reader: reader));
 
     /// <summary>The note beside the discs, kept in memory.</summary>
     private sealed class ANoteInMemory(string? says = null) : IKeepTheSetsPlace

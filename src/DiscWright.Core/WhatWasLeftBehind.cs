@@ -26,7 +26,7 @@ public static class WhatWasLeftBehind
     /// Everything in the folder that is not part of the game, in the order the
     /// folder listed it.
     /// </summary>
-    public static IReadOnlyList<LeftBehind> In(FolderListing folder, GameFolder game)
+    public static IReadOnlyList<LeftBehind> In(FolderListing folder, GameFolder game, IFileFacts? facts = null)
     {
         HashSet<string> taken = new(
             game.Files.Select(file => file.RelativePath),
@@ -52,7 +52,7 @@ public static class WhatWasLeftBehind
             }
         }
 
-        return
+        LeftBehind[] rows =
         [
             .. left
                 .Where(file => !carried.Contains(file.RelativePath))
@@ -62,6 +62,10 @@ public static class WhatWasLeftBehind
                     Parts: partsOf.GetValueOrDefault(file.RelativePath),
                     ForAnotherVersion: TheOtherVersionItGoesWith(folder, game, file)))
         ];
+
+        // Each installer told what it would be called as an add-on, when
+        // there is something to ask the files with: see AnAddOnsName.
+        return facts is null ? rows : AnAddOnsName.Among(rows, game, facts);
     }
 
     /// <summary>
@@ -488,7 +492,13 @@ public sealed record LeftBehind(
     /// <summary>
     /// What it would be called as an add-on, which is not its file name.
     /// </summary>
-    public string AsAnAddOn => AddOn.NameFor(File.Name);
+    public string AsAnAddOn => Called ?? AddOn.NameFor(File.Name);
+
+    /// <summary>
+    /// What its installer calls itself, when that is what it is called as an
+    /// add-on, or nothing when its file name is. See <see cref="AnAddOnsName"/>.
+    /// </summary>
+    public string? Called { get; init; }
 
     /// <summary>
     /// The line under the file's name in the dialog, judged against the

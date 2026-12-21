@@ -43,6 +43,7 @@ public sealed class AddingAndTakingOff
     private readonly Action<GameFolder> _arrived;
     private readonly Action _takeTheTicks;
     private readonly Action _whatChanged;
+    private readonly IFileFacts? _facts;
 
     /// <summary>Adding and taking off, handed the games it changes and what it asks of the screen.</summary>
     /// <param name="onIt">The games on the disc, shared with the screen.</param>
@@ -53,8 +54,10 @@ public sealed class AddingAndTakingOff
         TheGamesOnIt onIt,
         Action<GameFolder> arrived,
         Action takeTheTicks,
-        Action whatChanged)
+        Action whatChanged,
+        IFileFacts? facts = null)
     {
+        _facts = facts;
         _onIt = onIt;
         _arrived = arrived;
         _takeTheTicks = takeTheTicks;
@@ -167,7 +170,12 @@ public sealed class AddingAndTakingOff
 
         foreach (LeftBehind each in missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeAnAddOn))
         {
-            _onIt.AddOnsAsFound.Add(each.AttachedTo(at, known.Path));
+            // Under the name its installer gives it, unless an add-on of
+            // this game has that name already, when both are called by
+            // their files, which tell the two apart. See AnAddOnsName.
+            IReadOnlyList<AddOn> withIt = AnAddOnsName.WithOneMore(_onIt.AddOnsAsFound, each.AttachedTo(at, known.Path), _facts);
+
+            Replace(_onIt.AddOnsAsFound, withIt);
         }
 
         // Remembering what the old rows held, so putting two patches back

@@ -18,6 +18,13 @@ namespace DiscWright.Core;
 /// </remarks>
 public sealed class GameFolderReader(IReadOnlyList<IGameFolderRecogniser> recognisers)
 {
+    /// <summary>
+    /// What it reads a file's own account of itself with, for whoever has
+    /// the reader and needs to ask a file the same way. Nothing when it was
+    /// made from recognisers alone.
+    /// </summary>
+    public IFileFacts? Facts { get; init; }
+
     public Outcome<GameFolder> Read(FolderListing folder)
     {
         foreach (IGameFolderRecogniser recogniser in recognisers)
@@ -47,5 +54,6 @@ public sealed class GameFolderReader(IReadOnlyList<IGameFolderRecogniser> recogn
         [
             new Recognisers.GogDownloadRecogniser(facts),
             new Recognisers.GameFilesRecogniser()
-        ]);
+        ])
+        { Facts = facts };
 }
