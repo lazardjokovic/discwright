@@ -2171,7 +2171,7 @@ public sealed class TheMenuScript : IDisposable
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         Assert.Contains("<a class=\"btn\" id=\"stopTheCopy\" href=\"#\" onclick=\"stopTheCopy(); return false;\" style=\"display: none\">Stop</a>", page, StringComparison.Ordinal);
-        Assert.Contains("var small = howTheSmallButtonStands(!!(restoring.copying && theSetsCopy), aSetIsBusyAsOne(), restoring.stopping);", page, StringComparison.Ordinal);
+        Assert.Contains("var small = howTheSmallButtonStands(!!(restoring.copying && theSetsCopy), aSetIsBusyAsOne(), restoring.stopping, paused);", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"stopTheCopy\").style.display = small.shown ? \"block\" : \"none\";", page, StringComparison.Ordinal);
         Assert.Contains("stop: function () {\r\n            return !!restoring.stopping;", page.Replace("\r\n", "\n", StringComparison.Ordinal).Replace("\n", "\r\n", StringComparison.Ordinal), StringComparison.Ordinal);
         Assert.Contains("window.onunload = theCopyGoesWithTheMenu;", page, StringComparison.Ordinal);

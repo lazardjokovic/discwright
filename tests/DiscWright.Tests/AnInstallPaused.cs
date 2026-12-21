@@ -120,8 +120,13 @@ public sealed class AnInstallPaused : IDisposable
     [InlineData("true, true, true", "shown greyed")]
     // A set installed as one thing between its discs, or while its installer runs: in its place, greyed.
     [InlineData("false, true, false", "shown greyed")]
+    // Paused: in its place still, greyed, with Resume above it. Seen on this
+    // PC on 20 December 2026: it went, Exit moved up into its place, and a
+    // second press where Pause had been would have closed the menu.
+    [InlineData("false, false, false, true", "shown greyed")]
     // Nothing at work.
     [InlineData("false, false, false", "not shown")]
+    [InlineData("false, false, false, false", "not shown")]
     public void The_small_button_keeps_its_place_for_as_long_as_a_set_installs_as_one(string asked, string stands)
     {
         Assert.Equal(
@@ -228,6 +233,9 @@ public sealed class AnInstallPaused : IDisposable
             + "pump(function () { return restoring.stopped; });\n"
             + "var at = asOne.percent;\n"
             + "out.push(now().split(' at ' + at + '%').join(' at where it was') + ' | small button: ' + small() + ' | busy ' + restoring.busy);\n"
+
+            // Pressed where Pause was, while paused: nothing, and the menu is still there.
+            + "stopTheCopy(); out.push('pressed while paused: ' + small() + ' | ' + dots(el('doIt').innerText) + ' | stopping ' + restoring.stopping);\n"
             + "out.push('the bar stands where it was: ' + (bar() === at + '%') + ', past the first file and short of the end: ' + (at >= 24 && at < 100));\n"
             + "out.push('copied before the pause: ' + inTheFolder('a.pak') + ' | the file it was in the middle of: ' + inTheFolder('b.pak') + ' | the one after it: ' + inTheFolder('game.exe'));\n"
 
@@ -249,7 +257,8 @@ public sealed class AnInstallPaused : IDisposable
                 "Installing... (dead) | Installing Big Game. N%. | small button: Pause",
                 "pressed: Pausing... (dead)",
                 "pressed again: Pausing... (dead) | stopping true",
-                "Resume | Paused at where it was. Resume carries on from there. | small button: not shown | busy false",
+                "Resume | Paused at where it was. Resume carries on from there. | small button: Pause (dead) | busy false",
+                "pressed while paused: Pause (dead) | Resume | stopping false",
                 "the bar stands where it was: true, past the first file and short of the end: true",
                 "copied before the pause: true | the file it was in the middle of: false | the one after it: false",
                 "Resume | Paused at where it was. Resume carries on from there. | bar there true",

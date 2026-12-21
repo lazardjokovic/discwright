@@ -55,8 +55,13 @@ function whatStoppingACopyIsCalled(asOne, ending) {
 // and took the press, and the menu closed in the middle of an install. So
 // while a set installs as one thing the button keeps its place, greyed
 // when there is nothing to pause, and Exit stays where it was.
-function howTheSmallButtonStands(copying, asOneBusy, ending) {
-    return { shown: !!(copying || asOneBusy), live: !!(copying && !ending) };
+//
+// And while it is paused, the same, for the same reason. Seen on the
+// owner's PC the same morning: Pause pressed, the button went, and Exit
+// was under the pointer where Pause had been. A second press there, which
+// is what a hand does when the first seemed to do nothing, closes the menu.
+function howTheSmallButtonStands(copying, asOneBusy, ending, paused) {
+    return { shown: !!(copying || asOneBusy || paused), live: !!(copying && !ending) };
 }
 
 // The line under a paused set's bar.
