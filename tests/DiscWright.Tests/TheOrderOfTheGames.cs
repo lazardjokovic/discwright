@@ -1658,7 +1658,10 @@ public class TheOrderOfTheGames
 
     private sealed class ADiskWithNothingOnIt : IFileSystem
     {
-        public bool FolderExists(string path) => false;
+        // The games these tests put on the list are there, as a game on a
+        // list is. Since 21 December 2026 one that is not there is taken off
+        // it when a disc or a preview is asked for.
+        public bool FolderExists(string path) => path.StartsWith(@"C:\games\", StringComparison.OrdinalIgnoreCase);
 
         public FolderListing List(string path) => new(path, []);
     }
