@@ -247,7 +247,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     // because only the screen knows what is missing.
                     if (onAlready)
                     {
-                        yield return new WhatToDo.ItIsOnAlready(game, WhatWasLeftBehind.In(listing, game));
+                        yield return new WhatToDo.ItIsOnAlready(game, WhatWasLeftBehind.In(listing, game, reader.Facts));
                         break;
                     }
 
@@ -265,7 +265,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     // What else was in there is asked about before the game
                     // goes on the list, because the answer changes what the
                     // game is.
-                    IReadOnlyList<LeftBehind> left = WhatWasLeftBehind.In(listing, game);
+                    IReadOnlyList<LeftBehind> left = WhatWasLeftBehind.In(listing, game, reader.Facts);
 
                     // Nothing is asked when nothing was left behind, which is
                     // every folder of game files and most downloads. A dialog

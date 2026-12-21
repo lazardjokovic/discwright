@@ -45,6 +45,7 @@ public sealed class AttachingToAGame
     private readonly TheWork _work;
     private readonly Func<string, long> _howBigIs;
     private readonly IFileSystem _disk;
+    private readonly IFileFacts? _facts;
     private readonly Action<int> _buildTheBranchAgain;
 
     /// <summary>Attaching, handed the games it attaches to and what it asks of the screen and the machine.</summary>
@@ -58,8 +59,10 @@ public sealed class AttachingToAGame
         TheWork work,
         Func<string, long> howBigIs,
         IFileSystem disk,
-        Action<int> buildTheBranchAgain)
+        Action<int> buildTheBranchAgain,
+        IFileFacts? facts = null)
     {
+        _facts = facts;
         _onIt = onIt;
         _work = work;
         _howBigIs = howBigIs;
@@ -146,12 +149,16 @@ public sealed class AttachingToAGame
                 continue;
             }
 
-            _onIt.AddOnsAsFound.Add(new AddOn(
-                at,
-                path,
-                AddOn.NameFor(path),
-                _howBigIs(path),
-                AddOn.PartsBeside(path, _disk)));
+            // Called what its installer calls itself, when that says which
+            // add-on it is, and by its file when another of this game's is
+            // called the same: see AnAddOnsName.
+            IReadOnlyList<AddOn> withIt = AnAddOnsName.WithOneMore(
+                _onIt.AddOnsAsFound,
+                new AddOn(at, path, AnAddOnsName.For(path, game, _facts), _howBigIs(path), AddOn.PartsBeside(path, _disk)),
+                _facts);
+
+            _onIt.AddOnsAsFound.Clear();
+            _onIt.AddOnsAsFound.AddRange(withIt);
         }
 
         _buildTheBranchAgain(at);

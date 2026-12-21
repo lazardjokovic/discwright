@@ -154,11 +154,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // Attaches manuals, extras and add-ons to the picked game. The screen
         // builds the game's branch again once something is attached.
-        Attaching = new AttachingToAGame(OnIt, Work, machine.HowBigIs, machine.Disk, BuildTheBranchAgain);
+        Attaching = new AttachingToAGame(OnIt, Work, machine.HowBigIs, machine.Disk, BuildTheBranchAgain, machine.Reader?.Facts);
 
         // Adds games and takes things off. What a new game names, what the
         // ticks now mean and what changed are the screen's to say.
-        Adding = new AddingAndTakingOff(OnIt, AGameArrived, TakeTheTicksAsTheAnswer, Reconsider);
+        Adding = new AddingAndTakingOff(OnIt, AGameArrived, TakeTheTicksAsTheAnswer, Reconsider, machine.Reader?.Facts);
 
         // Asks the plan, made just above, whether there is anything to
         // preview and what it would make.
