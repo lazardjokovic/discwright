@@ -23,6 +23,7 @@ namespace DiscWright.Core;
 /// for as it comes. Carried since 11 December 2026: a look made around one
 /// part of a picture lost it on the way to the next disc.
 /// </param>
+/// <param name="Flipped">Which way the background picture is turned over.</param>
 public sealed record AKeptLook(
     MenuLook? Look = null,
     MenuDesign? Design = null,
@@ -31,7 +32,8 @@ public sealed record AKeptLook(
     string? BackgroundColour = null,
     string? FontFile = null,
     string? InstalledFont = null,
-    KeptPart? Kept = null);
+    KeptPart? Kept = null,
+    BackgroundFlip Flipped = BackgroundFlip.None);
 
 /// <summary>
 /// The text at the heart of a look kept as a file (a <c>.dwlook</c>), and the
@@ -122,6 +124,13 @@ public static class ALookFile
             }
 
             writing.WriteString("backgroundFit", kept.Fit.ToString());
+
+            // Only for a picture turned over, so any other look is the file
+            // it always was.
+            if (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is string flipped)
+            {
+                writing.WriteString("backgroundFlip", flipped);
+            }
 
             // Only for a picture filled and framed somewhere but the middle:
             // a look as it comes stays the file it always was.
@@ -280,7 +289,8 @@ public static class ALookFile
                 background is null ? SolidColour.Tidied(Text(root, "backgroundColour")) : null,
                 font,
                 installed,
-                background is null ? null : TheBackgroundWhole.FramedIn(root));
+                background is null ? null : TheBackgroundWhole.FramedIn(root),
+                background is null ? BackgroundFlip.None : FlipsInWords.Read(Text(root, "backgroundFlip")));
         }
     }
 

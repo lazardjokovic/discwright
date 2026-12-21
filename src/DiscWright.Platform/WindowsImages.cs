@@ -247,10 +247,14 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     private static readonly Color TheMenusOwnDark = Color.FromArgb(255, 0x0C, 0x13, 0x16);
 
     public void WriteBackground(
-        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null)
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null) =>
+        WriteBackground(source, destination, width, height, how, kept, BackgroundFlip.None);
+
+    public void WriteBackground(
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped)
     {
         using Image original = Opened(source);
-        using Bitmap canvas = Drawn(original, width, height, how, kept);
+        using Bitmap canvas = Drawn(original, width, height, how, kept, flipped);
 
         canvas.Save(destination, ImageFormat.Png);
     }
@@ -310,7 +314,18 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         int width,
         int height,
         BackgroundFit how,
-        KeptPart? kept = null)
+        KeptPart? kept = null) =>
+        WriteMovingBackground(source, pictures, named, width, height, how, kept, BackgroundFlip.None);
+
+    public void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept,
+        BackgroundFlip flipped)
     {
         // Each picture drawn as the still one is and then flattened onto the
         // menu's own dark, which is what a see-through part shows on the
@@ -325,7 +340,7 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
 
             MovingPictures.EachOf(source, pictures, picture =>
             {
-                using Bitmap drawn = Drawn(picture, width, height, how, kept);
+                using Bitmap drawn = Drawn(picture, width, height, how, kept, flipped);
                 using Bitmap flat = new(width, height, PixelFormat.Format24bppRgb);
 
                 using (Graphics drawing = Graphics.FromImage(flat))
@@ -370,8 +385,23 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     /// still background and every picture of a moving one are drawn here, so
     /// the two cannot be fitted differently.
     /// </summary>
-    private static Bitmap Drawn(Image original, int width, int height, BackgroundFit how, KeptPart? kept)
+    private static Bitmap Drawn(Image original, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped)
     {
+        // Turned over first, so the fit and the part kept are of the picture
+        // as the window and the arranging page show it: see BackgroundFlip.
+        if (flipped != BackgroundFlip.None)
+        {
+            using Bitmap turned = new(original);
+            turned.RotateFlip(flipped switch
+            {
+                BackgroundFlip.Across => RotateFlipType.RotateNoneFlipX,
+                BackgroundFlip.Down => RotateFlipType.RotateNoneFlipY,
+                _ => RotateFlipType.RotateNoneFlipXY,
+            });
+
+            return Drawn(turned, width, height, how, kept, BackgroundFlip.None);
+        }
+
         Bitmap canvas = new(width, height, PixelFormat.Format32bppArgb);
         using Graphics drawing = Graphics.FromImage(canvas);
 

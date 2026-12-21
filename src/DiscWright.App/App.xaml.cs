@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 using DiscWright.Core;
@@ -11,6 +12,7 @@ using DiscWright.Imaging;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.App;
 
@@ -261,12 +263,20 @@ public partial class App : Application
 /// Decoded small on purpose. A cover is a couple of thousand pixels tall and
 /// this shows it at forty eight.
 /// </para>
+/// <para>
+/// Handed a picture with a way to turn it, the background as the disc will
+/// have it, it is turned over here, so whatever draws it, small picture,
+/// tiles or frame, draws it turned: see <see cref="BackgroundFlip"/>.
+/// </para>
 /// </remarks>
 public sealed class APicture : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        if (value is not string path || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        BackgroundFlip flipped = value is APictureTurned turned ? turned.Flipped : BackgroundFlip.None;
+        object? named = value is APictureTurned picture ? picture.Path : value;
+
+        if (named is not string path || string.IsNullOrWhiteSpace(path) || !File.Exists(path))
         {
             return null;
         }
@@ -287,7 +297,17 @@ public sealed class APicture : IValueConverter
             small.EndInit();
             small.Freeze();
 
-            return small;
+            if (flipped == BackgroundFlip.None)
+            {
+                return small;
+            }
+
+            TransformedBitmap over = new(small, new ScaleTransform(
+                flipped.HasFlag(BackgroundFlip.Across) ? -1 : 1,
+                flipped.HasFlag(BackgroundFlip.Down) ? -1 : 1));
+            over.Freeze();
+
+            return over;
         }
         catch (Exception wrong) when (wrong is NotSupportedException or ArgumentException or IOException
             or UnauthorizedAccessException or FileFormatException or InvalidOperationException

@@ -156,6 +156,8 @@ WhatElseGoesOnIt.xaml: DiscExtrasAsASmallButton
 WhatElseGoesOnIt.xaml: DiscManualAsASmallButton
 WhatElseGoesOnIt.xaml: Done
 WhatElseGoesOnIt.xaml: FindAFont
+WhatElseGoesOnIt.xaml: FlipAcross
+WhatElseGoesOnIt.xaml: FlipDown
 WhatElseGoesOnIt.xaml: HowManyFontsWereFound
 WhatElseGoesOnIt.xaml: HowTheMenuDrawsThatFont
 WhatElseGoesOnIt.xaml: KeepThisLook

@@ -46,6 +46,18 @@ public interface IImages
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null);
 
     /// <summary>
+    /// Writes the background as above, turned over first: see
+    /// <see cref="BackgroundFlip"/>.
+    /// </summary>
+    /// <remarks>
+    /// Not turned over by default, which is what anything that has not been
+    /// taught to turn a picture over can do.
+    /// </remarks>
+    void WriteBackground(
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped) =>
+        WriteBackground(source, destination, width, height, how, kept);
+
+    /// <summary>
     /// Writes a picture again from its pixels alone, as the kind of picture
     /// the destination's name says. False when it cannot be read as a
     /// picture, or is far too big to be part of a menu: nothing is written.
@@ -97,6 +109,21 @@ public interface IImages
         KeptPart? kept = null)
     {
     }
+
+    /// <summary>
+    /// Writes the pictures of a moving background as above, each turned over
+    /// first as the still one is. Not turned over by default.
+    /// </summary>
+    void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept,
+        BackgroundFlip flipped) =>
+        WriteMovingBackground(source, pictures, named, width, height, how, kept);
 }
 
 /// <summary>How a picture moves.</summary>

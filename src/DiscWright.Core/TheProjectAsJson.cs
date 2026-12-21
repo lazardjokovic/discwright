@@ -288,6 +288,13 @@ public static class TheProjectAsJson
                 writing.WriteString("PressSoundFile", press);
             }
 
+            // Only when the picture is turned over, so a file of a picture
+            // the right way round is the file it always was.
+            if (art?.BackgroundPath is not null && FlipsInWords.Written(art.Flipped) is string flipped)
+            {
+                writing.WriteString("BgFlip", flipped);
+            }
+
             // Only when somebody framed the picture. The middle is what a
             // file without it means, here and in every version before.
             if (art?.Kept is { IsTheMiddle: false } kept)

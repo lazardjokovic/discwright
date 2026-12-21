@@ -91,7 +91,8 @@ public sealed record ProjectArtwork(
     string? BackgroundColour = null,
     BackgroundFit? BackgroundShape = null,
     KeptPart? BackgroundKept = null,
-    string? MenuFontPath = null)
+    string? MenuFontPath = null,
+    BackgroundFlip BackgroundFlipped = BackgroundFlip.None)
 {
     /// <summary>
     /// How the background covers the menu: the word when the file has one

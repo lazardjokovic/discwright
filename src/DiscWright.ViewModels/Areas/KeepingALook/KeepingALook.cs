@@ -24,6 +24,8 @@ namespace DiscWright.ViewModels.Areas;
 /// <param name="InstalledFonts">Every font this computer has installed.</param>
 /// <param name="Framing">How the background is framed, zoomed and moved.</param>
 /// <param name="SetFraming">The same, put on, or back to the middle with nothing.</param>
+/// <param name="Flipped">Which way the background picture is turned over.</param>
+/// <param name="SetFlipped">The same, put on.</param>
 public sealed record WhatALookTouches(
     Func<MenuLook?> Look,
     Action<MenuLook> WearLook,
@@ -40,7 +42,9 @@ public sealed record WhatALookTouches(
     Func<AnInstalledFont?> InstalledFont,
     Func<IReadOnlyList<AnInstalledFont>> InstalledFonts,
     Func<KeptPart?>? Framing = null,
-    Action<KeptPart?>? SetFraming = null);
+    Action<KeptPart?>? SetFraming = null,
+    Func<BackgroundFlip>? Flipped = null,
+    Action<BackgroundFlip>? SetFlipped = null);
 
 /// <summary>
 /// A menu's whole look kept as a file of its own, and a kept look put on this
@@ -121,7 +125,8 @@ public sealed class KeepingALook : INotifyPropertyChanged
             background is null && _disc.Colour().Length > 0 ? _disc.Colour() : null,
             installed is null ? _disc.FontFile() : null,
             installed?.Name,
-            _disc.Framing?.Invoke());
+            _disc.Framing?.Invoke(),
+            background is null ? BackgroundFlip.None : _disc.Flipped?.Invoke() ?? BackgroundFlip.None);
     }
 
     /// <summary>Keeps the look in a file, and says so either way.</summary>
@@ -234,6 +239,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
         // After the picture and how it fits: a picture put on starts in the
         // middle, and only a filled one can be framed at all.
         _disc.SetFraming?.Invoke(look.Kept);
+        _disc.SetFlipped?.Invoke(look.Flipped);
 
         string? missing = null;
 
