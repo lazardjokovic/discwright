@@ -112,7 +112,11 @@ public sealed record MenuLook(
     // How loud the music plays and how loud the menu's own sounds, each by
     // itself: see MenuLoudness. Last, after everything that was here before.
     MenuLoudness MusicLoudness = MenuLoudness.AsItIs,
-    MenuLoudness SoundsLoudness = MenuLoudness.AsItIs)
+    MenuLoudness SoundsLoudness = MenuLoudness.AsItIs,
+
+    // Whether the games' names are written in capitals: see the remarks.
+    // Last, after everything that was here before.
+    bool NamesInCapitals = false)
 {
     /// <summary>What the heading is written in when nobody chose: nearly white.</summary>
     public const string TheHeadingsOwnInk = "#DFE9EE";

@@ -261,7 +261,12 @@ public static class MenuWriter
 
             // The same: how wide a button is, from the step chosen, for how
             // many letters a name keeps before it is cut.
-            ("buttonWidth", MenuColumnWidths.For(look.ColumnWidth).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)))).Append(",\n");
+            ("buttonWidth", MenuColumnWidths.For(look.ColumnWidth).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+
+            // Whether the games' names are written in capitals. Otherwise
+            // each is written as the list in the window has it. Last, after
+            // everything the page was told before 2.3.0.
+            ("namesInCapitals", look.NamesInCapitals ? "true" : "false"))).Append(",\n");
 
         // Where the parts sit when somebody arranged them. Not written at all
         // for a menu nobody arranged, so such a disc's page is the page it

@@ -371,10 +371,10 @@ public class TheDiscsOwnInTheCorner
     // --------------------------------------------------------------- the page
 
     [Theory]
-    [InlineData(false, false, "discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
-    [InlineData(true, false, "discsOwn: \"small\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
-    [InlineData(false, true, "discsOwn: \"list\", openTheDisc: true, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
-    [InlineData(true, true, "discsOwn: \"small\", openTheDisc: true, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
+    [InlineData(false, false, "discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
+    [InlineData(true, false, "discsOwn: \"small\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
+    [InlineData(false, true, "discsOwn: \"list\", openTheDisc: true, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
+    [InlineData(true, true, "discsOwn: \"small\", openTheDisc: true, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
     public void The_page_carries_both(bool small, bool open, string carried)
     {
         string page = MenuWriter.MenuPage(AMenu() with { Look = new MenuLook(DiscManualAsASmallButton: small, DiscExtrasAsASmallButton: small, OpenTheDiscButton: open) });

@@ -21,10 +21,10 @@ function showGame(index) {
     // Headed with the game, unless this screen is the whole of the menu,
     // which it is on a disc of one, and then with what was asked for.
     if (DISC.games.length < 2) {
-        headTheMainMenu("gameName", game.name, aGamesNameWasTyped(game));
+        headTheMainMenu("gameName", game.name, true);
     } else {
         document.getElementById("gameName").innerText = game.name;
-        document.getElementById("gameName").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));
+        document.getElementById("gameName").style.textTransform = howAGamesNameIsWritten(DISC.look);
     }
 
     if (SET) {

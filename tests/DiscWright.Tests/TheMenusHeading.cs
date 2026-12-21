@@ -287,7 +287,7 @@ public class TheMenusHeading
     {
         string page = MenuWriter.MenuPage(AMenu());
 
-        Assert.Contains("heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -296,7 +296,7 @@ public class TheMenusHeading
         string page = MenuWriter.MenuPage(
             AMenu() with { Look = new MenuLook(Heading: "GOG Collection", HeadingHidden: true) });
 
-        Assert.Contains("heading: \"GOG Collection\", headingHidden: true, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("heading: \"GOG Collection\", headingHidden: true, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -338,7 +338,7 @@ public class TheMenusHeading
 
         Assert.Contains("    headTheMainMenu(\"discName\", DISC.game);", page, StringComparison.Ordinal);
         Assert.Contains(
-            "    if (DISC.games.length < 2) {\r\n        headTheMainMenu(\"gameName\", game.name, aGamesNameWasTyped(game));".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal),
+            "    if (DISC.games.length < 2) {\r\n        headTheMainMenu(\"gameName\", game.name, true);".Replace("\r\n", Environment.NewLine, StringComparison.Ordinal),
             page.ReplaceLineEndings(),
             StringComparison.Ordinal);
         Assert.Contains("var says = theMainMenusHeading(DISC.look, otherwise);", page, StringComparison.Ordinal);
@@ -365,7 +365,7 @@ public class TheMenusHeading
 
         string page = wrote.Texts.Single(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
 
-        Assert.Contains("heading: \"Hallownest\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("heading: \"Hallownest\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
 
         // The window's own title bar and what This PC shows are the disc's.
         Assert.Contains("<title>Hollow Knight</title>", page, StringComparison.Ordinal);

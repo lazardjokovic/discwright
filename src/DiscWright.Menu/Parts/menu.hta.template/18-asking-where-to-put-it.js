@@ -37,7 +37,7 @@ function showWhere() {
 
     document.getElementById("whereName").innerText = theNameOnTheSet();
     document.getElementById("whereName").style.textTransform =
-        asItWasTyped(DISC.games.length > 1 && aGamesNameWasTyped(gameAt(DISC.games, showing)));
+        DISC.games.length > 1 ? howAGamesNameIsWritten(DISC.look) : "";
     document.getElementById("whereHeadline").innerText = page.headline;
     document.getElementById("whereSays").innerText = page.says;
     document.getElementById("whereGo").innerText = page.go;

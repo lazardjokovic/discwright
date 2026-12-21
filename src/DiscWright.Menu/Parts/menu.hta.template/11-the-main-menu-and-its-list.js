@@ -1,12 +1,12 @@
 // The heading of the main menu: what was typed for it, what it has always
 // said, or gone altogether so nothing is left holding its place.
-function headTheMainMenu(id, otherwise, otherwiseWasTyped) {
+function headTheMainMenu(id, otherwise, otherwiseIsAGamesName) {
     var heading = document.getElementById(id);
     var says = theMainMenusHeading(DISC.look, otherwise);
 
-    // A heading somebody typed as they typed it, and so the name of a game
-    // somebody renamed when that is what heads the screen.
-    heading.style.textTransform = asItWasTyped(theHeadingWasTyped(DISC.look) || otherwiseWasTyped === true);
+    // A heading somebody typed as they typed it, and the name of a game as
+    // a game's name is written when that is what heads the screen.
+    heading.style.textTransform = howAHeadingIsWritten(DISC.look, otherwiseIsAGamesName);
     heading.innerText = says;
     heading.style.display = says === "" ? "none" : "block";
 }
@@ -42,7 +42,7 @@ function showChooser() {
     // with a bracket in it would arrive as something worse.
     for (var j = 0; j < DISC.games.length; j++) {
         document.getElementById("gameRow" + j).innerText = DISC.games[j].name;
-        document.getElementById("gameRow" + j).style.textTransform = asItWasTyped(aGamesNameWasTyped(DISC.games[j]));
+        document.getElementById("gameRow" + j).style.textTransform = howAGamesNameIsWritten(DISC.look);
 
         // Drawn closer when it is too long for its button, as the big
         // button's words are, before the button's dots cut it. Since 2.0.7,

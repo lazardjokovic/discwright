@@ -42,16 +42,29 @@ function theWordsWereChosen(says, words) {
     return inTheWordsChosen(says, words) !== String(says === null || says === undefined ? "" : says);
 }
 
-// Whether a game's name is one somebody typed: it is no longer the name it
-// arrived with, which is kept beside it to look the game up by and which a
-// rename never touches.
+// What a style is told about the letters of a game's name: as the list in
+// DiscWright's window has it, or in capitals when the look asks for them.
 //
 // The menu wrote everything in capitals, whatever was typed. xniwo,
-// 12 December 2026, asked for the choice, and the owner settled it without
-// one: capitals for what the menu names itself, and what a person typed as
-// they typed it.
-function aGamesNameWasTyped(game) {
-    return !!game && typeof game.match === "string" && game.match.length > 0 && String(game.name) !== game.match;
+// 12 December 2026, asked for the choice, and for a week a name was in
+// capitals unless somebody had typed a different one. That left the list
+// saying "Doom" and the menu DOOM, and typing "Doom" changed nothing, since
+// a name typed the same as the one a game came with counted as not typed:
+// xniwo again, 20 December. The owner, 21 December: the menu shows a game's
+// name as the list shows it, and capitals are a tick in the look.
+function howAGamesNameIsWritten(look) {
+    return !!look && look.namesInCapitals === true ? "uppercase" : "none";
+}
+
+// The same for a heading: one somebody typed as they typed it, a game's
+// name standing in for it as a game's name is written, and anything else,
+// which is the disc's own name, left to the menu's capitals.
+function howAHeadingIsWritten(look, otherwiseIsAGamesName) {
+    if (theHeadingWasTyped(look)) {
+        return "none";
+    }
+
+    return otherwiseIsAGamesName === true ? howAGamesNameIsWritten(look) : "";
 }
 
 // Whether the heading over the main menu is one somebody typed, and showing.

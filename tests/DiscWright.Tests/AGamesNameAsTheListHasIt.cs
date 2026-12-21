@@ -1,0 +1,148 @@
+using System.Text;
+using System.Text.Json;
+using DiscWright.Core;
+using DiscWright.Core.Staging;
+using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
+
+namespace DiscWright.Tests;
+
+/// <summary>
+/// "Game names in capitals", a tick in the menu's look.
+/// </summary>
+/// <remarks>
+/// xniwo, 20 December 2026: the list said "Doom", the menu said DOOM, and
+/// typing "Doom" changed nothing, because a name typed the same as the one a
+/// game came with counted as not typed. The owner, 21 December: the menu
+/// shows a game's name as the list shows it, and capitals are a tick in the
+/// look. What the menu then does with the tick is in <c>TheMenuScript</c>
+/// and <c>ThePageOnADiscOfASet</c>; this is the tick itself, from the window
+/// to the file and back.
+/// </remarks>
+public sealed class AGamesNameAsTheListHasIt : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwnames_" + Guid.NewGuid().ToString("N")[..8]);
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Nobody_asked_so_names_are_as_the_list_has_them()
+    {
+        Assert.False(MenuLook.Plain.NamesInCapitals);
+        Assert.False(TheMainWindowWithoutAWindow.New().Look.NamesInCapitals);
+    }
+
+    [Fact]
+    public void The_tick_is_part_of_the_look_and_says_when_it_moves()
+    {
+        MakeADisc screen = TheMainWindowWithoutAWindow.New();
+        List<string> told = [];
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.Look.NamesInCapitals = true;
+
+        Assert.Equal(new MenuLook(NamesInCapitals: true), screen.AsAProject().Options.Look);
+        Assert.Contains(nameof(TheMenusLook.NamesInCapitals), told, StringComparer.Ordinal);
+
+        screen.Look.NamesInCapitals = false;
+        Assert.Null(screen.AsAProject().Options.Look);
+    }
+
+    [Fact]
+    public void A_look_worn_from_elsewhere_moves_the_tick_and_says_so()
+    {
+        MakeADisc screen = TheMainWindowWithoutAWindow.New();
+        List<string> told = [];
+        screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
+
+        screen.Look.Wear(new MenuLook(NamesInCapitals: true));
+
+        Assert.True(screen.Look.NamesInCapitals);
+        Assert.Contains(nameof(TheMenusLook.NamesInCapitals), told, StringComparer.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_file_says_so_last_and_comes_back_saying_it(bool capitals)
+    {
+        MenuLook look = new(Font: MenuFont.Georgia, NamesInCapitals: capitals);
+
+        string written = Written(look);
+
+        // Last, after everything an older version reads.
+        Assert.EndsWith(
+            "\"NamesInCapitals\":" + (capitals ? "true" : "false") + "}}",
+            written,
+            StringComparison.Ordinal);
+
+        using JsonDocument file = JsonDocument.Parse(written);
+        Assert.Equal(look, TheLookAsJson.Read(file.RootElement));
+    }
+
+    [Theory]
+    // A file from 2.2.0 or before says nothing of it.
+    [InlineData("")]
+    // And only the word itself switches it on.
+    [InlineData(",\"NamesInCapitals\":\"true\"")]
+    [InlineData(",\"NamesInCapitals\":1")]
+    [InlineData(",\"NamesInCapitals\":null")]
+    public void A_file_that_does_not_say_so_plainly_is_names_as_the_list_has_them(string said)
+    {
+        using JsonDocument file = JsonDocument.Parse("{\"MenuLook\":{\"Font\":\"Georgia\"" + said + "}}");
+
+        MenuLook back = Assert.IsType<MenuLook>(TheLookAsJson.Read(file.RootElement));
+
+        Assert.False(back.NamesInCapitals);
+        Assert.Equal(MenuFont.Georgia, back.Font);
+    }
+
+    [Theory]
+    [InlineData("Ember")]
+    [InlineData("Midnight")]
+    [InlineData("Parchment")]
+    [InlineData("Slate")]
+    [InlineData("Terminal")]
+    public void The_looks_that_come_with_DiscWright_keep_their_capitals(string name)
+    {
+        // Each was drawn, and approved, with its names in capitals.
+        Directory.CreateDirectory(_folder);
+        string written = TheLooksThatComeWithIt.WrittenInto(TheLooksThatComeWithIt.Named(name)!, _folder);
+
+        using System.IO.Compression.ZipArchive look = System.IO.Compression.ZipFile.OpenRead(written);
+        using StreamReader reading = new(look.GetEntry("look.json")!.Open());
+        using JsonDocument file = JsonDocument.Parse(reading.ReadToEnd());
+
+        Assert.True(Assert.IsType<MenuLook>(TheLookAsJson.Read(file.RootElement)).NamesInCapitals);
+    }
+
+    [Fact]
+    public void The_window_has_the_tick_with_the_looks_other_ticks()
+    {
+        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml"));
+
+        Assert.Contains("Content=\"Game names in capitals\"", markup, StringComparison.Ordinal);
+        Assert.Contains("IsChecked=\"{Binding Look.NamesInCapitals}\"", markup, StringComparison.Ordinal);
+        Assert.Contains("AutomationProperties.AutomationId=\"NamesInCapitals\"", markup, StringComparison.Ordinal);
+    }
+
+    private static string Written(MenuLook look)
+    {
+        using MemoryStream into = new();
+
+        using (Utf8JsonWriter writing = new(into))
+        {
+            writing.WriteStartObject();
+            TheLookAsJson.Write(writing, look);
+            writing.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(into.ToArray());
+    }
+}

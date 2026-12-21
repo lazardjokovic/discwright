@@ -1,14 +1,14 @@
 # game files to play: every file as it came out, its size, and its SHA-256.
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
-disc\AUTORUN\menu.hta	195359	137563b75dc8497bc18da89258574d330c904e775fb4aa46380fc657a993184d
+disc\AUTORUN\menu.hta	195279	b42d239641244c1a3f039d8dce3bd6901b31640ba4bb143d727db454b637fa17
 disc\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc\AUTORUN\menu.js	271121	7662cefd2d61bbdc29d73d983138f8ccf5a27a81f6fe9491084ed9173ac83ab8
+disc\AUTORUN\menu.js	271763	8ce5457bc8e3905269e62b3feaf768c866742db5792be8ac9a95df775f95503e
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\autorun.inf	169	6cfcd4e070ceda5cd7cf29a302c39b5bb52adabfd5541edc4208c0062c253694
-disc\checksums.sha256	1040	7848aaa823ef3bbcdf85f5ca6ca0ee079152e30faa5a429ad7ebeca11b25ba05
+disc\checksums.sha256	1040	ada8c034316a872c238cda8486b06ed6143c47d7f0accf223dcd53d937d23218
 disc\data\harbour.pak	30000	71a733c5a79546da44cf6ff7f760840e92ca29ab84d5374f1210c7fd0e369617
 disc\harbour.exe	12000	1b9994f1262d5e62c360f8752c41006ccd4ddc9c558c08aace06050b8267f3fb
-discproject.json	1491	572a6b0336433a1255bf8f5801bf2ac1a5345e466270d4e9e4693738aea07654
+discproject.json	1522	ec31e76a9a27ff893df4f4b28e58fd5bf3d1e6507e5daf244e3b6c803e1f8c28
 image asked for: disc as HARBOUR.iso, labelled HARBOUR, disc 1 of 1, older file systems off
 --- disc\autorun.inf, in full:
 [autorun]
@@ -80,7 +80,8 @@ VideoFiles=false
     "ButtonShape": "Square",
     "ButtonBacking": "AsItIs",
     "MusicLoudness": "AsItIs",
-    "SoundsLoudness": "AsItIs"
+    "SoundsLoudness": "AsItIs",
+    "NamesInCapitals": false
   },
   "BgFit": "Fill",
   "IsoOnly": false,

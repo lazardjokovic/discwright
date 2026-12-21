@@ -679,7 +679,7 @@ public class WhereTheMenusListSits
 
         Assert.Contains("    border=\"thin\"\r\n", page.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
         Assert.Contains("    caption=\"yes\"\r\n", page.ReplaceLineEndings("\r\n"), StringComparison.Ordinal);
-        Assert.Contains("frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%CAPTION%%", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%BORDER%%", page, StringComparison.Ordinal);
     }
@@ -712,7 +712,7 @@ public class WhereTheMenusListSits
         // It is still in the taskbar, which is now the only place it has a
         // name, and still one window at a time.
         Assert.Contains("    showintaskbar=\"yes\"\r\n", tag, StringComparison.Ordinal);
-        Assert.Contains("frame: \"none\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("frame: \"none\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -900,13 +900,13 @@ public class WhereTheMenusListSits
     {
         string page = MenuWriter.MenuPage(AMenu());
 
-        Assert.Contains("look: {listOn: \"right\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("look: {listOn: \"right\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData(MenuSide.Left, false, "look: {listOn: \"left\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
-    [InlineData(MenuSide.Right, true, "look: {listOn: \"right\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
-    [InlineData(MenuSide.Left, true, "look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},")]
+    [InlineData(MenuSide.Left, false, "look: {listOn: \"left\", corner: \"top\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
+    [InlineData(MenuSide.Right, true, "look: {listOn: \"right\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
+    [InlineData(MenuSide.Left, true, "look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},")]
     public void A_page_carries_the_look_that_was_chosen(MenuSide side, bool bottom, string carried)
     {
         string page = MenuWriter.MenuPage(AMenu() with { Look = new MenuLook(side, bottom) });
@@ -1048,7 +1048,7 @@ public class WhereTheMenusListSits
 
         string page = wrote.Texts.Single(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal)).Text;
 
-        Assert.Contains("look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196},", page, StringComparison.Ordinal);
+        Assert.Contains("look: {listOn: \"left\", corner: \"bottom\", discsOwn: \"list\", openTheDisc: false, heading: \"\", headingHidden: false, frame: \"window\", buttonSize: 11, buttonWidth: 196, namesInCapitals: false},", page, StringComparison.Ordinal);
     }
 
     /// <summary>

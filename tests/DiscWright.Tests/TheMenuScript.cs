@@ -3748,18 +3748,38 @@ public sealed class TheMenuScript : IDisposable
     // ------------------------------------------- what was typed, as typed
 
     [Theory]
-    [InlineData("{ name: 'Half-Life', match: 'Half Life' }", "true")]       // renamed
-    [InlineData("{ name: 'half life', match: 'Half Life' }", "true")]       // by its letters' case alone
-    [InlineData("{ name: 'Half Life', match: 'Half Life' }", "false")]      // as it arrived
-    [InlineData("{ name: 'Half Life' }", "false")]                          // a disc made before the two were told apart
-    [InlineData("{ name: 'Half Life', match: '' }", "false")]
-    [InlineData("null", "false")]
-    public void A_games_name_was_typed_when_it_is_no_longer_the_one_it_arrived_with(string game, string typed)
+    [InlineData("{}", "none")]
+    [InlineData("null", "none")]
+    [InlineData("{ namesInCapitals: false }", "none")]
+    [InlineData("{ namesInCapitals: true }", "uppercase")]
+    // Only the word itself: a file somebody edited does not switch it on.
+    [InlineData("{ namesInCapitals: 'true' }", "none")]
+    [InlineData("{ namesInCapitals: 1 }", "none")]
+    public void A_games_name_is_written_as_the_list_has_it_unless_the_look_asks_for_capitals(string look, string written)
     {
-        // xniwo, 12 December 2026, asked whether the menu had to be in
-        // capitals. The owner: capitals for what the menu names itself, and
-        // what a person typed as they typed it.
-        Assert.Equal(typed, Ask($"String(aGamesNameWasTyped({game}))"));
+        // xniwo, 20 December 2026: the list said "Doom" and the menu said
+        // DOOM, and typing "Doom" could not change it, because a name typed
+        // the same as the one it came with counted as not typed. The owner,
+        // 21 December: the menu shows a game's name as the list shows it,
+        // and capitals are a tick in the look.
+        Assert.Equal(written, Ask($"howAGamesNameIsWritten({look})"));
+    }
+
+    [Theory]
+    // A heading somebody typed, as they typed it, whatever else is so.
+    [InlineData("{ heading: 'My Shelf' }", "false", "none")]
+    [InlineData("{ heading: 'My Shelf', namesInCapitals: true }", "true", "none")]
+    // A game's name standing in for it, on a disc of one: as a game's name is.
+    [InlineData("{}", "true", "none")]
+    [InlineData("{ namesInCapitals: true }", "true", "uppercase")]
+    [InlineData("{ heading: 'My Shelf', headingHidden: true, namesInCapitals: true }", "true", "uppercase")]
+    // The disc's own name over a list of games: the menu's capitals, as ever.
+    [InlineData("{}", "false", "")]
+    [InlineData("{ namesInCapitals: true }", "false", "")]
+    [InlineData("null", "undefined", "")]
+    public void A_heading_is_written_as_typed_or_as_the_name_that_stands_in_for_it(string look, string isAGamesName, string written)
+    {
+        Assert.Equal("[" + written + "]", Ask($"'[' + howAHeadingIsWritten({look}, {isAGamesName}) + ']'"));
     }
 
     [Theory]
@@ -3799,13 +3819,19 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(page, "text-transform: uppercase"));
 
         // A game on the list, over its own screen, and over a set's install page.
-        Assert.Contains("document.getElementById(\"gameRow\" + j).style.textTransform = asItWasTyped(aGamesNameWasTyped(DISC.games[j]));", page, StringComparison.Ordinal);
-        Assert.Contains("document.getElementById(\"gameName\").style.textTransform = asItWasTyped(aGamesNameWasTyped(game));", page, StringComparison.Ordinal);
-        Assert.Contains("headTheMainMenu(\"gameName\", game.name, aGamesNameWasTyped(game));", page, StringComparison.Ordinal);
-        Assert.Contains("asItWasTyped(DISC.games.length > 1 && aGamesNameWasTyped(gameAt(DISC.games, showing)));", page, StringComparison.Ordinal);
+        Assert.Contains("document.getElementById(\"gameRow\" + j).style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
+        Assert.Contains("document.getElementById(\"gameName\").style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
+        Assert.Contains("headTheMainMenu(\"gameName\", game.name, true);", page, StringComparison.Ordinal);
+        Assert.Contains("headTheMainMenu(\"gameName\", DISC.games[0].name, true);", page, StringComparison.Ordinal);
+        Assert.Contains("document.getElementById(\"whereName\").style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
+        Assert.Contains("DISC.games.length > 1 ? howAGamesNameIsWritten(DISC.look) : \"\";", page, StringComparison.Ordinal);
+
+        // Whether a name was typed is no longer asked of anything.
+        Assert.DoesNotContain("aGamesNameWasTyped", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("aGamesNameWasTyped", File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")), StringComparison.Ordinal);
 
         // The heading, and every button whose words can be chosen.
-        Assert.Contains("heading.style.textTransform = asItWasTyped(theHeadingWasTyped(DISC.look) || otherwiseWasTyped === true);", page, StringComparison.Ordinal);
+        Assert.Contains("heading.style.textTransform = howAHeadingIsWritten(DISC.look, otherwiseIsAGamesName);", page, StringComparison.Ordinal);
         Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(says, DESIGN ? DESIGN.words : null));", page, StringComparison.Ordinal);
         Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(THE_BUTTONS_OWN_WORDS[id], words));", page, StringComparison.Ordinal);
         Assert.Contains("button.style.textTransform = asItWasTyped(theWordsWereChosen(own, words));", page, StringComparison.Ordinal);

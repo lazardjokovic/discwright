@@ -195,6 +195,7 @@ public sealed class TheMenusLook : INotifyPropertyChanged
         Tell(nameof(MenuHeading));
         Tell(nameof(MenuHeadingHidden));
         Tell(nameof(MenuHeadingCanBeTyped));
+        Tell(nameof(NamesInCapitals));
         Tell(nameof(WhereTheCornerButtonsSit));
         TellTheSample();
     }
@@ -320,6 +321,23 @@ public sealed class TheMenusLook : INotifyPropertyChanged
             _menuHeadingText = value ?? string.Empty;
             Switch(Current with { Heading = MenuLook.TidiedHeading(_menuHeadingText) });
         }
+    }
+
+    /// <summary>
+    /// Whether the games' names are written in capitals on the menu.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, 20 December 2026: the list said "Doom" and the menu said DOOM,
+    /// and typing "Doom" could not change it, because a name typed the same
+    /// as the one a game came with counted as not typed. The owner,
+    /// 21 December: the menu shows a game's name as the list shows it, and
+    /// capitals are this tick. Off unless somebody asks, or a look that
+    /// comes with it does.
+    /// </remarks>
+    public bool NamesInCapitals
+    {
+        get => Current.NamesInCapitals;
+        set => Switch(Current with { NamesInCapitals = value });
     }
 
     /// <summary>Whether the main menu has no heading at all.</summary>
