@@ -79,8 +79,28 @@ function openTheFolder(where) {
 // folder offered tidied the name, and the folder actually made from the one
 // somebody picked did not, so a game with a colon in its name, which is most
 // of the ones with a subtitle, could not be copied off the disc at all.
+//
+// And no longer than the folder the game is in on the disc: the first sixty
+// letters, as OnTheDisc.MostOfANameInAFolder has it. xniwo, 20 December 2026,
+// found a long name crashed the build, and #460 cut the disc's folder; the
+// folder made here was still the whole name, which Windows refuses past 255
+// letters and an installer long before. The name on the menu is never cut.
+var MOST_OF_A_NAME_IN_A_FOLDER = 60;
+
 function folderNameFor(name) {
     var tidy = String(name || "Game").replace(/[\/:*?"<>|]/g, " ");
+    var keep = MOST_OF_A_NAME_IN_A_FOLDER;
+
+    if (tidy.length > keep) {
+        // Not through the middle of a character written as a pair.
+        var last = tidy.charCodeAt(keep - 1);
+
+        if (last >= 0xD800 && last <= 0xDBFF) {
+            keep = keep - 1;
+        }
+
+        tidy = tidy.substring(0, keep);
+    }
 
     // Trailing dots and spaces are legal in a string and not in a folder name.
     while (tidy.length > 0 && (tidy.charAt(tidy.length - 1) === "." || tidy.charAt(tidy.length - 1) === " ")) {
