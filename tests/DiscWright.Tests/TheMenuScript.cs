@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 
 using DiscWright.Core;
@@ -1172,6 +1173,65 @@ public sealed class TheMenuScript : IDisposable
         string name = new string('a', 59) + "\\uD83C\\uDFAE and more";
 
         Assert.Equal(new string('a', 59), Ask($"folderNameFor('{name}')"));
+    }
+
+    // ------------------------------------------------- a heading kept short
+
+    /// <summary>
+    /// A heading as the page has one, measured by a ruler of cscript's: twenty
+    /// letters to a line, thirty high, or nothing at all when it is not shown.
+    /// </summary>
+    private string AHeadingOf(string name, string ruler = "Math.ceil(e.innerText.length / 20) * 30", int times = 1) =>
+        Ask("(function () { var h = { innerText: '', title: '', attributes: {}, "
+            + "setAttribute: function (n, v) { this.attributes[n] = String(v); }, "
+            + "getAttribute: function (n) { return this.attributes.hasOwnProperty(n) ? this.attributes[n] : null; } }; "
+            + $"function tall(e) {{ return {ruler}; }} "
+            + $"for (var i = 0; i < {times}; i++) {{ keepAHeadingShort(h, i === 0 ? '{name}' : h.getAttribute('data-whole'), tall); }} "
+            + "var dots = String.fromCharCode(8230); "
+            + "return h.innerText.split(dots).join('...') + '|' + h.title + '|' + h.getAttribute('data-whole'); }())");
+
+    [Fact]
+    public void A_heading_that_fits_in_three_lines_is_left_whole()
+    {
+        Assert.Equal("Hollow Knight||Hollow Knight", AHeadingOf("Hollow Knight"));
+        Assert.Equal(new string('x', 60) + "||" + new string('x', 60), AHeadingOf(new string('x', 60)));
+    }
+
+    [Fact]
+    public void A_heading_longer_than_three_lines_is_cut_and_said_whole_under_the_pointer()
+    {
+        // Found on the test machine on 21 December 2026: 400 letters headed
+        // a disc of one and pushed Install out of sight.
+        string whole = string.Concat(Enumerable.Repeat("abcdefghij", 40));
+
+        Assert.Equal(3, int.Parse(Ask("MOST_LINES_OF_A_HEADING"), CultureInfo.InvariantCulture));
+        Assert.Equal(whole[..59] + "...|" + whole + "|" + whole, AHeadingOf(whole));
+    }
+
+    [Fact]
+    public void A_heading_fitted_again_starts_from_the_whole_of_it()
+    {
+        string whole = string.Concat(Enumerable.Repeat("abcdefghij", 40));
+
+        Assert.Equal(whole[..59] + "...|" + whole + "|" + whole, AHeadingOf(whole, times: 3));
+    }
+
+    [Fact]
+    public void A_heading_not_drawn_is_left_whole_to_be_fitted_when_it_is_shown()
+    {
+        string whole = new string('a', 400);
+
+        Assert.Equal(whole + "||" + whole, AHeadingOf(whole, ruler: "0"));
+    }
+
+    [Fact]
+    public void A_heading_is_not_cut_through_a_character_written_as_a_pair_nor_left_with_a_space()
+    {
+        // Fifty nine letters fit: the fifty ninth is the first half of a pair.
+        Assert.StartsWith(new string('a', 58) + "...|", AHeadingOf(new string('a', 58) + "\\uD83C\\uDFAE" + new string('b', 100)), StringComparison.Ordinal);
+
+        // And here the fifty ninth is a space.
+        Assert.StartsWith(new string('a', 58) + "...|", AHeadingOf(new string('a', 58) + " " + new string('b', 100)), StringComparison.Ordinal);
     }
 
     // ---------------------------------------------------- the window's size

@@ -35,6 +35,7 @@ function showWhere() {
             theNameOnTheSet(), dir, setBytesNeeded(mine.rows, mine.joins), free, scanTheSet(), SET.of,
             DISC.games.length > 1 ? mine.discs : null);
 
+    document.getElementById("whereName").setAttribute("data-whole", theNameOnTheSet());
     document.getElementById("whereName").innerText = theNameOnTheSet();
     document.getElementById("whereName").style.textTransform =
         DISC.games.length > 1 ? howAGamesNameIsWritten(DISC.look) : "";
@@ -47,6 +48,7 @@ function showWhere() {
     document.getElementById("gameScreen").style.display = "none";
     document.getElementById("stillWanted").style.display = "none";
     document.getElementById("whereScreen").style.display = "block";
+    keepTheHeadingsShort();
 
     // "Copy and install" was cut in the narrowest column at the largest size.
     fitTheWordsOf(document.getElementById("whereGo"));
