@@ -176,7 +176,13 @@ function theRulesTheIconsWear(design) {
             // which is what a shadow given no colour takes. Two wide, as
             // one is lost on a picture. Not on a button that is busy or
             // dead, as on a small button without a picture.
+            //
+            // And the same ring under the pointer, one wide: fainter, so the
+            // two can be told apart, and first, so the keys' ring is the one
+            // worn when both are on a button.
+            rules += id + ":hover { box-shadow: inset 0 0 0 1px; }\n";
             rules += id + "[data-keys], " + id + ":hover[data-keys], " + id + ".off[data-keys] { box-shadow: inset 0 0 0 2px; }\n";
+            rules += id + ".busy:hover, " + id + ".dead:hover { box-shadow: none; }\n";
             rules += id + ".busy[data-keys], " + id + ".dead[data-keys] { box-shadow: none; }\n";
         }
 
