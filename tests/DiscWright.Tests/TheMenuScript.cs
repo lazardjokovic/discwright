@@ -1136,6 +1136,44 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(expected, Ask($"folderNameFor('{name}')"));
     }
 
+    [Fact]
+    public void A_long_name_is_a_folder_of_its_first_sixty_letters_as_it_is_on_the_disc()
+    {
+        // xniwo, 20 December 2026: a really long title crashed the build. The
+        // disc's folder became the first sixty letters in #460, and the folder
+        // the menu makes on the player's PC was still the whole name, which
+        // Windows refuses past 255 and an installer refuses long before.
+        string name = string.Concat(Enumerable.Repeat("Duke Nukem and the very long name ", 12));
+        string sixty = name[..60].TrimEnd(' ', '.');
+
+        // The same number as the disc's, so the two cannot drift apart.
+        Assert.Equal(
+            OnTheDisc.MostOfANameInAFolder.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Ask("String(MOST_OF_A_NAME_IN_A_FOLDER)"));
+        Assert.Equal(sixty, Ask($"folderNameFor('{name}')"));
+        Assert.Equal(@"C:\Games" + ((char)92) + sixty, Ask(@"whereAGameGoes('C:\\Games', '" + name + "')"));
+        Assert.Equal(sixty + " installer", Ask($"installerFolderName('{name}')"));
+
+        // A cut that lands on a space, or on a dot, leaves neither at the end.
+        string dotted = new string('a', 58) + ". b";
+        Assert.Equal(new string('a', 58), Ask($"folderNameFor('{dotted}')"));
+
+        // Sixty letters and fewer are as they were.
+        string exactly = new('x', 60);
+        Assert.Equal(exactly, Ask($"folderNameFor('{exactly}')"));
+        Assert.Equal("Half-Life", Ask("folderNameFor('Half-Life')"));
+    }
+
+    [Fact]
+    public void A_long_name_is_not_cut_through_a_character_written_as_a_pair()
+    {
+        // Fifty nine letters and then a character outside the first plane,
+        // which JScript holds as two: the cut keeps neither half of it.
+        string name = new string('a', 59) + "\\uD83C\\uDFAE and more";
+
+        Assert.Equal(new string('a', 59), Ask($"folderNameFor('{name}')"));
+    }
+
     // ---------------------------------------------------- the window's size
 
     [Fact]
