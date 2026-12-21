@@ -116,7 +116,7 @@ function edLookForTheChecks() {
         } else if (files.FileExists(folder + BACKSLASH + seen.number + ".no")) {
             seen.state = "no";
             arrived = true;
-            edTell("That picture would not open as a picture, so it is not shown: " + theNameAlone(seen.path), true);
+            edTell(edWhyItWasRefused(files, folder + BACKSLASH + seen.number + ".no") + ", so it is not shown: " + theNameAlone(seen.path), true);
         } else if (now - seen.since > PICTURE_CHECK_WAITS) {
             seen.state = "no";
             arrived = true;
@@ -133,6 +133,38 @@ function edLookForTheChecks() {
 
     if (waiting) {
         edLookForTheChecksSoon();
+    }
+}
+
+// Why DiscWright refused a picture, as it wrote it into its answer: that it
+// is 39.7 MB and may be 20, say. What was always said when it wrote nothing.
+function edWhyItWasRefused(files, answer) {
+    var reading, why = "";
+
+    try {
+        reading = files.OpenTextFile(answer, 1, false, 0);
+
+        if (!reading.AtEndOfStream) {
+            why = reading.ReadLine();
+        }
+
+        reading.Close();
+    } catch (cannotRead) {
+    }
+
+    return why.length > 0 ? why : "That picture would not open as a picture";
+}
+
+// A picture refused before is asked about afresh when somebody chooses it
+// again. It was remembered as refused for as long as the page was open: the
+// second choosing said nothing at all, and a picture made smaller in the
+// meantime, or one DiscWright had been too busy to check, was never taken
+// until the page was opened again.
+function edAskAfresh(path) {
+    var key = String(path).toLowerCase();
+
+    if (pictureChecks.pictures[key] && pictureChecks.pictures[key].state === "no") {
+        delete pictureChecks.pictures[key];
     }
 }
 
