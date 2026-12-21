@@ -196,12 +196,12 @@ function sayTheSet(scan) {
 
     // Stop, under the big button, while a disc of the set is copying: see
     // stopTheCopy. A set installed as one thing keeps it in its place,
-    // greyed, for as long as it is at work.
-    var small = howTheSmallButtonStands(!!(restoring.copying && theSetsCopy), aSetIsBusyAsOne(), restoring.stopping);
+    // greyed, for as long as it is at work, and while it is paused.
+    var small = howTheSmallButtonStands(!!(restoring.copying && theSetsCopy), aSetIsBusyAsOne(), restoring.stopping, paused);
 
     document.getElementById("stopTheCopy").style.display = small.shown ? "block" : "none";
     document.getElementById("stopTheCopy").className = small.live ? "btn" : "btn dead";
-    theStopButtonFollows();
+    theStopButtonFollows(paused);
 
     if (aSetIsBusyAsOne() || paused) {
         // The one bar stays where it is between discs.

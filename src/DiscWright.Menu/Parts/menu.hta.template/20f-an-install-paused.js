@@ -20,6 +20,7 @@ function aSetIsPaused() {
 }
 
 // The small button under the bar says what pressing it does to this copy.
-function theStopButtonFollows() {
-    document.getElementById("stopTheCopy").innerText = whatStoppingACopyIsCalled(aSetIsBusyAsOne(), restoring.stopping);
+// Paused, it is still the install's button, greyed, and says Pause.
+function theStopButtonFollows(paused) {
+    document.getElementById("stopTheCopy").innerText = whatStoppingACopyIsCalled(aSetIsBusyAsOne() || paused === true, restoring.stopping);
 }
