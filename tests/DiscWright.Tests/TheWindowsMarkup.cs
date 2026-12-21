@@ -1973,14 +1973,17 @@ public class TheWindowsMarkup
     }
 
     [Fact]
-    public void Saving_for_later_is_a_quiet_press_beside_the_two_big_ones()
+    public void Saving_for_later_is_a_box_like_the_two_beside_it()
     {
-        // The recipe without the discs, discwright#98. Quiet rather than a
-        // third box, because the row above is already as wide as its column
-        // and saving is the small act next to the two big ones.
+        // The recipe without the discs, discwright#98. A box like the two
+        // above it and as wide as both, not quiet text: xniwo, on #98 of 20
+        // December 2026, "it's easily missed".
         XElement save = Assert.Single(
             Window().Descendants(Xaml + "Button"), each => IdOf(each) == "SaveItForLater");
 
+        Assert.Equal("Save it for later", (string?)save.Attribute("Content"));
+        Assert.Equal("{StaticResource Ordinary}", (string?)save.Attribute("Style"));
+        Assert.Equal("Stretch", (string?)save.Attribute("HorizontalAlignment"));
         Assert.Equal("{Binding Saving.CanSaveItForLater}", (string?)save.Attribute("IsEnabled"));
         Assert.Equal("SaveItForLater", (string?)save.Attribute("Click"));
 
