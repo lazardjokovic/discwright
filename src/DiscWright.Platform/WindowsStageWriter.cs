@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -47,6 +48,12 @@ public sealed class WindowsStageWriter : IStageWriter, IRemoveADiscFolder, IList
     public void MakeFolder(string path) => Directory.CreateDirectory(path);
 
     /// <summary>
+    /// How long a folder something holds is tried again before it is said to
+    /// be in use.
+    /// </summary>
+    public static readonly TimeSpan HowLongAClosingMenuTakes = TimeSpan.FromSeconds(3);
+
+    /// <summary>
     /// The only destructive thing this program does, so it is deliberately
     /// narrow: it refuses anything that is not a staging folder this program
     /// named.
@@ -79,16 +86,7 @@ public sealed class WindowsStageWriter : IStageWriter, IRemoveADiscFolder, IList
             // failed on the folder, leaving the last build half gone behind a
             // "Something went wrong" (xniwo, discwright#98, 15 November).
             string aside = path.TrimEnd('\\', '/') + ".going-" + Guid.NewGuid().ToString("N")[..8];
-
-            try
-            {
-                Directory.Move(path, aside);
-            }
-            catch (Exception held) when (held is IOException or UnauthorizedAccessException)
-            {
-                throw new TheFolderIsInUse(path, held.Message, held);
-            }
-
+            MoveAside(path, aside);
             Directory.Delete(aside, recursive: true);
         }
 
@@ -118,17 +116,45 @@ public sealed class WindowsStageWriter : IStageWriter, IRemoveADiscFolder, IList
         }
 
         string aside = discFolder.TrimEnd('\\', '/') + ".going-" + Guid.NewGuid().ToString("N")[..8];
-
-        try
-        {
-            Directory.Move(discFolder, aside);
-        }
-        catch (Exception held) when (held is IOException or UnauthorizedAccessException)
-        {
-            throw new TheFolderIsInUse(discFolder, held.Message, held);
-        }
-
+        MoveAside(discFolder, aside);
         Directory.Delete(aside, recursive: true);
+    }
+
+    /// <summary>
+    /// Moves a folder aside, trying again for a few seconds while something
+    /// still holds it, and only then says it is in use.
+    /// </summary>
+    /// <remarks>
+    /// Seen on 21 December 2026 with a menu really playing its tune, which the
+    /// test machine cannot do: Arrange the menu pressed again with the page
+    /// and a menu from Try it open. Both were closed first, and the fourth
+    /// time still said "A menu opened before is still open" with none open.
+    /// The page is waited for when it is closed; the menus it opened end a
+    /// moment after it, and one of them still held the tune when the folder
+    /// was moved. A menu really left open holds it for good and is still
+    /// refused, a few seconds later.
+    /// </remarks>
+    private static void MoveAside(string path, string aside)
+    {
+        Stopwatch trying = Stopwatch.StartNew();
+
+        while (true)
+        {
+            try
+            {
+                Directory.Move(path, aside);
+                return;
+            }
+            catch (Exception held) when (held is IOException or UnauthorizedAccessException)
+            {
+                if (trying.Elapsed >= HowLongAClosingMenuTakes)
+                {
+                    throw new TheFolderIsInUse(path, held.Message, held);
+                }
+
+                Thread.Sleep(150);
+            }
+        }
     }
 
     /// <summary>
