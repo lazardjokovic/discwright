@@ -4764,6 +4764,32 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("window.onunload = function () {\n        edShutWhatWasTried();\n        theCopyGoesWithTheMenu();\n    };", editor, StringComparison.Ordinal);
     }
 
+    // The other half of xniwo's report of 20 December 2026: "The artwork
+    // option in the menu no longer does anything, but will be stuck on
+    // 'artwork is opening'." DiscWright takes each note the page leaves it
+    // within a second. One still there after three was never read: nobody
+    // is behind the page, and it said "is opening" for ever.
+    [Fact]
+    public void An_ask_DiscWright_never_took_is_said_and_one_it_took_is_not()
+    {
+        string asked = Ask(
+            "(function () { var out = [], there = true;"
+            + " edTheAskIsStillThere = function (what) { out.push('looked for ' + what); return there; };"
+            + " edTell = function (words, bad) { out.push((bad ? 'bad: ' : 'said: ') + words); };"
+            + " edSayIfItWasNotTaken('artwork'); there = false; edSayIfItWasNotTaken('again');"
+            + " return out.join(' | '); }())");
+
+        Assert.Equal(
+            "looked for artwork | bad: DiscWright did not answer, so it is not open any more. Nothing arranged here from now on is kept."
+            + " Open DiscWright and press Arrange the menu there. | looked for again",
+            asked);
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Looked for a little after every ask that was left.
+        Assert.Contains("window.setTimeout(function () { edSayIfItWasNotTaken(what); }, 3000);", editor, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Ctrl_and_the_wheel_keep_sizing_a_chosen_heading_after_it_slips_out_from_under_the_pointer()
     {

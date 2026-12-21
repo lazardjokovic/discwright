@@ -89,6 +89,43 @@ public sealed class OnePreviewOnScreen : IDisposable
         Assert.Equal(0, previews.StillOpen);
     }
 
+    // xniwo, 20 December 2026, on 2.2.0: "Someone can accidentally quit the
+    // DW main window also whilst the editor window is open. The artwork
+    // option in the menu no longer does anything, but will be stuck on
+    // 'artwork is opening'." On the test machine DiscWright closed and the
+    // page stayed, with nothing behind it to keep what was arranged or to
+    // check a picture; and a preview stayed open after DiscWright as well.
+    [Fact]
+    public void The_windows_this_program_opened_go_when_the_program_goes()
+    {
+        List<int> opened = [];
+        Action? theProgramGoes = null;
+
+        OnePreviewAtATime previews = new OnePreviewAtATime(_ =>
+        {
+            Process window = SittingStill();
+            opened.Add(window.Id);
+            return window;
+        }).GoingWhenTheProgramDoes(go => theProgramGoes = go);
+
+        Process theirs = SittingStill();
+
+        // A preview, and the page a menu is arranged in.
+        previews.Open([@"X:\preview\AUTORUN\menu.hta"]);
+        previews.Open(@"X:\preview\AUTORUN\arrange.hta", () => { });
+        Assert.Equal(2, previews.StillOpen);
+
+        Assert.NotNull(theProgramGoes);
+        theProgramGoes();
+
+        Assert.All(opened, id => Assert.False(Running(id), "A window this program opened outlived it."));
+        Assert.False(theirs.HasExited, "A menu this program did not open was closed.");
+
+        // And the one the real window uses is made that way.
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.Platform", "OnePreviewAtATime.cs"));
+        Assert.Contains(".GoingWhenTheProgramDoes(go => AppDomain.CurrentDomain.ProcessExit += (_, _) => go());", code, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void The_window_closes_the_last_preview_before_writing_the_next()
     {

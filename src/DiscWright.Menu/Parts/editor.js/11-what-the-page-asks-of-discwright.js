@@ -58,8 +58,33 @@ function edAskDiscWright(what) {
 
     edKeepWhereThePageIs();
     edBringDiscWrightForward();
+    window.setTimeout(function () { edSayIfItWasNotTaken(what); }, 3000);
 
     return true;
+}
+
+// Whether a note left for DiscWright is still where it was left.
+function edTheAskIsStillThere(what) {
+    try {
+        return (new ActiveXObject("Scripting.FileSystemObject")).FileExists(edCheckingFolder("wanted") + BACKSLASH + what + ".txt");
+    } catch (cannotLook) {
+        return false;
+    }
+}
+
+// DiscWright takes each note within a second of its being left. One still
+// there after three was never read, so nobody is behind this page.
+//
+// xniwo, 20 December 2026, with DiscWright closed and this page still open:
+// "The artwork option in the menu no longer does anything, but will be stuck
+// on 'artwork is opening'." DiscWright closes this page as it goes now, so
+// this is for a DiscWright that went without the chance to: ended from the
+// Task Manager, or fallen over.
+function edSayIfItWasNotTaken(what) {
+    if (edTheAskIsStillThere(what)) {
+        edTell("DiscWright did not answer, so it is not open any more. Nothing arranged here from now on is kept."
+            + " Open DiscWright and press Arrange the menu there.", true);
+    }
 }
 
 function edOpenTheArtwork() {
