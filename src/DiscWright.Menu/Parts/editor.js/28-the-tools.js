@@ -78,7 +78,7 @@ function edDrawTools() {
     html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as shown");
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as shown");
     html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
-    html += edPartRow("heading", "The heading", design.heading ? "on its own" : "in the panel");
+    html += edPartRow("heading", "The heading", edTheHeadingIsNotDrawn() !== "" ? "hidden here" : design.heading ? "on its own" : "in the panel");
     html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
     html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
@@ -182,6 +182,7 @@ function edDrawTools() {
         html += edKeepRow("buttons", !design.buttons);
     } else if (part === "heading") {
         html += "<h3>The heading</h3>";
+        html += edTheHiddenHeadingSays();
         html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('heading', 'left')", (design.headingAlign || "left") === "left")
             + edB("Middle", "edAlign('heading', 'center')", design.headingAlign === "center") + edB("Right", "edAlign('heading', 'right')", design.headingAlign === "right") + "</div>";
         html += "<div class=\"edRow\">" + edNumber("Size", "headingSize", edHeadingSize())

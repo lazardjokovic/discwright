@@ -4677,6 +4677,53 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("17 18 15 10 64 15", asked);
     }
 
+    // xniwo, 20 December 2026: "It's possible to edit a title's font size
+    // even if 'no heading on the main menu' is selected. The custom title
+    // image/text is hidden, but font size can be changed." Seen on the test
+    // machine: the size went from 15 to 21 with nothing on the main menu to
+    // show for it, and a game's screen was headed at 21. The size is real,
+    // so it stays; what was missing is being told where it shows.
+    [Theory]
+    [InlineData("{ headingHidden: true }", 3, "chooserScreen", "main")]
+    [InlineData("{ headingHidden: true }", 3, "game 0", "")]
+    [InlineData("{ headingHidden: true }", 1, "game 0", "all")]
+    [InlineData("{ headingHidden: false }", 3, "chooserScreen", "")]
+    [InlineData("{}", 1, "game 0", "")]
+    [InlineData("null", 3, "chooserScreen", "")]
+    public void The_page_knows_where_a_hidden_heading_is_not_drawn(string look, int games, string screen, string where)
+    {
+        Assert.Equal(where, Ask($"edWhereTheHeadingIsNotDrawn({look}, {games}, '{screen}')"));
+    }
+
+    [Fact]
+    public void A_hidden_heading_s_row_and_tools_say_so_and_offer_the_screen_it_is_on()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // The row in the list of parts, before it is even chosen.
+        Assert.Contains(
+            "html += edPartRow(\"heading\", \"The heading\", edTheHeadingIsNotDrawn() !== \"\" ? \"hidden here\" : design.heading ? \"on its own\" : \"in the panel\");",
+            editor,
+            StringComparison.Ordinal);
+
+        // Its tools: said first, above the size, with the way to where it shows.
+        int said = editor.IndexOf("html += edTheHiddenHeadingSays();", StringComparison.Ordinal);
+        int size = editor.IndexOf("edNumber(\"Size\", \"headingSize\", edHeadingSize())", StringComparison.Ordinal);
+        Assert.True(said > 0 && said < size);
+
+        Assert.Equal(
+            "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, so nothing changed here shows on this screen."
+            + " The heading is on each game's screen, at this size and in this place.</div>"
+            + "<div class=\"edRow\"><a class=\"edB\" href=\"#\" onclick=\"edShow('game'); return false;\">Show a game's screen</a></div>",
+            Ask("(function () { edB = function (words, does) { return '<a class=\"edB\" href=\"#\" onclick=\"' + does + '; return false;\">' + words + '</a>'; };"
+                + " return edWhatAHiddenHeadingSays('main'); }())"));
+        Assert.Equal(
+            "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, and this disc's one screen is its main menu:"
+            + " nothing changed here shows until that is unticked, in Artwork, music and extras.</div>",
+            Ask("edWhatAHiddenHeadingSays('all')"));
+        Assert.Equal(string.Empty, Ask("edWhatAHiddenHeadingSays('')"));
+    }
+
     [Fact]
     public void Ctrl_and_the_wheel_keep_sizing_a_chosen_heading_after_it_slips_out_from_under_the_pointer()
     {
