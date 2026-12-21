@@ -128,6 +128,13 @@ public sealed class DiscBuilder(
             return refused.Refusal;
         }
 
+        // Before anything is written: a game that has gone since it was
+        // added used to be found half way through the copying.
+        if (WhatHasGoneSinceItWasAdded.From(project, files) is Refusal gone)
+        {
+            return gone;
+        }
+
         PlannedBuild build = ((Outcome<PlannedBuild>.Ok)planned).Value;
         List<BuiltDisc> made = [];
 
