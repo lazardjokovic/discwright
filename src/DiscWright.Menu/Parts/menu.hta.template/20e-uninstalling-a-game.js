@@ -58,6 +58,20 @@ function uninstallIt() {
         !!uninstalling.how && aGameIsRunningFrom(uninstalling.how.folder)));
 }
 
+// Whether this game is running now, said in a box when it is: asked before
+// an add-on or an update is started saying nothing. press is what the
+// button pressed says.
+function aRunningGameIsLeftAlone(game, press) {
+    var where = whereTheGameIs(game.match || game.name);
+    var why = whyARunningGameIsLeftAlone(game.name, press, !!where && aGameIsRunningFrom(where.dir));
+
+    if (why) {
+        alert(why);
+    }
+
+    return !!why;
+}
+
 function hideTheUninstallPage() {
     uninstalling.asking = false;
     document.getElementById("whereChange").style.display = "";

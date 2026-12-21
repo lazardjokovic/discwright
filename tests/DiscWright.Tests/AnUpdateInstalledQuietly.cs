@@ -532,6 +532,28 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void An_update_is_not_started_on_a_game_that_is_running_and_the_menu_says_to_close_it()
+    {
+        string[] went = OnThePage(
+            ADisc(),
+            "var askedOf = [], runs = true;\n"
+            + "aGameIsRunningFrom = function (folder) { askedOf.push(folder); return runs; };\n"
+            + "showGame(0); runTheUpdate();\n"
+            + "out.push('jobs ' + jobs.length + ' windows ' + windows.length + ' | asked of ' + askedOf.join() + ' | ' + alerts.join(' / ') + ' | ' + now());\n"
+
+            // Closed, and pressed again: it starts, and nothing more is said.
+            + "runs = false; alerts = []; runTheUpdate();\n"
+            + "out.push('jobs ' + jobs.length + ' | alerts ' + alerts.length + ' | ' + now());\n");
+
+        Assert.Equal(
+            [
+                "jobs 0 windows 0 | asked of C:/G | Hollow Knight is running. Close it, then press Update again. | Play | 0 of 2 dead | no bar |",
+                "jobs 1 | alerts 0 | Play (dead) | 2 of 2 dead | 0% | Starting the update.",
+            ],
+            went);
+    }
+
+    [Fact]
     public void Uninstall_stays_where_it_is_drawn_dead_while_the_update_runs_and_answers_again_after()
     {
         string[] went = OnThePage(

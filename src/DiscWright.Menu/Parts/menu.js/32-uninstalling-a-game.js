@@ -138,6 +138,18 @@ function aGameIsRunningFrom(folder) {
     return somethingRunsOutOf(programs, folder);
 }
 
+// What is said in place of starting an add-on or an update on a game that
+// is running, or nothing when it is not. press is what the button pressed
+// says, which is what to press again.
+//
+// Uninstall asked this from the day a running game was seen to stop it.
+// An add-on and an update, run saying nothing, write into the same folder
+// and can put up no box of their own to say a file is in use, so the same
+// is asked before either is started.
+function whyARunningGameIsLeftAlone(name, press, running) {
+    return running ? name + " is running. Close it, then press " + press + " again." : "";
+}
+
 // The page before anything is uninstalled: what goes, and from where. The
 // shape every page that asks hands back. running is whether the game is
 // running now.
