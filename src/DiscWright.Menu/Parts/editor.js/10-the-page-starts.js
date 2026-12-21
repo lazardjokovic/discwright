@@ -22,6 +22,7 @@ var arranging = {
     size: 1,           // how big the menu is drawn: see theDeskAt
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
+    tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
 };
 
@@ -182,6 +183,13 @@ function startArranging() {
     document.onkeydown = edKey;
     document.onmousewheel = edWheel;
     document.onmousemove = null;
+
+    // The menu Try it opened goes when this page goes, and what the menu's
+    // own page does as it closes is still done.
+    window.onunload = function () {
+        edShutWhatWasTried();
+        theCopyGoesWithTheMenu();
+    };
     document.title = "Arranging the menu of " + DISC.game;
 
     // Only the small buttons this disc will show, as Try it shows them. See

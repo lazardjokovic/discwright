@@ -4724,6 +4724,46 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(string.Empty, Ask("edWhatAHiddenHeadingSays('')"));
     }
 
+    // xniwo, 20 December 2026: "'Try it' in the editor can be clicked
+    // multiple times and open several preview windows." Five presses were
+    // five menus on the test machine, and they outlived the page: closed by
+    // hand it left them open, each holding the folder the next page is
+    // written to while it played its tune, which is his "is in use" box.
+    [Fact]
+    public void Try_it_shuts_the_menu_it_opened_before_and_the_page_shuts_the_last_as_it_closes()
+    {
+        string asked = Ask(
+            "(function () { var log = [], opened = 0;"
+            + " edSave = function () { log.push('kept'); };"
+            + " theDisc = function () { return 'X:'; }; onTheDisc = function (disc, file) { return disc + '/' + file; };"
+            + " edAShell = function () { return { Exec: function (line) { var mine = ++opened; log.push('opened ' + mine + ' ' + line);"
+            + "   return { Status: 0, Terminate: function () { log.push('shut ' + mine); this.Status = 1; } }; } }; };"
+            + " edTryIt(); edTryIt();"
+            // Closed by hand since: nothing is left to shut.
+            + " arranging.tried.Status = 1; edTryIt();"
+            // The page closing, and closing once more.
+            + " edShutWhatWasTried(); edShutWhatWasTried();"
+            + " return log.join(' | '); }())");
+
+        Assert.Equal(
+            "kept | opened 1 mshta.exe \"X:/AUTORUN/menu.hta\" | kept | shut 1 | opened 2 mshta.exe \"X:/AUTORUN/menu.hta\""
+            + " | kept | opened 3 mshta.exe \"X:/AUTORUN/menu.hta\" | shut 3",
+            asked);
+
+        // A menu that will not be shut does not stop the next from opening.
+        Assert.Equal(
+            "opened | opened",
+            Ask("(function () { var log = [];"
+                + " edSave = function () { }; theDisc = function () { return 'X:'; }; onTheDisc = function (disc, file) { return disc + '/' + file; };"
+                + " edAShell = function () { return { Exec: function () { log.push('opened'); return { Status: 0, Terminate: function () { throw new Error('no'); } }; } }; };"
+                + " edTryIt(); edTryIt(); return log.join(' | '); }())"));
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // As the page closes, with what the menu's own page does then kept.
+        Assert.Contains("window.onunload = function () {\n        edShutWhatWasTried();\n        theCopyGoesWithTheMenu();\n    };", editor, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Ctrl_and_the_wheel_keep_sizing_a_chosen_heading_after_it_slips_out_from_under_the_pointer()
     {

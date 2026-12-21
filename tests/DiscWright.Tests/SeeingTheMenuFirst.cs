@@ -1130,6 +1130,49 @@ public class SeeingTheMenuFirst
         Assert.Contains("writing the menu to arrange", said.Headline, StringComparison.Ordinal);
     }
 
+    // xniwo, 20 December 2026, on 2.2.0, pressing Arrange the menu:
+    // "Something went wrong while writing the menu to arrange ... is in
+    // use: Access to the path ... is denied." Made to appear on the test
+    // machine word for word by holding a file in the folder the page is
+    // written to, which a menu left open from Try it does while it plays
+    // its tune. It read as a crash, and said it was worth reporting.
+    [Fact]
+    public void A_preview_s_folder_something_still_has_open_is_said_plainly_for_looking_and_for_arranging()
+    {
+        const string Folder = @"C:\Temp\DiscWright preview\ASTEROIDS-10337e9b";
+
+        MakeADisc screen = TheScreen(new AFolderSomethingHasOpen(Folder));
+        screen.Adding.Add(AGame("Hollow Knight"));
+
+        screen.Preview.PreviewTheMenu(Look);
+        Refusal looking = Assert.IsType<Refusal>(screen.Work.ItWentWrong);
+
+        string? page = screen.Preview.ArrangeTheMenu(Look);
+        Refusal arranging = Assert.IsType<Refusal>(screen.Work.ItWentWrong);
+
+        Assert.Equal(Refusals.AMenuFromBeforeIsStillOpen(Folder), looking, new SameWords());
+        Assert.Equal(Refusals.AMenuFromBeforeIsStillOpen(Folder), arranging, new SameWords());
+        Assert.Null(page);
+        Assert.Empty(screen.Preview.ThePreviews);
+
+        Assert.Equal("A menu opened before is still open", looking.Headline);
+        Assert.Contains(Folder, looking.Because, StringComparison.Ordinal);
+        Assert.Contains("Nothing has been changed", looking.Because, StringComparison.Ordinal);
+        Assert.DoesNotContain("worth reporting", looking.Because, StringComparison.Ordinal);
+        Assert.DoesNotContain("denied", looking.Because, StringComparison.Ordinal);
+    }
+
+    private sealed class AFolderSomethingHasOpen(string folder) : IShowTheMenu
+    {
+        public Outcome<IReadOnlyList<string>> Write(
+            DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+            throw new TheFolderIsInUse(folder, $"Access to the path '{folder}' is denied.", new System.IO.IOException());
+
+        public Outcome<IReadOnlyList<string>> WriteToArrange(
+            DiscProject project, Medium medium, Func<string, long> sizeOf, string into) =>
+            Write(project, medium, sizeOf, into);
+    }
+
     [Fact]
     public void Nothing_is_written_to_look_at_or_arrange_while_there_is_nothing_to_preview()
     {
