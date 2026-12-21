@@ -28,7 +28,24 @@ public sealed class OnePreviewAtATime(Func<string, Process?> open)
 
     /// <summary>The preview windows this program opened, through mshta as the disc does.</summary>
     public static OnePreviewAtATime WithMshta() =>
-        new(menu => Process.Start(new ProcessStartInfo("mshta.exe", $"\"{menu}\"") { UseShellExecute = false }));
+        new OnePreviewAtATime(menu => Process.Start(new ProcessStartInfo("mshta.exe", $"\"{menu}\"") { UseShellExecute = false }))
+            .GoingWhenTheProgramDoes(go => AppDomain.CurrentDomain.ProcessExit += (_, _) => go());
+
+    /// <summary>The same, with its windows closed when the program goes.</summary>
+    /// <param name="whenTheProgramGoes">Handed what closes them, to call as the program ends.</param>
+    /// <remarks>
+    /// xniwo, 20 December 2026: DiscWright closed with the page a menu is
+    /// arranged in still open. The page stayed, with nothing behind it to
+    /// keep what was arranged or to check a picture, saying that Artwork
+    /// "is opening" for ever. A preview stayed open the same way. They are
+    /// this program's windows, and have nothing to stay for.
+    /// </remarks>
+    public OnePreviewAtATime GoingWhenTheProgramDoes(Action<Action> whenTheProgramGoes)
+    {
+        whenTheProgramGoes(CloseTheLast);
+
+        return this;
+    }
 
     /// <summary>How many of the windows opened last are still open.</summary>
     public int StillOpen => _shown.Count(each => !HasGone(each));
