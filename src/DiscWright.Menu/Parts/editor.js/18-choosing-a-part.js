@@ -41,7 +41,7 @@ function edDrawChosen() {
 
     for (at = 0; at < handles.length; at++) {
         h = el("edH" + handles[at]);
-        show = edStretches(arranging.part);
+        show = edStretchesBy(arranging.part, handles[at]);
         h.style.display = show ? "block" : "none";
         h.style.left = (handles[at].indexOf("w") >= 0 ? -5 : handles[at].indexOf("e") >= 0 ? box.width - 6 : Math.round(box.width / 2) - 5) + "px";
         h.style.top = (handles[at].indexOf("n") >= 0 ? -5 : handles[at].indexOf("s") >= 0 ? box.height - 6 : Math.round(box.height / 2) - 5) + "px";

@@ -572,7 +572,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // Moved, stretched, and let go beside the list it is the list's own again.
         Assert.Contains("|| part === \"line\" || part === \"list\" || part === \"bar\" || !!edIconNamed(part);", editor, StringComparison.Ordinal);
-        Assert.Contains("return part === \"panel\" || part === \"list\" || part === \"bar\" || part.indexOf(\"picture\") === 0;", editor, StringComparison.Ordinal);
+        Assert.Contains("return part === \"panel\" || part === \"list\" || part === \"bar\" || part === \"line\" || part.indexOf(\"picture\") === 0;", editor, StringComparison.Ordinal);
         Assert.Contains("var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1, bar: 1 };", editor, StringComparison.Ordinal);
 
         // Judged by where the drag would have it: a bar wider than the list's own is stopped short of there by the menu's edge.
@@ -1461,6 +1461,68 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
+    public void Kept_showing_the_message_stays_whatever_is_chosen_and_goes_when_it_is_not()
+    {
+        // xniwo, discwright#98, 20 December 2026: "Choose to make the
+        // verification message show or hide in the editor instead of
+        // disappearing when you click away."
+        Assert.Equal(
+            "block block | none none",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var first; edKeepTheDesk = function () {}; edShowTheMessage(true); arranging.part = 'panel'; edShowTheLineWhileItIsChosen();"
+                + " first = things.stillWanted.style.display + ' ' + things.restoreBar.style.display;"
+                + " edShowTheMessage(false);"
+                + " return first + ' | ' + things.stillWanted.style.display + ' ' + things.restoreBar.style.display;"));
+
+        // A screen drawn under it, as the checks draw every one, puts the bar
+        // away: it comes back with the message. Seen on the test machine: a
+        // page opened with the message kept showing had no bar.
+        Assert.Equal(
+            "block block",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "edKeepTheDesk = function () {}; edShowTheMessage(true); arranging.part = 'panel'; things.restoreBar.style.display = 'none'; edShowTheLineWhileItIsChosen();"
+                + " return things.stillWanted.style.display + ' ' + things.restoreBar.style.display;"));
+
+        // Kept showing, it is there to be taken hold of like any other part.
+        Assert.Equal(
+            "line",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "edKeepTheDesk = function () {}; edShowTheMessage(true); arranging.part = ''; edShowTheLineWhileItIsChosen(); return edPartAt(600, 460);"));
+
+        // Offered beside the grid, with the way it is lit, and kept with it.
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains(
+            "html += \"<div class=\\\"edRow edSizes\\\"><label>Message</label>\" + edB(\"When chosen\", \"edShowTheMessage(false)\", !arranging.messageShown)\n"
+            + "        + edB(\"Always\", \"edShowTheMessage(true)\", arranging.messageShown) + \"</div>\";",
+            editor, StringComparison.Ordinal);
+        Assert.Contains("    arranging.messageShown = shown === true;\n    edShowTheLineWhileItIsChosen();\n    edDrawChosen();\n    edDrawTools();\n    edKeepTheDesk();", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_message_is_stretched_by_its_sides_and_keeps_its_width_when_moved()
+    {
+        Assert.Equal(
+            "true true true false false false",
+            Ask("edStretches('line') + ' ' + edStretchesBy('line', 'e') + ' ' + edStretchesBy('line', 'w') + ' ' + edStretchesBy('line', 'n')"
+                + " + ' ' + edStretchesBy('line', 'se') + ' ' + edStretchesBy('exit', 'e')"));
+
+        // Moved it keeps the width it had; stretched it takes the new one.
+        Assert.Equal(
+            "{left:300,top:100,width:240} {left:300,top:100,width:180}",
+            Ask("(function () { var a, b; DISC = { design: { line: { left: 1, top: 2, width: 240 } } }; edPut('line', { left: 300, top: 100, width: 5, height: 5 });"
+                + " a = shown(DISC.design.line); edPut('line', { left: 300, top: 100, width: 180, height: 5 }, true); b = shown(DISC.design.line); return a + ' ' + b; }())"));
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Stretched by a side, the height stays as it is and it is never
+        // narrower than a few words; the drag says it was a stretch.
+        Assert.Contains("? aBoxStretched(held.box, held.handle, dx, 0, LINE_NARROWEST, 8, false,", editor, StringComparison.Ordinal);
+        Assert.Contains("    edPut(part, box, !!held.handle);", editor, StringComparison.Ordinal);
+        Assert.Contains("        show = edStretchesBy(arranging.part, handles[at]);", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_message_is_dragged_out_typed_into_place_and_put_back()
     {
         Assert.Equal(
@@ -1474,7 +1536,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };", editor, StringComparison.Ordinal);
+        Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line && !stretched ? design.line.width : box.width };", editor, StringComparison.Ordinal);
         Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Under the buttons\", \"edDo(function (d) { d.line = null; d.lineIn = 'panel'; })\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"In its corner\", \"edDo(function (d) { d.line = null; d.lineIn = 'corner'; })\")", editor, StringComparison.Ordinal);
@@ -3148,7 +3210,8 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         Assert.Equal("true true", Ask("edMoves('list') + ' ' + edStretches('list')"));
 
-        // Only the panel, the list and a picture have a size to stretch.
+        // Only the panel, the list, a picture, the bar and the message's
+        // width have a size to stretch.
         Assert.Equal("true true false false false", Ask("edStretches('panel') + ' ' + edStretches('picture0') + ' ' + edStretches('heading') + ' ' + edStretches('actions') + ' ' + edStretches('exit')"));
 
         // Put: a box of four numbers, with nothing kept of where it was.

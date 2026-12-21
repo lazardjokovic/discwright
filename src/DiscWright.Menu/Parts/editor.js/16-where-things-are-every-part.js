@@ -161,6 +161,17 @@ function edMoves(part) {
 }
 
 function edStretches(part) {
-    return part === "panel" || part === "list" || part === "bar" || part.indexOf("picture") === 0;
+    return part === "panel" || part === "list" || part === "bar" || part === "line" || part.indexOf("picture") === 0;
 }
+
+// Which of a chosen part's squares stretch it: the disc's message only by
+// its sides, since it has a width and runs down as far as its words go.
+// xniwo, discwright#98, 20 December 2026: adjustable by the mouse like the
+// other parts.
+function edStretchesBy(part, handle) {
+    return edStretches(part) && (part !== "line" || handle === "e" || handle === "w");
+}
+
+// The narrowest the message is stretched to: a few words a line.
+var LINE_NARROWEST = 120;
 
