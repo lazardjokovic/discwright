@@ -221,9 +221,16 @@ public class TheQuestionsASetAsks
         MakeADisc screen = GamesThatDoNotShareADisc("Alan Wake", "Dead Space");
         Assert.StartsWith("These 2 games", screen.Preview.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
 
-        // A disc that holds both: one disc, one menu, nothing to ask about
-        // games, and two menus would be asked about as a set again.
+        // A disc that holds both, with a disc each still asked for: still a
+        // disc each, and still asked about as games.
         screen.Medium = new Medium("TEST", "a bigger test disc", (2L * 1024 * 1024) + 5000);
+
+        Assert.Equal("2 games, a disc each", screen.Plan.WhatItWillMake);
+        Assert.StartsWith("These 2 games", screen.Preview.WhatThePreviewAsks(2)!.Headline, StringComparison.Ordinal);
+
+        // Not asked for: one disc, one menu, nothing to ask about games, and
+        // two menus would be asked about as a set again.
+        screen.ADiscForEachGame = false;
 
         Assert.Equal("one disc", screen.Plan.WhatItWillMake);
         Assert.Equal(WhatAPreviewAsks.ForASetOf(2), screen.Preview.WhatThePreviewAsks(2));

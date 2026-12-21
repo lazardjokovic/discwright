@@ -1757,7 +1757,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             // Nothing was planned, because a disc with no name is refused
             // before the planning. The menu carries the name, so there is
             // nothing honest to show either.
-            Plan.NothingToSay(OnIt.Games.Count > 1 && Options.ADiscForEachGame);
+            Plan.NothingToSay(OnIt.Games.Count > 1);
             Told();
             return;
         }
@@ -1773,7 +1773,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // the destination is missing, so "one disc" and "there is
                 // nowhere to put it" are both true and both worth reading.
                 WhyNot = OutputFolder.Length == 0 ? Refusals.ThereIsNowhereToPutIt() : null;
-                Plan.Planned(planned, Options.CutFiles, OnIt.Games.Count > 1, Options.ADiscForEachGame);
+                Plan.Planned(planned, Options.CutFiles, OnIt.Games.Count > 1);
                 break;
 
             case Outcome<PlannedBuild>.No refused:

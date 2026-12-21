@@ -45,11 +45,15 @@ public static class WhatWouldBeMade
         long overhead = DiscOverhead.For(project, sizeOf);
 
         // Everything together first, because several games on one disc is the
-        // ordinary answer and the only one that needs no explaining.
+        // ordinary answer and the only one that needs no explaining. Unless a
+        // disc for each game was asked for: since that is offered for games
+        // that would share one disc (xniwo, discwright#98, 20 December 2026),
+        // asking for it gives each its own even then.
         PlanRequest all = RequestFor(project, project.Games, medium, overhead, sizeOf);
         Outcome<DiscLayout> together = DiscPlanner.Plan(all);
+        bool aDiscEach = project.Options.ADiscForEachGame && project.Games.Count > 1;
 
-        if (together is Outcome<DiscLayout>.Ok(DiscLayout shared) && shared.Discs.Count == 1)
+        if (!aDiscEach && together is Outcome<DiscLayout>.Ok(DiscLayout shared) && shared.Discs.Count == 1)
         {
             return new PlannedBuild([new PlannedOutput(project.Label, project.Games, shared, false, OnEveryDisc(all, shared))]);
         }
@@ -91,8 +95,9 @@ public static class WhatWouldBeMade
         // A disc each, each named after its own game, and none of them
         // numbered across games, because none of them continues another.
         List<PlannedOutput> outputs = [];
+        List<string> names = OneNameEach(project.Games);
 
-        foreach (GameFolder game in project.Games)
+        foreach ((GameFolder game, string name) in project.Games.Zip(names))
         {
             PlanRequest itsOwn = RequestFor(project, [game], medium, overhead, sizeOf);
             Outcome<DiscLayout> alone = DiscPlanner.Plan(itsOwn);
@@ -104,10 +109,49 @@ public static class WhatWouldBeMade
 
             DiscLayout layout = ((Outcome<DiscLayout>.Ok)alone).Value;
 
-            outputs.Add(new PlannedOutput(game.Name, [game], layout, true, OnEveryDisc(itsOwn, layout)));
+            outputs.Add(new PlannedOutput(name, [game], layout, true, OnEveryDisc(itsOwn, layout)));
         }
 
         return new PlannedBuild(outputs);
+    }
+
+    /// <summary>
+    /// A name for each game's own disc that no other game's disc has, as a
+    /// folder sees it. Two games of one name otherwise went into one folder,
+    /// the second over the first, while the build said every disc was ready:
+    /// found on the test machine on 21 December 2026 with two games both
+    /// called Duke Nukem. The second of a name gets "(2)" after it, or the
+    /// next number no game is already called.
+    /// </summary>
+    private static List<string> OneNameEach(IReadOnlyList<GameFolder> games)
+    {
+        static string AsAFolder(string name) => OnTheDisc.Tidied(name).ToUpperInvariant();
+
+        HashSet<string> taken = [.. games.Select(game => AsAFolder(game.Name))];
+        HashSet<string> given = [];
+        List<string> names = [];
+
+        foreach (GameFolder game in games)
+        {
+            string name = game.Name;
+
+            if (!given.Add(AsAFolder(name)))
+            {
+                int number = 2;
+
+                while (taken.Contains(AsAFolder($"{game.Name} ({number})")) || given.Contains(AsAFolder($"{game.Name} ({number})")))
+                {
+                    number++;
+                }
+
+                name = $"{game.Name} ({number})";
+                given.Add(AsAFolder(name));
+            }
+
+            names.Add(name);
+        }
+
+        return names;
     }
 
     /// <summary>

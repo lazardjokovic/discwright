@@ -243,12 +243,31 @@ public sealed class SeveralGamesOnOneSet : IDisposable
         Assert.False(one.Layout.EachGamesOwnIsPlaced);
         Assert.Equal(string.Empty, plan.WhereEachGameGoes);
 
-        // Asked for a disc each, they are still one disc: there is nothing
-        // to give each a disc for when one holds them.
+        // Asked for a disc each, each has one even though one disc holds
+        // them: xniwo, discwright#98, 20 December 2026, so every game can
+        // have the same look on a disc of its own.
         PlannedBuild asked = Planned(
             new DiscProject("TWO", [AGame("First", 400), AGame("Second", 400)], new DiscOptions(ADiscForEachGame: true)), room: 1000);
 
-        Assert.Equal("one disc", asked.InWords);
+        Assert.Equal("2 games, a disc each", asked.InWords);
+        Assert.Equal(["First", "Second"], asked.Outputs.Select(output => output.Label));
+    }
+
+    [Fact]
+    public void Two_games_of_one_name_given_a_disc_each_get_a_folder_each()
+    {
+        // Found on the test machine, 21 December 2026: two games both called
+        // Duke Nukem went into one folder, the second over the first, and the
+        // app said all four discs were ready.
+        PlannedBuild plan = Planned(
+            new DiscProject(
+                "FOUR",
+                [AGame("Duke Nukem", 400), AGame("duke nukem", 400), AGame("Duke Nukem (2)", 400), AGame("Doom", 400)],
+                new DiscOptions(ADiscForEachGame: true)),
+            room: 10000);
+
+        Assert.Equal(["Duke Nukem", "duke nukem (3)", "Duke Nukem (2)", "Doom"], plan.Outputs.Select(output => output.Label));
+        Assert.Equal(4, plan.Outputs.Select(output => OnTheDisc.Tidied(output.Label).ToUpperInvariant()).Distinct().Count());
     }
 
     [Fact]
