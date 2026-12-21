@@ -150,6 +150,31 @@ public sealed class KeepingOnlyTheImage : IDisposable
         Assert.Equal(("All 3 discs are ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
     }
 
+    // xniwo, 20 December 2026, on 2.2.0: "'Give each game a disc of it's
+    // own' opens the initial first game folder instead of base folder." Each
+    // disc is then inside a folder of its game, so the folder one above the
+    // first disc is the first game's and holds one disc of the two.
+    [Fact]
+    public async Task With_a_disc_for_each_game_the_folder_named_holds_them_all()
+    {
+        MakeADisc screen = TheScreen(new ARemover(), discs: 2, eachInAFolderOfItsGame: true);
+
+        await screen.Building.MakeIt();
+
+        Assert.Equal(("All 2 discs are ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
+    }
+
+    [Fact]
+    public async Task With_a_disc_for_each_game_and_only_the_images_kept_the_same_folder_is_named()
+    {
+        MakeADisc screen = TheScreen(new ARemover(), discs: 2, eachInAFolderOfItsGame: true);
+        screen.OnlyTheImage = true;
+
+        await screen.Building.MakeIt();
+
+        Assert.Equal(("All 2 disc images are ready in:", Out), screen.Building.WhatToSayOfWhatWasMade());
+    }
+
     [Fact]
     public async Task An_image_that_was_not_made_keeps_its_folder()
     {
@@ -348,7 +373,8 @@ public sealed class KeepingOnlyTheImage : IDisposable
         int discs = 1,
         int theImageFailsAt = 0,
         bool theBuildIsRefused = false,
-        List<string>? order = null)
+        List<string>? order = null,
+        bool eachInAFolderOfItsGame = false)
     {
         order ??= [];
 
@@ -359,7 +385,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         MakeADisc screen = new(new TheMachine(
             new NoEncoding(),
-            new ABuilderOfSoMany(discs, theBuildIsRefused),
+            new ABuilderOfSoMany(discs, theBuildIsRefused, eachInAFolderOfItsGame),
             new ImagesThatSayWhen(order, theImageFailsAt),
             new NoDrives(),
             new ABurnerThatDoesNothing(),
@@ -418,7 +444,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         }
     }
 
-    private sealed class ABuilderOfSoMany(int discs, bool refused) : IBuildDiscs
+    private sealed class ABuilderOfSoMany(int discs, bool refused, bool eachInAFolderOfItsGame = false) : IBuildDiscs
     {
         public Task<Outcome<BuiltDiscs>> Build(
             DiscProject project, Medium medium, string outputFolder,
@@ -431,7 +457,9 @@ public sealed class KeepingOnlyTheImage : IDisposable
                         project.Label,
                         number,
                         discs,
-                        Path.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"),
+                        eachInAFolderOfItsGame
+                            ? Path.Combine(outputFolder, $"Game {number}", "disc")
+                            : Path.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"),
                         1000))
                 ]));
     }

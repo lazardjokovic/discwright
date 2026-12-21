@@ -154,7 +154,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
         }
 
         string disc = made.Discs[0].Folder;
-        string beside = System.IO.Path.GetDirectoryName(disc) ?? disc;
+        string beside = TheFolderThatHoldsThemAll(made.Discs);
         bool one = made.Discs.Count == 1;
 
         if (!TheDiscFoldersWereKept)
@@ -165,6 +165,41 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
         return one
             ? ("The disc is ready in:", disc)
             : ($"All {made.Discs.Count} discs are ready in:", beside);
+    }
+
+    // The nearest folder every disc is somewhere inside. xniwo, 20 December
+    // 2026, with a disc for each game: the folder named and opened was the
+    // first game's, which holds one disc of however many were made. The
+    // folder one above the first disc is right for a set, whose discs sit
+    // side by side, and wrong when each disc is in a folder of its game.
+    private static string TheFolderThatHoldsThemAll(IReadOnlyList<BuiltDisc> discs)
+    {
+        string first = discs[0].Folder;
+        string holds = System.IO.Path.GetDirectoryName(first) ?? first;
+
+        foreach (BuiltDisc disc in discs)
+        {
+            while (!IsInside(disc.Folder, holds))
+            {
+                // Discs with no folder in common, on two drives say: the
+                // first one's own folder is the best there is to offer.
+                if (System.IO.Path.GetDirectoryName(holds) is not { Length: > 0 } above)
+                {
+                    return System.IO.Path.GetDirectoryName(first) ?? first;
+                }
+
+                holds = above;
+            }
+        }
+
+        return holds;
+    }
+
+    private static bool IsInside(string folder, string holds)
+    {
+        string under = holds.TrimEnd('\\', '/') + System.IO.Path.DirectorySeparatorChar;
+
+        return folder.StartsWith(under, StringComparison.OrdinalIgnoreCase);
     }
 
     // What stops the build that is running, or nothing while none is.
