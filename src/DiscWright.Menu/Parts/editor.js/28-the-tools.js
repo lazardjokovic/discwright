@@ -57,9 +57,11 @@ function edDrawTools() {
     }
 
     html += "<div class=\"edRow edSizes\"><label>Grid</label>" + edB("Off", "edGrid(0)", !(arranging.grid > 0))
-        + edB("On", "edGrid(" + GRID_EVERY + ")", arranging.grid > 0) + "</div>";
+        + edB("Points", "edGrid(" + GRID_EVERY + ", 'points')", arranging.grid > 0 && arranging.gridAs !== "squares")
+        + edB("Squares", "edGrid(" + GRID_EVERY + ", 'squares')", arranging.grid > 0 && arranging.gridAs === "squares") + "</div>";
 
     if (arranging.grid > 0) {
+        html += "<div class=\"edRow edSizes\"><label></label>" + edB("Fainter", "edGridFaint(" + !arranging.gridFaint + ")", arranging.gridFaint) + "</div>";
         html += "<div class=\"edNote\">Every " + arranging.grid + " pixels. A part dragged or stretched lands on it, unless an edge"
             + " or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>";
     }
@@ -328,8 +330,6 @@ function edDrawTools() {
     }
 
     html += "<h3>The whole menu</h3>";
-    html += "<div class=\"edRow\">" + edB("Undo", "edUndo()", false, arranging.undo.length === 0) + edB("Redo", "edRedo()", false, arranging.redo.length === 0)
-        + edB("Try it", "edTryIt()") + "</div>";
     html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + "</div>";
     html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
     html += "<div class=\"edRow\">" + edB("Artwork, music and extras...", "edOpenTheArtwork()") + "</div>";
@@ -340,6 +340,20 @@ function edDrawTools() {
     }
 
     el("edTools").innerHTML = inGroups(html);
+
+    if (el("edAlways")) {
+        el("edAlways").innerHTML = edUndoRedoAndTryIt();
+    }
+}
+
+// How tall the strip that holds Undo, Redo and Try it is, over the tools.
+var TOOLS_ALWAYS_HIGH = 44;
+
+// Undo, Redo and Try it, bigger than the other tools and always in view:
+// Try it in the colour of a part chosen, as the one that shows the menu.
+function edUndoRedoAndTryIt() {
+    return edB("Undo", "edUndo()", false, arranging.undo.length === 0) + edB("Redo", "edRedo()", false, arranging.redo.length === 0)
+        + "<a class=\"edB go\" href=\"#\" onclick=\"edTryIt(); return false;\">Try it</a>";
 }
 
 // What each small button is called in the tools.
@@ -371,7 +385,7 @@ function edTheFadedSaid() {
     }
 
     return (shown === 0 ? "<div class=\"edNote\">This disc has no small buttons, so its menu shows none.</div>" : "")
-        + "<div class=\"edRow\">" + edB("Show the ones this disc has not", "edShowTheOthers(" + !on + ")", on) + "</div>"
+        + "<div class=\"edRow\">" + edB("Show buttons this disc does not have", "edShowTheOthers(" + !on + ")", on) + "</div>"
         + "<div class=\"edNote\">Not on this disc, so " + (on ? "they are drawn faded, and Try it leaves them out. They are here only for placing the row for a disc that has them" : "they are not drawn here either, and the row is laid out without them, as Try it shows it") + ":<br>" + said.join("<br>") + "</div>";
 }
 
@@ -412,7 +426,7 @@ function edIconTools(design, which) {
 
     if (!which.ofTheWindow && edIsFaded(name)) {
         html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
-            + (edIsDrawn(which.id) ? "." : ": tick Show the ones this disc has not, under The small buttons, to see it while you do.") + "</div>";
+            + (edIsDrawn(which.id) ? "." : ": tick Show buttons this disc does not have, under The small buttons, to see it while you do.") + "</div>";
     }
 
     html += "<div class=\"edRow\"><label>Picture</label>" + edB(icon.picture ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'picture')")

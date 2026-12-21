@@ -21,6 +21,8 @@ var arranging = {
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
+    gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
+    gridFaint: false,  // the grid drawn fainter
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
     tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
@@ -82,7 +84,16 @@ function startArranging() {
         + ".edLine { position: absolute; background: #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); font-size: 1px; z-index: 60; }"
         + ".edWith { position: absolute; border: 1px solid #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); background: rgba(255, 74, 210, 0.1);"
         + " box-sizing: border-box; font-size: 1px; z-index: 59; }"
-        + "#edTools { position: absolute; left: 800px; top: 0; width: 280px; height: 600px; background: #2E333B; color: #D7DCE2;"
+        // Undo, Redo and Try it, in a strip over the tools that does not
+        // scroll with them. xniwo, discwright#98, 20 December 2026: they
+        // went out of view as the tools grew, and could be bigger.
+        + "#edAlways { position: absolute; left: 800px; top: 0; width: 280px; height: 44px; padding: 8px 0 0 14px; box-sizing: border-box;"
+        + " background: #262A31; border-bottom: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px;"
+        + " text-transform: none; letter-spacing: 0; white-space: nowrap; z-index: 60; }"
+        + "#edAlways .edB { padding: 4px 14px; font-size: 13px; font-weight: bold; margin-right: 6px; }"
+        + "#edAlways .edB.go { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
+        + "#edAlways .edB.go:hover { background: #FFE07A; }"
+        + "#edTools { position: absolute; left: 800px; top: 44px; width: 280px; height: 556px; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
         + "#edTools h2 { margin: 0; padding: 12px 14px 8px 14px; font-size: 13px; font-weight: bold; color: #FFFFFF; letter-spacing: 0; text-transform: none; }"
         // A group is a box with its heading on its top edge, the way a
@@ -173,6 +184,10 @@ function startArranging() {
     glass.ondblclick = edPressedTwice;
 
     tools = document.createElement("div");
+    tools.id = "edAlways";
+    document.body.appendChild(tools);
+
+    tools = document.createElement("div");
     tools.id = "edTools";
     document.body.appendChild(tools);
 
@@ -211,6 +226,8 @@ function startArranging() {
     edDrawTheOutside();
 
     if (kept.grid > 0) {
+        arranging.gridAs = kept.as;
+        arranging.gridFaint = kept.faint;
         edGrid(kept.grid);
     }
 
@@ -230,7 +247,11 @@ function edPlaceTheDesk(size) {
     stage.style.msTransformOrigin = "0 0";
     stage.style.msTransform = size === 1 ? "" : "scale(" + size + ")";
     tools.style.left = desk.toolsLeft + "px";
-    tools.style.height = desk.high + "px";
+    tools.style.height = (desk.high - TOOLS_ALWAYS_HIGH) + "px";
+
+    if (el("edAlways")) {
+        el("edAlways").style.left = desk.toolsLeft + "px";
+    }
     says.style.top = desk.saysTop + "px";
     says.style.width = desk.stageWide + "px";
 

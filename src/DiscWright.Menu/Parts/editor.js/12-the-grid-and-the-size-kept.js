@@ -1,21 +1,46 @@
 // The grid turned on, every so many pixels, or off with 0. It is how the
 // menu is arranged and not how it looks, so it is kept while arranging and
 // nothing of it goes into the design.
-function edGrid(every) {
+function edGrid(every, as) {
     arranging.grid = every;
+
+    if (as === "points" || as === "squares") {
+        arranging.gridAs = as;
+    }
+
     edDrawTheGrid();
     edDrawTools();
     edSay();
     edKeepTheDesk();
 }
 
-// The grid drawn as a point wherever two of its lines cross. Lines across
-// the whole menu every ten pixels hid the menu under them, and a point is
-// enough to see where a part will land. Each is a light pixel in a ring of
-// dark, which shows on a bright picture and a dark one alike. Drawn on the
-// menu's own pixels, so it is drawn bigger with the menu.
+// The grid drawn fainter, or as it comes.
+function edGridFaint(faint) {
+    arranging.gridFaint = faint === true;
+    edDrawTheGrid();
+    edDrawTools();
+    edKeepTheDesk();
+}
+
+// How strongly the grid is drawn: the dark and the light of it, each out of
+// 1. Points as they always were, and half that fainter. Squares are lines
+// right across the menu, so they start faint and go fainter still: at the
+// strength of a point, lines every ten pixels hid the menu under them.
+// xniwo, discwright#98, 20 December 2026: a square grid as well, and a grid
+// that can be made fainter.
+function theGridsInk(as, faint) {
+    var ink = as === "squares" ? { dark: 0.3, light: 0.35 } : { dark: 0.5, light: 0.9 };
+
+    return faint ? { dark: ink.dark / 2, light: ink.light / 2 } : ink;
+}
+
+// The grid drawn as a point wherever two of its lines cross, or as squares.
+// Each point is a light pixel in a ring of dark, and each line a light pixel
+// beside a dark one, which shows on a bright picture and a dark one alike.
+// Drawn on the menu's own pixels, so it is drawn bigger with the menu.
 function edDrawTheGrid() {
     var grid = el("edGrid"), pen = grid.getContext("2d"), every = arranging.grid, x, y;
+    var ink = theGridsInk(arranging.gridAs, arranging.gridFaint);
 
     pen.clearRect(0, 0, STAGE_WIDE, STAGE_HIGH);
     grid.style.display = every > 0 ? "block" : "none";
@@ -24,7 +49,31 @@ function edDrawTheGrid() {
         return;
     }
 
-    pen.fillStyle = "rgba(0, 0, 0, 0.5)";
+    if (arranging.gridAs === "squares") {
+        pen.fillStyle = "rgba(0, 0, 0, " + ink.dark + ")";
+
+        for (x = 0; x <= STAGE_WIDE; x += every) {
+            pen.fillRect(x + 1, 0, 1, STAGE_HIGH);
+        }
+
+        for (y = 0; y <= STAGE_HIGH; y += every) {
+            pen.fillRect(0, y + 1, STAGE_WIDE, 1);
+        }
+
+        pen.fillStyle = "rgba(255, 255, 255, " + ink.light + ")";
+
+        for (x = 0; x <= STAGE_WIDE; x += every) {
+            pen.fillRect(x, 0, 1, STAGE_HIGH);
+        }
+
+        for (y = 0; y <= STAGE_HIGH; y += every) {
+            pen.fillRect(0, y, STAGE_WIDE, 1);
+        }
+
+        return;
+    }
+
+    pen.fillStyle = "rgba(0, 0, 0, " + ink.dark + ")";
 
     for (x = 0; x <= STAGE_WIDE; x += every) {
         for (y = 0; y <= STAGE_HIGH; y += every) {
@@ -32,7 +81,7 @@ function edDrawTheGrid() {
         }
     }
 
-    pen.fillStyle = "rgba(255, 255, 255, 0.9)";
+    pen.fillStyle = "rgba(255, 255, 255, " + ink.light + ")";
 
     for (x = 0; x <= STAGE_WIDE; x += every) {
         for (y = 0; y <= STAGE_HIGH; y += every) {
@@ -62,10 +111,20 @@ function edResize(size) {
 // What the file says, as the size to draw the menu at and the grid: a size
 // only if it is one of those that fit now, since a screen can change, and a
 // grid only as a whole number of pixels the tools could have set. Anything
-// else, or nothing, is nothing kept.
+// else, or nothing, is nothing kept. After them, the words "squares" and
+// "faint" when the grid was drawn that way; a file without them, as every
+// one written before they were, is points as they always were.
 function theDeskKeptIn(text, sizes) {
     var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
-    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0 };
+    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false };
+
+    for (at = 2; at < said.length; at++) {
+        if (said[at] === "squares") {
+            kept.as = "squares";
+        } else if (said[at] === "faint") {
+            kept.faint = true;
+        }
+    }
 
     for (at = 0; at < (sizes || []).length; at++) {
         if (sizes[at] === size) {
@@ -80,9 +139,10 @@ function theDeskKeptIn(text, sizes) {
     return kept;
 }
 
-// What the file says, as written by edKeepTheDesk.
-function theDeskAsWritten(size, grid) {
-    return String(size) + " " + String(grid > 0 ? grid : 0);
+// What the file says, as written by edKeepTheDesk: the grid's look only
+// when it is not as it comes, so a file a page before it wrote reads alike.
+function theDeskAsWritten(size, grid, as, faint) {
+    return String(size) + " " + String(grid > 0 ? grid : 0) + (as === "squares" ? " squares" : "") + (faint === true ? " faint" : "");
 }
 
 // Where it is kept: DiscWright's own folder for this person.
@@ -130,7 +190,7 @@ function edKeepTheDesk() {
         }
 
         file = files.CreateTextFile(where, true);
-        file.Write(theDeskAsWritten(arranging.size, arranging.grid));
+        file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint));
         file.Close();
     } catch (cannotWrite) {
     }

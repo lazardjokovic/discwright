@@ -91,7 +91,7 @@ function edIsFaded(name) {
 // size of the row's box, and in where each of the others went. The owner
 // arranged The Witcher's with three where the disc had one and only Try it
 // said what it would really look like. Asked for: hidden, and shown faded
-// only when "Show the ones this disc has not" is on, for placing a row a kept
+// only when "Show buttons this disc does not have" is on, for placing a row a kept
 // look will carry to a disc that has more.
 function theSmallButtonsShownWhileArranging(disc, showTheOthers) {
     var shown = {}, at, icon;
@@ -129,7 +129,7 @@ function edShowTheSmallButtons() {
     }
 }
 
-// "Show the ones this disc has not", on or off. Not part of the design and
+// "Show buttons this disc does not have", on or off. Not part of the design and
 // not kept: it is how the page is looked at, not how the menu looks.
 function edShowTheOthers(on) {
     arranging.showTheOthers = on;

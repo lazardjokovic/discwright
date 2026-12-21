@@ -138,6 +138,16 @@ public sealed partial class TheToolsInGroups : IDisposable
     }
 
     [Fact]
+    public void The_tick_for_small_buttons_a_disc_lacks_says_so_plainly()
+    {
+        // xniwo, discwright#98, 20 December 2026: "Show the ones this disc has
+        // not" could say what it shows. Not "missing", which reads as a fault.
+        Assert.Contains("edB(\"Show buttons this disc does not have\", \"edShowTheOthers(\" + !on + \")\", on)", Editor, StringComparison.Ordinal);
+        Assert.Contains("tick Show buttons this disc does not have, under The small buttons", Editor, StringComparison.Ordinal);
+        Assert.DoesNotContain("Show the ones this disc has not", Editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void No_heading_is_written_without_words()
     {
         Assert.DoesNotContain("<h3>&nbsp;</h3>", Editor, StringComparison.Ordinal);
@@ -150,7 +160,13 @@ public sealed partial class TheToolsInGroups : IDisposable
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
         AssertInOrder(tools, "html += \"<h3>While arranging</h3>\";", "edShow('chooser')", "<label>Drawn at</label>", "<label>Grid</label>", "html += \"<h3>Its parts</h3>\";");
-        AssertInOrder(tools, "html += \"<h3>The whole menu</h3>\";", "edUndo()", "edRedo()", "edTryIt()", "edStartAgain()", "edKeepAsAFile('template')");
+        AssertInOrder(tools, "html += \"<h3>The whole menu</h3>\";", "edStartAgain()", "edKeepAsAFile('template')");
+
+        // Undo, Redo and Try it are not in a group: they are in the strip
+        // over the tools, which does not scroll with them.
+        Assert.DoesNotContain("edUndo()", tools, StringComparison.Ordinal);
+        AssertInOrder(Between(Editor, "function edUndoRedoAndTryIt()", "\n}\n"), "edUndo()", "edRedo()", "edTryIt()");
+        AssertInOrder(tools, "el(\"edTools\").innerHTML = inGroups(html);", "el(\"edAlways\").innerHTML = edUndoRedoAndTryIt();");
         Assert.Equal(1, Count(tools, "<h3>While arranging</h3>"));
         Assert.Equal(1, Count(tools, "<h3>The whole menu</h3>"));
     }

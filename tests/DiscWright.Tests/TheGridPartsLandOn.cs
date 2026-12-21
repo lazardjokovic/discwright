@@ -463,13 +463,20 @@ public sealed class TheGridPartsLandOn : IDisposable
     }
 
     [Fact]
-    public void The_tools_offer_it_off_and_on_under_the_sizes()
+    public void The_tools_offer_it_off_as_points_or_as_squares_under_the_sizes()
     {
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
         Assert.Contains(
             "    html += \"<div class=\\\"edRow edSizes\\\"><label>Grid</label>\" + edB(\"Off\", \"edGrid(0)\", !(arranging.grid > 0))\n"
-            + "        + edB(\"On\", \"edGrid(\" + GRID_EVERY + \")\", arranging.grid > 0) + \"</div>\";",
+            + "        + edB(\"Points\", \"edGrid(\" + GRID_EVERY + \", 'points')\", arranging.grid > 0 && arranging.gridAs !== \"squares\")\n"
+            + "        + edB(\"Squares\", \"edGrid(\" + GRID_EVERY + \", 'squares')\", arranging.grid > 0 && arranging.gridAs === \"squares\") + \"</div>\";",
+            tools,
+            StringComparison.Ordinal);
+
+        // Fainter, only while there is a grid to make fainter.
+        Assert.Contains(
+            "    if (arranging.grid > 0) {\n        html += \"<div class=\\\"edRow edSizes\\\"><label></label>\" + edB(\"Fainter\", \"edGridFaint(\" + !arranging.gridFaint + \")\", arranging.gridFaint) + \"</div>\";",
             tools,
             StringComparison.Ordinal);
 
@@ -538,11 +545,59 @@ public sealed class TheGridPartsLandOn : IDisposable
     [Fact]
     public void Turning_it_on_or_off_draws_it_the_tools_and_the_words_again()
     {
-        string body = Between(Editor, "function edGrid(every) {", "\n}\n");
+        string body = Between(Editor, "function edGrid(every, as) {", "\n}\n");
 
         Assert.Equal(
-            "function edGrid(every) {\n    arranging.grid = every;\n    edDrawTheGrid();\n    edDrawTools();\n    edSay();\n    edKeepTheDesk();",
+            "function edGrid(every, as) {\n    arranging.grid = every;\n\n    if (as === \"points\" || as === \"squares\") {\n        arranging.gridAs = as;\n    }\n\n"
+            + "    edDrawTheGrid();\n    edDrawTools();\n    edSay();\n    edKeepTheDesk();",
             body);
+
+        Assert.Equal(
+            "function edGridFaint(faint) {\n    arranging.gridFaint = faint === true;\n    edDrawTheGrid();\n    edDrawTools();\n    edKeepTheDesk();",
+            Between(Editor, "function edGridFaint(faint) {", "\n}\n"));
+    }
+
+    [Theory]
+    // Points as they always were, and squares fainter, since lines right
+    // across the menu at a point's strength hid it.
+    [InlineData("points", false, "0.5 0.9")]
+    [InlineData("squares", false, "0.3 0.35")]
+    // Fainter is half.
+    [InlineData("points", true, "0.25 0.45")]
+    [InlineData("squares", true, "0.15 0.175")]
+    // Anything else is points.
+    [InlineData("lines", false, "0.5 0.9")]
+    public void How_strongly_the_grid_is_drawn(string kind, bool faint, string darkAndLight)
+    {
+        Assert.Equal(darkAndLight, Ask($"(function () {{ var ink = theGridsInk('{kind}', {(faint ? "true" : "false")}); return ink.dark + ' ' + ink.light; }}())"));
+    }
+
+    [Fact]
+    public void As_squares_it_is_a_light_line_beside_a_dark_one_across_the_whole_menu_every_step()
+    {
+        string body = Between(Editor, "function edDrawTheGrid() {", "\n}\n");
+        string squares = Between(body, "if (arranging.gridAs === \"squares\") {", "        return;\n    }");
+
+        AssertInOrder(squares,
+            "pen.fillStyle = \"rgba(0, 0, 0, \" + ink.dark + \")\";",
+            "pen.fillRect(x + 1, 0, 1, STAGE_HIGH);",
+            "pen.fillRect(0, y + 1, STAGE_WIDE, 1);",
+            "pen.fillStyle = \"rgba(255, 255, 255, \" + ink.light + \")\";",
+            "pen.fillRect(x, 0, 1, STAGE_HIGH);",
+            "pen.fillRect(0, y, STAGE_WIDE, 1);");
+        Assert.Contains("var ink = theGridsInk(arranging.gridAs, arranging.gridFaint);", body, StringComparison.Ordinal);
+    }
+
+    private static void AssertInOrder(string text, params string[] each)
+    {
+        int from = 0;
+
+        foreach (string one in each)
+        {
+            int at = text.IndexOf(one, from, StringComparison.Ordinal);
+            Assert.True(at >= 0, $"`{one}` is not where it belongs, after what comes before it.");
+            from = at + one.Length;
+        }
     }
 
     [Fact]
@@ -558,15 +613,15 @@ public sealed class TheGridPartsLandOn : IDisposable
         Assert.True(cleared > 0 && shown > cleared && off > shown);
 
         // Every ring, and then every point, so no ring covers a point.
-        int dark = body.IndexOf("pen.fillStyle = \"rgba(0, 0, 0, 0.5)\";", StringComparison.Ordinal);
+        int dark = body.LastIndexOf("pen.fillStyle = \"rgba(0, 0, 0, \" + ink.dark + \")\";", StringComparison.Ordinal);
         int ring = body.IndexOf("pen.fillRect(x - 1, y - 1, 3, 3);", StringComparison.Ordinal);
-        int light = body.IndexOf("pen.fillStyle = \"rgba(255, 255, 255, 0.9)\";", StringComparison.Ordinal);
+        int light = body.LastIndexOf("pen.fillStyle = \"rgba(255, 255, 255, \" + ink.light + \")\";", StringComparison.Ordinal);
         int point = body.IndexOf("pen.fillRect(x, y, 1, 1);", StringComparison.Ordinal);
         Assert.True(dark > off && ring > dark && light > ring && point > light);
 
         // To the far edges, which are lines of the grid too.
-        Assert.Equal(2, body.Split("for (x = 0; x <= STAGE_WIDE; x += every) {").Length - 1);
-        Assert.Equal(2, body.Split("for (y = 0; y <= STAGE_HIGH; y += every) {").Length - 1);
+        Assert.Equal(4, body.Split("for (x = 0; x <= STAGE_WIDE; x += every) {").Length - 1);
+        Assert.Equal(4, body.Split("for (y = 0; y <= STAGE_HIGH; y += every) {").Length - 1);
     }
 
     [Fact]
