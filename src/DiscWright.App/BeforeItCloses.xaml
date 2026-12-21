@@ -1,0 +1,75 @@
+<!--
+    Asked when the window is closed with a disc on it that is kept nowhere as
+    it stands: save it and close, close and lose it, or stay.
+
+    A window of its own, because it has three answers and WorthAsking has
+    two, and because here closing the question must mean "stay", which is
+    neither of the two it would otherwise offer.
+-->
+<Window x:Class="DiscWright.App.BeforeItCloses"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="600"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Page}"
+        FontFamily="{StaticResource Face}"
+        AutomationProperties.AutomationId="BeforeItCloses">
+
+    <!-- Esc and the cross both mean Stay. -->
+    <Window.CommandBindings>
+        <CommandBinding Command="Close" Executed="ShutWithoutAnAnswer" />
+    </Window.CommandBindings>
+    <Window.InputBindings>
+        <KeyBinding Key="Escape" Command="Close" />
+    </Window.InputBindings>
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Style="{StaticResource Title}"
+                   FontSize="17"
+                   Text="{Binding Headline}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock Margin="0,8,0,0"
+                   Text="{Binding Because}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="Because" />
+
+        <Grid Margin="0,22,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Red and apart from the other two, because it is the one
+                 that throws the disc away. Enter is never this one. -->
+            <Button Grid.Column="0"
+                    Content="{Binding CloseWithoutSaving}"
+                    Style="{StaticResource Risky}"
+                    Click="Lose"
+                    AutomationProperties.AutomationId="CloseWithoutSaving" />
+
+            <Button x:Name="StayButton"
+                    Grid.Column="2"
+                    Content="{Binding Stay}"
+                    Style="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="StayHere"
+                    AutomationProperties.AutomationId="Stay" />
+
+            <Button x:Name="SaveButton"
+                    Grid.Column="3"
+                    Content="{Binding SaveAndClose}"
+                    Style="{StaticResource TheButton}"
+                    Click="Save"
+                    IsDefault="True"
+                    AutomationProperties.AutomationId="SaveAndClose" />
+        </Grid>
+    </StackPanel>
+</Window>

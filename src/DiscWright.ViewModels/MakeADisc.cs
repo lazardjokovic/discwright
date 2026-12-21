@@ -127,7 +127,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => NothingIsRunning && HasAnythingOnIt,
             AsAProject,
             () => Medium,
-            () => OutputFolder);
+            () => OutputFolder, () => Building!.Made is not null);
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
         Reopening = new WhatOpeningFound(OnIt, Work, machine.Reader, machine.Disk, machine.HowBigIs, TakeTheTicksAsTheAnswer, AGameArrived, TheDrivesSaid, Reconsider);
 
@@ -231,7 +231,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // Made just below, and never asked before a build, which
                 // needs a window that is open.
                 Burning!.ForgetHowTheLastBurnWent();
-                Saving.Forget();
+                Saving.ABuildBegan();
             },
             InTheDrives.LookAgainIfADiscMovedMeanwhile);
         Burning = new BurningADisc(
@@ -1696,7 +1696,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // The sentence about the last save was about the project this one
         // has just replaced.
-        Saving.Forget();
+        Saving.AProjectWasOpened();
         Saving.TellHowItWent();
 
         // What the file named that could not be brought back. The games that

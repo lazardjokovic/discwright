@@ -9,6 +9,12 @@
 # Moving a control to another file of the same window keeps its line. Renaming
 # one is a change to every script that finds it: search them before changing
 # a line here.
+BeforeItCloses.xaml: Because
+BeforeItCloses.xaml: BeforeItCloses
+BeforeItCloses.xaml: CloseWithoutSaving
+BeforeItCloses.xaml: Headline
+BeforeItCloses.xaml: SaveAndClose
+BeforeItCloses.xaml: Stay
 LookingThrough.xaml: Headline
 LookingThrough.xaml: HowFar
 LookingThrough.xaml: LookingThrough
