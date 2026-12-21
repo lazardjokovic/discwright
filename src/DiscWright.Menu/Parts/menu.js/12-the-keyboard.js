@@ -38,6 +38,23 @@ function whatAKeyDoes(keyCode) {
 // the disc, and the window's own minimise and close.
 var SMALL_BUTTONS_THE_KEYS_REACH = ["mute", "sums", "discManual", "discExtras", "openDisc", "tuck", "shut"];
 
+// Which button wears the ring: the one the pointer is on, and otherwise the
+// one the keys are on, once a key has been used. Neither, on a menu nobody
+// has touched, which looks as it always did.
+//
+// The pointer on a button moved the keys there and made their sound, and
+// drew nothing until a key had been used: a menu with sounds, worked by the
+// mouse alone, clicked from button to button with nothing to show which.
+// xniwo, discwright#98, 20 December 2026: "perhaps the border of any button
+// could appear when you hover over a menu option with the mouse".
+function whichButtonIsRinged(keysWereUsed, whereTheKeysAre, whatThePointerIsOn) {
+    if (whatThePointerIsOn) {
+        return whatThePointerIsOn;
+    }
+
+    return keysWereUsed && whereTheKeysAre ? whereTheKeysAre : null;
+}
+
 // Whether the keys can go to something on the page: a button of the list, or
 // one of the small buttons. Not the words inside a button, nor a link that
 // is only text.

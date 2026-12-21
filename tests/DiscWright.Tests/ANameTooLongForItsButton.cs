@@ -601,6 +601,25 @@ public sealed class ANameTooLongForItsButton : IDisposable
     }
 
     [Fact]
+    public void The_pointer_rings_the_button_it_is_on_and_takes_the_ring_off_when_it_leaves()
+    {
+        // Said first, before the keys follow and before the pointer is found
+        // to be off every button, so leaving is told as well as arriving.
+        string over = Between(Page, "function theMouseIsOver(element) {", "\n}\n");
+        int told = over.IndexOf("thePointerIsOn(element && element.tagName ? element : null);", StringComparison.Ordinal);
+
+        Assert.True(told >= 0, "The pointer's place is not told.");
+        Assert.True(told < over.IndexOf("if (!element || !element.tagName) {", StringComparison.Ordinal));
+
+        // Which one is menu.js's to say; the page only draws it.
+        string on = Between(Page, "function thePointerIsOn(button) {", "\n}\n");
+
+        Assert.Contains("var ringed = whichButtonIsRinged(keys.shown, keys.at, button);", on, StringComparison.Ordinal);
+        Assert.Contains("if (keys.at && keys.at !== ringed) {\n        keys.at.removeAttribute(\"data-keys\");\n    }", on, StringComparison.Ordinal);
+        Assert.Contains("if (ringed) {\n        ringed.setAttribute(\"data-keys\", \"here\");\n    }", on, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Back_on_the_button_the_keys_never_left_its_name_runs_again()
     {
         // Seen on the test machine: on a long name, off onto the page and

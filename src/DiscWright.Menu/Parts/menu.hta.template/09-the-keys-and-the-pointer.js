@@ -5,7 +5,7 @@
 // screen and drawing which one the keys are on.
 
 // Where the keys are, and whether that has been drawn yet. Not until a key is
-// used: to somebody with a mouse the menu looks exactly as it always did.
+// used, or the pointer is on a button: see thePointerIsOn.
 var keys = { at: null, shown: false };
 
 // The buttons on the screen showing, in the order the keys visit them: the
@@ -101,12 +101,31 @@ function theMouseMoved(x, y, element) {
     theMouseIsOver(element);
 }
 
+// The ring goes to the button the pointer is on, and off the one it left
+// unless a key has been used, when it stays where the keys are. Which one
+// is menu.js's to say (whichButtonIsRinged). Told only when the pointer
+// really moved, so a button drawn under a pointer standing still is not
+// ringed for it.
+function thePointerIsOn(button) {
+    var ringed = whichButtonIsRinged(keys.shown, keys.at, button);
+
+    if (keys.at && keys.at !== ringed) {
+        keys.at.removeAttribute("data-keys");
+    }
+
+    if (ringed) {
+        ringed.setAttribute("data-keys", "here");
+    }
+}
+
 // The mouse on a button moves the keys there too, so the arrows carry on
 // from wherever the pointer left them.
 function theMouseIsOver(element) {
     while (element && element.tagName && !theKeysReach(element.tagName, element.className, element.id)) {
         element = element.parentNode;
     }
+
+    thePointerIsOn(element && element.tagName ? element : null);
 
     // Off every button, a name that was running goes back where it was. The
     // keys stay where they were, for the arrows to carry on from.
