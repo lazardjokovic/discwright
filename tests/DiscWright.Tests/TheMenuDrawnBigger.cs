@@ -67,7 +67,11 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : 760;", page, StringComparison.Ordinal);
         Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : 480;", page, StringComparison.Ordinal);
-        Assert.Contains("#edTools { position: absolute; left: 800px; top: 0; width: 280px; height: 600px;", Editor, StringComparison.Ordinal);
+        // The tools under the strip that holds Undo, Redo and Try it, which
+        // together are as tall as the tools always were.
+        Assert.Contains("#edAlways { position: absolute; left: 800px; top: 0; width: 280px; height: 44px;", Editor, StringComparison.Ordinal);
+        Assert.Contains("#edTools { position: absolute; left: 800px; top: 44px; width: 280px; height: 556px;", Editor, StringComparison.Ordinal);
+        Assert.Equal("44", Ask("String(TOOLS_ALWAYS_HIGH)"));
         Assert.Contains("#edSays { position: absolute; left: 20px; top: 512px; width: 760px;", Editor, StringComparison.Ordinal);
     }
 
@@ -357,7 +361,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string place = Between(Editor, "function edPlaceTheDesk(size) {", "\n}\n");
 
         Assert.Contains("tools.style.left = desk.toolsLeft + \"px\";", place, StringComparison.Ordinal);
-        Assert.Contains("tools.style.height = desk.high + \"px\";", place, StringComparison.Ordinal);
+        Assert.Contains("tools.style.height = (desk.high - TOOLS_ALWAYS_HIGH) + \"px\";", place, StringComparison.Ordinal);
+        Assert.Contains("el(\"edAlways\").style.left = desk.toolsLeft + \"px\";", place, StringComparison.Ordinal);
         Assert.Contains("says.style.top = desk.saysTop + \"px\";", place, StringComparison.Ordinal);
         Assert.Contains("says.style.width = desk.stageWide + \"px\";", place, StringComparison.Ordinal);
     }
@@ -413,6 +418,30 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Equal(expected, Ask("(function () { var k = theDeskKeptIn(" + asked + "); return k.size + ' ' + k.grid; }())"));
     }
 
+    [Theory]
+    // A file every page before squares wrote: points, as they always were.
+    [InlineData("'1.5 10'", "points strong")]
+    [InlineData("'1.5 10 squares'", "squares strong")]
+    [InlineData("'1.5 10 faint'", "points faint")]
+    [InlineData("'1.5 10 squares faint'", "squares faint")]
+    [InlineData("'1.5 10 faint squares'", "squares faint")]
+    [InlineData("'1.5 10 lines bold'", "points strong")]
+    public void How_the_grid_was_drawn_comes_back_with_it(string asked, string expected)
+    {
+        // xniwo, discwright#98, 20 December 2026: a square grid as well, and
+        // one that can be made fainter. Kept like the grid itself.
+        Assert.Equal(expected, Ask("(function () { var k = theDeskKeptIn(" + asked + ", [1, 1.5]); return k.as + ' ' + (k.faint ? 'faint' : 'strong'); }())"));
+    }
+
+    [Fact]
+    public void How_the_grid_is_drawn_is_written_only_when_it_is_not_as_it_comes()
+    {
+        Assert.Equal(
+            "1.5 10|1.5 10 squares|1.5 10 faint|1.5 10 squares faint|1 0",
+            Ask("theDeskAsWritten(1.5, 10, 'points', false) + '|' + theDeskAsWritten(1.5, 10, 'squares', false) + '|' + theDeskAsWritten(1.5, 10, 'points', true)"
+                + " + '|' + theDeskAsWritten(1.5, 10, 'squares', true) + '|' + theDeskAsWritten(1, 0)"));
+    }
+
     [Fact]
     public void The_size_and_the_grid_are_written_as_they_are_read()
     {
@@ -428,12 +457,12 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         Assert.EndsWith("edKeepTheDesk();", resize, StringComparison.Ordinal);
         Assert.Contains("kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);", start, StringComparison.Ordinal);
-        Assert.Contains("if (kept.grid > 0) {\n        edGrid(kept.grid);\n    }", start, StringComparison.Ordinal);
+        Assert.Contains("if (kept.grid > 0) {\n        arranging.gridAs = kept.as;\n        arranging.gridFaint = kept.faint;\n        edGrid(kept.grid);\n    }", start, StringComparison.Ordinal);
         Assert.True(start.IndexOf("kept = theDeskKeptIn(", StringComparison.Ordinal) > start.IndexOf("arranging.sizes = theSizesThatFit(", StringComparison.Ordinal));
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid));", keep, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint));", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was
