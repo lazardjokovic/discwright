@@ -268,3 +268,72 @@ function aNameRunner(every, stopEvery, now, measure) {
     };
 }
 
+// The most lines a heading takes before it is cut. Found on the test machine
+// on 21 December 2026: a game named with 400 letters headed the menu of a
+// disc of one and filled the panel, and Install was pushed out of sight.
+var MOST_LINES_OF_A_HEADING = 3;
+
+// A heading kept to MOST_LINES_OF_A_HEADING lines: what does not fit is cut
+// and ends in an ellipsis, and the whole of it is said under the pointer.
+// The whole is kept on the heading too, so fitting it again after the
+// window changes starts from all of it. tallIs(heading) says how tall the
+// heading is drawn as it stands: the page's own offsetHeight, or a ruler of
+// cscript's. A heading not drawn at all, on a screen not shown, is tall 0
+// and left whole, to be fitted when it is shown.
+function keepAHeadingShort(heading, whole, tallIs) {
+    if (!heading) {
+        return;
+    }
+
+    whole = String(whole === null || whole === undefined ? "" : whole);
+    heading.setAttribute("data-whole", whole);
+    heading.title = "";
+    heading.innerText = "X";
+    var aLine = tallIs(heading);
+    heading.innerText = whole;
+
+    if (!(aLine > 0) || whole === "") {
+        return;
+    }
+
+    var most = aLine * MOST_LINES_OF_A_HEADING + aLine / 2;
+
+    if (tallIs(heading) <= most) {
+        return;
+    }
+
+    // As many letters as still fit, found by halving.
+    var ends = String.fromCharCode(8230);
+    var fits = 0;
+    var tooMany = whole.length;
+
+    while (tooMany - fits > 1) {
+        var trying = Math.floor((fits + tooMany) / 2);
+        heading.innerText = aHeadingCut(whole, trying) + ends;
+
+        if (tallIs(heading) <= most) {
+            fits = trying;
+        } else {
+            tooMany = trying;
+        }
+    }
+
+    heading.innerText = aHeadingCut(whole, fits) + ends;
+    heading.title = whole;
+}
+
+// The first so many letters of a heading, not through the middle of a
+// character written as a pair, and with no space left before the ellipsis.
+function aHeadingCut(whole, letters) {
+    var keep = letters;
+
+    if (keep > 0 && keep < whole.length) {
+        var last = whole.charCodeAt(keep - 1);
+
+        if (last >= 0xD800 && last <= 0xDBFF) {
+            keep = keep - 1;
+        }
+    }
+
+    return whole.substring(0, keep).replace(/\s+$/, "");
+}

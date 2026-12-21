@@ -53,6 +53,7 @@ function showWhereAGameGoes() {
 // Draws the page that asks where a game goes, for a game installed quietly
 // and for a folder of files alike: page is {headline, says, go, note, short}.
 function drawWhereAGameGoes(game, page) {
+    document.getElementById("whereName").setAttribute("data-whole", game.name);
     document.getElementById("whereName").innerText = game.name;
     document.getElementById("whereName").style.textTransform = howAGamesNameIsWritten(DISC.look);
     document.getElementById("whereHeadline").innerText = page.headline;
@@ -64,6 +65,7 @@ function drawWhereAGameGoes(game, page) {
     document.getElementById("gameScreen").style.display = "none";
     document.getElementById("stillWanted").style.display = "none";
     document.getElementById("whereScreen").style.display = "block";
+    keepTheHeadingsShort();
 
     fitTheWordsOf(document.getElementById("whereGo"));
     fitTheWordsOf(document.getElementById("whereChange"));

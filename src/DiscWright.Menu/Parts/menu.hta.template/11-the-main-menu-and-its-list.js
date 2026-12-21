@@ -7,8 +7,28 @@ function headTheMainMenu(id, otherwise, otherwiseIsAGamesName) {
     // A heading somebody typed as they typed it, and the name of a game as
     // a game's name is written when that is what heads the screen.
     heading.style.textTransform = howAHeadingIsWritten(DISC.look, otherwiseIsAGamesName);
-    heading.innerText = says;
     heading.style.display = says === "" ? "none" : "block";
+    keepAHeadingShort(heading, says, howTallItIsDrawn);
+}
+
+// How tall something is drawn, for keepAHeadingShort to measure a heading by.
+function howTallItIsDrawn(thing) {
+    return thing.offsetHeight;
+}
+
+// The headings on show fitted again, from the whole of what each says, for
+// a window or a screen that has changed since they were drawn.
+function keepTheHeadingsShort() {
+    var ids = ["discName", "gameName", "whereName"];
+
+    for (var i = 0; i < ids.length; i++) {
+        var heading = document.getElementById(ids[i]);
+        var whole = heading ? heading.getAttribute("data-whole") : null;
+
+        if (whole !== null) {
+            keepAHeadingShort(heading, whole, howTallItIsDrawn);
+        }
+    }
 }
 
 // The list of games, when there is more than one on the disc.
@@ -231,6 +251,8 @@ function forgetWhatAGameSaid() {
 }
 
 function fitThePanel() {
+    keepTheHeadingsShort();
+
     if (document.getElementById("gameScreen").style.display === "block") {
         fitTheAddOns();
     } else if (document.getElementById("chooserScreen").style.display === "block") {
