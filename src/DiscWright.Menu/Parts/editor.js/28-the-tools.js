@@ -313,8 +313,11 @@ function edDrawTools() {
             html += "<div class=\"edRow\">" + edNumber("Left", "picture.left", picture.left) + edNumber("Top", "picture.top", picture.top) + "</div>";
             html += "<div class=\"edRow\">" + edNumber("Width", "picture.width", picture.width) + edNumber("Height", "picture.height", picture.height) + "</div>";
             html += "<div class=\"edRow\">" + edNumber("Solid", "picture.opacity", picture.opacity || 100) + edNumber("Turned", "picture.turned", picture.turned || 0) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Turn left", "edTurnPicture(" + at + ", -90)") + edB("Turn right", "edTurnPicture(" + at + ", 90)")
-                + edB("Flip across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Flip down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
+            // Two rows of two. In one row the four were 295 pixels wide in
+            // tools with 263 to give, and a row does not wrap: Flip down
+            // showed a third of itself at every size the page is drawn at.
+            html += "<div class=\"edRow\">" + edB("Turn left", "edTurnPicture(" + at + ", -90)") + edB("Turn right", "edTurnPicture(" + at + ", 90)") + "</div>";
+            html += "<div class=\"edRow\">" + edB("Flip across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Flip down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
             html += "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>";
             html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
                 + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";

@@ -1599,6 +1599,14 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("edB(\"Turn left\", \"edTurnPicture(\" + at + \", -90)\") + edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Flip across\", \"edFlipPicture(\" + at + \", 'flipAcross')\", picture.flipAcross === true) + edB(\"Flip down\", \"edFlipPicture(\" + at + \", 'flipDown')\", picture.flipDown === true)", editor, StringComparison.Ordinal);
         Assert.Contains("design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;", editor, StringComparison.Ordinal);
+
+        // xniwo, 20 December 2026: "The flip buttons can be cut off when
+        // adding an image." Measured on the test machine: the four in one
+        // row are 295 pixels wide, the tools have 263 beside their scroll
+        // bar, and a row does not wrap, so Flip down showed 25 of its 71
+        // pixels at every size the page is drawn at. Two rows of two.
+        Assert.Contains("edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\") + \"</div>\";", editor, StringComparison.Ordinal);
+        Assert.Contains("html += \"<div class=\\\"edRow\\\">\" + edB(\"Flip across\",", editor, StringComparison.Ordinal);
         Assert.Contains("design.pictures[at][which] = design.pictures[at][which] !== true;\n            design.pictures[at].turned = aFlipTurnsItBack(design.pictures[at].turned);", editor, StringComparison.Ordinal);
 
         // And the box round a chosen picture is where the design has it, not
