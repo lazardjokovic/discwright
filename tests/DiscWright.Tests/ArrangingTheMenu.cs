@@ -2185,6 +2185,20 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("#shut.off { opacity: 0.45; }", rules, StringComparison.Ordinal);
         Assert.DoesNotContain("#shut:hover, #shut[data-keys] { background-image", rules, StringComparison.Ordinal);
 
+        // xniwo, 20 December 2026: "a button doesn't have a border if I
+        // replace it with a custom image, run the menu and then highlight
+        // it (eg for minimise or exit)". With no lit picture there was
+        // nothing at all to show which button the keys were on. It gets a
+        // ring over its picture, and one that is busy or dead does not,
+        // as a small button without a picture does not.
+        const string Ring = "#shut[data-keys], #shut:hover[data-keys], #shut.off[data-keys] { box-shadow: inset 0 0 0 2px; }";
+        const string NoRing = "#shut.busy[data-keys], #shut.dead[data-keys] { box-shadow: none; }";
+        Assert.Contains(Ring, rules, StringComparison.Ordinal);
+        Assert.True(rules.IndexOf(NoRing, StringComparison.Ordinal) > rules.IndexOf(Ring, StringComparison.Ordinal));
+
+        // One with a lit picture is shown by that picture, and has no ring.
+        Assert.DoesNotContain("#mute[data-keys], #mute:hover[data-keys]", rules, StringComparison.Ordinal);
+
         // One that only moved wears nothing new.
         Assert.DoesNotContain("#sums", rules, StringComparison.Ordinal);
 

@@ -168,6 +168,16 @@ function theRulesTheIconsWear(design) {
 
         if (icon.pictureLit) {
             rules += id + ":hover, " + id + "[data-keys] { background-image: url(\"" + asThePageAsksForAFile(icon.pictureLit) + "\"); }\n";
+        } else {
+            // With no lit picture nothing showed which button the keys were
+            // on: the page's ring was taken off with its edge. xniwo, 20
+            // December 2026, on a minimise and a cross of his own. A ring
+            // over the picture, in the colour the button's character has,
+            // which is what a shadow given no colour takes. Two wide, as
+            // one is lost on a picture. Not on a button that is busy or
+            // dead, as on a small button without a picture.
+            rules += id + "[data-keys], " + id + ":hover[data-keys], " + id + ".off[data-keys] { box-shadow: inset 0 0 0 2px; }\n";
+            rules += id + ".busy[data-keys], " + id + ".dead[data-keys] { box-shadow: none; }\n";
         }
 
         // Off, busy and dead come after lit, so the pointer over a button
