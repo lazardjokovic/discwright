@@ -273,6 +273,27 @@ public sealed class TheMenusKeys : IDisposable
         Assert.Equal(reached ? "yes" : "no", Ask($"theKeysReach('{tagName}', '{className}', '{id}') ? 'yes' : 'no'"));
     }
 
+    // xniwo, discwright#98, 20 December 2026: "Hovering with the mouse over a
+    // button seems slightly odd when someone adds sound effects and only the
+    // mouse is used. Perhaps the border of any button could appear when you
+    // hover over a menu option with the mouse." The pointer moved the keys
+    // and made their sound, and drew nothing until a key had been used.
+    [Theory]
+    // The pointer on a button rings it, whether or not a key was ever used.
+    [InlineData("false", "'play'", "'install'", "install")]
+    [InlineData("true", "'play'", "'install'", "install")]
+    [InlineData("false", "null", "'install'", "install")]
+    // Off every button: where the keys are, once a key has been used, and
+    // otherwise nothing, as a menu nobody has touched looks.
+    [InlineData("true", "'play'", "null", "play")]
+    [InlineData("false", "'play'", "null", "none")]
+    [InlineData("false", "null", "null", "none")]
+    public void The_button_under_the_pointer_is_ringed_and_else_the_one_the_keys_are_on_once_a_key_was_used(
+        string keysWereUsed, string whereTheKeysAre, string whatThePointerIsOn, string ringed)
+    {
+        Assert.Equal(ringed, Ask($"whichButtonIsRinged({keysWereUsed}, {whereTheKeysAre}, {whatThePointerIsOn}) || 'none'"));
+    }
+
     [Fact]
     public void The_small_buttons_come_after_the_list_with_minimise_and_close_last()
     {
