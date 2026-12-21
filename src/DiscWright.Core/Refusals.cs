@@ -436,6 +436,34 @@ public static class Refusals
             $"Something has {folder} open, most likely its menu, started from Start Here. Nothing has been "
                 + "changed. Close the menu and build again, or choose another folder to build into.");
 
+    /// <summary>
+    /// A game on the list is no longer in the folder it was added from.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, 20 December 2026, on 2.2.0: "Deleting a game folder ... after
+    /// adding it to DW and then clicking 'build it' will error." It did, as
+    /// "Something went wrong while building the discs", with Windows' own
+    /// "Could not find a part of the path", no game named, and the games
+    /// before it already copied into a disc folder left half made. Looked
+    /// for before anything is written, so the sentence can promise that.
+    /// </remarks>
+    public static Refusal AGameIsNotWhereItWasAddedFrom(string game, string folder) =>
+        new($"{game} is not where it was added from",
+            $"{folder} is not there any more. Nothing has been built. Put it back and build again, "
+                + "or take the game off the list and add it from where it is now.");
+
+    /// <summary>One file of a game on the list has gone since the game was added.</summary>
+    public static Refusal AFileOfAGameHasGone(string game, string file) =>
+        new($"A file of {game} is not where it was",
+            $"{file} is not there any more. Nothing has been built. Put it back and build again, "
+                + "or take the game off the list and add it again, which reads its files as they are now.");
+
+    /// <summary>An add-on's installer, or one of its parts, has gone since it was added.</summary>
+    public static Refusal AnAddOnHasGone(string game, string file) =>
+        new($"An add-on of {game} is not where it was",
+            $"{file} is not there any more. Nothing has been built. Put it back and build again, "
+                + "or take the add-on off the list.");
+
     public static Refusal SomethingNobodyExpected(string doing, string said) =>
         new($"Something went wrong while {doing}",
             "This one is not accounted for, which means it is worth reporting. Nothing has been lost that "

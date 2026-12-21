@@ -459,6 +459,59 @@ public sealed class BuildingADisc : IDisposable
         Assert.True(File.Exists(On(disc, @"02 - Two\setup_two.exe")));
     }
 
+    // xniwo, 20 December 2026, on 2.2.0: "Deleting a game folder ... after
+    // adding it to DW and then clicking 'build it' will error." On the test
+    // machine the box said "Something went wrong while building the discs
+    // ... Could not find a part of the path", named no game, and left a
+    // disc folder with the three games before it copied.
+    [Fact]
+    public async Task Says_which_game_has_gone_since_it_was_added_and_writes_nothing()
+    {
+        GameFolder gone = AGogDownload("Two", 500);
+        DiscProject project = Project(AGogDownload("One", 500), gone, AGogDownload("Three", 500));
+        Directory.Delete(gone.Path, recursive: true);
+
+        Refusal refused = await Refuse(project);
+
+        Assert.Equal("Two is not where it was added from", refused.Headline);
+        Assert.Contains(gone.Path, refused.Because, StringComparison.Ordinal);
+        Assert.Contains("Nothing has been built", refused.Because, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFileSystemEntries(_out));
+    }
+
+    [Fact]
+    public async Task Says_which_file_of_a_game_has_gone_since_it_was_added_and_writes_nothing()
+    {
+        GameFolder game = AGogDownload("Two", 500, parts: 2);
+        string part = Path.Combine(game.Path, "setup_two-2.bin");
+        File.Delete(part);
+
+        Refusal refused = await Refuse(Project(AGogDownload("One", 500), game));
+
+        Assert.Equal("A file of Two is not where it was", refused.Headline);
+        Assert.Contains(part, refused.Because, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFileSystemEntries(_out));
+    }
+
+    [Fact]
+    public async Task Says_which_add_on_has_gone_since_it_was_added_and_writes_nothing()
+    {
+        GameFolder game = AGogDownload("Hollow Knight", 500);
+        string dlc = APatch("setup_hollow_knight_dlc.exe", 200);
+        string part = APatch("setup_hollow_knight_dlc-1.bin", 300);
+        DiscProject project = Project(game) with { AddOns = [new AddOn(0, dlc, AddOn.NameFor(dlc), 200, [new AddOnPart(part, 300)])] };
+
+        File.Delete(part);
+        Refusal aPart = await Refuse(project);
+        File.Delete(dlc);
+        Refusal all = await Refuse(project);
+
+        Assert.Equal("An add-on of Hollow Knight is not where it was", aPart.Headline);
+        Assert.Contains(part, aPart.Because, StringComparison.Ordinal);
+        Assert.Contains(dlc, all.Because, StringComparison.Ordinal);
+        Assert.Empty(Directory.GetFileSystemEntries(_out));
+    }
+
     [Fact]
     public async Task Names_a_compilation_after_the_disc_and_not_after_one_game()
     {
