@@ -85,6 +85,66 @@ public sealed class AGifWrittenAgain : IDisposable
             System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames.Count;
     }
 
+    /// <summary>A GIF of so many pictures, each one colour all over and different from the last.</summary>
+    private string AGifOf(int pictures, int wide, int high, string name)
+    {
+        var encoder = new System.Windows.Media.Imaging.GifBitmapEncoder();
+
+        for (int at = 0; at < pictures; at++)
+        {
+            byte[] pixels = new byte[wide * high * 4];
+
+            for (int pixel = 0; pixel < pixels.Length; pixel += 4)
+            {
+                pixels[pixel] = (byte)(at * 37);
+                pixels[pixel + 1] = (byte)(at * 91);
+                pixels[pixel + 2] = (byte)(at * 53);
+                pixels[pixel + 3] = 255;
+            }
+
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(
+                System.Windows.Media.Imaging.BitmapSource.Create(
+                    wide, high, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, pixels, wide * 4)));
+        }
+
+        string path = Path.Combine(_folder, name);
+
+        using (FileStream file = File.Create(path))
+        {
+            encoder.Save(file);
+        }
+
+        return path;
+    }
+
+    // xniwo, discwright#98, 20 December 2026: a long strip of text added as
+    // a GIF skipped most of itself, because a hundred pictures were kept
+    // whatever their size. A small picture keeps as many as the memory a
+    // hundred the size of the menu take.
+    [Fact]
+    public void A_small_gif_keeps_more_than_a_hundred_pictures()
+    {
+        string small = AGifOf(300, 40, 20, "small.gif");
+
+        Assert.Equal(300, PicturesOf(Again(small, "small-again.gif")));
+    }
+
+    [Fact]
+    public void A_small_gif_longer_than_was_ever_measured_keeps_the_most_measured()
+    {
+        string long_ = AGifOf(900, 8, 8, "long.gif");
+
+        Assert.Equal(800, PicturesOf(Again(long_, "long-again.gif")));
+    }
+
+    [Fact]
+    public void A_gif_the_size_of_the_menu_keeps_about_what_it_always_did()
+    {
+        string big = AGifOf(120, 760, 480, "big.gif");
+
+        Assert.Equal(107, PicturesOf(Again(big, "big-again.gif")));
+    }
+
     [Fact]
     public void Every_picture_is_written_again_at_its_own_time_and_it_goes_round_as_often()
     {

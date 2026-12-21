@@ -30,12 +30,64 @@ namespace DiscWright.Core;
 /// </remarks>
 public static class MovingBackground
 {
-    /// <summary>The most pictures a moving background keeps.</summary>
+    /// <summary>
+    /// The most pictures a moving background keeps, and the fewest any
+    /// animation is cut to.
+    /// </summary>
     /// <remarks>
     /// Each one is held whole in memory by the menu's engine once loaded,
     /// 760 by 480 at four bytes a pixel, so a hundred is about 140 MB.
     /// </remarks>
     public const int MostPictures = 100;
+
+    /// <summary>
+    /// The memory the pictures of one animation may take in the menu's
+    /// engine: what a hundred the size of the menu take, and a little.
+    /// </summary>
+    public const long MostMemory = 150L * 1024 * 1024;
+
+    /// <summary>The most pictures any animation keeps, however small they are.</summary>
+    /// <remarks>
+    /// The most that was measured: at eight hundred the engine still kept
+    /// time. More than that nobody has seen it do.
+    /// </remarks>
+    public const int MostPicturesOfAnySize = 800;
+
+    /// <summary>
+    /// The most pictures an animation of this size keeps: as many as fit in
+    /// <see cref="MostMemory"/>, never fewer than <see cref="MostPictures"/>
+    /// and never more than <see cref="MostPicturesOfAnySize"/>.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, discwright#98, 20 December 2026: a long strip of text added to
+    /// a menu as a GIF "seems to skip most of it". A hundred pictures were
+    /// kept of its 3,150, a number reckoned for a picture the size of the
+    /// menu, and a strip is a twelfth of that.
+    /// </para>
+    /// <para>
+    /// Measured on 21 December 2026 in the menu's engine, a GIF of 50 to 800
+    /// pictures at 760 by 60, 300 by 300 and 760 by 480: it holds four bytes
+    /// for every pixel of every picture, 0.18, 0.35 and 1.41 MB a picture,
+    /// on top of about 40 MB for the page. So the limit is on the memory,
+    /// and a small picture keeps more for the same.
+    /// </para>
+    /// <para>
+    /// Never fewer than a hundred, so a picture bigger than the menu keeps
+    /// what it kept before this rule: nothing that worked is made worse.
+    /// </para>
+    /// </remarks>
+    public static int MostPicturesOf(int wide, int high)
+    {
+        if (wide <= 0 || high <= 0)
+        {
+            return MostPictures;
+        }
+
+        long fit = MostMemory / ((long)wide * high * 4);
+
+        return (int)Math.Clamp(fit, MostPictures, MostPicturesOfAnySize);
+    }
 
     /// <summary>
     /// The most a moving background may take on the disc, which is also what
@@ -57,7 +109,13 @@ public static class MovingBackground
     /// The pictures to keep from an animation whose pictures show for these
     /// times, in milliseconds, or none when it does not move.
     /// </summary>
-    public static IReadOnlyList<KeptPicture> Keeping(IReadOnlyList<int> milliseconds)
+    public static IReadOnlyList<KeptPicture> Keeping(IReadOnlyList<int> milliseconds) =>
+        Keeping(milliseconds, MostPictures);
+
+    /// <summary>
+    /// The pictures to keep, no more than so many: see <see cref="MostPicturesOf"/>.
+    /// </summary>
+    public static IReadOnlyList<KeptPicture> Keeping(IReadOnlyList<int> milliseconds, int most)
     {
         if (milliseconds.Count < 2)
         {
@@ -65,7 +123,7 @@ public static class MovingBackground
         }
 
         int[] times = [.. milliseconds.Select(time => time <= 10 ? WhenItSaysNothing : time)];
-        int keep = Math.Min(times.Length, MostPictures);
+        int keep = Math.Min(times.Length, Math.Max(2, most));
         List<KeptPicture> kept = [];
 
         for (int at = 0; at < keep; at++)
