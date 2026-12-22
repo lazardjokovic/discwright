@@ -124,6 +124,13 @@ function theRulesTheButtonsWear(design, ink) {
     rules += ".btn { height: " + buttons.height + "px; line-height: " + buttons.height + "px; margin-bottom: "
         + buttons.gap + "px; text-align: " + buttons.align + "; " + pad + " }\n";
 
+    // Pushed in while it is pressed, a pixel across and two down, whatever
+    // it wears. One that cannot be pressed stays where it is.
+    if (buttons.pushed) {
+        rules += ".btn:active { -ms-transform: translate(1px, 2px); transform: translate(1px, 2px); }\n";
+        rules += ".btn.dead:active { -ms-transform: none; transform: none; }\n";
+    }
+
     if (buttons.picture) {
         rules += ".btn, .btn.next, .btn.dead { background: url(\"" + asThePageAsksForAFile(buttons.picture) + "\") no-repeat center center;"
             + " background-size: 100% 100%; border: 0 none; box-shadow: none; }\n";

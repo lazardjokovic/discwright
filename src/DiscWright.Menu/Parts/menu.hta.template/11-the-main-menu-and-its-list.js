@@ -35,9 +35,16 @@ function keepTheHeadingsShort() {
 function showChooser() {
     forgetWhatAGameSaid();
 
+    var cameFromAGame = document.getElementById("gameScreen").style.display === "block";
+
     document.getElementById("gameScreen").style.display = "none";
     document.getElementById("chooserScreen").style.display = "block";
     headTheMainMenu("discName", DISC.game);
+
+    // Faded in from a game's screen, when the design asked.
+    if (cameFromAGame && DESIGNED) {
+        fadeTheScreenIn("chooserScreen");
+    }
 
     var rows = "";
 

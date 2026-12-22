@@ -16,8 +16,15 @@ function showGame(index) {
     // idea what it is for, which is how it came to do nothing at all.
     showing = index;
 
+    var cameFromTheList = document.getElementById("chooserScreen").style.display === "block";
+
     document.getElementById("chooserScreen").style.display = "none";
     document.getElementById("gameScreen").style.display = "block";
+
+    // Faded in from the main menu, when the design asked.
+    if (cameFromTheList && DESIGNED) {
+        fadeTheScreenIn("gameScreen");
+    }
     // Headed with the game, unless this screen is the whole of the menu,
     // which it is on a disc of one, and then with what was asked for.
     if (DISC.games.length < 2) {

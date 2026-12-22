@@ -4006,7 +4006,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("shown(theDesignOf({}, false))"));
 
         Assert.Equal(
-            "{border:design/1.png,shaped:true,rounded:0,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
+            "{border:design/1.png,shaped:true,rounded:0,fade:false,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,progress:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
@@ -5588,7 +5588,7 @@ public sealed class ArrangingTheMenu : IDisposable
         MenuDesign design = new(
             Panel: new DesignPanel(20, 30, 300, 400, "#223344", 70),
             HeadingAlign: DesignAlign.Center,
-            Buttons: new DesignButtons(40, 5, DesignAlign.Right, null, null, "#112233", 50, "#445566", "#ff8800", "#00ff66", 3),
+            Buttons: new DesignButtons(40, 5, DesignAlign.Right, null, null, "#112233", 50, "#445566", "#ff8800", "#00ff66", 3, true),
             Corner: new DesignCorner(12, 14, true),
             WindowButtons: new DesignPlace(600, 8),
             Icons: new DesignIcons(Sound: new DesignIcon(Size: 30, Place: new DesignPlace(40, 50))),
@@ -5603,7 +5603,8 @@ public sealed class ArrangingTheMenu : IDisposable
             Bar: new DesignBar(290, 100, 260, 10, "#101010", "#808080", true),
             LineIn: MenuDesign.LineUnderTheButtons,
             Progress: new DesignProgress("#ff0000", "#00ff00", 8, true),
-            Rounded: 16);
+            Rounded: 16,
+            Fade: true);
 
         string page = File.ReadAllText(Path.Combine(await ADiscWith(design, noFrame: true), "AUTORUN", "menu.hta"));
         string line = page.Split('\n').Single(each => each.StartsWith("    design: ", StringComparison.Ordinal)).Trim().TrimEnd(',');
@@ -5620,6 +5621,130 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("words:#FF8800", written, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("lit:#00FF66", written, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("litWidth:3", written, StringComparison.Ordinal);
+        Assert.Contains("pushed:true", written, StringComparison.Ordinal);
+        Assert.Contains("fade:true", written, StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------ the screens faded, the buttons pushed
+    // xniwo, discwright#98, 20 December 2026: "A visual selection effect for
+    // when you go back and fourth between menu screens ... eg a simple fade",
+    // and "a separate visual effect option even for buttons".
+
+    [Theory]
+    [InlineData("{ fade: true }", "true false")]
+    [InlineData("{ fade: 'yes', buttons: { pushed: 1 } }", "false false")]
+    [InlineData("{ buttons: { pushed: true } }", "false true")]
+    public void The_page_takes_the_fade_and_the_push_only_when_they_are_said_as_true(string design, string taken)
+    {
+        Assert.Equal(taken, Ask("(function () { var d = theDesignOf({ design: " + design + " }, false); return d.fade + ' ' + (d.buttons ? d.buttons.pushed : false); }())"));
+    }
+
+    [Theory]
+    [InlineData(0, 250, "0")]
+    [InlineData(-5, 250, "0")]
+    [InlineData(125, 250, "0.5")]
+    [InlineData(249, 250, "0.996")]
+    [InlineData(250, 250, "1")]
+    [InlineData(400, 250, "1")]
+    [InlineData(10, 0, "1")]
+    public void A_fading_screen_is_seen_from_none_to_all_of_it(int since, int lasting, string seen)
+    {
+        Assert.Equal(seen, Ask($"String(howMuchOfAFadingScreenIsSeen({since}, {lasting}))"));
+    }
+
+    [Fact]
+    public void A_fade_lasts_a_quarter_of_a_second_drawn_every_25_milliseconds()
+    {
+        Assert.Equal("250 25", Ask("A_SCREEN_FADES_FOR + ' ' + A_FADE_IS_DRAWN_EVERY"));
+    }
+
+    private const string AFadeStoodInFor =
+        "(function () { var out = [], screens = { a: { style: {} }, b: { style: {} } }, ticks = 0, cleared = 0;"
+        + " document = { getElementById: function (id) { return screens[id] || null; } };"
+        + " window = { setInterval: function (f, every) { ticks++; return 100 + ticks; }, clearInterval: function () { cleared++; } };"
+        + " %THEN% return out.join(' '); }())";
+
+    [Theory]
+    // Asked, on the disc: the screen starts unseen and is drawn every 25 ms.
+    [InlineData("DESIGN = { fade: true }; ARRANGING = false; fadeTheScreenIn('a'); out.push(screens.a.style.opacity, fading.timer, ticks);", "0 101 1")]
+    // Not asked: nothing.
+    [InlineData("DESIGN = { fade: false }; ARRANGING = false; fadeTheScreenIn('a'); out.push('[' + screens.a.style.opacity + ']', fading.timer, ticks);", "[undefined] 0 0")]
+    // While arranging, the screens change at once, as the arranging page has them.
+    [InlineData("DESIGN = { fade: true }; ARRANGING = true; fadeTheScreenIn('a'); out.push('[' + screens.a.style.opacity + ']', ticks);", "[undefined] 0")]
+    // A second fade before the first is over stops it and leaves its screen seen.
+    [InlineData("DESIGN = { fade: true }; ARRANGING = false; fadeTheScreenIn('a'); fadeTheScreenIn('b'); out.push('[' + screens.a.style.opacity + ']', screens.b.style.opacity, cleared, fading.timer);", "[] 0 1 102")]
+    public void A_screen_is_faded_in_only_on_a_disc_whose_design_asked(string then, string said)
+    {
+        Assert.Equal(said, Ask(AFadeStoodInFor.Replace("%THEN%", then, StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public void Each_screen_fades_in_only_when_it_takes_the_others_place()
+    {
+        string template = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains(
+            "    var cameFromAGame = document.getElementById(\"gameScreen\").style.display === \"block\";\n\n    document.getElementById(\"gameScreen\").style.display = \"none\";",
+            template, StringComparison.Ordinal);
+        Assert.Contains("    if (cameFromAGame && DESIGNED) {\n        fadeTheScreenIn(\"chooserScreen\");\n    }", template, StringComparison.Ordinal);
+        Assert.Contains(
+            "    var cameFromTheList = document.getElementById(\"chooserScreen\").style.display === \"block\";\n\n    document.getElementById(\"chooserScreen\").style.display = \"none\";",
+            template, StringComparison.Ordinal);
+        Assert.Contains("    if (cameFromTheList && DESIGNED) {\n        fadeTheScreenIn(\"gameScreen\");\n    }", template, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{ buttons: { pushed: true } }", true)]
+    [InlineData("{ buttons: { pushed: true, picture: 'design/1.png' } }", true)]
+    [InlineData("{ buttons: { height: 40 } }", false)]
+    public void Buttons_asked_to_are_pushed_in_while_pressed_whatever_they_wear_and_a_dead_one_is_not(string design, bool pushed)
+    {
+        string rules = Ask("theRulesTheButtonsWear(theDesignOf({ design: " + design + " }, false), '')");
+
+        Assert.Equal(pushed, rules.Contains(".btn:active { -ms-transform: translate(1px, 2px); transform: translate(1px, 2px); }", StringComparison.Ordinal));
+        Assert.Equal(pushed, rules.Contains(".btn.dead:active { -ms-transform: none; transform: none; }", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Both_are_kept_in_the_design_only_when_asked_and_say_the_newer_format()
+    {
+        Assert.Equal("{format:2,fade:true,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { fade: true } }, true))))"));
+        Assert.StartsWith("{format:2,buttons:", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { buttons: { pushed: true } } }, true))))"), StringComparison.Ordinal);
+        Assert.StartsWith("{format:1,buttons:", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { buttons: { height: 40 } } }, true))))"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_panels_tools_offer_at_once_and_fade()
+    {
+        Assert.Equal(
+            "false true false",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ panel: { left: 10, top: 10, width: 200, height: 300 } }",
+                "var out = []; arranging.part = 'panel'; edDrawTools(); out.push(DISC.design.fade === true);"
+                + " pressTheButton('Fade'); out.push(DISC.design.fade); pressTheButton('At once'); out.push(DISC.design.fade); return out.join(' ');"));
+    }
+
+    [Fact]
+    public void The_buttons_tools_offer_still_and_pushed_in()
+    {
+        Assert.Equal(
+            "false true false",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ buttons: { height: 40 } }",
+                "var out = []; arranging.part = 'buttons'; edDrawTools(); out.push(DISC.design.buttons.pushed === true);"
+                + " pressTheButton('Pushed in'); out.push(DISC.design.buttons.pushed); pressTheButton('Still'); out.push(DISC.design.buttons.pushed); return out.join(' ');"));
+    }
+
+    [Fact]
+    public void The_fade_goes_with_the_panel_kept_as_a_part_and_comes_back_with_it()
+    {
+        Assert.Equal(
+            "{format:2,kind:panel,fade:true}",
+            Ask("shown(whatAFileSays(aPartToKeep({ fade: true }, 'panel').text))"));
+
+        Assert.Equal(
+            "true",
+            Ask("String(aDesignWithAPart({}, whatAFileSays('{\"format\": 2, \"kind\": \"panel\", \"fade\": true}'), 'C:\\\\parts').design.fade)"));
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

@@ -35,10 +35,12 @@ public sealed record DesignPanel(
 /// <param name="Words">The colour of the games' words, or nothing for the look's own.</param>
 /// <param name="Lit">The colour of the ring a lit button wears, or nothing for the heading's.</param>
 /// <param name="LitWidth">How thick that ring is, inside the edge, from one pixel to <see cref="DesignButtons.LitWidest"/>.</param>
+/// <param name="Pushed">Whether a button looks pushed in while it is pressed.</param>
 /// <remarks>
 /// The last three are xniwo's, discwright#98, 20 December 2026: the games'
 /// words in a colour apart from their box, a colour for the highlighted one,
-/// and how thick its border is.
+/// and how thick its border is. Pushed is theirs too: "There could be a
+/// separate visual effect option even for buttons".
 /// </remarks>
 public sealed record DesignButtons(
     int Height = 38,
@@ -51,7 +53,8 @@ public sealed record DesignButtons(
     string? Edge = "#27353b",
     string? Words = null,
     string? Lit = null,
-    int LitWidth = 1)
+    int LitWidth = 1,
+    bool Pushed = false)
 {
     /// <summary>The thickest ring a lit button wears, as the page's LIT_WIDEST.</summary>
     public const int LitWidest = 4;
@@ -274,6 +277,12 @@ public sealed record DesignPicture(
 /// discwright#98, 20 December 2026: "Rounded corner options for a menu when
 /// there is no border frame added". The page's rounded.
 /// </param>
+/// <param name="Fade">
+/// Whether the main menu and a game's screen fade in when one gives way to
+/// the other. xniwo, discwright#98, 20 December 2026: "A visual selection
+/// effect for when you go back and fourth between menu screens ... eg a
+/// simple fade". The page's fade.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -295,7 +304,8 @@ public sealed record MenuDesign(
     DesignBar? Bar = null,
     string? LineIn = null,
     DesignProgress? Progress = null,
-    int Rounded = 0)
+    int Rounded = 0,
+    bool Fade = false)
 {
     /// <summary>The roundest the corners are cut, the page's ROUNDED_MOST.</summary>
     public const int RoundedMost = 40;
@@ -357,7 +367,7 @@ public sealed record MenuDesign(
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        Line is not null || ListOfAGame is not null || Bar is not null || Rounded > 0 || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
+        Line is not null || ListOfAGame is not null || Bar is not null || Rounded > 0 || Fade || Buttons is { Pushed: true } || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
 
     private static bool CameAfterTheFirst(DesignPicture picture) =>
         picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
@@ -411,6 +421,7 @@ public sealed record MenuDesign(
         && List == other.List
         && HeadingSize == other.HeadingSize
         && Rounded == other.Rounded
+        && Fade == other.Fade
         && WordsOrNone.Count == other.WordsOrNone.Count
         && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
@@ -548,7 +559,8 @@ public sealed record MenuDesign(
                 Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353b",
                 SolidColour.Tidied(Buttons.Words),
                 SolidColour.Tidied(Buttons.Lit),
-                Math.Clamp(Buttons.LitWidth, 1, DesignButtons.LitWidest));
+                Math.Clamp(Buttons.LitWidth, 1, DesignButtons.LitWidest),
+                Buttons.Pushed);
 
         List<DesignPicture> pictures = [];
 
@@ -614,7 +626,8 @@ public sealed record MenuDesign(
             TidiedProgress(),
 
             // Square for a window cut to its border, which has its corners from it.
-            Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost));
+            Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost),
+            Fade);
     }
 
     /// <summary>The install bar in colours of six figures, no thinner or thicker than may be.</summary>
@@ -817,7 +830,8 @@ public sealed record MenuDesign(
                 !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null,
                 Text(b, "words"),
                 Text(b, "lit"),
-                Whole(b, "litWidth", 1))
+                Whole(b, "litWidth", 1),
+                Yes(b, "pushed"))
             : null;
 
         DesignCorner? corner = Part(root, "corner") is JsonElement c
@@ -888,7 +902,8 @@ public sealed record MenuDesign(
                     Text(fills, "fill") ?? DesignProgress.FillsIn, Text(fills, "track") ?? DesignProgress.RunsIn,
                     Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
                 : null,
-            Whole(root, "rounded", 0)).Tidied().OrNothingWhenPlain();
+            Whole(root, "rounded", 0),
+            Yes(root, "fade")).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -940,6 +955,11 @@ public sealed record MenuDesign(
         if (Rounded > 0)
         {
             writing.WriteNumber("rounded", Rounded);
+        }
+
+        if (Fade)
+        {
+            writing.WriteBoolean("fade", true);
         }
 
         if (Panel is not null)
@@ -1004,6 +1024,11 @@ public sealed record MenuDesign(
             if (Buttons.LitWidth != 1)
             {
                 writing.WriteNumber("litWidth", Buttons.LitWidth);
+            }
+
+            if (Buttons.Pushed)
+            {
+                writing.WriteBoolean("pushed", true);
             }
 
             writing.WriteEndObject();

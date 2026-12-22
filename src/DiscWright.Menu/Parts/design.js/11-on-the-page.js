@@ -291,3 +291,55 @@ function takeTheShapeOfTheBorder() {
     WAITING_TO_BE_DRAWN = true;
 }
 
+// ------------------------------------------------- a screen faded in
+
+// How long a screen takes to fade in, and how often it is drawn meanwhile.
+// A quarter of a second: long enough to be seen, short enough that nobody
+// waits for it. The page is IE9's, which has no transitions of its own.
+var A_SCREEN_FADES_FOR = 250;
+var A_FADE_IS_DRAWN_EVERY = 25;
+
+// How much of a screen is seen so many milliseconds into its fade: none at
+// the start, all of it once the fade is over, and never more or less.
+function howMuchOfAFadingScreenIsSeen(since, lasting) {
+    if (!(lasting > 0) || !(since < lasting)) {
+        return 1;
+    }
+
+    return since > 0 ? since / lasting : 0;
+}
+
+// The fade going on, so that another stops it rather than both drawing.
+var fading = { timer: 0, screen: null };
+
+// The screen just shown faded in, on a disc whose design asked. xniwo,
+// discwright#98, 20 December 2026: "A visual selection effect for when you
+// go back and fourth between menu screens ... eg a simple fade". Only when
+// one screen gives way to the other: the first screen of all is shown once
+// the window is, and fading it then would be fading an empty window.
+function fadeTheScreenIn(id) {
+    var screen = document.getElementById(id), began = new Date().getTime();
+
+    if (fading.timer) {
+        window.clearInterval(fading.timer);
+        fading.screen.style.opacity = "";
+        fading.timer = 0;
+    }
+
+    if (!screen || !DESIGN || DESIGN.fade !== true || ARRANGING) {
+        return;
+    }
+
+    fading.screen = screen;
+    screen.style.opacity = "0";
+    fading.timer = window.setInterval(function () {
+        var seen = howMuchOfAFadingScreenIsSeen(new Date().getTime() - began, A_SCREEN_FADES_FOR);
+
+        screen.style.opacity = seen >= 1 ? "" : String(seen);
+
+        if (seen >= 1) {
+            window.clearInterval(fading.timer);
+            fading.timer = 0;
+        }
+    }, A_FADE_IS_DRAWN_EVERY);
+}
