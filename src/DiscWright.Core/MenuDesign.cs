@@ -209,6 +209,12 @@ public sealed record DesignProgress(
 /// <param name="Turned">How far it is turned, in degrees clockwise.</param>
 /// <param name="FlipAcross">Whether its left and right are changed over.</param>
 /// <param name="FlipDown">Whether its top and bottom are.</param>
+/// <param name="OnTop">
+/// Whether it is drawn over everything, the panel, the border and the
+/// buttons, rather than over the background and under the rest. xniwo,
+/// discwright#98, 20 December 2026: "A way to keep the editor 'added image'
+/// on top". The pointer goes through it to what is under it.
+/// </param>
 /// <remarks>
 /// The last four since xniwo asked, 12 December 2026, for a picture to be
 /// turned, flipped and made see-through. Each is written only when it is
@@ -216,7 +222,7 @@ public sealed record DesignProgress(
 /// </remarks>
 public sealed record DesignPicture(
     string File, int Left, int Top, int Width, int Height,
-    int Opacity = 100, int Turned = 0, bool FlipAcross = false, bool FlipDown = false);
+    int Opacity = 100, int Turned = 0, bool FlipAcross = false, bool FlipDown = false, bool OnTop = false);
 
 /// <summary>
 /// Where the parts of a menu sit and what they wear, when somebody arranged
@@ -370,7 +376,7 @@ public sealed record MenuDesign(
         Line is not null || ListOfAGame is not null || Bar is not null || Rounded > 0 || Fade || Buttons is { Pushed: true } || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
 
     private static bool CameAfterTheFirst(DesignPicture picture) =>
-        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
+        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown || picture.OnTop
             || picture.Left < 0 || picture.Top < 0
             || picture.Left + picture.Width > StageWidth || picture.Top + picture.Height > StageHeight;
 
@@ -587,7 +593,8 @@ public sealed record MenuDesign(
                     Math.Clamp(picture.Opacity, 5, 100),
                     ((Math.Clamp(picture.Turned, -36000, 36000) % 360) + 360) % 360,
                     picture.FlipAcross,
-                    picture.FlipDown));
+                    picture.FlipDown,
+                    picture.OnTop));
             }
         }
 
@@ -852,7 +859,7 @@ public sealed record MenuDesign(
                 {
                     pictures.Add(new DesignPicture(
                         file, Whole(each, "left", 0), Whole(each, "top", 0), Whole(each, "width", 100), Whole(each, "height", 100),
-                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown")));
+                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown"), Yes(each, "onTop")));
                 }
             }
         }
@@ -1082,6 +1089,11 @@ public sealed record MenuDesign(
                 if (picture.FlipDown)
                 {
                     writing.WriteBoolean("flipDown", true);
+                }
+
+                if (picture.OnTop)
+                {
+                    writing.WriteBoolean("onTop", true);
                 }
 
                 writing.WriteEndObject();

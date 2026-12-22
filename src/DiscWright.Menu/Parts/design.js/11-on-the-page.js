@@ -78,6 +78,8 @@ function wearTheDesign() {
     var panel = document.getElementById("panel");
     var border = document.getElementById("border");
     var held = document.getElementById("pictures");
+    var heldOnTop = document.getElementById("picturesOnTop") || held;
+    var drawn = [];
     var rules = document.getElementById("designRules");
     var sits, at, picture, shown;
 
@@ -144,19 +146,27 @@ function wearTheDesign() {
     // The pictures placed about it. Each keeps its element from one drawing
     // to the next, and is asked for again only when it is another picture:
     // made anew on every move of a drag, a picture flickered as it went.
-    while (held.children.length > (DESIGN ? DESIGN.pictures.length : 0)) {
-        held.removeChild(held.lastChild);
+    // A picture on top is drawn in a layer of its own over everything else,
+    // the rest under the border and the panel, each in the order the design
+    // has them. Moved between the two when it changes over, never made anew.
+    keepThePicturesOf(held, drawn);
+
+    if (heldOnTop !== held) {
+        keepThePicturesOf(heldOnTop, drawn);
     }
 
     for (at = 0; DESIGN && at < DESIGN.pictures.length; at++) {
-        picture = held.children[at];
+        picture = drawn[at];
 
         if (!picture) {
             picture = document.createElement("img");
-            held.appendChild(picture);
         }
 
         picture.id = "picture" + at;
+
+        if (picture.parentNode !== (DESIGN.pictures[at].onTop === true ? heldOnTop : held)) {
+            (DESIGN.pictures[at].onTop === true ? heldOnTop : held).appendChild(picture);
+        }
 
         shown = asThePageAsksForAFile(DESIGN.pictures[at].file);
 
@@ -178,6 +188,12 @@ function wearTheDesign() {
         picture.style.opacity = DESIGN.pictures[at].opacity ? String(DESIGN.pictures[at].opacity / 100) : "";
         picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);
         picture.style.transform = howAPictureIsTurned(DESIGN.pictures[at]);
+    }
+
+    thePicturesInTheirOrder(held);
+
+    if (heldOnTop !== held) {
+        thePicturesInTheirOrder(heldOnTop);
     }
 
     try {
@@ -342,4 +358,85 @@ function fadeTheScreenIn(id) {
             fading.timer = 0;
         }
     }, A_FADE_IS_DRAWN_EVERY);
+}
+
+// The pictures a layer holds, kept by the place in the design their name
+// says, and those the design no longer has taken away. A picture keeps its
+// element from one drawing to the next: made anew on every move of a drag,
+// it flickered as it went.
+function keepThePicturesOf(held, drawn) {
+    var at, picture, place;
+
+    for (at = held.children.length - 1; at >= 0; at--) {
+        picture = held.children[at];
+        place = Number(String(picture.id).replace(/^picture/, ""));
+
+        if (DESIGN && place >= 0 && place < DESIGN.pictures.length && !drawn[place]) {
+            drawn[place] = picture;
+        } else {
+            held.removeChild(picture);
+        }
+    }
+}
+
+// The pictures of a layer in the order the design has them, put back in it
+// when one came over from the other layer behind one that comes after it.
+function thePicturesInTheirOrder(held) {
+    var at, place, last = -1, inOrder = true, pictures = [];
+
+    for (at = 0; at < held.children.length; at++) {
+        place = Number(String(held.children[at].id).replace(/^picture/, ""));
+        inOrder = inOrder && place > last;
+        last = place;
+        pictures[place] = held.children[at];
+    }
+
+    for (at = 0; !inOrder && at < pictures.length; at++) {
+        if (pictures[at]) {
+            held.appendChild(pictures[at]);
+        }
+    }
+}
+
+// ------------------------------------------- the pointer through a picture on top
+
+// What the pointer is really over: through a picture drawn on top of the
+// menu to whatever is under it, so that a button under a picture is still a
+// button. The menu's page is IE9's, where a picture cannot be told to let
+// the pointer through (pointer-events is for drawings there, not pages), so
+// the layer is taken off the page for a moment and the page asked again. Not
+// made unseen: each picture says it is seen, and a child that says so is
+// seen inside a parent that is not, which on the test machine left the
+// pointer on the picture. x and y are where in the window, as the page's
+// event says them.
+function throughAPictureOnTop(element, x, y) {
+    var over = document.getElementById("picturesOnTop"), under;
+
+    if (!element || !over || element.parentNode !== over || !document.elementFromPoint) {
+        return element;
+    }
+
+    over.style.display = "none";
+    under = document.elementFromPoint(x, y);
+    over.style.display = "";
+
+    return under || element;
+}
+
+// A press on a picture on top is a press on what is under it. Not while the
+// menu is arranged, where a press on a picture chooses the picture.
+function aPressGoesThroughAPictureOnTop() {
+    var e = window.event, under;
+
+    if (ARRANGING || !e) {
+        return true;
+    }
+
+    under = throughAPictureOnTop(e.srcElement, e.clientX, e.clientY);
+
+    if (under && under !== e.srcElement && under.click) {
+        under.click();
+    }
+
+    return false;
 }

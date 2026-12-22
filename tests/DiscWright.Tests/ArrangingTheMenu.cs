@@ -5747,6 +5747,135 @@ public sealed class ArrangingTheMenu : IDisposable
             Ask("String(aDesignWithAPart({}, whatAFileSays('{\"format\": 2, \"kind\": \"panel\", \"fade\": true}'), 'C:\\\\parts').design.fade)"));
     }
 
+    // ------------------------------------------------------ a picture on top
+    // xniwo, discwright#98, 20 December 2026: "A way to keep the editor
+    // 'added image' on top".
+
+    [Theory]
+    [InlineData("true", "true")]
+    [InlineData("'yes'", "undefined")]
+    [InlineData("false", "undefined")]
+    public void The_page_takes_on_top_only_when_it_is_said_as_true(string said, string taken)
+    {
+        Assert.Equal(taken, Ask("String(theDesignOf({ design: { pictures: [{ file: 'design/1.png', left: 1, top: 2, width: 30, height: 40, onTop: " + said + " }] } }, false).pictures[0].onTop)"));
+    }
+
+    private const string TwoLayers =
+        "function aLayer(name) { var l = { name: name, children: [], moved: 0 };"
+        + " l.appendChild = function (c) { if (c.parentNode) { c.parentNode.removeChild(c); } l.children.push(c); c.parentNode = l; l.moved++; };"
+        + " l.removeChild = function (c) { var i; for (i = 0; i < l.children.length; i++) { if (l.children[i] === c) { l.children.splice(i, 1); } } c.parentNode = null; };"
+        + " return l; }\n"
+        + "function ids(l) { var s = [], i; for (i = 0; i < l.children.length; i++) { s.push(l.children[i].id); } return s.join(','); }\n";
+
+    [Fact]
+    public void A_layer_keeps_the_pictures_the_design_still_has_by_their_place_and_lets_the_rest_go()
+    {
+        Assert.Equal(
+            "picture0,picture1 | kept 0 1",
+            Ask("(function () { " + TwoLayers.Replace("\n", " ", StringComparison.Ordinal)
+                + " var l = aLayer('a'), drawn = []; l.appendChild({ id: 'picture0' }); l.appendChild({ id: 'picture2' }); l.appendChild({ id: 'picture1' });"
+                + " DESIGN = { pictures: [{}, {}] }; keepThePicturesOf(l, drawn);"
+                + " return ids(l) + ' | kept ' + drawn[0].id.replace('picture', '') + ' ' + drawn[1].id.replace('picture', ''); }())"));
+    }
+
+    [Fact]
+    public void A_layer_is_put_back_in_the_designs_order_only_when_it_is_out_of_it()
+    {
+        Assert.Equal(
+            "picture0,picture2 moved 2 | picture0,picture2 moved 0",
+            Ask("(function () { " + TwoLayers.Replace("\n", " ", StringComparison.Ordinal)
+                + " var l = aLayer('a'), m = aLayer('b'); l.appendChild({ id: 'picture2' }); l.appendChild({ id: 'picture0' }); l.moved = 0;"
+                + " thePicturesInTheirOrder(l); m.appendChild({ id: 'picture0' }); m.appendChild({ id: 'picture2' }); m.moved = 0; thePicturesInTheirOrder(m);"
+                + " return ids(l) + ' moved ' + l.moved + ' | ' + ids(m) + ' moved ' + m.moved; }())"));
+    }
+
+    private const string APageWithAPictureOnTop =
+        "var over = { style: {} }, img = { parentNode: over, style: { visibility: 'visible' } }, under = { clicked: 0, click: function () { under.clicked++; } }, other = { parentNode: {} }, seen = [];"
+        + " document = { getElementById: function (id) { return id === 'picturesOnTop' ? over : null; },"
+        + " elementFromPoint: function (x, y) { seen.push((over.style.display === 'none' || (img.style.visibility !== 'visible' && over.style.visibility === 'hidden') ? 'gone' : 'there') + '@' + x + ',' + y); return under; } };";
+
+    [Fact]
+    public void The_pointer_goes_through_a_picture_on_top_to_what_is_under_it_and_nothing_else_changes()
+    {
+        Assert.Equal(
+            "under | gone@40,50 | back again [] | another element is itself | nothing is nothing",
+            Ask("(function () { " + APageWithAPictureOnTop
+                + " var found = throughAPictureOnTop(img, 40, 50);"
+                + " return (found === under ? 'under' : 'not') + ' | ' + seen.join(' ') + ' | back again [' + over.style.display + ']'"
+                + " + ' | another element is ' + (throughAPictureOnTop(other, 1, 1) === other ? 'itself' : 'changed')"
+                + " + ' | nothing is ' + (throughAPictureOnTop(null, 1, 1) === null ? 'nothing' : 'something'); }())"));
+    }
+
+    [Theory]
+    [InlineData(false, "false clicked 1")]
+    [InlineData(true, "true clicked 0")]
+    public void A_press_on_a_picture_on_top_is_a_press_on_what_is_under_it_but_not_while_arranging(bool arranging, string said)
+    {
+        Assert.Equal(
+            said,
+            Ask("(function () { " + APageWithAPictureOnTop
+                + " window = { event: { srcElement: img, clientX: 40, clientY: 50 } }; ARRANGING = " + (arranging ? "true" : "false") + ";"
+                + " return aPressGoesThroughAPictureOnTop() + ' clicked ' + under.clicked; }())"));
+    }
+
+    [Fact]
+    public void The_page_draws_pictures_on_top_in_a_layer_over_the_panel_and_under_the_arranging_pages_own()
+    {
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("    <img id=\"border\" alt=\"\" />\n    <div id=\"picturesOnTop\" onclick=\"return !DESIGNED || aPressGoesThroughAPictureOnTop();\"></div>\n    <div id=\"panel\">", page, StringComparison.Ordinal);
+
+        // Over the small buttons (5) and the list's bar (6), under the
+        // arranging page's cut-away (40), grid (45) and glass (50). No size
+        // of its own, so it catches nothing but its pictures.
+        Assert.Contains("#picturesOnTop { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: visible; z-index: 20; }", page, StringComparison.Ordinal);
+        Assert.Contains("(DESIGN.pictures[at].onTop === true ? heldOnTop : held).appendChild(picture);", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true, "picture0")]
+    [InlineData(false, "list")]
+    public void While_arranging_a_picture_on_top_answers_before_what_it_is_over(bool onTop, string part)
+    {
+        Assert.Equal(
+            part,
+            AskOfAMenuStoodInFor(
+                "chooser", 28,
+                "{ list: { left: 500, top: 100, width: 200, height: 200 }, pictures: [{ file: 'C:\\\\x.png', left: 520, top: 120, width: 60, height: 60, onTop: " + (onTop ? "true" : "false") + " }] }",
+                "node('picture0', null, 530, 140, 60, 60); arranging.part = ''; return edPartAt(540, 140);"));
+    }
+
+    [Fact]
+    public void A_pictures_tools_offer_behind_and_on_top_and_say_which()
+    {
+        Assert.Equal(
+            "true yes | false no",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60 }] }",
+                "var out = []; arranging.part = 'picture0'; edDrawTools(); pressTheButton('On top'); edDrawTools();"
+                + " out.push(DISC.design.pictures[0].onTop + ' ' + (things.edTools.innerHTML.indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
+                + " pressTheButton('Behind'); edDrawTools(); out.push(DISC.design.pictures[0].onTop + ' ' + (things.edTools.innerHTML.indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
+                + " return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void A_picture_on_top_is_kept_in_the_design_and_says_the_newer_format()
+    {
+        string kept = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60, onTop: true }] } }, true))))");
+
+        Assert.StartsWith("{format:2,pictures:[{", kept, StringComparison.Ordinal);
+        Assert.Contains("onTop:true", kept, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_carries_a_picture_on_top()
+    {
+        string picture = APicture("logo.png", 5);
+        string disc = await ADiscWith(new MenuDesign(Pictures: [new DesignPicture(picture, 10, 20, 100, 50, OnTop: true)]), noFrame: false);
+
+        Assert.Contains("file: \"design/1.png\", left: 10, top: 20, width: 100, height: 50, onTop: true", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {

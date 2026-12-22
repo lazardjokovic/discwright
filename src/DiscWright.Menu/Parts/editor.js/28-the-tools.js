@@ -363,10 +363,14 @@ function edDrawTools() {
             html += "<div class=\"edRow\">" + edB("Turn left", "edTurnPicture(" + at + ", -90)") + edB("Turn right", "edTurnPicture(" + at + ", 90)") + "</div>";
             html += "<div class=\"edRow\">" + edB("Flip across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Flip down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
             html += "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>";
+            html += "<div class=\"edRow\"><label>Drawn</label>" + edB("Behind", "edPutPictureOnTop(" + at + ", false)", picture.onTop !== true)
+                + edB("On top", "edPutPictureOnTop(" + at + ", true)", picture.onTop === true) + "</div>";
             html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
                 + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";
             html += edKeepRow("picture", false, at);
-            html += "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. Pictures sit over the background and under the border.</div>";
+            html += "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. " + (picture.onTop === true
+                ? "This one is drawn over everything; the pointer goes through it to what is under it."
+                : "Pictures sit over the background and under the border.") + "</div>";
         }
     }
 

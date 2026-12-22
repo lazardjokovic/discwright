@@ -87,7 +87,7 @@ function theFormatADesignNeeds(says) {
         picture = pictures[at] || {};
 
         if ((picture.opacity !== undefined && Number(picture.opacity) !== 100) || Number(picture.turned) > 0 || Number(picture.turned) < 0
-            || picture.flipAcross === true || picture.flipDown === true
+            || picture.flipAcross === true || picture.flipDown === true || picture.onTop === true
             || picture.left < 0 || picture.top < 0
             || picture.left + picture.width > STAGE_WIDE || picture.top + picture.height > STAGE_HIGH) {
             return THE_NEWEST_FORMAT;

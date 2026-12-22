@@ -3140,8 +3140,11 @@ public sealed class TheMenuScript : IDisposable
         int holds = page.IndexOf("held = {", takes, StringComparison.Ordinal);
 
         Assert.True(takes >= 0 && holds > takes);
-        Assert.Contains("isOnAScrollBar(e.srcElement, e.clientX, DRAWN_AT)", page[takes..holds], StringComparison.Ordinal);
-        Assert.Contains("isSomethingToPress(e.srcElement)", page[takes..holds], StringComparison.Ordinal);
+        Assert.Contains("isOnAScrollBar(pressed, e.clientX, DRAWN_AT)", page[takes..holds], StringComparison.Ordinal);
+        Assert.Contains("isSomethingToPress(pressed)", page[takes..holds], StringComparison.Ordinal);
+
+        // What was pressed, through a picture drawn on top to what is under it.
+        Assert.Contains("var pressed = e && DESIGNED ? throughAPictureOnTop(e.srcElement, e.clientX, e.clientY) : e && e.srcElement;", page[takes..holds], StringComparison.Ordinal);
     }
 
     // ------------------------------------------ what a small button wears

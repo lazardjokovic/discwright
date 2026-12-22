@@ -57,8 +57,11 @@ function start() {
     document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
     document.onmousewheel = function () { return !theWheelTurnedAList(window.event); };
     theArrowsTurnTheListsAButtonAPress();
+    // Through a picture drawn on top, to the button under it.
     document.onmousemove = function () {
-        theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);
+        var e = window.event;
+
+        theMouseMoved(e.screenX, e.screenY, DESIGNED ? throughAPictureOnTop(e.srcElement, e.clientX, e.clientY) : e.srcElement);
     };
 
     // On the way down rather than on the way back up, so the sound of a press
