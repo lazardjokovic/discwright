@@ -188,7 +188,6 @@ public sealed class KeepingALook : INotifyPropertyChanged
         {
             Border = theirs.Border,
             Shaped = theirs.Shaped,
-            Rounded = theirs.Rounded,
             Corner = theirs.Corner,
             WindowButtons = theirs.WindowButtons,
             Panel = mine.Panel ?? (theirs.Panel is DesignPanel placed
