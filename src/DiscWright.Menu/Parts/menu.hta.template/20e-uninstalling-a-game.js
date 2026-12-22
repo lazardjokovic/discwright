@@ -23,6 +23,13 @@ function theUninstallButtonFollows(says) {
     if (button) {
         button.style.display = held || uninstallIsOffered(says, busy) ? "block" : "none";
         button.className = held ? "btn dead" : "btn";
+
+        // Its word is the longest of those under the list, and a row of them
+        // arranged as wide as Exit cut it to "UNINSTA...". Only while it
+        // shows: hidden, it has no width to be measured in.
+        if (button.style.display === "block") {
+            fitTheWordsOf(button);
+        }
     }
 }
 
