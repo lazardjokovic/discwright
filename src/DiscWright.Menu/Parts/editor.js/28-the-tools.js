@@ -365,6 +365,16 @@ function edDrawTools() {
             html += "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>";
             html += "<div class=\"edRow\"><label>Drawn</label>" + edB("Behind", "edPutPictureOnTop(" + at + ", false)", picture.onTop !== true)
                 + edB("On top", "edPutPictureOnTop(" + at + ", true)", picture.onTop === true) + "</div>";
+            // Kept to one screen. A picture the size of the menu on the
+            // games' screens is a second background. Not on a disc of one
+            // game, which has no main menu to tell apart.
+            if (DISC.games.length > 1) {
+                html += "<div class=\"edRow\"><label>Shown on</label>" + edB("All", "edShowPictureOn(" + at + ", '')", picture.shownOn !== "list" && picture.shownOn !== "games")
+                    + edB("Main menu", "edShowPictureOn(" + at + ", 'list')", picture.shownOn === "list")
+                    + edB("Games", "edShowPictureOn(" + at + ", 'games')", picture.shownOn === "games") + "</div>";
+            }
+
+            html += "<div class=\"edRow\">" + edB("Fill the menu", "edFillTheMenuWithPicture(" + at + ")") + "</div>";
             html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
                 + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";
             html += edKeepRow("picture", false, at);

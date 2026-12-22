@@ -5876,6 +5876,127 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("file: \"design/1.png\", left: 10, top: 20, width: 100, height: 50, onTop: true", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
     }
 
+    // ------------------------------------------- a picture kept to some screens
+    // xniwo, discwright#98, 20 December 2026: "DW could have a different
+    // background for the main menu and game menu."
+
+    [Theory]
+    [InlineData("'list'", "list")]
+    [InlineData("'games'", "games")]
+    [InlineData("'menu'", "undefined")]
+    [InlineData("true", "undefined")]
+    public void The_page_takes_a_screen_only_when_it_is_one_it_knows(string said, string taken)
+    {
+        Assert.Equal(taken, Ask("String(theDesignOf({ design: { pictures: [{ file: 'design/1.png', left: 1, top: 2, width: 30, height: 40, shownOn: " + said + " }] } }, false).pictures[0].shownOn)"));
+    }
+
+    [Theory]
+    [InlineData("{ shownOn: 'list' }", "list yes | games no")]
+    [InlineData("{ shownOn: 'games' }", "list no | games yes")]
+    [InlineData("{}", "list yes | games yes")]
+    [InlineData("{ shownOn: 'menu' }", "list yes | games yes")]
+    public void A_picture_kept_to_a_screen_is_drawn_only_there_and_any_other_everywhere(string picture, string said)
+    {
+        Assert.Equal(said, Ask("'list ' + (aPictureIsOnTheScreen(" + picture + ", 'list') ? 'yes' : 'no') + ' | games ' + (aPictureIsOnTheScreen(" + picture + ", 'games') ? 'yes' : 'no')"));
+    }
+
+    [Fact]
+    public void The_page_going_to_another_screen_draws_the_pictures_kept_to_it_and_puts_the_others_away()
+    {
+        Assert.Equal(
+            "[none] [] [] | [] [none] [] | list",
+            Ask("(function () { var els = [{ style: {} }, { style: {} }, { style: {} }], out = [];"
+                + " document = { getElementById: function (id) { return els[Number(id.replace('picture', ''))] || null; } };"
+                + " DESIGN = { pictures: [{ shownOn: 'list' }, { shownOn: 'games' }, {}] };"
+                + " function seen() { return '[' + els[0].style.display + '] [' + els[1].style.display + '] [' + els[2].style.display + ']'; }"
+                + " thePicturesAreOn('games'); out.push(seen()); thePicturesAreOn('list'); out.push(seen()); thePicturesAreOn('anything'); out.push(picturesAreOn);"
+                + " return out.join(' | '); }())"));
+    }
+
+    [Fact]
+    public void The_page_says_which_screen_it_went_to_and_draws_each_picture_for_it()
+    {
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        int chooser = page.IndexOf("function showChooser()", StringComparison.Ordinal);
+        int game = page.IndexOf("function showGame(index)", StringComparison.Ordinal);
+
+        Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"list\");\n    }", page[chooser..page.IndexOf("var rows", chooser, StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"games\");\n    }", page[game..page.IndexOf("if (DISC.games.length < 2)", game, StringComparison.Ordinal)], StringComparison.Ordinal);
+        // Drawn for the screen showing as the design is put on, not only as
+        // the screen changes: a picture changed while arranging stays kept.
+        Assert.Contains("\"visible\";\n        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? \"\" : \"none\";", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("list", "list", "picture0")]
+    [InlineData("games", "list", "")]
+    [InlineData("games", "games", "picture0")]
+    [InlineData("", "games", "picture0")]
+    public void While_arranging_a_picture_is_found_only_on_a_screen_it_is_drawn_on(string keptTo, string on, string part)
+    {
+        Assert.Equal(
+            part,
+            AskOfAMenuStoodInFor(
+                "chooser", 28,
+                "{ list: { left: 500, top: 100, width: 200, height: 200 }, pictures: [{ file: 'C:\\\\x.png', left: 20, top: 120, width: 60, height: 60" + (keptTo == "" ? "" : ", shownOn: '" + keptTo + "'") + " }] }",
+                "node('picture0', null, 20, 120, 60, 60); picturesAreOn = '" + on + "'; arranging.part = ''; return edPartAt(40, 140);"));
+    }
+
+    [Fact]
+    public void A_pictures_tools_keep_it_to_a_screen_and_show_that_screen()
+    {
+        Assert.Equal(
+            "games game 0 | list chooserScreen | undefined chooserScreen",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60 }] }",
+                "var out = []; arranging.part = 'picture0'; edDrawTools(); pressTheButton('Games'); edDrawTools();"
+                + " out.push(DISC.design.pictures[0].shownOn + ' ' + theScreenShowing());"
+                + " pressTheButton('Main menu'); edDrawTools(); out.push(DISC.design.pictures[0].shownOn + ' ' + theScreenShowing());"
+                + " pressTheButton('All'); edDrawTools(); out.push(DISC.design.pictures[0].shownOn + ' ' + theScreenShowing());"
+                + " return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void A_disc_of_one_game_offers_no_screen_to_keep_a_picture_to()
+    {
+        Assert.Equal(
+            "two games yes | one game no",
+            AskOfAMenuStoodInFor(
+                "game", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60 }] }",
+                "var out = []; arranging.part = 'picture0'; edDrawTools(); out.push('two games ' + (things.edTools.innerHTML.indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
+                + " DISC.games = [{}]; edDrawTools(); out.push('one game ' + (things.edTools.innerHTML.indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
+                + " return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void Fill_the_menu_makes_a_picture_the_size_of_the_menu_from_its_corner()
+    {
+        Assert.Equal(
+            "0,0,760,480",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 30, width: 60, height: 40 }] }",
+                "arranging.part = 'picture0'; edDrawTools(); pressTheButton('Fill the menu'); var p = DISC.design.pictures[0];"
+                + " return [p.left, p.top, p.width, p.height].join(',');"));
+    }
+
+    [Fact]
+    public void A_picture_kept_to_a_screen_is_kept_in_the_design_and_says_the_newer_format()
+    {
+        string kept = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { pictures: [{ file: 'C:\\\\\\\\x.png', left: 0, top: 0, width: 760, height: 480, shownOn: 'games' }] } }, true))))");
+
+        Assert.StartsWith("{format:2,pictures:[{", kept, StringComparison.Ordinal);
+        Assert.Contains("shownOn:games", kept, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_disc_carries_a_picture_kept_to_the_games_screens()
+    {
+        string picture = APicture("second.png", 7);
+        string disc = await ADiscWith(new MenuDesign(Pictures: [new DesignPicture(picture, 0, 0, 760, 480, ShownOn: "games")]), noFrame: false);
+
+        Assert.Contains("file: \"design/1.png\", left: 0, top: 0, width: 760, height: 480, shownOn: \"games\"", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {

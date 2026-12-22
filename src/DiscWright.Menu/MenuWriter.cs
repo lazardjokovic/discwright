@@ -539,6 +539,7 @@ public static class MenuWriter
             .. picture.FlipAcross ? [("flipAcross", "true")] : Array.Empty<(string, string)>(),
             .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
             .. picture.OnTop ? [("onTop", "true")] : Array.Empty<(string, string)>(),
+            .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
         ])))));
 
         if (design.Icons is DesignIcons icons)
