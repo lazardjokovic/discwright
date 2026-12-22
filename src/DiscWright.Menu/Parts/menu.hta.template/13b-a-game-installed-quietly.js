@@ -53,8 +53,10 @@ function showWhereAGameGoes() {
 // Draws the page that asks where a game goes, for a game installed quietly
 // and for a folder of files alike: page is {headline, says, go, note, short}.
 function drawWhereAGameGoes(game, page) {
-    document.getElementById("whereName").setAttribute("data-whole", game.name);
-    document.getElementById("whereName").innerText = game.name;
+    var name = aGamesNameAsWritten(DISC.look, game.name);
+
+    document.getElementById("whereName").setAttribute("data-whole", name);
+    document.getElementById("whereName").innerText = name;
     document.getElementById("whereName").style.textTransform = howAGamesNameIsWritten(DISC.look);
     document.getElementById("whereHeadline").innerText = page.headline;
     document.getElementById("whereSays").innerText = page.says;

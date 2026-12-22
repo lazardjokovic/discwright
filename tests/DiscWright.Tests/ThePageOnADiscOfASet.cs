@@ -528,7 +528,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 "Headed", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
                 Games: [.. Enumerable.Range(1, games).Select(number => new MenuGame(
                     number == 1 && renamed ? "Half-Life" : "Game " + number, "good.txt", string.Empty, MatchName: "Game " + number))],
-                Look: new MenuLook(Heading: heading, NamesInCapitals: capitals))),
+                Look: new MenuLook(Heading: heading, Names: capitals ? MenuNames.Capitals : MenuNames.AsListed))),
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
                 "function c(e) { return '[' + (e.style.textTransform || '') + ']'; }\n"
@@ -548,6 +548,35 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         }
 
         Assert.Equal(onAGame, lines[^1]);
+    }
+
+    [Theory]
+    [InlineData(MenuNames.AsListed, null, "HALF-LIFE 2|doom ii|HALF-LIFE 2|HALF-LIFE 2", "none")]
+    [InlineData(MenuNames.SmallLetters, null, "HALF-LIFE 2|doom ii|HALF-LIFE 2|HALF-LIFE 2", "lowercase")]
+    [InlineData(MenuNames.FirstCapitals, null, "Half-Life 2|Doom II|Half-Life 2|Half-Life 2", "none")]
+    [InlineData(MenuNames.FirstCapitals, "my SHELF", "Half-Life 2|Doom II|Half-Life 2|my SHELF", "none")]
+    public void Every_place_a_games_name_stands_writes_it_in_the_letters_chosen(MenuNames names, string? heading, string says, string style)
+    {
+        // On the list twice, over the game's screen, and over the screen of
+        // a disc of one, where a heading somebody typed is as they typed it.
+        string Page(params string[] games) => PageScriptFor(new MenuFacts(
+            "my discs", "DiscWright.Test", 1, 1, "Install", ["Install", "Exit"], OnlyOneAtATime: true,
+            Games: [.. games.Select(name => new MenuGame(name, "good.txt", string.Empty))],
+            Look: new MenuLook(Heading: heading, Names: names)));
+
+        string url = new Uri(Path.Combine(_folder, "AUTORUN", "menu.hta")).AbsoluteUri;
+        const string Read = "function t(id) { return document.getElementById(id).innerText; }\n";
+
+        string two = Run(Page("HALF-LIFE 2", "doom ii"), menuUrl: url, test: Read
+            + "showChooser(); var said = t('gameRow0') + '|' + t('gameRow1') + '|' + t('discName'), style = document.getElementById('gameRow0').style.textTransform; showGame(0);\n"
+            + "drawWhereAGameGoes(DISC.games[0], { headline: '', says: '', go: '', note: '', short: false });\n"
+            + "WScript.Echo(said + '|' + t('gameName') + ' ' + style + ' ' + (t('whereName') === t('gameName')) + ' ' + (document.getElementById('whereName').getAttribute('data-whole') === t('gameName')));\n").Trim();
+        string one = Run(Page("HALF-LIFE 2"), menuUrl: url, test: Read + "showGame(0); WScript.Echo(t('gameName'));\n").Trim();
+
+        string[] said = says.Split('|');
+        // The name over the list is the disc's own, or one typed, and no game's.
+        Assert.Equal(said[0] + "|" + said[1] + "|" + (heading ?? "my discs") + "|" + said[2] + " " + style + " true true", two);
+        Assert.Equal(said[3], one);
     }
 
     [Theory]

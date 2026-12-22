@@ -340,7 +340,7 @@ public class TheMenuWriter
         // Built into the row's markup, a game called "Command & Conquer" would
         // arrive as "Command  Conquer" and one with a bracket in it as
         // something worse. The row is built empty and filled with innerText.
-        Assert.Contains("innerText = DISC.games[j].name", page, StringComparison.Ordinal);
+        Assert.Contains("innerText = aGamesNameAsWritten(DISC.look, DISC.games[j].name)", page, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -1,23 +1,23 @@
 # a set of two discs: every file as it came out, its size, and its SHA-256.
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
 disc D1\01 - Emberfall\setup_emberfall.exe.dwpart01	3145728	758412689e541313fdaa3771899dbc4b2c1dfbff725ca61d2a125171b3186977
-disc D1\AUTORUN\menu.hta	200090	cdb77f3abbf7e07a2505709f26f706e47b48ba23fae21bc8318f2785dee87e1b
+disc D1\AUTORUN\menu.hta	200372	dea5cd3d28d5d80224d4262f6cd4d3b8d98788c1d7b4cdb5c732f8c91b7e263a
 disc D1\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc D1\AUTORUN\menu.js	279741	a9a0114786b8184a3a801fca9795b1397c2e67261142ae44c365300e43eb5d12
-disc D1\Disc set.txt	4960	9cf5a253d4c21f90a5943b6acec0a45a74712d87dbede2b6d329811412e22976
+disc D1\AUTORUN\menu.js	282790	8f112d2f79995f314214b8eea4a68046852b32734a1aac65f806ca8efd668cd4
+disc D1\Disc set.txt	4960	fa1cd412edb8452b36214a953a586150ca137762576833313b5b0aae73614742
 disc D1\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc D1\autorun.inf	177	b8f0b81a0d7234c33dc60fd9ccf6a0ab7afda3b07f4f93cc001bf98d53217205
-disc D1\checksums.sha256	992	708c08c6cae122aca006c4cd939543a664ae5c0681d59047f7052d10bfb13787
+disc D1\checksums.sha256	992	2e3ac453f9a5d33522ac908ebdedff2edff2666796d9e2175e33bafba3a37be5
 disc D2\01 - Emberfall\setup_emberfall.exe.dwpart02	1048576	fd862fc23e03997c6ad35c06b9faa2d8f364c31d64ef6758fb7f7f24d46bb52a
 disc D2\02 - Lanternhold\setup_lanternhold.exe	1048576	755efb1a6a4a6d59849ec0f51598260bb1cc55c2d17fc58729f5c00633cc8bac
-disc D2\AUTORUN\menu.hta	200090	43513a476199a394f05f60ceffe9a6e30bfd5f74ac25ae94520368bd13fa393c
+disc D2\AUTORUN\menu.hta	200372	455428802925d7cd3dbdf23f4179dd5d5acfa9dddefdae8e765a500e2c747fcc
 disc D2\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc D2\AUTORUN\menu.js	279741	a9a0114786b8184a3a801fca9795b1397c2e67261142ae44c365300e43eb5d12
-disc D2\Disc set.txt	4960	c8ab60db1f558bf13b59116f542770f953e21b0e43b11ae13a95cb4e1437f470
+disc D2\AUTORUN\menu.js	282790	8f112d2f79995f314214b8eea4a68046852b32734a1aac65f806ca8efd668cd4
+disc D2\Disc set.txt	4960	79c4e4ea3a03453ad16e6304e2bb024ed3f7d9c42d8eca810b2173488f326e21
 disc D2\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc D2\autorun.inf	177	61e75587582c2312cdb0949c5215624f1e8a772511c97171f901005904c6b9f1
-disc D2\checksums.sha256	1097	df1973c6c851347f83bc76bb16ccf8d7909db26f1307526fc5cd8a981fe313e5
-discproject.json	1906	16d8570ad0ba520dcef404b72c2b71e39fceb327d2b2408a8607fb94728d3096
+disc D2\checksums.sha256	1097	dcc2ff94d889b6e99c18c7ecc2aedb44d72345c62854d8e970727cd78c20188f
+discproject.json	1905	d8357c71055b5e794d5e4d6a5e36726bef713f261770b30d745811899062ada6
 image asked for: disc D1 as TWO DISCS D1.iso, labelled TWO DISCS, disc 1 of 2, older file systems off
 image asked for: disc D2 as TWO DISCS D2.iso, labelled TWO DISCS, disc 2 of 2, older file systems off
 --- disc D1\autorun.inf, in full:
@@ -115,7 +115,7 @@ VideoFiles=false
     "ButtonBacking": "AsItIs",
     "MusicLoudness": "AsItIs",
     "SoundsLoudness": "AsItIs",
-    "NamesInCapitals": false
+    "GameNames": "AsListed"
   },
   "BgFit": "Fill",
   "IsoOnly": false,

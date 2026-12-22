@@ -263,10 +263,10 @@ public static class MenuWriter
             // many letters a name keeps before it is cut.
             ("buttonWidth", MenuColumnWidths.For(look.ColumnWidth).ButtonPixels.ToString(System.Globalization.CultureInfo.InvariantCulture)),
 
-            // Whether the games' names are written in capitals. Otherwise
-            // each is written as the list in the window has it. Last, after
+            // The letters the games' names are written in, as one of this
+            // program's own words, never a project file's. Last, after
             // everything the page was told before 2.3.0.
-            ("namesInCapitals", look.NamesInCapitals ? "true" : "false"))).Append(",\n");
+            ("names", JScript.Literal(MenuNamesChoices.For(look.Names).ForThePage)))).Append(",\n");
 
         // Where the parts sit when somebody arranged them. Not written at all
         // for a menu nobody arranged, so such a disc's page is the page it

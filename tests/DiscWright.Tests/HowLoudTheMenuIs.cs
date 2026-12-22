@@ -257,7 +257,7 @@ public partial class HowLoudTheMenuIs
 
         // And nothing after them before the look closes but what came
         // later still: whether the games' names are in capitals, 2.3.0.
-        Assert.Matches("^\"SoundsLoudness\": \"AsItIs\",\\s*\"NamesInCapitals\": false\\s*\\}", saved[sounds..]);
+        Assert.Matches("^\"SoundsLoudness\": \"AsItIs\",\\s*\"GameNames\": \"AsListed\"\\s*\\}", saved[sounds..]);
     }
 
     [Fact]

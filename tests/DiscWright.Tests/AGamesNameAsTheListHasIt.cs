@@ -8,15 +8,17 @@ using DiscWright.ViewModels.Areas;
 namespace DiscWright.Tests;
 
 /// <summary>
-/// "Game names in capitals", a tick in the menu's look.
+/// "Game names", the letters the menu writes them in, a choice in its look.
 /// </summary>
 /// <remarks>
 /// xniwo, 20 December 2026: the list said "Doom", the menu said DOOM, and
 /// typing "Doom" changed nothing, because a name typed the same as the one a
 /// game came with counted as not typed. The owner, 21 December: the menu
-/// shows a game's name as the list shows it, and capitals are a tick in the
-/// look. What the menu then does with the tick is in <c>TheMenuScript</c>
-/// and <c>ThePageOnADiscOfASet</c>; this is the tick itself, from the window
+/// shows a game's name as the list shows it, and capitals are asked for in
+/// the look. Small letters and first letters since, from the same comment:
+/// "an auto lower case / higher case / mixed case (first word a capital)
+/// option". What the menu then does is in <c>TheMenuScript</c> and
+/// <c>ThePageOnADiscOfASet</c>; this is the choice itself, from the window
 /// to the file and back.
 /// </remarks>
 public sealed class AGamesNameAsTheListHasIt : IDisposable
@@ -34,51 +36,56 @@ public sealed class AGamesNameAsTheListHasIt : IDisposable
     [Fact]
     public void Nobody_asked_so_names_are_as_the_list_has_them()
     {
-        Assert.False(MenuLook.Plain.NamesInCapitals);
-        Assert.False(TheMainWindowWithoutAWindow.New().Look.NamesInCapitals);
+        Assert.Equal(MenuNames.AsListed, MenuLook.Plain.Names);
+        Assert.Equal(MenuNames.AsListed, TheMainWindowWithoutAWindow.New().Look.HowNamesAreWritten!.Which);
     }
 
     [Fact]
-    public void The_tick_is_part_of_the_look_and_says_when_it_moves()
+    public void The_choice_is_part_of_the_look_and_says_when_it_moves()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         List<string> told = [];
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.Look.NamesInCapitals = true;
+        screen.Look.HowNamesAreWritten = MenuNamesChoices.For(MenuNames.FirstCapitals);
 
-        Assert.Equal(new MenuLook(NamesInCapitals: true), screen.AsAProject().Options.Look);
-        Assert.Contains(nameof(TheMenusLook.NamesInCapitals), told, StringComparer.Ordinal);
+        // A list empties its choice for a moment as it fills.
+        screen.Look.HowNamesAreWritten = null;
 
-        screen.Look.NamesInCapitals = false;
+        Assert.Equal(new MenuLook(Names: MenuNames.FirstCapitals), screen.AsAProject().Options.Look);
+        Assert.Contains(nameof(TheMenusLook.HowNamesAreWritten), told, StringComparer.Ordinal);
+
+        screen.Look.HowNamesAreWritten = MenuNamesChoices.For(MenuNames.AsListed);
         Assert.Null(screen.AsAProject().Options.Look);
     }
 
     [Fact]
-    public void A_look_worn_from_elsewhere_moves_the_tick_and_says_so()
+    public void A_look_worn_from_elsewhere_moves_the_choice_and_says_so()
     {
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         List<string> told = [];
         screen.Look.PropertyChanged += (_, moved) => told.Add(moved.PropertyName!);
 
-        screen.Look.Wear(new MenuLook(NamesInCapitals: true));
+        screen.Look.Wear(new MenuLook(Names: MenuNames.SmallLetters));
 
-        Assert.True(screen.Look.NamesInCapitals);
-        Assert.Contains(nameof(TheMenusLook.NamesInCapitals), told, StringComparer.Ordinal);
+        Assert.Equal(MenuNames.SmallLetters, screen.Look.HowNamesAreWritten!.Which);
+        Assert.Contains(nameof(TheMenusLook.HowNamesAreWritten), told, StringComparer.Ordinal);
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void A_file_says_so_last_and_comes_back_saying_it(bool capitals)
+    [InlineData(MenuNames.AsListed)]
+    [InlineData(MenuNames.Capitals)]
+    [InlineData(MenuNames.SmallLetters)]
+    [InlineData(MenuNames.FirstCapitals)]
+    public void A_file_says_so_last_and_comes_back_saying_it(MenuNames names)
     {
-        MenuLook look = new(Font: MenuFont.Georgia, NamesInCapitals: capitals);
+        MenuLook look = new(Font: MenuFont.Georgia, Names: names);
 
         string written = Written(look);
 
         // Last, after everything an older version reads.
         Assert.EndsWith(
-            "\"NamesInCapitals\":" + (capitals ? "true" : "false") + "}}",
+            "\"GameNames\":\"" + names + "\"}}",
             written,
             StringComparison.Ordinal);
 
@@ -89,17 +96,17 @@ public sealed class AGamesNameAsTheListHasIt : IDisposable
     [Theory]
     // A file from 2.2.0 or before says nothing of it.
     [InlineData("")]
-    // And only the word itself switches it on.
-    [InlineData(",\"NamesInCapitals\":\"true\"")]
-    [InlineData(",\"NamesInCapitals\":1")]
-    [InlineData(",\"NamesInCapitals\":null")]
+    // And a word that is none of the four, or no word.
+    [InlineData(",\"GameNames\":\"upside down\"")]
+    [InlineData(",\"GameNames\":1")]
+    [InlineData(",\"GameNames\":null")]
     public void A_file_that_does_not_say_so_plainly_is_names_as_the_list_has_them(string said)
     {
         using JsonDocument file = JsonDocument.Parse("{\"MenuLook\":{\"Font\":\"Georgia\"" + said + "}}");
 
         MenuLook back = Assert.IsType<MenuLook>(TheLookAsJson.Read(file.RootElement));
 
-        Assert.False(back.NamesInCapitals);
+        Assert.Equal(MenuNames.AsListed, back.Names);
         Assert.Equal(MenuFont.Georgia, back.Font);
     }
 
@@ -119,17 +126,18 @@ public sealed class AGamesNameAsTheListHasIt : IDisposable
         using StreamReader reading = new(look.GetEntry("look.json")!.Open());
         using JsonDocument file = JsonDocument.Parse(reading.ReadToEnd());
 
-        Assert.True(Assert.IsType<MenuLook>(TheLookAsJson.Read(file.RootElement)).NamesInCapitals);
+        Assert.Equal(MenuNames.Capitals, Assert.IsType<MenuLook>(TheLookAsJson.Read(file.RootElement)).Names);
     }
 
     [Fact]
-    public void The_window_has_the_tick_with_the_looks_other_ticks()
+    public void The_window_has_the_four_to_choose_from()
     {
         string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml"));
 
-        Assert.Contains("Content=\"Game names in capitals\"", markup, StringComparison.Ordinal);
-        Assert.Contains("IsChecked=\"{Binding Look.NamesInCapitals}\"", markup, StringComparison.Ordinal);
-        Assert.Contains("AutomationProperties.AutomationId=\"NamesInCapitals\"", markup, StringComparison.Ordinal);
+        Assert.Contains("ItemsSource=\"{Binding Look.TheWaysToWriteNames}\"", markup, StringComparison.Ordinal);
+        Assert.Contains("SelectedItem=\"{Binding Look.HowNamesAreWritten}\"", markup, StringComparison.Ordinal);
+        Assert.Contains("AutomationProperties.AutomationId=\"GameNames\"", markup, StringComparison.Ordinal);
+        Assert.Equal(["As on the list", "All capitals", "All small letters", "First letters capital"], TheMainWindowWithoutAWindow.New().Look.TheWaysToWriteNames.Select(each => each.InWords));
     }
 
     private static string Written(MenuLook look)

@@ -3851,12 +3851,15 @@ public sealed class TheMenuScript : IDisposable
     [Theory]
     [InlineData("{}", "none")]
     [InlineData("null", "none")]
-    [InlineData("{ namesInCapitals: false }", "none")]
-    [InlineData("{ namesInCapitals: true }", "uppercase")]
+    [InlineData("{ names: 'listed' }", "none")]
+    [InlineData("{ names: 'capitals' }", "uppercase")]
+    [InlineData("{ names: 'small' }", "lowercase")]
+    // Written by aGamesNameAsWritten, which no style can do.
+    [InlineData("{ names: 'first' }", "none")]
     // Only the word itself: a file somebody edited does not switch it on.
-    [InlineData("{ namesInCapitals: 'true' }", "none")]
-    [InlineData("{ namesInCapitals: 1 }", "none")]
-    public void A_games_name_is_written_as_the_list_has_it_unless_the_look_asks_for_capitals(string look, string written)
+    [InlineData("{ names: 'CAPITALS' }", "none")]
+    [InlineData("{ names: true }", "none")]
+    public void A_games_name_is_written_as_the_list_has_it_unless_the_look_asks_for_other_letters(string look, string written)
     {
         // xniwo, 20 December 2026: the list said "Doom" and the menu said
         // DOOM, and typing "Doom" could not change it, because a name typed
@@ -3867,16 +3870,61 @@ public sealed class TheMenuScript : IDisposable
     }
 
     [Theory]
+    // All in one kind of letter: written anew.
+    [InlineData("doom", "Doom")]
+    [InlineData("DOOM", "Doom")]
+    [InlineData("the witcher 3: wild hunt", "The Witcher 3: Wild Hunt")]
+    [InlineData("HEART OF DARKNESS", "Heart of Darkness")]
+    [InlineData("half-life 2: the lost coast", "Half-Life 2: The Lost Coast")]
+    [InlineData("quake - the offering", "Quake - The Offering")]
+    [InlineData("DUKE NUKEM II", "Duke Nukem II")]
+    [InlineData("final fantasy xiv", "Final Fantasy XIV")]
+    [InlineData("ys viii: lacrimosa", "Ys VIII: Lacrimosa")]
+    [InlineData("WORMS 3D", "Worms 3D")]
+    [InlineData("s.t.a.l.k.e.r.: clear sky", "S.T.A.L.K.E.R.: Clear Sky")]
+    [InlineData("mr. driller", "Mr. Driller")]
+    [InlineData("assassin's creed", "Assassin's Creed")]
+    [InlineData("(the) 'best' of", "(The) 'Best' of")]
+    [InlineData("the 3rd birthday", "The 3rd Birthday")]
+    // With both kinds: only what begins a word.
+    [InlineData("BioShock infinite", "BioShock Infinite")]
+    [InlineData("DOOM Eternal", "DOOM Eternal")]
+    [InlineData("the Lord of the Rings", "The Lord of the Rings")]
+    [InlineData("Co-op mode: the return", "Co-op Mode: The Return")]
+    // Spaces, figures and nothing at all.
+    [InlineData("two  spaces", "Two  Spaces")]
+    [InlineData("quake -  the offering", "Quake -  The Offering")]
+    [InlineData("1979", "1979")]
+    [InlineData("", "")]
+    public void A_name_has_its_words_begun_with_capitals_when_the_look_asks(string name, string written)
+    {
+        // xniwo, discwright#98, 20 December 2026: "mixed case (first word a
+        // capital)", for a long list.
+        Assert.Equal("[" + written + "]", Ask("'[' + aGamesNameAsWritten({ names: 'first' }, \"" + name + "\") + ']'"));
+
+        // And in any other letters the text itself is left alone.
+        Assert.Equal("[" + name + "]", Ask("'[' + aGamesNameAsWritten({ names: 'small' }, \"" + name + "\") + ']'"));
+        Assert.Equal("[" + name + "]", Ask("'[' + aGamesNameAsWritten(null, \"" + name + "\") + ']'"));
+    }
+
+    [Fact]
+    public void Accented_letters_are_capitals_too_and_a_name_that_is_none_is_empty()
+    {
+        Assert.Equal("true", Ask("String(aGamesNameAsWritten({ names: 'first' }, '\\u00e9toile') === '\\u00c9toile')"));
+        Assert.Equal("[]", Ask("'[' + aGamesNameAsWritten({ names: 'first' }, null) + ']'"));
+    }
+
+    [Theory]
     // A heading somebody typed, as they typed it, whatever else is so.
     [InlineData("{ heading: 'My Shelf' }", "false", "none")]
-    [InlineData("{ heading: 'My Shelf', namesInCapitals: true }", "true", "none")]
+    [InlineData("{ heading: 'My Shelf', names: 'capitals' }", "true", "none")]
     // A game's name standing in for it, on a disc of one: as a game's name is.
     [InlineData("{}", "true", "none")]
-    [InlineData("{ namesInCapitals: true }", "true", "uppercase")]
-    [InlineData("{ heading: 'My Shelf', headingHidden: true, namesInCapitals: true }", "true", "uppercase")]
+    [InlineData("{ names: 'capitals' }", "true", "uppercase")]
+    [InlineData("{ heading: 'My Shelf', headingHidden: true, names: 'capitals' }", "true", "uppercase")]
     // The disc's own name over a list of games: the menu's capitals, as ever.
     [InlineData("{}", "false", "")]
-    [InlineData("{ namesInCapitals: true }", "false", "")]
+    [InlineData("{ names: 'capitals' }", "false", "")]
     [InlineData("null", "undefined", "")]
     public void A_heading_is_written_as_typed_or_as_the_name_that_stands_in_for_it(string look, string isAGamesName, string written)
     {
@@ -3926,6 +3974,9 @@ public sealed class TheMenuScript : IDisposable
         Assert.Contains("headTheMainMenu(\"gameName\", DISC.games[0].name, true);", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"whereName\").style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
         Assert.Contains("DISC.games.length > 1 ? howAGamesNameIsWritten(DISC.look) : \"\";", page, StringComparison.Ordinal);
+
+        // The install page of a set, headed with a game only where there are several.
+        Assert.Contains("var name = DISC.games.length > 1 ? aGamesNameAsWritten(DISC.look, theNameOnTheSet()) : theNameOnTheSet();", page, StringComparison.Ordinal);
 
         // Whether a name was typed is no longer asked of anything.
         Assert.DoesNotContain("aGamesNameWasTyped", page, StringComparison.Ordinal);
