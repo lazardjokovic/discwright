@@ -792,7 +792,7 @@ public sealed class TheMenuChecked : IDisposable
         string dressed = Between(Editor, "function edDressChosen() {", "\n}\n");
         string lines = Between(Editor, "function edDrawLines(lines, others) {", "\n}\n");
 
-        Assert.Contains("arranging.inTheWay = isAPartInTheWay(arranging.part, edCheckThisScreen());\n    edDressChosen();", drawn, StringComparison.Ordinal);
+        Assert.Contains("arranging.inTheWay = edIsInTheWay(edCheckThisScreen());\n    edDressChosen();", drawn, StringComparison.Ordinal);
         Assert.Contains("arranging.linedUp = !!html;\n    edDressChosen();", lines, StringComparison.Ordinal);
         Assert.Contains("el(\"edChosen\").className = (arranging.linedUp ? \"edLinedUp\" : \"\") + (arranging.inTheWay ? (arranging.linedUp ? \" \" : \"\") + \"edInTheWay\" : \"\");", dressed, StringComparison.Ordinal);
 

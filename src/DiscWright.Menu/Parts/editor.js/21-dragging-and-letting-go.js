@@ -13,6 +13,12 @@ function edMoved() {
         return;
     }
 
+    if (held.around) {
+        held.moved = true;
+        edDrawTheBox(held, at);
+        return;
+    }
+
     if (held.part === "background") {
         held.moved = true;
         theDesign().backgroundKept = theBackgroundDragged(DISC.backgroundWhole, held.kept, dx, dy);
@@ -66,7 +72,9 @@ function edMoved() {
 
         lines = others && !(at && held.handle.length === 2) ? whatLinesUp(box, edBoxesOf(others), theSidesAHandleMoves(held.handle)) : null;
     } else {
-        box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
+        box = held.each
+            ? severalMoved(held.each, held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid)
+            : aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
 
         if (part === "list") {
             box = aListsBoxClearOfItsBar(box, "");
@@ -99,7 +107,13 @@ function edMoved() {
     }
 
     edDrawLines(lines, others);
-    edPut(part, box, !!held.handle);
+
+    if (held.each) {
+        edPutEach(held.each, box.left - held.box.left, box.top - held.box.top);
+    } else {
+        edPut(part, box, !!held.handle);
+    }
+
     wearTheDesign();
     edDrawChosen();
     edSay(box, lines, others);
@@ -121,6 +135,12 @@ function edLetGo() {
 
     edDrawLines(null);
 
+    if (held.around) {
+        arranging.note = "";
+        edChooseThese(held.moved ? held.takes : held.had);
+        return;
+    }
+
     if (held.moved) {
         if (held.goesBack) {
             theDesign()[held.part] = null;
@@ -136,6 +156,20 @@ function edLetGo() {
         edDrawChosen();
         edSay();
         return;
+    }
+
+    // Pressed with Ctrl or Shift: one more was chosen as it was pressed, or
+    // one that was already chosen is taken out now.
+    if (held.oneMore) {
+        if (held.takesOut) {
+            edChooseAsWell(held.takesOut);
+        }
+
+        return;
+    }
+
+    if (held.alone) {
+        edChoose(held.alone);
     }
 
     // A row that was already chosen, pressed and let go without moving:

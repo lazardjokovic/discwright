@@ -6,6 +6,7 @@
 
 var arranging = {
     part: "",          // which part is chosen: "panel", "buttons", "list", "heading", "corner", "windowButtons", "border", "picture0"...
+    several: [],       // the parts chosen while part is "several", by name
     held: null,        // a drag in hand
     linedUp: false,    // the part in hand shares a line with another: see edDrawLines
     inTheWay: false,   // the part in hand is on another or off the menu: see isAPartInTheWay

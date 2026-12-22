@@ -31,6 +31,10 @@
 # is outside another.
 08-inside-and-outside-a-box.js
 
+# Rules: several parts chosen at once: which of them carry the others, how far they may
+# go together, and which parts a box drawn on the menu takes in.
+08b-several-parts-at-once.js
+
 # Rules: what sits on what, what runs off the menu, how much is cut away, and the words
 # "Before it goes on a disc" says. The measuring is in part 26.
 09-the-checks-as-rules.js
@@ -72,6 +76,10 @@
 # A part chosen: the box and handles drawn round it, the turning handle, the lines it
 # shares with others, and the sentence that says what it is lined up with.
 18-choosing-a-part.js
+
+# Several parts chosen at once, with Ctrl or Shift or by a box drawn round them, and
+# moved, let go of and taken off together.
+18b-several-parts-on-the-page.js
 
 # Where the pointer is on the menu, and a press or a double press on it.
 19-the-pointer.js

@@ -38,7 +38,19 @@ function edPressed() {
         }
     }
 
-    handle = handle || "";
+    if (!handle && edOneMoreIsHeld()) {
+        edPressedForOneMore(part, at);
+        return false;
+    }
+
+    // One of several is all of them taken hold of. Let go where it was
+    // pressed, it is that one chosen alone.
+    if (arranging.part === "several" && part && part !== "border" && edIsChosen(edMoves(part) ? part : "panel")) {
+        edTakeHoldOf("several", "", at, false);
+        arranging.held.alone = part;
+        return false;
+    }
+
     from = part === arranging.part;
 
     if (!from) {
@@ -46,9 +58,17 @@ function edPressed() {
     }
 
     if (!part) {
+        edBeginABox(at, []);
         return false;
     }
 
+    edTakeHoldOf(part, handle, at, from);
+    return false;
+}
+
+// A part in hand: which, by which square or none, where the pointer was, and
+// whether it was the part chosen already.
+function edTakeHoldOf(part, handle, at, from) {
     arranging.held = {
         already: from,
         part: part,
@@ -56,6 +76,7 @@ function edPressed() {
         x: at.x,
         y: at.y,
         box: edBoxOfPart(edMoves(part) ? part : "panel"),
+        each: part === "several" ? edEachToMove() : null,
         before: theDesignWritten(theDesign()),
         kept: part === "background" ? edBackgroundKept() : null,
         home: handle ? null : edWhereItGoesBack(part),
@@ -64,7 +85,6 @@ function edPressed() {
     };
 
     el("edGlass").setCapture();
-    return false;
 }
 
 // Two presses quickly, one on the other. This engine gives no word of the
@@ -74,6 +94,10 @@ function edPressed() {
 // alone, which is what the second slow press does.
 function edPressedTwice() {
     var at = edPoint(), icon = edIconAt(at.x, at.y);
+
+    if (edOneMoreIsHeld()) {
+        return false;
+    }
 
     if (icon) {
         edChoose("icon." + icon.name);

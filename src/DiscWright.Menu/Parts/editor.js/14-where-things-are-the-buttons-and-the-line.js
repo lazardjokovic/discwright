@@ -231,6 +231,11 @@ function edEachOf(part) {
     var boxes = part === "actions" ? edEachAction() : part === "corner" ? edCornerButtons() : part === "windowButtons" ? edWindowButtons() : [];
     var each = [], at;
 
+    // A border on each part, where several are chosen.
+    if (part === "several") {
+        return edBoxesOf(edEachChosen());
+    }
+
     for (at = 0; at < boxes.length; at++) {
         if (boxes[at]) {
             each.push(boxes[at]);
@@ -354,7 +359,7 @@ function edShowTheLineWhileItIsChosen() {
 // Whether the message's example is shown: while it is chosen, or always
 // when it is kept showing.
 function edTheMessageIsShown() {
-    return arranging.part === "line" || arranging.messageShown === true;
+    return edIsChosen("line") || arranging.messageShown === true;
 }
 
 // The message kept showing whatever is chosen, or shown only while it is.

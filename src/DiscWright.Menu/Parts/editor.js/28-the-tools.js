@@ -135,6 +135,10 @@ function edDrawTools() {
     }
 
     // ---- what is chosen
+    if (part === "several") {
+        html += edSeveralTools();
+    }
+
     if (part === "border") {
         html += "<h3>The border</h3>";
         html += "<div class=\"edNote\">A picture the size of the menu, 760 by 480, see-through where the background should show. It goes over the background and under the buttons.</div>";
@@ -533,7 +537,7 @@ function edIconTools(design, which) {
 }
 
 function edPartRow(part, words, note) {
-    return "<a class=\"edPart" + (arranging.part === part ? " on" : "") + "\" href=\"#\" onclick=\"edChoose('" + part + "'); return false;\">"
+    return "<a class=\"edPart" + (edIsChosen(part) ? " on" : "") + "\" href=\"#\" onclick=\"edChooseTheRow('" + part + "'); return false;\">"
         + (note ? "<span>" + note + "</span>" : "") + words + "</a>";
 }
 
@@ -564,7 +568,7 @@ function edSay(box, lines, others) {
         words = "<b>The background</b> &nbsp; " + edBackgroundSaid()
             + (DISC.backgroundWhole ? " &nbsp; &nbsp; Ctrl and the wheel zoom it where the pointer is. Drag where no other part is to move it." : "");
     } else if (!part) {
-        words = "Click a part of the menu to choose it. Drag to move it, drag a yellow square to stretch it, and the arrow keys move it a pixel at a time.";
+        words = "Click a part of the menu to choose it, or hold Ctrl and click several. Drag to move, drag a yellow square to stretch, and the arrow keys move a pixel at a time.";
     } else if (!at) {
         words = "<b>" + edNameOf(part) + "</b>";
     } else {
@@ -600,7 +604,7 @@ function edTheCorners(design, noFrame) {
 }
 
 function edNameOf(part) {
-    return part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
+    return part === "several" ? arranging.several.length + " parts" : part === "panel" ? "The menu's panel" : part === "buttons" ? "The buttons" : part === "heading" ? "The heading"
         : part === "list" ? "The list" : part === "bar" ? "The list's bar"
         : part === "corner" ? "The small buttons" : part === "windowButtons" ? "Close and minimise" : part === "border" ? "The border"
         : part === "actions" ? edActionsWords() : part === "exit" ? "Exit" : part === "line" ? "The disc's message" : part === "background" ? "The background" : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
