@@ -20,8 +20,9 @@
 # buttons' pictures are held in the file.
 05-a-design-written-down.js
 
-# Rules: the sizes the menu can be drawn at while it is arranged, and which of them fit
-# the screen. Only the drawing is bigger; the menu is the size it always was.
+# Rules: the sizes the menu can be drawn at while it is arranged, which of them fit the
+# screen, and whether there is room for two columns of tools. Only the drawing is bigger;
+# the menu is the size it always was.
 06-how-big-the-page-is-drawn.js
 
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
@@ -119,7 +120,15 @@
 # Asking which file, reading a part's file and writing one, for the rules of part 7.
 27-parts-kept-as-files-on-the-page.js
 
-# The column of tools: what it shows for the part that is chosen.
+# The strip along the top: Undo, Redo and Try it, the screens, the sizes, the grid and
+# the message, and what of it goes with the parts on a small screen.
+27b-the-strip-along-the-top.js
+
+# The column of the menu's parts, the checks and the whole menu, and what the page says
+# of itself over it.
+27c-the-menus-parts-in-a-column.js
+
+# The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 
 # What a number typed, a colour, a step, a turn, a flip and the other tools change.

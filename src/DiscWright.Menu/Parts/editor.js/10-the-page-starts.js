@@ -21,6 +21,9 @@ var arranging = {
     game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
+    desk: null,        // where everything is at that size on this screen: see theDeskAt
+    room: "",          // the screen's room when it was placed, as edTheRoom says it
+    tab: "parts",      // with one column of tools, whether it shows the menu's "parts" or the "part" chosen
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
     gridFaint: false,  // the grid drawn fainter
@@ -67,8 +70,7 @@ function startArranging() {
     var glass, tools, says, pick, grid, at, kept, handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], html = "";
 
     sheet.cssText =
-        "body { background: #23272E; }"
-        + "#edGlass { position: absolute; left: 0; top: 0; width: 760px; height: 480px; z-index: 50; background: url(about:blank); cursor: default; }"
+        "#edGlass { position: absolute; left: 0; top: 0; width: 760px; height: 480px; z-index: 50; background: url(about:blank); cursor: default; }"
         + ".edRenaming { background: #0B1418; color: #FFFFFF; border: 1px solid #FFD24A; padding: 0 6px; box-sizing: border-box; margin: 0; } .edRenaming::-ms-clear { display: none; }"
         + "#edOutside { position: absolute; left: 0; top: 0; z-index: 40; display: none; }"
         + "#edGrid { position: absolute; left: 0; top: 0; z-index: 45; display: none; }"
@@ -92,31 +94,38 @@ function startArranging() {
         + ".edLine { position: absolute; background: #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); font-size: 1px; z-index: 60; }"
         + ".edWith { position: absolute; border: 1px solid #FF4AD2; outline: 1px solid rgba(0, 0, 0, 0.5); background: rgba(255, 74, 210, 0.1);"
         + " box-sizing: border-box; font-size: 1px; z-index: 59; }"
-        // Undo, Redo and Try it, in a strip over the tools that does not
-        // scroll with them. xniwo, discwright#98, 20 December 2026: they
-        // went out of view as the tools grew, and could be bigger.
-        + "#edAlways { position: absolute; left: 800px; top: 0; width: 280px; height: 44px; padding: 8px 0 0 14px; box-sizing: border-box;"
-        + " background: #262A31; border-bottom: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px;"
-        + " text-transform: none; letter-spacing: 0; white-space: nowrap; z-index: 60; }"
-        + "#edAlways .edB { padding: 4px 14px; font-size: 13px; font-weight: bold; margin-right: 6px; }"
+        // Undo, Redo and Try it, and how the menu is looked at, in a strip
+        // along the top that never scrolls. xniwo, discwright#98, 20
+        // December 2026: they went out of view as the tools grew, and could
+        // be bigger.
+        + "#edAlways { position: absolute; left: 0; top: 0; padding: 8px 0 0 14px; box-sizing: border-box;"
+        + " background: #262A31; color: #D7DCE2; border-bottom: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px;"
+        + " text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; z-index: 60; }"
+        + "#edAlways .edBit { display: inline-block; height: 28px; margin-right: 11px; padding-right: 8px; border-right: 1px solid #4F5763; }"
+        + "#edAlways .edLast { border-right: 0; margin-right: 0; padding-right: 0; }"
+        + "#edAlways label { display: inline-block; margin-right: 7px; color: #AEB6C1; }"
+        + "#edAlways .edBit .edB { padding: 3px 7px; margin-right: 3px; }"
+        + "#edAlways .edFirst .edB { padding: 4px 14px; font-size: 13px; font-weight: bold; margin-right: 6px; }"
         + "#edAlways .edB.go { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
         + "#edAlways .edB.go:hover { background: #FFE07A; }"
-        + "#edTools { position: absolute; left: 800px; top: 44px; width: 280px; height: 556px; background: #2E333B; color: #D7DCE2;"
+        // One column on the right for what is chosen, and one on the left
+        // for the menu's parts where there is room: see theDeskAt.
+        + "#edTools, #edParts { position: absolute; left: 0; top: 0; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
-        + "#edTools h2 { margin: 0; padding: 12px 14px 8px 14px; font-size: 13px; font-weight: bold; color: #FFFFFF; letter-spacing: 0; text-transform: none; }"
+        + ".edTabs { padding: 12px 0 0 6px; } .edTabs .edB { width: 128px; margin-right: 4px; padding: 3px 0; box-sizing: border-box; text-align: center; font-weight: bold; }"
         // A group is a box with its heading on its top edge, the way a
         // window's own groups are drawn. It is drawn in the margin the rows
         // already had: 6 outside it, its edge, and 7 inside are the 14 a
         // row came in by from each side, so everything in a group sits
         // exactly where it sat before.
-        + "#edTools .edGroup { margin: 18px 6px 6px 6px; padding: 0 0 4px 0; border: 1px solid #4F5763; border-radius: 4px; }"
-        + "#edTools .edGroup .edRow, #edTools .edGroup .edNote { margin-left: 7px; margin-right: 7px; }"
-        + "#edTools .edGroup .edPart { padding-left: 7px; padding-right: 7px; }"
-        + "#edTools .edGroup .edFileOf { margin-left: 67px; }"
+        + ".edGroup { margin: 18px 6px 6px 6px; padding: 0 0 4px 0; border: 1px solid #4F5763; border-radius: 4px; }"
+        + ".edGroup .edRow, .edGroup .edNote { margin-left: 7px; margin-right: 7px; }"
+        + ".edGroup .edPart { padding-left: 7px; padding-right: 7px; }"
+        + ".edGroup .edFileOf { margin-left: 67px; }"
         // A table, not an inline block, so the heading is as wide as its
         // words and still a block: on a line of its own its line's height
         // would not let the negative margin pull the first row up to it.
-        + "#edTools h3 { display: table; position: relative; top: -9px; margin: 0 0 -6px 8px; padding: 0 6px; background: #2E333B;"
+        + ".edGroup h3 { display: table; position: relative; top: -9px; margin: 0 0 -6px 8px; padding: 0 6px; background: #2E333B;"
         + " font-size: 12px; line-height: 16px; font-weight: bold; color: #FFFFFF; }"
         + ".edPart { display: block; padding: 5px 14px; color: #D7DCE2; text-decoration: none; cursor: default; }"
         + ".edPart:hover { background: #3A404A; }"
@@ -143,14 +152,17 @@ function startArranging() {
         // and well clear of the row after. xniwo, discwright#98, 8 December 2026: the names "are closer to the next option to add a
         // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
         + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
-        + "#edSays { position: absolute; left: 20px; top: 512px; width: 760px; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
+        + "#edBehind { position: absolute; z-index: -1; }"
+        + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
         + "#edSays b { color: #FFFFFF; }"
         + "#edSays .edLinedUpWith { color: #FF8AE2; }";
 
-    // The stage on a desk, with room about it, so its own edge can be seen.
-    stage.style.left = "20px";
-    stage.style.top = "20px";
+    // Behind the menu, in the colour the page had: see edTellTheDeskFromTheMenu.
+    tools = document.createElement("div");
+    tools.id = "edBehind";
+    document.body.appendChild(tools);
+    edTellTheDeskFromTheMenu(tools, document.body);
 
     // What is cut away from a window that takes its border's shape.
     pick = document.createElement("canvas");
@@ -196,6 +208,10 @@ function startArranging() {
     document.body.appendChild(tools);
 
     tools = document.createElement("div");
+    tools.id = "edParts";
+    document.body.appendChild(tools);
+
+    tools = document.createElement("div");
     tools.id = "edTools";
     document.body.appendChild(tools);
 
@@ -229,6 +245,7 @@ function startArranging() {
     arranging.messageShown = kept.message;
     edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
     window.setInterval(edKeepTheDeskFillingItsWindow, 1000);
+    edLookWhetherTheDiscMovedOn();
 
     theDesign();
     wearTheDesign();
@@ -244,15 +261,35 @@ function startArranging() {
     edGoWhereThePageWas();
 }
 
-// Once a second: the desk put back as it was, when Windows has made the
-// window another size under it, at the biggest size the screen now has room
-// for if the one it was at no longer fits. Seen on the test machine, 20
-// December 2026: with the scaling changed to 150% and back, the page was
-// left two thirds its size, and the tools beyond the edge of its window.
-function edKeepTheDeskFillingItsWindow() {
-    var desk = theDeskAt(arranging.size), inside = document.documentElement;
+// The desk its own colour, and the menu the one the page had. A menu with no
+// picture and no colour of its own shows the page's through, and the desk
+// was meant to be another by a rule in the sheet above, which this engine
+// never painted: seen on the test machine, 22 December 2026, with the window
+// filling the screen and nothing to say where the menu ended. A sheet behind
+// the menu wears the page's old colour, and not the stage: what the stage
+// wears is the background's own business, which moves by it.
+function edTellTheDeskFromTheMenu(behind, page) {
+    behind.style.backgroundColor = page.currentStyle.backgroundColor;
+    page.style.backgroundColor = "#23272E";
+}
 
-    if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
+// The room the screen has now, to tell when it has changed.
+function edTheRoom() {
+    return screen.availWidth + " by " + screen.availHeight;
+}
+
+// Once a second: the desk put back as it was, when Windows has made the
+// window another size under it, or the screen has become another size round
+// it, at the biggest size the screen now has room for if the one it was at
+// no longer fits. Seen on the test machine, 20 December 2026: with the
+// scaling changed to 150% and back, the page was left two thirds its size,
+// and the tools beyond the edge of its window. A window with nothing inside,
+// minimised, is left until it is back.
+function edKeepTheDeskFillingItsWindow() {
+    var desk = arranging.desk, inside = document.documentElement;
+
+    if (!desk || !(inside.clientWidth > 0) || (edTheRoom() === arranging.room
+            && !theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high))) {
         return;
     }
 
@@ -262,26 +299,34 @@ function edKeepTheDeskFillingItsWindow() {
     edDrawTools();
 }
 
-// The menu drawn at this size, the tools and the words moved to make room,
-// and the window made the size of it all.
+// The menu drawn at this size, the tools and the words put about it, and the
+// window made to fill the screen if it does not already. Another size alone
+// leaves the window as it is, where somebody may have moved it to.
 //
 // Drawn bigger by a transform and not by zoom, so that nothing inside the
 // menu is laid out again: every part keeps its own pixels, and only what is
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
-    var desk = theDeskAt(size), stage = el("stage"), tools = el("edTools"), says = el("edSays");
+    var desk = theDeskAt(size, screen.availWidth, screen.availHeight), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
 
     arranging.size = size;
+    arranging.desk = desk;
+    arranging.room = edTheRoom();
+    stage.style.left = desk.stageLeft + "px";
+    stage.style.top = desk.stageTop + "px";
     stage.style.msTransformOrigin = "0 0";
     stage.style.msTransform = size === 1 ? "" : "scale(" + size + ")";
-    tools.style.left = desk.toolsLeft + "px";
-    tools.style.height = (desk.high - TOOLS_ALWAYS_HIGH) + "px";
+    edPutATool(el("edBehind"), desk.stageLeft, desk.stageTop, desk.stageWide, desk.stageHigh, 1);
+    edPutATool(el("edAlways"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);
+    edPutATool(el("edParts"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);
+    edPutATool(el("edTools"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);
+    edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);
+    el("edParts").style.display = desk.columns === 2 ? "block" : "none";
+    edDrawTheHandlesAt(howBigAHandleIsDrawn(size));
 
-    if (el("edAlways")) {
-        el("edAlways").style.left = desk.toolsLeft + "px";
+    if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
+        return;
     }
-    says.style.top = desk.saysTop + "px";
-    says.style.width = desk.stageWide + "px";
 
     // The page's own fitting, told what to fit. It adds the frame to the
     // window the page has now, so the window is first asked for the inside
@@ -295,6 +340,27 @@ function edPlaceTheDesk(size) {
     }
 
     fitTheWindow();
-    edLookWhetherTheDiscMovedOn();
+}
+
+// A column, the strip or the words put where the screen wants them, drawn
+// this big: laid out in its own pixels, as the menu is, and drawn bigger. A
+// height of 0 is as tall as what is in it.
+function edPutATool(tool, left, top, wide, high, big) {
+    tool.style.left = left + "px";
+    tool.style.top = top + "px";
+    tool.style.width = (wide / big) + "px";
+    tool.style.height = high > 0 ? (high / big) + "px" : "auto";
+    tool.style.msTransformOrigin = "0 0";
+    tool.style.msTransform = big === 1 ? "" : "scale(" + big + ")";
+}
+
+// Every handle drawn this big, about its own middle, so where each stands
+// is worked out the same at any size.
+function edDrawTheHandlesAt(big) {
+    var handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w", "turn"], at;
+
+    for (at = 0; at < handles.length; at++) {
+        el("edH" + handles[at]).style.msTransform = big === 1 ? "" : "scale(" + big + ")";
+    }
 }
 

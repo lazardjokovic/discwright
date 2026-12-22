@@ -7,15 +7,20 @@
 // pixels, so a disc made from it is the size it always was. Only the drawing
 // is bigger, and a pixel of the menu is more than one of the screen.
 
-// The sizes it can be drawn at. Four, so their buttons sit on one line.
-var ED_SIZES = [1, 1.25, 1.5, 2];
+// The sizes it can be drawn at. A screen of 3840 by 2160 at 100% scaling has
+// room for the biggest, and most screens for the first four.
+var ED_SIZES = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 
-// The room about the menu, the tools beside it and the words under it, in
-// the window's own pixels, whatever size the menu is drawn at. At the size
-// it always was this is the window it always had, 1080 by 600.
+// The room about the menu, the columns of tools beside it, the strip along
+// the top and the words under the menu, in the window's own pixels, whatever
+// size the menu is drawn at. Above the menu there is less at the least than
+// beside it: with 20 there, a screen of 1920 by 1200 had 200% taken away for
+// 12 pixels.
 var ED_AROUND = 20;
+var ED_ABOVE = 8;
 var ED_TOOLS_WIDE = 280;
-var ED_SAYS_HIGH = 88;
+var ED_STRIP_HIGH = 44;
+var ED_SAYS_HIGH = 80;
 
 // What a window's frame and title bar add to the inside asked for, at most.
 // A window that would not fit with them is a window too big for the screen.
@@ -25,18 +30,45 @@ var ED_SAYS_HIGH = 88;
 var ED_FRAME_WIDE = 24;
 var ED_FRAME_HIGH = 60;
 
-// Where everything goes with the menu drawn at this size.
-function theDeskAt(size) {
+// Where everything goes with the menu drawn at this size on a screen with
+// this much room.
+//
+// The window fills the screen, so that a column never moves when another
+// size is chosen. xniwo, discwright#98, 20 December 2026: "Consider a
+// two-column or expanded editor layout, to avoid cut offs. That way you can
+// lock the positions of most editor options." With room for a column either
+// side of the menu there are two, the menu's parts on the left and what is
+// chosen on the right; without it there is one, on the right, and the two
+// take turns in it. A screen too small even for that is given a window
+// bigger than it is, since nothing smaller would hold the menu.
+//
+// The tools are drawn bigger on a big screen by the rule a menu is, see
+// howBigTheMenuIsDrawn: on 3840 by 2160 at 100% scaling the menu filled the
+// screen between two columns of words too small to read.
+function theDeskAt(size, roomWide, roomHigh) {
     var stageWide = Math.round(STAGE_WIDE * size), stageHigh = Math.round(STAGE_HIGH * size);
+    var tools = howBigTheMenuIsDrawn(roomWide || 0, roomHigh || 0, STAGE_WIDE, STAGE_HIGH);
+    var column = ED_TOOLS_WIDE * tools, strip = ED_STRIP_HIGH * tools, says = ED_SAYS_HIGH * tools;
+    var withOne = ED_AROUND + stageWide + ED_AROUND + column;
+    var wide = Math.max(withOne, (roomWide || 0) - ED_FRAME_WIDE);
+    var high = Math.max(strip + ED_ABOVE + stageHigh + says, (roomHigh || 0) - ED_FRAME_HIGH);
+    var columns = wide >= withOne + column ? 2 : 1;
+    var from = columns === 2 ? column : 0;
+    var top = strip + Math.max(ED_ABOVE, Math.floor((high - strip - stageHigh - says) / 2));
 
     return {
         size: size,
+        tools: tools,
+        columns: columns,
         stageWide: stageWide,
         stageHigh: stageHigh,
-        toolsLeft: ED_AROUND + stageWide + ED_AROUND,
-        saysTop: ED_AROUND + stageHigh + 12,
-        wide: ED_AROUND + stageWide + ED_AROUND + ED_TOOLS_WIDE,
-        high: ED_AROUND + stageHigh + 12 + ED_SAYS_HIGH
+        stageLeft: from + Math.floor((wide - column - from - stageWide) / 2),
+        stageTop: top,
+        toolsLeft: wide - column,
+        toolsTop: strip,
+        saysTop: top + stageHigh + 12,
+        wide: wide,
+        high: high
     };
 }
 
@@ -47,7 +79,7 @@ function theSizesThatFit(roomWide, roomHigh) {
     var fit = [ED_SIZES[0]], at, desk;
 
     for (at = 1; at < ED_SIZES.length; at++) {
-        desk = theDeskAt(ED_SIZES[at]);
+        desk = theDeskAt(ED_SIZES[at], roomWide, roomHigh);
 
         if (desk.wide + ED_FRAME_WIDE <= roomWide && desk.high + ED_FRAME_HIGH <= roomHigh) {
             fit.push(ED_SIZES[at]);
@@ -58,11 +90,35 @@ function theSizesThatFit(roomWide, roomHigh) {
 }
 
 // The size the menu is arranged at until somebody chooses another: the
-// biggest there is room for, which is what was asked for.
+// biggest that leaves room for both columns, and on a screen with room for
+// one column at any size, the biggest there is room for.
 function theSizeToArrangeAt(roomWide, roomHigh) {
-    var fit = theSizesThatFit(roomWide, roomHigh);
+    var fit = theSizesThatFit(roomWide, roomHigh), at;
+
+    for (at = fit.length - 1; at >= 0; at--) {
+        if (theDeskAt(fit[at], roomWide, roomHigh).columns === 2) {
+            return fit[at];
+        }
+    }
 
     return fit[fit.length - 1];
+}
+
+// Whether the strip along the top is long enough for all of it, in its own
+// pixels, however big it is drawn. When it is
+// not, how the screens are placed, the grid and the message are with the
+// menu's parts instead.
+var ED_ALL_ON_THE_STRIP = 1400;
+
+function theStripHoldsAll(wide) {
+    return wide >= ED_ALL_ON_THE_STRIP;
+}
+
+// How big the yellow squares are drawn beside the size of the menu: with it
+// up to twice, and no bigger than that after. At four times a square was
+// wider than a small button.
+function howBigAHandleIsDrawn(size) {
+    return size > 2 ? 2 / size : 1;
 }
 
 // A size in words, for its button.

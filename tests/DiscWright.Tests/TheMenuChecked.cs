@@ -616,11 +616,11 @@ public sealed class TheMenuChecked : IDisposable
     }
 
     [Fact]
-    public void The_checks_are_in_the_tools_after_what_arranging_shows_and_before_its_parts()
+    public void The_checks_are_with_the_menus_parts_after_them_and_in_sight_whatever_is_chosen()
     {
-        string tools = Between(Editor, "function edDrawTools()", "\n}\n");
+        string tools = Between(Editor, "function edThePartsTools()", "\n}\n");
 
-        AssertInOrder(tools, "html += \"<h3>While arranging</h3>\";", "<label>Grid</label>", "html += edChecks();", "html += \"<h3>Its parts</h3>\";");
+        AssertInOrder(tools, "html += \"<h3>Its parts</h3>\";", "html += edChecks();", "html += \"<h3>The whole menu</h3>\";");
     }
 
     [Fact]
