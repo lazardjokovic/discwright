@@ -23,6 +23,7 @@ var arranging = {
     size: 1,           // how big the menu is drawn: see theDeskAt
     desk: null,        // where everything is at that size on this screen: see theDeskAt
     room: "",          // the screen's room when it was placed, as edTheRoom says it
+    preview: null,     // another screen the menu is looked at on, and what to go back to: see edPreviewOn
     tab: "parts",      // with one column of tools, whether it shows the menu's "parts" or the "part" chosen
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
@@ -153,6 +154,7 @@ function startArranging() {
         // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
         + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
         + "#edBehind { position: absolute; z-index: -1; }"
+        + "#edScreen { position: absolute; z-index: -2; display: none; }"
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
         + "#edSays b { color: #FFFFFF; }"
@@ -213,6 +215,10 @@ function startArranging() {
 
     tools = document.createElement("div");
     tools.id = "edTools";
+    document.body.appendChild(tools);
+
+    tools = document.createElement("div");
+    tools.id = "edScreen";
     document.body.appendChild(tools);
 
     says = document.createElement("div");
@@ -294,6 +300,14 @@ function edKeepTheDeskFillingItsWindow() {
     }
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
+
+    if (arranging.preview) {
+        arranging.preview.size = Math.min(arranging.preview.size, arranging.sizes[arranging.sizes.length - 1]);
+        edPlaceTheDesk(arranging.preview.size);
+        edDrawThePreview();
+        return;
+    }
+
     edPlaceTheDesk(Math.min(arranging.size, arranging.sizes[arranging.sizes.length - 1]));
     edDrawChosen();
     edDrawTools();

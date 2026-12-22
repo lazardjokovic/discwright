@@ -1702,7 +1702,8 @@ public sealed class ArrangingTheMenu : IDisposable
     // On a strip long enough, all of it. On a short one, how the screens are
     // placed, the grid and the message are with the parts, once.
     [InlineData(1920, 1152, "strip: screens placed grid message; parts:")]
-    [InlineData(1440, 852, "strip: screens placed grid message; parts:")]
+    [InlineData(1560, 852, "strip: screens placed grid message; parts:")]
+    [InlineData(1440, 852, "strip: screens; parts: placed grid message")]
     [InlineData(1366, 728, "strip: screens; parts: placed grid message")]
     // Wide enough in the screen's pixels and not in the strip's own, which
     // is drawn at 125% here.
@@ -1759,6 +1760,86 @@ public sealed class ArrangingTheMenu : IDisposable
             "0",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 "arranging.desk = theDeskAt(1, 1366, 728); edChoose('panel'); things.edTools.scrollTop = 300; pressTheButton('Parts'); return String(things.edTools.scrollTop);"));
+    }
+
+    [Fact]
+    public void Another_screen_is_looked_at_with_the_tools_away_and_gone_back_from_as_it_was()
+    {
+        // The owner, 22 December 2026: "users should be able to preview how
+        // would menu look on different resolutions".
+        Assert.Equal(
+            "nothing chosen, tools none, screen block, 1920 by 1080 at 100%, a sheet behind the menu | drawn at 150%, 3840 by 2160 at 100% | does not take hold, still previewing | list chosen at 1.5, tools block, screen none, clip auto, sheet back true, said of a screen: false, design as it was: true",
+            AskOfAMenuStoodInFor("chooser", 28, "{ list: { left: 20, top: 30, width: 200, height: 200 } }",
+                "var out = [], was; screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = function () {};"
+                + " edDrawTheHandlesAt = function () {}; arranging.size = 1.5; arranging.desk = theDeskAt(1.5, 1920, 1152); edChoose('list'); was = theDesignWritten(theDesign());"
+                + " pressTheButton('Preview on...'); out.push((arranging.part === '' ? 'nothing' : arranging.part) + ' chosen, tools ' + things.edTools.style.display + ', screen ' + things.edScreen.style.display + ', ' + said().split(' The menu')[0].replace(/ +$/, '') + (things.edBehind.style.left === things.stage.style.left && things.edBehind.style.top === things.stage.style.top && things.edBehind.style.width === Math.round(760 * arranging.size) + 'px' ? ', a sheet behind the menu' : ', NO SHEET'));"
+                + " pressTheButton('3840 by 2160'); out.push(/drawn at \\d+%/.exec(said())[0] + ', ' + said().split(' The menu')[0].replace(/ +$/, ''));"
+                + " press(60, 60); out.push((arranging.held ? 'takes hold' : 'does not take hold') + ', ' + (arranging.preview ? 'still previewing' : 'gone back')); letGo();"
+                + " pressTheButton('1366 by 768'); pressTheButton('200%'); edStopThePreview(); out.push(arranging.part + ' chosen at ' + arranging.size + ', tools ' + things.edTools.style.display + ', screen ' + things.edScreen.style.display + ', clip ' + things.stage.style.clip + ', sheet back ' + (things.edBehind.style.width === arranging.desk.stageWide + 'px' && things.edBehind.style.left === things.stage.style.left)"
+                + " + ', said of a screen: ' + (said().indexOf('The menu is drawn at') >= 0) + ', design as it was: ' + (was === theDesignWritten(theDesign()))); return out.join(' | ');"));
+    }
+
+    [Theory]
+    // The same presses while arranging, to know that they land on something.
+    [InlineData("null", "takes hold, twice: list")]
+    [InlineData("{ screen: 1, scaling: 1 }", "does not, twice: nothing")]
+    public void A_press_on_another_screen_looked_at_does_nothing(string preview, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var held; arranging.preview = " + preview + "; press(560, 150); held = arranging.held ? 'takes hold' : 'does not'; arranging.held = null; arranging.part = '';"
+                + " point(560, 150); edPressedTwice(); return held + ', twice: ' + (arranging.part || 'nothing');"));
+    }
+
+    [Fact]
+    public void Several_parts_chosen_are_still_chosen_after_a_look_at_another_screen()
+    {
+        Assert.Equal(
+            "several: list panel",
+            AskOfAMenuStoodInFor("chooser", 28, "{ list: { left: 20, top: 30, width: 200, height: 200 }, panel: { left: 300, top: 50, width: 300, height: 200 } }",
+                "screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = edDrawTheHandlesAt = function () {};"
+                + " arranging.desk = theDeskAt(1.5, 1920, 1152); arranging.several = ['list', 'panel']; edChoose('several'); edPreviewOn(0, 2); edPreviewOn(1, 1); edStopThePreview(); return arranging.part + ': ' + arranging.several.join(' ');"));
+    }
+
+    [Fact]
+    public void On_a_screen_too_small_the_menu_is_cut_off_where_that_screen_ends()
+    {
+        // 1366 by 768 at 200% is 683 by 384 to Windows, less the taskbar and
+        // the title bar: 683 by 305 of the menu's 760 by 480.
+        Assert.Equal(
+            "rect(0px, 683px, 305px, 0px) then auto",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var cut; screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = edDrawTheHandlesAt = function () {};"
+                + " arranging.desk = theDeskAt(1.5, 1920, 1152); edPreviewOn(0, 2); cut = things.stage.style.clip; edPreviewOn(1, 1); return cut + ' then ' + things.stage.style.clip;"));
+    }
+
+    [Theory]
+    [InlineData(27, "false")]
+    [InlineData(90, "true")]
+    [InlineData(37, "true")]
+    public void While_another_screen_is_looked_at_only_escape_does_anything(int key, string stillLooking)
+    {
+        Assert.Equal(
+            stillLooking + " and nothing undone",
+            AskOfAMenuStoodInFor("chooser", 28, "{ list: { left: 20, top: 30, width: 200, height: 200 } }",
+                "var undone = 0; screen = { width: 1366, height: 768, availWidth: 1366, availHeight: 728 }; document.documentElement = { clientWidth: 1342, clientHeight: 668 }; edDrawTheGrid = edDrawTheHandlesAt = function () {}; edUndo = function () { undone++; };"
+                + " arranging.desk = theDeskAt(1, 1366, 728); edPreviewOn(0, 1); window.event = { keyCode: " + key + ", ctrlKey: " + (key == 90 ? "true" : "false") + ", srcElement: null }; edKey();"
+                + " return !!arranging.preview + ' and ' + (undone ? 'undone' : 'nothing undone');"));
+    }
+
+    [Theory]
+    [InlineData(1366, 0)]
+    [InlineData(1536, 0)]
+    [InlineData(1920, 1)]
+    [InlineData(2560, 2)]
+    [InlineData(5120, 3)]
+    [InlineData(1024, 0)]
+    public void It_begins_with_the_screen_most_like_this_one(int wide, int expected)
+    {
+        Assert.Equal(
+            expected.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 1",
+            Ask("(function () { var got; screen = { width: " + wide + " }; edPreviewOn = function (s, z) { got = s + ' ' + z; }; edPreviewOnAScreen(); return got; }())"));
     }
 
     [Fact]
@@ -3627,7 +3708,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         Assert.Contains("glass.ondblclick = edPressedTwice;", editor, StringComparison.Ordinal);
-        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\);\s*if \(edOneMoreIsHeld\(\)\) \{\s*return false;\s*\}\s*if \(icon\) \{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\);\s*if \(arranging\.preview \|\| edOneMoreIsHeld\(\)\) \{\s*return false;\s*\}\s*if \(icon\) \{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
     }
 
     [Fact]
@@ -4880,6 +4961,8 @@ public sealed class ArrangingTheMenu : IDisposable
             node("edAlways", null, 0, 0, 0, 0);
             node("edParts", null, 0, 0, 0, 0);
             node("edBehind", null, 0, 0, 0, 0);
+            node("edScreen", null, 0, 0, 0, 0);
+            node("edGrid", null, 0, 0, 0, 0);
             node("edTools", null, 0, 0, 0, 0);
             node("edGlass", null, 0, 0, 0, 0);
             panel = node("panel", null, 490, 40, 250, 460);

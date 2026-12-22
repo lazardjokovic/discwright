@@ -108,7 +108,7 @@ function theSizeToArrangeAt(roomWide, roomHigh) {
 // pixels, however big it is drawn. When it is
 // not, how the screens are placed, the grid and the message are with the
 // menu's parts instead.
-var ED_ALL_ON_THE_STRIP = 1400;
+var ED_ALL_ON_THE_STRIP = 1500;
 
 function theStripHoldsAll(wide) {
     return wide >= ED_ALL_ON_THE_STRIP;
