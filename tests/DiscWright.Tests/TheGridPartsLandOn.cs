@@ -442,7 +442,8 @@ public sealed class TheGridPartsLandOn : IDisposable
     {
         string moving = Between(Editor, "function edMoved()", "function edLetGo()");
 
-        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
+        Assert.Contains(": aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
+        Assert.Contains("? severalMoved(held.each, held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
@@ -526,7 +527,7 @@ public sealed class TheGridPartsLandOn : IDisposable
         // taken hold of, by putting it back for a moment; dragged near there
         // it is drawn there and the line under the menu says so; let go, it
         // is back in. Alt leaves it exactly where it is put, as for anything.
-        string pressed = Between(Editor, "function edPressed() {", "\n}\n");
+        string pressed = Between(Editor, "function edTakeHoldOf(part, handle, at, from) {", "\n}\n");
         string moved = Between(Editor, "function edMoved() {", "\n}\n");
         string letGo = Between(Editor, "function edLetGo() {", "\n}\n");
         string home = Between(Editor, "function edWhereItGoesBack(part) {", "\n}\n");

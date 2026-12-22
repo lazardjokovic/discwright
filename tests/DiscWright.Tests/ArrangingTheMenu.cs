@@ -583,7 +583,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("<b>Back beside the list</b>", editor, StringComparison.Ordinal);
 
         // Taken hold of where Windows draws it, while a list has one, and wherever the design put it.
-        Assert.Contains("if ((theDesign().bar || arranging.part === \"bar\" || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return \"bar\"; }", editor, StringComparison.Ordinal);
+        Assert.Contains("if ((theDesign().bar || edIsChosen(\"bar\") || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return \"bar\"; }", editor, StringComparison.Ordinal);
         Assert.True(
             editor.IndexOf("isIn(edTheBar(), x, y)) { return \"bar\"; }", StringComparison.Ordinal)
                 < editor.IndexOf("isIn(edTheList(), x, y)) { return \"list\"; }", StringComparison.Ordinal));
@@ -2565,7 +2565,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // Exit answers for itself only on its own or already chosen, and is
         // chosen alone the two ways a small button is.
-        Assert.Contains("if ((theDesign().exit || arranging.part === \"exit\") && isIn(edExit(), x, y)) { return \"exit\"; }", editor, StringComparison.Ordinal);
+        Assert.Contains("if ((theDesign().exit || edIsChosen(\"exit\")) && isIn(edExit(), x, y)) { return \"exit\"; }", editor, StringComparison.Ordinal);
         Assert.Contains("if (held.already && held.part === \"actions\" && isIn(edExit(), held.x, held.y)) {", editor, StringComparison.Ordinal);
         Assert.Matches(@"function edPressedTwice\(\) \{[^}]*\} else if \(isIn\(edExit\(\), at\.x, at\.y\)\) \{\s*edChoose\(""exit""\);", editor);
     }
@@ -3444,7 +3444,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // The list answers for itself only on its own or already chosen,
         // and before the panel does. In the panel a press on one of its
         // buttons is still a press on the buttons, which moves the panel.
-        const string Answers = "if ((theDesign().list || arranging.part === \"list\") && isIn(edTheList(), x, y)) { return \"list\"; }";
+        const string Answers = "if ((theDesign().list || edIsChosen(\"list\")) && isIn(edTheList(), x, y)) { return \"list\"; }";
         Assert.Contains(Answers, editor, StringComparison.Ordinal);
         Assert.True(editor.IndexOf(Answers, StringComparison.Ordinal) < editor.IndexOf("if (isIn(edBoxOfPart(\"panel\"), x, y)) {", StringComparison.Ordinal));
 
@@ -3527,7 +3527,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
 
         Assert.Contains("glass.ondblclick = edPressedTwice;", editor, StringComparison.Ordinal);
-        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\)[^}]*\{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edIconAt\(at\.x, at\.y\);\s*if \(edOneMoreIsHeld\(\)\) \{\s*return false;\s*\}\s*if \(icon\) \{\s*edChoose\(""icon\."" \+ icon\.name\);", editor);
     }
 
     [Fact]
@@ -4481,7 +4481,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string moving = editor[editor.IndexOf("function edMoved()", StringComparison.Ordinal)..editor.IndexOf("function edLetGo()", StringComparison.Ordinal)];
 
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
-        Assert.Contains("box = aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
+        Assert.Contains(": aBoxMoved(held.box, dx, dy, !!others, edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0);", moving, StringComparison.Ordinal);
         Assert.Contains("lines = others ? whatLinesUp(box, edBoxesOf(others)) : null;", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 150, 120, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
@@ -4524,7 +4524,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // The heading, the list and the buttons under it ride in the panel,
         // so they are where it left them every time. Given places of their
         // own they stay behind, and are there to line up with.
-        Assert.Contains("carried = part === \"panel\"", others, StringComparison.Ordinal);
+        Assert.Contains("mine = part === \"several\" ? edTheChosen() : [part], carried = isAmong(mine, \"panel\");", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.heading) { there(\"heading\", theBoxAround(edHeadings())); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.list) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.actions) { there(\"actions\", edActions()); }", others, StringComparison.Ordinal);
@@ -4856,7 +4856,7 @@ public sealed class ArrangingTheMenu : IDisposable
         function point(x, y, how) {
             how = how || {};
             window.event = {
-                clientX: x + 10, clientY: y + 20, button: 0, altKey: !!how.alt, shiftKey: !!how.shift,
+                clientX: x + 10, clientY: y + 20, button: 0, altKey: !!how.alt, shiftKey: !!how.shift, ctrlKey: !!how.ctrl,
                 srcElement: how.handle ? { className: "edHandle", id: "edH" + how.handle } : null
             };
         }
@@ -6166,6 +6166,242 @@ public sealed class ArrangingTheMenu : IDisposable
                 "var out = []; function offers(w) { return things.edTools.innerHTML.indexOf(w) >= 0; } arranging.part = 'list'; thePicturesAreOn('games');"
                 + " edDrawTools(); out.push('two ' + offers('Each its own way')); DISC.games = [{}]; edDrawTools(); out.push('one ' + offers('Each its own way')); DISC.games = [{}, {}];"
                 + " edDrawTools(); out.push('together ' + offers('A place of its own on a game')); pressTheButton('Each its own way'); edDrawTools(); out.push('apart ' + offers('A place of its own on a game')); return out.join(' | ');"));
+    }
+
+    /// <summary>Three pictures on a menu that is being arranged, the first two side by side, and what they come to.</summary>
+    private string AskOfThreePictures(string then, string more = "") => AskOfAMenuStoodInFor(
+        "chooser", 28,
+        "{ pictures: [{ file: 'C:\\a.png', left: 40, top: 40, width: 60, height: 40 }, { file: 'C:\\b.png', left: 140, top: 44, width: 60, height: 40 }, { file: 'C:\\c.png', left: 300, top: 300, width: 60, height: 40 }]" + more + " }",
+        "node('picture0', null, 50, 60, 60, 40); node('picture1', null, 150, 64, 60, 40); node('picture2', null, 310, 320, 60, 40); node('edEach', null, 0, 0, 0, 0); wearTheDesign();"
+            + " function at() { var p = DISC.design.pictures, o = [], i; for (i = 0; i < p.length; i++) { o.push(p[i].left + ',' + p[i].top); } return o.join(' '); }"
+            + " function chosen() { return edTheChosen().join('+') || 'none'; }"
+            + " function key(code, how) { how = how || {}; window.event = { keyCode: code, ctrlKey: !!how.ctrl, shiftKey: !!how.shift, srcElement: null }; edKey(); }"
+            + " var out = [], C = { ctrl: true }, S = { shift: true }, A = { alt: true }; " + then + " return out.join(' | ');");
+
+    [Theory]
+    [InlineData("C")]
+    [InlineData("S")]
+    public void Ctrl_or_Shift_and_a_click_chooses_one_more_and_again_takes_it_out(string held)
+    {
+        Assert.Equal(
+            "picture0 | picture0+picture1 | picture0+picture1+picture2 | picture0+picture2 | picture2 | none",
+            AskOfThreePictures(
+                "function one(x, y) { press(x, y, " + held + "); letGo(); out.push(chosen()); }"
+                    + " one(50, 50); one(150, 50); one(310, 310); one(150, 50); one(50, 50); one(310, 310);"));
+    }
+
+    [Fact]
+    public void Several_are_dragged_together_by_any_of_them_and_one_undo_puts_them_all_back()
+    {
+        Assert.Equal(
+            "70,60 170,64 300,300 | picture0+picture1 | undo 1 | 40,40 140,44 300,300 | 70,60 170,64 300,300",
+            AskOfThreePictures(
+                "press(50, 50); letGo(); press(150, 50, C); letGo(); press(150, 50); move(180, 70, A); letGo(); out.push(at()); out.push(chosen());"
+                    + " out.push('undo ' + arranging.undo.length); edUndo(); out.push(at()); edRedo(); out.push(at());"));
+    }
+
+    [Fact]
+    public void One_more_is_chosen_and_dragged_in_the_one_press()
+    {
+        Assert.Equal(
+            "70,60 170,64 300,300",
+            AskOfThreePictures("press(50, 50); letGo(); press(150, 50, C); move(180, 70, { ctrl: true, alt: true }); letGo(); out.push(at());"));
+    }
+
+    [Fact]
+    public void A_drag_that_began_with_Ctrl_on_one_already_chosen_takes_none_out()
+    {
+        Assert.Equal(
+            "70,60 170,64 300,300 | picture0+picture1",
+            AskOfThreePictures(
+                "press(50, 50); letGo(); press(150, 50, C); letGo(); press(150, 50, C); move(180, 70, { ctrl: true, alt: true }); letGo(); out.push(at()); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void Several_let_go_of_where_they_were_pressed_leaves_the_one_chosen_alone()
+    {
+        Assert.Equal(
+            "picture1 | 40,40 140,44 300,300",
+            AskOfThreePictures("press(50, 50); letGo(); press(150, 50, C); letGo(); press(150, 50); letGo(); out.push(chosen()); out.push(at());"));
+    }
+
+    [Fact]
+    public void At_the_edge_of_the_menu_several_stop_together_and_keep_their_places_among_themselves()
+    {
+        // A picture may hang off by half: the first stops at 30 past the
+        // left edge, and the second a hundred further along as it began.
+        Assert.Equal(
+            "-30,40 70,44 300,300",
+            AskOfThreePictures("press(50, 50); letGo(); press(150, 50, C); letGo(); press(150, 50); move(-400, 50, A); letGo(); out.push(at());"));
+    }
+
+    [Fact]
+    public void The_arrow_keys_move_several_together_and_Delete_takes_off_every_picture_chosen()
+    {
+        Assert.Equal(
+            "41,40 141,44 300,300 | 41,50 141,54 300,300 | 141,54 | none | undo 3 | 41,50 141,54 300,300",
+            AskOfThreePictures(
+                "edChooseThese(['picture0', 'picture1']); key(39); out.push(at()); key(40, S); out.push(at());"
+                    + " edChooseThese(['picture0', 'picture2']); key(46); out.push(at()); out.push(chosen()); out.push('undo ' + arranging.undo.length); edUndo(); out.push(at());"));
+    }
+
+    [Fact]
+    public void Several_are_pulled_by_the_others_and_never_by_one_another()
+    {
+        // Their box let go three short of ending level with the third, it
+        // is pulled level, and both go with it.
+        // Nothing among what pulls them is one of them.
+        Assert.Equal(
+            "200,296 300,300 300,300 | no",
+            AskOfThreePictures(
+                "press(50, 50); letGo(); press(150, 50, C); letGo(); var o = edWhatElseIsThere('several'), i, mine = 'no'; for (i = 0; i !== o.length; i++) { if (o[i].name === 'picture0' || o[i].name === 'picture1') { mine = 'yes'; } }"
+                    + " press(150, 50); move(310, 303); letGo(); out.push(at()); out.push(mine);"));
+    }
+
+    [Fact]
+    public void A_box_drawn_from_an_empty_place_chooses_what_is_wholly_inside_it()
+    {
+        Assert.Equal(
+            "picture0+picture1 | nothing said | none | picture2+picture0 | not moved 40,40 140,44 300,300 | nothing to undo 0",
+            AskOfThreePictures(
+                "press(10, 10); move(210, 100); letGo(); out.push(chosen()); out.push(arranging.note ? 'still says ' + arranging.note : 'nothing said');"
+                    + " press(10, 10); move(80, 70); letGo(); out.push(chosen());"
+                    + " press(310, 310); letGo(); press(210, 200, C); move(20, 20, C); letGo(); press(150, 50, C); letGo(); out.push(chosen());"
+                    + " out.push('not moved ' + at()); out.push('nothing to undo ' + arranging.undo.length);"));
+    }
+
+    [Fact]
+    public void While_a_box_is_drawn_each_part_it_takes_in_is_bordered()
+    {
+        Assert.Equal(
+            "3 2 parts",
+            AskOfThreePictures(
+                "press(210, 100); move(10, 10); out.push((things.edEach.innerHTML.match(/class=\"edEach\"/g) || []).length + ' ' + said().substring(0, 7));"));
+    }
+
+    [Fact]
+    public void Each_part_chosen_is_bordered_and_the_box_is_round_them_all()
+    {
+        Assert.Equal(
+            "2 | 40,40 160 by 44",
+            AskOfThreePictures("edChooseThese(['picture0', 'picture1']); out.push(edEachOf('several').length); var b = edBoxOfPart('several'); out.push(b.left + ',' + b.top + ' ' + b.width + ' by ' + b.height);"));
+    }
+
+    [Fact]
+    public void Pressing_Ctrl_on_a_button_in_the_panel_chooses_the_panel_which_is_what_it_moves()
+    {
+        Assert.Equal(
+            "picture0+panel | panel 460,20 heading none | 20,40 | picture0",
+            AskOfThreePictures(
+                "press(50, 50); letGo(); press(520, 130, C); letGo(); out.push(chosen()); press(50, 50); move(30, 50, A); letGo();"
+                    + " out.push('panel ' + DISC.design.panel.left + ',' + DISC.design.panel.top + ' heading ' + (DISC.design.heading ? 'taken out' : 'none')); out.push(at().split(' ')[0]);"
+                    + " press(520, 130, C); letGo(); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void The_panel_and_the_heading_in_it_chosen_together_leave_the_heading_in_it()
+    {
+        Assert.Equal(
+            "460 none | 520 200",
+            AskOfThreePictures(
+                "edChooseThese(['panel', 'heading']); edPutEach(edEachToMove(), -20, 0); out.push(DISC.design.panel.left + ' ' + (DISC.design.heading ? 'taken out' : 'none'));"
+                    + " edChooseThese(['heading', 'picture0']); edPutEach(edEachToMove(), 20, 0); out.push(DISC.design.heading.left + ' ' + DISC.design.heading.width);"));
+    }
+
+    [Theory]
+    [InlineData("{ lineIn: 'panel' }", "panel heading list actions exit bar line", "panel")]
+    [InlineData("{}", "panel exit", "panel")]
+    [InlineData("{}", "heading list exit bar", "heading list exit")]
+    [InlineData("{ heading: { left: 1, top: 1, width: 9 }, exit: { left: 1, top: 1, width: 9 } }", "panel heading list exit", "panel heading exit")]
+    [InlineData("{ lineIn: 'corner' }", "panel line", "panel line")]
+    [InlineData("{}", "corner icon.sound windowButtons icon.close", "corner windowButtons")]
+    [InlineData("{ icons: { sound: { left: 5, top: 5 } } }", "corner icon.sound", "corner icon.sound")]
+    public void A_part_carried_by_another_that_is_chosen_is_left_to_it(string design, string chosen, string moved)
+    {
+        Assert.Equal(moved, Ask("thoseNotCarried(theDesignOf({ design: " + design + " }, true), '" + chosen + "'.split(' '), false).join(' ')"));
+    }
+
+    [Theory]
+    [InlineData("heading", 700, 10, 60, 40, 50, 0, "0 0")]
+    [InlineData("heading", 690, 10, 60, 40, 50, -50, "10 -10")]
+    [InlineData("picture0", 690, 10, 60, 40, 500, -500, "40 -30")]
+    [InlineData("list", 600, 10, 100, 40, 500, 5, "38 5")]
+    [InlineData("heading", -20, 10, 60, 40, -5, 0, "0 0")]
+    public void How_far_several_go_is_as_far_as_the_first_to_be_stopped(string name, int left, int top, int wide, int high, int dx, int dy, string far)
+    {
+        string box = string.Create(CultureInfo.InvariantCulture, $"{{ name: '{name}', box: {{ left: {left}, top: {top}, width: {wide}, height: {high} }} }}");
+        string free = "{ name: 'corner', box: { left: 300, top: 200, width: 20, height: 20 } }";
+
+        Assert.Equal(far, Ask("(function () { var f = howFarTheyMayGo([" + free + ", " + box + "], " + dx + ", " + dy + "); return f.x + ' ' + f.y; }())"));
+    }
+
+    [Fact]
+    public void A_row_in_the_tools_pressed_with_Ctrl_adds_its_part_and_every_part_chosen_is_lit()
+    {
+        Assert.Equal(
+            "wired | heading | heading+list | lit 2 | heading+list, 2 parts chosen | border",
+            AskOfThreePictures(
+                "edDrawTools(); out.push(things.edTools.innerHTML.indexOf(\"edChooseTheRow('heading')\") >= 0 ? 'wired' : 'not wired'); function row(p, how) { point(0, 0, how); edChooseTheRow(p); } row('heading'); out.push(chosen()); row('list', C); out.push(chosen());"
+                    + " out.push('lit ' + things.edTools.innerHTML.match(/class=\"edPart on\"/g).length); out.push(chosen() + ', ' + /<h3>(\\d parts chosen)/.exec(things.edTools.innerHTML)[1]); row('border', C); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void The_border_and_the_background_are_never_among_several()
+    {
+        Assert.Equal(
+            "picture0 | picture1",
+            AskOfThreePictures("edChoose('border'); press(50, 50, C); letGo(); out.push(chosen()); edChoose('background'); press(150, 50, C); letGo(); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void A_picture_no_longer_there_is_no_longer_among_those_chosen()
+    {
+        Assert.Equal(
+            "picture0+picture1+heading | picture0+heading | picture0",
+            AskOfThreePictures(
+                "edChooseThese(['picture0', 'picture1', 'heading']); out.push(chosen()); DISC.design.pictures[1].shownOn = 'games'; wearTheDesign(); edOnlyThoseStillThere(); out.push(chosen());"
+                    + " edChooseThese(['picture0', 'picture1']); edOnlyThoseStillThere(); out.push(chosen());"));
+    }
+
+    [Theory]
+    [InlineData("heading", "true")]
+    [InlineData("corner", "false")]
+    public void Several_are_in_the_way_when_any_of_them_is(string on, string said)
+    {
+        Assert.Equal(said, AskOfThreePictures("edChooseThese(['picture0', 'heading']); out.push(edIsInTheWay({ on: [{ one: '" + on + "', other: 'list' }], off: [] }));"));
+    }
+
+    [Fact]
+    public void The_message_is_shown_while_it_is_one_of_several()
+    {
+        Assert.Equal(
+            "true | false",
+            AskOfThreePictures("edChooseThese(['picture0', 'line']); out.push(edTheMessageIsShown()); edChooseThese(['picture0', 'heading']); out.push(edTheMessageIsShown());"));
+    }
+
+    [Fact]
+    public void Two_quick_presses_with_Ctrl_held_choose_nothing_alone()
+    {
+        Assert.Equal(
+            "picture0+heading | exit",
+            AskOfThreePictures("edChooseThese(['picture0', 'heading']); point(520, 420, C); edPressedTwice(); out.push(chosen()); point(520, 420); edPressedTwice(); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void What_is_chosen_is_looked_at_again_before_it_is_drawn()
+    {
+        // The drawing is left out of the menu stood in for, so this reads it.
+        string draws = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("    edOnlyThoseStillThere();\n    edShowTheLineWhileItIsChosen();\n    box = arranging.part ? edBoxOfPart(arranging.part) : null;", draws, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_button_that_takes_off_the_pictures_chosen_says_how_many()
+    {
+        Assert.Equal(
+            "pressed | 140,44",
+            AskOfThreePictures("edChooseThese(['picture0', 'heading', 'picture2']); out.push(pressTheButton('Take off the 2 pictures')); out.push(at());"));
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

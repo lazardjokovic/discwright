@@ -20,6 +20,7 @@ function edDrawChosen() {
     var chosen = el("edChosen"), box;
     var handles = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], at, h, show;
 
+    edOnlyThoseStillThere();
     edShowTheLineWhileItIsChosen();
     box = arranging.part ? edBoxOfPart(arranging.part) : null;
     el("edEach").innerHTML = box ? edOutlined(edEachOf(arranging.part)) : "";
@@ -33,7 +34,7 @@ function edDrawChosen() {
     // or off the menu: see isAPartInTheWay. Only the screen showing is
     // measured, which is a few boxes and nothing drawn again, so it keeps up
     // with a drag.
-    arranging.inTheWay = isAPartInTheWay(arranging.part, edCheckThisScreen());
+    arranging.inTheWay = edIsInTheWay(edCheckThisScreen());
     edDressChosen();
 
     chosen.style.left = box.left + "px";

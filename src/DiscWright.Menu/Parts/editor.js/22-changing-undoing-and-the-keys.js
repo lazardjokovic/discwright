@@ -118,6 +118,18 @@ function edKey() {
     if (e.ctrlKey && key === 89) { edRedo(); return false; }
     if (key === 27) { edChoose(""); return false; }
 
+    if (key === 46 && part === "several") {
+        edTakeOffThePicturesChosen();
+        return false;
+    }
+
+    if (key >= 37 && key <= 40 && part === "several") {
+        box = howFarTheyMayGo(edEachToMove(), key === 37 ? -step : key === 39 ? step : 0, key === 38 ? -step : key === 40 ? step : 0);
+        edDo(function () { edPutEach(edEachToMove(), box.x, box.y); });
+        edShowWhatLinesUp(part);
+        return false;
+    }
+
     if (key === 46 && part.indexOf("picture") === 0) {
         edTakeOffPicture(Number(part.substring(7)));
         return false;

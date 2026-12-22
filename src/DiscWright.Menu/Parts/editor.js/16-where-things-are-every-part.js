@@ -3,12 +3,14 @@
 // is carried along when it moves: the heading, the list and the buttons
 // under it ride in the panel until they are given places of their own, so a
 // panel being dragged would find them exactly where it left them, every
-// time, and be told it was lined up with its own insides.
+// time, and be told it was lined up with its own insides. Of several, none
+// of them: they keep their places among themselves.
 function edWhatElseIsThere(part) {
-    var design = theDesign(), tidy = theDesignOf(DISC, true), all = [], carried = part === "panel", at;
+    var design = theDesign(), tidy = theDesignOf(DISC, true), all = [], at;
+    var mine = part === "several" ? edTheChosen() : [part], carried = isAmong(mine, "panel");
 
     function there(name, box) {
-        if (box && name !== part) {
+        if (box && !isAmong(mine, name)) {
             all.push({ name: name, box: box });
         }
     }
@@ -54,6 +56,7 @@ function edBoxOfPart(part) {
     // The background is under everything and as big as the menu: no box is
     // drawn round it, and it is said in words. See edSay.
     if (part === "background") { return null; }
+    if (part === "several") { return theBoxAround(edBoxesOf(edEachChosen())); }
     if (part === "panel") { return edBoxOf(el("panel")); }
     if (part === "corner") { return theBoxAround(edCornerButtons()); }
     if (part === "windowButtons") { return theBoxAround(edWindowButtons()); }
@@ -81,8 +84,12 @@ function edPartAt(x, y) {
     // A picture already chosen is the one taken hold of, wherever it lies:
     // one that sits behind the panel could otherwise never be moved out
     // from behind it, because the panel would answer first.
-    if (arranging.part.indexOf("picture") === 0 && isIn(edBoxOfPart(arranging.part), x, y)) {
-        return arranging.part;
+    boxes = edEachChosen();
+
+    for (at = 0; at < boxes.length; at++) {
+        if (boxes[at].name.indexOf("picture") === 0 && isIn(boxes[at].box, x, y)) {
+            return boxes[at].name;
+        }
     }
 
     // A picture drawn on top of everything answers before everything, the
@@ -100,7 +107,7 @@ function edPartAt(x, y) {
     boxes = edIconAt(x, y);
 
     if (boxes) {
-        return anIconSitsApart(theDesignOf(DISC, true), boxes.id) || arranging.part === "icon." + boxes.name
+        return anIconSitsApart(theDesignOf(DISC, true), boxes.id) || edIsChosen("icon." + boxes.name)
             ? "icon." + boxes.name
             : boxes.ofTheWindow ? "windowButtons" : "corner";
     }
@@ -108,12 +115,12 @@ function edPartAt(x, y) {
     // Exit answers for itself when it has a place of its own, and when it is
     // the part already chosen. Otherwise it answers for the box it is in, as
     // a small button does for its row.
-    if ((theDesign().exit || arranging.part === "exit") && isIn(edExit(), x, y)) { return "exit"; }
+    if ((theDesign().exit || edIsChosen("exit")) && isIn(edExit(), x, y)) { return "exit"; }
 
     // The bar a list scrolls by: the menu's own wherever it was put, and the
     // list's own while it shows or is the part chosen, which is how it is
     // taken hold of the first time.
-    if ((theDesign().bar || arranging.part === "bar" || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return "bar"; }
+    if ((theDesign().bar || edIsChosen("bar") || theListTheBarMoves()) && isIn(edTheBar(), x, y)) { return "bar"; }
 
     // The disc's line answers while it has words to press: its example,
     // which shows while it is the part chosen, or the disc's own.
@@ -135,7 +142,7 @@ function edPartAt(x, y) {
     // buttons is a press on the buttons, as it always was, so the panel can
     // still be taken hold of by them: see edLetGo for how the list is
     // chosen from there.
-    if ((theDesign().list || arranging.part === "list") && isIn(edTheList(), x, y)) { return "list"; }
+    if ((theDesign().list || edIsChosen("list")) && isIn(edTheList(), x, y)) { return "list"; }
 
     if (isIn(edBoxOfPart("panel"), x, y)) {
         if (isIn(edActions(), x, y)) { return "actions"; }
@@ -164,7 +171,7 @@ function edPartAt(x, y) {
 
 // Whether a part is one that is moved about, and whether it is stretched.
 function edMoves(part) {
-    return part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
+    return part === "several" || part === "panel" || part === "corner" || part === "windowButtons" || part.indexOf("picture") === 0
         || part === "heading" || part === "actions" || part === "exit" || part === "line" || part === "list" || part === "bar" || !!edIconNamed(part);
 }
 
