@@ -54,7 +54,7 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
                 continue;
             }
 
-            string onTheDisc = context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file).Replace('/', (char)92));
+            string onTheDisc = context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file, Moves).Replace('/', (char)92));
 
             if (pictures is null)
             {
@@ -69,4 +69,11 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
 
         return Task.CompletedTask;
     }
+
+    /// <summary>
+    /// Whether a picture moves, which is what a WebP becomes on a disc: see
+    /// <see cref="MenuDesign.AsADiscCarriesIt"/>, which the step writing the
+    /// page asks the same way, so the two name a file alike.
+    /// </summary>
+    private bool Moves(string file) => pictures?.MotionOf(file) is not null;
 }

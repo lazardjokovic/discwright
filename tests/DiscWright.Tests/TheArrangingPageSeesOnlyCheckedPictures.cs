@@ -533,6 +533,127 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         Assert.Equal("[]true|file:///" + copy.Replace('\\', '/') + "|1", said);
     }
 
+    [Theory]
+    [InlineData("1.gif")]
+    [InlineData("1.png")]
+    public void A_webp_is_shown_as_the_gif_or_the_png_it_was_answered_as(string answered)
+    {
+        // xniwo, discwright#98, 20 December 2026: WebP for Add a picture.
+        // The page cannot draw one, so DiscWright answers with what a disc
+        // will carry: a GIF when it moves, a PNG when it is still.
+        string given = Path.Combine(_folder, "fire.webp");
+        File.WriteAllBytes(given, [1, 2, 3]);
+        string copy = Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder, answered);
+
+        string said = Ask(
+            "var first = asThePageAsksForAFile(" + Js(given) + ");\n"
+                + "var files = new ActiveXObject(\"Scripting.FileSystemObject\");\n"
+                + "files.CreateFolder(" + Js(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder)) + ");\n"
+                + "files.CopyFile(" + Js(APicture("x.png")) + ", " + Js(copy) + ");\n"
+                + "edLookForTheChecks();\n",
+            "\"[\" + first + \"]\" + asThePageAsksForAFile(" + Js(given) + ")");
+
+        Assert.Equal("[]file:///" + copy.Replace('\\', '/'), said);
+    }
+
+    [Fact]
+    public void A_webp_answered_as_anything_else_is_not_shown()
+    {
+        string given = Path.Combine(_folder, "fire.webp");
+        File.WriteAllBytes(given, [1, 2, 3]);
+
+        string said = Ask(
+            "asThePageAsksForAFile(" + Js(given) + ");\n"
+                + "var files = new ActiveXObject(\"Scripting.FileSystemObject\");\n"
+                + "files.CreateFolder(" + Js(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder)) + ");\n"
+                + "files.CopyFile(" + Js(APicture("x.png")) + ", " + Js(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder, "1.webp")) + ");\n"
+                + "edLookForTheChecks();\n",
+            "\"[\" + asThePageAsksForAFile(" + Js(given) + ") + \"]\"");
+
+        Assert.Equal("[]", said);
+    }
+
+    [Fact]
+    public void The_page_offers_a_webp_when_a_picture_is_added_and_takes_one_beside_a_part()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("accept=\\\"image/png,image/jpeg,image/gif,image/bmp,image/webp\\\"", editor, StringComparison.Ordinal);
+        Assert.Contains("if (!/\\.(png|jpe?g|gif|bmp|webp)$/i.test(chosen)) {", editor, StringComparison.Ordinal);
+        Assert.Contains("\"That is not a picture this menu can show. A PNG, a JPEG, a GIF, a BMP or a WebP.\"", editor, StringComparison.Ordinal);
+        Assert.Equal("fire.webp|", Ask("", "aPictureBesideAPart(\"fire.webp\") + \"|\" + aPictureBesideAPart(\"fire.webm\")"));
+    }
+
+    // ---------------------------------------------------- the menu Try it opens
+
+    [Fact]
+    public void Try_it_is_handed_the_design_with_each_picture_as_its_checked_copy()
+    {
+        // Found on the test machine, 22 December 2026: the menu Try it opened
+        // read the design the page saved, which names every picture where it
+        // is, and showed each one as it was given, a WebP not at all.
+        string given = Path.Combine(_folder, "fire.webp");
+        File.WriteAllBytes(given, [1, 2, 3]);
+        string border = APicture("stone border.png");
+        string checkedFolder = Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder);
+
+        string said = Ask(
+            "DISC = { design: { border: " + Js(border) + ", pictures: [{ file: " + Js(given) + ", left: 10, top: 20, width: 64, height: 40 }] } };\n"
+                + "theCheckedCopyOf(" + Js(border) + "); theCheckedCopyOf(" + Js(given) + ");\n"
+                + "var files = new ActiveXObject(\"Scripting.FileSystemObject\");\n"
+                + "files.CreateFolder(" + Js(checkedFolder) + ");\n"
+                + "files.CopyFile(" + Js(border) + ", " + Js(Path.Combine(checkedFolder, "1.png")) + ");\n"
+                + "files.CopyFile(" + Js(border) + ", " + Js(Path.Combine(checkedFolder, "2.gif")) + ");\n"
+                + "edLookForTheChecks();\n"
+                + "edSaveWhatIsTried();\n",
+            "\"done\"");
+
+        Assert.Equal("done", said);
+
+        string tried = File.ReadAllText(Path.Combine(_page, "tried.json"));
+
+        Assert.Contains(Js(Path.Combine(checkedFolder, "1.png")), tried, StringComparison.Ordinal);
+        Assert.Contains(Js(Path.Combine(checkedFolder, "2.gif")), tried, StringComparison.Ordinal);
+        Assert.DoesNotContain("fire.webp", tried, StringComparison.Ordinal);
+        Assert.DoesNotContain("stone border", tried, StringComparison.Ordinal);
+
+        // And the design DiscWright keeps still names them where they are.
+        Assert.False(File.Exists(Path.Combine(_page, "design.json")));
+    }
+
+    [Fact]
+    public void Only_the_files_of_a_design_are_named_as_copies_and_nothing_else_it_says()
+    {
+        string said = Ask(
+            "theCheckedCopyOf = function (path) { return 'COPY OF ' + path; };\n"
+                + "var t = edWithTheCheckedCopies({ border: 'C:\\\\a.png', heading: 'C:\\\\words', pictures: [{ file: 'D:\\\\b.webp', left: 3 }],"
+                + " buttons: { picture: 'C:\\\\c.png', pictureLit: 'lit.png' }, icons: { manual: { picture: 'C:\\\\d.png', pictureOff: 'C:\\\\e.png', size: 30 } } }, '');\n",
+            "[t.border, t.heading, t.pictures[0].file, t.pictures[0].left, t.buttons.picture, t.buttons.pictureLit, t.icons.manual.picture, t.icons.manual.pictureOff, t.icons.manual.size].join('|')");
+
+        Assert.Equal(@"COPY OF C:\a.png|C:\words|COPY OF D:\b.webp|3|COPY OF C:\c.png|lit.png|COPY OF C:\d.png|COPY OF C:\e.png|30", said);
+    }
+
+    [Theory]
+    [InlineData("true", "arranged")]
+    [InlineData("false", "tried")]
+    public void The_page_that_arranges_reads_what_it_saved_and_the_menu_tried_reads_what_was_saved_for_it(string arranging, string expected)
+    {
+        File.WriteAllText(Path.Combine(_page, "design.json"), "{\"format\": 1, \"border\": \"arranged.png\"}", Encoding.Unicode);
+        File.WriteAllText(Path.Combine(_page, "tried.json"), "{\"format\": 1, \"border\": \"tried.png\"}", Encoding.Unicode);
+
+        Assert.Equal(
+            expected,
+            Ask("var ARRANGING = " + arranging + "; DISC = {};\ntakeTheDesignSavedBesideThePage();\n", "DISC.design.border.replace('.png', '')"));
+    }
+
+    [Fact]
+    public void Try_it_saves_what_it_will_be_handed_before_it_opens_the_menu()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("function edTryIt() {\n    edSave();\n    edSaveWhatIsTried();\n    edShutWhatWasTried();", editor, StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// A page stood in for the menu's, each thing remembering what was done
     /// to it, and a picture's copy made ready by hand, as the app makes it.

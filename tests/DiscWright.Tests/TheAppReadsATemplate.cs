@@ -188,6 +188,7 @@ public sealed class TheAppReadsATemplate : IDisposable
         [
             .. Hostile,
             "stone-border.png", "button-lit.PNG", "logo emberfall.jpeg", "a.gif", "okvir é.bmp", "x.jpg", "evil.jpe",
+            "fire.webp", "logo.WEBP", "a.webm", "x.tiff",
         ];
 
         string[] page = ThePageSays(names);

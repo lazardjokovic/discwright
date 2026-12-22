@@ -40,7 +40,7 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
     public const string CheckedFolder = "checked";
 
     /// <summary>The kinds of picture a menu's design can wear, as the page's own rule has them.</summary>
-    private static readonly string[] Pictures = [".png", ".jpg", ".jpeg", ".gif", ".bmp"];
+    private static readonly string[] Pictures = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
 
     /// <summary>
     /// Answers everything the page beside this design has asked since the last
@@ -159,6 +159,14 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
             || !File.Exists(wanted))
         {
             return null;
+        }
+
+        // A WebP is shown as what a disc carries it as, which the page's
+        // engine can draw: a GIF when it moves and a PNG when it is still,
+        // the same question the disc's own naming asks.
+        if (kind == ".webp")
+        {
+            kind = pictures.MotionOf(wanted) is null ? ".png" : ".gif";
         }
 
         string writing = Path.Combine(answers, number + "-writing" + kind);

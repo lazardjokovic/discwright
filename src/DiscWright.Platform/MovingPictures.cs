@@ -145,9 +145,14 @@ internal static class MovingPictures
             return false;
         }
 
-        if (!IsAGif(decoder) || decoder.Frames.Count < 2)
+        if (decoder.Frames.Count < 2)
         {
             return false;
+        }
+
+        if (!IsAGif(decoder))
+        {
+            return WriteAWebPAsAGif(decoder, destination, mostEitherWay, mostBytes);
         }
 
         (int wholeWide, int wholeHigh) = TheSizeOfAGif(decoder);
@@ -176,6 +181,73 @@ internal static class MovingPictures
         }
 
         byte[] written = AGifWritten.Of(width, height, pictures, LoopsOfAGif(decoder));
+
+        if (written.LongLength > mostBytes)
+        {
+            return false;
+        }
+
+        File.WriteAllBytes(destination, written);
+        return true;
+    }
+
+    /// <summary>
+    /// An animated WebP written as a GIF, which the menu's engine can show
+    /// and a WebP it cannot, or false when it is not one that moves.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, discwright#98, 20 December 2026: WebP for Add a picture, hoping
+    /// it would load the menu less. On a disc it cannot, since the menu shows
+    /// it as a GIF like any other, but it saves converting it first. A WebP's
+    /// pictures come out of WIC whole, so each is taken as it is, spread
+    /// through it and timed as a GIF's are.
+    /// </remarks>
+    private static bool WriteAWebPAsAGif(WicDecoder decoder, string destination, int mostEitherWay, long mostBytes)
+    {
+        List<int> milliseconds = [];
+
+        foreach (WicFrame frame in decoder.Frames)
+        {
+            if (Number(frame, "/ANMF/FrameDuration") is not int time)
+            {
+                return false;
+            }
+
+            milliseconds.Add(time);
+        }
+
+        int width = decoder.Frames[0].PixelWidth;
+        int height = decoder.Frames[0].PixelHeight;
+
+        if (width > mostEitherWay || height > mostEitherWay)
+        {
+            return false;
+        }
+
+        List<AGifWritten.APicture> pictures = [];
+
+        foreach (KeptPicture kept in MovingBackground.Keeping(milliseconds, MovingBackground.MostPicturesOf(width, height)))
+        {
+            WicFrame frame = decoder.Frames[kept.From];
+
+            if (frame.PixelWidth != width || frame.PixelHeight != height)
+            {
+                return false;
+            }
+
+            System.Windows.Media.Imaging.FormatConvertedBitmap converted = new(frame, WicFormats.Bgra32, null, 0);
+            int[] pixels = new int[width * height];
+            converted.CopyPixels(pixels, width * 4, 0);
+            pictures.Add(new AGifWritten.APicture(pixels, kept.Milliseconds / 10));
+        }
+
+        if (pictures.Count < 2)
+        {
+            return false;
+        }
+
+        int loops = decoder.Metadata is WicMetadata whole && Number(whole, "/ANIM/LoopCount") is int said ? said : 0;
+        byte[] written = AGifWritten.Of(width, height, pictures, loops);
 
         if (written.LongLength > mostBytes)
         {

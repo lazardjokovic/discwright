@@ -63,7 +63,7 @@ public sealed class AMovingBackground : IDisposable
     // green in its corner, was laid on the one before it.
 
     /// <summary>WebP, lossless, 200 and 300 ms, three times round.</summary>
-    private const string AWebPThatMoves =
+    internal const string AWebPThatMoves =
         "UklGRoQAAABXRUJQVlA4WAoAAAACAAAAPwAAJwAAQU5JTQYAAAAAAAAAAwBBTk1GKAAAAAAAAAAAAD8AACcAAMgAAAJWUDhMDwAAAC8/wAkAB1DkiP4HIqL/AQBB"
         + "Tk1GKAAAAAwAAAYAAA8AAA8AACwBAABWUDhMEAAAAC8PwAMABxDlLnf/AxHR/wA=";
 
@@ -101,7 +101,7 @@ public sealed class AMovingBackground : IDisposable
         + "AQEAOw==";
 
     /// <summary>A still WebP, 64 by 40, in four coloured quarters.</summary>
-    private const string AStillWebP =
+    internal const string AStillWebP =
         "UklGRpAAAABXRUJQVlA4TIMAAAAvP8AJAH+gJgDQBH4qUJDgXD75rIbSSJKU86fIoXvKP5QP5l+dmgBAGtbFC++yhSFMYGY7GIX5D4D5gUAPbPCvo781LVsFV7j2"
         + "bLzsHTrMFiFHnfiApraVMLNRgUMDothFK2gcexjBDkZwfDtTRP8nIGlTofXj07cmPfT2QY3ucFo/AAA=";
 

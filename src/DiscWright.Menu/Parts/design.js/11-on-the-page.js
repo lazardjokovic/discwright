@@ -11,9 +11,16 @@
 var PANEL_AS_IT_COMES = null;
 
 // A design saved beside a preview is the one it wears. Arranging a menu
-// saves here, and the menu opened to try it reads the same file, so what is
-// tried is what was just arranged and not what the page was written with.
-// Never on a disc: a disc's design is the one it was built with.
+// saves here, and the menu opened to try it reads what was saved for it, so
+// what is tried is what was just arranged and not what the page was written
+// with. Never on a disc: a disc's design is the one it was built with.
+//
+// The page that arranges reads design.json, which names every picture where
+// it is on the machine. The menu opened to try it reads THE_DESIGN_TRIED,
+// which names each as the copy DiscWright checked, so neither is handed a
+// picture as it was given: see edSaveWhatIsTried.
+var THE_DESIGN_TRIED = "tried.json";
+
 function takeTheDesignSavedBesideThePage() {
     if (DISC.onADisc === true) {
         return;
@@ -21,7 +28,7 @@ function takeTheDesignSavedBesideThePage() {
 
     try {
         var files = new ActiveXObject("Scripting.FileSystemObject");
-        var saved = onTheDisc(theDisc(), "AUTORUN/design.json");
+        var saved = onTheDisc(theDisc(), "AUTORUN/" + (typeof ARRANGING !== "undefined" && ARRANGING ? "design.json" : THE_DESIGN_TRIED));
 
         if (!files.FileExists(saved)) {
             return;

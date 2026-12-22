@@ -13,7 +13,7 @@ function edAskForAPicture() {
         document.body.appendChild(holder);
     }
 
-    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\"image/png,image/jpeg,image/gif,image/bmp\" />";
+    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\"image/png,image/jpeg,image/gif,image/bmp,image/webp\" />";
     input = el("edAskBox");
     input.click();
     chosen = String(input.value || "");
@@ -22,8 +22,10 @@ function edAskForAPicture() {
         return "";
     }
 
-    if (!/\.(png|jpe?g|gif|bmp)$/i.test(chosen)) {
-        alert("That is not a picture this menu can show. A PNG, a JPEG, a GIF or a BMP.");
+    // A WebP as well, which DiscWright turns into what the menu can show:
+    // xniwo, discwright#98, 20 December 2026.
+    if (!/\.(png|jpe?g|gif|bmp|webp)$/i.test(chosen)) {
+        alert("That is not a picture this menu can show. A PNG, a JPEG, a GIF, a BMP or a WebP.");
         return "";
     }
 

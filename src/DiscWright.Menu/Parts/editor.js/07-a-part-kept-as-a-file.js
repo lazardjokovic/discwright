@@ -39,7 +39,7 @@ function theFolderOf(path) {
 function aPictureBesideAPart(name) {
     var said = String(name === null || name === undefined ? "" : name);
 
-    return /^[^\\\/:*?"<>|'\r\n]{1,120}\.(png|jpe?g|gif|bmp)$/i.test(said) && said.indexOf("..") < 0 ? said : "";
+    return /^[^\\\/:*?"<>|'\r\n]{1,120}\.(png|jpe?g|gif|bmp|webp)$/i.test(said) && said.indexOf("..") < 0 ? said : "";
 }
 
 // One part of a design as its own file holds it, with the pictures that
