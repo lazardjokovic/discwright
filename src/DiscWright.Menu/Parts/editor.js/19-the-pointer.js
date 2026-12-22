@@ -19,6 +19,11 @@ function edPressed() {
         edStopRenaming(true);
     }
 
+    // Another screen is looked at, not arranged on.
+    if (arranging.preview) {
+        return false;
+    }
+
     arranging.note = "";
 
     if (window.event.button !== 1 && window.event.button !== 0) {
@@ -106,7 +111,7 @@ function edTakeHoldOf(part, handle, at, from) {
 function edPressedTwice() {
     var at = edPoint(), icon = edIconAt(at.x, at.y);
 
-    if (edOneMoreIsHeld()) {
+    if (arranging.preview || edOneMoreIsHeld()) {
         return false;
     }
 

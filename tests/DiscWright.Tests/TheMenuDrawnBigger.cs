@@ -129,6 +129,89 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     }
 
     [Theory]
+    // The screen, Windows' scaling and whether the menu has a frame; how big
+    // the menu is drawn there, how many of the screen's pixels it is, and
+    // whether the whole of it is on the screen.
+    [InlineData("1920, 1080, 1, true", "1, 760 by 480, fits")]
+    [InlineData("2560, 1440, 1, true", "1.25, 950 by 600, fits")]
+    [InlineData("3840, 2160, 1, true", "1.5, 1140 by 720, fits")]
+    // Four times as many pixels at twice the scaling is the same screen again.
+    [InlineData("3840, 2160, 2, true", "1, 1520 by 960, fits")]
+    [InlineData("3840, 2160, 1.5, true", "1.25, 1425 by 900, fits")]
+    [InlineData("1366, 768, 1, true", "1, 760 by 480, fits")]
+    // 911 by 512 as Windows gives it, less its taskbar: 464 high.
+    [InlineData("1366, 768, 1.5, true", "1, 1140 by 720, does not fit")]
+    [InlineData("1920, 1080, 2, true", "1, 1520 by 960, does not fit")]
+    // The title bar alone is what does not fit: 528 high for 480 and 31.
+    [InlineData("1152, 864, 1.5, true", "1, 1140 by 720, fits")]
+    [InlineData("1152, 822, 1.5, true", "1, 1140 by 720, does not fit")]
+    [InlineData("1152, 822, 1.5, false", "1, 1140 by 720, fits")]
+    // Tall enough and not wide enough: a screen stood on its side.
+    [InlineData("1080, 1920, 1.5, true", "1, 1140 by 720, does not fit")]
+    public void On_another_screen_the_menu_is_as_big_as_it_would_be_there(string screen, string expected)
+    {
+        Assert.Equal(expected, Ask("(function () { var m = theMenuOnAScreen(" + screen + ", 1400, 800); return m.drawn + ', ' + m.pixelsWide + ' by ' + m.pixelsHigh + ', ' + (m.fits ? 'fits' : 'does not fit'); }())"));
+    }
+
+    [Fact]
+    public void The_menus_size_on_another_screen_is_the_one_a_disc_works_out_there()
+    {
+        // The disc asks with what Windows leaves of the screen, which is less
+        // the taskbar: see the head of the page.
+        Assert.Contains("howBigTheMenuIsDrawn(screen.availWidth, screen.availHeight, 760, 480)", File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")), StringComparison.Ordinal);
+        Assert.Equal(
+            "same",
+            Ask("(function () { var s, z, w, k; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { w = ED_SCREENS[s]; k = ED_SCALINGS[z];"
+                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuIsDrawn(w.wide / k, w.high / k - 48, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
+    }
+
+    [Fact]
+    public void Every_screen_is_drawn_whole_in_the_room_there_is_with_the_menu_in_the_middle_of_it()
+    {
+        string[] said = Ask("(function () { var out = [], s, z, m; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { m = theMenuOnAScreen(ED_SCREENS[s].wide, ED_SCREENS[s].high, ED_SCALINGS[z], true, 1200, 640);"
+            + " out.push([m.wide, m.high, m.taskbar, m.bar, m.menuLeft, m.menuTop, 760 * m.size, 480 * m.size, m.fits ? 1 : 0, m.showsWide, m.showsHigh].join(',')); } } return out.join(';'); }())").Split(';');
+
+        Assert.Equal(16, said.Length);
+
+        foreach (string each in said)
+        {
+            double[] m = [.. each.Split(',').Select(one => double.Parse(one, CultureInfo.InvariantCulture))];
+
+            // The shape such a screen has, and as big as the room lets it,
+            // one way or the other.
+            Assert.InRange(m[0] / m[1], 1.77, 1.79);
+            Assert.True(m[0] <= 1200 && m[1] <= 640 && (m[0] == 1200 || m[1] == 640), each);
+
+            if (m[8] == 1)
+            {
+                Assert.InRange(Math.Abs((m[4] * 2) + m[6] - m[0]), 0, 2);
+                Assert.InRange(Math.Abs(m[5] - m[3] - (m[1] - m[2] - m[5] - m[7])), 0, 3);
+                Assert.Equal((760d, 480d), (m[9], m[10]));
+            }
+            else
+            {
+                // Cut off where the screen or its taskbar would cut it.
+                double scale = m[6] / 760;
+
+                Assert.InRange(m[4] + (m[9] * scale), 0, m[0] + 2);
+                Assert.InRange(m[5] + (m[10] * scale), 0, m[1] - m[2] + 2);
+                Assert.True(m[9] < 760 || m[10] < 480, each);
+            }
+        }
+    }
+
+    [Fact]
+    public void What_is_said_of_a_screen_too_small_says_so()
+    {
+        Assert.Equal(
+            "<b>1366 by 768 at 200%</b> &nbsp; The menu is drawn at 100% and is 1520 by 960 of the screen's pixels. <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>",
+            Ask("whatIsSaidOfAScreen(ED_SCREENS[0], 2, theMenuOnAScreen(1366, 768, 2, true, 1000, 500))"));
+        Assert.Equal(
+            "<b>3840 by 2160 at 100%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
+            Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1, theMenuOnAScreen(3840, 2160, 1, true, 1000, 500))"));
+    }
+
+    [Theory]
     [InlineData("1", "1")]
     [InlineData("2", "1")]
     [InlineData("2.5", "0.8")]
@@ -756,6 +839,23 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 + " screen = { availWidth: " + screenWide + ", availHeight: " + screenHigh + " };"
                 + " edPlaceTheDesk = function (s) { said = String(s); }; edDrawChosen = function () {}; edDrawTools = function () {};"
                 + " edKeepTheDeskFillingItsWindow(); return said; }())"));
+    }
+
+    [Theory]
+    // Windows' scaling changed, or another screen, while another screen is
+    // looked at: that is drawn again in the room there is now, and what is
+    // gone back to is a size that fits it.
+    [InlineData(2560, 1392, "placed at 1.5, drawn again, back to 1.5")]
+    [InlineData(1366, 728, "placed at 1, drawn again, back to 1")]
+    public void Another_screen_looked_at_is_drawn_again_when_the_room_changes(int screenWide, int screenHigh, string expected)
+    {
+        Assert.Equal(
+            expected,
+            Ask("(function () { var said = ''; document = { documentElement: { clientWidth: 1896, clientHeight: 1092 } };"
+                + " screen = { availWidth: 1920, availHeight: 1152 }; arranging.size = 0.88; arranging.desk = theDeskAt(1.5, 1920, 1152); arranging.room = edTheRoom();"
+                + " arranging.preview = { size: 1.5, part: '', screen: 1, scaling: 1 }; screen = { availWidth: " + screenWide + ", availHeight: " + screenHigh + " };"
+                + " edPlaceTheDesk = function (s) { said += 'placed at ' + s; }; edDrawThePreview = function () { said += ', drawn again'; }; edDrawChosen = edDrawTools = function () { said += ', ARRANGED'; };"
+                + " edKeepTheDeskFillingItsWindow(); return said + ', back to ' + arranging.preview.size; }())"));
     }
 
     [Fact]

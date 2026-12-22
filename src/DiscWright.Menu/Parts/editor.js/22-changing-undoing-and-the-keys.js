@@ -114,6 +114,12 @@ function edKey() {
         return true;
     }
 
+    // Another screen is looked at, not arranged on: only the way back.
+    if (arranging.preview) {
+        if (key === 27) { edStopThePreview(); }
+        return false;
+    }
+
     if (e.ctrlKey && key === 90) { edUndo(); return false; }
     if (e.ctrlKey && key === 89) { edRedo(); return false; }
     if (e.ctrlKey && key === 71) { if (e.shiftKey) { edUngroupTheChosen(); } else { edGroupTheChosen(); } return false; }

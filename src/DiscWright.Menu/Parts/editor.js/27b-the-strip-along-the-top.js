@@ -8,6 +8,10 @@
 function edTheStrip() {
     var bits = [edTheScreens()];
 
+    if (arranging.preview) {
+        return edThePreviewsStrip();
+    }
+
     if (theStripHoldsAll(edTheStripsWidth())) {
         bits.push(edHowTheScreensArePlaced());
     }
@@ -19,7 +23,7 @@ function edTheStrip() {
         bits.push(edTheMessagesTools());
     }
 
-    return edBitsInARow(edUndoRedoAndTryIt(), bits);
+    return edBitsInARow(edUndoRedoAndTryIt() + edB("Preview on...", "edPreviewOnAScreen()"), bits);
 }
 
 function edTheStripsWidth() {

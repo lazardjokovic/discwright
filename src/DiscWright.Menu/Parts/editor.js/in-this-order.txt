@@ -25,6 +25,9 @@
 # the menu is the size it always was.
 06-how-big-the-page-is-drawn.js
 
+# Rules: the menu on a screen that is not this one: how big it is drawn there, and where.
+06b-the-menu-on-another-screen.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -137,3 +140,6 @@
 # The background zoomed and dragged with Ctrl and the wheel, and the heading sized the
 # same way.
 30-the-background-zoomed-and-moved.js
+
+# The menu looked at on another screen: the screen drawn round the stage, and the way back.
+31-the-menu-on-another-screen-on-the-page.js

@@ -94,6 +94,11 @@ function edWheel() {
     }
 
     e.returnValue = false;
+
+    if (arranging.preview) {
+        return false;
+    }
+
     notches = (e.wheelDelta || 0) / 120;
 
     // Over the heading, or with the heading chosen, the heading: bigger or
