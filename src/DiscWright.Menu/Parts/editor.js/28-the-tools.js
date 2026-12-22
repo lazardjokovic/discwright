@@ -559,7 +559,7 @@ function edTheCorners(design, noFrame) {
         + edB("Round", "edRoundTheCorners(" + (rounded || 12) + ")", rounded > 0) + "</div>";
 
     if (rounded > 0) {
-        html += "<div class=\"edRow\"><label>How round</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
+        html += "<div class=\"edRow\"><label>Size</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
             + "<b>" + rounded + " px</b> &nbsp;" + edB("+", "edRoundTheCorners(" + (rounded + 4) + ")", false, rounded >= ROUNDED_MOST) + "</div>";
     }
 

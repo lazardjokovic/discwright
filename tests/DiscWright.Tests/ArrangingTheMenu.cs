@@ -5489,6 +5489,16 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " return DISC.design.rounded + ' ' + (things.edTools.innerHTML.indexOf('edB off\" href=\"#\" onclick=\"; return false;\">+</a>') === -1 ? 'yes' : 'no');"));
     }
 
+    [Fact]
+    public void How_round_is_a_label_short_enough_for_the_tools_column()
+    {
+        // "How round" was cut to "How rounc" on the VM.
+        Assert.Contains(
+            "<label>Size</label>",
+            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12 }", "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+            StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData("none", "The hatched corners are cut away.")]
     [InlineData("normal", "Only a menu with no window frame has its corners cut.")]
