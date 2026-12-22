@@ -119,8 +119,8 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
-        Assert.Contains("el(\"edTools\").innerHTML = inGroups(html);", tools, StringComparison.Ordinal);
-        Assert.DoesNotContain("el(\"edTools\").innerHTML = html;", Editor, StringComparison.Ordinal);
+        Assert.Contains("el(\"edParts\").innerHTML = says + inGroups(edThePartsTools());\n        el(\"edTools\").innerHTML = inGroups(edTheChosensTools());", tools, StringComparison.Ordinal);
+        Assert.Contains("+ inGroups(arranging.tab === \"parts\" ? edThePartsTools() : edTheChosensTools());", tools, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -155,31 +155,18 @@ public sealed partial class TheToolsInGroups : IDisposable
     }
 
     [Fact]
-    public void The_first_group_is_what_arranging_shows_and_the_last_is_the_whole_menu()
+    public void The_menus_parts_come_first_then_the_checks_and_last_the_whole_menu()
     {
-        string tools = Between(Editor, "function edDrawTools()", "\n}\n");
+        string parts = Between(Editor, "function edThePartsTools()", "\n}\n");
 
-        AssertInOrder(tools, "html += \"<h3>While arranging</h3>\";", "edShow('chooser')", "<label>Drawn at</label>", "<label>Grid</label>", "html += \"<h3>Its parts</h3>\";");
-        AssertInOrder(tools, "html += \"<h3>The whole menu</h3>\";", "edStartAgain()", "edKeepAsAFile('template')");
+        AssertInOrder(parts, "html += \"<h3>Its parts</h3>\";", "edAddPicture()", "html += edWhatTheStripLeaves();", "html += edChecks();",
+            "html += \"<h3>The whole menu</h3>\";", "edUseAFile()", "edKeepAsAFile('template')", "edOpenTheArtwork()", "edStartAgain()");
 
-        // Undo, Redo and Try it are not in a group: they are in the strip
-        // over the tools, which does not scroll with them.
-        Assert.DoesNotContain("edUndo()", tools, StringComparison.Ordinal);
+        // How the menu is looked at is in the strip, which never scrolls.
         AssertInOrder(Between(Editor, "function edUndoRedoAndTryIt()", "\n}\n"), "edUndo()", "edRedo()", "edTryIt()");
-        AssertInOrder(tools, "el(\"edTools\").innerHTML = inGroups(html);", "el(\"edAlways\").innerHTML = edUndoRedoAndTryIt();");
-        Assert.Equal(1, Count(tools, "<h3>While arranging</h3>"));
-        Assert.Equal(1, Count(tools, "<h3>The whole menu</h3>"));
-    }
-
-    [Fact]
-    public void The_first_group_is_never_empty_because_the_grid_is_always_in_it()
-    {
-        // The screens are offered only with more than one game, and the sizes
-        // only when more than one fits. The grid is offered always, so the
-        // box under While arranging always has something in it.
-        string first = Between(Editor, "html += \"<h3>While arranging</h3>\";", "html += \"<h3>Its parts</h3>\";");
-
-        Assert.Contains("\n    html += \"<div class=\\\"edRow edSizes\\\"><label>Grid</label>\"", first, StringComparison.Ordinal);
+        AssertInOrder(Between(Editor, "function edTheStrip()", "\n}\n"), "edTheScreens()", "edHowTheScreensArePlaced()", "edTheSizes()", "edTheGridsTools()", "edTheMessagesTools()", "edUndoRedoAndTryIt()");
+        Assert.Equal(1, Count(Editor, "<h3>While arranging</h3>"));
+        Assert.Equal(1, Count(Editor, "<h3>The whole menu</h3>"));
     }
 
     [Fact]
@@ -189,7 +176,7 @@ public sealed partial class TheToolsInGroups : IDisposable
         // part read as something still on its way. Nothing the page shows
         // says either any more, and the four parts that are neither in the
         // panel nor out of it say "as shown".
-        string tools = Between(Editor, "function edDrawTools()", "\n}\n");
+        string tools = Between(Editor, "function edThePartsTools()", "\n}\n");
 
         Assert.DoesNotContain("\"as it comes\"", Editor, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("\"as they come\"", Editor, StringComparison.OrdinalIgnoreCase);
@@ -252,7 +239,7 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         Match heading = TheHeading().Match(Editor);
         Match group = TheGroup().Match(Editor);
-        Match tools = Regex.Match(Editor, @"""#edTools \{ position: absolute;[^""]*background: (#[0-9A-F]{6});");
+        Match tools = Regex.Match(Editor, @"""#edTools, #edParts \{ position: absolute;[^""]*background: (#[0-9A-F]{6});");
 
         Assert.True(heading.Success && group.Success && tools.Success, "The heading's rule is not there as written.");
 
@@ -297,19 +284,19 @@ public sealed partial class TheToolsInGroups : IDisposable
     private static partial Regex BegunByAHeading();
 
     // Its top, right and left margins, and its edge.
-    [GeneratedRegex(@"""#edTools \.edGroup \{ margin: (\d+)px (\d+)px \d+px (\d+)px; padding: [^;]*; border: (\d+)px solid #[0-9A-F]{6};[^""]*""")]
+    [GeneratedRegex(@"""\.edGroup \{ margin: (\d+)px (\d+)px \d+px (\d+)px; padding: [^;]*; border: (\d+)px solid #[0-9A-F]{6};[^""]*""")]
     private static partial Regex TheGroup();
 
-    [GeneratedRegex(@"""#edTools \.edGroup \.edRow, #edTools \.edGroup \.edNote \{ margin-left: (\d+)px; margin-right: (\d+)px; \}""")]
+    [GeneratedRegex(@"""\.edGroup \.edRow, \.edGroup \.edNote \{ margin-left: (\d+)px; margin-right: (\d+)px; \}""")]
     private static partial Regex TheRowsInAGroup();
 
-    [GeneratedRegex(@"""#edTools \.edGroup \.edPart \{ padding-left: (\d+)px; padding-right: (\d+)px; \}""")]
+    [GeneratedRegex(@"""\.edGroup \.edPart \{ padding-left: (\d+)px; padding-right: (\d+)px; \}""")]
     private static partial Regex ThePartsInAGroup();
 
-    [GeneratedRegex(@"""#edTools \.edGroup \.edFileOf \{ margin-left: (\d+)px; \}""")]
+    [GeneratedRegex(@"""\.edGroup \.edFileOf \{ margin-left: (\d+)px; \}""")]
     private static partial Regex TheFileInAGroup();
 
-    [GeneratedRegex(@"""#edTools h3 \{ display: table; position: relative; top: (-?\d+)px;[^""]*background: (#[0-9A-F]{6});""\s*\+ "" font-size: 12px; line-height: (\d+)px;[^""]*\}""")]
+    [GeneratedRegex(@"""\.edGroup h3 \{ display: table; position: relative; top: (-?\d+)px;[^""]*background: (#[0-9A-F]{6});""\s*\+ "" font-size: 12px; line-height: (\d+)px;[^""]*\}""")]
     private static partial Regex TheHeading();
 
     private static int Number(Match match, int group) => int.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);

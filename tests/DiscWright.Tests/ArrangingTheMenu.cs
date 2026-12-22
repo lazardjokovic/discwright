@@ -351,7 +351,7 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor("chooser", 28, "{ progress: { fill: '#112233', round: true } }",
                 "var had, did; edChoose('line'); had = theDesignWritten(theDesign()).indexOf('\"progress\"') !== -1;"
                 + " did = pressTheButton('The usual bar');"
-                + " return had + ' ' + (things.edTools.innerHTML.indexOf('Colours of its own') !== -1) + ' ' + did + ' '"
+                + " return had + ' ' + (theTools().indexOf('Colours of its own') !== -1) + ' ' + did + ' '"
                 + " + String(theDesign().progress) + ' ' + (theDesignWritten(theDesign()).indexOf('progress') !== -1);"));
 
         // The tools are drawn under the message's, whichever way the message rests, and nowhere else.
@@ -362,10 +362,10 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "true true false",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
-                "var inCorner, apart; edChoose('line'); inCorner = things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1;"
-                + " edDo(function (d) { d.line = { left: 40, top: 300, width: 300 }; }); apart = things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1;"
+                "var inCorner, apart; edChoose('line'); inCorner = theTools().indexOf('<h3>The install bar</h3>') !== -1;"
+                + " edDo(function (d) { d.line = { left: 40, top: 300, width: 300 }; }); apart = theTools().indexOf('<h3>The install bar</h3>') !== -1;"
                 + " edChoose('panel');"
-                + " return inCorner + ' ' + apart + ' ' + (things.edTools.innerHTML.indexOf('<h3>The install bar</h3>') !== -1);"));
+                + " return inCorner + ' ' + apart + ' ' + (theTools().indexOf('<h3>The install bar</h3>') !== -1);"));
     }
 
     [Fact]
@@ -1666,10 +1666,110 @@ public sealed class ArrangingTheMenu : IDisposable
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains(
-            "html += \"<div class=\\\"edRow edSizes\\\"><label>Message</label>\" + edB(\"When chosen\", \"edShowTheMessage(false)\", !arranging.messageShown)\n"
-            + "        + edB(\"Always\", \"edShowTheMessage(true)\", arranging.messageShown) + \"</div>\";",
+            "edB(\"When chosen\", \"edShowTheMessage(false)\", !arranging.messageShown) + edB(\"Always\", \"edShowTheMessage(true)\", arranging.messageShown);",
             editor, StringComparison.Ordinal);
         Assert.Contains("    arranging.messageShown = shown === true;\n    edShowTheLineWhileItIsChosen();\n    edDrawChosen();\n    edDrawTools();\n    edKeepTheDesk();", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void With_two_columns_the_parts_stay_in_sight_beside_what_is_chosen()
+    {
+        // xniwo, discwright#98, 20 December 2026: "Consider a two-column or
+        // expanded editor layout, to avoid cut offs. That way you can lock
+        // the positions of most editor options."
+        Assert.Equal(
+            "Nothing chosen | the panel | the list | parts the same: true | no tabs",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = [], parts; function rows() { return things.edParts.innerHTML.replace(/ on\"/g, '\"'); } function has(w) { return things.edTools.innerHTML.indexOf('<h3>' + w + '</h3>') >= 0; }"
+                + " edChoose(''); parts = rows(); out.push(has('Nothing chosen') ? 'Nothing chosen' : 'something');"
+                + " edChoose('panel'); out.push(has(\"The menu's panel\") ? 'the panel' : 'no panel'); edChoose('list'); out.push(has('The list') ? 'the list' : 'no list');"
+                + " out.push('parts the same: ' + (parts === rows() && parts.indexOf('Its parts') >= 0 && parts.indexOf('Before it goes on a disc') >= 0));"
+                + " out.push(theTools().indexOf('edShowTheTab') >= 0 ? 'tabs' : 'no tabs'); return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void With_one_column_the_parts_and_the_part_chosen_take_turns_in_it()
+    {
+        Assert.Equal(
+            "parts | chosen part | parts | several chosen from the parts: parts | nothing chosen: parts",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = []; arranging.desk = theDeskAt(1, 1366, 728); function shows() { var t = things.edTools.innerHTML; return t.indexOf('Its parts') >= 0 ? 'parts' : t.indexOf(\"<h3>The menu's panel</h3>\") >= 0 ? 'chosen part' : 'other'; }"
+                + " edChoose(''); out.push(shows()); edChoose('panel'); out.push(shows()); pressTheButton('Parts'); out.push(shows());"
+                + " edChoose('several'); out.push('several chosen from the parts: ' + shows()); edChoose('panel'); edChoose(''); out.push('nothing chosen: ' + shows()); return out.join(' | ');"));
+    }
+
+    [Theory]
+    // On a strip long enough, all of it. On a short one, how the screens are
+    // placed, the grid and the message are with the parts, once.
+    [InlineData(1920, 1152, "strip: screens placed grid message; parts:")]
+    [InlineData(1440, 852, "strip: screens placed grid message; parts:")]
+    [InlineData(1366, 728, "strip: screens; parts: placed grid message")]
+    // Wide enough in the screen's pixels and not in the strip's own, which
+    // is drawn at 125% here.
+    [InlineData(1600, 1400, "strip: screens; parts: placed grid message")]
+    public void What_the_strip_has_no_room_for_is_with_the_menus_parts(int roomWide, int roomHigh, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var words = { screens: 'The main menu</a>', placed: '>Placed<', grid: '>Grid<', message: '>Message<' }; arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); edChoose('');"
+                + " function holds(t) { var said = '', w; for (w in words) { if (t.indexOf(words[w]) >= 0) { said += ' ' + w; } } return said; }"
+                + " return 'strip:' + holds(things.edAlways.innerHTML) + '; parts:' + holds(arranging.desk.columns === 2 ? things.edParts.innerHTML : things.edTools.innerHTML);"));
+    }
+
+    [Theory]
+    [InlineData(1920, 1152)]
+    [InlineData(1366, 728)]
+    public void What_the_page_has_to_say_is_in_sight_whatever_is_chosen(int roomWide, int roomHigh)
+    {
+        // It was at the end of the tools, or among the parts: out of sight
+        // with a part chosen that has many.
+        Assert.Equal(
+            "true true",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); arranging.part = 'panel'; arranging.tab = 'part'; edTell('Kept as a file.'); arranging.unsaved = 'It could not be saved.'; edDrawTools();"
+                + " var t = theTools(); function early(w) { var at = t.indexOf(w), first = t.indexOf('edGroup'); return at >= 0 && at < first; } return early('Kept as a file.') + ' ' + early('It could not be saved.');"));
+    }
+
+    [Theory]
+    [InlineData(1920, 1152)]
+    [InlineData(1366, 728)]
+    public void A_disc_of_one_game_has_no_screens_to_choose_between(int roomWide, int roomHigh)
+    {
+        Assert.Equal(
+            "true | false false false",
+            AskOfAMenuStoodInFor("game", 28, "{}",
+                "var many; function has(w) { return theTools().indexOf(w) >= 0; } arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); edChoose(''); many = has('The main menu</a>') && has('>Placed<');"
+                + " DISC.games = [{}]; things.edParts.innerHTML = ''; edDrawTools(); return many + ' | ' + has('The main menu</a>') + ' ' + has(\"A game's screen</a>\") + ' ' + has('>Placed<');"));
+    }
+
+    [Fact]
+    public void The_strip_has_a_line_between_one_and_the_next_and_none_after_the_last()
+    {
+        Assert.Equal(
+            "edBit edFirst,edBit,edBit edLast | edBit edFirst,edBit edLast",
+            Ask("(function () { function kinds(h) { var m = h.match(/class=\"edBit[^\"]*/g), at; for (at = 0; at < m.length; at++) { m[at] = m[at].substring(7); } return m.join(','); }"
+                + " return kinds(edBitsInARow('a', ['b', '', 'c', ''])) + ' | ' + kinds(edBitsInARow('a', ['', 'b'])); }())"));
+    }
+
+    [Fact]
+    public void The_other_tab_is_shown_from_its_top()
+    {
+        Assert.Equal(
+            "0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "arranging.desk = theDeskAt(1, 1366, 728); edChoose('panel'); things.edTools.scrollTop = 300; pressTheButton('Parts'); return String(things.edTools.scrollTop);"));
+    }
+
+    [Fact]
+    public void How_the_screens_are_placed_and_what_the_grid_does_are_said_under_the_menu_when_chosen()
+    {
+        Assert.Equal(
+            "the main menu only | share their places | Every 10 pixels | nothing of the grid",
+            AskOfAMenuStoodInFor("chooser", 28, "{ panel: { left: 10, top: 20, width: 240, height: 200 } }",
+                "var out = []; edDrawTheGrid = edKeepTheDesk = function () {}; function has(w) { return said().indexOf(w) >= 0 ? w : 'not said: ' + said(); } edDrawTools();"
+                + " pressTheButton('Each its own way'); out.push(has('the main menu only')); pressTheButton('Together'); out.push(has('share their places'));"
+                + " pressTheButton('Points'); out.push(has('Every 10 pixels')); pressTheButton('Off'); out.push(said().indexOf('Every 10') >= 0 ? 'still said' : 'nothing of the grid'); return out.join(' | ');"));
     }
 
     [Fact]
@@ -4777,6 +4877,9 @@ public sealed class ArrangingTheMenu : IDisposable
 
             node("stage", null, 10, 20, 760, 480);
             node("edSays", null, 0, 0, 0, 0);
+            node("edAlways", null, 0, 0, 0, 0);
+            node("edParts", null, 0, 0, 0, 0);
+            node("edBehind", null, 0, 0, 0, 0);
             node("edTools", null, 0, 0, 0, 0);
             node("edGlass", null, 0, 0, 0, 0);
             panel = node("panel", null, 490, 40, 250, 460);
@@ -4852,6 +4955,14 @@ public sealed class ArrangingTheMenu : IDisposable
         edDrawTheOutside = function () {};
         edSave = function () {};
 
+        // On a screen with room for both columns of tools, and all that the
+        // strip and the two of them say.
+        arranging.desk = theDeskAt(1, 1920, 1152);
+
+        function theTools() {
+            return things.edAlways.innerHTML + things.edParts.innerHTML + things.edTools.innerHTML;
+        }
+
         // The pointer, in places on the stage.
         function point(x, y, how) {
             how = how || {};
@@ -4886,14 +4997,14 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // What the row for the list says of it in the tools.
         function theRowOfTheList() {
-            var found = /<span>([^<]*)<\/span>The list<\/a>/.exec(things.edTools.innerHTML);
+            var found = /<span>([^<]*)<\/span>The list<\/a>/.exec(theTools());
 
             return found ? found[1] : "no row";
         }
 
         // How many the tools say the list shows, and of what.
         function whatTheToolsSayItShows() {
-            var found = /<label>Shows<\/label>.*?<b>(\d+)<\/b>.*?&nbsp;([a-z-]+)<\/div>/.exec(things.edTools.innerHTML);
+            var found = /<label>Shows<\/label>.*?<b>(\d+)<\/b>.*?&nbsp;([a-z-]+)<\/div>/.exec(theTools());
 
             return found ? found[1] + " " + found[2] : "nothing";
         }
@@ -4901,7 +5012,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // A button of the tools found by its words and pressed: what it is
         // wired to is run, as the page runs it.
         function pressTheButton(words) {
-            var html = things.edTools.innerHTML, end = html.indexOf("; return false;\">" + words + "</a>"), start;
+            var html = theTools(), end = html.indexOf("; return false;\">" + words + "</a>"), start;
 
             if (end === -1) {
                 return "no button says " + words;
@@ -5486,7 +5597,7 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ rounded: 40 }",
                 "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); pressTheButton('+');"
-                + " return DISC.design.rounded + ' ' + (things.edTools.innerHTML.indexOf('edB off\" href=\"#\" onclick=\"; return false;\">+</a>') === -1 ? 'yes' : 'no');"));
+                + " return DISC.design.rounded + ' ' + (theTools().indexOf('edB off\" href=\"#\" onclick=\"; return false;\">+</a>') === -1 ? 'yes' : 'no');"));
     }
 
     [Fact]
@@ -5495,7 +5606,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // "How round" was cut to "How rounc" on the VM.
         Assert.Contains(
             "<label>Size</label>",
-            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12 }", "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12 }", "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return theTools();"),
             StringComparison.Ordinal);
     }
 
@@ -5508,7 +5619,7 @@ public sealed class ArrangingTheMenu : IDisposable
             says,
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ rounded: 12 }",
-                "DISC.look = { frame: '" + frame + "' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+                "DISC.look = { frame: '" + frame + "' }; arranging.part = 'border'; edDrawTools(); return theTools();"),
             StringComparison.Ordinal);
     }
 
@@ -5519,7 +5630,7 @@ public sealed class ArrangingTheMenu : IDisposable
             "<label>Corners</label>",
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ border: 'C:\\\\b.png', shaped: true }",
-                "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+                "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return theTools();"),
             StringComparison.Ordinal);
     }
 
@@ -5880,8 +5991,8 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60 }] }",
                 "var out = []; arranging.part = 'picture0'; edDrawTools(); pressTheButton('On top'); edDrawTools();"
-                + " out.push(DISC.design.pictures[0].onTop + ' ' + (things.edTools.innerHTML.indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
-                + " pressTheButton('Behind'); edDrawTools(); out.push(DISC.design.pictures[0].onTop + ' ' + (things.edTools.innerHTML.indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
+                + " out.push(DISC.design.pictures[0].onTop + ' ' + (theTools().indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
+                + " pressTheButton('Behind'); edDrawTools(); out.push(DISC.design.pictures[0].onTop + ' ' + (theTools().indexOf('drawn over everything') >= 0 ? 'yes' : 'no'));"
                 + " return out.join(' | ');"));
     }
 
@@ -5990,8 +6101,8 @@ public sealed class ArrangingTheMenu : IDisposable
             "two games yes | one game no",
             AskOfAMenuStoodInFor(
                 "game", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60 }] }",
-                "var out = []; arranging.part = 'picture0'; edDrawTools(); out.push('two games ' + (things.edTools.innerHTML.indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
-                + " DISC.games = [{}]; edDrawTools(); out.push('one game ' + (things.edTools.innerHTML.indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
+                "var out = []; arranging.part = 'picture0'; edDrawTools(); out.push('two games ' + (theTools().indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
+                + " DISC.games = [{}]; edDrawTools(); out.push('one game ' + (theTools().indexOf('Shown on') >= 0 ? 'yes' : 'no'));"
                 + " return out.join(' | ');"));
     }
 
@@ -6163,7 +6274,7 @@ public sealed class ArrangingTheMenu : IDisposable
             "two true | one false | together true | apart false",
             AskOfAMenuStoodInFor(
                 "game", 28, "{ list: { left: 50, top: 60, width: 200, height: 100 }, pictures: [] }",
-                "var out = []; function offers(w) { return things.edTools.innerHTML.indexOf(w) >= 0; } arranging.part = 'list'; thePicturesAreOn('games');"
+                "var out = []; function offers(w) { return theTools().indexOf(w) >= 0; } arranging.part = 'list'; thePicturesAreOn('games');"
                 + " edDrawTools(); out.push('two ' + offers('Each its own way')); DISC.games = [{}]; edDrawTools(); out.push('one ' + offers('Each its own way')); DISC.games = [{}, {}];"
                 + " edDrawTools(); out.push('together ' + offers('A place of its own on a game')); pressTheButton('Each its own way'); edDrawTools(); out.push('apart ' + offers('A place of its own on a game')); return out.join(' | ');"));
     }
@@ -6341,8 +6452,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "wired | heading | heading+list | lit 2 | heading+list, 2 parts chosen | border",
             AskOfThreePictures(
-                "edDrawTools(); out.push(things.edTools.innerHTML.indexOf(\"edChooseTheRow('heading')\") >= 0 ? 'wired' : 'not wired'); function row(p, how) { point(0, 0, how); edChooseTheRow(p); } row('heading'); out.push(chosen()); row('list', C); out.push(chosen());"
-                    + " out.push('lit ' + things.edTools.innerHTML.match(/class=\"edPart on\"/g).length); out.push(chosen() + ', ' + /<h3>(\\d parts chosen)/.exec(things.edTools.innerHTML)[1]); row('border', C); out.push(chosen());"));
+                "edDrawTools(); out.push(theTools().indexOf(\"edChooseTheRow('heading')\") >= 0 ? 'wired' : 'not wired'); function row(p, how) { point(0, 0, how); edChooseTheRow(p); } row('heading'); out.push(chosen()); row('list', C); out.push(chosen());"
+                    + " out.push('lit ' + theTools().match(/class=\"edPart on\"/g).length); out.push(chosen() + ', ' + /<h3>(\\d parts chosen)/.exec(theTools())[1]); row('border', C); out.push(chosen());"));
     }
 
     [Fact]
@@ -6503,7 +6614,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "group 1 | Grouped with a.png, the heading. | pressed | picture0 heading | pressed | picture0+heading",
             AskOfThreePictures(
-                "function says(w) { return things.edTools.innerHTML.indexOf(w) >= 0 ? w.replace(/<[^>]*>/g, '') : 'no ' + w; } point(0, 0); DISC.design.pictures[0].file = 'a.png'; edChooseTheRow('picture1'); out.push(says('<span>group 1</span>')); out.push(says('Grouped with a.png, the heading.'));"
+                "function says(w) { return theTools().indexOf(w) >= 0 ? w.replace(/<[^>]*>/g, '') : 'no ' + w; } point(0, 0); DISC.design.pictures[0].file = 'a.png'; edChooseTheRow('picture1'); out.push(says('<span>group 1</span>')); out.push(says('Grouped with a.png, the heading.'));"
                     + " out.push(pressTheButton('Take it out')); out.push(DISC.design.groups.join('|')); edChooseTheRow('picture0'); out.push(pressTheButton('Choose the group')); out.push(chosen());",
                 ", groups: ['picture0 picture1 heading']"));
     }

@@ -52,89 +52,44 @@ function edStepRow(label, id, value, by, unit) {
         + edB("&#8211;", "edStep('" + id + "', -" + by + ")") + "<b>" + value + (unit || "") + "</b> &nbsp;" + edB("+", "edStep('" + id + "', " + by + ")") + "</div>";
 }
 
+// The tools drawn: the strip along the top, the menu's parts, and what is
+// chosen. In a column each where the desk has two, and by turns in the one
+// where it has not: see theDeskAt.
 function edDrawTools() {
-    var design = theDesign(), part = arranging.part, html = "", at, box, buttons, picture, sizes, which;
+    var says = edWhatThePageSays();
+
+    el("edAlways").innerHTML = edTheStrip();
+
+    if (arranging.desk && arranging.desk.columns === 2) {
+        el("edParts").innerHTML = says + inGroups(edThePartsTools());
+        el("edTools").innerHTML = inGroups(edTheChosensTools());
+        return;
+    }
+
+    el("edTools").innerHTML = "<div class=\"edTabs\">" + edB("Parts", "edShowTheTab('parts')", arranging.tab === "parts")
+        + edB("This part", "edShowTheTab('part')", arranging.tab !== "parts") + "</div>" + says
+        + inGroups(arranging.tab === "parts" ? edThePartsTools() : edTheChosensTools());
+}
+
+// With one column, which of the two it shows.
+function edShowTheTab(which) {
+    arranging.tab = which;
+    edDrawTools();
+    el("edTools").scrollTop = 0;
+}
+
+// What is chosen, and what can be done with it.
+function edTheChosensTools() {
+    var design = theDesign(), part = arranging.part, html = "", at, box, buttons, picture, which;
     var noFrame = theWindowHasNoFrame(DISC.look);
 
-    html += "<h2>Arrange the menu</h2>";
-    html += "<div class=\"edNote\">Take hold of a part of the menu and put it where you want it. Every change is kept as you make it.</div>";
-    html += edTheDiscMovedOnSays();
-    html += "<h3>While arranging</h3>";
-
-    if (DISC.games.length > 1) {
-        html += "<div class=\"edRow\">" + edB("The main menu", "edShow('chooser')", theScreenShowing() === "chooserScreen")
-            + edB("A game's screen", "edShow('game')", theScreenShowing() !== "chooserScreen") + "</div>";
-        html += "<div class=\"edRow edSizes\"><label>Placed</label>" + edB("Together", "edPlaceTheScreensApart(false)", !design.onAGame)
-            + edB("Each its own way", "edPlaceTheScreensApart(true)", !!design.onAGame) + "</div>";
-        html += "<div class=\"edNote\">" + (!design.onAGame
-            ? "The main menu and a game's screen share their places: a part moved on one moves on the other."
-            : "The panel, the heading, the list and its bar, the buttons under it, the small buttons and the disc's message are moved here for "
-                + (theScreenShowing() === "chooserScreen" ? "the main menu only." : "the games' screens only.")
-                + " The border, the pictures and how the buttons look are the same on both. Together again keeps the places of the screen in sight.") + "</div>";
+    if (!part) {
+        html += "<h3>Nothing chosen</h3>";
+        html += "<div class=\"edNote\">Take hold of a part of the menu and put it where you want it,"
+            + " or choose one from its parts. Every change is kept as you make it.</div>";
+        return html;
     }
 
-    sizes = arranging.sizes;
-
-    if (sizes.length > 1) {
-        html += "<div class=\"edRow edSizes\"><label>Drawn at</label>";
-
-        for (at = 0; at < sizes.length; at++) {
-            html += edB(aSizeInWords(sizes[at]), "edResize(" + sizes[at] + ")", sizes[at] === arranging.size);
-        }
-
-        html += "</div>";
-    }
-
-    html += "<div class=\"edRow edSizes\"><label>Grid</label>" + edB("Off", "edGrid(0)", !(arranging.grid > 0))
-        + edB("Points", "edGrid(" + GRID_EVERY + ", 'points')", arranging.grid > 0 && arranging.gridAs !== "squares")
-        + edB("Squares", "edGrid(" + GRID_EVERY + ", 'squares')", arranging.grid > 0 && arranging.gridAs === "squares") + "</div>";
-
-    html += "<div class=\"edRow edSizes\"><label>Message</label>" + edB("When chosen", "edShowTheMessage(false)", !arranging.messageShown)
-        + edB("Always", "edShowTheMessage(true)", arranging.messageShown) + "</div>";
-
-    if (arranging.grid > 0) {
-        html += "<div class=\"edRow edSizes\"><label></label>" + edB("Fainter", "edGridFaint(" + !arranging.gridFaint + ")", arranging.gridFaint) + "</div>";
-        html += "<div class=\"edNote\">Every " + arranging.grid + " pixels. A part dragged or stretched lands on it, unless an edge"
-            + " or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>";
-    }
-
-    html += edChecks();
-
-    html += "<h3>Its parts</h3>";
-    if (edHasABackground()) {
-        html += edPartRow("background", "The background", edBackgroundNote());
-    }
-
-    // "as shown", where until 2.1.0 these said a part was as it comes: xniwo,
-    // 12 December 2026, read that as something still to arrive. A part nobody
-    // has touched is simply as the menu shows it.
-    html += edPartRow("border", "The border", design.border ? "" : "none");
-    html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as shown");
-    html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as shown");
-    html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
-    html += edPartRow("heading", "The heading", edTheHeadingIsNotDrawn() !== "" ? "hidden here" : design.heading ? "on its own" : "in the panel");
-    html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
-    html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
-    html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
-    html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");
-    html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
-
-    if (noFrame) {
-        html += edPartRow("windowButtons", "Close and minimise", design.windowButtons ? "" : "as shown");
-    }
-
-    for (at = 0; at < design.pictures.length; at++) {
-        html += edPartRow("picture" + at, "Picture: " + edFileName(design.pictures[at].file), "");
-    }
-
-    html += "<div class=\"edRow\">" + edB("Add a picture...", "edAddPicture()") + "</div>";
-    html += "<div class=\"edRow\">" + edB("Use a part or a template...", "edUseAFile()") + "</div>";
-
-    if (arranging.told) {
-        html += "<div class=\"edNote\" style=\"color: " + (arranging.toldBad ? "#FF8A7A" : "#9BD49B") + "\">" + edPlain(arranging.told) + "</div>";
-    }
-
-    // ---- what is chosen
     if (part === "several") {
         html += edSeveralTools();
     } else if (part) {
@@ -398,31 +353,7 @@ function edDrawTools() {
         }
     }
 
-    html += "<h3>The whole menu</h3>";
-    html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + "</div>";
-    html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
-    html += "<div class=\"edRow\">" + edB("Artwork, music and extras...", "edOpenTheArtwork()") + "</div>";
-    html += "<div class=\"edNote\">The background picture, the font, the music and the sounds are chosen there, in DiscWright's own window.</div>";
-
-    if (arranging.unsaved) {
-        html += "<div class=\"edNote\" style=\"color: #FF8A7A\">" + arranging.unsaved + "</div>";
-    }
-
-    el("edTools").innerHTML = inGroups(html);
-
-    if (el("edAlways")) {
-        el("edAlways").innerHTML = edUndoRedoAndTryIt();
-    }
-}
-
-// How tall the strip that holds Undo, Redo and Try it is, over the tools.
-var TOOLS_ALWAYS_HIGH = 44;
-
-// Undo, Redo and Try it, bigger than the other tools and always in view:
-// Try it in the colour of a part chosen, as the one that shows the menu.
-function edUndoRedoAndTryIt() {
-    return edB("Undo", "edUndo()", false, arranging.undo.length === 0) + edB("Redo", "edRedo()", false, arranging.redo.length === 0)
-        + "<a class=\"edB go\" href=\"#\" onclick=\"edTryIt(); return false;\">Try it</a>";
+    return html;
 }
 
 // What each small button is called in the tools.

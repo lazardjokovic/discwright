@@ -465,42 +465,23 @@ public sealed class TheGridPartsLandOn : IDisposable
     }
 
     [Fact]
-    public void The_tools_offer_it_off_as_points_or_as_squares_under_the_sizes()
+    public void The_strip_offers_it_off_as_points_or_as_squares_after_the_sizes_and_says_what_it_does()
     {
-        string tools = Between(Editor, "function edDrawTools()", "\n}\n");
+        string tools = Between(Editor, "function edTheGridsTools()", "\n}\n");
 
         Assert.Contains(
-            "    html += \"<div class=\\\"edRow edSizes\\\"><label>Grid</label>\" + edB(\"Off\", \"edGrid(0)\", !(arranging.grid > 0))\n"
-            + "        + edB(\"Points\", \"edGrid(\" + GRID_EVERY + \", 'points')\", arranging.grid > 0 && arranging.gridAs !== \"squares\")\n"
-            + "        + edB(\"Squares\", \"edGrid(\" + GRID_EVERY + \", 'squares')\", arranging.grid > 0 && arranging.gridAs === \"squares\") + \"</div>\";",
+            "edB(\"Off\", \"edGrid(0); edSayOnly('')\", !(arranging.grid > 0))\n"
+            + "        + edB(\"Points\", \"edGrid(\" + GRID_EVERY + \", 'points'); edSayOnly(edWhatTheGridDoes())\", arranging.grid > 0 && arranging.gridAs !== \"squares\")\n"
+            + "        + edB(\"Squares\", \"edGrid(\" + GRID_EVERY + \", 'squares'); edSayOnly(edWhatTheGridDoes())\", arranging.grid > 0 && arranging.gridAs === \"squares\")\n"
+            // Fainter, only while there is a grid to make fainter.
+            + "        + (arranging.grid > 0 ? edB(\"Fainter\", \"edGridFaint(\" + !arranging.gridFaint + \")\", arranging.gridFaint) : \"\");",
             tools,
             StringComparison.Ordinal);
 
-        // Fainter, only while there is a grid to make fainter.
-        Assert.Contains(
-            "    if (arranging.grid > 0) {\n        html += \"<div class=\\\"edRow edSizes\\\"><label></label>\" + edB(\"Fainter\", \"edGridFaint(\" + !arranging.gridFaint + \")\", arranging.gridFaint) + \"</div>\";",
-            tools,
-            StringComparison.Ordinal);
+        string says = Between(Editor, "function edWhatTheGridDoes()", "\n}\n");
 
-        // After the sizes, so it is with the other ways of looking at the
-        // menu, and before its parts.
-        int sizes = tools.IndexOf("<label>Drawn at</label>", StringComparison.Ordinal);
-        int grid = tools.IndexOf("<label>Grid</label>", StringComparison.Ordinal);
-        int parts = tools.IndexOf("<h3>Its parts</h3>", StringComparison.Ordinal);
-        Assert.True(sizes > 0 && grid > sizes && parts > grid);
-
-        // Never only when there are sizes to choose: a small screen has a grid as well.
-        Assert.DoesNotContain("<label>Grid</label>", Between(tools, "if (sizes.length > 1) {", "\n    }\n"), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void Only_while_it_is_on_do_the_tools_say_what_it_does()
-    {
-        string tools = Between(Editor, "function edDrawTools()", "// ---- what is chosen");
-        string note = Between(tools, "    if (arranging.grid > 0) {\n", "\n    }\n");
-
-        Assert.Contains("\"<div class=\\\"edNote\\\">Every \" + arranging.grid + \" pixels. A part dragged or stretched lands on it, unless an edge\"", note, StringComparison.Ordinal);
-        Assert.Contains("\" or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.</div>\"", note, StringComparison.Ordinal);
+        Assert.Contains("\"Every \" + GRID_EVERY + \" pixels. A part dragged or stretched lands on it, unless an edge\"", says, StringComparison.Ordinal);
+        Assert.Contains("\" or another part pulls it first. The arrow keys still go a pixel at a time, and with Shift one step of the grid.\"", says, StringComparison.Ordinal);
     }
 
     [Theory]

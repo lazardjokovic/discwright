@@ -19,7 +19,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed partial class TheMenuDrawnBigger : IDisposable
 {
-    private static readonly double[] Sizes = [1, 1.25, 1.5, 2];
+    private static readonly double[] Sizes = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwbigger_" + Guid.NewGuid().ToString("N")[..8]);
 
@@ -49,44 +49,93 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     // ------------------------------------------------------------ the sizes
 
     [Fact]
-    public void Four_sizes_the_menu_as_it_is_first()
+    public void Seven_sizes_the_menu_as_it_is_first()
     {
-        Assert.Equal("[1,1.25,1.5,2]", Ask("shown(ED_SIZES)"));
-    }
-
-    [Fact]
-    public void At_the_size_it_always_was_the_window_is_the_one_it_always_had()
-    {
-        // 1080 by 600 is what the page asks for while arranging, and where the
-        // tools and the words under the menu always were.
-        Assert.Equal(
-            "{size:1,stageWide:760,stageHigh:480,toolsLeft:800,saysTop:512,wide:1080,high:600}",
-            Ask("shown(theDeskAt(1))"));
-
-        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
-
-        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);", page, StringComparison.Ordinal);
-        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);", page, StringComparison.Ordinal);
-        // The tools under the strip that holds Undo, Redo and Try it, which
-        // together are as tall as the tools always were.
-        Assert.Contains("#edAlways { position: absolute; left: 800px; top: 0; width: 280px; height: 44px;", Editor, StringComparison.Ordinal);
-        Assert.Contains("#edTools { position: absolute; left: 800px; top: 44px; width: 280px; height: 556px;", Editor, StringComparison.Ordinal);
-        Assert.Equal("44", Ask("String(TOOLS_ALWAYS_HIGH)"));
-        Assert.Contains("#edSays { position: absolute; left: 20px; top: 512px; width: 760px;", Editor, StringComparison.Ordinal);
+        Assert.Equal("[1,1.25,1.5,2,2.5,3,4]", Ask("shown(ED_SIZES)"));
     }
 
     public static TheoryData<double> EverySize() => [.. Sizes];
 
+    // Where everything goes, worked out here from the measures: a column of
+    // tools is 280 wide, the strip 44 high and the words 80, all of them
+    // bigger by the rule a menu is; 20 beside the menu and 8 above it at the
+    // least; and a window's frame is up to 24 by 60.
+    private static (int Columns, double Tools, double Wide, double High, double Left, double Top, double ToolsLeft) Desk(double size, int roomWide, int roomHigh)
+    {
+        double tools = new[] { 2, 1.5, 1.25, 1 }.First(each => each == 1 || (760 * each <= roomWide * 0.6 && 480 * each <= roomHigh * 0.45));
+        double stageWide = Math.Floor(760 * size + 0.5), stageHigh = Math.Floor(480 * size + 0.5);
+        double column = 280 * tools, strip = 44 * tools, says = 80 * tools;
+        double wide = Math.Max(20 + stageWide + 20 + column, roomWide - 24), high = Math.Max(strip + 8 + stageHigh + says, roomHigh - 60);
+        int columns = wide >= 20 + stageWide + 20 + column + column ? 2 : 1;
+        double from = columns == 2 ? column : 0;
+
+        return (columns, tools, wide, high, from + Math.Floor((wide - column - from - stageWide) / 2),
+            strip + Math.Max(8, Math.Floor((high - strip - stageHigh - says) / 2)), wide - column);
+    }
+
     [Theory]
     [MemberData(nameof(EverySize))]
-    public void At_every_size_the_menu_is_that_much_bigger_and_the_tools_and_words_make_room(double size)
+    public void At_every_size_on_every_screen_the_menu_is_between_the_columns_and_nothing_is_on_anything(double size)
     {
-        int stageWide = (int)Math.Floor(760 * size + 0.5), stageHigh = (int)Math.Floor(480 * size + 0.5);
-        string expected = string.Create(
-            CultureInfo.InvariantCulture,
-            $"{{size:{size},stageWide:{stageWide},stageHigh:{stageHigh},toolsLeft:{20 + stageWide + 20},saysTop:{20 + stageHigh + 12},wide:{20 + stageWide + 20 + 280},high:{20 + stageHigh + 12 + 88}}}");
+        // Real screens, by the room they have after Windows' own scaling and
+        // the taskbar: 1366 by 768, 1080 lines at 100%, 125% and 150%, 1200
+        // lines, 1440 lines, 2160 lines, and one far wider than it is high.
+        (int Wide, int High)[] rooms = [(1366, 728), (1280, 672), (1536, 824), (1920, 1032), (1920, 1152), (2560, 1392), (3440, 1392), (3840, 2112), (640, 440)];
+        string[] said = Ask("(function () { var r = [" + string.Join(",", rooms.Select(r => $"[{r.Wide},{r.High}]")) + "], out = [], at, d; for (at = 0; at < r.length; at++) { d = theDeskAt("
+            + size.ToString(CultureInfo.InvariantCulture)
+            + ", r[at][0], r[at][1]); out.push([d.columns, d.tools, d.wide, d.high, d.stageLeft, d.stageTop, d.toolsLeft, d.toolsTop, d.stageWide, d.stageHigh, d.saysTop].join(',')); } return out.join(';'); }())").Split(';');
 
-        Assert.Equal(expected, Ask(string.Create(CultureInfo.InvariantCulture, $"shown(theDeskAt({size}))")));
+        for (int at = 0; at < rooms.Length; at++)
+        {
+            double[] d = [.. said[at].Split(',').Select(each => double.Parse(each, CultureInfo.InvariantCulture))];
+            (int columns, double tools, double wide, double high, double left, double top, double toolsLeft) = Desk(size, rooms[at].Wide, rooms[at].High);
+
+            Assert.Equal([columns, tools, wide, high, left, top, toolsLeft], d[..7]);
+
+            // The menu clear of the columns, under the strip, and the words
+            // under it inside the window.
+            Assert.True(d[4] >= (columns == 2 ? 280 * tools : 0) + 20, $"{rooms[at]}: the menu is on the parts.");
+            Assert.True(d[4] + d[8] + 20 <= d[6], $"{rooms[at]}: the menu is on the tools.");
+            Assert.Equal(44 * tools, d[7]);
+            Assert.True(d[5] >= d[7] + 8, $"{rooms[at]}: the menu is under the strip.");
+            Assert.Equal(d[5] + d[9] + 12, d[10]);
+            Assert.True(d[10] + 68 * tools <= d[3], $"{rooms[at]}: the words run off the window.");
+        }
+    }
+
+    [Theory]
+    // The room of a real screen; the size it opens at; how many columns; how
+    // big the tools are drawn.
+    [InlineData(1366, 728, "1 1 1")]
+    [InlineData(1280, 672, "1 1 1")]
+    [InlineData(1440, 852, "1 2 1")]
+    [InlineData(1536, 824, "1 2 1")]
+    [InlineData(1920, 1032, "1.5 2 1")]
+    [InlineData(1920, 1152, "1.5 2 1")]
+    [InlineData(2560, 1392, "2 2 1.25")]
+    [InlineData(3840, 2112, "3 2 1.5")]
+    [InlineData(0, 0, "1 1 1")]
+    public void It_opens_at_the_biggest_size_that_leaves_room_for_two_columns(int roomWide, int roomHigh, string expected)
+    {
+        Assert.Equal(expected, Ask($"(function () {{ var s = theSizeToArrangeAt({roomWide}, {roomHigh}), d = theDeskAt(s, {roomWide}, {roomHigh}); return [s, d.columns, d.tools].join(' '); }}())"));
+    }
+
+    [Fact]
+    public void A_bigger_size_chosen_folds_the_tools_into_one_column_and_the_window_stays()
+    {
+        Assert.Equal(
+            "2 1896 1092, 1 1896 1092",
+            Ask("(function () { var a = theDeskAt(1.5, 1920, 1152), b = theDeskAt(2, 1920, 1152); return [a.columns, a.wide, a.high].join(' ') + ', ' + [b.columns, b.wide, b.high].join(' '); }())"));
+    }
+
+    [Theory]
+    [InlineData("1", "1")]
+    [InlineData("2", "1")]
+    [InlineData("2.5", "0.8")]
+    [InlineData("4", "0.5")]
+    public void A_handle_grows_with_the_menu_up_to_twice_and_no_further(string size, string drawn)
+    {
+        Assert.Equal(drawn, Ask($"String(howBigAHandleIsDrawn({size}))"));
     }
 
     [Theory]
@@ -148,23 +197,18 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
     [Theory]
     [MemberData(nameof(Screens))]
-    public void The_sizes_offered_are_those_whose_window_fits_with_its_frame_and_the_one_chosen_is_the_biggest(int roomWide, int roomHigh)
+    public void The_sizes_offered_are_those_whose_window_fits_and_the_one_chosen_is_the_biggest_with_two_columns(int roomWide, int roomHigh)
     {
-        List<double> fit = [1];
-
-        foreach (double size in Sizes.Skip(1))
+        double[] fit = [1, .. Sizes.Skip(1).Where(size =>
         {
-            int stageWide = (int)Math.Floor(760 * size + 0.5), stageHigh = (int)Math.Floor(480 * size + 0.5);
+            var desk = Desk(size, roomWide, roomHigh);
 
-            if (20 + stageWide + 20 + 280 + 24 <= roomWide && 20 + stageHigh + 12 + 88 + 60 <= roomHigh)
-            {
-                fit.Add(size);
-            }
-        }
-
+            return desk.Wide + 24 <= roomWide && desk.High + 60 <= roomHigh;
+        })];
+        double opens = fit.LastOrDefault(size => Desk(size, roomWide, roomHigh).Columns == 2, fit[^1]);
         string expected = "[" + string.Join(",", fit.Select(each => each.ToString(CultureInfo.InvariantCulture))) + "]";
 
-        Assert.Equal(expected + "|" + fit[^1].ToString(CultureInfo.InvariantCulture), WhatEveryRoomGets.Value[(roomWide, roomHigh)]);
+        Assert.Equal(expected + "|" + opens.ToString(CultureInfo.InvariantCulture), WhatEveryRoomGets.Value[(roomWide, roomHigh)]);
     }
 
     [Theory]
@@ -173,7 +217,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [InlineData(1920, 1128, "[1,1.25,1.5]")]
     [InlineData(1280, 680, "[1]")]
     [InlineData(1536, 824, "[1,1.25]")]
-    [InlineData(3840, 2112, "[1,1.25,1.5,2]")]
+    [InlineData(3840, 2112, "[1,1.25,1.5,2,2.5,3]")]
+    [InlineData(2560, 1392, "[1,1.25,1.5,2]")]
     [InlineData(0, 0, "[1]")]
     public void Real_screens_get_what_they_have_room_for(int roomWide, int roomHigh, string sizes)
     {
@@ -181,7 +226,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         // test machine's 1920 by 1200, at 100% and at 150%, where the taskbar
         // is taller and a window at twice the size went into it; 1280 by 720
         // and 1536 by 864, a 1920 by 1080 screen at 150% and 125%; a 4K
-        // screen; and nothing at all.
+        // screen, and one of 1440 lines; and nothing at all.
         Assert.Equal(sizes, Ask($"shown(theSizesThatFit({roomWide}, {roomHigh}))"));
     }
 
@@ -204,7 +249,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         Assert.Equal(40, every.Length);
         Assert.Equal("[1]", every[0]);
-        Assert.Equal("[1,1.25,1.5,2]", every[^1]);
+        Assert.Equal("[1,1.25,1.5,2,2.5,3]", every[^1]);
 
         foreach (string said in every)
         {
@@ -356,15 +401,53 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     }
 
     [Fact]
-    public void The_tools_and_the_words_are_moved_to_where_that_size_puts_them()
+    public void The_columns_the_strip_and_the_words_are_put_where_that_size_puts_them()
     {
         string place = Between(Editor, "function edPlaceTheDesk(size) {", "\n}\n");
 
-        Assert.Contains("tools.style.left = desk.toolsLeft + \"px\";", place, StringComparison.Ordinal);
-        Assert.Contains("tools.style.height = (desk.high - TOOLS_ALWAYS_HIGH) + \"px\";", place, StringComparison.Ordinal);
-        Assert.Contains("el(\"edAlways\").style.left = desk.toolsLeft + \"px\";", place, StringComparison.Ordinal);
-        Assert.Contains("says.style.top = desk.saysTop + \"px\";", place, StringComparison.Ordinal);
-        Assert.Contains("says.style.width = desk.stageWide + \"px\";", place, StringComparison.Ordinal);
+        Assert.Contains("stage.style.left = desk.stageLeft + \"px\";\n    stage.style.top = desk.stageTop + \"px\";", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(el(\"edAlways\"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(el(\"edParts\"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(el(\"edTools\"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("el(\"edParts\").style.display = desk.columns === 2 ? \"block\" : \"none\";", place, StringComparison.Ordinal);
+        Assert.Contains("edDrawTheHandlesAt(howBigAHandleIsDrawn(size));", place, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("50, 60, 420, 300, 1.5", "50px 60px 280px 200px scale(1.5)")]
+    [InlineData("50, 60, 280, 200, 1", "50px 60px 280px 200px")]
+    [InlineData("50, 60, 350, 0, 1.25", "50px 60px 280px auto scale(1.25)")]
+    public void A_column_drawn_bigger_is_laid_out_in_its_own_pixels(string put, string expected)
+    {
+        Assert.Equal(expected, Ask("(function () { var t = { style: {} }; edPutATool(t, " + put + "); return [t.style.left, t.style.top, t.style.width, t.style.height, t.style.msTransform].join(' '); }())"));
+    }
+
+    [Fact]
+    public void The_menu_is_told_from_the_desk_it_is_on()
+    {
+        // The sheet behind the menu has the colour the page had, as it showed
+        // through a menu with none of its own.
+        Assert.Equal("#0C1316 #23272E", Ask("(function () { var s = { style: {} }, p = { style: {}, currentStyle: { backgroundColor: '#0C1316' } };"
+            + " edTellTheDeskFromTheMenu(s, p); return s.style.backgroundColor + ' ' + p.style.backgroundColor; }())"));
+
+        // The page's colour is read before the desk is given its own.
+        Assert.Contains("    tools.id = \"edBehind\";\n    document.body.appendChild(tools);\n    edTellTheDeskFromTheMenu(tools, document.body);\n", Editor, StringComparison.Ordinal);
+
+        // And it is where the menu is, as big as it is drawn, and under it.
+        Assert.Contains("    edPutATool(el(\"edBehind\"), desk.stageLeft, desk.stageTop, desk.stageWide, desk.stageHigh, 1);\n", Between(Editor, "function edPlaceTheDesk(size) {", "\n}\n"), StringComparison.Ordinal);
+        Assert.Contains("#edBehind { position: absolute; z-index: -1; }", Editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Another_size_leaves_a_window_that_is_right_where_somebody_moved_it()
+    {
+        // The window fills the screen at every size, and fitting it again
+        // puts it back in the middle.
+        string place = Between(Editor, "function edPlaceTheDesk(size) {", "\n}\n");
+        int asked = place.IndexOf("if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {\n        return;", StringComparison.Ordinal);
+
+        Assert.True(asked > 0 && asked < place.IndexOf("window.resizeTo(", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -586,11 +669,11 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [Fact]
     public void The_tools_offer_the_sizes_only_when_there_is_more_than_one()
     {
-        string tools = Between(Editor, "function edDrawTools() {", "    html += \"<h3>Its parts</h3>\";");
+        string tools = Between(Editor, "function edTheSizes() {", "\n}\n");
 
-        Assert.Contains("sizes = arranging.sizes;", tools, StringComparison.Ordinal);
+        Assert.Contains("sizes = arranging.sizes", tools, StringComparison.Ordinal);
         Assert.Contains("if (sizes.length > 1) {", tools, StringComparison.Ordinal);
-        Assert.Contains("html += \"<div class=\\\"edRow edSizes\\\"><label>Drawn at</label>\";", tools, StringComparison.Ordinal);
+        Assert.Contains("html += \"<label>Drawn at</label>\";", tools, StringComparison.Ordinal);
         Assert.Contains(
             "html += edB(aSizeInWords(sizes[at]), \"edResize(\" + sizes[at] + \")\", sizes[at] === arranging.size);",
             tools,
@@ -599,12 +682,6 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         // Not asked of the screen each time the tools are drawn: a page with
         // no screen draws them too, under the tests.
         Assert.DoesNotContain("screen.", tools, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void The_four_buttons_fit_on_one_line_of_the_tools()
-    {
-        Assert.Contains(".edSizes label { width: 52px; } .edSizes .edB { padding: 2px 6px; margin-right: 3px; }", Editor, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -657,19 +734,26 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     // An answer from a folder of its own, for what is asked once for every
     // case of a theory.
     [Theory]
-    // At 150% on a screen of 1920 by 1152 the desk is 1460 by 840. Windows
-    // left it 1277 by 774 inside, as on the test machine: put back at 150%.
+    // On a screen of 1920 by 1152 the desk is 1896 by 1092. Windows left it
+    // 1277 by 774 inside, as on the test machine: put back at 150%.
     [InlineData(1277, 774, 1920, 1152, "1.5")]
     // The screen became too small for 150%: the biggest that fits.
     [InlineData(1277, 774, 1366, 728, "1")]
     // As it was asked for: nothing done.
-    [InlineData(1460, 840, 1920, 1152, "not placed")]
+    [InlineData(1896, 1092, 1920, 1152, "not placed")]
+    // The window as it was and the screen bigger or smaller round it: the
+    // window fills the screen it is on now.
+    [InlineData(1896, 1092, 2560, 1392, "1.5")]
+    [InlineData(1896, 1092, 1366, 728, "1")]
+    // Minimised, with nothing inside: left until it is back.
+    [InlineData(0, 0, 1366, 728, "not placed")]
     public void The_arranging_page_puts_its_desk_back_when_windows_changes_its_window(int insideWide, int insideHigh, int screenWide, int screenHigh, string placed)
     {
         Assert.Equal(
             placed,
             Ask("(function () { var said = 'not placed'; document = { documentElement: { clientWidth: " + insideWide + ", clientHeight: " + insideHigh + " } };"
-                + " screen = { availWidth: " + screenWide + ", availHeight: " + screenHigh + " }; arranging.size = 1.5;"
+                + " screen = { availWidth: 1920, availHeight: 1152 }; arranging.size = 1.5; arranging.desk = theDeskAt(1.5, 1920, 1152); arranging.room = edTheRoom();"
+                + " screen = { availWidth: " + screenWide + ", availHeight: " + screenHigh + " };"
                 + " edPlaceTheDesk = function (s) { said = String(s); }; edDrawChosen = function () {}; edDrawTools = function () {};"
                 + " edKeepTheDeskFillingItsWindow(); return said; }())"));
     }
@@ -678,7 +762,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     public void The_arranging_page_looks_once_a_second()
     {
         Assert.Contains(
-            "    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n",
+            "    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n",
             Editor,
             StringComparison.Ordinal);
     }

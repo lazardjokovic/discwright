@@ -1,7 +1,10 @@
 // --------------------------------------------------------------- choosing
 
+// With one column of tools, it turns to what was chosen: but not for one
+// more of several, which is as likely chosen from the parts it is showing.
 function edChoose(part) {
     arranging.part = part;
+    arranging.tab = part === "several" ? arranging.tab : part ? "part" : "parts";
     edDrawLines(null);
     edDrawChosen();
     edDrawTools();

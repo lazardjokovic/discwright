@@ -500,8 +500,8 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).ReplaceLineEndings("\n");
 
         Assert.Contains("edB(\"Artwork, music and extras...\", \"edOpenTheArtwork()\")", page, StringComparison.Ordinal);
-        Assert.Contains("    html += edTheDiscMovedOnSays();\n", page, StringComparison.Ordinal);
-        Assert.Contains("    fitTheWindow();\n    edLookWhetherTheDiscMovedOn();\n}", page, StringComparison.Ordinal);
+        Assert.Contains("function edWhatThePageSays() {\n    var html = edTheDiscMovedOnSays();\n", page, StringComparison.Ordinal);
+        Assert.Contains("    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n", page, StringComparison.Ordinal);
         Assert.Contains("    window.setTimeout(edLookWhetherTheDiscMovedOn, 1500);\n}", page, StringComparison.Ordinal);
 
         // The names the two halves share.
