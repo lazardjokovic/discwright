@@ -106,7 +106,7 @@ function fitTheWordsOf(box, wide) {
         return;
     }
 
-    var wants = wide || function (it) { return it.scrollWidth; };
+    var wants = wide || howWideItsWordsWantToBe;
 
     // A name that may run is drawn closer only when that makes it fit.
     var words = box.getElementsByTagName ? box.getElementsByTagName("span")[0] : null;
@@ -124,6 +124,33 @@ function fitTheWordsOf(box, wide) {
     how = atTheSizeChosen(how, DISC.look);
     box.style.letterSpacing = how.spacing;
     box.style.fontSize = how.size;
+}
+
+// How wide a button would have to be for its words. Words that start from the
+// middle or the right have room kept clear on their right as well, and the
+// page counts words that run into that room as fitting while it cuts them
+// with three dots: "UNINSTA..." on the test machine, 22 December 2026. So the
+// room of both sides is put on the left while it is measured.
+function howWideItsWordsWantToBe(box) {
+    var now = box.currentStyle, left = now ? parseInt(now.paddingLeft, 10) || 0 : 0, right = now ? parseInt(now.paddingRight, 10) || 0 : 0;
+    var kept, wide;
+
+    if (right === 0) {
+        return howWideThePageSays(box);
+    }
+
+    kept = { left: box.style.paddingLeft, right: box.style.paddingRight };
+    box.style.paddingLeft = (left + right) + "px";
+    box.style.paddingRight = "0";
+    wide = howWideThePageSays(box);
+    box.style.paddingLeft = kept.left;
+    box.style.paddingRight = kept.right;
+
+    return wide;
+}
+
+function howWideThePageSays(box) {
+    return box.scrollWidth;
 }
 
 // The add-ons of one game, under it, and DEAD until the game is installed.

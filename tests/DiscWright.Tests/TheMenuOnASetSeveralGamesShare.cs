@@ -443,6 +443,29 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         Assert.Equal(2, fitting.Split("atTheSizeChosen(how, DISC.look)").Length - 1);
     }
 
+    [Theory]
+    // Uninstall in a button 93 wide inside its edge, as Windows' page engine
+    // measured it on 22 December 2026: 71 for its letters as they come.
+    [InlineData(14, 14, 71, "0.6px")]
+    [InlineData(10, 10, 71, "")]
+    [InlineData(10, 10, 74, "0.6px")]
+    [InlineData(14, 0, 71, "")]
+    [InlineData(14, 0, 80, "0.6px")]
+    public async Task Words_that_run_into_the_room_kept_on_their_right_are_squeezed_too(int left, int right, int letters, string spacing)
+    {
+        string[] discs = await TheThreeGames();
+
+        // The page's own answer: what runs past the edge is counted, and what
+        // runs only into the room kept clear on the right is not.
+        string[] said = Page(discs, 1,
+            $"var box = {{ clientWidth: 93, style: {{ paddingLeft: 'as it was', paddingRight: 'so was this' }}, currentStyle: {{ paddingLeft: '{left}px', paddingRight: '{right}px' }} }};\n"
+            + "function pad(side) { var own = parseInt(box.style[side], 10); return isNaN(own) ? parseInt(box.currentStyle[side], 10) : own; }\n"
+            + $"howWideThePageSays = function () {{ return Math.max(93, pad('paddingLeft') + {letters} - (box.style.letterSpacing ? 8 : 0)); }};\n"
+            + "fitTheWordsOf(box); out.push('[' + box.style.letterSpacing + '] ' + box.style.paddingLeft + ', ' + box.style.paddingRight);\n");
+
+        Same(["[" + spacing + "] as it was, so was this"], said);
+    }
+
     [Fact]
     public async Task The_page_squeezes_a_button_only_as_far_as_its_words_need_and_gives_the_letters_back()
     {

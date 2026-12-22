@@ -418,6 +418,22 @@ public sealed class AGameUninstalled : IDisposable
     }
 
     [Fact]
+    public void Uninstall_is_drawn_closer_where_its_word_is_wider_than_its_button_and_only_while_it_shows()
+    {
+        // Seen on the test machine on 22 December 2026: Exit and Uninstall in
+        // a row, each 95 wide, and Uninstall read "UNINSTA...".
+        string[] went = OnThePage(
+            "var b = el('uninstallIt'), asked = 0;\n"
+            + "b.clientWidth = 93; b.scrollWidth = 130;\n"
+            + "fitTheWordsOf = (function (fits) { return function (box, wide) { if (box !== b) { return fits(box, wide); } asked++; return fits(box, function (it) { return it.style.letterSpacing === '' ? 130 : 90; }); }; }(fitTheWordsOf));\n"
+            + "theUninstallButtonFollows('Install'); out.push('hidden: ' + b.style.display + ', measured ' + asked);\n"
+            + "installTheLooseOne();\n"
+            + "out.push('shown: ' + b.style.display + ', measured ' + (asked > 0) + ', closer ' + !!b.style.letterSpacing);\n");
+
+        Same(["hidden: none, measured 0", "shown: block, measured true, closer true"], went);
+    }
+
+    [Fact]
     public void A_folder_with_something_in_use_stays_written_down_and_Uninstall_tries_again()
     {
         string[] went = OnThePage(
