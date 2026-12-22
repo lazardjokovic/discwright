@@ -466,7 +466,8 @@ public static class MenuWriter
 
         if (design.Buttons is DesignButtons buttons)
         {
-            parts.Add(("buttons", JScript.Fields(
+            List<(string Name, string Value)> fields =
+            [
                 ("height", JScript.Number(buttons.Height)),
                 ("gap", JScript.Number(buttons.Gap)),
                 ("align", JScript.Literal(MenuDesign.InAWord(buttons.Align))),
@@ -474,7 +475,28 @@ public static class MenuWriter
                 ("pictureLit", JScript.Literal(buttons.PictureLit ?? string.Empty)),
                 ("colour", JScript.Literal(buttons.Colour)),
                 ("opacity", JScript.Number(buttons.Opacity)),
-                ("edge", JScript.Literal(buttons.Edge ?? "none")))));
+                ("edge", JScript.Literal(buttons.Edge ?? "none")),
+            ];
+
+            // The games' letters, the lit ring and how thick it is, only when
+            // a design said, so a disc that never did is written as it was.
+            // #485 kept them in the design and left them off every disc.
+            if (buttons.Words is string words)
+            {
+                fields.Add(("words", JScript.Literal(words)));
+            }
+
+            if (buttons.Lit is string lit)
+            {
+                fields.Add(("lit", JScript.Literal(lit)));
+            }
+
+            if (buttons.LitWidth != 1)
+            {
+                fields.Add(("litWidth", JScript.Number(buttons.LitWidth)));
+            }
+
+            parts.Add(("buttons", JScript.Fields([.. fields])));
         }
 
         if (design.Corner is DesignCorner corner)
