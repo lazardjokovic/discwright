@@ -35,6 +35,7 @@ function wearingWhatAPictureWore(onto, from) {
     if (turned !== 0) { onto.turned = turned; }
     if (from.flipAcross === true) { onto.flipAcross = true; }
     if (from.flipDown === true) { onto.flipDown = true; }
+    if (from.onTop === true) { onto.onTop = true; }
 
     return onto;
 }

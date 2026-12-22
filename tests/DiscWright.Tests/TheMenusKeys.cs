@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text;
 
 using DiscWright.Core;
@@ -194,7 +194,7 @@ public sealed class TheMenusKeys : IDisposable
         // dealt with: Backspace would otherwise go back through the page's own
         // history, and Enter would press a second time.
         Assert.Contains("document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };", page, StringComparison.Ordinal);
-        Assert.Contains("theMouseMoved(window.event.screenX, window.event.screenY, window.event.srcElement);", page, StringComparison.Ordinal);
+        Assert.Contains("theMouseMoved(e.screenX, e.screenY, DESIGNED ? throughAPictureOnTop(e.srcElement, e.clientX, e.clientY) : e.srcElement);", page, StringComparison.Ordinal);
 
         // A move, not "over": a screen drawn under a pointer standing still
         // said the pointer was over whatever appeared there.

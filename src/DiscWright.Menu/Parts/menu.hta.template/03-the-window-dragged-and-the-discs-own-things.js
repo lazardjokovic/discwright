@@ -4,12 +4,13 @@ var held = null;
 
 function takeHoldOfTheWindow() {
     var e = window.event;
+    var pressed = e && DESIGNED ? throughAPictureOnTop(e.srcElement, e.clientX, e.clientY) : e && e.srcElement;
 
     // Only the left button, and never from something that is pressed for
     // its own sake: a button dragged by mistake must still be a button, and
     // a list's scrollbar must still scroll the list.
-    if (!e || e.button !== 1 && e.button !== 0 || isSomethingToPress(e.srcElement)
-            || isOnAScrollBar(e.srcElement, e.clientX, DRAWN_AT)) {
+    if (!e || e.button !== 1 && e.button !== 0 || isSomethingToPress(pressed)
+            || isOnAScrollBar(pressed, e.clientX, DRAWN_AT)) {
         return;
     }
 

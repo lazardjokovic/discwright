@@ -85,6 +85,14 @@ function edPartAt(x, y) {
         return arranging.part;
     }
 
+    // A picture drawn on top of everything answers before everything, the
+    // last drawn first, as it is seen.
+    for (at = theDesign().pictures.length - 1; at >= 0; at--) {
+        if (theDesign().pictures[at].onTop === true && isIn(edBoxOfPart("picture" + at), x, y)) {
+            return "picture" + at;
+        }
+    }
+
     // A small button on its own answers for itself, and so does the one
     // already chosen. Any other answers for the row or the pair it is in,
     // so a row is taken hold of and moved whole: see edLetGo for how one

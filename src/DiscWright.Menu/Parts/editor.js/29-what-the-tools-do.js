@@ -75,6 +75,17 @@ function edTurnPicture(at, by) {
 // with the turn the other way round. Without that, a picture turned a
 // quarter and flipped across came out upside down instead, seen on the test
 // machine.
+// A picture drawn over everything, or behind the panel and the border.
+// xniwo, discwright#98, 20 December 2026: "A way to keep the editor 'added
+// image' on top".
+function edPutPictureOnTop(at, onTop) {
+    edDo(function (design) {
+        if (design.pictures[at]) {
+            design.pictures[at].onTop = onTop;
+        }
+    });
+}
+
 function edFlipPicture(at, which) {
     edDo(function (design) {
         if (design.pictures[at]) {
