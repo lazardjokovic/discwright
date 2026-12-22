@@ -148,6 +148,10 @@ function edDrawTools() {
                     : "Only a menu with no window frame can take a shape. Choose \"No window frame\" for the menu and it will.") + "</div>";
         }
 
+        if (!(design.border && design.shaped === true)) {
+            html += edTheCorners(design, noFrame);
+        }
+
         html += edKeepRow("border", !design.border);
     } else if (part === "bar") {
         html += "<h3>The list's bar</h3>";
@@ -545,6 +549,27 @@ function edSay(box, lines, others) {
     }
 
     el("edSays").innerHTML = words;
+}
+
+// How round the window's corners are cut, under the border's own tools: a
+// window cut to its border has its corners from that, so not there.
+function edTheCorners(design, noFrame) {
+    var rounded = design.rounded > 0 ? design.rounded : 0;
+    var html = "<div class=\"edRow\"><label>Corners</label>" + edB("Square", "edRoundTheCorners(0)", rounded === 0)
+        + edB("Round", "edRoundTheCorners(" + (rounded || 12) + ")", rounded > 0) + "</div>";
+
+    if (rounded > 0) {
+        html += "<div class=\"edRow\"><label>Size</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
+            + "<b>" + rounded + " px</b> &nbsp;" + edB("+", "edRoundTheCorners(" + (rounded + 4) + ")", false, rounded >= ROUNDED_MOST) + "</div>";
+    }
+
+    html += "<div class=\"edNote\">" + (rounded === 0
+        ? "The window's corners cut round, for a menu with no window frame."
+        : noFrame
+            ? "The hatched corners are cut away. Press Try it to see the real window."
+            : "Only a menu with no window frame has its corners cut. Choose \"No window frame\" for the menu and it will. With a frame, Windows rounds them itself.") + "</div>";
+
+    return html;
 }
 
 function edNameOf(part) {

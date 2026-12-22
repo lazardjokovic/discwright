@@ -71,14 +71,15 @@ function written(value, indent) {
 // only when it must. MenuDesign.TheFormatItNeeds is the same rule.
 //
 // What came after 2.1.0: the disc's message with a place of its own, the
-// list's own place on a game's screen, the list's bar as a part, and a
-// picture turned, flipped, see-through or hanging off the menu's edge.
+// list's own place on a game's screen, the list's bar as a part, a picture
+// turned, flipped, see-through or hanging off the menu's edge, and a
+// window's corners cut round.
 var THE_NEWEST_FORMAT = 2;
 
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    if (says && (says.line || says.listOfAGame || says.bar)) {
+    if (says && (says.line || says.listOfAGame || says.bar || says.rounded > 0)) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -104,6 +105,7 @@ function theDesignWritten(design) {
 
     if (tidy.border) { kept.border = tidy.border; }
     if (tidy.shaped === true) { kept.shaped = true; }
+    if (tidy.rounded > 0) { kept.rounded = tidy.rounded; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

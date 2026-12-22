@@ -199,6 +199,30 @@ function theWindowTakesTheBordersShape(design, look) {
     return !!design && design.shaped === true && design.border !== "" && theWindowHasNoFrame(look);
 }
 
+// How round the corners of a window with no frame may be cut, at most, in
+// the menu's own pixels. MenuDesign.RoundedMost.
+var ROUNDED_MOST = 40;
+
+// Whether the window's corners are cut round: a menu with no frame, whose
+// design asked, and which is not cut to its border's outline instead, which
+// gives it its corners. xniwo, discwright#98, 20 December 2026: "Rounded
+// corner options for a menu when there is no border frame added".
+function theWindowHasRoundCorners(design, look) {
+    return !!design && design.rounded > 0 && theWindowHasNoFrame(look) && !theWindowTakesTheBordersShape(design, look);
+}
+
+// Whether the window is cut at all, either way: it waits off the screen
+// until it is, so that nobody sees it square first.
+function theWindowIsCut(design, look) {
+    return theWindowTakesTheBordersShape(design, look) || theWindowHasRoundCorners(design, look);
+}
+
+// What the helper is told to cut the window to: the border, where it is on
+// the disc, or its corners round by so many pixels.
+function whatTheWindowIsCutTo(design, look, discFolder) {
+    return theWindowTakesTheBordersShape(design, look) ? whereAFileOfTheDesignIs(discFolder, design.border) : "round:" + design.rounded;
+}
+
 // What shapes the window, as the line a shell runs: the helper beside the
 // page, told the window's title, the picture, and the size of the page.
 // Every part in quotes of its own, and nothing in a part that could end

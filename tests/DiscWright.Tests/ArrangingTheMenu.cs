@@ -4006,7 +4006,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("shown(theDesignOf({}, false))"));
 
         Assert.Equal(
-            "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
+            "{border:design/1.png,shaped:true,rounded:0,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,progress:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
@@ -5386,6 +5386,191 @@ public sealed class ArrangingTheMenu : IDisposable
         // two level at 20. Only a row a design put somewhere lets them be.
         Assert.Equal("20", Ask("String(howFarDownTheWindowsButtonsSit({ listOn: 'left', corner: 'top', frame: 'none' }, null))"));
         Assert.Equal("20", Ask("String(howFarDownTheWindowsButtonsSit({ listOn: 'left', corner: 'top', frame: 'none' }, theDesignOf({ design: { panel: { left: 262, top: 10, width: 240, height: 370 } } }, true)))"));
+    }
+
+    // ------------------------------------------------- the corners cut round
+    // xniwo, discwright#98, 20 December 2026: "Rounded corner options for a
+    // menu when there is no border frame added".
+
+    [Theory]
+    [InlineData("12", "12")]
+    [InlineData("99", "40")]
+    [InlineData("-3", "0")]
+    [InlineData("'round'", "0")]
+    [InlineData("undefined", "0")]
+    public void The_page_takes_the_corners_from_none_to_forty(string given, string taken)
+    {
+        Assert.Equal(taken, Ask("String(theDesignOf({ design: { rounded: " + given + " } }, false).rounded)"));
+    }
+
+    [Theory]
+    // No frame, asked: cut round.
+    [InlineData("{ rounded: 12 }", "none", "true true round:12")]
+    // A frame: Windows draws the window, and rounds it itself.
+    [InlineData("{ rounded: 12 }", "normal", "false false")]
+    // Never asked.
+    [InlineData("{ panel: { left: 10, top: 10, width: 200, height: 300 } }", "none", "false false")]
+    // Cut to the border instead, which gives it its corners.
+    [InlineData("{ border: 'design/1.png', shaped: true, rounded: 12 }", "none", "false true X:\\AUTORUN\\design\\1.png")]
+    // A border that does not shape the window: the corners are cut.
+    [InlineData("{ border: 'design/1.png', rounded: 12 }", "none", "true true round:12")]
+    public void The_window_is_cut_round_only_with_no_frame_and_no_border_shaping_it(string design, string frame, string said)
+    {
+        Assert.Equal(
+            said,
+            Ask("(function () { var d = theDesignOf({ design: " + design + " }, false), look = { frame: '" + frame + "' };"
+                + " return theWindowHasRoundCorners(d, look) + ' ' + theWindowIsCut(d, look) + ' ' + (theWindowIsCut(d, look) ? whatTheWindowIsCutTo(d, look, 'X:\\\\') : ''); }())"));
+    }
+
+    [Fact]
+    public void The_disc_waits_for_the_helper_whenever_the_window_is_cut_either_way()
+    {
+        string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
+
+        Assert.Contains("var SHAPED = DESIGNED && !ARRANGING && theWindowIsCut(DESIGN, DISC.look);", page, StringComparison.Ordinal);
+        Assert.Contains("whatTheWindowIsCutTo(DESIGN, DISC.look, theDisc())),", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void What_round_corners_cut_is_only_the_corners_the_same_in_all_four()
+    {
+        // A 20 by 10 window cut round by 4: two pixels at each corner's
+        // tip, then one, then none, and nothing between the corners.
+        string cut = Ask("whatRoundCornersCut(20, 10, 4).join('')");
+
+        Assert.Equal(200, cut.Length);
+        Assert.Equal("11000000000000000011", cut[..20]);
+        Assert.Equal("10000000000000000001", cut[20..40]);
+        Assert.Equal(new string('0', 120), cut[40..160]);
+        Assert.Equal("10000000000000000001", cut[160..180]);
+        Assert.Equal("11000000000000000011", cut[180..200]);
+    }
+
+    [Fact]
+    public void Square_cuts_nothing_and_rounder_than_the_menu_is_half_of_it()
+    {
+        Assert.DoesNotContain("1", Ask("whatRoundCornersCut(20, 10, 0).join('')"), StringComparison.Ordinal);
+        Assert.Equal(Ask("whatRoundCornersCut(20, 10, 5).join('')"), Ask("whatRoundCornersCut(20, 10, 40).join('')"));
+    }
+
+    [Fact]
+    public void The_corners_are_kept_in_the_design_only_when_round_and_say_the_newer_format()
+    {
+        Assert.Equal("{format:2,rounded:12,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { rounded: 12 } }, true))))"));
+
+        string square = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { headingAlign: 'center' } }, true))))");
+
+        Assert.StartsWith("{format:1,", square, StringComparison.Ordinal);
+        Assert.DoesNotContain("rounded", square, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_borders_tools_offer_square_and_round_and_plus_and_minus_change_how_round()
+    {
+        Assert.Equal(
+            "0 12 16 12 1 0",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ panel: { left: 10, top: 10, width: 200, height: 300 } }",
+                "var out = []; DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); out.push(DISC.design.rounded || 0);"
+                + " pressTheButton('Round'); out.push(DISC.design.rounded); pressTheButton('+'); out.push(DISC.design.rounded);"
+                + " pressTheButton('&#8211;'); out.push(DISC.design.rounded);"
+                + " while (DISC.design.rounded > 1) { pressTheButton('&#8211;'); } out.push(DISC.design.rounded);"
+                + " pressTheButton('Square'); out.push(DISC.design.rounded); return out.join(' ');"));
+    }
+
+    [Fact]
+    public void Plus_stops_at_forty()
+    {
+        Assert.Equal(
+            "40 no",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ rounded: 40 }",
+                "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); pressTheButton('+');"
+                + " return DISC.design.rounded + ' ' + (things.edTools.innerHTML.indexOf('edB off\" href=\"#\" onclick=\"; return false;\">+</a>') === -1 ? 'yes' : 'no');"));
+    }
+
+    [Fact]
+    public void How_round_is_a_label_short_enough_for_the_tools_column()
+    {
+        // "How round" was cut to "How rounc" on the VM.
+        Assert.Contains(
+            "<label>Size</label>",
+            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12 }", "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("none", "The hatched corners are cut away.")]
+    [InlineData("normal", "Only a menu with no window frame has its corners cut.")]
+    public void The_tools_say_whether_the_corners_will_be_cut(string frame, string says)
+    {
+        Assert.Contains(
+            says,
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ rounded: 12 }",
+                "DISC.look = { frame: '" + frame + "' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_window_cut_to_its_border_offers_no_corners()
+    {
+        Assert.DoesNotContain(
+            "<label>Corners</label>",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ border: 'C:\\\\b.png', shaped: true }",
+                "DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); return things.edTools.innerHTML;"),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void While_arranging_the_cut_corners_are_drawn_and_kept_for_the_checks()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        string outside = editor[editor.IndexOf("function edDrawTheOutside()", StringComparison.Ordinal)..];
+
+        outside = outside[..outside.IndexOf("\n}\n", StringComparison.Ordinal)];
+
+        Assert.Contains("wants = design.shaped === true && design.border ? design.border : design.rounded > 0 ? \"round:\" + design.rounded : \"\";", outside, StringComparison.Ordinal);
+        Assert.Contains("arranging.outside = whatRoundCornersCut(STAGE_WIDE, STAGE_HIGH, design.rounded);\n        edPaintTheOutside(canvas.getContext(\"2d\"), arranging.outside);", outside, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_corners_go_with_the_border_kept_as_a_part_and_come_back_with_it()
+    {
+        Assert.Equal(
+            "{format:2,kind:border,border:stone.png,rounded:12}",
+            Ask("shown(whatAFileSays(aPartToKeep({ border: 'C:\\\\art\\\\stone.png', rounded: 12 }, 'border').text))"));
+
+        Assert.Equal(
+            "12",
+            Ask("String(aDesignWithAPart({}, whatAFileSays('{\"format\": 2, \"kind\": \"border\", \"border\": \"stone.png\", \"rounded\": 12}'), 'C:\\\\parts').design.rounded)"));
+    }
+
+    [Fact]
+    public async Task A_disc_with_round_corners_carries_them_and_what_cuts_them()
+    {
+        string disc = await ADiscWith(new MenuDesign(Rounded: 16), noFrame: true);
+        string menu = Path.Combine(disc, "AUTORUN");
+
+        Assert.Contains("    design: {rounded: 16", File.ReadAllText(Path.Combine(menu, "menu.hta")), StringComparison.Ordinal);
+        Assert.Equal(MenuWriter.WhatShapesTheWindow(), File.ReadAllBytes(Path.Combine(menu, "shape.exe")));
+    }
+
+    [Fact]
+    public async Task A_disc_with_a_frame_is_not_given_what_cuts_corners()
+    {
+        string disc = await ADiscWith(new MenuDesign(Rounded: 16), noFrame: false);
+
+        Assert.False(File.Exists(Path.Combine(disc, "AUTORUN", "shape.exe")));
+    }
+
+    [Fact]
+    public void What_cuts_the_window_knows_how_to_cut_its_corners_round()
+    {
+        // In what a disc carries, not only in the source kept beside it.
+        Assert.True(Holds(MenuWriter.WhatShapesTheWindow(), System.Text.Encoding.ASCII.GetBytes("CreateRoundRectRgn")));
+        Assert.True(Holds(MenuWriter.WhatShapesTheWindow(), System.Text.Encoding.Unicode.GetBytes("round:")));
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

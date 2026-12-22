@@ -2,13 +2,23 @@
 
 // Over a menu that takes its border's shape, everything outside the shape is
 // drawn as the desk, so the menu is seen the shape it will be. Read off the
-// border with the same rule the real window is cut by.
+// border with the same rule the real window is cut by. And over one whose
+// corners are cut round, the corners.
 function edDrawTheOutside() {
     var canvas = el("edOutside"), design = theDesign(), wants, picture;
 
-    wants = design.shaped === true && design.border ? design.border : "";
+    wants = design.shaped === true && design.border ? design.border : design.rounded > 0 ? "round:" + design.rounded : "";
 
     if (wants === arranging.outsideOf) {
+        return;
+    }
+
+    if (wants.indexOf("round:") === 0 && canvas.getContext) {
+        arranging.outsideOf = wants;
+        arranging.outside = whatRoundCornersCut(STAGE_WIDE, STAGE_HIGH, design.rounded);
+        edPaintTheOutside(canvas.getContext("2d"), arranging.outside);
+        canvas.style.display = "block";
+        edDrawTools();
         return;
     }
 
@@ -35,7 +45,7 @@ function edDrawTheOutside() {
     picture = new Image();
 
     picture.onload = function () {
-        var pen = canvas.getContext("2d"), data, outside, at, x, y;
+        var pen = canvas.getContext("2d"), data, outside;
 
         // Another border chosen before this one was read: that one is drawn.
         if (arranging.outsideOf !== wants) {
@@ -47,23 +57,7 @@ function edDrawTheOutside() {
             pen.drawImage(picture, 0, 0, STAGE_WIDE, STAGE_HIGH);
             data = pen.getImageData(0, 0, STAGE_WIDE, STAGE_HIGH);
             outside = whatIsOutside(STAGE_WIDE, STAGE_HIGH, function (i) { return data.data[i * 4 + 3]; });
-
-            for (at = 0; at < outside.length; at++) {
-                x = at % STAGE_WIDE;
-                y = (at - x) / STAGE_WIDE;
-
-                if (outside[at] === 1) {
-                    // The desk, with a faint hatch so it reads as "not there".
-                    data.data[at * 4] = (x + y) % 12 < 2 ? 58 : 35;
-                    data.data[at * 4 + 1] = (x + y) % 12 < 2 ? 64 : 39;
-                    data.data[at * 4 + 2] = (x + y) % 12 < 2 ? 74 : 46;
-                    data.data[at * 4 + 3] = 255;
-                } else {
-                    data.data[at * 4 + 3] = 0;
-                }
-            }
-
-            pen.putImageData(data, 0, 0);
+            edPaintTheOutside(pen, outside);
             canvas.style.display = "block";
             arranging.outside = outside;
             edDrawTools();
@@ -73,5 +67,25 @@ function edDrawTheOutside() {
     };
 
     picture.src = asThePageAsksForAFile(wants);
+}
+
+// What is cut away painted as the desk, with a faint hatch so it reads as
+// "not there", and everything else left clear.
+function edPaintTheOutside(pen, outside) {
+    var data = pen.createImageData(STAGE_WIDE, STAGE_HIGH), at, x, y;
+
+    for (at = 0; at < outside.length; at++) {
+        x = at % STAGE_WIDE;
+        y = (at - x) / STAGE_WIDE;
+
+        if (outside[at] === 1) {
+            data.data[at * 4] = (x + y) % 12 < 2 ? 58 : 35;
+            data.data[at * 4 + 1] = (x + y) % 12 < 2 ? 64 : 39;
+            data.data[at * 4 + 2] = (x + y) % 12 < 2 ? 74 : 46;
+            data.data[at * 4 + 3] = 255;
+        }
+    }
+
+    pen.putImageData(data, 0, 0);
 }
 
