@@ -41,10 +41,32 @@ function fitTheWindow() {
 function drawTheMenuAtItsSize() {
     var stage = document.getElementById("stage");
 
-    if (DRAWN_AT !== 1) {
-        stage.style.msTransformOrigin = "0 0";
-        stage.style.msTransform = "scale(" + DRAWN_AT + ")";
+    stage.style.msTransformOrigin = "0 0";
+    stage.style.msTransform = DRAWN_AT === 1 ? "" : "scale(" + DRAWN_AT + ")";
+}
+
+// Once a second: the menu drawn again to fill its window, when Windows has
+// made the window another size under it. See theWindowWasMadeAnotherSize.
+// Not while the window waits off the screen for its shape.
+//
+// The window is left the size Windows made it, and what is inside it now is
+// what the page asks of it from here on. Fitting the window round the menu
+// again, as it is fitted when it opens, went round in circles on the test
+// machine on 22 December 2026: after the scaling changed, a window asked
+// for one size measured another inside, every time, and the menu shrank a
+// little each second until it was half its size.
+function keepTheMenuFillingItsWindow() {
+    var inside = document.documentElement;
+
+    if ((typeof WAITING_TO_BE_DRAWN !== "undefined" && WAITING_TO_BE_DRAWN)
+            || !theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, WINDOW_WIDE, WINDOW_HIGH)) {
+        return;
     }
+
+    DRAWN_AT = theSizeThatFillsIt(inside.clientWidth, inside.clientHeight, 760, 480);
+    WINDOW_WIDE = inside.clientWidth;
+    WINDOW_HIGH = inside.clientHeight;
+    drawTheMenuAtItsSize();
 }
 
 // The list against the edge somebody chose. The panel is drawn on the right

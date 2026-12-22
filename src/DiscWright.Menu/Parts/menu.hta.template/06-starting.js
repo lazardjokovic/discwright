@@ -7,6 +7,11 @@ function start() {
 
     drawTheMenuAtItsSize();
     fitTheWindow();
+
+    if (!ARRANGING) {
+        window.setInterval(keepTheMenuFillingItsWindow, 1000);
+    }
+
     wearTheRightIcon();
     putTheListOnItsSide();
 

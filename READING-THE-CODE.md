@@ -102,7 +102,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A game on several discs, installed as one thing: one bar, one word | 31 | 20d | | |
 | Uninstalling a game from the menu | 32 | 20e | | |
 | An install paused and carried on | 33 | 20f | | |
-| The menu drawn bigger on a big screen | 35 | 01, 02, 03, 04, 06, 09 | | |
+| The menu drawn bigger on a big screen, and again when the screen changes under it | 35 | 01, 02, 03, 04, 06, 09 | | 10 |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | The install bar as a part of a design: its colours, thickness and ends | | | 08b | 17b |

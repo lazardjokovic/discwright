@@ -135,5 +135,6 @@
 34-an-update-installed-quietly.js
 
 # The menu drawn bigger on a screen with room for it, 125% on 1440 lines and 150% on
-# 2160, and what is read off the screen turned back into the menu's own pixels.
+# 2160, what is read off the screen turned back into the menu's own pixels, and the
+# menu drawn again to fill its window when the screen's scaling changes under it.
 35-the-menu-drawn-bigger-on-a-big-screen.js
