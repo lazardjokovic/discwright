@@ -35,6 +35,18 @@ function fitTheWindow() {
     }
 }
 
+// The menu drawn at its size. By a transform and not by zoom, as the
+// arranging page draws it, so that nothing inside the menu is laid out
+// again: every part keeps its own pixels and the drawing alone is bigger.
+function drawTheMenuAtItsSize() {
+    var stage = document.getElementById("stage");
+
+    if (DRAWN_AT !== 1) {
+        stage.style.msTransformOrigin = "0 0";
+        stage.style.msTransform = "scale(" + DRAWN_AT + ")";
+    }
+}
+
 // The list against the edge somebody chose. The panel is drawn on the right
 // by its own rule, so there is only the other case to do anything about.
 function putTheListOnItsSide() {

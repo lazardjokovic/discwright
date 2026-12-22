@@ -1,11 +1,11 @@
 # one game as it comes: every file as it came out, its size, and its SHA-256.
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
-disc\AUTORUN\menu.hta	196266	0be6e7b7c5854eafbf51785013cb42c40aec5e7c1e2acc4a218ba4ac62cf1b39
+disc\AUTORUN\menu.hta	197188	b18596bfcbc1d3319c8d4e718e028140ee0b7e3b15b05aab6ca58dd5d6200d84
 disc\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
-disc\AUTORUN\menu.js	274849	c0ee862d88dd4f8ec2a84797ef4c146996bc98d6059facc75b4258be4b9b4bf0
+disc\AUTORUN\menu.js	277466	817b10c24d85f262d6efc2da9fbd36319c7d01aa9239410bc310bd0333591e70
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\autorun.inf	173	12125e71aac016a9153f2f43baf99197511090ac88bbd17169f85cfbf31a0c46
-disc\checksums.sha256	967	caf7d3f628d089e2c44e2bc2863dbe33553de6a4603c88340cd98bd32ddcb6ac
+disc\checksums.sha256	967	d64673c748dc41fa17a1b6a15e2804db28badc23f36b54f27152a92b0810639d
 disc\setup_emberfall.exe	40000	98571c2d76226123e4867896b594ee89f795c235053506d899996ac500a640bb
 discproject.json	1545	6435fbb577c41159ba76fe707cda2b787b404a24e18ca1e37e1deb1ca68d9615
 image asked for: disc as EMBERFALL.iso, labelled EMBERFALL, disc 1 of 1, older file systems off

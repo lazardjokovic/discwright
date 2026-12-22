@@ -255,6 +255,6 @@ function bringIntoSight(button) {
 
     edges = list.getBoundingClientRect();
     its = button.getBoundingClientRect();
-    list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);
+    list.scrollTop += Math.round(inTheMenusOwnPixels(howFarToScroll(its.top, its.bottom, edges.top, edges.bottom), DRAWN_AT));
 }
 

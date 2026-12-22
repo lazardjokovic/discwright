@@ -9,7 +9,7 @@ function takeHoldOfTheWindow() {
     // its own sake: a button dragged by mistake must still be a button, and
     // a list's scrollbar must still scroll the list.
     if (!e || e.button !== 1 && e.button !== 0 || isSomethingToPress(e.srcElement)
-            || isOnAScrollBar(e.srcElement, e.clientX)) {
+            || isOnAScrollBar(e.srcElement, e.clientX, DRAWN_AT)) {
         return;
     }
 

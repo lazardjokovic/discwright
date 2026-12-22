@@ -89,8 +89,8 @@ public class TheMenuWriter
         // The window's own size, which is the menu's 760 by 480 on every disc and
         // larger only for the page a preview is arranged in.
         Assert.Contains("sizeToShowAllOf(WINDOW_WIDE, WINDOW_HIGH, viewport.clientWidth, viewport.clientHeight)", page, StringComparison.Ordinal);
-        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : 760;", page, StringComparison.Ordinal);
-        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : 480;", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);", page, StringComparison.Ordinal);
 
         // The document's size and not the body's. Everything on the page is
         // positioned absolutely, so the body has no height in standards mode

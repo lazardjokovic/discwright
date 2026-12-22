@@ -3140,7 +3140,7 @@ public sealed class TheMenuScript : IDisposable
         int holds = page.IndexOf("held = {", takes, StringComparison.Ordinal);
 
         Assert.True(takes >= 0 && holds > takes);
-        Assert.Contains("isOnAScrollBar(e.srcElement, e.clientX)", page[takes..holds], StringComparison.Ordinal);
+        Assert.Contains("isOnAScrollBar(e.srcElement, e.clientX, DRAWN_AT)", page[takes..holds], StringComparison.Ordinal);
         Assert.Contains("isSomethingToPress(e.srcElement)", page[takes..holds], StringComparison.Ordinal);
     }
 
@@ -3679,7 +3679,7 @@ public sealed class TheMenuScript : IDisposable
         Assert.Contains("list.onscroll = (function (it) { return function () { aListScrolled(it); }; }(list));", wiring, StringComparison.Ordinal);
 
         string pressed = Function(page, "function anArrowOfAListWasPressed(list) {");
-        Assert.Contains("whichArrowIsPressed(e.clientX, e.clientY, list.getBoundingClientRect(), list.offsetWidth - list.clientWidth)", pressed, StringComparison.Ordinal);
+        Assert.Contains("whichArrowIsPressed(e.clientX, e.clientY, list.getBoundingClientRect(), (list.offsetWidth - list.clientWidth) * DRAWN_AT)", pressed, StringComparison.Ordinal);
         Assert.Contains("anArrowHeld = way === 0 ? null :", pressed, StringComparison.Ordinal);
 
         // Only the press it was told of, only while its steps keep coming,
