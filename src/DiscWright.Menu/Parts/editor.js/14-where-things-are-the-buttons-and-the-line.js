@@ -195,19 +195,49 @@ function edIconNamed(part) {
 // its buttons, since along a row the thing that holds them is far wider
 // than they are.
 function edActions() {
-    var holds = edBoxOf(el("chooserBelow")) ? el("chooserBelow") : el("gameBelow");
-    var all = holds.getElementsByTagName("a"), boxes = [], at;
+    return theBoxAround(edEachAction()) || (theDesign().exit ? null : edBoxOf(edWhatHoldsTheActions()));
+}
 
-    // Not Exit once it has a place of its own: it is still held by the same
-    // thing in the page, and counted here it stretched the box of the other
-    // three right across the menu to wherever Exit had been put.
+function edWhatHoldsTheActions() {
+    return edBoxOf(el("chooserBelow")) ? el("chooserBelow") : el("gameBelow");
+}
+
+// Manual, Extras, Back and Exit each, as they are drawn, null for one the
+// screen does not show. Not Exit once it has a place of its own: it is
+// still held by the same thing in the page, and counted here it stretched
+// the box of the other three right across the menu to wherever Exit had
+// been put.
+function edEachAction() {
+    var all = edWhatHoldsTheActions().getElementsByTagName("a"), boxes = [], at;
+
     for (at = 0; at < all.length; at++) {
         if (!(theDesign().exit && (all[at].id === "chooserExit" || all[at].id === "gameExit"))) {
             boxes.push(edBoxOf(all[at]));
         }
     }
 
-    return theBoxAround(boxes) || (theDesign().exit ? null : edBoxOf(holds));
+    return boxes;
+}
+
+// The things a part chosen as one is made of, each where it is drawn: the
+// buttons under the list, the small buttons, Close and Minimise. Nothing for
+// a part that is one thing.
+//
+// xniwo, discwright#98, 20 December 2026: with a border frame drawn too
+// small, the small buttons could be hidden under it, and choosing "Manual,
+// Extras, Back, Exit" showed one box round them all, which said nothing of
+// where each one was. Each is outlined now, over everything on the menu.
+function edEachOf(part) {
+    var boxes = part === "actions" ? edEachAction() : part === "corner" ? edCornerButtons() : part === "windowButtons" ? edWindowButtons() : [];
+    var each = [], at;
+
+    for (at = 0; at < boxes.length; at++) {
+        if (boxes[at]) {
+            each.push(boxes[at]);
+        }
+    }
+
+    return each.length > 1 ? each : [];
 }
 
 // Exit, on the screen that is showing.

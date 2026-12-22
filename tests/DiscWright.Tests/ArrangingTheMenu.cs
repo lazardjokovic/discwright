@@ -1460,6 +1460,60 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edShowTheLineWhileItIsChosen();\n    return found;\n}", editor, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------- each of a part made of several
+
+    [Fact]
+    public void Choosing_the_buttons_under_the_list_outlines_each_of_them()
+    {
+        // xniwo, discwright#98, 20 December 2026: "Highlight all that is
+        // hidden". One box round them all said nothing of where each was.
+        Assert.Equal(
+            "500,314 200x38 | 500,361 200x38 | 500,408 200x38",
+            AskOfAMenuStoodInFor("chooser", 28, "{}", "var b = edEachOf('actions'), s = [], i; for (i = 0; i < b.length; i++) { s.push(b[i].left + ',' + b[i].top + ' ' + b[i].width + 'x' + b[i].height); } return s.join(' | ');"));
+    }
+
+    [Fact]
+    public void Exit_put_apart_is_not_one_of_them()
+    {
+        Assert.Equal(
+            "500,314 200x38 | 500,361 200x38",
+            AskOfAMenuStoodInFor("chooser", 28, "{ exit: { left: 20, top: 20 } }", "var b = edEachOf('actions'), s = [], i; for (i = 0; i < b.length; i++) { s.push(b[i].left + ',' + b[i].top + ' ' + b[i].width + 'x' + b[i].height); } return s.join(' | ');"));
+    }
+
+    [Fact]
+    public void A_part_that_is_one_thing_is_not_outlined_again()
+    {
+        Assert.Equal(
+            "0 0 0 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "return [edEachOf('panel').length, edEachOf('list').length, edEachOf('heading').length, edEachOf('exit').length].join(' ');"));
+    }
+
+    [Fact]
+    public void Only_the_ones_the_screen_shows_are_outlined_and_one_alone_is_not()
+    {
+        Assert.Equal(
+            "2 | 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var two, one; things.chooserManual.offsetWidth = 0; two = edEachOf('actions').length;"
+                + " things.chooserExtras.offsetWidth = 0; one = edEachOf('actions').length; return two + ' | ' + one;"));
+    }
+
+    [Fact]
+    public void Each_is_outlined_by_a_dotted_box_over_everything_on_the_menu()
+    {
+        Assert.Equal(
+            "<div class=\"edEach\" style=\"left: 1px; top: 2px; width: 3px; height: 4px;\"></div>"
+            + "<div class=\"edEach\" style=\"left: 5px; top: 6px; width: 7px; height: 8px;\"></div>",
+            Ask("edOutlined([{ left: 1, top: 2, width: 3, height: 4 }, { left: 5, top: 6, width: 7, height: 8 }])"));
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("    box = arranging.part ? edBoxOfPart(arranging.part) : null;\n    el(\"edEach\").innerHTML = box ? edOutlined(edEachOf(arranging.part)) : \"\";\n", editor, StringComparison.Ordinal);
+        Assert.Contains("<div id=\\\"edEach\\\"></div>", editor, StringComparison.Ordinal);
+        Assert.Contains(".edEach { position: absolute; border: 1px dotted #FFD24A;", editor, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------- the games' words and the lit ring
 
     [Fact]
