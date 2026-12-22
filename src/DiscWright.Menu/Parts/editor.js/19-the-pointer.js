@@ -10,7 +10,7 @@ function edPoint() {
 }
 
 function edPressed() {
-    var at = edPoint(), from = window.event.srcElement, part, handle = "";
+    var at = edPoint(), from = window.event.srcElement, part, handle = "", its;
 
     // A press anywhere on the menu while words are being typed keeps them,
     // as Enter would. The menu cannot take the focus from the box, so the
@@ -52,6 +52,17 @@ function edPressed() {
     }
 
     from = part === arranging.part;
+
+    // One of a group, not the part chosen alone already: all of the group.
+    if (!from && !handle && part && part !== "border" && part !== "background") {
+        its = edWithItsGroup(edMoves(part) ? part : "panel");
+
+        if (its.length > 1) {
+            edChooseThese(its);
+            edTakeHoldOf("several", "", at, false);
+            return false;
+        }
+    }
 
     if (!from) {
         edChoose(part);

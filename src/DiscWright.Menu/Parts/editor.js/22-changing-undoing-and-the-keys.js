@@ -116,6 +116,7 @@ function edKey() {
 
     if (e.ctrlKey && key === 90) { edUndo(); return false; }
     if (e.ctrlKey && key === 89) { edRedo(); return false; }
+    if (e.ctrlKey && key === 71) { if (e.shiftKey) { edUngroupTheChosen(); } else { edGroupTheChosen(); } return false; }
     if (key === 27) { edChoose(""); return false; }
 
     if (key === 46 && part === "several") {

@@ -137,6 +137,8 @@ function edDrawTools() {
     // ---- what is chosen
     if (part === "several") {
         html += edSeveralTools();
+    } else if (part) {
+        html += edItsGroupTools(part);
     }
 
     if (part === "border") {
@@ -537,6 +539,12 @@ function edIconTools(design, which) {
 }
 
 function edPartRow(part, words, note) {
+    var group = whichGroupIsIt(theDesign().groups, part);
+
+    if (group > 0) {
+        note += (note ? ", " : "") + "group " + group;
+    }
+
     return "<a class=\"edPart" + (edIsChosen(part) ? " on" : "") + "\" href=\"#\" onclick=\"edChooseTheRow('" + part + "'); return false;\">"
         + (note ? "<span>" + note + "</span>" : "") + words + "</a>";
 }

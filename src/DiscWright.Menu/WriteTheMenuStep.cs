@@ -547,7 +547,7 @@ public sealed class WriteTheMenuStep(
 
             // Named as the step that copies its files names them, so the
             // page never asks for a picture nobody wrote.
-            Design: context.Project.Options.Design?.Tidied().AsADiscCarriesIt(file => pictures?.MotionOf(file) is not null));
+            Design: context.Project.Options.Design?.Tidied().AsADiscCarriesIt(file => pictures?.MotionOf(file) is not null).OrNothingWhenPlain());
     }
 
     /// <summary>The kept pictures of the background when it moves, or none.</summary>

@@ -28,6 +28,10 @@
 # two is in front.
 06b-two-screens-placed-apart.js
 
+# Rules: the parts somebody grouped, tidied. Asked after only by the page that
+# arranges.
+06c-parts-grouped.js
+
 # Rules: a list's scroll bar wearing the panel's colour, and the other buttons
 # following the colour of the buttons.
 07-the-lists-scrollbars.js

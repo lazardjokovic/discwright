@@ -35,6 +35,10 @@
 # go together, and which parts a box drawn on the menu takes in.
 08b-several-parts-at-once.js
 
+# Rules: parts grouped and ungrouped, and the groups kept right when a picture is taken
+# off or drawn in another order.
+08c-parts-grouped-and-ungrouped.js
+
 # Rules: what sits on what, what runs off the menu, how much is cut away, and the words
 # "Before it goes on a disc" says. The measuring is in part 26.
 09-the-checks-as-rules.js
@@ -80,6 +84,9 @@
 # Several parts chosen at once, with Ctrl or Shift or by a box drawn round them, and
 # moved, let go of and taken off together.
 18b-several-parts-on-the-page.js
+
+# The parts chosen grouped and ungrouped, and the tools that say so.
+18c-parts-grouped-on-the-page.js
 
 # Where the pointer is on the menu, and a press or a double press on it.
 19-the-pointer.js

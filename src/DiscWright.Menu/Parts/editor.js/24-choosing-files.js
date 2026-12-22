@@ -88,7 +88,7 @@ function edAddPicture() {
 }
 
 function edTakeOffPicture(at) {
-    edDo(function (design) { design.pictures.splice(at, 1); });
+    edDo(function (design) { aPictureTakenOff(design, at); });
     edChoose("");
 }
 
@@ -99,10 +99,7 @@ function edReorderPicture(at, by) {
         return;
     }
 
-    edDo(function (design) {
-        var moved = design.pictures.splice(at, 1)[0];
-        design.pictures.splice(to, 0, moved);
-    });
+    edDo(function (design) { aPictureMovedInTheOrder(design, at, to); });
 
     edChoose("picture" + to);
 }

@@ -6404,6 +6404,161 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfThreePictures("edChooseThese(['picture0', 'heading', 'picture2']); out.push(pressTheButton('Take off the 2 pictures')); out.push(at());"));
     }
 
+    // ------------------------------------------------ parts grouped
+
+    [Theory]
+    [InlineData("['panel heading', 'corner list']", "panel heading|corner list")]
+    [InlineData("['panel heading panel', 'heading list corner']", "panel heading|list corner")]
+    [InlineData("['panel nonsense', 'heading']", "undefined")]
+    [InlineData("['picture0 picture2', 'picture1 panel']", "picture0 picture1")]
+    [InlineData("['picture9 panel heading', 'picture picture-1 picture100']", "panel heading")]
+    [InlineData("['icon.sound icon.nobody icon.close']", "icon.sound icon.close")]
+    [InlineData("'panel heading'", "undefined")]
+    [InlineData("[7, null, {}]", "undefined")]
+    public void The_page_tidies_groups_as_the_app_does(string given, string kept)
+    {
+        Assert.Equal(
+            kept,
+            Ask("(function () { var g = theDesignOf({ design: { pictures: [{ file: 'a.png' }, { file: '' }, { file: 'c.png' }], groups: " + given + " } }, true).groups; return g ? g.join('|') : String(g); }())"));
+    }
+
+    [Theory]
+    [InlineData("theGroupsWith([], ['a', 'b'])", "a b")]
+    [InlineData("theGroupsWith(['a b c', 'd e'], ['c', 'd'])", "a b|c d")]
+    [InlineData("theGroupsWithout(['a b c', 'd e'], ['a', 'd'])", "b c")]
+    [InlineData("theGroupsWith(['a b'], ['a'])", "")]
+    public void Parts_grouped_leave_the_group_they_were_in(string asked, string groups)
+    {
+        Assert.Equal(groups, Ask(asked + ".join('|')"));
+    }
+
+    [Theory]
+    [InlineData("aPictureTakenOff(D, 0)", "b c d e: picture0 panel|picture2 picture3")]
+    [InlineData("aPictureTakenOff(D, 1)", "a c d e: picture2 picture3")]
+    [InlineData("aPictureTakenOff(D, 4)", "a b c d: picture1 panel")]
+    [InlineData("aPictureMovedInTheOrder(D, 1, 2)", "a c b d e: picture2 panel|picture3 picture4")]
+    [InlineData("aPictureMovedInTheOrder(D, 3, 1)", "a d b c e: picture2 panel|picture1 picture4")]
+    public void A_picture_taken_off_or_drawn_in_another_order_leaves_each_group_its_own_pictures(string change, string comesTo)
+    {
+        Assert.Equal(
+            comesTo,
+            Ask("(function () { var D = { pictures: ['a', 'b', 'c', 'd', 'e'], groups: ['picture1 panel', 'picture3 picture4'] }; " + change + "; return D.pictures.join(' ') + ': ' + (D.groups || []).join('|'); }())"));
+    }
+
+    [Fact]
+    public void Grouped_a_press_on_one_takes_hold_of_all_and_a_second_chooses_it_alone()
+    {
+        Assert.Equal(
+            "picture0 picture1 | none | picture1+picture0 | 70,60 170,64 300,300 | picture1 | 70,60 190,64 300,300 | picture0+picture1",
+            AskOfThreePictures(
+                "edChooseThese(['picture0', 'picture1']); out.push(pressTheButton('Group') === 'pressed' ? DISC.design.groups.join('|') : 'no button'); press(400, 200); letGo(); out.push(chosen());"
+                    + " press(150, 50); out.push(chosen()); move(180, 70, A); letGo(); out.push(at());"
+                    + " press(180, 70); letGo(); out.push(chosen()); press(180, 70); move(200, 70, A); letGo(); out.push(at());"
+                    + " press(80, 70); letGo(); out.push(chosen());"));
+    }
+
+    [Fact]
+    public void With_Ctrl_a_group_is_added_and_taken_out_whole()
+    {
+        Assert.Equal(
+            "picture2+picture0+picture1 | picture2 | picture2+heading",
+            AskOfThreePictures(
+                "press(310, 310); letGo(); press(50, 50, C); letGo(); out.push(chosen()); press(150, 50, C); letGo(); out.push(chosen()); point(0, 0, C); edChooseTheRow('heading'); out.push(chosen());",
+                ", groups: ['picture0 picture1', 'heading corner']"));
+    }
+
+    [Fact]
+    public void A_box_that_takes_in_one_of_a_group_takes_in_the_rest_of_it()
+    {
+        Assert.Equal(
+            "picture0+picture2",
+            AskOfThreePictures("press(10, 10); move(110, 100); letGo(); out.push(chosen());", ", groups: ['picture0 picture2']"));
+    }
+
+    [Fact]
+    public void Only_what_is_on_the_screen_in_sight_is_chosen_with_its_group()
+    {
+        // One of the three is kept to the games' screens. The group is
+        // whole all the same, and Group has nothing to do.
+        Assert.Equal(
+            "picture0+picture1 | picture0 picture1 picture2",
+            AskOfThreePictures(
+                "DISC.design.pictures[2].shownOn = 'games'; wearTheDesign(); press(50, 50); letGo(); out.push(chosen()); edGroupTheChosen(); out.push(DISC.design.groups.join('|'));",
+                ", groups: ['picture0 picture1 picture2']"));
+    }
+
+    [Fact]
+    public void The_keys_group_and_ungroup_and_undo_goes_back()
+    {
+        Assert.Equal(
+            "picture0 heading | none | picture0+heading | picture0 heading | none",
+            AskOfThreePictures(
+                "function groups() { return (theDesign().groups || ['none']).join('|'); } edChooseThese(['picture0', 'heading']); key(71, C); out.push(groups()); key(71, { ctrl: true, shift: true }); out.push(groups()); out.push(chosen());"
+                    + " edUndo(); out.push(groups()); edUndo(); out.push(groups());"));
+    }
+
+    [Fact]
+    public void A_part_of_a_group_chosen_alone_says_so_and_can_leave_it()
+    {
+        Assert.Equal(
+            "group 1 | Grouped with a.png, the heading. | pressed | picture0 heading | pressed | picture0+heading",
+            AskOfThreePictures(
+                "function says(w) { return things.edTools.innerHTML.indexOf(w) >= 0 ? w.replace(/<[^>]*>/g, '') : 'no ' + w; } point(0, 0); DISC.design.pictures[0].file = 'a.png'; edChooseTheRow('picture1'); out.push(says('<span>group 1</span>')); out.push(says('Grouped with a.png, the heading.'));"
+                    + " out.push(pressTheButton('Take it out')); out.push(DISC.design.groups.join('|')); edChooseTheRow('picture0'); out.push(pressTheButton('Choose the group')); out.push(chosen());",
+                ", groups: ['picture0 picture1 heading']"));
+    }
+
+    [Fact]
+    public void Pictures_taken_off_from_the_tools_tell_the_groups()
+    {
+        Assert.Equal(
+            "picture0 picture1 | picture1 picture0",
+            AskOfThreePictures(
+                "edTakeOffPicture(0); out.push(DISC.design.groups.join('|')); edReorderPicture(0, 1); out.push(DISC.design.groups.join('|'));",
+                ", groups: ['picture1 picture2']"));
+    }
+
+    [Fact]
+    public void Several_pictures_taken_off_at_once_tell_the_groups()
+    {
+        Assert.Equal(
+            "picture0 heading",
+            AskOfThreePictures("edChooseThese(['picture0', 'picture1']); key(46); out.push(DISC.design.groups.join('|'));", ", groups: ['picture2 heading', 'picture0 corner']"));
+    }
+
+    [Fact]
+    public void Groups_are_written_down_and_go_with_a_template_and_no_other_part()
+    {
+        Assert.Equal(
+            "1 picture0 heading | picture0 heading | none | stays panel corner",
+            Ask("(function () { var D = { pictures: [{ file: 'a.png', left: 1, top: 1, width: 40, height: 40 }], panel: { left: 9, top: 0, width: 200, height: 400 }, groups: ['picture0 heading'] }, S = whatAFileSays(theDesignWritten(theDesignOf({ design: D }, true))), out = [S.format + ' ' + S.groups.join('|')];"
+                + " out.push(aDesignWithAPart({}, whatAFileSays(aPartToKeep(D, 'template', 0).text), 'E:\\\\p').design.groups.join('|')); out.push(String(whatAFileSays(aPartToKeep(D, 'panel', 0).text).groups || 'none'));"
+                + " out.push('stays ' + aDesignWithAPart({ groups: ['panel corner'] }, whatAFileSays(aPartToKeep(D, 'panel', 0).text), 'E:\\\\p').design.groups.join('|')); return out.join(' | '); }())"));
+    }
+
+    [Fact]
+    public async Task A_disc_carries_no_groups_and_the_page_that_arranges_does()
+    {
+        MenuDesign design = new(Panel: new DesignPanel(20, 30, 300, 400), Groups: ["panel corner"]);
+
+        string DesignOf(string page) => File.ReadAllText(page).Split('\n').SingleOrDefault(line => line.StartsWith("    design: ", StringComparison.Ordinal)) ?? "none";
+
+        string onADisc = DesignOf(Path.Combine(await ADiscWith(design, noFrame: true), "AUTORUN", "menu.hta"));
+
+        Assert.Contains("panel:", onADisc, StringComparison.Ordinal);
+        Assert.DoesNotContain("groups", onADisc, StringComparison.Ordinal);
+        Assert.Contains("groups: [\"panel corner\"]", DesignOf(Path.Combine(APreviewWith(design, toArrange: true), MenuWriter.ThePageThatArranges)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_menu_only_grouped_and_never_arranged_makes_the_disc_it_always_made()
+    {
+        string menu = Path.Combine(await ADiscWith(new MenuDesign(Groups: ["heading corner"], LineIn: MenuDesign.LineInItsCorner), noFrame: true), "AUTORUN");
+
+        Assert.DoesNotContain("\n    design: ", File.ReadAllText(Path.Combine(menu, "menu.hta")), StringComparison.Ordinal);
+        Assert.False(File.Exists(Path.Combine(menu, MenuWriter.TheScriptOfADesignIsCalled)));
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {
