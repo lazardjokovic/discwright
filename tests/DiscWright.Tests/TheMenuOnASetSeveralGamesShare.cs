@@ -483,6 +483,40 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
+    public async Task A_name_is_drawn_closer_only_when_that_makes_it_fit_and_otherwise_runs_at_its_own_size()
+    {
+        // xniwo, discwright#98, 20 December 2026: "Smaller or compact text
+        // still shows even though you now have scrolling text for longer game
+        // names". A game's name and an add-on's run along their button, so
+        // one that does not fit even drawn closest is left at its own size;
+        // words that cannot run, the big button's, still get the tightest.
+        string[] discs = await TheThreeGames();
+
+        string[] said = Page(discs, 1,
+            "function aButton(id) { return { style: {}, clientWidth: 192, letters: 0, getElementsByTagName: function () { return [{ id: id }]; } }; }\n"
+            + "function wide(it) { var gap = it.style.letterSpacing === '' ? 1.5 : parseFloat(it.style.letterSpacing); var size = it.style.fontSize === '10px' ? 0.9 : 1; return 14 + it.letters * (6.7 * size + gap); }\n"
+            + "function fitted(id, letters) { var box = aButton(id); box.letters = letters; fitTheWordsOf(box, wide); return id + ' ' + letters + ' letters: [' + box.style.letterSpacing + '] [' + box.style.fontSize + '] ' + (wide(box) > 192 ? 'cut' : 'fits'); }\n"
+            + "out.push(fitted('gameRow0', 26)); out.push(fitted('gameRow0', 29)); out.push(fitted('gameRow0', 40));\n"
+            + "out.push(fitted('addOn3', 40)); out.push(fitted('theUpdate', 40)); out.push(fitted('doIt', 40));\n");
+
+        Same(
+            [
+                // Closer still makes these fit, as before.
+                "gameRow0 26 letters: [0] [] fits",
+                "gameRow0 29 letters: [0] [10px] fits",
+
+                // Too long even at the tightest: its own size, and it runs.
+                "gameRow0 40 letters: [] [] cut",
+                "addOn3 40 letters: [] [] cut",
+                "theUpdate 40 letters: [] [] cut",
+
+                // Words that are not a name cannot run, and are squeezed as tight as they go.
+                "doIt 40 letters: [0] [10px] cut",
+            ],
+            said);
+    }
+
+    [Fact]
     public async Task Every_games_name_and_every_add_ons_is_drawn_closer_before_it_is_cut()
     {
         // Since 2.0.7, xniwo, discwright#98, 26 November 2026: the column

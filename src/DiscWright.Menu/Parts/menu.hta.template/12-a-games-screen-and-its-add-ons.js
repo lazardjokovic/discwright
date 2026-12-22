@@ -103,7 +103,11 @@ function fitTheWordsOf(box, wide) {
 
     var wants = wide || function (it) { return it.scrollWidth; };
 
-    var how = theSqueezeThatFits(function (how) {
+    // A name that may run is drawn closer only when that makes it fit.
+    var words = box.getElementsByTagName ? box.getElementsByTagName("span")[0] : null;
+    var squeeze = words && isANameThatMayRun(words.id) ? theSqueezeForAName : theSqueezeThatFits;
+
+    var how = squeeze(function (how) {
         var at = atTheSizeChosen(how, DISC.look);
 
         box.style.letterSpacing = at.spacing;
