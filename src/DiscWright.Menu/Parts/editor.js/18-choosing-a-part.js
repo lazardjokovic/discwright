@@ -160,9 +160,19 @@ function edWhatItIsLinedUpWith(lines, others) {
         }
     }
 
+    function either(part) {
+        return part < 0 ? "the edge of the window" : edInASentence(others[part].name);
+    }
+
     for (at = 0; lines && at < lines.length; at++) {
-        for (p = 0; p < lines[at].parts.length; p++) {
+        for (p = 0; !lines[at].gap && p < lines[at].parts.length; p++) {
             say(edInASentence(others[lines[at].parts[p]].name));
+        }
+    }
+
+    for (at = 0; lines && at < lines.length; at++) {
+        if (lines[at].gap) {
+            say("the middle of the space between " + either(lines[at].between[0]) + " and " + either(lines[at].between[1]));
         }
     }
 

@@ -108,6 +108,55 @@ function aSidePulled(start, size, stageSize, theirs) {
     return { start: best.start, line: best.line };
 }
 
+// The nearest thing on either side of a box, along one side of the stage:
+// the end of whatever is before it and the start of whatever is after it,
+// each { edge, part }, part being where it is among others, or -1 for the
+// stage's own edge when nothing is nearer. Only parts beside it count, those
+// it overlaps the other way, so that the gap between is one anybody sees.
+// start and size are the box along that side, from and runs the other way.
+function theNearestEitherSide(start, size, from, runs, stageSize, others, across) {
+    var before = { edge: 0, part: -1 }, after = { edge: stageSize, part: -1 }, t, its;
+
+    for (t = 0; others && t < others.length; t++) {
+        its = across
+            ? { start: others[t].left, size: others[t].width, from: others[t].top, runs: others[t].height }
+            : { start: others[t].top, size: others[t].height, from: others[t].left, runs: others[t].width };
+
+        if (its.from >= from + runs || its.from + its.runs <= from) {
+            continue;
+        }
+
+        if (its.start + its.size <= start && its.start + its.size > before.edge) {
+            before = { edge: its.start + its.size, part: t };
+        }
+
+        if (its.start >= start + size && its.start < after.edge) {
+            after = { edge: its.start, part: t };
+        }
+    }
+
+    return { before: before, after: after };
+}
+
+// One side of a box pulled to halfway between the nearest thing either side
+// of it, when it is near enough, so that the gaps both ways are the same.
+// Between two of the stage's own edges is its middle, which aSidePulled
+// has already tried.
+//
+// xniwo, discwright#98, 20 December 2026: "More alignment lines eg vertical
+// to show when centering between any two horizontal objects ... This could
+// also apply for an object and the edge of the screen."
+function aSideCentredBetween(start, size, from, runs, stageSize, others, across) {
+    var near = theNearestEitherSide(start, size, from, runs, stageSize, others, across);
+    var halfway = (near.before.edge + near.after.edge - size) / 2;
+
+    if ((near.before.part < 0 && near.after.part < 0) || halfway <= near.before.edge || Math.abs(halfway - start) > SNAP_WITHIN) {
+        return { start: start, line: null };
+    }
+
+    return { start: halfway, line: halfway };
+}
+
 // One edge of a box being stretched, pulled onto the stage's edges and its
 // middle and onto the edges of the other parts. Never onto a middle of
 // theirs. Stretching pulled to nothing at all before, so a panel could not
@@ -164,6 +213,14 @@ function aBoxMoved(box, dx, dy, snapping, others, grid, mayHang) {
     if (snapping) {
         across = aSidePulled(left, box.width, STAGE_WIDE, theirSides(others, true));
         down = aSidePulled(top, box.height, STAGE_HIGH, theirSides(others, false));
+
+        if (across.line === null) {
+            across = aSideCentredBetween(left, box.width, down.line === null ? top : down.start, box.height, STAGE_WIDE, others, true);
+        }
+
+        if (down.line === null) {
+            down = aSideCentredBetween(top, box.height, across.line === null ? left : across.start, box.width, STAGE_HIGH, others, false);
+        }
         left = across.line === null ? onTheGrid(left, grid) : across.start;
         top = down.line === null ? onTheGrid(top, grid) : down.start;
     }
