@@ -2567,7 +2567,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // chosen alone the two ways a small button is.
         Assert.Contains("if ((theDesign().exit || edIsChosen(\"exit\")) && isIn(edExit(), x, y)) { return \"exit\"; }", editor, StringComparison.Ordinal);
         Assert.Contains("if (held.already && held.part === \"actions\" && isIn(edExit(), held.x, held.y)) {", editor, StringComparison.Ordinal);
-        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*\} else if \(isIn\(edExit\(\), at\.x, at\.y\)\) \{\s*edChoose\(""exit""\);", editor);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edOneMoreIsHeld\(\)\) \{\s*return false;\s*\}[^}]*\} else if \(isIn\(edExit\(\), at\.x, at\.y\)\) \{\s*edChoose\(""exit""\);", editor);
     }
 
     [Fact]
@@ -3451,14 +3451,14 @@ public sealed class ArrangingTheMenu : IDisposable
         // And it is chosen from among the buttons the two ways Exit is from
         // among the other three.
         Assert.Matches(@"if \(held\.already && held\.part === ""buttons"" && isIn\(edTheList\(\), held\.x, held\.y\)\) \{\s*edChoose\(""list""\);", editor);
-        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*\}[^}]*\} else if \(isIn\(edTheList\(\), at\.x, at\.y\)\) \{\s*edChoose\(""list""\);", editor);
+        Assert.Matches(@"function edPressedTwice\(\) \{[^}]*edOneMoreIsHeld\(\)\) \{\s*return false;\s*\}[^}]*\}[^}]*\} else if \(isIn\(edTheList\(\), at\.x, at\.y\)\) \{\s*edChoose\(""list""\);", editor);
 
         // Stretched, it is no smaller than a button, ends on a whole one
         // unless Alt is held, and keeps clear of its bar. Moved, it keeps
         // clear of it too. Only a picture keeps its shape by a corner.
         Assert.Contains("? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", editor, StringComparison.Ordinal);
         Assert.Contains("others ? aListsBoxOfWholeButtons(box, held.handle, edAboveTheList(), edHowTallAButtonIs(), theGapUnderAButton(DESIGN)) : box,", editor, StringComparison.Ordinal);
-        Assert.Matches(@"box = aBoxMoved\([^\n]*\s*if \(part === ""list""\) \{\s*box = aListsBoxClearOfItsBar\(box, """"\);", editor);
+        Assert.Matches(@": aBoxMoved\([^\n]*\s*if \(part === ""list""\) \{\s*box = aListsBoxClearOfItsBar\(box, """"\);", editor);
         Assert.Contains("at = part.indexOf(\"picture\") === 0 && !window.event.shiftKey;", editor, StringComparison.Ordinal);
 
         // In the tools: a row of its own, its four numbers, how many it
@@ -4529,8 +4529,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("if (!carried || design.list) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.actions) { there(\"actions\", edActions()); }", others, StringComparison.Ordinal);
 
-        // Never the part itself.
-        Assert.Contains("if (box && name !== part) {", others, StringComparison.Ordinal);
+        // Never the part itself, nor any of several chosen together.
+        Assert.Contains("if (box && !isAmong(mine, name)) {", others, StringComparison.Ordinal);
     }
 
     [Fact]
