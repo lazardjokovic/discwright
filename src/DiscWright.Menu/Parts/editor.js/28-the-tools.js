@@ -14,39 +14,6 @@ function edFileName(path) {
     return name.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 }
 
-// A colour typed, one of the page's own, or any at all from Windows' own
-// box: xniwo, discwright#98, 20 December 2026, "A custom colour picker for
-// editor components such as panel, button, bar. Similar to the colour picker
-// now in the artwork menu".
-function edColourRow(label, id, colour) {
-    var html = "<div class=\"edRow\"><label>" + label + "</label><input class=\"c\" id=\"" + id + "\" value=\"" + colour + "\" onchange=\"edTyped('" + id + "')\" /> "
-        + edB("Any colour...", "edPickAColour('" + id + "', '" + colour + "')") + "</div><div class=\"edRow\">", at;
-
-    for (at = 0; at < ED_COLOURS.length; at++) {
-        html += "<a class=\"edSw\" href=\"#\" style=\"background: " + ED_COLOURS[at] + "\" title=\"" + ED_COLOURS[at]
-            + "\" onclick=\"edColour('" + id + "', '" + ED_COLOURS[at] + "'); return false;\"></a>";
-    }
-
-    return html + "</div>";
-}
-
-// The games' words and the ring a lit button wears: each as the look has it
-// until a colour is chosen, and the ring as thick as asked. Only for buttons
-// without a picture, whose lit picture is the whole of how they light.
-function edTheButtonsWordsAndRing(buttons) {
-    var html = "<h3>Letters and ring</h3>";
-
-    html += edColourRow("Letters", "buttons.words", buttons.words || "");
-    html += "<div class=\"edRow\">" + edB("As the look has them", "edDo(function (d) { edButtonsOf(d).words = ''; })", false, !buttons.words) + "</div>";
-    html += edColourRow("Lit ring", "buttons.lit", buttons.lit || "");
-    html += "<div class=\"edRow\">" + edB("As the heading", "edDo(function (d) { edButtonsOf(d).lit = ''; })", false, !buttons.lit) + "</div>";
-    html += "<div class=\"edRow\"><label>Ring</label>" + edB("&#8211;", "edStep('buttons.litWidth', -1)", false, (buttons.litWidth || 1) <= 1)
-        + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST) + "</div>";
-    html += "<div class=\"edNote\">The ring is what a button wears under the pointer and the arrow keys.</div>";
-
-    return html;
-}
-
 function edStepRow(label, id, value, by, unit) {
     return "<div class=\"edRow\"><label>" + label + "</label>"
         + edB("&#8211;", "edStep('" + id + "', -" + by + ")") + "<b>" + value + (unit || "") + "</b> &nbsp;" + edB("+", "edStep('" + id + "', " + by + ")") + "</div>";
@@ -78,10 +45,10 @@ function edShowTheTab(which) {
     el("edTools").scrollTop = 0;
 }
 
-// What is chosen, and what can be done with it.
+// What is chosen, and what can be done with it: the rows every part has,
+// always in the same place, then what this part alone has, and its group.
 function edTheChosensTools() {
-    var design = theDesign(), part = arranging.part, html = "", at, box, buttons, picture, which;
-    var noFrame = theWindowHasNoFrame(DISC.look);
+    var part = arranging.part, html = "";
 
     if (!part) {
         html += "<h3>Nothing chosen</h3>";
@@ -90,270 +57,254 @@ function edTheChosensTools() {
         return html;
     }
 
+    html += "<h3>" + edWhatIsChosen(part) + "</h3>";
+    html += edTheSharedRows();
+
     if (part === "several") {
-        html += edSeveralTools();
-    } else if (part) {
-        html += edItsGroupTools(part);
+        return html + edSeveralTools();
     }
 
-    if (part === "border") {
-        html += "<h3>The border</h3>";
-        html += "<div class=\"edNote\">A picture the size of the menu, 760 by 480, see-through where the background should show. It goes over the background and under the buttons.</div>";
+    return html + edOnlyThisPart(part) + edItsGroupTools(part);
+}
 
-        if (design.border) {
-            html += "<div class=\"edNote edFile\">" + edFileName(design.border) + "</div>";
-        }
+// What the tools call the part chosen, over the rows every part has.
+function edWhatIsChosen(part) {
+    return part === "several" ? arranging.several.length + " parts chosen"
+        : part === "border" ? "The border"
+        : part === "bar" ? "The list's bar"
+        : part === "panel" ? "The menu's panel"
+        : part === "buttons" ? "The buttons"
+        : part === "heading" ? "The heading"
+        : part === "line" ? "The disc's message"
+        : part === "exit" ? "Exit"
+        : part === "actions" ? edActionsWords()
+        : part === "list" ? "The list"
+        : part === "background" ? "The background"
+        : part === "corner" ? "The small buttons"
+        : part === "windowButtons" ? "Close and minimise"
+        : edIconNamed(part) ? edIconWords(edIconNamed(part).name) : "A picture";
+}
 
-        html += "<div class=\"edRow\">" + edB(design.border ? "Choose another..." : "Choose a picture...", "edChooseBorder()")
-            + (design.border ? edB("Take it off", "edDo(function (d) { d.border = ''; d.shaped = false; })") : "") + "</div>";
+function edOnlyThisPart(part) {
+    var html = "<h3>Only this part</h3>", design = theDesign();
 
-        if (design.border) {
-            html += "<div class=\"edRow\">" + edB("The window takes its shape", "edDo(function (d) { d.shaped = !d.shaped; })", design.shaped === true) + "</div>";
-            html += "<div class=\"edNote\">" + (design.shaped !== true
-                ? "Whatever is see-through from the border's edge inwards is cut out of the window, as an old installer's menu was."
-                : noFrame
-                    ? "The hatched part is cut away. Press Try it to see the real window."
-                    : "Only a menu with no window frame can take a shape. Choose \"No window frame\" for the menu and it will.") + "</div>";
-        }
+    return html + (part === "border" ? edTheBordersOwn(design)
+        : part === "bar" ? edTheBarsOwn(design)
+        : part === "panel" ? edThePanelsOwn(design)
+        : part === "buttons" ? edTheButtonsOwn(design)
+        : part === "heading" ? edTheHeadingsOwn(design)
+        : part === "line" ? edTheMessagesOwn(design)
+        : part === "exit" ? edExitsOwn(design)
+        : part === "actions" ? edTheActionsOwn(design)
+        : part === "list" ? edTheListsOwn(design)
+        : part === "background" ? edBackgroundTools()
+        : part === "corner" ? edTheSmallButtonsOwn(design)
+        : part === "windowButtons" ? edTheWindowsButtonsOwn(design)
+        : edIconNamed(part) ? edIconTools(design, edIconNamed(part))
+        : edAPicturesOwn(design, Number(part.substring(7))));
+}
 
-        if (!(design.border && design.shaped === true)) {
-            html += edTheCorners(design, noFrame);
-        }
+function edTheBordersOwn(design) {
+    var html = "", noFrame = theWindowHasNoFrame(DISC.look);
 
-        html += edKeepRow("border", !design.border);
-    } else if (part === "bar") {
-        html += "<h3>The list's bar</h3>";
-
-        if (design.bar) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "bar.left", design.bar.left) + edNumber("Top", "bar.top", design.bar.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "bar.width", design.bar.width) + edNumber("Height", "bar.height", design.bar.height) + "</div>";
-            html += edColourRow("The slider", "bar.face", design.bar.face);
-            html += edColourRow("Behind it", "bar.track", design.bar.track);
-            html += "<div class=\"edRow\"><label>Ends</label>" + edB("Square", "edDo(function (d) { edBarOf(d).round = false; })", design.bar.round !== true)
-                + edB("Round", "edDo(function (d) { edBarOf(d).round = true; })", design.bar.round === true) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back beside the list", "edDo(function (d) { d.bar = null; })") + "</div>";
-            html += "<div class=\"edNote\">The menu's own bar. It moves whichever list is showing, and is only there when a list holds more than it shows."
-                + (theListTheBarMoves() ? "" : " This disc's list shows everything, so it is drawn here only for you to place.")
-                + " Drag it back beside the list and it is the list's own again.</div>";
-        } else {
-            html += "<div class=\"edNote\">The bar beside the list is the one Windows gives it"
-                + (theListTheBarMoves() ? ". Take hold of it and drag it anywhere, or give it a place of its own here."
-                    : ", and this disc's list shows everything, so there is none now. Give it a place of its own to put it where you like.") + "</div>";
-            html += "<div class=\"edRow\">" + edB("A place and colours of its own", "edDo(function (d) { edBarOf(d); })") + "</div>";
-        }
-    } else if (part === "panel") {
-        box = edBoxOf(el("panel"));
-        html += "<h3>The menu's panel</h3>";
-        html += "<div class=\"edRow\">" + edNumber("Left", "panel.left", box.left) + edNumber("Top", "panel.top", box.top) + "</div>";
-        html += "<div class=\"edRow\">" + edNumber("Width", "panel.width", box.width) + edNumber("Height", "panel.height", box.height) + "</div>";
-        html += edColourRow("Colour", "panel.colour", design.panel ? design.panel.colour : "#060E11");
-        html += edStepRow("How solid", "panel.opacity", design.panel ? design.panel.opacity : 58, 10, "%");
-        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
-        html += "<div class=\"edRow\"><label>Screens</label>" + edB("At once", "edDo(function (d) { d.fade = false; })", design.fade !== true)
-            + edB("Fade", "edDo(function (d) { d.fade = true; })", design.fade === true) + "</div>";
-        html += "<div class=\"edNote\">How the main menu and a game's screen give way to each other. Press Try it to see it.</div>";
-        html += edKeepRow("panel", !design.panel);
-    } else if (part === "buttons") {
-        buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B",
-            words: "", lit: "", litWidth: 1, pushed: false };
-        html += "<h3>The buttons</h3>";
-        html += edStepRow("Height", "buttons.height", buttons.height, 2, "");
-        html += edStepRow("Gap", "buttons.gap", buttons.gap, 1, "");
-        html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('buttons', 'left')", buttons.align === "left")
-            + edB("Middle", "edAlign('buttons', 'center')", buttons.align === "center") + edB("Right", "edAlign('buttons', 'right')", buttons.align === "right") + "</div>";
-        html += "<div class=\"edRow\"><label>Pressed</label>" + edB("Still", "edDo(function (d) { edButtonsOf(d).pushed = false; })", buttons.pushed !== true)
-            + edB("Pushed in", "edDo(function (d) { edButtonsOf(d).pushed = true; })", buttons.pushed === true) + "</div>";
-        html += "<div class=\"edRow\"><label>Picture</label>" + edB(buttons.picture ? "Another..." : "Choose...", "edChooseButtonPicture('picture')")
-            + (buttons.picture ? edB("Take it off", "edDo(function (d) { edButtonsOf(d).picture = ''; edButtonsOf(d).pictureLit = ''; })") : "") + "</div>";
-
-        if (buttons.picture) {
-            html += "<div class=\"edNote edFile edFileOf\">" + edFileName(buttons.picture) + "</div>";
-            html += "<div class=\"edRow\"><label>When lit</label>" + edB(buttons.pictureLit ? "Another..." : "Choose...", "edChooseButtonPicture('pictureLit')")
-                + (buttons.pictureLit ? edB("Take it off", "edDo(function (d) { edButtonsOf(d).pictureLit = ''; })") : "") + "</div>";
-
-            if (buttons.pictureLit) {
-                html += "<div class=\"edNote edFile edFileOf\">" + edFileName(buttons.pictureLit) + "</div>";
-            }
-
-            html += "<div class=\"edNote\">The picture is stretched to each button. The lit one shows under the pointer and the arrow keys.</div>";
-        } else {
-            html += edColourRow("Colour", "buttons.colour", buttons.colour);
-            html += edStepRow("How solid", "buttons.opacity", buttons.opacity, 10, "%");
-            html += "<div class=\"edRow\"><label>Edge</label>" + edB("A line", "edDo(function (d) { edButtonsOf(d).edge = '#27353B'; })", buttons.edge !== "")
-                + edB("None", "edDo(function (d) { edButtonsOf(d).edge = ''; })", buttons.edge === "") + "</div>";
-
-            if (buttons.edge !== "") {
-                html += edColourRow("Its colour", "buttons.edge", buttons.edge);
-            }
-
-            html += edTheButtonsWordsAndRing(buttons);
-        }
-
-        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>";
-        html += edKeepRow("buttons", !design.buttons);
-    } else if (part === "heading") {
-        html += "<h3>The heading</h3>";
-        html += edTheHiddenHeadingSays();
-        html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('heading', 'left')", (design.headingAlign || "left") === "left")
-            + edB("Middle", "edAlign('heading', 'center')", design.headingAlign === "center") + edB("Right", "edAlign('heading', 'right')", design.headingAlign === "right") + "</div>";
-        html += "<div class=\"edRow\">" + edNumber("Size", "headingSize", edHeadingSize())
-            + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
-            + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST) + "</div>";
-        html += "<div class=\"edRow\">" + edB("As the look says", "edDo(function (d) { d.headingSize = 0; })", false, !(design.headingSize > 0)) + "</div>";
-        html += "<div class=\"edNote\">" + (design.headingSize > 0
-            ? "Its own size, in pixels. As the look says, it would be " + edTheLooksHeadingSize() + "."
-            : "The size the menu's text size gives it, in pixels.") + " Ctrl and the wheel over it make it bigger or smaller.</div>";
-
-        if (design.heading) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "heading.left", design.heading.left) + edNumber("Top", "heading.top", design.heading.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "heading.width", design.heading.width) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.heading = null; })") + "</div>";
-            html += "<div class=\"edNote\">The heading is on its own: it stays where it is put when the panel moves.</div>";
-        } else {
-            html += "<div class=\"edNote\">The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.</div>";
-        }
-
-        html += "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
-    } else if (part === "line") {
-        html += "<h3>The disc's message</h3>";
-
-        if (design.line) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "line.left", design.line.left) + edNumber("Top", "line.top", design.line.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "line.width", design.line.width) + "</div>";
-            html += "<div class=\"edRow\">" + edB("In its corner", "edDo(function (d) { d.line = null; d.lineIn = 'corner'; })")
-                + edB("Under the buttons", "edDo(function (d) { d.line = null; d.lineIn = 'panel'; })") + "</div>";
-            html += "<div class=\"edNote\">The message is on its own, in the same place on every screen, and the list no longer gives way when the disc speaks."
-                + " What it says runs down from there to the foot of the menu. What shows here is an example.</div>";
-        } else if (design.lineIn === "corner") {
-            html += "<div class=\"edRow\">" + edB("Under the buttons", "edDo(function (d) { d.line = null; d.lineIn = 'panel'; })") + "</div>";
-            html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
-                + " It sits in the bottom corner away from the panel, so the buttons never move when the disc speaks, and is empty until then: what shows here is an example."
-                + " Drag it to put it anywhere else.</div>";
-        } else {
-            html += "<div class=\"edRow\">" + edB("In its corner", "edDo(function (d) { d.line = null; d.lineIn = 'corner'; })") + "</div>";
-            html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
-                + " It sits under the buttons, where the list gives way to it each time the disc speaks, and is empty until then: what shows here is an example."
-                + " Drag it to give it a place of its own.</div>";
-        }
-
-        html += edTheInstallBarsTools(design);
-    } else if (part === "exit") {
-        html += "<h3>Exit</h3>";
-
-        if (design.exit) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "exit.left", design.exit.left) + edNumber("Top", "exit.top", design.exit.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "exit.width", design.exit.width) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back with the others", "edDo(function (d) { d.exit = null; })") + "</div>";
-            html += "<div class=\"edNote\">Exit is on its own, in the same place on every screen. It stays where it is put when the panel or the others move.</div>";
-        } else {
-            html += "<div class=\"edNote\">Exit sits with Manual, Extras and Back. Drag it to give it a place of its own: it is on every screen, so one place serves them all.</div>";
-        }
-    } else if (part === "actions") {
-        html += "<h3>" + edActionsWords() + "</h3>";
-
-        if (design.actions) {
-            html += "<div class=\"edRow\">" + edNumber("Left", "actions.left", design.actions.left) + edNumber("Top", "actions.top", design.actions.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "actions.width", design.actions.width) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Down", "edDo(function (d) { d.actions.row = false; })", !design.actions.row)
-                + edB("Along", "edDo(function (d) { d.actions.row = true; })", design.actions.row === true) + "</div>";
-            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.actions = null; })") + "</div>";
-            html += "<div class=\"edNote\">" + (design.actions.row ? "Along: the width is each button's." : "Down: the width is the box's.")
-                + " A disc shows only the ones it has a use for, so leave room for " + (design.exit ? "three" : "four") + ".</div>";
-        } else {
-            html += "<div class=\"edNote\">These sit under the list on every screen. Drag them to give them a box of their own, anywhere on the menu, and the list gets the room they leave.</div>";
-        }
-
-        html += "<div class=\"edNote\">The games themselves, and Install and Play, are the list, which has a place of its own to give: choose The list.</div>";
-    } else if (part === "list") {
-        html += "<h3>The list</h3>";
-        html += "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows.</div>";
-
-        if (design.list) {
-            which = edWhichListIsInSight(design);
-            html += "<div class=\"edRow\">" + edNumber("Left", which + ".left", design[which].left) + edNumber("Top", which + ".top", design[which].top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", which + ".width", design[which].width) + edNumber("Height", which + ".height", design[which].height) + "</div>";
-            html += "<div class=\"edRow\"><label>Shows</label>" + edB("&#8211;", "edListShows(-1)", false, edHowManyTheListShows() <= 1)
-                + "<b>" + edHowManyTheListShows() + "</b> &nbsp;" + edB("+", "edListShows(1)")
-                + " &nbsp;" + whatAListCounts(edHowManyTheListShows(), edTheListIsAGames()) + "</div>";
-
-            // A game's screen may have the list somewhere else, and another
-            // size: offered there, where it is seen.
-            if (edTheListIsAGames() && !design.onAGame) {
-                html += "<div class=\"edRow\">" + (design.listOfAGame
-                    ? edB("The same place as on the main menu", "edListOfAGameOnItsOwn(false)")
-                    : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
-            }
-
-            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; d.listOfAGame = null; })") + "</div>";
-            html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, "
-                + (design.listOfAGame
-                    ? (edTheListIsAGames()
-                        ? "and on a game's screen it has a place of its own. What is changed here leaves the main menu's list where it is."
-                        : "and a game's screen has a place of its own for it: look at A game's screen to change that one.")
-                    : design.onAGame ? "on this screen only."
-                    : "in the one box on the main menu and on a game's screen.")
-                + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
-        } else {
-            html += "<div class=\"edRow\">" + edB("Give it a box of its own", "edListOnItsOwn()") + "</div>";
-            html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
-        }
-
-        html += "<div class=\"edNote\">How its buttons look is chosen under The buttons.</div>";
-    } else if (edIconNamed(part)) {
-        html += edIconTools(design, edIconNamed(part));
-    } else if (part === "background") {
-        html += edBackgroundTools();
-    } else if (part === "corner") {
-        html += "<h3>The small buttons</h3>";
-        html += "<div class=\"edRow\">" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
-            + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>";
-        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>";
-        html += edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true));
-        html += "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>";
-        html += edTheFadedSaid();
-        html += edEachIcon(false);
-    } else if (part === "windowButtons") {
-        html += "<h3>Close and minimise</h3>";
-        html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>";
-        html += edEachIcon(true);
-    } else if (part.indexOf("picture") === 0) {
-        at = Number(part.substring(7));
-        picture = design.pictures[at];
-
-        if (picture) {
-            html += "<h3>A picture</h3>";
-            html += "<div class=\"edNote edFile\">" + edFileName(picture.file) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Left", "picture.left", picture.left) + edNumber("Top", "picture.top", picture.top) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Width", "picture.width", picture.width) + edNumber("Height", "picture.height", picture.height) + "</div>";
-            html += "<div class=\"edRow\">" + edNumber("Solid", "picture.opacity", picture.opacity || 100) + edNumber("Turned", "picture.turned", picture.turned || 0) + "</div>";
-            // Two rows of two. In one row the four were 295 pixels wide in
-            // tools with 263 to give, and a row does not wrap: Flip down
-            // showed a third of itself at every size the page is drawn at.
-            html += "<div class=\"edRow\">" + edB("Turn left", "edTurnPicture(" + at + ", -90)") + edB("Turn right", "edTurnPicture(" + at + ", 90)") + "</div>";
-            html += "<div class=\"edRow\">" + edB("Flip across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Flip down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
-            html += "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>";
-            html += "<div class=\"edRow\"><label>Drawn</label>" + edB("Behind", "edPutPictureOnTop(" + at + ", false)", picture.onTop !== true)
-                + edB("On top", "edPutPictureOnTop(" + at + ", true)", picture.onTop === true) + "</div>";
-            // Kept to one screen. A picture the size of the menu on the
-            // games' screens is a second background. Not on a disc of one
-            // game, which has no main menu to tell apart.
-            if (DISC.games.length > 1) {
-                html += "<div class=\"edRow\"><label>Shown on</label>" + edB("All", "edShowPictureOn(" + at + ", '')", picture.shownOn !== "list" && picture.shownOn !== "games")
-                    + edB("Main menu", "edShowPictureOn(" + at + ", 'list')", picture.shownOn === "list")
-                    + edB("Games", "edShowPictureOn(" + at + ", 'games')", picture.shownOn === "games") + "</div>";
-            }
-
-            html += "<div class=\"edRow\">" + edB("Fill the menu", "edFillTheMenuWithPicture(" + at + ")") + "</div>";
-            html += "<div class=\"edRow\">" + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
-                + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + edB("Take it off", "edTakeOffPicture(" + at + ")") + "</div>";
-            html += edKeepRow("picture", false, at);
-            html += "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. " + (picture.onTop === true
-                ? "This one is drawn over everything; the pointer goes through it to what is under it."
-                : "Pictures sit over the background and under the border.") + "</div>";
-        }
+    if (design.border) {
+        html += "<div class=\"edRow\">" + edB("The window takes its shape", "edDo(function (d) { d.shaped = !d.shaped; })", design.shaped === true) + "</div>";
+        html += "<div class=\"edNote\">" + (design.shaped !== true
+            ? "Whatever is see-through from the border's edge inwards is cut out of the window, as an old installer's menu was."
+            : noFrame
+                ? "The hatched part is cut away. Press Try it to see the real window."
+                : "Only a menu with no window frame can take a shape. Choose \"No window frame\" for the menu and it will.") + "</div>";
     }
 
-    return html;
+    if (!(design.border && design.shaped === true)) {
+        html += edTheCorners(design, noFrame);
+    }
+
+    return html + edKeepRow("border", !design.border)
+        + "<div class=\"edNote\">A picture the size of the menu, 760 by 480, see-through where the background should show. It goes over the background and under the buttons.</div>";
+}
+
+function edTheBarsOwn(design) {
+    if (design.bar) {
+        return "<div class=\"edRow\">" + edB("Back beside the list", "edDo(function (d) { d.bar = null; })") + "</div>"
+            + "<div class=\"edNote\">The menu's own bar. It moves whichever list is showing, and is only there when a list holds more than it shows."
+            + (theListTheBarMoves() ? "" : " This disc's list shows everything, so it is drawn here only for you to place.")
+            + " Drag it back beside the list and it is the list's own again.</div>";
+    }
+
+    return "<div class=\"edNote\">The bar beside the list is the one Windows gives it"
+        + (theListTheBarMoves() ? ". Take hold of it and drag it anywhere, or give it a place of its own here."
+            : ", and this disc's list shows everything, so there is none now. Give it a place of its own to put it where you like.") + "</div>"
+        + "<div class=\"edRow\">" + edB("A place and colours of its own", "edDo(function (d) { edBarOf(d); })") + "</div>";
+}
+
+function edThePanelsOwn(design) {
+    return "<div class=\"edRow\"><label>Screens</label>" + edB("At once", "edDo(function (d) { d.fade = false; })", design.fade !== true)
+        + edB("Fade", "edDo(function (d) { d.fade = true; })", design.fade === true) + "</div>"
+        + "<div class=\"edNote\">How the main menu and a game's screen give way to each other. Press Try it to see it.</div>"
+        + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>"
+        + edKeepRow("panel", !design.panel);
+}
+
+function edTheButtonsOwn(design) {
+    var buttons = design.buttons || edButtonsOf({}), html = "";
+
+    html += edStepRow("Height", "buttons.height", buttons.height, 2, "");
+    html += edStepRow("Gap", "buttons.gap", buttons.gap, 1, "");
+    html += "<div class=\"edRow\"><label>Pressed</label>" + edB("Still", "edDo(function (d) { edButtonsOf(d).pushed = false; })", buttons.pushed !== true)
+        + edB("Pushed in", "edDo(function (d) { edButtonsOf(d).pushed = true; })", buttons.pushed === true) + "</div>";
+
+    if (buttons.picture) {
+        html += "<div class=\"edNote\">The picture is stretched to each button. The lit one shows under the pointer and the arrow keys.</div>";
+    } else {
+        html += "<div class=\"edRow\"><label>Ring</label>" + edB("&#8211;", "edStep('buttons.litWidth', -1)", false, (buttons.litWidth || 1) <= 1)
+            + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST) + "</div>";
+        html += "<div class=\"edNote\">The ring is what a button wears under the pointer and the arrow keys. Letters with no colour of their own are as the look has them.</div>";
+    }
+
+    return html + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>"
+        + edKeepRow("buttons", !design.buttons);
+}
+
+function edTheHeadingsOwn(design) {
+    var html = edTheHiddenHeadingSays();
+
+    html += "<div class=\"edRow\">" + edNumber("Letters", "headingSize", edHeadingSize())
+        + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
+        + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST) + "</div>";
+    html += "<div class=\"edRow\">" + edB("As the look says", "edDo(function (d) { d.headingSize = 0; })", false, !(design.headingSize > 0))
+        + (design.heading ? edB("Back in the panel", "edDo(function (d) { d.heading = null; })") : "") + "</div>";
+    html += "<div class=\"edNote\">" + (design.headingSize > 0
+        ? "Its own size, in pixels. As the look says, it would be " + edTheLooksHeadingSize() + "."
+        : "The size the menu's text size gives it, in pixels.") + " Ctrl and the wheel over it make it bigger or smaller.</div>";
+    html += "<div class=\"edNote\">" + (design.heading
+        ? "The heading is on its own: it stays where it is put when the panel moves."
+        : "The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.") + "</div>";
+
+    return html + "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
+}
+
+function edTheMessagesOwn(design) {
+    var html = "<div class=\"edRow\">", corner = !design.line && design.lineIn === "corner";
+
+    html += edB("In its corner", "edDo(function (d) { d.line = null; d.lineIn = 'corner'; })", corner)
+        + edB("Under the buttons", "edDo(function (d) { d.line = null; d.lineIn = 'panel'; })", !design.line && !corner) + "</div>";
+
+    if (design.line) {
+        html += "<div class=\"edNote\">The message is on its own, in the same place on every screen, and the list no longer gives way when the disc speaks."
+            + " What it says runs down from there to the foot of the menu. What shows here is an example.</div>";
+    } else {
+        html += "<div class=\"edNote\">Where the disc says what it is doing: how far its check has got and what it found, and on a set which disc it wants."
+            + (corner
+                ? " It sits in the bottom corner away from the panel, so the buttons never move when the disc speaks, and is empty until then: what shows here is an example."
+                    + " Drag it to put it anywhere else.</div>"
+                : " It sits under the buttons, where the list gives way to it each time the disc speaks, and is empty until then: what shows here is an example."
+                    + " Drag it to give it a place of its own.</div>");
+    }
+
+    return html + edTheInstallBarsTools(design);
+}
+
+function edExitsOwn(design) {
+    return design.exit
+        ? "<div class=\"edRow\">" + edB("Back with the others", "edDo(function (d) { d.exit = null; })") + "</div>"
+            + "<div class=\"edNote\">Exit is on its own, in the same place on every screen. It stays where it is put when the panel or the others move.</div>"
+        : "<div class=\"edNote\">Exit sits with Manual, Extras and Back. Drag it to give it a place of its own: it is on every screen, so one place serves them all.</div>";
+}
+
+function edTheActionsOwn(design) {
+    var html = "";
+
+    if (design.actions) {
+        html += "<div class=\"edRow\"><label>Runs</label>" + edB("Down", "edDo(function (d) { d.actions.row = false; })", !design.actions.row)
+            + edB("Along", "edDo(function (d) { d.actions.row = true; })", design.actions.row === true) + "</div>";
+        html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.actions = null; })") + "</div>";
+        html += "<div class=\"edNote\">" + (design.actions.row ? "Along: the width is each button's." : "Down: the width is the box's.")
+            + " A disc shows only the ones it has a use for, so leave room for " + (design.exit ? "three" : "four") + ".</div>";
+    } else {
+        html += "<div class=\"edNote\">These sit under the list on every screen. Drag them to give them a box of their own, anywhere on the menu, and the list gets the room they leave.</div>";
+    }
+
+    return html + "<div class=\"edNote\">The games themselves, and Install and Play, are the list, which has a place of its own to give: choose The list.</div>";
+}
+
+function edTheListsOwn(design) {
+    var html = "";
+
+    if (design.list) {
+        html += "<div class=\"edRow\"><label>Shows</label>" + edB("&#8211;", "edListShows(-1)", false, edHowManyTheListShows() <= 1)
+            + "<b>" + edHowManyTheListShows() + "</b> &nbsp;" + edB("+", "edListShows(1)")
+            + " &nbsp;" + whatAListCounts(edHowManyTheListShows(), edTheListIsAGames()) + "</div>";
+
+        // A game's screen may have the list somewhere else, and another
+        // size: offered there, where it is seen.
+        if (edTheListIsAGames() && !design.onAGame) {
+            html += "<div class=\"edRow\">" + (design.listOfAGame
+                ? edB("The same place as on the main menu", "edListOfAGameOnItsOwn(false)")
+                : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
+        }
+
+        html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; d.listOfAGame = null; })") + "</div>";
+        html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, "
+            + (design.listOfAGame
+                ? (edTheListIsAGames()
+                    ? "and on a game's screen it has a place of its own. What is changed here leaves the main menu's list where it is."
+                    : "and a game's screen has a place of its own for it: look at A game's screen to change that one.")
+                : design.onAGame ? "on this screen only."
+                : "in the one box on the main menu and on a game's screen.")
+            + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
+    } else {
+        html += "<div class=\"edRow\">" + edB("Give it a box of its own", "edListOnItsOwn()") + "</div>";
+        html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
+    }
+
+    return html + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
+        + " How its buttons look is chosen under The buttons.</div>";
+}
+
+function edTheSmallButtonsOwn(design) {
+    return "<div class=\"edRow\"><label>Runs</label>" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
+            + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>"
+        + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>"
+        + edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true))
+        + "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>"
+        + edTheFadedSaid()
+        + edEachIcon(false);
+}
+
+function edTheWindowsButtonsOwn(design) {
+    return "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>" + edEachIcon(true);
+}
+
+function edAPicturesOwn(design, at) {
+    var picture = design.pictures[at], html = "";
+
+    if (!picture) {
+        return "";
+    }
+
+    html += "<div class=\"edRow\">" + edNumber("Turned", "picture.turned", picture.turned || 0) + edB("Left", "edTurnPicture(" + at + ", -90)") + edB("Right", "edTurnPicture(" + at + ", 90)") + "</div>";
+    html += "<div class=\"edRow\"><label>Flip</label>" + edB("Across", "edFlipPicture(" + at + ", 'flipAcross')", picture.flipAcross === true) + edB("Down", "edFlipPicture(" + at + ", 'flipDown')", picture.flipDown === true) + "</div>";
+    html += "<div class=\"edRow\"><label>Drawn</label>" + edB("Behind", "edPutPictureOnTop(" + at + ", false)", picture.onTop !== true)
+        + edB("On top", "edPutPictureOnTop(" + at + ", true)", picture.onTop === true) + "</div>";
+
+    // Kept to one screen. A picture the size of the menu on the games'
+    // screens is a second background. Not on a disc of one game, which has
+    // no main menu to tell apart.
+    if (DISC.games.length > 1) {
+        html += "<div class=\"edRow\"><label>Shown on</label>" + edB("All", "edShowPictureOn(" + at + ", '')", picture.shownOn !== "list" && picture.shownOn !== "games")
+            + edB("Main menu", "edShowPictureOn(" + at + ", 'list')", picture.shownOn === "list")
+            + edB("Games", "edShowPictureOn(" + at + ", 'games')", picture.shownOn === "games") + "</div>";
+    }
+
+    html += "<div class=\"edRow\">" + edB("Fill the menu", "edFillTheMenuWithPicture(" + at + ")") + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
+        + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + "</div>";
+    html += edKeepRow("picture", false, at);
+
+    return html + "<div class=\"edNote\">How solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>"
+        + "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. " + (picture.onTop === true
+            ? "This one is drawn over everything; the pointer goes through it to what is under it."
+            : "Pictures sit over the background and under the border.") + "</div>";
 }
 
 // What each small button is called in the tools.
@@ -422,34 +373,14 @@ function edEachIcon(ofTheWindow) {
 // One small button's own choices.
 function edIconTools(design, which) {
     var tidy = theDesignOf(DISC, true), icon = (tidy.icons ? tidy.icons[which.name] : null) || { picture: "", pictureLit: "", pictureOff: "", size: 0 };
-    var name = which.name, html = "<h3>" + edIconWords(name) + "</h3>";
+    var name = which.name, html = "";
 
     if (!which.ofTheWindow && edIsFaded(name)) {
         html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
             + (edIsDrawn(which.id) ? "." : ": tick Show buttons this disc does not have, under The small buttons, to see it while you do.") + "</div>";
     }
 
-    html += "<div class=\"edRow\"><label>Picture</label>" + edB(icon.picture ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'picture')")
-        + (icon.picture ? edB("Take it off", "edDo(function (d) { var i = edIconOf(d, '" + name + "'); i.picture = ''; i.pictureLit = ''; i.pictureOff = ''; i.size = 0; })") : "") + "</div>";
-
     if (icon.picture) {
-        html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.picture) + "</div>";
-        html += "<div class=\"edRow\"><label>When lit</label>" + edB(icon.pictureLit ? "Another..." : "Choose...", "edChooseIconPicture('" + name + "', 'pictureLit')")
-            + (icon.pictureLit ? edB("Take it off", "edDo(function (d) { edIconOf(d, '" + name + "').pictureLit = ''; })") : "") + "</div>";
-
-        if (icon.pictureLit) {
-            html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.pictureLit) + "</div>";
-        }
-
-        if (name === "sound") {
-            html += "<div class=\"edRow\"><label>When off</label>" + edB(icon.pictureOff ? "Another..." : "Choose...", "edChooseIconPicture('sound', 'pictureOff')")
-                + (icon.pictureOff ? edB("Take it off", "edDo(function (d) { edIconOf(d, 'sound').pictureOff = ''; })") : "") + "</div>";
-
-            if (icon.pictureOff) {
-                html += "<div class=\"edNote edFile edFileOf\">" + edFileName(icon.pictureOff) + "</div>";
-            }
-        }
-
         html += edStepRow("Size", "icon.size", icon.size || howBigAnIconComes(which.ofTheWindow === true), 2, "");
         html += "<div class=\"edNote\">The picture is the whole button: square, and see-through wherever the menu should show."
             + (name === "sound" && !icon.pictureOff ? " With no picture for off, the same one is shown fainter." : "") + "</div>";
@@ -457,16 +388,11 @@ function edIconTools(design, which) {
         html += "<div class=\"edNote\">With no picture it is drawn as it always was.</div>";
     }
 
-    if (sitsApart(icon)) {
-        html += "<div class=\"edRow\">" + edNumber("Left", "icon.left", icon.left) + edNumber("Top", "icon.top", icon.top) + "</div>";
-        html += "<div class=\"edRow\">" + edB("Back with the others", "edIconBackInItsRow('" + name + "')") + "</div>";
-    } else {
-        html += "<div class=\"edNote\">It sits with the others. Drag it and it gets a place of its own.</div>";
-    }
+    html += sitsApart(icon)
+        ? "<div class=\"edRow\">" + edB("Back with the others", "edIconBackInItsRow('" + name + "')") + "</div>"
+        : "<div class=\"edNote\">It sits with the others. Drag it and it gets a place of its own.</div>";
 
-    html += "<div class=\"edRow\">" + edB("As shown", "edIconAsItComes('" + name + "')", false, !(tidy.icons && tidy.icons[which.name])) + "</div>";
-
-    return html;
+    return html + "<div class=\"edRow\">" + edB("As shown", "edIconAsItComes('" + name + "')", false, !(tidy.icons && tidy.icons[which.name])) + "</div>";
 }
 
 function edPartRow(part, words, note) {
@@ -525,11 +451,10 @@ function edSay(box, lines, others) {
 // window cut to its border has its corners from that, so not there.
 function edTheCorners(design, noFrame) {
     var rounded = design.rounded > 0 ? design.rounded : 0;
-    var html = "<div class=\"edRow\"><label>Corners</label>" + edB("Square", "edRoundTheCorners(0)", rounded === 0)
-        + edB("Round", "edRoundTheCorners(" + (rounded || 12) + ")", rounded > 0) + "</div>";
+    var html = "";
 
     if (rounded > 0) {
-        html += "<div class=\"edRow\"><label>Size</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
+        html += "<div class=\"edRow\"><label>Corners</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
             + "<b>" + rounded + " px</b> &nbsp;" + edB("+", "edRoundTheCorners(" + (rounded + 4) + ")", false, rounded >= ROUNDED_MOST) + "</div>";
     }
 

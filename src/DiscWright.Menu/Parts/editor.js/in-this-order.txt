@@ -28,6 +28,9 @@
 # Rules: the menu on a screen that is not this one: how big it is drawn there, and where.
 06b-the-menu-on-another-screen.js
 
+# Rules: which of the seven rows of tools a part has a use for, and which several share.
+06c-the-rows-every-part-has.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -130,6 +133,9 @@
 # The column of the menu's parts, the checks and the whole menu, and what the page says
 # of itself over it.
 27c-the-menus-parts-in-a-column.js
+
+# The seven rows drawn for whatever is chosen, and what each changes.
+27d-the-rows-every-part-has-on-the-page.js
 
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js

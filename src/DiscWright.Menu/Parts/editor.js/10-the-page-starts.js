@@ -23,6 +23,8 @@ var arranging = {
     size: 1,           // how big the menu is drawn: see theDeskAt
     desk: null,        // where everything is at that size on this screen: see theDeskAt
     room: "",          // the screen's room when it was placed, as edTheRoom says it
+    colourShown: "",   // which of its colours the tools show, by what it is called: see whichOfARow
+    pictureShown: "",  // and which of its pictures
     preview: null,     // another screen the menu is looked at on, and what to go back to: see edPreviewOn
     tab: "parts",      // with one column of tools, whether it shows the menu's "parts" or the "part" chosen
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
@@ -135,6 +137,9 @@ function startArranging() {
         + ".edPart.on span { color: #5A4A10; }"
         + ".edRow { margin: 5px 14px; line-height: 22px; }"
         + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; width: 56px; color: #AEB6C1; }"
+        + ".edRow .edOf { margin-right: 4px; color: #8C95A1; }"
+        // A row the part chosen has no use for: grey, and where it always is.
+        + ".edNone label, .edNone .edOf { color: #5D6571; } .edRow.edNone input { border-color: #40464F; background: #2E333B; } .edNone .edSw { opacity: 0.25; }"
         + ".edRow input.n { width: 44px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: inherit; font-size: 12px; padding: 1px 3px; }"
         + ".edRow input.c { width: 64px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: Consolas, monospace; font-size: 12px; padding: 1px 3px; }"
         + ".edB { display: inline-block; padding: 2px 9px; margin: 0 4px 4px 0; border: 1px solid #5B6370; background: #3A404A; color: #FFFFFF; text-decoration: none; cursor: default; line-height: 18px; }"
