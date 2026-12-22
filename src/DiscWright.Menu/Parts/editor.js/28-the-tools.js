@@ -181,15 +181,20 @@ function edDrawTools() {
         html += edColourRow("Colour", "panel.colour", design.panel ? design.panel.colour : "#060E11");
         html += edStepRow("How solid", "panel.opacity", design.panel ? design.panel.opacity : 58, 10, "%");
         html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
+        html += "<div class=\"edRow\"><label>Screens</label>" + edB("At once", "edDo(function (d) { d.fade = false; })", design.fade !== true)
+            + edB("Fade", "edDo(function (d) { d.fade = true; })", design.fade === true) + "</div>";
+        html += "<div class=\"edNote\">How the main menu and a game's screen give way to each other. Press Try it to see it.</div>";
         html += edKeepRow("panel", !design.panel);
     } else if (part === "buttons") {
         buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B",
-            words: "", lit: "", litWidth: 1 };
+            words: "", lit: "", litWidth: 1, pushed: false };
         html += "<h3>The buttons</h3>";
         html += edStepRow("Height", "buttons.height", buttons.height, 2, "");
         html += edStepRow("Gap", "buttons.gap", buttons.gap, 1, "");
         html += "<div class=\"edRow\"><label>Words</label>" + edB("Left", "edAlign('buttons', 'left')", buttons.align === "left")
             + edB("Middle", "edAlign('buttons', 'center')", buttons.align === "center") + edB("Right", "edAlign('buttons', 'right')", buttons.align === "right") + "</div>";
+        html += "<div class=\"edRow\"><label>Pressed</label>" + edB("Still", "edDo(function (d) { edButtonsOf(d).pushed = false; })", buttons.pushed !== true)
+            + edB("Pushed in", "edDo(function (d) { edButtonsOf(d).pushed = true; })", buttons.pushed === true) + "</div>";
         html += "<div class=\"edRow\"><label>Picture</label>" + edB(buttons.picture ? "Another..." : "Choose...", "edChooseButtonPicture('picture')")
             + (buttons.picture ? edB("Take it off", "edDo(function (d) { edButtonsOf(d).picture = ''; edButtonsOf(d).pictureLit = ''; })") : "") + "</div>";
 

@@ -436,6 +436,11 @@ public static class MenuWriter
             parts.Add(("rounded", JScript.Number(design.Rounded)));
         }
 
+        if (design.Fade)
+        {
+            parts.Add(("fade", "true"));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(
@@ -494,6 +499,11 @@ public static class MenuWriter
             if (buttons.LitWidth != 1)
             {
                 fields.Add(("litWidth", JScript.Number(buttons.LitWidth)));
+            }
+
+            if (buttons.Pushed)
+            {
+                fields.Add(("pushed", "true"));
             }
 
             parts.Add(("buttons", JScript.Fields([.. fields])));

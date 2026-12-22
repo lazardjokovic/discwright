@@ -72,14 +72,14 @@ function written(value, indent) {
 //
 // What came after 2.1.0: the disc's message with a place of its own, the
 // list's own place on a game's screen, the list's bar as a part, a picture
-// turned, flipped, see-through or hanging off the menu's edge, and a
-// window's corners cut round.
+// turned, flipped, see-through or hanging off the menu's edge, a window's
+// corners cut round, the screens faded and the buttons pushed in.
 var THE_NEWEST_FORMAT = 2;
 
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    if (says && (says.line || says.listOfAGame || says.bar || says.rounded > 0)) {
+    if (says && (says.line || says.listOfAGame || says.bar || says.rounded > 0 || says.fade === true || (says.buttons && says.buttons.pushed === true))) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -106,6 +106,7 @@ function theDesignWritten(design) {
     if (tidy.border) { kept.border = tidy.border; }
     if (tidy.shaped === true) { kept.shaped = true; }
     if (tidy.rounded > 0) { kept.rounded = tidy.rounded; }
+    if (tidy.fade === true) { kept.fade = true; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

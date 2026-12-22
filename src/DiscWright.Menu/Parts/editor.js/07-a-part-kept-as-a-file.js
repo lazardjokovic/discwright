@@ -99,6 +99,12 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    // The fade between the screens goes with the panel the screens are in.
+    if ((whole || says.kind === "panel") && tidy.fade === true) {
+        says.fade = true;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.headingSize > 0) {
         says.headingSize = tidy.headingSize;
         some = true;
@@ -239,6 +245,7 @@ function aDesignWithAPart(design, said, folder) {
 
     if (whole || kind === "panel") {
         given.panel = said.panel;
+        given.fade = said.fade;
         given.headingAlign = said.headingAlign;
         given.headingSize = said.headingSize;
         given.heading = said.heading;
@@ -331,6 +338,11 @@ function aDesignWithAPart(design, said, folder) {
 
     if (clean.rounded > 0) {
         now.rounded = clean.rounded;
+        took = true;
+    }
+
+    if (clean.fade) {
+        now.fade = true;
         took = true;
     }
 

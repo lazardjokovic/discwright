@@ -158,7 +158,7 @@ function edIconAsItComes(name) {
 function edButtonsOf(design) {
     if (!design.buttons) {
         design.buttons = { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B",
-            words: "", lit: "", litWidth: 1 };
+            words: "", lit: "", litWidth: 1, pushed: false };
     }
 
     return design.buttons;

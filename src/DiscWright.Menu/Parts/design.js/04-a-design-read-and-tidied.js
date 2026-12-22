@@ -12,6 +12,7 @@ function theDesignOf(disc, anywhere) {
         border: aFileOfTheDesign(given.border, anywhere),
         shaped: given.shaped === true,
         rounded: aNumberWithin(given.rounded, 0, ROUNDED_MOST, 0),
+        fade: given.fade === true,
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),
@@ -143,7 +144,11 @@ function theDesignOf(disc, anywhere) {
             // thickness of the border ... when they are highlighted".
             words: aColourOrNothing(buttons.words) || "",
             lit: aColourOrNothing(buttons.lit) || "",
-            litWidth: aNumberWithin(buttons.litWidth, 1, LIT_WIDEST, 1)
+            litWidth: aNumberWithin(buttons.litWidth, 1, LIT_WIDEST, 1),
+
+            // Pushed in while it is pressed, xniwo's "visual effect option
+            // even for buttons".
+            pushed: buttons.pushed === true
         };
     }
 
