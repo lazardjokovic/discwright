@@ -5573,6 +5573,55 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.True(Holds(MenuWriter.WhatShapesTheWindow(), System.Text.Encoding.Unicode.GetBytes("round:")));
     }
 
+    // ------------------------------------------- every field reaches the disc
+
+    [Fact]
+    public async Task Every_field_a_design_keeps_reaches_the_discs_page_as_the_page_reads_it()
+    {
+        // The disc's page is written field by field, by MenuWriter, and the
+        // design's file by MenuDesign. #485 added three fields to the second
+        // and not the first: the games' letters, the lit ring and its width
+        // were kept, arranged, shown by Try it, and missing from every disc
+        // and every preview. Every field here is unlike the one it comes as,
+        // and what the page makes of the disc's design must be what it makes
+        // of the design's own file.
+        MenuDesign design = new(
+            Panel: new DesignPanel(20, 30, 300, 400, "#223344", 70),
+            HeadingAlign: DesignAlign.Center,
+            Buttons: new DesignButtons(40, 5, DesignAlign.Right, null, null, "#112233", 50, "#445566", "#ff8800", "#00ff66", 3),
+            Corner: new DesignCorner(12, 14, true),
+            WindowButtons: new DesignPlace(600, 8),
+            Icons: new DesignIcons(Sound: new DesignIcon(Size: 30, Place: new DesignPlace(40, 50))),
+            Heading: new DesignHeading(30, 40, 280),
+            Actions: new DesignActions(30, 380, 260, true),
+            Exit: new DesignExit(30, 430, 200),
+            List: new DesignList(30, 100, 250, 260),
+            HeadingSize: 30,
+            Words: new Dictionary<string, string> { [MenuDesign.WordsAMenuSays[0]] = "Go on" },
+            Line: new DesignLine(330, 440, 300),
+            ListOfAGame: new DesignList(40, 120, 240, 200),
+            Bar: new DesignBar(290, 100, 260, 10, "#101010", "#808080", true),
+            LineIn: MenuDesign.LineUnderTheButtons,
+            Progress: new DesignProgress("#ff0000", "#00ff00", 8, true),
+            Rounded: 16);
+
+        string page = File.ReadAllText(Path.Combine(await ADiscWith(design, noFrame: true), "AUTORUN", "menu.hta"));
+        string line = page.Split('\n').Single(each => each.StartsWith("    design: ", StringComparison.Ordinal)).Trim().TrimEnd(',');
+        string onTheDisc = line["design: ".Length..];
+
+        File.WriteAllText(Path.Combine(_folder, "kept.json"), design.Tidied().Written(), new UTF8Encoding(false));
+
+        string kept = Ask("shown(theDesignOf({ design: eval('(' + (function () { var s = new ActiveXObject('ADODB.Stream'), t; s.Type = 2; s.Charset = 'utf-8'; s.Open(); s.LoadFromFile('kept.json'); t = s.ReadText(); s.Close(); return t; }()) + ')') }, false))");
+        string written = Ask("shown(theDesignOf({ design: " + onTheDisc + " }, false))");
+
+        Assert.Equal(kept, written);
+
+        // And the three that were missing are there to be compared.
+        Assert.Contains("words:#FF8800", written, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("lit:#00FF66", written, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("litWidth:3", written, StringComparison.Ordinal);
+    }
+
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>
     private string Ask(string expression, string? alsoReading = null)
     {
