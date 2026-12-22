@@ -417,7 +417,7 @@ public static class MenuWriter
     /// A design as the page carries it: numbers, a few words, colours and the
     /// names of files, each written by this program from a design it tidied.
     /// </summary>
-    private static string TheDesign(MenuDesign design, bool onlyPlaces = false)
+    private static string TheDesign(MenuDesign design)
     {
         List<(string Name, string Value)> parts = [];
 
@@ -527,11 +527,7 @@ public static class MenuWriter
         // What a picture wears besides its place only when it wears it, as
         // the design's own file has it: a disc nobody turned a picture on
         // is written as it always was.
-        // A set of places has none and does not say so.
-        if (!onlyPlaces)
-        {
-            parts.Add(("pictures", ThePictures(design)));
-        }
+        parts.Add(("pictures", ThePictures(design)));
 
         if (design.Icons is DesignIcons icons)
         {
@@ -623,7 +619,7 @@ public static class MenuWriter
 
         if (design.OnAGame is MenuDesign onAGame)
         {
-            parts.Add(("onAGame", TheDesign(onAGame, onlyPlaces: true)));
+            parts.Add(("onAGame", TheDesign(onAGame)));
         }
 
         return JScript.Fields([.. parts]);
