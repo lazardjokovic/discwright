@@ -65,8 +65,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
-        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : 760;", page, StringComparison.Ordinal);
-        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : 480;", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);", page, StringComparison.Ordinal);
+        Assert.Contains("var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);", page, StringComparison.Ordinal);
         // The tools under the strip that holds Undo, Redo and Try it, which
         // together are as tall as the tools always were.
         Assert.Contains("#edAlways { position: absolute; left: 800px; top: 0; width: 280px; height: 44px;", Editor, StringComparison.Ordinal);
@@ -608,18 +608,21 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     }
 
     [Fact]
-    public void The_disc_is_never_drawn_bigger_since_the_size_lives_only_in_the_editor()
+    public void The_disc_is_drawn_at_the_screens_size_never_at_the_size_it_was_arranged_at()
     {
         foreach (string file in new[] { "menu.js", "design.js", "menu.hta.template" })
         {
             string text = File.ReadAllText(TheMenusFiles.AsBuilt(file));
 
-            // One thing on a disc is turned, and it is a picture somebody
-            // turned: never the page.
+            // On a disc a picture somebody turned is turned, and the page is
+            // drawn at the size the screen has room for (see
+            // TheMenuDrawnForTheScreen): never at the size it was arranged at.
             Assert.Equal(
-                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);" : string.Empty,
+                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);"
+                : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = \"scale(\" + DRAWN_AT + \")\";"
+                : string.Empty,
                 string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
-            Assert.DoesNotContain("scale(", text, StringComparison.Ordinal);
+            Assert.Equal(file == "menu.hta.template" ? 1 : 0, text.Split("scale(").Length - 1);
             Assert.DoesNotContain("arranging.size", text, StringComparison.Ordinal);
             Assert.DoesNotContain("theDeskAt", text, StringComparison.Ordinal);
         }

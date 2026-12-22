@@ -67,7 +67,7 @@ function anArrowOfAListWasPressed(list) {
         return;
     }
 
-    way = whichArrowIsPressed(e.clientX, e.clientY, list.getBoundingClientRect(), list.offsetWidth - list.clientWidth);
+    way = whichArrowIsPressed(e.clientX, e.clientY, list.getBoundingClientRect(), (list.offsetWidth - list.clientWidth) * DRAWN_AT);
     anArrowHeld = way === 0 ? null : { list: list, way: way, at: list.scrollTop, until: new Date().getTime() + AN_ARROW_IS_HELD_FOR };
 }
 

@@ -63,11 +63,14 @@ function isSomethingToPress(node) {
 // down a game list". Measured in the real menu the same day: four presses
 // on the bar's arrow scrolled nothing where they scroll 67 pixels with a
 // frame, and dragging its thumb dragged the window.
-function isOnAScrollBar(node, pointerX) {
+//
+// drawnAt is how big the menu is drawn: the box is read off the screen and
+// the widths off the menu, and a bar drawn at 150% is 150% as wide.
+function isOnAScrollBar(node, pointerX, drawnAt) {
     var steps = 0;
 
     while (node && steps < 12) {
-        if (aBarOfItsOwnIsUnder(node, pointerX)) {
+        if (aBarOfItsOwnIsUnder(node, pointerX, drawnAt)) {
             return true;
         }
 
@@ -80,8 +83,8 @@ function isOnAScrollBar(node, pointerX) {
 
 // A bar is what lies between the end of what an element shows and its own
 // right edge, when that is wider than any border: 17 pixels in an HTA.
-function aBarOfItsOwnIsUnder(node, pointerX) {
-    var shows = Number(node.clientWidth);
+function aBarOfItsOwnIsUnder(node, pointerX, drawnAt) {
+    var shows = Number(node.clientWidth), size = drawnAt > 0 ? drawnAt : 1;
     var at;
 
     if (!(shows > 0)) {
@@ -94,9 +97,9 @@ function aBarOfItsOwnIsUnder(node, pointerX) {
         return false;
     }
 
-    var whereItStarts = Number(at.left) + (Number(node.clientLeft) || 0) + shows;
+    var whereItStarts = Number(at.left) + ((Number(node.clientLeft) || 0) + shows) * size;
 
-    return Number(at.right) - whereItStarts >= 12 && pointerX >= whereItStarts && pointerX <= Number(at.right);
+    return Number(at.right) - whereItStarts >= 12 * size && pointerX >= whereItStarts && pointerX <= Number(at.right);
 }
 
 // Whether the corner has a button that opens the disc in Explorer. Only a

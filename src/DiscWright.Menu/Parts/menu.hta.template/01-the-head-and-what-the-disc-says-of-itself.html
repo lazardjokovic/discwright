@@ -86,8 +86,12 @@ function theDisc() {
 // arrange it with beside it. And a menu that will take the shape of its
 // border waits off the screen until it has: see takeTheShapeOfTheBorder.
 var ARRANGING = DISC.arranging === true && DISC.onADisc !== true;
-var WINDOW_WIDE = ARRANGING ? 1080 : 760;
-var WINDOW_HIGH = ARRANGING ? 600 : 480;
+// How big the menu is drawn: bigger on a screen with room for it, see
+// howBigTheMenuIsDrawn. Never while it is arranged, where the arranging page
+// chooses the size itself, and the window is the menu's drawn size.
+var DRAWN_AT = ARRANGING ? 1 : howBigTheMenuIsDrawn(screen.availWidth, screen.availHeight, 760, 480);
+var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);
+var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);
 
 // The menu itself is 480 high whatever window it is drawn in.
 var WINDOW_HIGH_OF_A_MENU = 480;

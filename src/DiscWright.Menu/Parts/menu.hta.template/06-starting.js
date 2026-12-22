@@ -5,6 +5,7 @@ function start() {
         thisIsAPreview();
     }
 
+    drawTheMenuAtItsSize();
     fitTheWindow();
     wearTheRightIcon();
     putTheListOnItsSide();

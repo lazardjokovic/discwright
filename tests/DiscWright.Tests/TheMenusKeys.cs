@@ -204,7 +204,7 @@ public sealed class TheMenusKeys : IDisposable
         Assert.Contains(": theNextButton(pressable, from, does === \"up\" ? -1 : 1);", page, StringComparison.Ordinal);
         Assert.Contains("? theButtonAtAnEnd(pressable, ofTheList, does === \"last\")", page, StringComparison.Ordinal);
         Assert.Contains("ofTheList.push(isAButtonOfTheList(buttons[at].tagName, buttons[at].className));", page, StringComparison.Ordinal);
-        Assert.Contains("list.scrollTop += howFarToScroll(its.top, its.bottom, edges.top, edges.bottom);", page, StringComparison.Ordinal);
+        Assert.Contains("list.scrollTop += Math.round(inTheMenusOwnPixels(howFarToScroll(its.top, its.bottom, edges.top, edges.bottom), DRAWN_AT));", page, StringComparison.Ordinal);
 
         // Only the list scrolls, never the page itself.
         Assert.DoesNotContain("scrollIntoView", page, StringComparison.Ordinal);
