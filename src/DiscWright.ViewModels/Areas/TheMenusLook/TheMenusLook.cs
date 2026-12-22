@@ -195,7 +195,7 @@ public sealed class TheMenusLook : INotifyPropertyChanged
         Tell(nameof(MenuHeading));
         Tell(nameof(MenuHeadingHidden));
         Tell(nameof(MenuHeadingCanBeTyped));
-        Tell(nameof(NamesInCapitals));
+        Tell(nameof(HowNamesAreWritten));
         Tell(nameof(WhereTheCornerButtonsSit));
         TellTheSample();
     }
@@ -323,21 +323,28 @@ public sealed class TheMenusLook : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Every way the games' names can be written, for the list.</summary>
+    public IReadOnlyList<AMenuNames> TheWaysToWriteNames { get; } = MenuNamesChoices.All;
+
     /// <summary>
-    /// Whether the games' names are written in capitals on the menu.
+    /// The letters the games' names are written in on the menu.
     /// </summary>
     /// <remarks>
-    /// xniwo, 20 December 2026: the list said "Doom" and the menu said DOOM,
-    /// and typing "Doom" could not change it, because a name typed the same
-    /// as the one a game came with counted as not typed. The owner,
-    /// 21 December: the menu shows a game's name as the list shows it, and
-    /// capitals are this tick. Off unless somebody asks, or a look that
-    /// comes with it does.
+    /// xniwo, 20 December 2026: the list said "Doom" and the menu said DOOM.
+    /// The owner, 21 December: the menu shows a game's name as the list shows
+    /// it, and anything else is chosen here, or by a look that comes with it.
     /// </remarks>
-    public bool NamesInCapitals
+    public AMenuNames? HowNamesAreWritten
     {
-        get => Current.NamesInCapitals;
-        set => Switch(Current with { NamesInCapitals = value });
+        get => MenuNamesChoices.For(Current.Names);
+        set
+        {
+            // As with the size: a list empties its choice for a moment.
+            if (value is not null)
+            {
+                Switch(Current with { Names = value.Which });
+            }
+        }
     }
 
     /// <summary>Whether the main menu has no heading at all.</summary>

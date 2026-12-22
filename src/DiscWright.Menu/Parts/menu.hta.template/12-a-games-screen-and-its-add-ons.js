@@ -36,7 +36,7 @@ function showGame(index) {
         headTheMainMenu("gameName", game.name, true);
     } else {
         document.getElementById("gameName").style.textTransform = howAGamesNameIsWritten(DISC.look);
-        keepAHeadingShort(document.getElementById("gameName"), game.name, howTallItIsDrawn);
+        keepAHeadingShort(document.getElementById("gameName"), aGamesNameAsWritten(DISC.look, game.name), howTallItIsDrawn);
     }
 
     if (SET) {

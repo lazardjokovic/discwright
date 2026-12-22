@@ -46,10 +46,10 @@ public static class TheLookAsJson
         writing.WriteString("MusicLoudness", look.MusicLoudness.ToString());
         writing.WriteString("SoundsLoudness", look.SoundsLoudness.ToString());
 
-        // Whether the games' names are in capitals, since 2.3.0, and last.
+        // The letters of the games' names, by name, since 2.3.0, and last.
         // A file from before says nothing, and is names as the list has
         // them.
-        writing.WriteBoolean("NamesInCapitals", look.NamesInCapitals);
+        writing.WriteString("GameNames", look.Names.ToString());
         writing.WriteEndObject();
     }
 
@@ -105,8 +105,9 @@ public static class TheLookAsJson
             MenuLoudnesses.Named(Text(look, "MusicLoudness")) ?? MenuLoudness.AsItIs,
             MenuLoudnesses.Named(Text(look, "SoundsLoudness")) ?? MenuLoudness.AsItIs,
 
-            // Only the word itself, as every yes or no here is read.
-            Yes(look, "NamesInCapitals"))
+            // And the letters of the names: any other word is as the list
+            // has them.
+            MenuNamesChoices.Named(Text(look, "GameNames")) ?? MenuNames.AsListed)
             .OrNothingWhenPlain();
     }
 

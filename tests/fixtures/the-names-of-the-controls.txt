@@ -169,7 +169,7 @@ WhatElseGoesOnIt.xaml: MenuHeadingHidden
 WhatElseGoesOnIt.xaml: MenuInkText
 WhatElseGoesOnIt.xaml: MenuTextSize
 WhatElseGoesOnIt.xaml: MenuWithoutAFrame
-WhatElseGoesOnIt.xaml: NamesInCapitals
+WhatElseGoesOnIt.xaml: GameNames
 WhatElseGoesOnIt.xaml: MusicLoudness
 WhatElseGoesOnIt.xaml: OpenTheDiscButton
 WhatElseGoesOnIt.xaml: SmallButtonBacking

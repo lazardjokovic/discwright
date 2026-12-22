@@ -43,7 +43,9 @@ function theWordsWereChosen(says, words) {
 }
 
 // What a style is told about the letters of a game's name: as the list in
-// DiscWright's window has it, or in capitals when the look asks for them.
+// DiscWright's window has it, or all capitals or all small letters when the
+// look asks for them. Names begun with capitals are no style's to write:
+// see aGamesNameAsWritten.
 //
 // The menu wrote everything in capitals, whatever was typed. xniwo,
 // 12 December 2026, asked for the choice, and for a week a name was in
@@ -51,9 +53,97 @@ function theWordsWereChosen(says, words) {
 // saying "Doom" and the menu DOOM, and typing "Doom" changed nothing, since
 // a name typed the same as the one a game came with counted as not typed:
 // xniwo again, 20 December. The owner, 21 December: the menu shows a game's
-// name as the list shows it, and capitals are a tick in the look.
+// name as the list shows it, and anything else is chosen in the look.
 function howAGamesNameIsWritten(look) {
-    return !!look && look.namesInCapitals === true ? "uppercase" : "none";
+    var names = look ? look.names : "";
+
+    return names === "capitals" ? "uppercase" : names === "small" ? "lowercase" : "none";
+}
+
+// A game's name as the menu writes it: as it is, but for a look that begins
+// its words with capitals. xniwo, discwright#98, 20 December 2026: "an auto
+// lower case / higher case / mixed case (first word a capital) option".
+function aGamesNameAsWritten(look, name) {
+    var says = String(name === null || name === undefined ? "" : name);
+
+    return look && look.names === "first" ? inFirstCapitals(says) : says;
+}
+
+// The words that stay small inside a name, unless one begins it or begins
+// what follows a colon or a dash.
+var WORDS_LEFT_SMALL = " a an and as at by for from in of on or the to vs with ";
+
+// A name with its words begun with capitals. One written all in capitals or
+// all in small letters says nothing of which it wants, and is written anew:
+// "HEART OF DARKNESS" is "Heart of Darkness". One with both was written by
+// somebody who chose, so only what begins a word is touched, and "BioShock"
+// and "DOOM Eternal" stay.
+function inFirstCapitals(name) {
+    var anew = name === name.toUpperCase() || name === name.toLowerCase();
+    var words = name.split(" "), begins = true, at, word;
+
+    for (at = 0; at < words.length; at++) {
+        word = words[at];
+
+        if (anew) {
+            words[at] = aWordWrittenAnew(word, begins);
+        } else if (begins || !isLeftSmall(word)) {
+            words[at] = begunWithACapital(word);
+        }
+
+        // A run of spaces is empty words, which begin nothing.
+        if (word !== "") {
+            begins = /[:\-]$/.test(word);
+        }
+    }
+
+    return words.join(" ");
+}
+
+function isLeftSmall(word) {
+    return word !== "" && WORDS_LEFT_SMALL.indexOf(" " + word + " ") >= 0;
+}
+
+// One word of a name written all in one kind of letter.
+function aWordWrittenAnew(word, begins) {
+    var small = word.toLowerCase(), parts, at;
+
+    // "II", "XIV", "3D" and "S.T.A.L.K.E.R." are capitals however they came.
+    if (/^x{0,2}(ix|iv|v?i{0,3})[:,]?$/.test(small) || /^\d+[a-z]$/.test(small) || /^([a-z]\.){2,}[a-z]?:?$/.test(small)) {
+        return word.toUpperCase();
+    }
+
+    if (!begins && isLeftSmall(small)) {
+        return small;
+    }
+
+    parts = small.split("-");
+
+    for (at = 0; at < parts.length; at++) {
+        parts[at] = begunWithACapital(parts[at]);
+    }
+
+    return parts.join("-");
+}
+
+// The first letter of a word a capital, past a bracket or a quote before it.
+function begunWithACapital(word) {
+    var at, letter;
+
+    for (at = 0; at < word.length; at++) {
+        letter = word.charAt(at);
+
+        if (letter.toUpperCase() !== letter.toLowerCase()) {
+            return word.substring(0, at) + letter.toUpperCase() + word.substring(at + 1);
+        }
+
+        // "3rd" begins with its figure.
+        if (/\d/.test(letter)) {
+            return word;
+        }
+    }
+
+    return word;
 }
 
 // The same for a heading: one somebody typed as they typed it, a game's

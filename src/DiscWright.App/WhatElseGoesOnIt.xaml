@@ -797,13 +797,30 @@
                           AutomationProperties.AutomationId="MenuHeadingHidden" />
 
                 <!-- The menu writes a game's name as the list in the main
-                     window has it. This is for a menu that wants them all
-                     in capitals, as every menu was before 2.3.0. -->
-                <CheckBox Margin="0,8,0,0"
-                          Content="Game names in capitals"
-                          IsChecked="{Binding Look.NamesInCapitals}"
-                          ToolTip="Writes every game's name in capitals on the menu. Without it, each name is written as it is on the list in the main window, where F2 renames it."
-                          AutomationProperties.AutomationId="NamesInCapitals" />
+                     window has it, unless other letters are chosen here.
+                     xniwo, discwright#98, 20 December 2026, "for a long
+                     list". -->
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Game names" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheWaysToWriteNames}"
+                              SelectedItem="{Binding Look.HowNamesAreWritten}"
+                              DisplayMemberPath="InWords"
+                              ToolTip="The letters every game's name is written in on the menu. The list in the main window stays as it is, and F2 there renames a game."
+                              AutomationProperties.AutomationId="GameNames">
+                        <ComboBox.ItemContainerStyle>
+                            <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                            </Style>
+                        </ComboBox.ItemContainerStyle>
+                    </ComboBox>
+                </Grid>
 
                 <CheckBox Margin="0,8,0,0"
                           Content="List of buttons on the left"

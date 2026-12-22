@@ -35,8 +35,10 @@ function showWhere() {
             theNameOnTheSet(), dir, setBytesNeeded(mine.rows, mine.joins), free, scanTheSet(), SET.of,
             DISC.games.length > 1 ? mine.discs : null);
 
-    document.getElementById("whereName").setAttribute("data-whole", theNameOnTheSet());
-    document.getElementById("whereName").innerText = theNameOnTheSet();
+    var name = DISC.games.length > 1 ? aGamesNameAsWritten(DISC.look, theNameOnTheSet()) : theNameOnTheSet();
+
+    document.getElementById("whereName").setAttribute("data-whole", name);
+    document.getElementById("whereName").innerText = name;
     document.getElementById("whereName").style.textTransform =
         DISC.games.length > 1 ? howAGamesNameIsWritten(DISC.look) : "";
     document.getElementById("whereHeadline").innerText = page.headline;

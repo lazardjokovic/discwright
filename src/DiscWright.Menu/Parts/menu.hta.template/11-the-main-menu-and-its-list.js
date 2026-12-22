@@ -2,7 +2,8 @@
 // said, or gone altogether so nothing is left holding its place.
 function headTheMainMenu(id, otherwise, otherwiseIsAGamesName) {
     var heading = document.getElementById(id);
-    var says = theMainMenusHeading(DISC.look, otherwise);
+    var says = theMainMenusHeading(
+        DISC.look, otherwiseIsAGamesName === true ? aGamesNameAsWritten(DISC.look, otherwise) : otherwise);
 
     // A heading somebody typed as they typed it, and the name of a game as
     // a game's name is written when that is what heads the screen.
@@ -73,7 +74,7 @@ function showChooser() {
     // "Command & Conquer" would otherwise arrive as "Command  Conquer", and one
     // with a bracket in it would arrive as something worse.
     for (var j = 0; j < DISC.games.length; j++) {
-        document.getElementById("gameRow" + j).innerText = DISC.games[j].name;
+        document.getElementById("gameRow" + j).innerText = aGamesNameAsWritten(DISC.look, DISC.games[j].name);
         document.getElementById("gameRow" + j).style.textTransform = howAGamesNameIsWritten(DISC.look);
 
         // Drawn closer when it is too long for its button, as the big

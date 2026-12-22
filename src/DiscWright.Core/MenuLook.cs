@@ -114,9 +114,9 @@ public sealed record MenuLook(
     MenuLoudness MusicLoudness = MenuLoudness.AsItIs,
     MenuLoudness SoundsLoudness = MenuLoudness.AsItIs,
 
-    // Whether the games' names are written in capitals: see the remarks.
+    // The letters the games' names are written in: see MenuNames.
     // Last, after everything that was here before.
-    bool NamesInCapitals = false)
+    MenuNames Names = MenuNames.AsListed)
 {
     /// <summary>What the heading is written in when nobody chose: nearly white.</summary>
     public const string TheHeadingsOwnInk = "#DFE9EE";
