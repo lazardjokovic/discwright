@@ -341,8 +341,8 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"format": 3, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
-    [InlineData("""{"format": 2.5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 4, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 3.5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""{"format": "soon", "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""[1, 2]""", "That file is not a part of a menu or a template.")]
     [InlineData("""12""", "That file is not a part of a menu or a template.")]
@@ -653,7 +653,18 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     [InlineData("{ pictures: [{ file: 'a.png', left: 701, top: 100, width: 60, height: 40 }] }", "2")]
     [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 441, width: 60, height: 40 }] }", "2")]
     [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40 }, { file: 'b.png', left: 1, top: 1, width: 9, height: 9, turned: 15 }] }", "2")]
-    public void A_design_needs_the_newer_format_only_for_what_2_1_0_did_not_know(string design, string format)
+    [InlineData("{ rounded: 12 }", "3")]
+    [InlineData("{ fade: true }", "3")]
+    [InlineData("{ progress: { fill: '#112233', track: '#000000', height: 6 } }", "1")]
+    [InlineData("{ buttons: { height: 38, words: '', lit: '', litWidth: 1, pushed: false } }", "1")]
+    [InlineData("{ buttons: { words: '#FFB000' } }", "3")]
+    [InlineData("{ buttons: { lit: '#FF3060' } }", "3")]
+    [InlineData("{ buttons: { litWidth: 3 } }", "3")]
+    [InlineData("{ buttons: { pushed: true } }", "3")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, turned: 5 }, { file: 'a.png', left: 1, top: 1, width: 60, height: 40, onTop: true }] }", "3")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'list' }] }", "3")]
+    [InlineData("{ bar: { left: 700, top: 96, height: 300 }, pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'games' }] }", "3")]
+    public void A_design_needs_a_newer_format_only_for_what_an_older_app_did_not_know(string design, string format)
     {
         // The same rule as MenuDesign.TheFormatItNeeds, case for case.
         Assert.Equal(format, Ask("String(theFormatADesignNeeds(" + design + "))"));
@@ -689,6 +700,37 @@ public sealed class APartOfAMenuAsAFile : IDisposable
             AskOfAFile(
                 """{"format": 2, "kind": "panel", "panel": {"left": 10, "top": 10, "width": 200, "height": 300}, "bar": {"left": 700, "top": 96, "height": 300, "width": 12}}""",
                 "(function () { var G = aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p'); return String(G.refused) + ' ' + (G.design && G.design.bar ? G.design.bar.left + ',' + G.design.bar.top : 'no bar'); }())"));
+    }
+
+    [Theory]
+    [InlineData("template")]
+    [InlineData("buttons")]
+    public void The_buttons_letters_ring_and_push_go_out_to_a_file_and_come_back(string kind)
+    {
+        // Kept in the design and on the disc, and left out of every file a
+        // part or a template was kept in, both ways.
+        Assert.Equal(
+            "3 #FFB000 #FF3060 3 true",
+            Ask("(function () { var K = aPartToKeep({ buttons: { height: 40, words: '#FFB000', lit: '#FF3060', litWidth: 3, pushed: true } }, '" + kind + "', 0), S = whatAFileSays(K.text), B = aDesignWithAPart({}, S, 'E:\\\\p').design.buttons;"
+                + " return [S.format, B.words, B.lit, B.litWidth, B.pushed].join(' '); }())"));
+    }
+
+    [Fact]
+    public void Buttons_that_never_said_any_of_it_are_kept_as_they_always_were()
+    {
+        Assert.Equal(
+            "1 undefined undefined undefined undefined",
+            Ask("(function () { var S = whatAFileSays(aPartToKeep({ buttons: { height: 40 } }, 'buttons', 0).text), B = S.buttons; return [S.format, String(B.words), String(B.lit), String(B.litWidth), String(B.pushed)].join(' '); }())"));
+    }
+
+    [Theory]
+    [InlineData("\"fade\": true")]
+    [InlineData("\"bar\": {\"left\": 700, \"top\": 96, \"height\": 300}")]
+    public void A_template_that_holds_only_one_thing_still_arranges_something(string holds)
+    {
+        Assert.Equal(
+            "undefined",
+            AskOfAFile("{\"format\": 3, \"kind\": \"template\", " + holds + "}", "String(aDesignWithAPart({}, whatAFileSays(given()), 'E:\\\\p').refused)"));
     }
 
     // ------------------------------------------------------------------ helpers

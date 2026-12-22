@@ -162,6 +162,7 @@ function aPartToKeep(design, kind, at) {
             opacity: tidy.buttons.opacity,
             edge: tidy.buttons.edge
         };
+        wearingWhatTheLettersAndTheRingWore(says.buttons, tidy.buttons);
         some = true;
     }
 
@@ -204,6 +205,20 @@ function aPartToKeep(design, kind, at) {
     says.format = theFormatADesignNeeds(says);
 
     return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
+}
+
+// The games' letters, the ring round a lit button, how thick it is and the
+// push, carried from one telling of the buttons to another, each only when
+// it is said. In one place for the way out to a file and the way back in:
+// they were in the design and in neither, so a template kept with its ring
+// orange came back with the look's own.
+function wearingWhatTheLettersAndTheRingWore(onto, from) {
+    if (from.words) { onto.words = from.words; }
+    if (from.lit) { onto.lit = from.lit; }
+    if (from.litWidth !== undefined && from.litWidth !== 1) { onto.litWidth = from.litWidth; }
+    if (from.pushed === true) { onto.pushed = true; }
+
+    return onto;
 }
 
 // A design with a part from a file put into it. said is what the file says,
@@ -271,6 +286,7 @@ function aDesignWithAPart(design, said, folder) {
             opacity: buttons.opacity,
             edge: buttons.edge
         };
+        wearingWhatTheLettersAndTheRingWore(given.buttons, buttons);
     }
 
     if (whole || kind === "buttons") {
@@ -326,7 +342,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.bar);
         now = clean;
     }
 

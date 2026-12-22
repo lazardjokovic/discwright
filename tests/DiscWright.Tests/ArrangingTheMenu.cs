@@ -5456,7 +5456,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_corners_are_kept_in_the_design_only_when_round_and_say_the_newer_format()
     {
-        Assert.Equal("{format:2,rounded:12,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { rounded: 12 } }, true))))"));
+        Assert.Equal("{format:3,rounded:12,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { rounded: 12 } }, true))))"));
 
         string square = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { headingAlign: 'center' } }, true))))");
 
@@ -5539,7 +5539,7 @@ public sealed class ArrangingTheMenu : IDisposable
     public void The_corners_go_with_the_border_kept_as_a_part_and_come_back_with_it()
     {
         Assert.Equal(
-            "{format:2,kind:border,border:stone.png,rounded:12}",
+            "{format:3,kind:border,border:stone.png,rounded:12}",
             Ask("shown(whatAFileSays(aPartToKeep({ border: 'C:\\\\art\\\\stone.png', rounded: 12 }, 'border').text))"));
 
         Assert.Equal(
@@ -5708,8 +5708,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void Both_are_kept_in_the_design_only_when_asked_and_say_the_newer_format()
     {
-        Assert.Equal("{format:2,fade:true,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { fade: true } }, true))))"));
-        Assert.StartsWith("{format:2,buttons:", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { buttons: { pushed: true } } }, true))))"), StringComparison.Ordinal);
+        Assert.Equal("{format:3,fade:true,lineIn:corner}", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { fade: true } }, true))))"));
+        Assert.StartsWith("{format:3,buttons:", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { buttons: { pushed: true } } }, true))))"), StringComparison.Ordinal);
         Assert.StartsWith("{format:1,buttons:", Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { buttons: { height: 40 } } }, true))))"), StringComparison.Ordinal);
     }
 
@@ -5739,7 +5739,7 @@ public sealed class ArrangingTheMenu : IDisposable
     public void The_fade_goes_with_the_panel_kept_as_a_part_and_comes_back_with_it()
     {
         Assert.Equal(
-            "{format:2,kind:panel,fade:true}",
+            "{format:3,kind:panel,fade:true}",
             Ask("shown(whatAFileSays(aPartToKeep({ fade: true }, 'panel').text))"));
 
         Assert.Equal(
@@ -5863,7 +5863,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         string kept = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { pictures: [{ file: 'C:\\\\x.png', left: 20, top: 20, width: 60, height: 60, onTop: true }] } }, true))))");
 
-        Assert.StartsWith("{format:2,pictures:[{", kept, StringComparison.Ordinal);
+        Assert.StartsWith("{format:3,pictures:[{", kept, StringComparison.Ordinal);
         Assert.Contains("onTop:true", kept, StringComparison.Ordinal);
     }
 
@@ -5984,7 +5984,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         string kept = Ask("shown(whatAFileSays(theDesignWritten(theDesignOf({ design: { pictures: [{ file: 'C:\\\\\\\\x.png', left: 0, top: 0, width: 760, height: 480, shownOn: 'games' }] } }, true))))");
 
-        Assert.StartsWith("{format:2,pictures:[{", kept, StringComparison.Ordinal);
+        Assert.StartsWith("{format:3,pictures:[{", kept, StringComparison.Ordinal);
         Assert.Contains("shownOn:games", kept, StringComparison.Ordinal);
     }
 
