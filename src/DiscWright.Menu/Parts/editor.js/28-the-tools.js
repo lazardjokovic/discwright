@@ -64,6 +64,13 @@ function edDrawTools() {
     if (DISC.games.length > 1) {
         html += "<div class=\"edRow\">" + edB("The main menu", "edShow('chooser')", theScreenShowing() === "chooserScreen")
             + edB("A game's screen", "edShow('game')", theScreenShowing() !== "chooserScreen") + "</div>";
+        html += "<div class=\"edRow edSizes\"><label>Placed</label>" + edB("Together", "edPlaceTheScreensApart(false)", !design.onAGame)
+            + edB("Each its own way", "edPlaceTheScreensApart(true)", !!design.onAGame) + "</div>";
+        html += "<div class=\"edNote\">" + (!design.onAGame
+            ? "The main menu and a game's screen share their places: a part moved on one moves on the other."
+            : "The panel, the heading, the list and its bar, the buttons under it, the small buttons and the disc's message are moved here for "
+                + (theScreenShowing() === "chooserScreen" ? "the main menu only." : "the games' screens only.")
+                + " The border, the pictures and how the buttons look are the same on both. Together again keeps the places of the screen in sight.") + "</div>";
     }
 
     sizes = arranging.sizes;
@@ -310,7 +317,7 @@ function edDrawTools() {
 
             // A game's screen may have the list somewhere else, and another
             // size: offered there, where it is seen.
-            if (edTheListIsAGames()) {
+            if (edTheListIsAGames() && !design.onAGame) {
                 html += "<div class=\"edRow\">" + (design.listOfAGame
                     ? edB("The same place as on the main menu", "edListOfAGameOnItsOwn(false)")
                     : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
@@ -322,6 +329,7 @@ function edDrawTools() {
                     ? (edTheListIsAGames()
                         ? "and on a game's screen it has a place of its own. What is changed here leaves the main menu's list where it is."
                         : "and a game's screen has a place of its own for it: look at A game's screen to change that one.")
+                    : design.onAGame ? "on this screen only."
                     : "in the one box on the main menu and on a game's screen.")
                 + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
         } else {

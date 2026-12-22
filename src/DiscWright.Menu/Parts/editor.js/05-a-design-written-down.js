@@ -73,8 +73,8 @@ function written(value, indent) {
 // What came after 2.1.0: the disc's message with a place of its own, the
 // list's own place on a game's screen, the list's bar as a part, a picture
 // turned, flipped, see-through or hanging off the menu's edge. What came
-// after 2.2.0, which reads 2: a window's corners cut round, the screens
-// faded, the buttons' letters, ring and push, and a picture on top or kept
+// after 2.2.0, which reads 2: the games' screens placed on their own, a
+// window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
 // to a screen. Not the install bar's look: an older menu has no bar to wear it.
 var THE_NEWEST_FORMAT = 3;
 
@@ -88,7 +88,7 @@ function aDesignHoldsWhatCameAfter220(says) {
         }
     }
 
-    return says.rounded > 0 || says.fade === true
+    return says.rounded > 0 || says.fade === true || !!says.onAGame
         || buttons.pushed === true || !!buttons.words || !!buttons.lit || buttons.litWidth > 1;
 }
 
@@ -121,7 +121,7 @@ function theFormatADesignNeeds(says) {
 // the menu comes is not written, so a menu nobody touched is a file that
 // says nothing and a disc drawn as it always was.
 function theDesignWritten(design) {
-    var kept = { format: 1 }, tidy = design || {};
+    var kept = { format: 1 }, tidy = theDesignInItsOwnOrder(design || {});
 
     if (tidy.border) { kept.border = tidy.border; }
     if (tidy.shaped === true) { kept.shaped = true; }
@@ -145,6 +145,7 @@ function theDesignWritten(design) {
     if (tidy.list) { kept.list = tidy.list; }
     if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
     if (tidy.bar) { kept.bar = tidy.bar; }
+    if (theScreensArePlacedApart(tidy)) { kept.onAGame = thePlacesAsAFileHoldsThem(tidy.onAGame); }
     if (tidy.progress) { kept.progress = tidy.progress; }
 
     // Beside the design rather than part of it: the app hands it to the
@@ -155,6 +156,23 @@ function theDesignWritten(design) {
     kept.format = theFormatADesignNeeds(kept);
 
     return written(kept, "");
+}
+
+// The games' screens' own places as a file holds them: only what is there.
+function thePlacesAsAFileHoldsThem(places) {
+    var kept = {}, at, name;
+
+    for (at = 0; at < PLACES_OF_A_SCREEN.length; at++) {
+        name = PLACES_OF_A_SCREEN[at];
+
+        if (places[name] && !(name === "headingAlign" && places[name] === "left")) {
+            kept[name] = places[name];
+        }
+    }
+
+    if (places.icons) { kept.icons = places.icons; }
+
+    return kept;
 }
 
 // The small buttons as a file holds them: only the ones that say something,

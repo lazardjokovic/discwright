@@ -527,20 +527,7 @@ public static class MenuWriter
         // What a picture wears besides its place only when it wears it, as
         // the design's own file has it: a disc nobody turned a picture on
         // is written as it always was.
-        parts.Add(("pictures", JScript.ArrayOf(design.PicturesOrNone.Select(picture => JScript.Fields(
-        [
-            ("file", JScript.Literal(picture.File)),
-            ("left", JScript.Number(picture.Left)),
-            ("top", JScript.Number(picture.Top)),
-            ("width", JScript.Number(picture.Width)),
-            ("height", JScript.Number(picture.Height)),
-            .. picture.Opacity != 100 ? [("opacity", JScript.Number(picture.Opacity))] : Array.Empty<(string, string)>(),
-            .. picture.Turned != 0 ? [("turned", JScript.Number(picture.Turned))] : Array.Empty<(string, string)>(),
-            .. picture.FlipAcross ? [("flipAcross", "true")] : Array.Empty<(string, string)>(),
-            .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
-            .. picture.OnTop ? [("onTop", "true")] : Array.Empty<(string, string)>(),
-            .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
-        ])))));
+        parts.Add(("pictures", ThePictures(design)));
 
         if (design.Icons is DesignIcons icons)
         {
@@ -630,8 +617,30 @@ public static class MenuWriter
             ])));
         }
 
+        if (design.OnAGame is MenuDesign onAGame)
+        {
+            parts.Add(("onAGame", TheDesign(onAGame)));
+        }
+
         return JScript.Fields([.. parts]);
     }
+
+    /// <summary>The pictures placed about the menu, as the page carries them.</summary>
+    private static string ThePictures(MenuDesign design) =>
+        JScript.ArrayOf(design.PicturesOrNone.Select(picture => JScript.Fields(
+        [
+            ("file", JScript.Literal(picture.File)),
+            ("left", JScript.Number(picture.Left)),
+            ("top", JScript.Number(picture.Top)),
+            ("width", JScript.Number(picture.Width)),
+            ("height", JScript.Number(picture.Height)),
+            .. picture.Opacity != 100 ? [("opacity", JScript.Number(picture.Opacity))] : Array.Empty<(string, string)>(),
+            .. picture.Turned != 0 ? [("turned", JScript.Number(picture.Turned))] : Array.Empty<(string, string)>(),
+            .. picture.FlipAcross ? [("flipAcross", "true")] : Array.Empty<(string, string)>(),
+            .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
+            .. picture.OnTop ? [("onTop", "true")] : Array.Empty<(string, string)>(),
+            .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
+        ])));
 
     /// <summary>One small button as the page carries it: a place only when it has one of its own.</summary>
     private static string AnIcon(DesignIcon icon)

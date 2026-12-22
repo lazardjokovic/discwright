@@ -41,6 +41,10 @@ function theDesign() {
         DISC.design = {};
     }
 
+    // The places of the screen in sight in front, whatever brought the
+    // design here: Undo and a template bring one as a file has it.
+    putThePlacesInFront(DISC.design, picturesAreOn === "games");
+
     // Where the line rests is said in a word from the first, as the design
     // came: unsaid, it would go by whether anything else is arranged, and
     // the first picture dropped on a menu as it comes would send the line

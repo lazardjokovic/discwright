@@ -188,22 +188,34 @@ public sealed class KeepingALook : INotifyPropertyChanged
         {
             Border = theirs.Border,
             Shaped = theirs.Shaped,
-            Corner = theirs.Corner,
+            Corner = RoomInTheBorder(mine, theirs).Corner,
             WindowButtons = theirs.WindowButtons,
-            Panel = mine.Panel ?? (theirs.Panel is DesignPanel placed
-                ? new DesignPanel(placed.Left, placed.Top, placed.Width, placed.Height)
-                : null),
+            Panel = RoomInTheBorder(mine, theirs).Panel,
 
             // And with the panel, where the disc's message goes: the panel
             // the border leaves room for is too short to hold it under a
             // game with an update, a manual and extras. See the looks' own
             // test. Not when somebody placed either, or said it stays under
             // the buttons: then it is theirs.
-            Line = mine.Line ?? (mine.Panel is null && mine.LineIn != MenuDesign.LineUnderTheButtons ? theirs.Line : null),
+            Line = RoomInTheBorder(mine, theirs).Line,
+
+            // The games' screens too, when they are placed on their own.
+            OnAGame = mine.OnAGame is MenuDesign games ? RoomInTheBorder(games, theirs) : null,
         });
 
         WhatHappened = "Wearing the border of " + called + ". The rest of the menu is as it was.";
     }
+
+    // A screen's small buttons moved into the room a border leaves, and its
+    // panel and message too where nobody placed them.
+    private static MenuDesign RoomInTheBorder(MenuDesign mine, MenuDesign theirs) => mine with
+    {
+        Corner = theirs.Corner,
+        Panel = mine.Panel ?? (theirs.Panel is DesignPanel placed
+            ? new DesignPanel(placed.Left, placed.Top, placed.Width, placed.Height)
+            : null),
+        Line = mine.Line ?? (mine.Panel is null && mine.LineIn != MenuDesign.LineUnderTheButtons ? theirs.Line : null),
+    };
 
     // The look a file holds, unpacked, or nothing with the reason said.
     private AKeptLook? Opened(string file)

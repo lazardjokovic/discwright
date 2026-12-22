@@ -81,6 +81,7 @@ function wearTheDesign() {
     var heldOnTop = document.getElementById("picturesOnTop") || held;
     var drawn = [];
     var rules = document.getElementById("designRules");
+    var under = document.getElementById("underAll");
     var sits, at, picture, shown;
 
     if (PANEL_AS_IT_COMES === null) {
@@ -94,6 +95,17 @@ function wearTheDesign() {
     DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
     sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);
     DESIGN = withTheLineInItsCorner(DESIGN, sits, !(DESIGN && DESIGN.corner) && cornerIsAtTheBottom(DISC.look));
+
+    // A menu nobody arranged has its line put in the corner by the page
+    // itself, on the element, which wins over any rule: once the menu is
+    // arranged the line is the design's, and stayed as far from the panel
+    // as it began, off the menu when the panel was put on the left.
+    if (DESIGN && under && under.className === "inItsCorner") {
+        under.className = "";
+        under.style.left = "";
+        under.style.top = "";
+        under.style.width = "";
+    }
 
     panel.style.right = "auto";
     panel.style.left = sits.left + "px";
@@ -427,6 +439,12 @@ function thePicturesAreOn(on) {
         if (picture) {
             picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? "" : "none";
         }
+    }
+
+    // And everything else, when the two screens have places of their own.
+    // Before the screen is filled, so its names are cut to its own buttons.
+    if (typeof DISC !== "undefined" && putThePlacesInFront(DISC.design, picturesAreOn === "games")) {
+        wearTheDesign();
     }
 }
 

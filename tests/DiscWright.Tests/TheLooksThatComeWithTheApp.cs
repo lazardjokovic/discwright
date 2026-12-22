@@ -237,6 +237,26 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     }
 
     [Fact]
+    public void Only_its_border_makes_room_on_the_games_screens_too_when_they_are_placed_apart()
+    {
+        // The main menu's panel was placed and stays. The games' screens
+        // were placed apart and their panel left as it comes, which would
+        // run under the border.
+        MakeADisc screen = TheScreen();
+        DesignPanel mine = new(20, 30, 300, 400);
+        ALookOnTheScreen.Of(screen).TakeDesign(new MenuDesign(Panel: mine, OnAGame: new MenuDesign(LineIn: MenuDesign.LineInItsCorner)));
+
+        KeepingALook keeping = new(new LooksThatHold(TheirLook), _folder, ALookOnTheScreen.Of(screen));
+        keeping.UseOneThatComesWithIt(@"C:\looks\that come with it\Ember.dwlook", "Ember", onlyItsBorder: true);
+
+        Assert.Equal(mine, screen.Options.Design!.Panel);
+        Assert.Null(screen.Options.Design.Line);
+        Assert.Equal(new DesignPanel(478, 58, 250, 390), screen.Options.Design.OnAGame!.Panel);
+        Assert.Equal(new DesignLine(40, 372, 400), screen.Options.Design.OnAGame.Line);
+        Assert.Equal(new DesignCorner(34, 26), screen.Options.Design.OnAGame.Corner);
+    }
+
+    [Fact]
     public void Only_its_border_leaves_the_message_where_somebody_put_it()
     {
         MakeADisc screen = TheScreen();
