@@ -42,6 +42,32 @@ function howBigTheMenuIsDrawn(roomWide, roomHigh, menuWide, menuHigh) {
     return size;
 }
 
+// Whether something else made the window another size from the one the
+// page asked for: inside, it is more than a rounded pixel or two from it.
+// Nobody can, since a menu's window has a thin border and no maximise
+// button, so it is Windows: the screen's scaling or its size changed with
+// the menu open. A window with nothing inside, minimised, is left alone.
+//
+// xniwo, discwright#98, 20 December 2026: "If I deliberately change display
+// scaling or resolution whilst DW is open I noticed it can breaks it
+// visually with partial content of black areas within a DW window." Seen on
+// the test machine the same day: changed to 150% with a menu open, its
+// window stayed as it was on the screen, but the page measured its inside
+// as 1148 by 740 and drew the menu, still 760 by 480, in one corner of it.
+function theWindowWasMadeAnotherSize(insideWide, insideHigh, askedWide, askedHigh) {
+    return insideWide > 0 && insideHigh > 0 && (Math.abs(insideWide - askedWide) > 2 || Math.abs(insideHigh - askedHigh) > 2);
+}
+
+// The size that fills such a window: the menu, its own 760 by 480, as big
+// as the inside has room for by whichever way it has less, so that the
+// whole menu is in it. Kept between half and four times, whatever was
+// measured.
+function theSizeThatFillsIt(insideWide, insideHigh, menuWide, menuHigh) {
+    var filling = Math.min(insideWide / menuWide, insideHigh / menuHigh);
+
+    return Math.max(0.5, Math.min(4, filling));
+}
+
 // So far on the menu drawn at a size, as so far in the menu's own pixels:
 // what the page reads off the screen, turned back into what it is in.
 function inTheMenusOwnPixels(onTheScreen, size) {

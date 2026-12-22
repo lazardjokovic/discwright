@@ -619,7 +619,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             // TheMenuDrawnForTheScreen): never at the size it was arranged at.
             Assert.Equal(
                 file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);"
-                : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = \"scale(\" + DRAWN_AT + \")\";"
+                : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";"
                 : string.Empty,
                 string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
             Assert.Equal(file == "menu.hta.template" ? 1 : 0, text.Split("scale(").Length - 1);
@@ -656,6 +656,33 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
     // An answer from a folder of its own, for what is asked once for every
     // case of a theory.
+    [Theory]
+    // At 150% on a screen of 1920 by 1152 the desk is 1460 by 840. Windows
+    // left it 1277 by 774 inside, as on the test machine: put back at 150%.
+    [InlineData(1277, 774, 1920, 1152, "1.5")]
+    // The screen became too small for 150%: the biggest that fits.
+    [InlineData(1277, 774, 1366, 728, "1")]
+    // As it was asked for: nothing done.
+    [InlineData(1460, 840, 1920, 1152, "not placed")]
+    public void The_arranging_page_puts_its_desk_back_when_windows_changes_its_window(int insideWide, int insideHigh, int screenWide, int screenHigh, string placed)
+    {
+        Assert.Equal(
+            placed,
+            Ask("(function () { var said = 'not placed'; document = { documentElement: { clientWidth: " + insideWide + ", clientHeight: " + insideHigh + " } };"
+                + " screen = { availWidth: " + screenWide + ", availHeight: " + screenHigh + " }; arranging.size = 1.5;"
+                + " edPlaceTheDesk = function (s) { said = String(s); }; edDrawChosen = function () {}; edDrawTools = function () {};"
+                + " edKeepTheDeskFillingItsWindow(); return said; }())"));
+    }
+
+    [Fact]
+    public void The_arranging_page_looks_once_a_second()
+    {
+        Assert.Contains(
+            "    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n",
+            Editor,
+            StringComparison.Ordinal);
+    }
+
     private static string AskOnce(string expression)
     {
         using TheMenuDrawnBigger once = new();

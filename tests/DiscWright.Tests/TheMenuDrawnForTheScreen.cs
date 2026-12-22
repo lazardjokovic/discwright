@@ -111,12 +111,70 @@ public sealed class TheMenuDrawnForTheScreen : IDisposable
         // Bigger before the window is fitted round it.
         Assert.Contains("    drawTheMenuAtItsSize();\n    fitTheWindow();\n", Page, StringComparison.Ordinal);
         Assert.Contains(
-            "    if (DRAWN_AT !== 1) {\n        stage.style.msTransformOrigin = \"0 0\";\n        stage.style.msTransform = \"scale(\" + DRAWN_AT + \")\";\n    }\n",
+            "    stage.style.msTransformOrigin = \"0 0\";\n    stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";\n",
             Page,
             StringComparison.Ordinal);
 
         // The menu's own height is what it always was, for what is measured in it.
         Assert.Contains("var WINDOW_HIGH_OF_A_MENU = 480;", Page, StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------- the screen changed under it
+
+    [Theory]
+    // xniwo's p.s.: the scaling changed with a menu open. Measured on the
+    // test machine: at 150% the page found 1148 by 740 inside a window that
+    // had asked for 760 by 480.
+    [InlineData(1148, 740, 760, 480, "true")]
+    [InlineData(760, 480, 1148, 740, "true")]
+    // A rounded pixel or two is the window as it was asked for.
+    [InlineData(760, 480, 760, 480, "false")]
+    [InlineData(762, 478, 760, 480, "false")]
+    [InlineData(763, 480, 760, 480, "true")]
+    [InlineData(760, 477, 760, 480, "true")]
+    // Minimised: nothing inside, and nothing to do.
+    [InlineData(0, 0, 760, 480, "false")]
+    public void A_window_made_another_size_under_the_menu_is_noticed(int insideWide, int insideHigh, int askedWide, int askedHigh, string noticed)
+    {
+        Assert.Equal(noticed, Ask($"String(theWindowWasMadeAnotherSize({insideWide}, {insideHigh}, {askedWide}, {askedHigh}))"));
+    }
+
+    [Theory]
+    // Made bigger, the menu is drawn bigger by the way it has less room.
+    [InlineData("1148, 740, 760, 480", "1.511")]
+    // Made the menu's own size again, it is as it was.
+    [InlineData("760, 480, 760, 480", "1.000")]
+    [InlineData("950, 600, 760, 480", "1.250")]
+    // Smaller, smaller.
+    [InlineData("514, 296, 760, 480", "0.617")]
+    // Whatever was measured, never smaller than half nor bigger than four times.
+    [InlineData("100, 100, 760, 480", "0.500")]
+    [InlineData("9000, 9000, 760, 480", "4.000")]
+    public void The_menu_is_drawn_again_to_fill_it(string asked, string size)
+    {
+        Assert.Equal(size, Ask($"theSizeThatFillsIt({asked}).toFixed(3)"));
+    }
+
+    [Fact]
+    public void The_page_looks_once_a_second_and_never_while_it_is_arranged()
+    {
+        Assert.Contains("    if (!ARRANGING) {\n        window.setInterval(keepTheMenuFillingItsWindow, 1000);\n    }\n", Page, StringComparison.Ordinal);
+
+        int from = Page.IndexOf("function keepTheMenuFillingItsWindow() {", StringComparison.Ordinal);
+        string keeping = Page[from..Page.IndexOf("\n}\n", from, StringComparison.Ordinal)];
+
+        Assert.Contains("(typeof WAITING_TO_BE_DRAWN !== \"undefined\" && WAITING_TO_BE_DRAWN)", keeping, StringComparison.Ordinal);
+        Assert.Contains(
+            "    DRAWN_AT = theSizeThatFillsIt(inside.clientWidth, inside.clientHeight, 760, 480);\n"
+            + "    WINDOW_WIDE = inside.clientWidth;\n"
+            + "    WINDOW_HIGH = inside.clientHeight;\n"
+            + "    drawTheMenuAtItsSize();",
+            keeping,
+            StringComparison.Ordinal);
+
+        // Never the window fitted again: that went round in circles.
+        Assert.DoesNotContain("fitTheWindow", keeping, StringComparison.Ordinal);
+        Assert.DoesNotContain("resizeTo", keeping, StringComparison.Ordinal);
     }
 
     private string Ask(string expression)

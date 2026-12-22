@@ -223,6 +223,7 @@ function startArranging() {
     kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
     arranging.messageShown = kept.message;
     edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
+    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);
 
     theDesign();
     wearTheDesign();
@@ -236,6 +237,24 @@ function startArranging() {
     }
 
     edGoWhereThePageWas();
+}
+
+// Once a second: the desk put back as it was, when Windows has made the
+// window another size under it, at the biggest size the screen now has room
+// for if the one it was at no longer fits. Seen on the test machine, 20
+// December 2026: with the scaling changed to 150% and back, the page was
+// left two thirds its size, and the tools beyond the edge of its window.
+function edKeepTheDeskFillingItsWindow() {
+    var desk = theDeskAt(arranging.size), inside = document.documentElement;
+
+    if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
+        return;
+    }
+
+    arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
+    edPlaceTheDesk(Math.min(arranging.size, arranging.sizes[arranging.sizes.length - 1]));
+    edDrawChosen();
+    edDrawTools();
 }
 
 // The menu drawn at this size, the tools and the words moved to make room,
