@@ -4254,7 +4254,11 @@ public sealed class ArrangingTheMenu : IDisposable
         const string Others = "[" + APanel + ", { left: 100, top: 300, width: 50, height: 50 }]";
         const string Box = "{ left: 100, top: 100, width: 370, height: 100 }";
 
-        Assert.Equal("across 100 from 100 to 350 parts 1; across 470 from 60 to 440 parts 0", Lines(Box, Others));
+        // Moved, it is also halfway between the top of the window and the
+        // part under it, 100 each way, and the two gaps are shown.
+        Assert.Equal(
+            "across 100 from 100 to 350 parts 1; across 470 from 60 to 440 parts 0; across 285 from 0 to 100; across 285 from 200 to 300 parts 1",
+            Lines(Box, Others));
         Assert.Equal("across 470 from 60 to 440 parts 0", Lines(Box, Others, "theSidesAHandleMoves('e')"));
         Assert.Equal("across 100 from 100 to 350 parts 1", Lines(Box, Others, "theSidesAHandleMoves('w')"));
         Assert.Equal("", Lines(Box, Others, "theSidesAHandleMoves('n')"));
@@ -4272,7 +4276,132 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal("", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level, "theSidesAHandleMoves('s')"));
         Assert.Equal("", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level, "theSidesAHandleMoves('ne')"));
-        Assert.Equal("down 120 from 100 to 350 parts 0", Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level));
+        // Moved, it is also halfway between the window's left edge and the
+        // other part, 100 each way.
+        Assert.Equal(
+            "down 120 from 100 to 350 parts 0; down 120 from 0 to 100; down 120 from 200 to 300 parts 0",
+            Lines("{ left: 100, top: 100, width: 100, height: 40 }", Level));
+    }
+
+    // ------------------------------------------- halfway between two things
+
+    // Two parts side by side, 200 apart, and a third between them.
+    private const string SideBySide = "[{ left: 100, top: 100, width: 100, height: 50 }, { left: 400, top: 100, width: 100, height: 50 }]";
+
+    [Fact]
+    public void A_part_halfway_between_two_side_by_side_is_shown_both_gaps()
+    {
+        // xniwo, discwright#98, 20 December 2026: "More alignment lines eg
+        // vertical to show when centering between any two horizontal
+        // objects, and horizontal alignment lines for when between vertical
+        // objects."
+        Assert.Equal(
+            "down 120 from 200 to 250 parts 0; down 120 from 350 to 400 parts 1",
+            Lines("{ left: 250, top: 105, width: 100, height: 30 }", SideBySide));
+    }
+
+    [Fact]
+    public void A_part_halfway_between_one_above_and_one_below_is_shown_both_gaps()
+    {
+        Assert.Equal(
+            "across 140 from 100 to 160 parts 0; across 140 from 200 to 260 parts 1",
+            Lines("{ left: 110, top: 160, width: 60, height: 40 }",
+                "[{ left: 100, top: 50, width: 100, height: 50 }, { left: 100, top: 260, width: 100, height: 50 }]"));
+    }
+
+    [Fact]
+    public void Between_a_part_and_the_edge_of_the_window_counts_as_well()
+    {
+        // "This could also apply for an object and the edge of the screen."
+        // The window is 760 across: 60 from the part, 60 from its edge.
+        Assert.Equal(
+            "down 120 from 500 to 560; down 120 from 700 to 760",
+            Lines("{ left: 560, top: 105, width: 140, height: 30 }", "[{ left: 400, top: 100, width: 100, height: 50 }]").Replace(" parts 0", "", StringComparison.Ordinal));
+        Assert.Equal(
+            "down 120 from 500 to 560 parts 0; down 120 from 700 to 760",
+            Lines("{ left: 560, top: 105, width: 140, height: 30 }", "[{ left: 400, top: 100, width: 100, height: 50 }]"));
+    }
+
+    [Theory]
+    [InlineData(250, 400, "down 120 from 200 to 250 parts 0; down 120 from 350 to 400 parts 1")]
+    [InlineData(251, 400, "")]
+    [InlineData(249, 400, "")]
+    [InlineData(250, 401, "down 120 from 200 to 250 parts 0; down 120 from 350 to 401 parts 1")]
+    [InlineData(251, 401, "down 120 from 200 to 251 parts 0; down 120 from 351 to 401 parts 1")]
+    [InlineData(252, 401, "")]
+    public void Halfway_is_exact_and_between_two_pixels_either_of_them_is(int left, int second, string lines)
+    {
+        // With 201 between them, halfway is at 250 and a half, and a part
+        // pulled there lands on a whole pixel, one gap a pixel wider.
+        Assert.Equal(
+            lines,
+            Lines("{ left: " + left + ", top: 105, width: 100, height: 30 }",
+                "[{ left: 100, top: 100, width: 100, height: 50 }, { left: " + second + ", top: 100, width: 100, height: 50 }]"));
+    }
+
+    [Fact]
+    public void Only_what_is_beside_it_counts_not_what_is_above_or_below()
+    {
+        // The two are side by side with each other, but above the part.
+        Assert.Equal("", Lines("{ left: 250, top: 300, width: 100, height: 30 }", SideBySide));
+    }
+
+    [Fact]
+    public void The_nearest_on_each_side_is_the_one_measured()
+    {
+        // A third part nearer on the left: the gaps are 20 and 50, not halfway.
+        Assert.Equal(
+            "",
+            Lines("{ left: 250, top: 105, width: 100, height: 30 }",
+                "[{ left: 100, top: 100, width: 100, height: 50 }, { left: 400, top: 100, width: 100, height: 50 }, { left: 210, top: 110, width: 20, height: 10 }]"));
+    }
+
+    [Theory]
+    [InlineData(-6, 250)]
+    [InlineData(5, 250)]
+    [InlineData(-7, 243)]
+    [InlineData(8, 258)]
+    public void A_part_dragged_near_halfway_is_pulled_there(int dx, int left)
+    {
+        // Moved from 250 by dx, then pulled within six, as the edges are.
+        // The heights keep every edge and middle apart, so nothing else pulls.
+        Assert.Equal(
+            left.ToString(CultureInfo.InvariantCulture),
+            Ask("String(aBoxMoved({ left: 250, top: 105, width: 100, height: 30 }, " + dx + ", 0, true, " + SideBySide + ", 0).left)"));
+    }
+
+    [Fact]
+    public void An_edge_in_reach_pulls_before_halfway_does()
+    {
+        // Moved to 205 its left edge is five from the first part's right
+        // edge, and halfway (250) is out of reach anyway; moved to 246 both
+        // halfway and nothing else: halfway. A part edge at 248 wins over it.
+        Assert.Equal("200", Ask("String(aBoxMoved({ left: 250, top: 105, width: 100, height: 30 }, -45, 0, true, " + SideBySide + ", 0).left)"));
+        Assert.Equal(
+            "248",
+            Ask("String(aBoxMoved({ left: 250, top: 105, width: 100, height: 30 }, -4, 0, true, "
+                + "[{ left: 100, top: 100, width: 100, height: 50 }, { left: 400, top: 100, width: 100, height: 50 }, { left: 248, top: 300, width: 10, height: 10 }], 0).left)"));
+    }
+
+    [Fact]
+    public void Not_pulled_halfway_between_the_windows_own_edges_which_is_its_middle()
+    {
+        Assert.Equal(
+            "{ start: 327, line: null }",
+            Ask("(function (p) { return '{ start: ' + p.start + ', line: ' + p.line + ' }'; }(aSideCentredBetween(327, 100, 100, 30, 760, [], true)))"));
+    }
+
+    [Fact]
+    public void The_words_under_the_menu_say_what_it_is_halfway_between()
+    {
+        Assert.Equal(
+            "the middle of the space between the list and the edge of the window",
+            Ask("edWhatItIsLinedUpWith(whatLinesUp({ left: 560, top: 105, width: 140, height: 30 }, [{ left: 400, top: 100, width: 100, height: 50 }]), "
+                + "[{ name: 'list', box: { left: 400, top: 100, width: 100, height: 50 } }])"));
+        Assert.Equal(
+            "the middle of the space between the heading and the list",
+            Ask("edWhatItIsLinedUpWith(whatLinesUp({ left: 250, top: 105, width: 100, height: 30 }, " + SideBySide + "), "
+                + "[{ name: 'heading', box: {} }, { name: 'list', box: {} }])"));
     }
 
     /// <summary>The page's own drawing of what lines up, run against a page that is two things with a name each.</summary>

@@ -66,6 +66,36 @@ function theLinesShared(found, across, start, size, from, runs, stageSize, stage
     }
 }
 
+// The two gaps of a box halfway between the nearest thing either side of it,
+// each a line from that thing to the box, through the box's middle the
+// other way. Each says it is a gap and which two it is between, by where
+// they are in others, -1 for the stage's edge. A rounded pixel either way
+// counts as halfway, since a box pulled there lands on a whole one.
+function theGapsMatched(found, across, start, size, from, runs, stageSize, others) {
+    var near = theNearestEitherSide(start, size, from, runs, stageSize, others, across);
+    var first = start - near.before.edge, second = near.after.edge - (start + size), middle = from + runs / 2;
+    var between = [near.before.part, near.after.part];
+
+    if ((near.before.part < 0 && near.after.part < 0) || first <= 0 || second <= 0 || Math.abs(first - second) > 1) {
+        return;
+    }
+
+    found.push(aGap(across, middle, near.before.edge, start, near.before.part, between));
+    found.push(aGap(across, middle, start + size, near.after.edge, near.after.part, between));
+}
+
+function aGap(across, middle, from, to, part, between) {
+    var gap = across ? { down: middle } : { across: middle };
+
+    gap.from = from;
+    gap.to = to;
+    gap.stage = false;
+    gap.parts = part < 0 ? [] : [part];
+    gap.gap = true;
+    gap.between = between;
+    return gap;
+}
+
 // Every line a box shares with the stage or with another part, for the page
 // to draw, so that somebody sees what it is lined up with and not only feels
 // the pull: an edge of its own on an edge of theirs, its middle on theirs,
@@ -81,6 +111,9 @@ function theLinesShared(found, across, start, size, from, runs, stageSize, stage
 // sides, when given, is which of the box's edges are asked about: every
 // line of a box that was moved, and only the edges being pulled of one that
 // is stretched, whose other edges have not moved.
+//
+// A box that was moved is also shown halfway between two things, when it
+// is: see theGapsMatched. Those come last, and have gap set.
 function whatLinesUp(box, others, sides) {
     var found = [];
 
@@ -88,6 +121,11 @@ function whatLinesUp(box, others, sides) {
         sides ? [!!sides.left, false, !!sides.right] : [true, true, true]);
     theLinesShared(found, false, box.top, box.height, box.left, box.width, STAGE_HIGH, STAGE_WIDE, others,
         sides ? [!!sides.top, false, !!sides.bottom] : [true, true, true]);
+
+    if (!sides) {
+        theGapsMatched(found, true, box.left, box.width, box.top, box.height, STAGE_WIDE, others);
+        theGapsMatched(found, false, box.top, box.height, box.left, box.width, STAGE_HIGH, others);
+    }
 
     return found;
 }
