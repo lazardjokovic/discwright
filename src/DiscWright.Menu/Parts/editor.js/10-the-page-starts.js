@@ -79,6 +79,8 @@ function startArranging() {
         + "#edChosen.edInTheWay .edHandle { background: #FF5A4A; }"
         + "#edChosen #edHturn, #edChosen.edInTheWay #edHturn { width: 11px; height: 11px; border-radius: 7px; background: #7FD4FF; cursor: crosshair; }"
         + "#edGuides { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
+        + "#edEach { position: absolute; left: 0; top: 0; width: 0; height: 0; }"
+        + ".edEach { position: absolute; border: 1px dotted #FFD24A; outline: 1px solid rgba(0, 0, 0, 0.5); box-sizing: border-box; font-size: 1px; z-index: 58; }"
         // A dark edge either side of each line and round each box: one
         // pixel of the lines' colour alone was lost on a bright picture,
         // and on one with that colour in it could not be seen at all.
@@ -174,7 +176,7 @@ function startArranging() {
     // The one a picture is turned by. A handle like the rest, so a press on
     // it is taken as theirs is, and round and blue so it is not one of them.
     html += "<div class=\"edHandle\" id=\"edHturn\" title=\"Drag to turn the picture. Alt turns it freely.\"></div>";
-    html += "</div><div id=\"edGuides\"></div>";
+    html += "</div><div id=\"edGuides\"></div><div id=\"edEach\"></div>";
     glass.innerHTML = html;
     stage.appendChild(glass);
 

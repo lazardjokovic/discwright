@@ -20,6 +20,7 @@ function edDrawChosen() {
 
     edShowTheLineWhileItIsChosen();
     box = arranging.part ? edBoxOfPart(arranging.part) : null;
+    el("edEach").innerHTML = box ? edOutlined(edEachOf(arranging.part)) : "";
 
     if (!box) {
         chosen.style.display = "none";
@@ -129,6 +130,18 @@ function edDrawLines(lines, others) {
 // lined up with something, and red when it is in the way.
 function edDressChosen() {
     el("edChosen").className = (arranging.linedUp ? "edLinedUp" : "") + (arranging.inTheWay ? (arranging.linedUp ? " " : "") + "edInTheWay" : "");
+}
+
+// A dotted box round each of them, over everything drawn on the menu.
+function edOutlined(boxes) {
+    var html = "", at;
+
+    for (at = 0; at < boxes.length; at++) {
+        html += "<div class=\"edEach\" style=\"left: " + boxes[at].left + "px; top: " + boxes[at].top + "px; width: " + boxes[at].width
+            + "px; height: " + boxes[at].height + "px;\"></div>";
+    }
+
+    return html;
 }
 
 function edALine(left, top, wide, high) {
