@@ -304,6 +304,13 @@ public sealed record DesignPicture(
 /// effect for when you go back and fourth between menu screens ... eg a
 /// simple fade". The page's fade.
 /// </param>
+/// <param name="OnAGame">
+/// Where the parts sit on the games' screens when those are placed apart
+/// from the main menu, or nothing when the two share their places. A design
+/// that holds places and nothing else: see <see cref="OnlyItsPlaces"/>. xniwo,
+/// discwright#98, 20 December 2026: "Making the Main Menu and Game menu
+/// positioning completely independent". The page's onAGame.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -326,7 +333,8 @@ public sealed record MenuDesign(
     string? LineIn = null,
     DesignProgress? Progress = null,
     int Rounded = 0,
-    bool Fade = false)
+    bool Fade = false,
+    MenuDesign? OnAGame = null)
 {
     /// <summary>The roundest the corners are cut, the page's ROUNDED_MOST.</summary>
     public const int RoundedMost = 40;
@@ -388,7 +396,7 @@ public sealed record MenuDesign(
     /// </para>
     /// <para>
     /// What came after 2.2.0, which reads 2 and would drop these without a
-    /// word: the corners cut round, the fade, the buttons' letters, ring
+    /// word: the games' screens placed apart, the corners cut round, the fade, the buttons' letters, ring
     /// and push, and a picture on top or kept to a screen. Not the install
     /// bar's look, which an older menu has no bar to wear. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
@@ -401,7 +409,7 @@ public sealed record MenuDesign(
         : 1;
 
     private bool CameAfter220 =>
-        Rounded > 0 || Fade
+        Rounded > 0 || Fade || OnAGame is not null
             || Buttons is { Pushed: true } or { Words: not null } or { Lit: not null } or { LitWidth: not 1 }
             || (Pictures ?? []).Any(picture => picture.OnTop || picture.ShownOnTidied is not null);
 
@@ -458,6 +466,7 @@ public sealed record MenuDesign(
         && HeadingSize == other.HeadingSize
         && Rounded == other.Rounded
         && Fade == other.Fade
+        && Equals(OnAGame, other.OnAGame)
         && WordsOrNone.Count == other.WordsOrNone.Count
         && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
@@ -655,7 +664,7 @@ public sealed record MenuDesign(
 
             // A game's screen has a box of its own for the list only when
             // the list has one at all: design.js, the same.
-            List is null ? null : TidiedList(ListOfAGame),
+            List is null || OnAGame is not null ? null : TidiedList(ListOfAGame),
             TidiedBar(),
 
             // One of the two words, and only while the message has no place
@@ -665,8 +674,24 @@ public sealed record MenuDesign(
 
             // Square for a window cut to its border, which has its corners from it.
             Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost),
-            Fade);
+            Fade,
+            OnAGame?.OnlyItsPlaces());
     }
+
+    /// <summary>
+    /// The places a screen has of its own, tidied, and nothing else: the
+    /// page's PLACES_OF_A_SCREEN. A message nobody placed is said to be under
+    /// the buttons unless the design says its corner, as the page has it.
+    /// </summary>
+    public MenuDesign OnlyItsPlaces() =>
+        new MenuDesign(
+            Panel: Panel, HeadingAlign: HeadingAlign, Heading: Heading, Actions: Actions, Exit: Exit, List: List,
+            HeadingSize: HeadingSize, Line: Line, Bar: Bar, Corner: Corner,
+
+            // Where each small button sits, and nothing of what it wears. The
+            // window's two are the window's.
+            Icons: Icons?.Each((icon, ofTheWindow) => ofTheWindow || icon.Place is null ? null : new DesignIcon(Place: icon.Place)),
+            LineIn: LineIn == LineInItsCorner ? LineIn : LineUnderTheButtons).Tidied();
 
     /// <summary>The install bar in colours of six figures, no thinner or thicker than may be.</summary>
     private DesignProgress? TidiedProgress() =>
@@ -839,13 +864,11 @@ public sealed record MenuDesign(
     }
 
     /// <summary>The same from a part of a file already read, as a project file holds one.</summary>
-    public static MenuDesign? Read(JsonElement root)
-    {
-        if (root.ValueKind != JsonValueKind.Object)
-        {
-            return null;
-        }
+    public static MenuDesign? Read(JsonElement root) =>
+        root.ValueKind == JsonValueKind.Object ? AsTheFileHasIt(root).Tidied().OrNothingWhenPlain() : null;
 
+    private static MenuDesign AsTheFileHasIt(JsonElement root)
+    {
         DesignPanel? panel = Part(root, "panel") is JsonElement p
             ? new DesignPanel(
                 Whole(p, "left", 0), Whole(p, "top", 0), Whole(p, "width", 240), Whole(p, "height", StageHeight),
@@ -941,7 +964,8 @@ public sealed record MenuDesign(
                     Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
                 : null,
             Whole(root, "rounded", 0),
-            Yes(root, "fade")).Tidied().OrNothingWhenPlain();
+            Yes(root, "fade"),
+            Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null);
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -979,7 +1003,12 @@ public sealed record MenuDesign(
     {
         writing.WriteStartObject();
         writing.WriteNumber("format", TheFormatItNeeds);
+        WritePartsTo(writing);
+        writing.WriteEndObject();
+    }
 
+    private void WritePartsTo(Utf8JsonWriter writing)
+    {
         if (Border is not null)
         {
             writing.WriteString("border", Border);
@@ -1265,7 +1294,12 @@ public sealed record MenuDesign(
             writing.WriteEndObject();
         }
 
-        writing.WriteEndObject();
+        if (OnAGame is not null)
+        {
+            writing.WriteStartObject("onAGame");
+            OnAGame.WritePartsTo(writing);
+            writing.WriteEndObject();
+        }
     }
 
     /// <summary>An alignment as a design's file and a page's style both say it.</summary>

@@ -46,7 +46,7 @@ function aPictureBesideAPart(name) {
 // have to go beside it. Null when that part is as the menu comes: there is
 // nothing to keep. at is which picture, for a picture.
 function aPartToKeep(design, kind, at) {
-    var tidy = theDesignOf({ design: design || {} }, true);
+    var tidy = theDesignOf({ design: theDesignInItsOwnOrder(design || {}) }, true);
     var says = { format: 1, kind: oneWordOf(kind, KINDS_OF_PART) };
     var whole = says.kind === "template";
     var files = [], named = {}, some = false, each, picture;
@@ -143,6 +143,18 @@ function aPartToKeep(design, kind, at) {
     if ((whole || says.kind === "panel") && tidy.bar) {
         says.bar = tidy.bar;
         some = true;
+    }
+
+    // And where all of that is on the games' screens, when it is somewhere else.
+    if ((whole || says.kind === "panel") && tidy.onAGame) {
+        says.onAGame = thePlacesAsAFileHoldsThem(tidy.onAGame);
+        some = true;
+
+        // Where the small buttons sit is their own part's to keep.
+        if (!whole) {
+            delete says.onAGame.corner;
+            delete says.onAGame.icons;
+        }
     }
 
     // The install bar sits over the message, so it goes where that goes.
@@ -271,6 +283,7 @@ function aDesignWithAPart(design, said, folder) {
         given.list = said.list;
         given.listOfAGame = said.listOfAGame;
         given.bar = said.bar;
+        given.onAGame = said.onAGame;
         given.progress = said.progress;
     }
 
@@ -336,13 +349,13 @@ function aDesignWithAPart(design, said, folder) {
     }
 
     clean = theDesignOf({ design: given }, true);
-    now = theDesignOf({ design: design || {} }, true);
+    now = theDesignOf({ design: theDesignInItsOwnOrder(design || {}) }, true);
 
     // What is in clean is only what the file's kind is about: given was
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.bar);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.bar || clean.onAGame);
         now = clean;
     }
 
@@ -362,7 +375,7 @@ function aDesignWithAPart(design, said, folder) {
         took = true;
     }
 
-    if (clean.panel) {
+    if (clean.panel || clean.onAGame) {
         now.panel = clean.panel;
         now.headingAlign = clean.headingAlign;
         now.headingSize = clean.headingSize;
@@ -374,6 +387,15 @@ function aDesignWithAPart(design, said, folder) {
         now.list = clean.list;
         now.listOfAGame = clean.listOfAGame;
         now.bar = clean.bar;
+
+        // The games' screens' small buttons stay where they are, unless the
+        // whole menu came: a panel's file does not say where they sit.
+        if (clean.onAGame && !whole) {
+            clean.onAGame.corner = (now.onAGame || now).corner;
+            clean.onAGame.icons = theIconPlaces((now.onAGame || now).icons);
+        }
+
+        now.onAGame = clean.onAGame;
         now.progress = clean.progress;
         took = true;
     }
@@ -425,6 +447,12 @@ function aDesignWithAPart(design, said, folder) {
 
     // Tidied once more, so a button left saying nothing is dropped.
     now.icons = theIconsOfTheDesign(now.icons, true);
+
+    // A file of where the small buttons sit is for the whole menu.
+    if (kind === "small-buttons" && now.onAGame) {
+        now.onAGame.corner = now.corner;
+        now.onAGame.icons = theIconPlaces(now.icons);
+    }
 
     // A picture is added to the ones there are, never in place of them.
     if (kind === "picture") {

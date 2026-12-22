@@ -180,6 +180,17 @@ function theDesignOf(disc, anywhere) {
         }
     }
 
+    // The games' screens' own places, when they have them. The list's second
+    // box is one of them then, and is not said twice.
+    if (theScreensArePlacedApart(given)) {
+        design.onAGame = thePlacesOnAGame(given.onAGame);
+        delete design.listOfAGame;
+
+        if (given.gameInFront === true) {
+            design.gameInFront = true;
+        }
+    }
+
     design.bar = theBarOf(given.bar);
     design.progress = theInstallBarOf(given.progress);
 
@@ -201,7 +212,7 @@ function aDesignArrangesNothing(design) {
     return !design.border && !design.panel && !design.buttons && !design.corner && !design.windowButtons
         && design.pictures.length === 0 && design.headingAlign === "left" && !(design.headingSize > 0)
         && !design.words && !design.icons && !design.heading && !design.actions && !design.exit && !design.line
-        && !design.list && !design.bar;
+        && !design.list && !design.bar && !design.onAGame;
 }
 
 // A design with its line where it goes: the corner worked out from where

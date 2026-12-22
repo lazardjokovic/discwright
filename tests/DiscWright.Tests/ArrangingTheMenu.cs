@@ -5606,6 +5606,31 @@ public sealed class ArrangingTheMenu : IDisposable
             Rounded: 16,
             Fade: true);
 
+        await TheDiscAgreesWithTheFile(design);
+
+        // And with a second set of places, which leaves the list's second
+        // box out of it.
+        string apart = await TheDiscAgreesWithTheFile(design with
+        {
+            OnAGame = new MenuDesign(
+                Panel: new DesignPanel(400, 10, 310, 420, "#334455", 60),
+                HeadingAlign: DesignAlign.Right,
+                HeadingSize: 22,
+                Heading: new DesignHeading(31, 41, 281),
+                Actions: new DesignActions(31, 381, 261, true),
+                Exit: new DesignExit(31, 431, 201),
+                Line: new DesignLine(331, 441, 301),
+                List: new DesignList(31, 101, 251, 261),
+                Bar: new DesignBar(291, 101, 261, 11, "#111111", "#818181", true),
+                Corner: new DesignCorner(13, 15, true),
+                Icons: new DesignIcons(Check: new DesignIcon(Place: new DesignPlace(61, 62)))),
+        });
+
+        Assert.Contains("onAGame:{panel:{left:400,", apart, StringComparison.Ordinal);
+    }
+
+    private async Task<string> TheDiscAgreesWithTheFile(MenuDesign design)
+    {
         string page = File.ReadAllText(Path.Combine(await ADiscWith(design, noFrame: true), "AUTORUN", "menu.hta"));
         string line = page.Split('\n').Single(each => each.StartsWith("    design: ", StringComparison.Ordinal)).Trim().TrimEnd(',');
         string onTheDisc = line["design: ".Length..];
@@ -5623,6 +5648,8 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("litWidth:3", written, StringComparison.Ordinal);
         Assert.Contains("pushed:true", written, StringComparison.Ordinal);
         Assert.Contains("fade:true", written, StringComparison.Ordinal);
+
+        return written;
     }
 
     // ------------------------------------------ the screens faded, the buttons pushed
@@ -5995,6 +6022,150 @@ public sealed class ArrangingTheMenu : IDisposable
         string disc = await ADiscWith(new MenuDesign(Pictures: [new DesignPicture(picture, 0, 0, 760, 480, ShownOn: "games")]), noFrame: false);
 
         Assert.Contains("file: \"design/1.png\", left: 0, top: 0, width: 760, height: 480, shownOn: \"games\"", File.ReadAllText(Path.Combine(disc, "AUTORUN", "menu.hta")), StringComparison.Ordinal);
+    }
+
+    // ------------------------------------------------- the two screens placed apart
+    // xniwo, discwright#98, 20 December 2026: "Making the Main Menu and Game
+    // menu positioning completely independent".
+
+    private const string TwoPanels = "{ panel: { left: 500, top: 0, width: 250, height: 480 }, onAGame: { panel: { left: 20, top: 30, width: 200, height: 400 }, exit: { left: 9, top: 8, width: 90 } } }";
+
+    [Fact]
+    public void The_screen_in_sight_has_its_own_places_in_front_and_going_back_changes_nothing()
+    {
+        Assert.Equal(
+            "false 500 none | true 20 9 | false | true 500 none | same true",
+            Ask("(function () { var D = " + TwoPanels + ", was = shown(D), out = [], c;"
+                + " function now() { return D.panel.left + ' ' + (D.exit ? D.exit.left : 'none'); }"
+                + " c = putThePlacesInFront(D, false); out.push(c + ' ' + now()); c = putThePlacesInFront(D, true); out.push(c + ' ' + now());"
+                + " out.push(String(putThePlacesInFront(D, true))); c = putThePlacesInFront(D, false); out.push(c + ' ' + now());"
+                + " out.push('same ' + (shown(theDesignOf({ design: D }, true)) === shown(theDesignOf({ design: " + TwoPanels + " }, true)))); return out.join(' | '); }())"));
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{ panel: { left: 500, top: 0, width: 250, height: 480 } }")]
+    [InlineData("{ onAGame: 'yes', panel: { left: 500, top: 0, width: 250, height: 480 } }")]
+    public void A_design_with_one_set_of_places_is_left_alone(string design)
+    {
+        Assert.Equal("false true", Ask("(function () { var D = " + design + ", was = shown(D); return putThePlacesInFront(D, true) + ' ' + (shown(D) === was); }())"));
+    }
+
+    [Fact]
+    public void A_file_has_the_main_menus_places_in_front_whichever_screen_is_in_sight()
+    {
+        Assert.Equal(
+            "true true 20",
+            Ask("(function () { var D = theDesignOf({ design: " + TwoPanels + " }, true), first = theDesignWritten(D), second; putThePlacesInFront(D, true); second = theDesignWritten(D);"
+                + " return (first === second) + ' ' + (first.indexOf('gameInFront') < 0) + ' ' + D.panel.left; }())"));
+    }
+
+    [Fact]
+    public void Going_to_another_screen_draws_the_menu_again_only_when_its_places_are_others()
+    {
+        Assert.Equal(
+            "1 20 | 1 | 2 500 | one set 0",
+            Ask("(function () { var drew = 0, out = []; wearTheDesign = function () { drew++; }; DESIGN = null; DISC = { design: " + TwoPanels + " };"
+                + " thePicturesAreOn('games'); out.push(drew + ' ' + DISC.design.panel.left); thePicturesAreOn('games'); out.push(String(drew));"
+                + " thePicturesAreOn('list'); out.push(drew + ' ' + DISC.design.panel.left);"
+                + " drew = 0; DISC = { design: { panel: { left: 1, top: 1, width: 200, height: 200 } } }; thePicturesAreOn('games'); out.push('one set ' + drew); return out.join(' | '); }())"));
+    }
+
+    [Fact]
+    public void Placed_each_its_own_way_a_part_moved_on_one_screen_stays_on_the_other_and_undo_goes_back()
+    {
+        Assert.Equal(
+            "apart 40 | game 300 | main 40 | game again 310 | undone 300 | main still 40 | together again none",
+            AskOfAMenuStoodInFor(
+                "chooser", 28, "{ panel: { left: 40, top: 0, width: 250, height: 480 }, pictures: [] }",
+                "var out = []; function on(s) { show(s === 'games' ? 'game' : 'chooser'); thePicturesAreOn(s); } function at() { return theDesign().panel.left; }"
+                + " edDrawTools(); pressTheButton('Each its own way'); out.push('apart ' + theDesign().onAGame.panel.left);"
+                + " on('games'); edDo(function (d) { d.panel.left = 300; }); out.push('game ' + at()); on('list'); out.push('main ' + at()); on('games'); edDo(function (d) { d.panel.left = 310; }); out.push('game again ' + at());"
+                + " edUndo(); out.push('undone ' + at()); on('list'); out.push('main still ' + at()); edUndo(); edUndo(); out.push('together again ' + (theDesign().onAGame ? 'still' : 'none')); return out.join(' | ');"));
+    }
+
+    [Theory]
+    [InlineData("games", "300 undefined undefined")]
+    [InlineData("list", "40 undefined undefined")]
+    public void Put_together_again_the_screen_in_sight_is_the_one_kept(string on, string left)
+    {
+        Assert.Equal(
+            left,
+            AskOfAMenuStoodInFor(
+                on == "games" ? "game" : "chooser", 28, "{ panel: { left: 40, top: 0, width: 250, height: 480 }, onAGame: { panel: { left: 300, top: 0, width: 250, height: 480 } }, pictures: [] }",
+                "thePicturesAreOn('" + on + "'); edDrawTools(); pressTheButton('Together'); var d = theDesign(); return [d.panel.left, String(d.onAGame), String(d.gameInFront)].join(' ');"));
+    }
+
+    [Fact]
+    public void The_games_list_that_was_somewhere_else_already_stays_there_when_the_screens_part()
+    {
+        Assert.Equal(
+            "50 200 undefined",
+            Ask("(function () { var D = { list: { left: 50, top: 60, width: 200, height: 100 }, listOfAGame: { left: 200, top: 60, width: 200, height: 100 } }; placeTheScreensApart(D, true);"
+                + " return [D.list.left, D.onAGame.list.left, String(D.listOfAGame)].join(' '); }())"));
+    }
+
+    [Fact]
+    public void A_number_typed_on_a_games_screen_is_that_screens_and_the_other_keeps_its_own()
+    {
+        // Typed, the whole design is tidied and put back, and must still
+        // know which screen's places it has in front.
+        Assert.Equal(
+            "true 77 40 | 40 77",
+            AskOfAMenuStoodInFor(
+                "game", 28, "{ panel: { left: 40, top: 0, width: 250, height: 480 }, onAGame: { panel: { left: 300, top: 0, width: 250, height: 480 } }, pictures: [] }",
+                "var d, out; thePicturesAreOn('games'); arranging.part = 'panel'; things['panel.left'] = { value: '77' }; edTyped('panel.left'); d = theDesign();"
+                + " out = [String(d.gameInFront), d.panel.left, d.onAGame.panel.left].join(' '); show('chooser'); thePicturesAreOn('list'); d = theDesign(); return out + ' | ' + d.panel.left + ' ' + d.onAGame.panel.left;"));
+    }
+
+    [Theory]
+    [InlineData("{}", "panel")]
+    [InlineData("{ lineIn: 'corner' }", "corner")]
+    [InlineData("{ lineIn: 'elsewhere' }", "panel")]
+    public void Where_the_games_screens_line_rests_is_always_said(string places, string lineIn)
+    {
+        Assert.Equal(lineIn, Ask("theDesignOf({ design: { onAGame: " + places + " } }, true).onAGame.lineIn"));
+    }
+
+    [Fact]
+    public void A_small_buttons_place_is_its_screens_and_its_picture_the_whole_menus()
+    {
+        // The window's own cross is the window's, wherever it was put.
+        Assert.Equal(
+            "main s.png 10 row 700 | game s.png row 55 700 | main s.png 10 row 700",
+            Ask("(function () { var D = theDesignOf({ design: { icons: { sound: { picture: 's.png', left: 10, top: 11 }, close: { left: 700, top: 5 } }, onAGame: { icons: { check: { left: 55, top: 56 }, close: { left: 1, top: 1 } } } } }, true), out = [];"
+                + " function now(w) { var i = D.icons; function at(n) { return i[n] && sitsApart(i[n]) ? i[n].left : 'row'; } out.push([w, i.sound.picture.replace(/^.*\\\\/, ''), at('sound'), at('check'), at('close')].join(' ')); }"
+                + " now('main'); putThePlacesInFront(D, true); now('game'); putThePlacesInFront(D, false); now('main'); return out.join(' | '); }())"));
+    }
+
+    [Fact]
+    public void A_line_the_page_put_in_its_corner_is_let_go_of_once_the_menu_is_arranged()
+    {
+        string wears = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        Assert.Contains("if (DESIGN && under && under.className === \"inItsCorner\") {\n        under.className = \"\";\n        under.style.left = \"\";\n        under.style.top = \"\";\n        under.style.width = \"\";", wears, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Two_screens_begin_where_they_are_and_the_one_is_not_the_other()
+    {
+        // The same thing in both would move on both.
+        Assert.Equal(
+            "true false panel",
+            Ask("(function () { var D = { panel: { left: 40, top: 5, width: 250, height: 300 } }; placeTheScreensApart(D, true);"
+                + " return (D.onAGame.panel.left === D.panel.left && D.onAGame.panel.top === D.panel.top) + ' ' + (D.onAGame.panel === D.panel) + ' ' + D.onAGame.lineIn; }())"));
+    }
+
+    [Fact]
+    public void A_disc_of_one_game_offers_no_screens_to_place_apart_and_the_list_offers_no_second_box()
+    {
+        Assert.Equal(
+            "two true | one false | together true | apart false",
+            AskOfAMenuStoodInFor(
+                "game", 28, "{ list: { left: 50, top: 60, width: 200, height: 100 }, pictures: [] }",
+                "var out = []; function offers(w) { return things.edTools.innerHTML.indexOf(w) >= 0; } arranging.part = 'list'; thePicturesAreOn('games');"
+                + " edDrawTools(); out.push('two ' + offers('Each its own way')); DISC.games = [{}]; edDrawTools(); out.push('one ' + offers('Each its own way')); DISC.games = [{}, {}];"
+                + " edDrawTools(); out.push('together ' + offers('A place of its own on a game')); pressTheButton('Each its own way'); edDrawTools(); out.push('apart ' + offers('A place of its own on a game')); return out.join(' | ');"));
     }
 
     /// <summary>What an expression comes to under cscript, with the page's rules and the rules of arranging.</summary>

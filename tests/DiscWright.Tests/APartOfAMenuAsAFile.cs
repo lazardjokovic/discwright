@@ -654,6 +654,7 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 441, width: 60, height: 40 }] }", "2")]
     [InlineData("{ pictures: [{ file: 'a.png', left: 100, top: 100, width: 60, height: 40 }, { file: 'b.png', left: 1, top: 1, width: 9, height: 9, turned: 15 }] }", "2")]
     [InlineData("{ rounded: 12 }", "3")]
+    [InlineData("{ onAGame: { lineIn: 'corner' } }", "3")]
     [InlineData("{ fade: true }", "3")]
     [InlineData("{ progress: { fill: '#112233', track: '#000000', height: 6 } }", "1")]
     [InlineData("{ buttons: { height: 38, words: '', lit: '', litWidth: 1, pushed: false } }", "1")]
@@ -713,6 +714,67 @@ public sealed class APartOfAMenuAsAFile : IDisposable
             "3 #FFB000 #FF3060 3 true",
             Ask("(function () { var K = aPartToKeep({ buttons: { height: 40, words: '#FFB000', lit: '#FF3060', litWidth: 3, pushed: true } }, '" + kind + "', 0), S = whatAFileSays(K.text), B = aDesignWithAPart({}, S, 'E:\\\\p').design.buttons;"
                 + " return [S.format, B.words, B.lit, B.litWidth, B.pushed].join(' '); }())"));
+    }
+
+    [Theory]
+    [InlineData("template", "undefined")]
+    [InlineData("panel", "undefined")]
+    [InlineData("template", "true")]
+    public void The_two_screens_places_go_out_to_a_file_and_come_back_the_main_menus_first(string kind, string gameInFront)
+    {
+        // Kept while a game's screen is in sight or not, a file has the main
+        // menu's in front. Here 500 is the main menu's and 20 the games'.
+        string front = gameInFront == "true" ? "20" : "500", waits = gameInFront == "true" ? "500" : "20";
+
+        Assert.Equal(
+            "file 500 20 undefined | back 500 20 undefined",
+            Ask("(function () { var D = { panel: { left: " + front + ", top: 0, width: 200, height: 400 }, onAGame: { panel: { left: " + waits + ", top: 0, width: 200, height: 400 } }, gameInFront: " + gameInFront + " };"
+                + " var S = whatAFileSays(aPartToKeep(D, '" + kind + "', 0).text), B = aDesignWithAPart({}, S, 'E:\\\\p').design;"
+                + " return 'file ' + [S.panel.left, S.onAGame.panel.left, String(S.gameInFront)].join(' ') + ' | back ' + [B.panel.left, B.onAGame.panel.left, String(B.gameInFront)].join(' '); }())"));
+    }
+
+    [Fact]
+    public void A_panel_kept_from_a_menu_with_one_set_of_places_puts_the_two_screens_together()
+    {
+        Assert.Equal(
+            "40 undefined",
+            Ask("(function () { var S = whatAFileSays(aPartToKeep({ panel: { left: 40, top: 0, width: 200, height: 400 } }, 'panel', 0).text);"
+                + " var B = aDesignWithAPart({ panel: { left: 20, top: 0, width: 200, height: 400 }, onAGame: { panel: { left: 500, top: 0, width: 200, height: 400 } }, gameInFront: true }, S, 'E:\\\\p').design;"
+                + " return B.panel.left + ' ' + String(B.onAGame); }())"));
+    }
+
+    [Theory]
+    [InlineData("panel", "file undefined undefined | 7,8 3,4 on 70 | 1,2 5,6")]
+    [InlineData("template", "file 50 30 | 50,60 30,40 on 70 | none none")]
+    public void A_panels_file_leaves_the_small_buttons_and_a_template_brings_them(string kind, string said)
+    {
+        Assert.Equal(
+            said,
+            Ask("(function () { function P(l) { return { left: l, top: 0, width: 200, height: 400 }; } function c(d) { return d.corner ? d.corner.left + ',' + d.corner.top : 'none'; } function i(d) { return d.icons && d.icons.sound ? d.icons.sound.left + ',' + d.icons.sound.top : 'none'; }"
+                + " var K = { panel: P(500), onAGame: { panel: P(70), corner: { left: 50, top: 60 }, icons: { sound: { left: 30, top: 40 } } } };"
+                + " var N = { panel: P(20), corner: { left: 1, top: 2 }, icons: { sound: { left: 5, top: 6 } }, onAGame: { panel: P(9), corner: { left: 7, top: 8 }, icons: { sound: { left: 3, top: 4 } } } };"
+                + " var S = whatAFileSays(aPartToKeep(K, '" + kind + "', 0).text), B = aDesignWithAPart(N, S, 'E:\\\\p').design;"
+                + " return 'file ' + (S.onAGame.corner ? S.onAGame.corner.left : 'undefined') + ' ' + (S.onAGame.icons ? S.onAGame.icons.sound.left : 'undefined') + ' | ' + c(B.onAGame) + ' ' + i(B.onAGame) + ' on ' + B.onAGame.panel.left + ' | ' + c(B) + ' ' + i(B); }())"));
+    }
+
+    [Fact]
+    public void A_file_of_where_the_small_buttons_sit_puts_them_there_on_both_screens()
+    {
+        Assert.Equal(
+            "90 80 90 80",
+            Ask("(function () { var S = whatAFileSays(aPartToKeep({ corner: { left: 90, top: 10 }, icons: { sound: { left: 80, top: 9 } } }, 'small-buttons', 0).text);"
+                + " var B = aDesignWithAPart({ corner: { left: 1, top: 2 }, onAGame: { corner: { left: 7, top: 8 } } }, S, 'E:\\\\p').design;"
+                + " return [B.corner.left, B.icons.sound.left, B.onAGame.corner.left, B.onAGame.icons.sound.left].join(' '); }())"));
+    }
+
+    [Fact]
+    public void Another_part_leaves_both_screens_places_as_they_were()
+    {
+        Assert.Equal(
+            "500 20 undefined",
+            Ask("(function () { var S = whatAFileSays(aPartToKeep({ buttons: { height: 50 } }, 'buttons', 0).text);"
+                + " var B = aDesignWithAPart({ panel: { left: 20, top: 0, width: 200, height: 400 }, onAGame: { panel: { left: 500, top: 0, width: 200, height: 400 } }, gameInFront: true }, S, 'E:\\\\p').design;"
+                + " return [B.panel.left, B.onAGame.panel.left, String(B.gameInFront)].join(' '); }())"));
     }
 
     [Fact]

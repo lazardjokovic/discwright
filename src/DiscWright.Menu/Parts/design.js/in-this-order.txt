@@ -24,6 +24,10 @@
 # their own, and the styles of whatever sits apart.
 06-what-sits-apart-from-the-panel.js
 
+# The main menu and a game's screen each with places of their own, and which of the
+# two is in front.
+06b-two-screens-placed-apart.js
+
 # Rules: a list's scroll bar wearing the panel's colour, and the other buttons
 # following the colour of the buttons.
 07-the-lists-scrollbars.js

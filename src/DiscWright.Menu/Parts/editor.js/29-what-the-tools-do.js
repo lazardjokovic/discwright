@@ -252,6 +252,12 @@ function edCornerRuns(column) {
     });
 }
 
+// The two screens each placed their own way, or together again as the one
+// in sight has it. See placeTheScreensApart.
+function edPlaceTheScreensApart(apart) {
+    edDo(function (design) { placeTheScreensApart(design, apart); });
+}
+
 function edShow(which) {
     if (which === "chooser") {
         showChooser();
