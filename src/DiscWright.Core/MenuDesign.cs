@@ -311,6 +311,13 @@ public sealed record DesignPicture(
 /// discwright#98, 20 December 2026: "Making the Main Menu and Game menu
 /// positioning completely independent". The page's onAGame.
 /// </param>
+/// <param name="Groups">
+/// The parts somebody grouped, to be chosen and moved as one on the page that
+/// arranges: each group its parts' names with a space between, a picture by
+/// its place among <paramref name="Pictures"/>. Nothing is drawn by it, so a
+/// disc does not carry it. xniwo, discwright#98, 20 December 2026: "Also
+/// consider a manual group-ungroup option". The page's groups.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -334,7 +341,8 @@ public sealed record MenuDesign(
     DesignProgress? Progress = null,
     int Rounded = 0,
     bool Fade = false,
-    MenuDesign? OnAGame = null)
+    MenuDesign? OnAGame = null,
+    IReadOnlyList<string>? Groups = null)
 {
     /// <summary>The roundest the corners are cut, the page's ROUNDED_MOST.</summary>
     public const int RoundedMost = 40;
@@ -398,7 +406,7 @@ public sealed record MenuDesign(
     /// What came after 2.2.0, which reads 2 and would drop these without a
     /// word: the games' screens placed apart, the corners cut round, the fade, the buttons' letters, ring
     /// and push, and a picture on top or kept to a screen. Not the install
-    /// bar's look, which an older menu has no bar to wear. Anything new to a design goes here until the next release,
+    /// bar's look, which an older menu has no bar to wear, nor the groups, which draw nothing. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
@@ -467,6 +475,7 @@ public sealed record MenuDesign(
         && Rounded == other.Rounded
         && Fade == other.Fade
         && Equals(OnAGame, other.OnAGame)
+        && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
         && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
@@ -525,7 +534,8 @@ public sealed record MenuDesign(
     /// <summary>
     /// The design as a disc carries it: every file under the name it has
     /// there, which is a number and the kind of picture it is, and nothing of
-    /// where it came from on somebody's machine.
+    /// where it came from on somebody's machine. Nor of what is grouped,
+    /// which only the page that arranges asks after.
     /// </summary>
     /// <param name="moves">
     /// Whether a picture moves, asked of whoever can read it, which decides
@@ -536,7 +546,7 @@ public sealed record MenuDesign(
     {
         IReadOnlyList<string> files = Files;
 
-        return Naming(file => NameOnTheDisc(files, file, moves));
+        return Naming(file => NameOnTheDisc(files, file, moves)) with { Groups = null };
     }
 
     /// <summary>What one of the design's files is called on a disc, from beside the page.</summary>
@@ -609,12 +619,18 @@ public sealed record MenuDesign(
 
         List<DesignPicture> pictures = [];
 
+        // Which picture each has become, for the groups: one whose file is
+        // not taken moves up all that follow it.
+        List<int> became = [];
+
         foreach (DesignPicture picture in PicturesOrNone)
         {
             if (pictures.Count == MostPictures)
             {
                 break;
             }
+
+            became.Add(AFile(picture.File) is null ? -1 : pictures.Count);
 
             if (AFile(picture.File) is string file)
             {
@@ -675,7 +691,44 @@ public sealed record MenuDesign(
             // Square for a window cut to its border, which has its corners from it.
             Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost),
             Fade,
-            OnAGame?.OnlyItsPlaces());
+            OnAGame?.OnlyItsPlaces(),
+            TidiedGroups(became));
+    }
+
+    // The names of the parts that may be grouped, the pictures aside: the
+    // page's PARTS_THAT_GROUP and its small buttons.
+    private static readonly HashSet<string> ThePartsThatGroup = new(
+        new[] { "panel", "heading", "list", "actions", "exit", "line", "bar", "corner", "windowButtons" }
+            .Concat(new DesignIcons().ByName.Select(each => "icon." + each.Name)),
+        StringComparer.Ordinal);
+
+    /// <summary>Only parts there are, each in one group, and no group of fewer than two: design.js, theGroupsOf.</summary>
+    private string[]? TidiedGroups(List<int> became)
+    {
+        HashSet<string> had = new(StringComparer.Ordinal);
+
+        string[] groups = [.. (Groups ?? [])
+            .Select(group => group.Split(' ').Select(name => APartThatGroups(name, became)).OfType<string>().Where(had.Add).ToArray())
+            .Where(names => names.Length > 1)
+            .Select(names => string.Join(' ', names))];
+
+        return groups.Length == 0 ? null : groups;
+    }
+
+    private static string? APartThatGroups(string name, List<int> became)
+    {
+        const string Picture = "picture";
+
+        if (!name.StartsWith(Picture, StringComparison.Ordinal))
+        {
+            return ThePartsThatGroup.Contains(name) ? name : null;
+        }
+
+        return name.Length <= Picture.Length + 2
+            && int.TryParse(name.AsSpan(Picture.Length), NumberStyles.None, CultureInfo.InvariantCulture, out int at)
+            && at < became.Count && became[at] >= 0
+            ? Picture + became[at].ToString(CultureInfo.InvariantCulture)
+            : null;
     }
 
     /// <summary>
@@ -965,7 +1018,10 @@ public sealed record MenuDesign(
                 : null,
             Whole(root, "rounded", 0),
             Yes(root, "fade"),
-            Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null);
+            Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null,
+            root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
+                ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
+                : null);
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1299,6 +1355,18 @@ public sealed record MenuDesign(
             writing.WriteStartObject("onAGame");
             OnAGame.WritePartsTo(writing);
             writing.WriteEndObject();
+        }
+
+        if (Groups is { Count: > 0 })
+        {
+            writing.WriteStartArray("groups");
+
+            foreach (string group in Groups)
+            {
+                writing.WriteStringValue(group);
+            }
+
+            writing.WriteEndArray();
         }
     }
 

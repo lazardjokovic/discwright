@@ -2,7 +2,7 @@
 // true only while somebody is arranging it: see aFileOfTheDesign.
 function theDesignOf(disc, anywhere) {
     var given = disc ? disc.design : null;
-    var design, panel, buttons, at, picture, box, file, high;
+    var design, panel, buttons, at, picture, box, file, high, became = [], groups;
 
     if (!given || typeof given !== "object") {
         return null;
@@ -173,11 +173,19 @@ function theDesignOf(disc, anywhere) {
         picture = given.pictures[at];
         file = picture ? aFileOfTheDesign(picture.file, anywhere) : "";
         box = file ? aPicturesBox(picture) : null;
+        became[at] = box ? design.pictures.length : -1;
 
         if (box) {
             box.file = file;
             design.pictures.push(box);
         }
+    }
+
+    // Only where somebody grouped some: see theGroupsOf.
+    groups = theGroupsOf(given.groups, became);
+
+    if (groups.length > 0) {
+        design.groups = groups;
     }
 
     // The games' screens' own places, when they have them. The list's second

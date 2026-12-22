@@ -23,24 +23,20 @@ function edChooseThese(names) {
     edChoose("several");
 }
 
-// One more part chosen, or one fewer when it was chosen already. A part that
-// is not moved about, the border or the background, is never one of several.
-function edChooseAsWell(part) {
-    var names = [], had = edTheChosen(), at, out = false;
+// One more part chosen, or one fewer when it was chosen already, and what is
+// grouped with it goes with it: these are the part and its group, the part
+// first. A part that is not moved about, the border or the background, is
+// never one of several.
+function edChooseAsWell(these) {
+    var names = [], had = edTheChosen(), at, out = isAmong(had, these[0]);
 
     for (at = 0; at < had.length; at++) {
-        if (had[at] === part) {
-            out = true;
-        } else if (edMoves(had[at])) {
+        if (!isAmong(these, had[at]) && edMoves(had[at])) {
             names.push(had[at]);
         }
     }
 
-    if (!out) {
-        names.push(part);
-    }
-
-    edChooseThese(names);
+    edChooseThese(out ? names : names.concat(these));
 }
 
 // Whether the key that chooses one more is held.
@@ -48,10 +44,11 @@ function edOneMoreIsHeld() {
     return !!window.event && (!!window.event.ctrlKey || !!window.event.shiftKey);
 }
 
-// A part's row pressed in the tools.
+// A part's row pressed in the tools: that part and not its group, since the
+// row is how one part of a group is come to.
 function edChooseTheRow(part) {
     if (edOneMoreIsHeld() && edMoves(part)) {
-        edChooseAsWell(part);
+        edChooseAsWell([part]);
     } else {
         edChoose(part);
     }
@@ -137,12 +134,12 @@ function edPressedForOneMore(part, at) {
     was = edIsChosen(part);
 
     if (!was) {
-        edChooseAsWell(part);
+        edChooseAsWell(edWithItsGroup(part));
     }
 
     edTakeHoldOf(arranging.part, "", at, false);
     arranging.held.oneMore = true;
-    arranging.held.takesOut = was ? part : "";
+    arranging.held.takesOut = was ? edWithItsGroup(part) : null;
 }
 
 // A box begun on an empty place of the menu, to choose what it takes in.
@@ -159,9 +156,10 @@ function edBeginABox(at, had) {
     el("edGlass").setCapture();
 }
 
-// What a box drawn so far takes in, with what was chosen before it.
+// What a box drawn so far takes in, with what was chosen before it, and
+// with any of a group the rest of it.
 function edWhatABoxTakesIn(held, at) {
-    var there = edWhatElseIsThere(""), names, all = held.had.slice(0), each;
+    var there = edWhatElseIsThere(""), names, all = held.had.slice(0), each, one, its;
 
     if (theDesign().line) {
         there.push({ name: "line", box: edTheLine() });
@@ -170,8 +168,12 @@ function edWhatABoxTakesIn(held, at) {
     names = thoseNotCarried(theDesign(), thoseWhollyInside(there, theBoxBetween(held.x, held.y, at.x, at.y)), edTheListIsAGames());
 
     for (each = 0; each < names.length; each++) {
-        if (!isAmong(all, names[each])) {
-            all.push(names[each]);
+        its = edWithItsGroup(names[each]);
+
+        for (one = 0; one < its.length; one++) {
+            if (!isAmong(all, its[one])) {
+                all.push(its[one]);
+            }
         }
     }
 
@@ -232,7 +234,7 @@ function edTakeOffThePicturesChosen() {
         arranging.part = "";
 
         for (at = 0; at < which.length; at++) {
-            design.pictures.splice(which[at], 1);
+            aPictureTakenOff(design, which[at]);
         }
     });
     edChoose("");
@@ -246,6 +248,7 @@ function edSeveralTools() {
     html += "<div class=\"edNote\">They move together, by the mouse or the arrow keys, and Undo puts them all back. Ctrl or Shift and a click adds a part or takes one out, on the menu or in the list above.</div>";
     html += "<div class=\"edRow\">" + edB("Choose none", "edChoose('')")
         + (pictures > 0 ? edB(pictures === 1 ? "Take off the picture" : "Take off the " + pictures + " pictures", "edTakeOffThePicturesChosen()") : "") + "</div>";
+    html += edGroupRow();
 
     return html;
 }

@@ -214,6 +214,12 @@ function aPartToKeep(design, kind, at) {
         }
     }
 
+    // Which parts are grouped says nothing of the menu by itself, and goes
+    // with the whole of it.
+    if (whole && tidy.groups) {
+        says.groups = tidy.groups;
+    }
+
     says.format = theFormatADesignNeeds(says);
 
     return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
@@ -312,6 +318,7 @@ function aDesignWithAPart(design, said, folder) {
 
     if (whole) {
         given.windowButtons = said.windowButtons;
+        given.groups = said.groups;
     }
 
     // The small buttons, each picture looked for beside the file. Which of

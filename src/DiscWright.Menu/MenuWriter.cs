@@ -622,6 +622,12 @@ public static class MenuWriter
             parts.Add(("onAGame", TheDesign(onAGame)));
         }
 
+        // Only a page that arranges has any: AsADiscCarriesIt leaves them out.
+        if (design.Groups is { Count: > 0 } groups)
+        {
+            parts.Add(("groups", JScript.ArrayOf(groups.Select(JScript.Literal))));
+        }
+
         return JScript.Fields([.. parts]);
     }
 

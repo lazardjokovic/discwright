@@ -76,6 +76,7 @@ function written(value, indent) {
 // after 2.2.0, which reads 2: the games' screens placed on their own, a
 // window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
 // to a screen. Not the install bar's look: an older menu has no bar to wear it.
+// Nor the groups: nothing is drawn by them.
 var THE_NEWEST_FORMAT = 3;
 
 // Whether a design holds something 2.2.0 would drop without a word.
@@ -147,6 +148,7 @@ function theDesignWritten(design) {
     if (tidy.bar) { kept.bar = tidy.bar; }
     if (theScreensArePlacedApart(tidy)) { kept.onAGame = thePlacesAsAFileHoldsThem(tidy.onAGame); }
     if (tidy.progress) { kept.progress = tidy.progress; }
+    if (tidy.groups) { kept.groups = tidy.groups; }
 
     // Beside the design rather than part of it: the app hands it to the
     // background's own framing, the one setting Artwork, music and extras
