@@ -64,6 +64,16 @@ function wearAColour(element, colour, opacity) {
     }
 }
 
+// The colour the heading is drawn in, which a lit button's ring is unless
+// the design gives it one, or nothing when the page cannot say.
+function theHeadingsInk() {
+    try {
+        return String(document.getElementById("discName").currentStyle.color || "");
+    } catch (noHeading) {
+        return "";
+    }
+}
+
 function wearTheDesign() {
     var panel = document.getElementById("panel");
     var border = document.getElementById("border");
@@ -172,7 +182,7 @@ function wearTheDesign() {
 
     try {
         if (rules.styleSheet) {
-            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
                 + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
                 + theRulesTheInstallBarWears(DESIGN);

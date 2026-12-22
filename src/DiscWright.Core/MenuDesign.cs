@@ -32,6 +32,14 @@ public sealed record DesignPanel(
 /// <param name="Picture">A picture stretched to each button, or nothing for a colour and an edge.</param>
 /// <param name="PictureLit">The picture a button wears under the pointer and the keys.</param>
 /// <param name="Edge">The colour of the line round a button, or nothing for no line.</param>
+/// <param name="Words">The colour of the games' words, or nothing for the look's own.</param>
+/// <param name="Lit">The colour of the ring a lit button wears, or nothing for the heading's.</param>
+/// <param name="LitWidth">How thick that ring is, inside the edge, from one pixel to <see cref="DesignButtons.LitWidest"/>.</param>
+/// <remarks>
+/// The last three are xniwo's, discwright#98, 20 December 2026: the games'
+/// words in a colour apart from their box, a colour for the highlighted one,
+/// and how thick its border is.
+/// </remarks>
 public sealed record DesignButtons(
     int Height = 38,
     int Gap = 9,
@@ -40,7 +48,14 @@ public sealed record DesignButtons(
     string? PictureLit = null,
     string Colour = "#122026",
     int Opacity = 22,
-    string? Edge = "#27353b");
+    string? Edge = "#27353b",
+    string? Words = null,
+    string? Lit = null,
+    int LitWidth = 1)
+{
+    /// <summary>The thickest ring a lit button wears, as the page's LIT_WIDEST.</summary>
+    public const int LitWidest = 4;
+}
 
 /// <summary>Where the first of the small buttons was put, and which way the rest run from it.</summary>
 public sealed record DesignCorner(int Left, int Top, bool Column = false);
@@ -518,7 +533,10 @@ public sealed record MenuDesign(
                 AFile(Buttons.Picture) is null ? null : AFile(Buttons.PictureLit),
                 SolidColour.Tidied(Buttons.Colour) ?? "#122026",
                 Math.Clamp(Buttons.Opacity, 0, 100),
-                Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353b");
+                Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353b",
+                SolidColour.Tidied(Buttons.Words),
+                SolidColour.Tidied(Buttons.Lit),
+                Math.Clamp(Buttons.LitWidth, 1, DesignButtons.LitWidest));
 
         List<DesignPicture> pictures = [];
 
@@ -781,7 +799,10 @@ public sealed record MenuDesign(
 
                 // No word about the edge is the edge the buttons come with;
                 // "none", or anything that is not a colour's text, is no edge.
-                !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null)
+                !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null,
+                Text(b, "words"),
+                Text(b, "lit"),
+                Whole(b, "litWidth", 1))
             : null;
 
         DesignCorner? corner = Part(root, "corner") is JsonElement c
@@ -946,6 +967,24 @@ public sealed record MenuDesign(
             writing.WriteString("colour", Buttons.Colour);
             writing.WriteNumber("opacity", Buttons.Opacity);
             writing.WriteString("edge", Buttons.Edge ?? "none");
+
+            // Only when said, so a design that never had them is written as
+            // it always was.
+            if (Buttons.Words is not null)
+            {
+                writing.WriteString("words", Buttons.Words);
+            }
+
+            if (Buttons.Lit is not null)
+            {
+                writing.WriteString("lit", Buttons.Lit);
+            }
+
+            if (Buttons.LitWidth != 1)
+            {
+                writing.WriteNumber("litWidth", Buttons.LitWidth);
+            }
+
             writing.WriteEndObject();
         }
 

@@ -157,7 +157,8 @@ function edIconAsItComes(name) {
 // The buttons' part of a design, made as the menu comes when it has none.
 function edButtonsOf(design) {
     if (!design.buttons) {
-        design.buttons = { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B" };
+        design.buttons = { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B",
+            words: "", lit: "", litWidth: 1 };
     }
 
     return design.buttons;

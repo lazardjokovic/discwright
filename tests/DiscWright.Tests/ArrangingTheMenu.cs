@@ -1460,6 +1460,93 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edShowTheLineWhileItIsChosen();\n    return found;\n}", editor, StringComparison.Ordinal);
     }
 
+    // ------------------------------------------- the games' words and the lit ring
+
+    [Fact]
+    public void The_games_words_and_the_ring_of_a_lit_button_wear_colours_of_their_own()
+    {
+        // xniwo, discwright#98, 20 December 2026: "A game's text colour in the
+        // menu could have a different colour to it's box border", a colour
+        // "for any menu option when highlighted", and its thickness.
+        string rules = Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: { edge: '#123456', words: '#FF8800', lit: '#00FF66', litWidth: 3 } } }, true), '#dfe9ee').replace(/\\n/g, ' | ')");
+
+        Assert.Contains("border: 1px solid #123456;", rules, StringComparison.Ordinal);
+        Assert.Contains(".btn { color: #FF8800; }", rules, StringComparison.Ordinal);
+        Assert.Contains(".btn[data-keys] { border-color: #00FF66; box-shadow: inset 0 0 0 3px #00FF66; }", rules, StringComparison.Ordinal);
+
+        // A button that cannot be pressed is never lit, whatever the ring.
+        Assert.Contains(".btn.dead[data-keys] { border-color: #1A2429; box-shadow: none; }", rules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_thicker_ring_with_no_colour_of_its_own_is_the_headings_colour()
+    {
+        Assert.Contains(
+            ".btn[data-keys] { border-color: #dfe9ee; box-shadow: inset 0 0 0 2px #dfe9ee; }",
+            Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: { litWidth: 2 } } }, true), '#dfe9ee')"),
+            StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("{ }")]
+    [InlineData("{ words: '', lit: '', litWidth: 1 }")]
+    [InlineData("{ words: 'orange', lit: 'bright', litWidth: 0 }")]
+    public void Buttons_that_say_nothing_of_them_are_lit_as_the_menu_comes(string buttons)
+    {
+        string rules = Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: " + buttons + " } }, true), '#dfe9ee')");
+
+        Assert.DoesNotContain("color:", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-keys", rules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_ring_is_kept_between_one_pixel_and_four_and_a_word_that_is_no_colour_is_none()
+    {
+        Assert.Equal(
+            "4 1 1 3 || #ABCDEF",
+            Ask("(function () { function b(x) { return theDesignOf({ design: { buttons: x } }, true).buttons; }"
+                + " return [b({ litWidth: 9 }).litWidth, b({ litWidth: 0 }).litWidth, b({ litWidth: 'x' }).litWidth, b({ litWidth: 3 }).litWidth].join(' ')"
+                + " + ' |' + b({ words: 'red' }).words + '| ' + b({ lit: '#abcdef' }).lit; }())"));
+    }
+
+    [Fact]
+    public void A_button_wearing_a_picture_is_lit_by_its_lit_picture_and_nothing_else()
+    {
+        string rules = Ask("theRulesTheButtonsWear(theDesignOf({ design: { buttons: { picture: 'b.png', words: '#FF8800', lit: '#00FF66', litWidth: 3 } } }, true), '#dfe9ee')");
+
+        Assert.DoesNotContain("#00FF66", rules, StringComparison.Ordinal);
+        Assert.DoesNotContain("#FF8800", rules, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_page_sets_the_words_the_ring_and_the_edge_and_takes_them_back()
+    {
+        Assert.Equal(
+            "#FF8800 #00FF66 #123456 2 |  | #FF8800 3 4 | #ABCDEF",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var b, said = []; edKeepTheDesk = function () {};"
+                + " edColour('buttons.words', '#FF8800'); edColour('buttons.lit', '#00FF66'); edColour('buttons.edge', '#123456'); edStep('buttons.litWidth', 1);"
+                + " b = theDesign().buttons; said.push([b.words, b.lit, b.edge, b.litWidth].join(' '));"
+                + " edDo(function (d) { edButtonsOf(d).lit = ''; }); said.push(theDesign().buttons.lit);"
+                + " edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1);"
+                + " said.push(theDesign().buttons.words + ' 3 ' + theDesign().buttons.litWidth);"
+                + " el = function () { return { value: '#abcdef' }; }; edTyped('buttons.words'); said.push(theDesign().buttons.words);"
+                + " return said.join(' | ');"));
+    }
+
+    [Fact]
+    public void The_tools_offer_the_words_and_the_ring_only_for_buttons_without_a_picture()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        int from = editor.IndexOf("            html += edStepRow(\"How solid\", \"buttons.opacity\"", StringComparison.Ordinal);
+        string tools = editor[from..editor.IndexOf("\n        }\n", from, StringComparison.Ordinal)];
+
+        Assert.Contains("html += edColourRow(\"Its colour\", \"buttons.edge\", buttons.edge);", tools, StringComparison.Ordinal);
+        Assert.Contains("html += edTheButtonsWordsAndRing(buttons);", tools, StringComparison.Ordinal);
+        Assert.Contains("html += edColourRow(\"Letters\", \"buttons.words\", buttons.words || \"\");", editor, StringComparison.Ordinal);
+        Assert.Contains("html += edColourRow(\"Lit ring\", \"buttons.lit\", buttons.lit || \"\");", editor, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_colour_goes_to_windows_box_as_blue_green_red_and_comes_back_as_red_green_blue()
     {

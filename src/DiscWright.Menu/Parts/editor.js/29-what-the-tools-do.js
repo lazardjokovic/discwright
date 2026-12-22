@@ -12,7 +12,7 @@ function aNumberTyped(text, asItWas) {
 }
 
 function edTyped(id) {
-    var value = el(id).value, parts = id.split("."), at;
+    var value = el(id).value, parts = id.split("."), at, which;
 
     edDo(function (design) {
         var box;
@@ -29,7 +29,10 @@ function edTyped(id) {
             at = Number(arranging.part.substring(7));
             design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
         } else if (parts[0] === "buttons") {
-            edButtonsOf(design).colour = aColourOrNothing(value) || edButtonsOf(design).colour;
+            // The words and the ring may be emptied, which is as the look has them.
+            box = edButtonsOf(design);
+            which = parts[1] === "edge" || parts[1] === "words" || parts[1] === "lit" ? parts[1] : "colour";
+            box[which] = aColourOrNothing(value) || (which === "words" || which === "lit" ? "" : box[which]);
         } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list" || parts[0] === "listOfAGame") && design[parts[0]]) {
             design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
         } else if (parts[0] === "bar" && design.bar) {
@@ -89,6 +92,8 @@ function edColour(id, colour) {
             edBarOf(design)[id.substring(4)] = colour;
         } else if (id === "progress.fill" || id === "progress.track") {
             edInstallBarOf(design)[id.substring(9)] = colour;
+        } else if (id === "buttons.edge" || id === "buttons.words" || id === "buttons.lit") {
+            edButtonsOf(design)[id.substring(8)] = colour;
         } else {
             edButtonsOf(design).colour = colour;
         }
