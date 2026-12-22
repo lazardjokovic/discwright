@@ -189,6 +189,7 @@ function edShutWhatWasTried() {
 // hands back knows whether the menu is still open and can close it.
 function edTryIt() {
     edSave();
+    edSaveWhatIsTried();
     edShutWhatWasTried();
 
     try {
@@ -196,5 +197,63 @@ function edTryIt() {
     } catch (cannotOpen) {
         alert("The menu would not open: " + cannotOpen.message);
     }
+}
+
+// What the menu Try it opens wears: the design just saved, with every
+// picture from a drive named as the copy DiscWright wrote of it. That menu
+// is drawn by the same old engine as this page, so it is never handed a
+// picture as it was given either: see pictures, checked first. A WebP
+// comes to it as the GIF or the PNG it was written as, which is all that
+// engine can draw. Found on the test machine, 22 December 2026, adding a
+// WebP: Try it showed every picture straight from where it was, and could
+// show no WebP at all.
+function edSaveWhatIsTried() {
+    try {
+        var files = new ActiveXObject("Scripting.FileSystemObject");
+        var writing = files.CreateTextFile(onTheDisc(theDisc(), "AUTORUN/" + THE_DESIGN_TRIED), true, true);
+
+        writing.Write(theDesignWritten(edWithTheCheckedCopies(theDesign(), "")));
+        writing.Close();
+    } catch (cannotSave) {
+        // Then the menu wears the design it was written with.
+    }
+}
+
+// The names of what in a design is a file: the border, what the buttons
+// and the small buttons wear, and each picture placed.
+var ED_FILES_OF_A_DESIGN = { border: true, picture: true, pictureLit: true, pictureOff: true, file: true };
+
+// A design, or any piece of one, with each file from a drive named as its
+// checked copy, or nothing while there is none.
+function edWithTheCheckedCopies(value, key) {
+    var copy, at;
+
+    if (typeof value === "string") {
+        return ED_FILES_OF_A_DESIGN[key] === true && isNamedFromADrive(value) ? theCheckedCopyOf(value) : value;
+    }
+
+    if (value instanceof Array) {
+        copy = [];
+
+        for (at = 0; at < value.length; at++) {
+            copy.push(edWithTheCheckedCopies(value[at], key));
+        }
+
+        return copy;
+    }
+
+    if (value && typeof value === "object") {
+        copy = {};
+
+        for (at in value) {
+            if (value.hasOwnProperty(at)) {
+                copy[at] = edWithTheCheckedCopies(value[at], at);
+            }
+        }
+
+        return copy;
+    }
+
+    return value;
 }
 

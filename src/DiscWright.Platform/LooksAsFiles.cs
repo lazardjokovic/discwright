@@ -71,7 +71,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
 
                         string carried = Path.Combine(scratch, inside);
 
-                        if (IsAFont(inside) || (IsTheBackground(inside) && pictures.MotionOf(from) is not null))
+                        if (IsAFont(inside) || (MayMove(inside, IsTheBackground(inside)) && pictures.MotionOf(from) is not null))
                         {
                             File.Copy(from, carried);
                         }
@@ -175,7 +175,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
                     return Refused(into, new Refusal("Part of that look is not what it says", entry.Name + " is bigger inside than it says it is."));
                 }
 
-                if (IsAFont(path) || (path == look.Background && pictures.MotionOf(unpacked) is not null))
+                if (IsAFont(path) || (MayMove(path, path == look.Background) && pictures.MotionOf(unpacked) is not null))
                 {
                     File.Move(unpacked, path);
                 }
@@ -239,6 +239,21 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
 
     private static bool IsTheBackground(string inside) =>
         inside.StartsWith("background.", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Whether a file of a look is carried as it is when it moves, rather
+    /// than written again, which keeps only its first picture: the
+    /// background, and any WebP of the menu's design. Each is written again
+    /// before any engine shows it, a background as the disc is made and a
+    /// design's picture by the page's check and the step that puts it on.
+    /// </summary>
+    /// <remarks>
+    /// A design's animated GIF is written again whole already. Its WebP
+    /// cannot be, since nothing here writes WebP: xniwo, discwright#98,
+    /// 20 December 2026, who asked for WebP in Add a picture.
+    /// </remarks>
+    private static bool MayMove(string file, bool isTheBackground) =>
+        isTheBackground || file.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
 
     private static Outcome<AKeptLook> Refused(string into, Refusal why)
     {

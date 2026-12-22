@@ -444,15 +444,20 @@ public sealed record MenuDesign(
     /// there, which is a number and the kind of picture it is, and nothing of
     /// where it came from on somebody's machine.
     /// </summary>
-    public MenuDesign AsADiscCarriesIt()
+    /// <param name="moves">
+    /// Whether a picture moves, asked of whoever can read it, which decides
+    /// what a WebP becomes: see <see cref="KindOf"/>. Without it every WebP
+    /// is taken to be still.
+    /// </param>
+    public MenuDesign AsADiscCarriesIt(Func<string, bool>? moves = null)
     {
         IReadOnlyList<string> files = Files;
 
-        return Naming(file => NameOnTheDisc(files, file));
+        return Naming(file => NameOnTheDisc(files, file, moves));
     }
 
     /// <summary>What one of the design's files is called on a disc, from beside the page.</summary>
-    public static string NameOnTheDisc(IReadOnlyList<string> files, string file)
+    public static string NameOnTheDisc(IReadOnlyList<string> files, string file, Func<string, bool>? moves = null)
     {
         int at = 0;
 
@@ -461,7 +466,7 @@ public sealed record MenuDesign(
             at++;
         }
 
-        return FolderOnTheDisc + "/" + (at + 1).ToString(CultureInfo.InvariantCulture) + KindOf(file);
+        return FolderOnTheDisc + "/" + (at + 1).ToString(CultureInfo.InvariantCulture) + KindOf(file, moves);
     }
 
     /// <summary>
@@ -469,11 +474,20 @@ public sealed record MenuDesign(
     /// engine draws, and .png for anything else, which then shows as a
     /// picture that is missing rather than as a name nobody chose.
     /// </summary>
-    private static string KindOf(string file)
+    /// <remarks>
+    /// A WebP is the one picture that is something else on purpose, because
+    /// the menu's engine cannot show one at all: a GIF when it moves, so it
+    /// still moves, and a PNG when it is still, so it keeps every colour it
+    /// had. xniwo, discwright#98, 20 December 2026: "Adding 'webp' for 'add
+    /// images'".
+    /// </remarks>
+    private static string KindOf(string file, Func<string, bool>? moves)
     {
         string ending = Path.GetExtension(file).ToLowerInvariant();
 
-        return ending is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" ? ending : ".png";
+        return ending is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" ? ending
+            : ending == ".webp" && moves is not null && moves(file) ? ".gif"
+            : ".png";
     }
 
     /// <summary>

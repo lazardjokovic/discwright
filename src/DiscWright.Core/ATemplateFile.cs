@@ -47,7 +47,7 @@ public static class ATemplateFile
 
     /// <summary>The page's own rule for a picture's name beside a part (aPictureBesideAPart in editor.js), word for word.</summary>
     private static readonly Regex APictureBeside = new(
-        "^[^\\\\/:*?\"<>|'\\r\\n]{1,120}\\.(png|jpe?g|gif|bmp)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        "^[^\\\\/:*?\"<>|'\\r\\n]{1,120}\\.(png|jpe?g|gif|bmp|webp)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     /// <summary>
     /// Whether a name is one a template may give a picture: bare, one of the
@@ -117,7 +117,7 @@ public static class ATemplateFile
             {
                 return new Refusal(
                     "That menu names a file it may not",
-                    "A menu's picture has to be a PNG, a JPEG, a GIF or a BMP beside its file, and it names \""
+                    "A menu's picture has to be a PNG, a JPEG, a GIF, a BMP or a WebP beside its file, and it names \""
                         + name + "\". Nothing was taken from it.");
             }
 

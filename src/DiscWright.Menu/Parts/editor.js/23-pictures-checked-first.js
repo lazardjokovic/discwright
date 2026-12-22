@@ -81,6 +81,21 @@ function edAskForTheCheck(path) {
     return seen;
 }
 
+// The kind of picture a check's answer came as, or "" while there is none:
+// its own, and for a WebP, which this page cannot draw, the GIF or the PNG
+// DiscWright wrote it as.
+function edTheCopyCameAs(files, folder, seen) {
+    var kinds = seen.kind === ".webp" ? [".gif", ".png"] : [seen.kind], at;
+
+    for (at = 0; at < kinds.length; at++) {
+        if (files.FileExists(folder + BACKSLASH + seen.number + kinds[at])) {
+            return kinds[at];
+        }
+    }
+
+    return "";
+}
+
 function edLookForTheChecksSoon() {
     if (!pictureChecks.timer) {
         pictureChecks.timer = window.setTimeout(edLookForTheChecks, 250);
@@ -109,9 +124,9 @@ function edLookForTheChecks() {
 
         seen = pictureChecks.pictures[key];
 
-        if (files.FileExists(folder + BACKSLASH + seen.number + seen.kind)) {
+        if (edTheCopyCameAs(files, folder, seen)) {
             seen.state = "ready";
-            seen.copy = folder + BACKSLASH + seen.number + seen.kind;
+            seen.copy = folder + BACKSLASH + seen.number + edTheCopyCameAs(files, folder, seen);
             arrived = true;
         } else if (files.FileExists(folder + BACKSLASH + seen.number + ".no")) {
             seen.state = "no";
