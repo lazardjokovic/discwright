@@ -243,9 +243,9 @@ function edTakeOffThePicturesChosen() {
 // The tools while several are chosen.
 function edSeveralTools() {
     var pictures = edThePicturesChosen().length;
-    var html = "<h3>" + arranging.several.length + " parts chosen</h3>";
+    var html = "<h3>Together</h3>";
 
-    html += "<div class=\"edNote\">They move together, by the mouse or the arrow keys, and Undo puts them all back. Ctrl or Shift and a click adds a part or takes one out, on the menu or in the list above.</div>";
+    html += "<div class=\"edNote\">They move together, by the mouse or the arrow keys, and Undo puts them all back. Ctrl or Shift and a click adds a part or takes one out, on the menu or in the list of its parts.</div>";
     html += "<div class=\"edRow\">" + edB("Choose none", "edChoose('')")
         + (pictures > 0 ? edB(pictures === 1 ? "Take off the picture" : "Take off the " + pictures + " pictures", "edTakeOffThePicturesChosen()") : "") + "</div>";
     html += edGroupRow();

@@ -314,12 +314,13 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void The_install_bars_tools_are_with_the_messages_and_change_the_design()
     {
-        // Untouched, the tools offer one button and the design says nothing.
+        // Untouched, the design says nothing of it, whatever is looked at.
+        // The first thing changed gives it the rest as it comes.
         Assert.Equal(
-            "undefined | pressed | {fill:#00BEC8,track:#1A2429,height:4,round:false}",
+            "undefined | pressed | {fill:#00BEC8,track:#1A2429,height:4,round:true}",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 "var before, did; edChoose('line'); before = String(theDesign().progress);"
-                + " did = pressTheButton('Colours of its own');"
+                + " did = pressTheButton('Round');"
                 + " return before + ' | ' + did + ' | ' + shown(theDesign().progress);"));
 
         // A swatch, a colour typed, one that is no colour, thicker and thinner, the ends.
@@ -347,17 +348,17 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // Put back, the design says nothing of it again, and what is saved says so too.
         Assert.Equal(
-            "true true pressed null false",
+            "true pressed null no button says The usual bar false",
             AskOfAMenuStoodInFor("chooser", 28, "{ progress: { fill: '#112233', round: true } }",
                 "var had, did; edChoose('line'); had = theDesignWritten(theDesign()).indexOf('\"progress\"') !== -1;"
                 + " did = pressTheButton('The usual bar');"
-                + " return had + ' ' + (theTools().indexOf('Colours of its own') !== -1) + ' ' + did + ' '"
-                + " + String(theDesign().progress) + ' ' + (theDesignWritten(theDesign()).indexOf('progress') !== -1);"));
+                + " return had + ' ' + did + ' ' + String(theDesign().progress) + ' ' + pressTheButton('The usual bar') + ' '"
+                + " + (theDesignWritten(theDesign()).indexOf('progress') !== -1);"));
 
         // The tools are drawn under the message's, whichever way the message rests, and nowhere else.
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("        html += edTheInstallBarsTools(design);\n    } else if (part === \"exit\") {", editor, StringComparison.Ordinal);
+        Assert.Contains("    return html + edTheInstallBarsTools(design);\n}\n\nfunction edExitsOwn(design) {", editor, StringComparison.Ordinal);
         Assert.Equal(2, editor.Split("edTheInstallBarsTools(").Length - 1);
         Assert.Equal(
             "true true false",
@@ -599,12 +600,10 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // Among the parts, with tools of its own, checked with the rest, and lined up with by the others.
         Assert.Contains("edPartRow(\"bar\", \"The list's bar\", design.bar ? \"on its own\" : \"beside the list\")", editor, StringComparison.Ordinal);
-        Assert.Contains("edColourRow(\"The slider\", \"bar.face\", design.bar.face)", editor, StringComparison.Ordinal);
-        Assert.Contains("edColourRow(\"Behind it\", \"bar.track\", design.bar.track)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back beside the list\", \"edDo(function (d) { d.bar = null; })\")", editor, StringComparison.Ordinal);
         Assert.Contains("if (theDesign().bar) {\n        parts.push({ name: \"bar\", box: edTheBar() });\n    }", editor, StringComparison.Ordinal);
         Assert.Contains("if (design.bar) { there(\"bar\", edTheBar()); }", editor, StringComparison.Ordinal);
-        Assert.Contains("} else if (id === \"bar.face\" || id === \"bar.track\") {\n            edBarOf(design)[id.substring(4)] = colour;", editor, StringComparison.Ordinal);
+        Assert.Contains("if (name === \"bar\") { return make ? edBarOf(design) : design.bar || theColoursABarComesIn(design); }", editor, StringComparison.Ordinal);
 
         // And while somebody arranges it is there to be moved, whatever the disc holds.
         Assert.Contains("if (!to && DESIGN && DESIGN.bar && typeof ARRANGING !== \"undefined\" && ARRANGING) {\n        to = { top: 0, height: Math.round(DESIGN.bar.height * 0.4) };", script, StringComparison.Ordinal);
@@ -969,7 +968,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "list | listOfAGame {left:490,top:80,width:200,height:212} | game {left:490,top:200,width:200,height:120} main {left:490,top:80,width:200,height:300} | main {left:100,top:80,width:200,height:300} game {left:490,top:200,width:200,height:120} | null",
             AskOfAMenuStoodInFor("game", 28, One,
-                "var out = [edWhichListIsInSight(theDesign())], d;"
+                "var out = [edWhichListIsInSight(theDesign())], d; arranging.part = 'list';"
                 + " edListOfAGameOnItsOwn(true); d = theDesign(); out.push(edWhichListIsInSight(d) + ' ' + shown(d.listOfAGame));"
                 + " typed('listOfAGame.top', '200'); typed('listOfAGame.height', '120'); d = theDesign(); out.push('game ' + shown(d.listOfAGame) + ' main ' + shown(d.list));"
                 + " showChooser(); typed('list.left', '100'); d = theDesign(); out.push('main ' + shown(d.list) + ' game ' + shown(d.listOfAGame));"
@@ -1588,17 +1587,265 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " return said.join(' | ');"));
     }
 
-    [Fact]
-    public void The_tools_offer_the_words_and_the_ring_only_for_buttons_without_a_picture()
-    {
-        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
-        int from = editor.IndexOf("            html += edStepRow(\"How solid\", \"buttons.opacity\"", StringComparison.Ordinal);
-        string tools = editor[from..editor.IndexOf("\n        }\n", from, StringComparison.Ordinal)];
+    // ------------------------------------------- the rows every part has
 
-        Assert.Contains("html += edColourRow(\"Its colour\", \"buttons.edge\", buttons.edge);", tools, StringComparison.Ordinal);
-        Assert.Contains("html += edTheButtonsWordsAndRing(buttons);", tools, StringComparison.Ordinal);
-        Assert.Contains("html += edColourRow(\"Letters\", \"buttons.words\", buttons.words || \"\");", editor, StringComparison.Ordinal);
-        Assert.Contains("html += edColourRow(\"Lit ring\", \"buttons.lit\", buttons.lit || \"\");", editor, StringComparison.Ordinal);
+    // xniwo, discwright#98, 20 December 2026: buttons that work for any part.
+    // The seven rows are the same for every part, and grey where a part has
+    // no such thing. This is the table the owner said yes to.
+    [Theory]
+    [InlineData("background", "", "")]
+    [InlineData("border", "", "corners [Itself]")]
+    [InlineData("border", "border: 'b.png', shaped: true", "[Itself]")]
+    [InlineData("panel", "", "place wide high Fill solid")]
+    [InlineData("buttons", "", "Fill Edge Letters Ring solid words [Usual Lit]")]
+    [InlineData("buttons", "buttons: { picture: 'b.png' }", "words [Usual Lit]")]
+    [InlineData("list", "", "place wide high")]
+    [InlineData("heading", "", "place wide words")]
+    [InlineData("actions", "", "place wide")]
+    [InlineData("exit", "", "place wide")]
+    [InlineData("line", "", "place wide Bar Behind progress")]
+    [InlineData("bar", "", "place wide high Slider Behind bar")]
+    [InlineData("corner", "", "place")]
+    [InlineData("windowButtons", "", "place")]
+    [InlineData("icon.check", "", "place [Usual Lit]")]
+    [InlineData("icon.sound", "", "place [Usual Lit Off]")]
+    [InlineData("picture0", "", "place wide high solid [Itself]")]
+    [InlineData("picture2", "", "")]
+    // Several: what every one of them has.
+    [InlineData("panel picture0 picture1", "", "place wide high solid")]
+    [InlineData("panel buttons", "", "Fill solid")]
+    [InlineData("panel buttons", "buttons: { picture: 'b.png' }", "")]
+    [InlineData("bar line", "", "place wide Behind ends")]
+    [InlineData("heading buttons", "", "words")]
+    [InlineData("heading exit", "", "place wide")]
+    [InlineData("list corner", "", "place")]
+    [InlineData("icon.sound icon.check", "", "place")]
+    public void Which_part_has_a_use_for_which_row(string parts, string design, string expected)
+    {
+        Assert.Equal(
+            expected,
+            Ask("(function () { var r = theRowsTheyShare('" + parts + "'.split(' '), { pictures: [{}, {}]" + (design.Length > 0 ? ", " + design : "") + " }), out = [], at, words;"
+                + " function said(each) { words = []; for (at = 0; at < each.length; at++) { words.push(each[at].word); } return words.join(' '); }"
+                + " if (r.place) { out.push('place'); } if (r.wide) { out.push('wide'); } if (r.high) { out.push('high'); } if (r.colours.length) { out.push(said(r.colours)); }"
+                + " if (r.solid) { out.push('solid'); } if (r.words) { out.push('words'); } if (r.ends) { out.push(r.ends.indexOf(' ') > 0 ? 'ends' : r.ends); }"
+                + " if (r.pictures.length) { out.push('[' + said(r.pictures) + ']'); } return out.join(' '); }())"));
+    }
+
+    [Fact]
+    public void Every_part_has_the_same_rows_in_the_same_order_and_the_ones_it_has_no_use_for_are_grey()
+    {
+        // The rows, their kind and their buttons are the same for every part,
+        // so nothing moves when another is chosen. What is grey is no button.
+        // The bar is not there on a disc whose list shows everything, until
+        // it is given a place.
+        string said = AskOfAMenuStoodInFor("chooser", 28, "{ corner: { left: 16, top: 16 }, icons: { sound: { left: 60, top: 16 } }, pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120 }] }",
+            "theNextShownButton = function () { return null; }; var out = [], parts = ['background', 'border', 'panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner', 'icon.sound', 'picture0'], at, t, rows, n, row, one;"
+            + " for (at = 0; at < parts.length; at++) { edChoose(parts[at]); t = edTheChosensTools(); rows = t.substring(t.indexOf('<h3>'), t.indexOf('<h3>Only this part')).split('<div class=\"edRow').slice(1, 11); one = [];"
+            + " for (n = 0; n < 9; n++) { row = rows[n]; one.push((/<label>([^<]*)</.exec(row) || ['', '-'])[1] + (row.indexOf(' edNone') === 0 ? ' grey' + (/onclick=\"ed|onchange|<input(?![^>]*disabled)/.test(row) ? ' BUT DOES' : '') : '')); }"
+            + " out.push(parts[at] + ': ' + one.join(', ')); } return out.join('\\n');");
+
+        Assert.Equal(
+            """
+            background: Place grey, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            border: Place grey, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Corners, Picture
+            panel: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
+            buttons: Place grey, Size grey, Colour, , -, How solid, Words, Ends grey, Picture
+            list: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            heading: Place, Size, Colour grey,  grey, - grey, How solid grey, Words, Ends grey, Picture grey
+            actions: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            exit: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            line: Place, Size, Colour, , -, How solid grey, Words grey, Ends, Picture grey
+            bar: Place grey, Size grey, Colour, , -, How solid grey, Words grey, Ends, Picture grey
+            corner: Place, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            icon.sound: Place, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture
+            picture0: Place, Size, Colour grey,  grey, - grey, How solid, Words grey, Ends grey, Picture
+            """.Replace("\r\n", "\n", StringComparison.Ordinal),
+            said.Replace("\r\n", "\n", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    // Sitting with the others, each gets a place of its own by a number
+    // typed, as it does by being dragged. The rest of it is where it was.
+    [InlineData("heading", "left", "40", "heading")]
+    [InlineData("exit", "top", "20", "exit")]
+    [InlineData("actions", "width", "150", "actions")]
+    [InlineData("list", "left", "60", "list")]
+    [InlineData("panel", "width", "240", "panel")]
+    public void A_place_typed_for_a_part_that_sat_with_the_others_gives_it_one_of_its_own(string part, string key, string typed, string kept)
+    {
+        Assert.Equal(
+            "none | " + typed + ", the other as it was: true | none",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var other = '" + (key == "left" ? "top" : "left") + "', was, own, out; edChoose('" + part + "'); was = edWhereItIs('" + part + "')[other]; out = [theDesign()." + kept + " ? 'some' : 'none'];"
+                + " typed('" + part + "." + key + "', '" + typed + "'); own = theDesign()." + kept + "; out.push(own." + key + " + ', the other as it was: ' + (own[other] === was)); edUndo(); out.push(theDesign()." + kept + " ? 'some' : 'none'); return out.join(' | ');"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("wide")]
+    public void No_number_typed_gives_a_part_no_place_of_its_own(string typed)
+    {
+        Assert.Equal("null", AskOfAMenuStoodInFor("chooser", 28, "{}", "edChoose('heading'); typed('heading.left', '" + typed + "'); return String(theDesign().heading || null);"));
+    }
+
+    private const string APanelAndTwoPictures =
+        "{ panel: { left: 500, top: 0, width: 240, height: 480, colour: '#060E11', opacity: 58 }, pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120 }, { file: 'b.png', left: 300, top: 200, width: 100, height: 60, opacity: 40 }] }";
+
+    [Theory]
+    // One press makes the panel and two pictures equally solid: from what the
+    // first of them was. The box is empty while they differ.
+    [InlineData("pressTheButton('+')", "68 68 68")]
+    [InlineData("typed(id, '35')", "35 35 35")]
+    [InlineData("typed(id, '')", "58 undefined 40")]
+    [InlineData("typed(id, 'much')", "58 undefined 40")]
+    public void Several_parts_are_made_equally_solid_at_once(string does, string expected)
+    {
+        Assert.Equal(
+            "[] then " + expected,
+            AskOfAMenuStoodInFor("chooser", 28, APanelAndTwoPictures,
+                "var id = 'panel.opacity picture0.opacity picture1.opacity', was, d; edChooseThese(['panel', 'picture0', 'picture1']); was = '[' + /id=\"panel\\.opacity[^\"]*\" value=\"([^\"]*)\"/.exec(theTools())[1] + ']';"
+                + " " + does + "; d = theDesign(); return was + ' then ' + d.panel.opacity + ' ' + d.pictures[0].opacity + ' ' + d.pictures[1].opacity;"));
+    }
+
+    [Theory]
+    // Moved together by the box around them, and stopped together where the
+    // first of them would be: a picture may hang half off the menu.
+    [InlineData("left", "100", "100,150 180x120 | 330,200 100x60")]
+    [InlineData("top", "0", "70,0 180x120 | 300,50 100x60")]
+    [InlineData("left", "700", "480,150 180x120 | 710,200 100x60")]
+    // A size is the same for each, and the places stay.
+    [InlineData("width", "90", "70,150 90x120 | 300,200 90x60")]
+    [InlineData("height", "50", "70,150 180x50 | 300,200 100x50")]
+    [InlineData("width", "", "70,150 180x120 | 300,200 100x60")]
+    [InlineData("left", "", "70,150 180x120 | 300,200 100x60")]
+    public void A_place_typed_for_several_moves_them_together_and_a_size_is_given_to_each(string key, string typed, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, APanelAndTwoPictures,
+                "var out = [], at, p; node('picture0', null, 80, 170, 180, 120); node('picture1', null, 310, 220, 100, 60); edChooseThese(['picture0', 'picture1']); typed('several." + key + "', '" + typed + "');"
+                + " for (at = 0; at < 2; at++) { p = theDesign().pictures[at]; out.push(p.left + ',' + p.top + ' ' + p.width + 'x' + p.height); } return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void Several_say_the_size_they_share_and_nothing_where_they_differ()
+    {
+        Assert.Equal(
+            "left 70 top 150 wide  high 60",
+            AskOfAMenuStoodInFor("chooser", 28, "{ pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 60 }, { file: 'b.png', left: 300, top: 200, width: 100, height: 60 }] }",
+                "var t; function box(id) { return new RegExp('id=\"several.' + id + '\" value=\"([^\"]*)\"').exec(t)[1]; } node('picture0', null, 80, 170, 180, 60); node('picture1', null, 310, 220, 100, 60); edChooseThese(['picture0', 'picture1']); t = theTools();"
+                + " return 'left ' + box('left') + ' top ' + box('top') + ' wide ' + box('width') + ' high ' + box('height');"));
+    }
+
+    [Fact]
+    public void The_boxes_say_what_the_design_says_and_a_picture_nobody_made_see_through_is_all_solid()
+    {
+        // The menu is drawn again after the tools are, so a place just typed
+        // is read off the design, not off where the part still stands.
+        Assert.Equal(
+            "heading 500 then 40 | picture 100 | three []",
+            AskOfAMenuStoodInFor("chooser", 28, APanelAndTwoPictures,
+                "var out; function box(id) { return new RegExp('id=\"' + id + '\" value=\"([^\"]*)\"').exec(theTools())[1]; } edChoose('heading'); out = 'heading ' + box('heading.left'); typed('heading.left', '40'); out += ' then ' + box('heading.left');"
+                + " edChoose('picture0'); out += ' | picture ' + box('picture0.opacity|picture.opacity'.split('|')[theTools().indexOf('picture0.opacity') < 0 ? 1 : 0]); edChooseThese(['panel', 'picture0', 'picture1']);"
+                + " return out + ' | three [' + box('panel.opacity picture0.opacity picture1.opacity') + ']';"));
+    }
+
+    [Fact]
+    public void The_colour_row_turns_to_each_colour_a_part_has_and_can_leave_one_out()
+    {
+        Assert.Equal(
+            "Fill #122026 | Edge #27353B | #000000 | no line [] | Letters [] #FFFFFF then [] | a panel: Fill #060E11 | the buttons again: Letters",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = []; function now() { return /class=\"edB on\"[^>]*>(Fill|Edge|Letters|Ring)</.exec(theTools())[1]; } function box() { return /<input class=\"c\" id=\"[^\"]*\" value=\"([^\"]*)\"/.exec(theTools())[1]; }"
+                + " edChoose('buttons'); out.push(now() + ' ' + box()); pressTheButton('Edge'); out.push(now() + ' ' + box()); edColour('buttons.edge', '#000000'); out.push(box()); pressTheButton('No line'); out.push('no line [' + theDesign().buttons.edge + ']');"
+                + " pressTheButton('Letters'); typed('buttons.words', '#FFFFFF'); out.push('Letters [] ' + theDesign().buttons.words); typed('buttons.words', ''); out[out.length - 1] += ' then [' + theDesign().buttons.words + ']';"
+                + " edChoose('panel'); out.push('a panel: ' + now() + ' ' + box()); edChoose('buttons'); out.push('the buttons again: ' + now()); return out.join(' | ');"));
+    }
+
+    [Theory]
+    [InlineData("typed(ids, '#112233')", "#112233 #112233")]
+    [InlineData("edColour(ids, '#445566')", "#445566 #445566")]
+    [InlineData("typed(ids, 'red')", "#060E11 #122026")]
+    [InlineData("typed(ids, '')", "#060E11 #122026")]
+    public void A_colour_several_share_is_given_to_each(string does, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var ids = 'panel.colour buttons.colour'; edPanelOf(theDesign()); edButtonsOf(theDesign()); arranging.part = 'panel'; " + does + "; return theDesign().panel.colour + ' ' + theDesign().buttons.colour;"));
+    }
+
+    [Fact]
+    public void Words_and_ends_are_set_for_every_part_they_stand_for()
+    {
+        Assert.Equal(
+            "right right | true true | false false | 12 0 and again 20",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "theNextShownButton = function () { return null; }; var out = [], d; edAlign('heading buttons', 'right'); d = theDesign(); out.push(d.headingAlign + ' ' + d.buttons.align);"
+                + " edMakeRound('bar progress', true); out.push(d.bar.round + ' ' + d.progress.round); edMakeRound('bar progress', false); out.push(d.bar.round + ' ' + d.progress.round);"
+                + " edMakeRound('corners', true); out.push(d.rounded); edMakeRound('corners', false); out[3] += ' ' + d.rounded; d.rounded = 20; edMakeRound('corners', true); out[3] += ' and again ' + d.rounded; return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void A_step_starts_from_what_is_shown_where_nobody_has_changed_it()
+    {
+        Assert.Equal(
+            "solid 90 | two bigger: true",
+            AskOfAMenuStoodInFor("chooser", 28, APanelAndTwoPictures,
+                "var out; edDrawTheOutside = edDrawTheGrid = function () {}; edChoose('picture0'); edStep('picture.opacity', -10); out = 'solid ' + theDesign().pictures[0].opacity;"
+                + " edChoose('icon.sound'); edIconOf(theDesign(), 'sound').picture = 'a.png'; edStep('icon.size', 2); return out + ' | two bigger: ' + (theDesign().icons.sound.size === howBigAnIconComes(false) + 2);"));
+    }
+
+    [Theory]
+    // The one they share is lit, and none is where they differ.
+    [InlineData("edTheWordsRow(d, 'heading buttons')", "d.headingAlign = 'left';", "Left")]
+    [InlineData("edTheWordsRow(d, 'heading buttons')", "d.headingAlign = 'right';", "")]
+    [InlineData("edTheEndsRow(d, 'bar progress')", "", "Square")]
+    [InlineData("edTheEndsRow(d, 'bar progress')", "edBarOf(d).round = true;", "")]
+    [InlineData("edTheEndsRow(d, 'bar progress')", "edBarOf(d).round = edInstallBarOf(d).round = true;", "Round")]
+    public void A_row_several_share_lights_what_they_agree_on(string row, string first, string lit)
+    {
+        Assert.Equal(
+            "[" + lit + "]",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "theNextShownButton = function () { return null; }; var d = theDesign(), found; " + first + " found = /class=\"edB on\"[^>]*>([^<]*)</.exec(" + row + "); return '[' + (found ? found[1] : '') + ']';"));
+    }
+
+    [Fact]
+    public void The_picture_row_dresses_the_buttons_and_the_small_buttons_and_takes_it_off_again()
+    {
+        // The lit one is only ever seen in place of the usual one, so it is
+        // not offered before it, and goes with it.
+        Assert.Equal(
+            "lit first: not offered | p.png l.png, says l.png | p.png [] | [] [] | sound u.png o.png | [] [] 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = [], ask = 'p.png', b, i; edDrawTheOutside = edDrawTheGrid = function () {}; edAskForAPicture = function () { return ask; }; edChoose('buttons'); pressTheButton('Lit');"
+                + " out.push('lit first: ' + (theTools().indexOf(\"edChooseButtonPicture('pictureLit')\") < 0 ? 'not offered' : 'OFFERED')); pressTheButton('Usual'); pressTheButton('Choose...'); ask = 'l.png'; pressTheButton('Lit'); pressTheButton('Choose...');"
+                + " b = theDesign().buttons; out.push(b.picture + ' ' + b.pictureLit + ', says ' + /edFileOf\">([^<]*)</.exec(theTools())[1]); pressTheButton('Take it off'); out.push(b.picture + ' [' + b.pictureLit + ']'); b.pictureLit = 'l.png';"
+                + " pressTheButton('Usual'); pressTheButton('Take it off'); out.push('[' + b.picture + '] [' + b.pictureLit + ']');"
+                + " edChoose('icon.sound'); ask = 'u.png'; pressTheButton('Choose...'); ask = 'o.png'; arranging.pictureShown = 'Off'; edDrawTools(); pressTheButton('Choose...'); i = theDesign().icons.sound; out.push('sound ' + i.picture + ' ' + i.pictureOff); i.size = 40;"
+                + " pressTheButton('Usual'); pressTheButton('Take it off'); out.push('[' + i.picture + '] [' + i.pictureOff + '] ' + i.size); return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void Another_file_for_a_picture_stays_where_it_was_as_it_was()
+    {
+        Assert.Equal(
+            "{file:c.png,left:70,top:150,width:180,height:120,turned:15,opacity:40} | the dialog closed: c.png | taken off: 0",
+            AskOfAMenuStoodInFor("chooser", 28, "{ pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120, turned: 15, opacity: 40 }] }",
+                "var out = [], ask = 'c.png', p; edAskForAPicture = function () { return ask; }; edChoose('picture0'); pressTheButton('Another...'); p = theDesign().pictures[0];"
+                + " out.push('{file:' + p.file + ',left:' + p.left + ',top:' + p.top + ',width:' + p.width + ',height:' + p.height + ',turned:' + p.turned + ',opacity:' + p.opacity + '}');"
+                + " ask = ''; pressTheButton('Another...'); out.push('the dialog closed: ' + theDesign().pictures[0].file); pressTheButton('Take it off'); out.push('taken off: ' + theDesign().pictures.length); return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void Choosing_a_part_and_looking_at_its_tools_changes_nothing_of_the_design()
+    {
+        Assert.Equal(
+            "as it was",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "theNextShownButton = function () { return null; }; var was = theDesignWritten(theDesign()), parts = ['background', 'border', 'panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner', 'windowButtons', 'icon.sound'], at;"
+                + " for (at = 0; at < parts.length; at++) { edChoose(parts[at]); } edChooseThese(['panel', 'heading', 'list']); return was === theDesignWritten(theDesign()) ? 'as it was' : theDesignWritten(theDesign());"));
     }
 
     [Fact]
@@ -1627,8 +1874,8 @@ public sealed class ArrangingTheMenu : IDisposable
 
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        // Beside every colour the page has, and through the engine's own helper.
-        Assert.Contains("+ edB(\"Any colour...\", \"edPickAColour('\" + id + \"', '\" + colour + \"')\") + \"</div><div class=\\\"edRow\\\">\"", editor, StringComparison.Ordinal);
+        // Beside the one row every colour is in, and through the engine's own helper.
+        Assert.Contains("edB(\"Any...\", \"edPickAColour('\" + ids + \"', '\" + value + \"')\", false, !colour)", editor, StringComparison.Ordinal);
         Assert.Contains("classid=\\\"clsid:3050f819-98b5-11cf-bb82-00aa00bdce0b\\\"", editor, StringComparison.Ordinal);
         Assert.Contains("return aColourWindowsGave(el(\"edColourAsker\").ChooseColorDlg(aColourAsWindowsTakesIt(colour)));", editor, StringComparison.Ordinal);
     }
@@ -1892,8 +2139,8 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line && !stretched ? design.line.width : box.width };", editor, StringComparison.Ordinal);
         Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Under the buttons\", \"edDo(function (d) { d.line = null; d.lineIn = 'panel'; })\")", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"In its corner\", \"edDo(function (d) { d.line = null; d.lineIn = 'corner'; })\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Under the buttons\", \"edDo(function (d) { d.line = null; d.lineIn = 'panel'; })\", !design.line && !corner)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"In its corner\", \"edDo(function (d) { d.line = null; d.lineIn = 'corner'; })\", corner)", editor, StringComparison.Ordinal);
 
         // And it goes with a panel or a whole template kept as a file.
         Assert.Contains("    if (tidy.line) { kept.line = tidy.line; }", editor, StringComparison.Ordinal);
@@ -2011,9 +2258,9 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("edNumber(\"Solid\", \"picture.opacity\", picture.opacity || 100) + edNumber(\"Turned\", \"picture.turned\", picture.turned || 0)", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Turn left\", \"edTurnPicture(\" + at + \", -90)\") + edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\")", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Flip across\", \"edFlipPicture(\" + at + \", 'flipAcross')\", picture.flipAcross === true) + edB(\"Flip down\", \"edFlipPicture(\" + at + \", 'flipDown')\", picture.flipDown === true)", editor, StringComparison.Ordinal);
+        Assert.Contains("edNumber(\"Turned\", \"picture.turned\", picture.turned || 0)", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Left\", \"edTurnPicture(\" + at + \", -90)\") + edB(\"Right\", \"edTurnPicture(\" + at + \", 90)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Across\", \"edFlipPicture(\" + at + \", 'flipAcross')\", picture.flipAcross === true) + edB(\"Down\", \"edFlipPicture(\" + at + \", 'flipDown')\", picture.flipDown === true)", editor, StringComparison.Ordinal);
         Assert.Contains("design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;", editor, StringComparison.Ordinal);
 
         // xniwo, 20 December 2026: "The flip buttons can be cut off when
@@ -2021,8 +2268,8 @@ public sealed class ArrangingTheMenu : IDisposable
         // row are 295 pixels wide, the tools have 263 beside their scroll
         // bar, and a row does not wrap, so Flip down showed 25 of its 71
         // pixels at every size the page is drawn at. Two rows of two.
-        Assert.Contains("edB(\"Turn right\", \"edTurnPicture(\" + at + \", 90)\") + \"</div>\";", editor, StringComparison.Ordinal);
-        Assert.Contains("html += \"<div class=\\\"edRow\\\">\" + edB(\"Flip across\",", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Right\", \"edTurnPicture(\" + at + \", 90)\") + \"</div>\";", editor, StringComparison.Ordinal);
+        Assert.Contains("html += \"<div class=\\\"edRow\\\"><label>Flip</label>\" + edB(\"Across\",", editor, StringComparison.Ordinal);
         Assert.Contains("design.pictures[at][which] = design.pictures[at][which] !== true;\n            design.pictures[at].turned = aFlipTurnsItBack(design.pictures[at].turned);", editor, StringComparison.Ordinal);
 
         // And the box round a chosen picture is where the design has it, not
@@ -3642,14 +3889,13 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Matches(@": aBoxMoved\([^\n]*\s*if \(part === ""list""\) \{\s*box = aListsBoxClearOfItsBar\(box, """"\);", editor);
         Assert.Contains("at = part.indexOf(\"picture\") === 0 && !window.event.shiftKey;", editor, StringComparison.Ordinal);
 
-        // In the tools: a row of its own, its four numbers, how many it
-        // shows, the way out of the panel and the way back.
+        // In the tools: a row of its own, how many it shows, the way out of
+        // the panel and the way back. Its four numbers are in the rows every
+        // part has.
         Assert.Contains("html += edPartRow(\"list\", \"The list\", design.list ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
-        Assert.Contains("edNumber(\"Width\", which + \".width\", design[which].width) + edNumber(\"Height\", which + \".height\", design[which].height)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"&#8211;\", \"edListShows(-1)\", false, edHowManyTheListShows() <= 1)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Give it a box of its own\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; d.listOfAGame = null; })\")", editor, StringComparison.Ordinal);
-        Assert.Contains("parts[0] === \"exit\" || parts[0] === \"line\" || parts[0] === \"list\" || parts[0] === \"listOfAGame\") && design[parts[0]]) {", editor, StringComparison.Ordinal);
 
         // What is said of it in hand counts its buttons.
         Assert.Contains("+ (part === \"list\" ? \", room for \" + edHowManyItWouldShow(at) : \"\")", editor, StringComparison.Ordinal);
@@ -5095,13 +5341,18 @@ public sealed class ArrangingTheMenu : IDisposable
         // A button of the tools found by its words and pressed: what it is
         // wired to is run, as the page runs it.
         function pressTheButton(words) {
-            var html = theTools(), end = html.indexOf("; return false;\">" + words + "</a>"), start;
+            var html = theTools(), end = -1, start;
+
+            // The first that does something: a grey one says the same words.
+            do {
+                end = html.indexOf("; return false;\">" + words + "</a>", end + 1);
+                start = html.lastIndexOf("onclick=\"", end) + 9;
+            } while (end !== -1 && start === end);
 
             if (end === -1) {
                 return "no button says " + words;
             }
 
-            start = html.lastIndexOf("onclick=\"", end) + 9;
             eval(html.substring(start, end));
             return "pressed";
         }
@@ -5277,8 +5528,8 @@ public sealed class ArrangingTheMenu : IDisposable
             StringComparison.Ordinal);
 
         // Its tools: said first, above the size, with the way to where it shows.
-        int said = editor.IndexOf("html += edTheHiddenHeadingSays();", StringComparison.Ordinal);
-        int size = editor.IndexOf("edNumber(\"Size\", \"headingSize\", edHeadingSize())", StringComparison.Ordinal);
+        int said = editor.IndexOf("var html = edTheHiddenHeadingSays();", StringComparison.Ordinal);
+        int size = editor.IndexOf("edNumber(\"Letters\", \"headingSize\", edHeadingSize())", StringComparison.Ordinal);
         Assert.True(said > 0 && said < size);
 
         Assert.Equal(
@@ -5668,7 +5919,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 "var out = []; DISC.look = { frame: 'none' }; arranging.part = 'border'; edDrawTools(); out.push(DISC.design.rounded || 0);"
                 + " pressTheButton('Round'); out.push(DISC.design.rounded); pressTheButton('+'); out.push(DISC.design.rounded);"
                 + " pressTheButton('&#8211;'); out.push(DISC.design.rounded);"
-                + " while (DISC.design.rounded > 1) { pressTheButton('&#8211;'); } out.push(DISC.design.rounded);"
+                + " for (var n = 0; n < 9 && DISC.design.rounded > 1; n++) { pressTheButton('&#8211;'); } out.push(DISC.design.rounded);"
                 + " pressTheButton('Square'); out.push(DISC.design.rounded); return out.join(' ');"));
     }
 

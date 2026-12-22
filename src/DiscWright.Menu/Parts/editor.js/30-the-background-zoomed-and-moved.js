@@ -141,7 +141,7 @@ function edWheel() {
 
 // The tools when the background is chosen.
 function edBackgroundTools() {
-    var whole = DISC.backgroundWhole, kept, html = "<h3>The background</h3>";
+    var whole = DISC.backgroundWhole, kept, html = "";
 
     if (!whole) {
         return html + "<div class=\"edNote\">It can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";

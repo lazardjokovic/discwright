@@ -25,57 +25,19 @@ public partial class AFilesNameByItsRow
 
     private static readonly string[] Lines = Editor.Split('\n');
 
-    [Theory]
-    [InlineData("buttons.picture")]
-    [InlineData("buttons.pictureLit")]
-    [InlineData("icon.picture")]
-    [InlineData("icon.pictureLit")]
-    [InlineData("icon.pictureOff")]
-    public void A_name_under_the_row_it_was_chosen_in_is_marked_as_that_rows(string what)
-    {
-        string line = Assert.Single(Lines, each => each.Contains($"edFileName({what})", StringComparison.Ordinal));
-
-        Assert.Contains("class=\\\"edNote edFile edFileOf\\\"", line, StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("buttons.picture", "<label>Picture</label>", "edChooseButtonPicture('picture')")]
-    [InlineData("buttons.pictureLit", "<label>When lit</label>", "edChooseButtonPicture('pictureLit')")]
-    [InlineData("icon.picture", "<label>Picture</label>", "'picture')")]
-    [InlineData("icon.pictureLit", "<label>When lit</label>", "'pictureLit')")]
-    [InlineData("icon.pictureOff", "<label>When off</label>", "'pictureOff')")]
-    public void The_row_just_before_such_a_name_is_the_row_that_chooses_that_file(string what, string label, string chooses)
-    {
-        int at = Array.FindIndex(Lines, each => each.Contains($"edFileName({what})", StringComparison.Ordinal));
-
-        // The statement before it that writes anything, an if between them or not.
-        int row = at - 1;
-
-        while (row >= 0 && !Lines[row].Contains("html +=", StringComparison.Ordinal))
-        {
-            row--;
-        }
-
-        Assert.Contains("<div class=\\\"edRow\\\">" + label, Lines[row], StringComparison.Ordinal);
-        Assert.Contains(chooses, Lines[row], StringComparison.Ordinal);
-    }
-
-    [Theory]
-    [InlineData("design.border")]
-    [InlineData("picture.file")]
-    public void A_name_that_stands_over_its_rows_is_left_where_it_was(string what)
-    {
-        string line = Assert.Single(Lines, each => each.Contains($"edFileName({what})", StringComparison.Ordinal) && each.Contains("edFile", StringComparison.Ordinal));
-
-        Assert.Contains("class=\\\"edNote edFile\\\"", line, StringComparison.Ordinal);
-        Assert.DoesNotContain("edFileOf", line, StringComparison.Ordinal);
-    }
-
     [Fact]
-    public void Every_name_marked_so_is_one_of_the_five_and_there_are_no_others()
+    public void Every_files_name_is_under_the_one_row_that_chooses_it()
     {
-        Assert.Equal(5, Lines.Count(each => each.Contains("edFileOf\\\">", StringComparison.Ordinal)));
-        Assert.Equal(7, Lines.Count(each => each.Contains("class=\\\"edNote edFile", StringComparison.Ordinal)));
+        // The tools had seven such names, each under a row of its own. Now
+        // one row chooses every part's picture, and the name is under it.
+        string line = Assert.Single(Lines, each => each.Contains("class=\\\"edNote edFile", StringComparison.Ordinal));
+
+        Assert.Contains("class=\\\"edNote edFile edFileOf\\\">\" + edFileName(file) + \"</div>", line, StringComparison.Ordinal);
+
+        int at = Array.IndexOf(Lines, line);
+
+        Assert.Contains("return edRowOf(true, \"Picture\"", Lines[at - 2], StringComparison.Ordinal);
+        Assert.Contains("choose, false,", Lines[at - 1], StringComparison.Ordinal);
     }
 
     [Fact]

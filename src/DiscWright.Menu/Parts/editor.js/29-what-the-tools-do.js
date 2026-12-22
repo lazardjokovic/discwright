@@ -12,52 +12,53 @@ function aNumberTyped(text, asItWas) {
 }
 
 function edTyped(id) {
-    var value = el(id).value, parts = id.split("."), at, which;
+    var value = el(id).value, key = edKeyOf(id);
 
     edDo(function (design) {
         var box;
 
-        if (parts[0] === "panel") {
-            box = edPanelOf(design);
-
-            if (parts[1] === "colour") {
-                box.colour = aColourOrNothing(value) || box.colour;
-            } else {
-                box[parts[1]] = aNumberTyped(value, box[parts[1]]);
-            }
-        } else if (parts[0] === "picture") {
-            at = Number(arranging.part.substring(7));
-            design.pictures[at][parts[1]] = aNumberTyped(value, design.pictures[at][parts[1]]);
-        } else if (parts[0] === "buttons") {
-            // The words and the ring may be emptied, which is as the look has them.
-            box = edButtonsOf(design);
-            which = parts[1] === "edge" || parts[1] === "words" || parts[1] === "lit" ? parts[1] : "colour";
-            box[which] = aColourOrNothing(value) || (which === "words" || which === "lit" ? "" : box[which]);
-        } else if ((parts[0] === "heading" || parts[0] === "actions" || parts[0] === "exit" || parts[0] === "line" || parts[0] === "list" || parts[0] === "listOfAGame") && design[parts[0]]) {
-            design[parts[0]][parts[1]] = aNumberTyped(value, design[parts[0]][parts[1]]);
-        } else if (parts[0] === "bar" && design.bar) {
-            if (parts[1] === "face" || parts[1] === "track") {
-                design.bar[parts[1]] = aColourOrNothing(value) || design.bar[parts[1]];
-            } else {
-                design.bar[parts[1]] = aNumberTyped(value, design.bar[parts[1]]);
-            }
-        } else if (parts[0] === "progress" && design.progress && (parts[1] === "fill" || parts[1] === "track")) {
-            design.progress[parts[1]] = aColourOrNothing(value) || design.progress[parts[1]];
-        } else if (parts[0] === "headingSize") {
+        if (id === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
-        } else if (parts[0] === "background") {
+        } else if (id.indexOf("background.") === 0) {
             // In hundreds, as the boxes show them.
             box = edBackgroundKept();
-            box[parts[1]] = aNumberTyped(value, Math.round(box[parts[1]] * 100)) / 100;
+            box[key] = aNumberTyped(value, Math.round(box[key] * 100)) / 100;
             design.backgroundKept = theBackgroundKeptOf(box);
-        } else if (parts[0] === "icon" && edIconNamed(arranging.part)) {
-            box = edIconOf(design, edIconNamed(arranging.part).name);
-            box[parts[1]] = aNumberTyped(value, box[parts[1]]);
+        } else if (key === "left" || key === "top" || key === "width" || key === "height") {
+            if (arranging.part === "several") {
+                edTypedForSeveral(design, key, value);
+            } else {
+                edTypedAPlace(design, arranging.part, key, value);
+            }
+        } else if (key === "opacity" || key === "turned") {
+            edTypedANumber(design, id, value);
+        } else {
+            edTypedAColour(design, id, value);
         }
 
         // Tidied at once, so a number off the stage is put back on it.
         DISC.design = theDesignOf(DISC, true);
     });
+}
+
+// A number typed for every part a box stands for. No number at all changes
+// none of them, and a blank box is one whose parts differ.
+function edTypedANumber(design, ids, value) {
+    var typed = aNumberTyped(value, null);
+
+    if (typed !== null) {
+        edSetEach(design, ids, typed);
+    }
+}
+
+// The words and the ring may be emptied, which is as the look has them, and
+// anything else that is no colour is left as it was.
+function edTypedAColour(design, ids, value) {
+    var colour = aColourOrNothing(value), key = edKeyOf(ids);
+
+    if (colour || ((key === "words" || key === "lit") && ids.indexOf(" ") < 0)) {
+        edSetEach(design, ids, colour);
+    }
 }
 
 // A picture turned a quarter one way or the other, from wherever it is.
@@ -130,20 +131,8 @@ function edFlipPicture(at, which) {
     });
 }
 
-function edColour(id, colour) {
-    edDo(function (design) {
-        if (id === "panel.colour") {
-            edPanelOf(design).colour = colour;
-        } else if (id === "bar.face" || id === "bar.track") {
-            edBarOf(design)[id.substring(4)] = colour;
-        } else if (id === "progress.fill" || id === "progress.track") {
-            edInstallBarOf(design)[id.substring(9)] = colour;
-        } else if (id === "buttons.edge" || id === "buttons.words" || id === "buttons.lit") {
-            edButtonsOf(design)[id.substring(8)] = colour;
-        } else {
-            edButtonsOf(design).colour = colour;
-        }
-    });
+function edColour(ids, colour) {
+    edDo(function (design) { edSetEach(design, ids, colour); });
 }
 
 // Any colour, chosen in the box Windows has for it, as the window's own
@@ -208,21 +197,20 @@ function aColourWindowsGave(given) {
     return "#" + hex.substring(hex.length - 6);
 }
 
-function edStep(id, by) {
-    var parts = id.split(".");
+// A number a step more or less. Several that differ all become the first's,
+// a step on from what it was: one press makes them the same.
+function edStep(ids, by) {
+    var key = edKeyOf(ids), first = ids.split(" ")[0];
 
     edDo(function (design) {
-        var of = parts[0] === "panel" ? edPanelOf(design)
-            : parts[0] === "icon" ? edIconOf(design, edIconNamed(arranging.part).name)
-            : parts[0] === "progress" ? edInstallBarOf(design)
-            : edButtonsOf(design);
+        var its = edWhatHolds(design, first, true)[key];
 
-        // A small button nobody sized starts from the size it comes in.
-        if (parts[0] === "icon" && !of.size) {
-            of.size = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true);
-        }
+        // A small button nobody sized starts from the size it comes in, and a
+        // picture nobody made see-through from all of it.
+        if (key === "size" && !its) { its = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true); }
+        if (key === "opacity" && its === undefined) { its = 100; }
 
-        of[parts[1]] = Number(of[parts[1]]) + by;
+        edSetEach(design, ids, Number(its) + by);
         DISC.design = theDesignOf(DISC, true);
     });
 }
@@ -234,12 +222,16 @@ function edRoundTheCorners(to) {
     });
 }
 
-function edAlign(what, how) {
+function edAlign(whose, how) {
     edDo(function (design) {
-        if (what === "heading") {
-            design.headingAlign = how;
-        } else {
-            edButtonsOf(design).align = how;
+        var each = whose.split(" "), at;
+
+        for (at = 0; at < each.length; at++) {
+            if (each[at] === "heading") {
+                design.headingAlign = how;
+            } else {
+                edButtonsOf(design).align = how;
+            }
         }
     });
 }

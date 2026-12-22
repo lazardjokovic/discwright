@@ -39,22 +39,13 @@ function edShowTheInstallBarWithTheLine() {
     }
 }
 
-// The install bar's tools, under the message's.
+// The install bar's own tools, under the message's. Its colours and its ends
+// are in the rows every part has.
 function edTheInstallBarsTools(design) {
     var bar = design.progress, html = "<h3>The install bar</h3>";
 
-    if (!bar) {
-        return html + "<div class=\"edNote\">The bar that fills while a game installs. It sits over the message and goes wherever the message is put."
-            + " It is drawn here part full for you to see.</div>"
-            + "<div class=\"edRow\">" + edB("Colours of its own", "edDo(function (d) { edInstallBarOf(d); })") + "</div>";
-    }
-
-    return html + edColourRow("The bar", "progress.fill", bar.fill)
-        + edColourRow("Behind it", "progress.track", bar.track)
-        + edStepRow("How thick", "progress.height", bar.height, 1, " px")
-        + "<div class=\"edRow\"><label>Ends</label>" + edB("Square", "edDo(function (d) { edInstallBarOf(d).round = false; })", bar.round !== true)
-        + edB("Round", "edDo(function (d) { edInstallBarOf(d).round = true; })", bar.round === true) + "</div>"
-        + "<div class=\"edRow\">" + edB("The usual bar", "edDo(function (d) { d.progress = null; })") + "</div>"
+    return html + edStepRow("Thick", "progress.height", (bar || theInstallBarOf({})).height, 1, " px")
+        + "<div class=\"edRow\">" + edB("The usual bar", "edDo(function (d) { d.progress = null; })", false, !bar) + "</div>"
         + "<div class=\"edNote\">The bar that fills while a game installs. It sits over the message and goes wherever the message is put."
-        + " It is drawn here part full for you to see.</div>";
+        + " It is drawn here part full for you to see. Colour and Ends above are the bar's.</div>";
 }
