@@ -51,6 +51,8 @@ function edMoved() {
                 ? aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)
                 : part === "bar"
                 ? aBoxStretched(held.box, held.handle, dx, dy, BAR_NARROWEST, BAR_SHORTEST, false, others && edBoxesOf(others), arranging.grid)
+                : part === "line"
+                ? aBoxStretched(held.box, held.handle, dx, 0, LINE_NARROWEST, 8, false, others && edBoxesOf(others), arranging.grid)
                 : aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf("picture") === 0);
 
         // The list ends on a whole button, unless Alt is held, which leaves
@@ -97,7 +99,7 @@ function edMoved() {
     }
 
     edDrawLines(lines, others);
-    edPut(part, box);
+    edPut(part, box, !!held.handle);
     wearTheDesign();
     edDrawChosen();
     edSay(box, lines, others);
@@ -229,7 +231,7 @@ function isNearWhereItCameFrom(box, home) {
 }
 
 // A part put where a box says, in the design.
-function edPut(part, box) {
+function edPut(part, box, stretched) {
     var design = theDesign(), was, at, first;
 
     if (part === "panel") {
@@ -258,7 +260,8 @@ function edPut(part, box) {
     } else if (part === "exit") {
         design.exit = { left: box.left, top: box.top, width: design.exit ? design.exit.width : box.width };
     } else if (part === "line") {
-        design.line = { left: box.left, top: box.top, width: design.line ? design.line.width : box.width };
+        // Moved, it keeps its width; stretched by a side, it takes the new one.
+        design.line = { left: box.left, top: box.top, width: design.line && !stretched ? design.line.width : box.width };
     } else if (part === "list") {
         // The box in sight: a game's own while its screen shows and has one.
         design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, "");

@@ -60,6 +60,9 @@ function edDrawTools() {
         + edB("Points", "edGrid(" + GRID_EVERY + ", 'points')", arranging.grid > 0 && arranging.gridAs !== "squares")
         + edB("Squares", "edGrid(" + GRID_EVERY + ", 'squares')", arranging.grid > 0 && arranging.gridAs === "squares") + "</div>";
 
+    html += "<div class=\"edRow edSizes\"><label>Message</label>" + edB("When chosen", "edShowTheMessage(false)", !arranging.messageShown)
+        + edB("Always", "edShowTheMessage(true)", arranging.messageShown) + "</div>";
+
     if (arranging.grid > 0) {
         html += "<div class=\"edRow edSizes\"><label></label>" + edB("Fainter", "edGridFaint(" + !arranging.gridFaint + ")", arranging.gridFaint) + "</div>";
         html += "<div class=\"edNote\">Every " + arranging.grid + " pixels. A part dragged or stretched lands on it, unless an edge"

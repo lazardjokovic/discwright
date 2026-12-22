@@ -23,6 +23,7 @@ var arranging = {
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
     gridFaint: false,  // the grid drawn fainter
+    messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
     tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
@@ -218,6 +219,7 @@ function startArranging() {
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
     kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
+    arranging.messageShown = kept.message;
     edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
 
     theDesign();

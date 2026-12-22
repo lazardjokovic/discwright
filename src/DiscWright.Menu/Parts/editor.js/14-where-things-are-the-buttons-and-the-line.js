@@ -296,18 +296,21 @@ function theRoomALineIsGiven(words, holds) {
 }
 
 // The example left showing while the line is the part chosen, so there is
-// something to see and take hold of, and taken away when another is.
+// something to see and take hold of, and taken away when another is. Or
+// left showing whatever is chosen, when it is asked to be: xniwo,
+// discwright#98, 20 December 2026, the message "disappearing when you
+// click away", while the parts around it were being arranged.
 function edShowTheLineWhileItIsChosen() {
     var line = el("stillWanted");
 
     edShowTheInstallBarWithTheLine();
 
-    if (arranging.part === "line" && (line.style.display === "none" || line.innerText === "")) {
+    if (edTheMessageIsShown() && (line.style.display === "none" || line.innerText === "")) {
         line.innerText = edTheLinesExample();
         line.style.display = "block";
         arranging.lineIsAnExample = true;
         fitThePanel();
-    } else if (arranging.part !== "line" && arranging.lineIsAnExample) {
+    } else if (!edTheMessageIsShown() && arranging.lineIsAnExample) {
         arranging.lineIsAnExample = false;
 
         if (line.innerText === edTheLinesExample()) {
@@ -316,6 +319,22 @@ function edShowTheLineWhileItIsChosen() {
             fitThePanel();
         }
     }
+}
+
+// Whether the message's example is shown: while it is chosen, or always
+// when it is kept showing.
+function edTheMessageIsShown() {
+    return arranging.part === "line" || arranging.messageShown === true;
+}
+
+// The message kept showing whatever is chosen, or shown only while it is.
+// How somebody arranges, not how the menu looks: kept with the grid.
+function edShowTheMessage(shown) {
+    arranging.messageShown = shown === true;
+    edShowTheLineWhileItIsChosen();
+    edDrawChosen();
+    edDrawTools();
+    edKeepTheDesk();
 }
 
 // What the other three are called: with Exit while it is among them.

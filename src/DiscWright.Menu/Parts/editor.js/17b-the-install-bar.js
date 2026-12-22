@@ -19,17 +19,19 @@ function edInstallBarOf(design) {
     return design.progress;
 }
 
-// The bar shown part full while the message is the part chosen, and put
-// away when another is.
+// The bar shown part full while the message is shown, and put away when
+// it is not: see edTheMessageIsShown. Shown again when a screen drawn under
+// it put it away, as the message is: a page opened with the message kept
+// showing had none, seen on the test machine.
 function edShowTheInstallBarWithTheLine() {
     var bar = el("restoreBar"), filled = el("restoreBarIn");
 
-    if (arranging.part === "line" && !arranging.barIsAnExample) {
+    if (edTheMessageIsShown() && (!arranging.barIsAnExample || bar.style.display === "none")) {
         arranging.barIsAnExample = true;
         bar.style.display = "block";
         filled.style.width = ED_THE_INSTALL_BAR_SHOWS + "%";
         fitThePanel();
-    } else if (arranging.part !== "line" && arranging.barIsAnExample) {
+    } else if (!edTheMessageIsShown() && arranging.barIsAnExample) {
         arranging.barIsAnExample = false;
         bar.style.display = "none";
         filled.style.width = "0";

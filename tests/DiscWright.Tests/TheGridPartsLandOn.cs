@@ -447,7 +447,8 @@ public sealed class TheGridPartsLandOn : IDisposable
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 80, 38, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, 8, 8, at, others && edBoxesOf(others), arranging.grid, part.indexOf(\"picture\") === 0)", moving, StringComparison.Ordinal);
         Assert.Contains("aBoxStretched(held.box, held.handle, dx, dy, BAR_NARROWEST, BAR_SHORTEST, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
-        Assert.Equal(5, moving.Split("arranging.grid").Length - 1);
+        Assert.Contains("aBoxStretched(held.box, held.handle, dx, 0, LINE_NARROWEST, 8, false, others && edBoxesOf(others), arranging.grid)", moving, StringComparison.Ordinal);
+        Assert.Equal(6, moving.Split("arranging.grid").Length - 1);
 
         // Alt is still what frees a part from every pull, the grid's too.
         Assert.Contains("others = window.event.altKey ? null : edWhatElseIsThere(part);", moving, StringComparison.Ordinal);
