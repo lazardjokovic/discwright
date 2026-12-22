@@ -131,7 +131,18 @@ function theDesignOf(disc, anywhere) {
             pictureLit: aFileOfTheDesign(buttons.pictureLit, anywhere),
             colour: aColourOrNothing(buttons.colour) || "#122026",
             opacity: aNumberWithin(buttons.opacity, 0, 100, 22),
-            edge: buttons.edge === "" || buttons.edge === "none" ? "" : aColourOrNothing(buttons.edge) || "#27353B"
+            edge: buttons.edge === "" || buttons.edge === "none" ? "" : aColourOrNothing(buttons.edge) || "#27353B",
+
+            // The games' words, the ring a lit button wears, and how thick
+            // it is: none of them said is as the menu comes, the words and
+            // the ring in the look's own colour and the ring a pixel wide.
+            // xniwo, discwright#98, 20 December 2026: "A game's text colour
+            // in the menu could have a different colour to it's box border",
+            // a colour "for any menu option when highlighted", and "the
+            // thickness of the border ... when they are highlighted".
+            words: aColourOrNothing(buttons.words) || "",
+            lit: aColourOrNothing(buttons.lit) || "",
+            litWidth: aNumberWithin(buttons.litWidth, 1, LIT_WIDEST, 1)
         };
     }
 

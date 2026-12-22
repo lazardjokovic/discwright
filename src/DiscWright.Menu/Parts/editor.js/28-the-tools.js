@@ -30,6 +30,23 @@ function edColourRow(label, id, colour) {
     return html + "</div>";
 }
 
+// The games' words and the ring a lit button wears: each as the look has it
+// until a colour is chosen, and the ring as thick as asked. Only for buttons
+// without a picture, whose lit picture is the whole of how they light.
+function edTheButtonsWordsAndRing(buttons) {
+    var html = "<h3>Letters and ring</h3>";
+
+    html += edColourRow("Letters", "buttons.words", buttons.words || "");
+    html += "<div class=\"edRow\">" + edB("As the look has them", "edDo(function (d) { edButtonsOf(d).words = ''; })", false, !buttons.words) + "</div>";
+    html += edColourRow("Lit ring", "buttons.lit", buttons.lit || "");
+    html += "<div class=\"edRow\">" + edB("As the heading", "edDo(function (d) { edButtonsOf(d).lit = ''; })", false, !buttons.lit) + "</div>";
+    html += "<div class=\"edRow\"><label>Ring</label>" + edB("&#8211;", "edStep('buttons.litWidth', -1)", false, (buttons.litWidth || 1) <= 1)
+        + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST) + "</div>";
+    html += "<div class=\"edNote\">The ring is what a button wears under the pointer and the arrow keys.</div>";
+
+    return html;
+}
+
 function edStepRow(label, id, value, by, unit) {
     return "<div class=\"edRow\"><label>" + label + "</label>"
         + edB("&#8211;", "edStep('" + id + "', -" + by + ")") + "<b>" + value + (unit || "") + "</b> &nbsp;" + edB("+", "edStep('" + id + "', " + by + ")") + "</div>";
@@ -162,7 +179,8 @@ function edDrawTools() {
         html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>";
         html += edKeepRow("panel", !design.panel);
     } else if (part === "buttons") {
-        buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B" };
+        buttons = design.buttons || { height: 38, gap: 9, align: "left", picture: "", pictureLit: "", colour: "#122026", opacity: 22, edge: "#27353B",
+            words: "", lit: "", litWidth: 1 };
         html += "<h3>The buttons</h3>";
         html += edStepRow("Height", "buttons.height", buttons.height, 2, "");
         html += edStepRow("Gap", "buttons.gap", buttons.gap, 1, "");
@@ -186,6 +204,12 @@ function edDrawTools() {
             html += edStepRow("How solid", "buttons.opacity", buttons.opacity, 10, "%");
             html += "<div class=\"edRow\"><label>Edge</label>" + edB("A line", "edDo(function (d) { edButtonsOf(d).edge = '#27353B'; })", buttons.edge !== "")
                 + edB("None", "edDo(function (d) { edButtonsOf(d).edge = ''; })", buttons.edge === "") + "</div>";
+
+            if (buttons.edge !== "") {
+                html += edColourRow("Its colour", "buttons.edge", buttons.edge);
+            }
+
+            html += edTheButtonsWordsAndRing(buttons);
         }
 
         html += "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>";

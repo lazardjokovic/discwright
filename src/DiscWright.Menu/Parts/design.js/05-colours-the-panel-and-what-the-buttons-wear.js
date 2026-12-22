@@ -88,7 +88,13 @@ function whereADesignPutsACornerButton(design, place, howMany) {
 // is the button. The lit one is worn under the pointer and under the keys,
 // which is how a picture shows where the keys are when there is no edge to
 // ring. A dead button is the same picture, fainter.
-function theRulesTheButtonsWear(design) {
+// The widest ring a lit button wears, inside its edge: past four the words
+// of a 24 pixel button are crowded.
+var LIT_WIDEST = 4;
+
+// ink is the colour the page's heading is drawn in, which is the ring's
+// when the design gives it none: the page's own rule for a lit button.
+function theRulesTheButtonsWear(design, ink) {
     var buttons = design ? design.buttons : null;
     var rules = "", pad;
 
@@ -134,6 +140,25 @@ function theRulesTheButtonsWear(design) {
 
     rules += ".btn { " + aColourLetThrough(buttons.colour, buttons.opacity)
         + (buttons.edge ? " border: 1px solid " + buttons.edge + ";" : " border: 1px solid transparent;") + " }\n";
+
+    return rules + theRulesTheButtonsWordsAndRingWear(buttons, ink);
+}
+
+// The games' words in a colour of their own, and the ring under the pointer
+// and the keys in a colour and a thickness of its own. A button the menu
+// marks as the next thing to do, or that cannot be pressed, keeps its own
+// colours: those rules of the page's say more than these.
+function theRulesTheButtonsWordsAndRingWear(buttons, ink) {
+    var rules = "", ring = buttons.lit || ink || "";
+
+    if (buttons.words) {
+        rules += ".btn { color: " + buttons.words + "; }\n";
+    }
+
+    if ((buttons.lit || buttons.litWidth > 1) && ring) {
+        rules += ".btn[data-keys] { border-color: " + ring + "; box-shadow: inset 0 0 0 " + (buttons.litWidth || 1) + "px " + ring + "; }\n";
+        rules += ".btn.dead[data-keys] { border-color: #1A2429; box-shadow: none; }\n";
+    }
 
     return rules;
 }
