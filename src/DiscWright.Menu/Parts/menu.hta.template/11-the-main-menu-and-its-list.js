@@ -41,7 +41,12 @@ function showChooser() {
     document.getElementById("chooserScreen").style.display = "block";
     headTheMainMenu("discName", DISC.game);
 
-    // Faded in from a game's screen, when the design asked.
+    // Faded in from a game's screen, when the design asked, and with the
+    // pictures kept to the main menu.
+    if (DESIGNED) {
+        thePicturesAreOn("list");
+    }
+
     if (cameFromAGame && DESIGNED) {
         fadeTheScreenIn("chooserScreen");
     }

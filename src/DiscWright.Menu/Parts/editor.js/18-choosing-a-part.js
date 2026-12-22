@@ -11,7 +11,9 @@ function edChoose(part) {
 function edBoxOfAPicture(at) {
     var picture = DESIGN && DESIGN.pictures[at];
 
-    return picture && el("picture" + at) ? { left: picture.left, top: picture.top, width: picture.width, height: picture.height } : null;
+    // Nowhere on a screen it is not drawn on: not found, lined up with or
+    // checked against there.
+    return picture && el("picture" + at) && aPictureIsOnTheScreen(picture, picturesAreOn) ? { left: picture.left, top: picture.top, width: picture.width, height: picture.height } : null;
 }
 
 function edDrawChosen() {

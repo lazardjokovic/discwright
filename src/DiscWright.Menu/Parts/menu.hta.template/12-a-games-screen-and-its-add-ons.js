@@ -21,7 +21,12 @@ function showGame(index) {
     document.getElementById("chooserScreen").style.display = "none";
     document.getElementById("gameScreen").style.display = "block";
 
-    // Faded in from the main menu, when the design asked.
+    // Faded in from the main menu, when the design asked, and with the
+    // pictures kept to the games' screens.
+    if (DESIGNED) {
+        thePicturesAreOn("games");
+    }
+
     if (cameFromTheList && DESIGNED) {
         fadeTheScreenIn("gameScreen");
     }

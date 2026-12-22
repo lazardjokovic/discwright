@@ -176,6 +176,7 @@ function wearTheDesign() {
         }
 
         picture.style.visibility = shown === "" ? "hidden" : "visible";
+        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? "" : "none";
 
         picture.style.left = DESIGN.pictures[at].left + "px";
         picture.style.top = DESIGN.pictures[at].top + "px";
@@ -394,6 +395,37 @@ function thePicturesInTheirOrder(held) {
     for (at = 0; !inOrder && at < pictures.length; at++) {
         if (pictures[at]) {
             held.appendChild(pictures[at]);
+        }
+    }
+}
+
+// ------------------------------------------- a picture kept to some screens
+
+// Which screens are showing, as far as the pictures go: "list" for the main
+// menu, "games" for a game's screen and everything that follows from it.
+// The main menu until the page says otherwise.
+var picturesAreOn = "list";
+
+// Whether a picture is drawn on the screen showing: one kept to the main
+// menu or to the games' screens only there, every other one everywhere.
+// xniwo, discwright#98, 20 December 2026: "DW could have a different
+// background for the main menu and game menu."
+function aPictureIsOnTheScreen(picture, on) {
+    return !picture || picture.shownOn !== "list" && picture.shownOn !== "games" || picture.shownOn === on;
+}
+
+// The page has gone to another screen: the pictures kept to it are drawn,
+// and those kept to the other are not. "list" or "games".
+function thePicturesAreOn(on) {
+    var at, picture;
+
+    picturesAreOn = on === "games" ? "games" : "list";
+
+    for (at = 0; DESIGN && at < DESIGN.pictures.length; at++) {
+        picture = document.getElementById("picture" + at);
+
+        if (picture) {
+            picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? "" : "none";
         }
     }
 }
