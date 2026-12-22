@@ -64,7 +64,7 @@ function written(value, indent) {
 }
 
 // Which way of writing a design needs: 1 when everything in it was known to
-// 2.1.0, and 2 when something came after. A reader takes what it knows and
+// 2.1.0, 2 when something came with 2.2.0, and 3 when something came after. A reader takes what it knows and
 // leaves the rest, so 2.1.0 opened a template made here without a word and
 // drew it without its moved bar, with its turned picture upright. It refuses
 // a format above its own by name, so the file only has to say 2, and says it
@@ -72,26 +72,45 @@ function written(value, indent) {
 //
 // What came after 2.1.0: the disc's message with a place of its own, the
 // list's own place on a game's screen, the list's bar as a part, a picture
-// turned, flipped, see-through or hanging off the menu's edge, a window's
-// corners cut round, the screens faded and the buttons pushed in.
-var THE_NEWEST_FORMAT = 2;
+// turned, flipped, see-through or hanging off the menu's edge. What came
+// after 2.2.0, which reads 2: a window's corners cut round, the screens
+// faded, the buttons' letters, ring and push, and a picture on top or kept
+// to a screen. Not the install bar's look: an older menu has no bar to wear it.
+var THE_NEWEST_FORMAT = 3;
+
+// Whether a design holds something 2.2.0 would drop without a word.
+function aDesignHoldsWhatCameAfter220(says) {
+    var at, buttons = says.buttons || {}, pictures = says.pictures || [];
+
+    for (at = 0; at < pictures.length; at++) {
+        if (pictures[at] && (pictures[at].onTop === true || pictures[at].shownOn === "list" || pictures[at].shownOn === "games")) {
+            return true;
+        }
+    }
+
+    return says.rounded > 0 || says.fade === true
+        || buttons.pushed === true || !!buttons.words || !!buttons.lit || buttons.litWidth > 1;
+}
 
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    if (says && (says.line || says.listOfAGame || says.bar || says.rounded > 0 || says.fade === true || (says.buttons && says.buttons.pushed === true))) {
+    if (says && aDesignHoldsWhatCameAfter220(says)) {
         return THE_NEWEST_FORMAT;
+    }
+
+    if (says && (says.line || says.listOfAGame || says.bar)) {
+        return 2;
     }
 
     for (at = 0; at < pictures.length; at++) {
         picture = pictures[at] || {};
 
         if ((picture.opacity !== undefined && Number(picture.opacity) !== 100) || Number(picture.turned) > 0 || Number(picture.turned) < 0
-            || picture.flipAcross === true || picture.flipDown === true || picture.onTop === true
-            || picture.shownOn === "list" || picture.shownOn === "games"
+            || picture.flipAcross === true || picture.flipDown === true
             || picture.left < 0 || picture.top < 0
             || picture.left + picture.width > STAGE_WIDE || picture.top + picture.height > STAGE_HIGH) {
-            return THE_NEWEST_FORMAT;
+            return 2;
         }
     }
 

@@ -138,8 +138,8 @@ public sealed class ALookKeptAsAFile
     [Fact]
     public void One_written_by_a_newer_DiscWright_is_left_to_it()
     {
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 3, "kind": "look"}""").Headline);
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 2.5, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 4, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 3.5, "kind": "look"}""").Headline);
     }
 
     // ------------------------------------------- a look says when it is newer
@@ -165,6 +165,16 @@ public sealed class ALookKeptAsAFile
         { "a picture off the right", 2 },
         { "a picture off the bottom", 2 },
         { "the second picture turned", 2 },
+        { "round corners", 3 },
+        { "the fade", 3 },
+        { "the install bar", 1 },
+        { "the buttons as they come", 1 },
+        { "the buttons' letters", 3 },
+        { "the buttons' ring", 3 },
+        { "a thicker ring", 3 },
+        { "the buttons pushed", 3 },
+        { "a picture on top", 3 },
+        { "a picture kept to a screen", 3 },
     };
 
     private static MenuDesign? TheDesignCalled(string what) => what switch
@@ -185,12 +195,22 @@ public sealed class ALookKeptAsAFile
         "a picture off the right" => new MenuDesign(Pictures: [APicture with { Left = MenuDesign.StageWidth - 59 }]),
         "a picture off the bottom" => new MenuDesign(Pictures: [APicture with { Top = MenuDesign.StageHeight - 39 }]),
         "the second picture turned" => new MenuDesign(Pictures: [APicture, APicture with { Turned = 15 }]),
+        "round corners" => new MenuDesign(Rounded: 12),
+        "the fade" => new MenuDesign(Fade: true),
+        "the install bar" => new MenuDesign(Progress: new DesignProgress()),
+        "the buttons as they come" => new MenuDesign(Buttons: new DesignButtons()),
+        "the buttons' letters" => new MenuDesign(Buttons: new DesignButtons(Words: "#FFB000")),
+        "the buttons' ring" => new MenuDesign(Buttons: new DesignButtons(Lit: "#FF3060")),
+        "a thicker ring" => new MenuDesign(Buttons: new DesignButtons(LitWidth: 3)),
+        "the buttons pushed" => new MenuDesign(Buttons: new DesignButtons(Pushed: true)),
+        "a picture on top" => new MenuDesign(Pictures: [APicture, APicture with { OnTop = true }]),
+        "a picture kept to a screen" => new MenuDesign(Pictures: [APicture with { ShownOn = "games" }]),
         _ => throw new ArgumentOutOfRangeException(nameof(what)),
     };
 
     [Theory]
     [MemberData(nameof(WhatADesignNeeds))]
-    public void A_look_says_2_only_when_its_arrangement_has_something_2_1_0_did_not_know(string what, int format)
+    public void A_look_says_a_newer_format_only_when_its_arrangement_has_something_an_older_app_did_not_know(string what, int format)
     {
         // 2.1.0 took what it knew from a look and left the rest without a
         // word: a look made here opened there with its moved bar gone and its
@@ -233,7 +253,7 @@ public sealed class ALookKeptAsAFile
         Assert.Equal(design.Line, back.Design?.Line);
         Assert.Equal(design.ListOfAGame, back.Design?.ListOfAGame);
         Assert.Equal(design.Bar, back.Design?.Bar);
-        Assert.Equal(2, ALookFile.Format);
+        Assert.Equal(3, ALookFile.Format);
     }
 
     public static TheoryData<string> NamesThatGoSomewhere =>

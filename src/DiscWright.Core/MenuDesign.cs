@@ -359,11 +359,12 @@ public sealed record MenuDesign(
     public const int HeadingLargest = 64;
 
     /// <summary>The newest way of writing a design this app knows.</summary>
-    public const int TheNewestFormat = 2;
+    public const int TheNewestFormat = 3;
 
     /// <summary>
     /// Which way of writing this design needs: 1 when everything in it was
-    /// known to 2.1.0, 2 when something in it came after.
+    /// known to 2.1.0, 2 when something in it came with 2.2.0, and 3 when
+    /// something came after that.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -383,15 +384,29 @@ public sealed record MenuDesign(
     /// What came after 2.1.0: the disc's message with a place of its own, the
     /// list with a place of its own on a game's screen, the list's bar as a
     /// part, and a picture turned, flipped, see-through or hanging off the
-    /// menu's edge, where 2.1.0 pulled it back inside. The page's
+    /// menu's edge, where 2.1.0 pulled it back inside.
+    /// </para>
+    /// <para>
+    /// What came after 2.2.0, which reads 2 and would drop these without a
+    /// word: the corners cut round, the fade, the buttons' letters, ring
+    /// and push, and a picture on top or kept to a screen. Not the install
+    /// bar's look, which an older menu has no bar to wear. Anything new to a design goes here until the next release,
+    /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        Line is not null || ListOfAGame is not null || Bar is not null || Rounded > 0 || Fade || Buttons is { Pushed: true } || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
+        CameAfter220 ? TheNewestFormat
+        : Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? 2
+        : 1;
+
+    private bool CameAfter220 =>
+        Rounded > 0 || Fade
+            || Buttons is { Pushed: true } or { Words: not null } or { Lit: not null } or { LitWidth: not 1 }
+            || (Pictures ?? []).Any(picture => picture.OnTop || picture.ShownOnTidied is not null);
 
     private static bool CameAfterTheFirst(DesignPicture picture) =>
-        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown || picture.OnTop || picture.ShownOnTidied is not null
+        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
             || picture.Left < 0 || picture.Top < 0
             || picture.Left + picture.Width > StageWidth || picture.Top + picture.Height > StageHeight;
 
