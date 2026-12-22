@@ -14,8 +14,13 @@ function edFileName(path) {
     return name.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 }
 
+// A colour typed, one of the page's own, or any at all from Windows' own
+// box: xniwo, discwright#98, 20 December 2026, "A custom colour picker for
+// editor components such as panel, button, bar. Similar to the colour picker
+// now in the artwork menu".
 function edColourRow(label, id, colour) {
-    var html = "<div class=\"edRow\"><label>" + label + "</label><input class=\"c\" id=\"" + id + "\" value=\"" + colour + "\" onchange=\"edTyped('" + id + "')\" /></div><div class=\"edRow\">", at;
+    var html = "<div class=\"edRow\"><label>" + label + "</label><input class=\"c\" id=\"" + id + "\" value=\"" + colour + "\" onchange=\"edTyped('" + id + "')\" /> "
+        + edB("Any colour...", "edPickAColour('" + id + "', '" + colour + "')") + "</div><div class=\"edRow\">", at;
 
     for (at = 0; at < ED_COLOURS.length; at++) {
         html += "<a class=\"edSw\" href=\"#\" style=\"background: " + ED_COLOURS[at] + "\" title=\"" + ED_COLOURS[at]

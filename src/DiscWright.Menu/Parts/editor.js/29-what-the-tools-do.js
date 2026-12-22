@@ -95,6 +95,68 @@ function edColour(id, colour) {
     });
 }
 
+// Any colour, chosen in the box Windows has for it, as the window's own
+// Artwork, music and extras offers for the background. The box closed
+// hands back the colour it was given, which edDo keeps as no change at all.
+function edPickAColour(id, colour) {
+    var chosen = edAskWindowsForAColour(colour);
+
+    if (chosen) {
+        edColour(id, chosen);
+    }
+}
+
+// Windows' box, through the dialog helper the page's own engine carries.
+// "" when it cannot be had, and then the colours above and the box to type
+// in are what there is.
+function edAskWindowsForAColour(colour) {
+    var holder = el("edColourBox");
+
+    if (!holder) {
+        holder = document.createElement("div");
+        holder.id = "edColourBox";
+        holder.style.position = "absolute";
+        holder.style.left = "-2000px";
+        holder.innerHTML = "<object id=\"edColourAsker\" classid=\"clsid:3050f819-98b5-11cf-bb82-00aa00bdce0b\" width=\"0\" height=\"0\"></object>";
+        document.body.appendChild(holder);
+    }
+
+    try {
+        return aColourWindowsGave(el("edColourAsker").ChooseColorDlg(aColourAsWindowsTakesIt(colour)));
+    } catch (noBox) {
+        return "";
+    }
+}
+
+// A colour as Windows' box is handed one: blue, green and red, in that
+// order, in one number. Measured on the test machine, 22 December 2026:
+// handed 0x3366CC, the box showed and gave back red CC, green 66, blue 33.
+function aColourAsWindowsTakesIt(colour) {
+    var said = /^#?([0-9A-Fa-f]{6})$/.exec(String(colour || "")), rgb;
+
+    if (!said) {
+        return 0;
+    }
+
+    rgb = parseInt(said[1], 16);
+
+    return ((rgb & 0xFF) * 65536) + (rgb & 0xFF00) + Math.floor(rgb / 65536);
+}
+
+// A colour as the box gives one back, red, green and blue, as the page
+// writes colours: #RRGGBB.
+function aColourWindowsGave(given) {
+    var number = Number(given), hex;
+
+    if (isNaN(number) || number < 0 || number > 0xFFFFFF) {
+        return "";
+    }
+
+    hex = "000000" + Math.floor(number).toString(16).toUpperCase();
+
+    return "#" + hex.substring(hex.length - 6);
+}
+
 function edStep(id, by) {
     var parts = id.split(".");
 

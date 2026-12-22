@@ -1461,6 +1461,38 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
+    public void A_colour_goes_to_windows_box_as_blue_green_red_and_comes_back_as_red_green_blue()
+    {
+        // Measured on the test machine, 22 December 2026: handed 0x3366CC,
+        // the box gave back 0xCC6633, and the same when it was closed.
+        Assert.Equal(
+            "3368652 0 0 | #CC6633 #0000FF #000000 [] []",
+            Ask("aColourAsWindowsTakesIt('#CC6633') + ' ' + aColourAsWindowsTakesIt('red') + ' ' + aColourAsWindowsTakesIt('') + ' | '"
+                + " + aColourWindowsGave(13395507) + ' ' + aColourWindowsGave(255) + ' ' + aColourWindowsGave(0)"
+                + " + ' [' + aColourWindowsGave(-1) + '] [' + aColourWindowsGave('blue') + ']'"));
+    }
+
+    [Fact]
+    public void Any_colour_chosen_in_windows_box_is_worn_and_a_box_closed_changes_nothing()
+    {
+        // xniwo, discwright#98, 20 December 2026: "A custom colour picker for
+        // editor components such as panel, button, bar".
+        Assert.Equal(
+            "#112233 1 | #112233 1 | #112233 1",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var said = [], undo; function asked(colour) { edAskWindowsForAColour = function () { return colour; }; edPickAColour('panel.colour', theDesign().panel ? theDesign().panel.colour : '#060E11');"
+                + " said.push(theDesign().panel.colour + ' ' + arranging.undo.length); }"
+                + " asked('#112233'); asked('#112233'.toLowerCase()); asked(''); return said.join(' | ');"));
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+
+        // Beside every colour the page has, and through the engine's own helper.
+        Assert.Contains("+ edB(\"Any colour...\", \"edPickAColour('\" + id + \"', '\" + colour + \"')\") + \"</div><div class=\\\"edRow\\\">\"", editor, StringComparison.Ordinal);
+        Assert.Contains("classid=\\\"clsid:3050f819-98b5-11cf-bb82-00aa00bdce0b\\\"", editor, StringComparison.Ordinal);
+        Assert.Contains("return aColourWindowsGave(el(\"edColourAsker\").ChooseColorDlg(aColourAsWindowsTakesIt(colour)));", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Kept_showing_the_message_stays_whatever_is_chosen_and_goes_when_it_is_not()
     {
         // xniwo, discwright#98, 20 December 2026: "Choose to make the
