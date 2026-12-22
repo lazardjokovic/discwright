@@ -42,6 +42,25 @@ function theSqueezeThatFits(fits) {
     return HOW_WORDS_ARE_SQUEEZED[HOW_WORDS_ARE_SQUEEZED.length - 1];
 }
 
+// The squeeze a name gets, a game's or an add-on's: the first that makes it
+// fit, or none at all. A name that does not fit even drawn closest runs
+// along its button under the pointer and the keys, at its own size, rather
+// than being made smaller and run as well. xniwo, discwright#98,
+// 20 December 2026: "Smaller or compact text still shows even though you
+// now have scrolling text for longer game names". Words that are not a name
+// cannot run, and still get the tightest: see theSqueezeThatFits.
+function theSqueezeForAName(fits) {
+    var i;
+
+    for (i = 0; i < HOW_WORDS_ARE_SQUEEZED.length; i++) {
+        if (fits(HOW_WORDS_ARE_SQUEEZED[i])) {
+            return HOW_WORDS_ARE_SQUEEZED[i];
+        }
+    }
+
+    return HOW_WORDS_ARE_SQUEEZED[0];
+}
+
 // What an add-on's button says on its own game's screen: its name, without
 // the game's name in front of it.
 //
