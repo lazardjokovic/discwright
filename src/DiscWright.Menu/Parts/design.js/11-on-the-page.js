@@ -280,7 +280,7 @@ function takeTheShapeOfTheBorder() {
             theLineThatShapesTheWindow(
                 onTheDisc(theDisc(), "AUTORUN/shape.exe"),
                 title,
-                whereAFileOfTheDesignIs(theDisc(), DESIGN.border)),
+                whatTheWindowIsCutTo(DESIGN, DISC.look, theDisc())),
             0, true);
     } catch (cannotShape) {
     }

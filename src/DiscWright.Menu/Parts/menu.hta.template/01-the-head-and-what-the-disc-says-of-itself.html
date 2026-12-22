@@ -111,7 +111,7 @@ var DESIGN = DESIGNED ? theDesignOf(DISC, DISC.onADisc !== true) : null;
 // corner, once putTheLineInItsCorner has found it, or nothing while it is
 // under the buttons. An arranged menu's is in its design: see whereTheLineIs.
 var THE_LINES_CORNER = null;
-var SHAPED = DESIGNED && !ARRANGING && theWindowTakesTheBordersShape(DESIGN, DISC.look);
+var SHAPED = DESIGNED && !ARRANGING && theWindowIsCut(DESIGN, DISC.look);
 
 window.resizeTo(WINDOW_WIDE, WINDOW_HIGH);
 

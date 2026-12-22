@@ -637,7 +637,7 @@ public sealed class TheMenuChecked : IDisposable
 
         AssertInOrder(outside, "arranging.outsideOf = wants;", "if (arranging.outside) {\n        arranging.outside = null;\n        edDrawTools();\n    }", "if (!wants || !canvas.getContext) {");
         AssertInOrder(outside, "picture.onload = function () {", "if (arranging.outsideOf !== wants) {\n            return;\n        }", "try {");
-        AssertInOrder(outside, "pen.putImageData(data, 0, 0);", "arranging.outside = outside;\n            edDrawTools();", "} catch (cannotRead) {");
+        AssertInOrder(outside, "edPaintTheOutside(pen, outside);", "arranging.outside = outside;\n            edDrawTools();", "} catch (cannotRead) {");
         Assert.Contains("    outside: null,", Editor, StringComparison.Ordinal);
     }
 

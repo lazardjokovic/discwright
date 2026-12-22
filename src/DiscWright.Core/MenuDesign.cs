@@ -267,6 +267,13 @@ public sealed record DesignPicture(
 /// it and whoever arranged the menu saw it; a menu nobody arranged has it in
 /// its corner. The owner's rule of 16 December 2026. The page's lineIn.
 /// </param>
+/// <param name="Rounded">
+/// How round the corners of a window with no frame are cut, in pixels of
+/// the menu, or 0 for square, as every menu was. Not for a window that takes
+/// its border's shape, which has its corners from the border. xniwo,
+/// discwright#98, 20 December 2026: "Rounded corner options for a menu when
+/// there is no border frame added". The page's rounded.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -287,8 +294,12 @@ public sealed record MenuDesign(
     DesignList? ListOfAGame = null,
     DesignBar? Bar = null,
     string? LineIn = null,
-    DesignProgress? Progress = null)
+    DesignProgress? Progress = null,
+    int Rounded = 0)
 {
+    /// <summary>The roundest the corners are cut, the page's ROUNDED_MOST.</summary>
+    public const int RoundedMost = 40;
+
     /// <summary>The message in the bottom corner away from the panel, so the buttons never move when the disc speaks.</summary>
     public const string LineInItsCorner = "corner";
 
@@ -346,7 +357,7 @@ public sealed record MenuDesign(
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
+        Line is not null || ListOfAGame is not null || Bar is not null || Rounded > 0 || (Pictures ?? []).Any(CameAfterTheFirst) ? TheNewestFormat : 1;
 
     private static bool CameAfterTheFirst(DesignPicture picture) =>
         picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
@@ -399,6 +410,7 @@ public sealed record MenuDesign(
         && Progress == other.Progress
         && List == other.List
         && HeadingSize == other.HeadingSize
+        && Rounded == other.Rounded
         && WordsOrNone.Count == other.WordsOrNone.Count
         && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
         && PicturesOrNone.SequenceEqual(other.PicturesOrNone);
@@ -599,7 +611,10 @@ public sealed record MenuDesign(
             // One of the two words, and only while the message has no place
             // of its own to make the word idle.
             Line is null && LineIn is LineInItsCorner or LineUnderTheButtons ? LineIn : null,
-            TidiedProgress());
+            TidiedProgress(),
+
+            // Square for a window cut to its border, which has its corners from it.
+            Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost));
     }
 
     /// <summary>The install bar in colours of six figures, no thinner or thicker than may be.</summary>
@@ -872,7 +887,8 @@ public sealed record MenuDesign(
                 ? new DesignProgress(
                     Text(fills, "fill") ?? DesignProgress.FillsIn, Text(fills, "track") ?? DesignProgress.RunsIn,
                     Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
-                : null).Tidied().OrNothingWhenPlain();
+                : null,
+            Whole(root, "rounded", 0)).Tidied().OrNothingWhenPlain();
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -919,6 +935,11 @@ public sealed record MenuDesign(
         if (Shaped)
         {
             writing.WriteBoolean("shaped", true);
+        }
+
+        if (Rounded > 0)
+        {
+            writing.WriteNumber("rounded", Rounded);
         }
 
         if (Panel is not null)

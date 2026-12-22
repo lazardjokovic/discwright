@@ -11,6 +11,7 @@ function theDesignOf(disc, anywhere) {
     design = {
         border: aFileOfTheDesign(given.border, anywhere),
         shaped: given.shaped === true,
+        rounded: aNumberWithin(given.rounded, 0, ROUNDED_MOST, 0),
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),

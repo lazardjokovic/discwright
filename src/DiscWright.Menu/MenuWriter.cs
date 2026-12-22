@@ -431,6 +431,11 @@ public static class MenuWriter
             parts.Add(("shaped", "true"));
         }
 
+        if (design.Rounded > 0)
+        {
+            parts.Add(("rounded", JScript.Number(design.Rounded)));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(

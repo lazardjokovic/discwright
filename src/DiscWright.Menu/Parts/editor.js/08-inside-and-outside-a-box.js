@@ -59,3 +59,22 @@ function whatIsOutside(wide, high, alphaAt) {
     return outside;
 }
 
+// Which pixels a window's corners cut round take away, the same way: 1 for
+// each cut, 0 for each kept, row by row. A pixel is cut when its middle is
+// beyond the circle of its corner, which is near enough to what Windows cuts
+// to show where the corners go. A radius bigger than half the menu is half.
+function whatRoundCornersCut(wide, high, radius) {
+    var outside = [], r = Math.min(radius, wide / 2, high / 2), x, y, across, down;
+
+    for (y = 0; y < high; y++) {
+        down = y < r ? r - y - 0.5 : y >= high - r ? y - (high - r) + 0.5 : 0;
+
+        for (x = 0; x < wide; x++) {
+            across = x < r ? r - x - 0.5 : x >= wide - r ? x - (wide - r) + 0.5 : 0;
+            outside.push(across > 0 && down > 0 && across * across + down * down > r * r ? 1 : 0);
+        }
+    }
+
+    return outside;
+}
+

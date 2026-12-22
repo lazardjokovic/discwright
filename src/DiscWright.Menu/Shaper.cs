@@ -6,6 +6,11 @@
 // cut the window to what is left. Old installers' menus did exactly this.
 //
 // Usage: shaper <title> <picture> <page width> <page height>
+//        shaper <title> round:<radius> <page width> <page height>
+// The second cuts the window's corners round instead, the radius in the
+// page's own pixels, for a menu with no frame and no border to take a shape
+// from. xniwo, discwright#98, 20 December 2026: "Rounded corner options for
+// a menu when there is no border frame added".
 // Exit: 0 shaped, 2 no such window, 3 the picture would not load, 1 anything else.
 using System;
 using System.Collections.Generic;
@@ -25,6 +30,7 @@ public static class Shaper
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref P p);
     [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
     [DllImport("gdi32.dll")] static extern IntPtr ExtCreateRegion(IntPtr xform, uint count, byte[] data);
+    [DllImport("gdi32.dll")] static extern IntPtr CreateRoundRectRgn(int x1, int y1, int x2, int y2, int w, int h);
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     [StructLayout(LayoutKind.Sequential)] struct R { public int L, T, Rt, B; }
     [StructLayout(LayoutKind.Sequential)] struct P { public int X, Y; }
@@ -66,6 +72,8 @@ public static class Shaper
         }
 
         if (window == IntPtr.Zero) return 2;
+
+        if (picture.StartsWith("round:", StringComparison.Ordinal)) return Round(window, int.Parse(picture.Substring(6)), pageWidth, pageHeight);
 
         bool[] inside;
         int w, h2;
@@ -121,6 +129,24 @@ public static class Shaper
         IntPtr region = ExtCreateRegion(IntPtr.Zero, (uint)data.Length, data);
         if (region == IntPtr.Zero) return 1;
 
+        return SetWindowRgn(window, region, true) != 0 ? 0 : 1;
+    }
+
+    // The window's inside with its corners cut round, measured as the
+    // outline of a picture is: off the window, since the page may be drawn
+    // larger than its own numbers. The radius grows with it.
+    public static int Round(IntPtr window, int radius, int pageWidth, int pageHeight)
+    {
+        R client, whole;
+        GetClientRect(window, out client);
+        GetWindowRect(window, out whole);
+        P origin = new P();
+        ClientToScreen(window, ref origin);
+        int wide = client.Rt - client.L, high = client.B - client.T;
+        int dx = origin.X - whole.L, dy = origin.Y - whole.T;
+        int across = (int)Math.Round(2.0 * radius * wide / pageWidth), down = (int)Math.Round(2.0 * radius * high / pageHeight);
+        IntPtr region = CreateRoundRectRgn(dx, dy, dx + wide + 1, dy + high + 1, across, down);
+        if (region == IntPtr.Zero) return 1;
         return SetWindowRgn(window, region, true) != 0 ? 0 : 1;
     }
 

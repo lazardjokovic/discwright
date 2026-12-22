@@ -115,9 +115,10 @@ public sealed class WriteTheMenuStep(
             context.Writer.WriteText(context.On(Folder + @"\" + MenuWriter.TheScriptOfADesignIsCalled), MenuWriter.TheScriptOfADesign());
         }
 
-        // What cuts the window to its border's outline, only on a disc whose
-        // design asked: eight kilobytes nobody else needs.
-        if (context.Project.Options.Design is { Shaped: true, Border: not null }
+        // What cuts the window to its border's outline, or rounds its
+        // corners, only on a disc whose design asked: eight kilobytes nobody
+        // else needs.
+        if (context.Project.Options.Design is { Shaped: true, Border: not null } or { Rounded: > 0 }
             && context.Project.Options.LookOrPlain.NoFrame)
         {
             context.Writer.WriteBytes(context.On(Folder + @"\shape.exe"), MenuWriter.WhatShapesTheWindow());

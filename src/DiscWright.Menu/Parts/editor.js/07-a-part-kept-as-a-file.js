@@ -80,6 +80,12 @@ function aPartToKeep(design, kind, at) {
         }
     }
 
+    // The window's corners go with its border, with or without a picture.
+    if ((whole || says.kind === "border") && tidy.rounded > 0) {
+        says.rounded = tidy.rounded;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.panel) {
         says.panel = tidy.panel;
         some = true;
@@ -228,6 +234,7 @@ function aDesignWithAPart(design, said, folder) {
     if (whole || kind === "border") {
         given.border = beside(said.border);
         given.shaped = said.shaped === true;
+        given.rounded = said.rounded;
     }
 
     if (whole || kind === "panel") {
@@ -312,13 +319,18 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0);
         now = clean;
     }
 
     if (clean.border) {
         now.border = clean.border;
         now.shaped = clean.shaped;
+        took = true;
+    }
+
+    if (clean.rounded > 0) {
+        now.rounded = clean.rounded;
         took = true;
     }
 

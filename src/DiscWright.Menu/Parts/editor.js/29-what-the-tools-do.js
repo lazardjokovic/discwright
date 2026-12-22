@@ -181,6 +181,13 @@ function edStep(id, by) {
     });
 }
 
+// The window's corners cut round by so many pixels, or square for 0.
+function edRoundTheCorners(to) {
+    edDo(function (design) {
+        design.rounded = to;
+    });
+}
+
 function edAlign(what, how) {
     edDo(function (design) {
         if (what === "heading") {
