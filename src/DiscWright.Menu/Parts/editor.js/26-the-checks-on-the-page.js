@@ -90,6 +90,9 @@ function edCheckThisScreen() {
 // words and buttons off the menu, and the checks, which drew only the main
 // menu and the games' screens, said it was fine. Seen on the test machine
 // before 2.1.0; asked whether the checks measured it, the code said no.
+// The panel makes room for the page since 23 December 2026, see
+// thePanelWhileItAsks, so what is found now is a page taller than the menu,
+// or one that sits on something.
 //
 // Drawn as this machine would draw it, with this machine's folder and room
 // on that drive, which is what words of that length look like. Put away
@@ -100,7 +103,7 @@ function edCheckTheInstallPage() {
     try {
         showWhere();
     } catch (cannotDraw) {
-        el("whereScreen").style.display = "none";
+        putAwayWhatWasAsked();
         el("gameScreen").style.display = "block";
         el("stillWanted").style.display = still;
         return null;
@@ -116,7 +119,7 @@ function edCheckTheInstallPage() {
 
     page = { name: "installPage", box: theBoxAround(around) };
 
-    el("whereScreen").style.display = "none";
+    putAwayWhatWasAsked();
     el("gameScreen").style.display = "block";
     el("stillWanted").style.display = still;
 

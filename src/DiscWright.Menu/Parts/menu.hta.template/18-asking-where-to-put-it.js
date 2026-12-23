@@ -56,6 +56,7 @@ function showWhere() {
     fitTheWordsOf(document.getElementById("whereGo"));
     fitTheWordsOf(document.getElementById("whereChange"));
     fitTheWordsOf(document.getElementById("whereCancel"));
+    makeRoomForWhatIsAsked();
 }
 
 // Whatever this page is asking, asked again with what is so now: a check of
@@ -78,7 +79,7 @@ function whatIsAskedIsDrawnAgain() {
 
 // Back to the game, without having copied anything.
 function hideWhere() {
-    document.getElementById("whereScreen").style.display = "none";
+    putAwayWhatWasAsked();
     document.getElementById("gameScreen").style.display = "block";
     showTheSet(gameAt(DISC.games, showing));
 }

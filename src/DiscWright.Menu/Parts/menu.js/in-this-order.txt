@@ -138,3 +138,7 @@
 # 2160, what is read off the screen turned back into the menu's own pixels, and the
 # menu drawn again to fill its window when the screen's scaling changes under it.
 35-the-menu-drawn-bigger-on-a-big-screen.js
+
+# How high the panel is while the menu asks something, on a design whose panel is
+# too short for the page that asks. The deciding only.
+36-the-panel-while-it-asks.js

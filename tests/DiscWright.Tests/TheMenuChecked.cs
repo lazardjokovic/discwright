@@ -732,7 +732,7 @@ public sealed class TheMenuChecked : IDisposable
         // Drawn by the menu's own showWhere, measured by every part in it,
         // and put away again so nobody sees it.
         string page = Between(editor, "function edCheckTheInstallPage() {", "\n}");
-        AssertInOrder(page, "showWhere();", "el(\"whereScreen\").children", "edBoxOf(kids[at])", "theBoxAround(around)", "el(\"whereScreen\").style.display = \"none\";",
+        AssertInOrder(page, "showWhere();", "el(\"whereScreen\").children", "edBoxOf(kids[at])", "theBoxAround(around)", "putAwayWhatWasAsked();",
             "el(\"gameScreen\").style.display = \"block\";", "whatRunsOffTheMenu([page], arranging.outside)");
 
         // And that is the menu's own install page, drawn from those children.

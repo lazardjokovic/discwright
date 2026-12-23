@@ -81,6 +81,10 @@
 # Cancel.
 18-asking-where-to-put-it.js
 
+# The panel given room for as long as the page that asks is up, on a design whose
+# panel is too short for it, and put back afterwards.
+18b-the-panel-while-it-asks.js
+
 # This disc's share copied, the copy stopped, the pieces put back together, and the
 # wait for the next disc.
 19-a-set-copied-disc-by-disc.js
