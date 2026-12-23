@@ -533,6 +533,20 @@ public sealed class AGameInstalledQuietly : IDisposable
             Ask($"whatAQuietInstallLeft('Alan Wake', false, 5, 'Q:\\\\Games\\\\Alan Wake', 18916592845, {remains}).says"));
     }
 
+    [Theory]
+    [InlineData("5, 'F', 18916592845, 'removed'", "Alan Wake was not installed, because the disc was taken out. What had been copied was removed. Put the disc back in, and Install tries again.")]
+    [InlineData("3, 'Q:/Games/Alan Wake', 18916592845, 'there'", "Alan Wake was not installed, because the disc was taken out. What was copied is still in Q:/Games/Alan Wake. Put the disc back in, and Install tries again.")]
+    // Out before the installer had begun, which leaves the number of a No.
+    [InlineData("5, 'F', 0, ''", "Alan Wake was not installed, because the disc was taken out. Put the disc back in, and Install tries again.")]
+    // Whole all the same: where it is matters more than where the disc is.
+    [InlineData("0, 'F', 18916592845, 'whole'", "Alan Wake is in F, but the menu cannot find it among the games on this PC. Start it from that folder.")]
+    public void A_disc_taken_out_is_the_reason_said_and_the_next_press_tries_the_same_again(string how, string says)
+    {
+        Assert.Equal(says, Ask($"whatAQuietInstallLeft('Alan Wake', false, {how}, true).says"));
+        Assert.Equal("false true", Ask("aQuietInstallFailedForGood(false, 5, 18916592845, true) + ' ' + aQuietInstallFailedForGood(false, 5, 18916592845, false)"));
+        Assert.Equal("Alan Wake is installed in F. Play starts it.", Ask("whatAQuietInstallLeft('Alan Wake', true, 0, 'F', 1, '', true).says"));
+    }
+
     [Fact]
     public void A_number_that_is_no_refusal_with_nothing_read_claims_no_part_way()
     {

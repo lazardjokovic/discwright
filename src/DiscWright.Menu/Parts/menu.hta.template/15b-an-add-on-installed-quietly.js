@@ -10,6 +10,7 @@ var addOnQuietly = {
     game: null,
     addOn: null,
     name: "",           // what its button says
+    run: "",            // where its installer is
     exe: "",
     job: null,
     before: null,       // what GOG had registered before it was started
@@ -38,6 +39,7 @@ function installTheAddOnQuietly(game, which, addOn, name, run) {
     addOnQuietly.game = game;
     addOnQuietly.addOn = addOn;
     addOnQuietly.name = name;
+    addOnQuietly.run = where;
     addOnQuietly.exe = where.split(BACKSLASH).pop();
     addOnQuietly.before = whatGogHasRegistered();
     addOnQuietly.job = startAJob(theQuietAddOnCommand(where));
@@ -92,10 +94,11 @@ function lookAtTheQuietAddOn() {
 
 function theQuietAddOnIsOver(code) {
     var game = addOnQuietly.game;
+    var discOut = thereIsNo(addOnQuietly.run, false);
     var left = whatAQuietAddOnLeft(
         addOnQuietly.name,
         gogHasRegisteredSomethingSince(addOnQuietly.before, whatGogHasRegistered()),
-        code, addOnQuietly.read);
+        code, addOnQuietly.read, discOut);
     var onScreen = gameAt(DISC.games, showing);
 
     addOnQuietly.running = false;
@@ -104,7 +107,7 @@ function theQuietAddOnIsOver(code) {
     restoring.installing = false;
 
     // After one that broke, its button opens GOG's own window.
-    if (aQuietInstallFailedForGood(left.installed, code, addOnQuietly.read)) {
+    if (aQuietInstallFailedForGood(left.installed, code, addOnQuietly.read, discOut)) {
         addOnQuietly.addOn.quietFailed = true;
     }
 

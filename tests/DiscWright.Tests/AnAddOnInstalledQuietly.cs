@@ -244,6 +244,24 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void The_disc_taken_out_part_way_is_said_and_its_button_is_quiet_again()
+    {
+        string[] went = OnThePage(
+            "var fso = new ActiveXObject('Scripting.FileSystemObject'), itself = DISCROOT + BACKSLASH + 'Add-ons' + BACKSLASH + 'setup_colonels.exe';\n"
+            + "showGame(0); runTheAddOn(0); look(2, 2000000000);\n"
+            + "fso.MoveFile(itself, itself + '.out'); over = true; code = 5; tick(); out.push(now());\n"
+            + "fso.MoveFile(itself + '.out', itself); over = false; runTheAddOn(0);\n"
+            + "out.push('started ' + jobs.length + ' windows ' + windows.length);\n");
+
+        Assert.Equal(
+            [
+                "Play | 0 of 3 dead | no bar | The Two Colonels was not installed, because the disc was taken out. Put the disc back in, and its button tries again.",
+                "started 2 windows 0",
+            ],
+            went);
+    }
+
+    [Fact]
     public void One_that_breaks_is_said_so_and_its_button_opens_GOGs_own_window_the_next_time()
     {
         string[] went = OnThePage(

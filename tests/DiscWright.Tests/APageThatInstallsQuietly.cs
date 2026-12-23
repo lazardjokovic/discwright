@@ -494,6 +494,28 @@ public sealed class APageThatInstallsQuietly : IDisposable
         + "function holds() { var list = [], each; if (!fso.FolderExists(goes)) { return 'gone'; } for (each = new Enumerator(fso.GetFolder(goes).Files); !each.atEnd(); each.moveNext()) { list.push(each.item().Name); } return list.join(',') || 'empty'; }\n";
 
     [Fact]
+    public void The_disc_taken_out_part_way_is_said_and_Install_is_quiet_again_once_it_is_back()
+    {
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            AnInstallerThatCopies
+            + "var onTheDisc1 = DISCROOT + BACKSLASH + 'setup_hollow_knight.exe';\n"
+            + "showGame(0); doTheThing(); whereGo(); look(2, 500000000);\n"
+            + "copies('half.pak'); fso.MoveFile(onTheDisc1, onTheDisc1 + '.out');\n"
+            + "over = true; code = 5; tick();\n"
+            + "out.push(tail(now()) + ' | its folder ' + holds());\n"
+            + "fso.MoveFile(onTheDisc1 + '.out', onTheDisc1); over = false; doTheThing(); whereGo();\n"
+            + "out.push('windows ' + windows.length + ' | failed ' + DISC.games[0].quietFailed + ' | started ' + jobs.length);\n");
+
+        Assert.Equal(
+            [
+                "Install | no bar | Hollow Knight was not installed, because the disc was taken out. What had been copied was removed. Put the disc back in, and Install tries again. | its folder gone",
+                "windows 0 | failed undefined | started 2",
+            ],
+            went);
+    }
+
+    [Fact]
     public void An_install_that_broke_part_way_has_what_it_copied_removed_and_says_so()
     {
         // Measured: a damaged part left 7 GB, no uninstaller and the same

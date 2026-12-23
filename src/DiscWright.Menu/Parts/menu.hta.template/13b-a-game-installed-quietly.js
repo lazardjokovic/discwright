@@ -256,8 +256,9 @@ function theQuietInstallIsOver(code) {
     var game = quietly.game;
     var installed = isInstalled(game);
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
+    var discOut = !installed && thereIsNo(quietly.run, false);
     var left = whatAQuietInstallLeft(
-        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere, true) : "");
+        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere, true) : "", discOut);
     var now = gameAt(DISC.games, showing);
 
     quietly.running = false;
@@ -266,7 +267,7 @@ function theQuietInstallIsOver(code) {
     aSetIsDoneAsOne();
 
     // After one that broke, the next Install is GOG's own window.
-    if (aQuietInstallFailedForGood(left.installed, code, quietly.read)) {
+    if (aQuietInstallFailedForGood(left.installed, code, quietly.read, discOut)) {
         game.quietFailed = true;
     }
 

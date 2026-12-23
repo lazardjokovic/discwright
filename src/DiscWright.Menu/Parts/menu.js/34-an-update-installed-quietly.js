@@ -94,9 +94,16 @@ function whereAQuietUpdateBegins(chain, installed) {
 // Never began is what a patch for another version looks like, and what No
 // to Windows' question looks like: neither leaves anything to tell them
 // apart by.
-function whatAQuietPatchLeft(changed, code, read) {
+//
+// And one more, "gone": its file cannot be reached any more, so the disc was
+// taken out.
+function whatAQuietPatchLeft(changed, code, read, discOut) {
     if (changed) {
         return "applied";
+    }
+
+    if (discOut) {
+        return "gone";
     }
 
     return aQuietInstallNeverBegan(code, read) ? "refused" : "broke";
@@ -303,8 +310,17 @@ function whatAQuietUpdateLeft(name, to, applied, toTheEnd, last) {
         return {
             updated: true,
             says: name + " is updated, but not all the way. "
-                + (last === "broke" ? "The last update stopped part way." : "The last update did not start.")
+                + (last === "broke" ? "The last update stopped part way."
+                    : last === "gone" ? "The disc was taken out."
+                    : "The last update did not start.")
                 + " Its button tries again."
+        };
+    }
+
+    if (last === "gone") {
+        return {
+            updated: false,
+            says: name + " was not updated, because the disc was taken out. Put the disc back in, and its button tries again."
         };
     }
 

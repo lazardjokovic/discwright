@@ -412,10 +412,25 @@ function howFarAQuietInstallIsKept(percent, drawn) {
 // read is what the installer's programs had read when it ended, and remains
 // what became of the folder after an install that broke: "removed", "there",
 // "whole" when the game is there and only was not recognised, or nothing when
-// it had put nothing anywhere.
-function whatAQuietInstallLeft(name, installed, code, folder, read, remains) {
+// it had put nothing anywhere. discOut is whether the installer's own file is
+// out of reach now, which on a disc means that the disc is out of the drive.
+function whatAQuietInstallLeft(name, installed, code, folder, read, remains, discOut) {
     if (installed) {
         return { installed: true, says: name + " is installed in " + folder + ". Play starts it." };
+    }
+
+    // Said before anything is made of the number: a disc taken out part way
+    // was a stopped installer, and sent somebody to GOG's own window for a
+    // reason that window does not know either.
+    if (discOut && remains !== "whole") {
+        return {
+            installed: false,
+            says: name + " was not installed, because the disc was taken out."
+                + (remains === "removed" ? " What had been copied was removed."
+                    : remains === "there" ? " What was copied is still in " + folder + "."
+                    : "")
+                + " Put the disc back in, and Install tries again."
+        };
     }
 
     if (aQuietInstallNeverBegan(code, read)) {
@@ -460,9 +475,10 @@ function aQuietInstallNeverBegan(code, read) {
 
 // Whether the next Install is GOG's own window. After a failure that was not
 // somebody saying No: the same quiet try would fail the same way and say as
-// little, and GOG's window explains itself.
-function aQuietInstallFailedForGood(installed, code, read) {
-    return !installed && !aQuietInstallNeverBegan(code, read);
+// little, and GOG's window explains itself. Not after a disc taken out: the
+// same try is the right one once it is back.
+function aQuietInstallFailedForGood(installed, code, read, discOut) {
+    return !installed && !discOut && !aQuietInstallNeverBegan(code, read);
 }
 
 // What is done with the folder the game was going in, after a quiet install
