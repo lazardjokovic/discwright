@@ -2134,7 +2134,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void A_title_bar_is_written_in_as_much_bigger_as_Windows_draws_it()
     {
-        // The menu's own size is the same in both: only what Windows draws grows.
+        // The menu has no room to grow on this screen: only what Windows draws does.
         Assert.Equal(
             "true, the menu the same: true",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
@@ -2168,6 +2168,21 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             expected.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 1",
             Ask("(function () { var got; screen = { width: " + wide + " }; edPreviewOn = function (s, z) { got = s + ' ' + z; }; edPreviewOnAScreen(); return got; }())"));
+    }
+
+    [Theory]
+    [InlineData(96, "1")]
+    [InlineData(120, "1.25")]
+    [InlineData(144, "1.5")]
+    // 175%, which is not one of the four: the one below it.
+    [InlineData(168, "1.5")]
+    [InlineData(192, "2")]
+    [InlineData(288, "2")]
+    public void And_at_the_scaling_this_one_has(int dots, string scaling)
+    {
+        Assert.Equal(
+            "1 " + scaling,
+            Ask("(function () { var got; screen = { width: 1920, deviceXDPI: " + dots + " }; edPreviewOn = function (s, z) { got = s + ' ' + z; }; edPreviewOnAScreen(); return got; }())"));
     }
 
     [Fact]

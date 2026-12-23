@@ -50,8 +50,6 @@ public sealed class TheMenuDrawnForTheScreen : IDisposable
     [InlineData(3440, 1392, "1.25")]
     // 2160 lines, "150% on 4K".
     [InlineData(3840, 2112, "1.5")]
-    // A 4K screen Windows draws at 150% looks like 2560 by 1440 to the page,
-    // and is not made bigger again on top of that.
     [InlineData(2560, 1400, "1.25")]
     // 2880 lines.
     [InlineData(5120, 2832, "2")]
@@ -62,6 +60,50 @@ public sealed class TheMenuDrawnForTheScreen : IDisposable
     public void The_menu_is_drawn_as_big_as_the_screen_has_room_for(int wide, int high, string size)
     {
         Assert.Equal(size, Ask($"String(howBigTheMenuIsDrawn({wide}, {high}, 760, 480))"));
+    }
+
+    [Theory]
+    // The screen less its taskbar, and the scaling. A laptop of 1080 lines.
+    [InlineData("1920, 1032, 1", "1")]
+    [InlineData("1920, 1020, 1.25", "1.25")]
+    [InlineData("1920, 1008, 1.5", "1.5")]
+    [InlineData("1920, 996, 1.75", "1.5")]
+    // 960 and the frame's 80 are more than its 984.
+    [InlineData("1920, 984, 2", "1.5")]
+    // A small laptop: the whole menu stays on the screen.
+    [InlineData("1366, 708, 1.25", "1.25")]
+    [InlineData("1366, 696, 1.5", "1.25")]
+    // To the pixel: 600 and 50, and across 950 and 20.
+    [InlineData("1366, 650, 1.25", "1.25")]
+    [InlineData("1366, 649, 1.25", "1")]
+    [InlineData("970, 900, 1.25", "1.25")]
+    [InlineData("969, 900, 1.25", "1")]
+    // The bigger of the two on a big screen, never one on top of the other.
+    [InlineData("3840, 2112, 1", "1.5")]
+    [InlineData("3840, 2088, 1.5", "1.5")]
+    [InlineData("3840, 2064, 2", "2")]
+    [InlineData("3840, 2016, 3", "2")]
+    [InlineData("2560, 1380, 1.25", "1.25")]
+    // Told nothing of the scaling, by the screen alone.
+    [InlineData("2560, 1392, undefined", "1.25")]
+    public void The_menu_opens_as_big_as_Windows_draws_everything_else_where_all_of_it_fits(string roomAndScaling, string size)
+    {
+        Assert.Equal(size, Ask($"String(howBigTheMenuOpens({roomAndScaling}, 760, 480))"));
+    }
+
+    [Theory]
+    [InlineData("96", "1")]
+    [InlineData("120", "1.25")]
+    [InlineData("144", "1.5")]
+    [InlineData("192", "2")]
+    // Nothing told, or nothing that can be a scaling.
+    [InlineData("undefined", "1")]
+    [InlineData("0", "1")]
+    [InlineData("72", "1")]
+    [InlineData("99999", "1")]
+    public void The_scaling_is_read_from_the_dots_an_inch(string dots, string scaling)
+    {
+        Assert.Equal(scaling, Ask($"String(howMuchWindowsScales({dots}))"));
     }
 
     [Fact]
@@ -102,7 +144,7 @@ public sealed class TheMenuDrawnForTheScreen : IDisposable
     public void The_page_asks_the_screen_and_never_while_the_menu_is_arranged()
     {
         Assert.Contains(
-            "var DRAWN_AT = ARRANGING ? 1 : howBigTheMenuIsDrawn(screen.availWidth, screen.availHeight, 760, 480);\n"
+            "var DRAWN_AT = ARRANGING ? 1 : howBigTheMenuOpens(screen.availWidth, screen.availHeight, howMuchWindowsScales(screen.deviceXDPI), 760, 480);\n"
             + "var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);\n"
             + "var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);\n",
             Page,

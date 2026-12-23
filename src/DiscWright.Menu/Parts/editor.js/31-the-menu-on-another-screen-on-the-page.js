@@ -16,7 +16,8 @@ function edPreviewOn(screenAt, scaling) {
     edDrawThePreview();
 }
 
-// On the screen this one is most like, to begin with.
+// On the screen this one is most like, to begin with, at the scaling this one
+// has: that is what decides how big the menu opens.
 function edPreviewOnAScreen() {
     var at, nearest = 0;
 
@@ -26,7 +27,7 @@ function edPreviewOnAScreen() {
         }
     }
 
-    edPreviewOn(nearest, 1);
+    edPreviewOn(nearest, theScalingNearest(howMuchWindowsScales(screen.deviceXDPI)));
 }
 
 function edDrawThePreview() {

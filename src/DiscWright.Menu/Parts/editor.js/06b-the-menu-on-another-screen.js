@@ -1,6 +1,6 @@
 // ------------------------------------------- the menu on another screen
 //
-// A menu is drawn bigger on a big screen by itself, see howBigTheMenuIsDrawn,
+// A menu is drawn bigger on a big screen by itself, see howBigTheMenuOpens,
 // and somebody arranging it has one screen to see it on. The owner, 22
 // December 2026: "users should be able to preview how would menu look on
 // different resolutions". So a whole screen is drawn small, with the menu on
@@ -17,26 +17,37 @@ var ED_SCREENS = [
 ];
 var ED_SCALINGS = [1, 1.25, 1.5, 2];
 
+// The biggest of those that is no more than this one: 175% is shown at 150,
+// never bigger than it is.
+function theScalingNearest(scaling) {
+    var at, nearest = ED_SCALINGS[0];
+
+    for (at = 0; at < ED_SCALINGS.length; at++) {
+        if (ED_SCALINGS[at] <= scaling + 0.01) {
+            nearest = ED_SCALINGS[at];
+        }
+    }
+
+    return nearest;
+}
+
 // What stands on such a screen beside the menu, at 100% scaling: the taskbar,
 // and the title bar of a menu with a window frame. Windows draws both bigger
-// by its scaling, and only them: see theMenuOnAScreen.
+// by its scaling.
 var ED_TASKBAR_HIGH = 48;
 var ED_TITLE_BAR_HIGH = 31;
 
 // Where everything is on a screen drawn in this much room, in the page's own
-// pixels: the screen, its taskbar and the menu. Windows' scaling leaves the
-// menu alone: the program that shows it says it scales itself, so the page is
-// told the screen's own pixels, and its window is as many of them at 150% as
-// at 100%. Measured on the test machine, 23 December 2026, at 100, 125 and
-// 150%: a screen of 1920 by 1200 every time, and a window of 776 by 519. The
-// screen was divided by the scaling here until then, and the menu was shown
-// half as big again as it is. It opens in the middle of what the taskbar
+// pixels: the screen, its taskbar and the menu. The screen is
+// never divided by the scaling: the page a menu is in is told the screen's
+// own pixels at any, measured on the test machine at 100, 125 and 150%, and
+// howBigTheMenuOpens is what makes a menu bigger there. It opens in the middle of what the taskbar
 // leaves, as putTheWindowInTheMiddle has it. fits is whether the whole menu
 // is on the screen, title bar and all, and showsWide and showsHigh are how
 // much of it is, in the menu's own pixels.
 function theMenuOnAScreen(wide, high, scaling, framed, roomWide, roomHigh) {
     var taskbar = ED_TASKBAR_HIGH * scaling, free = high - taskbar;
-    var drawn = howBigTheMenuIsDrawn(wide, free, STAGE_WIDE, STAGE_HIGH);
+    var drawn = howBigTheMenuOpens(wide, free, scaling, STAGE_WIDE, STAGE_HIGH);
     var menuWide = STAGE_WIDE * drawn, menuHigh = STAGE_HIGH * drawn, bar = framed ? ED_TITLE_BAR_HIGH * scaling : 0;
     var small = Math.min(roomWide / wide, roomHigh / high);
     var left = Math.max(0, (wide - menuWide) / 2), top = Math.max(0, (free - menuHigh - bar) / 2) + bar;
