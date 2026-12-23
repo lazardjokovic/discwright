@@ -135,16 +135,15 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [InlineData("1920, 1080, 1, true", "1, 760 by 480, fits")]
     [InlineData("2560, 1440, 1, true", "1.25, 950 by 600, fits")]
     [InlineData("3840, 2160, 1, true", "1.5, 1140 by 720, fits")]
-    // Windows' scaling leaves the menu alone, as measured on the test machine.
-    [InlineData("1920, 1200, 1.25, true", "1, 760 by 480, fits")]
-    [InlineData("1920, 1200, 1.5, true", "1, 760 by 480, fits")]
-    [InlineData("3840, 2160, 2, true", "1.5, 1140 by 720, fits")]
+    // It opens as big as Windows draws everything else.
+    [InlineData("1920, 1200, 1.25, true", "1.25, 950 by 600, fits")]
+    [InlineData("1920, 1200, 1.5, true", "1.5, 1140 by 720, fits")]
+    [InlineData("3840, 2160, 2, true", "2, 1520 by 960, fits")]
     [InlineData("3840, 2160, 1.5, true", "1.5, 1140 by 720, fits")]
-    // But its taskbar is taller, and here it takes the room for 125%.
     [InlineData("2560, 1400, 1, true", "1.25, 950 by 600, fits")]
-    [InlineData("2560, 1400, 1.5, true", "1, 760 by 480, fits")]
+    [InlineData("2560, 1400, 1.5, true", "1.5, 1140 by 720, fits")]
     [InlineData("1366, 768, 1, true", "1, 760 by 480, fits")]
-    [InlineData("1366, 768, 1.5, true", "1, 760 by 480, fits")]
+    [InlineData("1366, 768, 1.5, true", "1.25, 950 by 600, fits")]
     // The taskbar and the title bar are what does not fit: 480, 72 and 46.5.
     [InlineData("1024, 599, 1.5, true", "1, 760 by 480, fits")]
     [InlineData("1024, 598, 1.5, true", "1, 760 by 480, does not fit")]
@@ -161,11 +160,11 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     {
         // The disc asks with what Windows leaves of the screen, which is less
         // the taskbar: see the head of the page.
-        Assert.Contains("howBigTheMenuIsDrawn(screen.availWidth, screen.availHeight, 760, 480)", File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")), StringComparison.Ordinal);
+        Assert.Contains("howBigTheMenuOpens(screen.availWidth, screen.availHeight, howMuchWindowsScales(screen.deviceXDPI), 760, 480)", File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")), StringComparison.Ordinal);
         Assert.Equal(
             "same",
             Ask("(function () { var s, z, w, k; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { w = ED_SCREENS[s]; k = ED_SCALINGS[z];"
-                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuIsDrawn(w.wide, w.high - 48 * k, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
+                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuOpens(w.wide, w.high - 48 * k, k, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
     }
 
     [Fact]
@@ -210,10 +209,10 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             "<b>640 by 480 at 100%</b> &nbsp; The menu is drawn at 100% and is 760 by 480 of the screen's pixels. <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>",
             Ask("whatIsSaidOfAScreen({ wide: 640, high: 480 }, 1, theMenuOnAScreen(640, 480, 1, true, 1000, 500))"));
 
-        // Everything else there is half as big again, and the menu is not.
+        // Bigger than the screen has room for: the menu goes as far as it can.
         Assert.Equal(
-            "<b>1920 by 1080 at 150%</b> &nbsp; The menu is drawn at 100% and is 760 by 480 of the screen's pixels. Other programs are drawn at 150% there, so it looks small beside them.",
-            Ask("whatIsSaidOfAScreen(ED_SCREENS[1], 1.5, theMenuOnAScreen(1920, 1080, 1.5, true, 1000, 500))"));
+            "<b>1920 by 1080 at 200%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels. Other programs are drawn at 200% there, so it looks small beside them.",
+            Ask("whatIsSaidOfAScreen(ED_SCREENS[1], 2, theMenuOnAScreen(1920, 1080, 2, true, 1000, 500))"));
         Assert.Equal(
             "<b>3840 by 2160 at 150%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
             Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1.5, theMenuOnAScreen(3840, 2160, 1.5, true, 1000, 500))"));

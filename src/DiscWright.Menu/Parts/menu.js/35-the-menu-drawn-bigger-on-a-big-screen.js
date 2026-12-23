@@ -12,7 +12,9 @@
 // The screen is measured as the page sees it, which is in the screen's own
 // pixels whatever Windows' scaling is: Windows leaves a menu's window alone,
 // so nothing is made bigger twice. Measured on the test machine, 23 December
-// 2026: 1920 by 1200 at 100, 125 and 150%.
+// 2026: 1920 by 1200 at 100, 125 and 150%. So the menu follows the scaling
+// by itself, see howBigTheMenuOpens: at 150% it was two thirds the size of
+// everything else on the screen.
 
 // The sizes a menu can be drawn at, the same four the arranging page has.
 var A_MENU_IS_DRAWN_AT = [1, 1.25, 1.5, 2];
@@ -36,6 +38,41 @@ function howBigTheMenuIsDrawn(roomWide, roomHigh, menuWide, menuHigh) {
         each = A_MENU_IS_DRAWN_AT[at];
 
         if (menuWide * each <= roomWide * A_MENU_TAKES_OF_THE_SCREEN_WIDE && menuHigh * each <= roomHigh * A_MENU_TAKES_OF_THE_SCREEN_HIGH) {
+            size = each;
+        }
+    }
+
+    return size;
+}
+
+// How much bigger Windows is told to draw everything, from the dots an inch
+// the page is told of: 96 of them at 100%. 1 when it is told nothing.
+function howMuchWindowsScales(dotsAnInch) {
+    var scaling = Number(dotsAnInch) / 96;
+
+    return scaling >= 1 && scaling <= 5 ? scaling : 1;
+}
+
+// What a window's frame takes at 100% scaling, across and down, a little
+// over the 16 by 39 measured. Windows draws it bigger by its scaling.
+var A_FRAME_TAKES_WIDE = 16;
+var A_FRAME_TAKES_HIGH = 40;
+
+// How big a disc's menu opens: as big as Windows draws everything else, by
+// the sizes a menu has and only where the whole of it is on the screen, or
+// as big as a big screen has room for, whichever is more. Never one on top
+// of the other: a 4K screen at 200% has a menu at 200%. The owner, 23
+// December 2026: "make the menu grow with Windows' scaling".
+function howBigTheMenuOpens(roomWide, roomHigh, scaling, menuWide, menuHigh) {
+    var size = howBigTheMenuIsDrawn(roomWide, roomHigh, menuWide, menuHigh), at, each;
+
+    for (at = 0; at < A_MENU_IS_DRAWN_AT.length; at++) {
+        each = A_MENU_IS_DRAWN_AT[at];
+
+        // A hundredth, since a scaling may come out a hair under its step.
+        if (each > size && each <= scaling + 0.01
+                && menuWide * each + A_FRAME_TAKES_WIDE * scaling <= roomWide
+                && menuHigh * each + A_FRAME_TAKES_HIGH * scaling <= roomHigh) {
             size = each;
         }
     }
