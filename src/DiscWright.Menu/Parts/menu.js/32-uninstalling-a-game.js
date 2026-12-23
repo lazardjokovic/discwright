@@ -181,8 +181,11 @@ function anUninstallPageSays(name, how, whyNot, running) {
     // goes until Uninstall is pressed on this page.
     says = "Press Uninstall to remove " + name + " from " + how.folder + ".";
 
+    // May, and not does: a patch brings an uninstaller of its own, which asks
+    // nothing and keeps them. Seen on the owner's PC and the test machine,
+    // 23 December 2026, with saves in the game's folder and outside it.
     if (how.kind === "gog") {
-        says += " Its uninstaller asks whether to keep your saved games.";
+        says += " Its uninstaller may ask whether to keep your saved games.";
     } else if (whyNot) {
         says = name + " is in " + how.folder + ". " + whyNot;
     } else {
@@ -233,7 +236,7 @@ function theUninstallCommand(how) {
 // The line while it goes.
 function whatAnUninstallSays(name, how) {
     return "Uninstalling " + name + "."
-        + (how.kind === "gog" ? " Its uninstaller asks whether to keep your saved games." : "");
+        + (how.kind === "gog" ? " Its uninstaller may ask whether to keep your saved games." : "");
 }
 
 // Whether a file in a game's folder is its uninstaller's own, which GOG's
