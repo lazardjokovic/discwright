@@ -58,9 +58,17 @@ function gogHasRegisteredSomethingSince(before, after) {
 // gogHasRegisteredSomethingSince's answer, code the number its installer
 // left and read how much it had read, which tell one that never began from
 // one that broke, as they do for a game.
-function whatAQuietAddOnLeft(name, registered, code, read) {
+function whatAQuietAddOnLeft(name, registered, code, read, discOut) {
     if (registered) {
         return { installed: true, says: name + " is installed." };
+    }
+
+    // As whatAQuietInstallLeft has it for a game.
+    if (discOut) {
+        return {
+            installed: false,
+            says: name + " was not installed, because the disc was taken out. Put the disc back in, and its button tries again."
+        };
     }
 
     if (aQuietInstallNeverBegan(code, read)) {

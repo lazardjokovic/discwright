@@ -19,6 +19,7 @@ var updateQuietly = {
     knew: false,        // whether the names said where to begin
     applied: 0,
     last: "",
+    run: "",            // where this patch is
     exe: "",
     job: null,
     before: null,       // what GOG said of every game's version before this patch
@@ -90,6 +91,7 @@ function startTheNextPatch() {
         return false;
     }
 
+    updateQuietly.run = where;
     updateQuietly.exe = where.split(BACKSLASH).pop();
     updateQuietly.before = theVersionsGogHas(theGamesGogKnows());
     updateQuietly.log = updateQuietly.total > 0 ? whereAPatchsLogGoes() : "";
@@ -151,7 +153,7 @@ function lookAtTheQuietUpdate() {
 function theQuietPatchIsOver(code) {
     var left = whatAQuietPatchLeft(
         gogHasRegisteredSomethingSince(updateQuietly.before, theVersionsGogHas(theGamesGogKnows())),
-        code, updateQuietly.read);
+        code, updateQuietly.read, thereIsNo(updateQuietly.run, false));
     var wasTheLast = updateQuietly.at === updateQuietly.chain.length - 1;
 
     forgetAPatchsLog(updateQuietly.log);

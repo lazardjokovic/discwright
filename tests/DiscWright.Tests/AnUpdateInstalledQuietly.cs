@@ -373,6 +373,7 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
     [InlineData("", 2, "true", "applied", "true|Hollow Knight is updated.")]
     [InlineData("1.5.12620", 1, "false", "refused", "true|Hollow Knight is updated, but not all the way. The last update did not start. Its button tries again.")]
     [InlineData("1.5.12620", 1, "false", "broke", "true|Hollow Knight is updated, but not all the way. The last update stopped part way. Its button tries again.")]
+    [InlineData("1.5.12620", 1, "false", "gone", "true|Hollow Knight is updated, but not all the way. The disc was taken out. Its button tries again.")]
     [InlineData("1.5.12620", 0, "false", "broke", "false|Hollow Knight was not updated. The update stopped part way. Its button opens GOG's own updater, which says more.")]
     [InlineData("1.5.12620", 0, "false", "refused", "false|Hollow Knight was not updated. The update is for another version of it, or it was not allowed to start.")]
     public void What_is_said_when_it_is_over(string to, int applied, string toTheEnd, string last, string left)
@@ -805,6 +806,23 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
                 "Play | 0 of 2 dead | no bar | Hollow Knight was not updated. The update is for another version of it, or it was not allowed to start.",
                 "jobs 1 windows 0 failed undefined",
                 "jobs 2 windows 0 | Play (dead) | 2 of 2 dead | 0% | Starting the update.",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void The_disc_taken_out_part_way_is_said_and_Update_is_quiet_again()
+    {
+        string[] went = OnThePage(
+            ADisc(),
+            "var fso = new ActiveXObject('Scripting.FileSystemObject'), addOns = DISCROOT + BACKSLASH + 'Add-ons';\n"
+            + "showGame(0); runTheUpdate(); fso.MoveFolder(addOns, addOns + ' out'); out.push(left(5, 50000000));\n"
+            + "fso.MoveFolder(addOns + ' out', addOns); runTheUpdate(); out.push('jobs ' + jobs.length + ' windows ' + windows.length);\n");
+
+        Assert.Equal(
+            [
+                "Play | 0 of 2 dead | no bar | Hollow Knight was not updated, because the disc was taken out. Put the disc back in, and its button tries again.",
+                "jobs 2 windows 0",
             ],
             went);
     }
