@@ -154,7 +154,7 @@ public sealed class AGameUninstalled : IDisposable
 
     [Theory]
     [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, ''",
-        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
+        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller may ask whether to keep your saved games.|Uninstall||false")]
     [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, ''",
         "Uninstall|Press Uninstall to remove Bright Falls from D:\\Games\\Bright Falls. Everything in that folder goes, saved games kept there too.|Uninstall||false")]
     // A folder the menu will not remove: said, and the button is dead.
@@ -171,7 +171,7 @@ public sealed class AGameUninstalled : IDisposable
     [InlineData("'Bright Falls', { kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }, '', true",
         "Uninstall|Bright Falls is running. Close it, then press Uninstall again.|Uninstall||true")]
     [InlineData("'Hollow Knight', { kind: 'gog', folder: 'D:\\\\G\\\\Hollow Knight' }, '', false",
-        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller asks whether to keep your saved games.|Uninstall||false")]
+        "Uninstall|Press Uninstall to remove Hollow Knight from D:\\G\\Hollow Knight. Its uninstaller may ask whether to keep your saved games.|Uninstall||false")]
     public void The_page_says_what_goes_and_from_where(string asked, string page)
     {
         Assert.Equal(
@@ -332,7 +332,7 @@ public sealed class AGameUninstalled : IDisposable
     public void While_it_goes_the_line_says_that_the_question_about_saved_games_is_coming()
     {
         Assert.Equal(
-            "Uninstalling Hollow Knight. Its uninstaller asks whether to keep your saved games.",
+            "Uninstalling Hollow Knight. Its uninstaller may ask whether to keep your saved games.",
             Ask("whatAnUninstallSays('Hollow Knight', { kind: 'gog' })"));
         Assert.Equal("Uninstalling Bright Falls.", Ask("whatAnUninstallSays('Bright Falls', { kind: 'folder' })"));
     }
@@ -665,10 +665,10 @@ public sealed class AGameUninstalled : IDisposable
 
         Same(
             [
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
                 "Install | Third Of This Test is uninstalled. 2 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
                 "Install | Third Of This Test is uninstalled. 2 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
                 "Install | Third Of This Test is uninstalled. | uninstall none",
             ],
@@ -701,7 +701,7 @@ public sealed class AGameUninstalled : IDisposable
 
         Same(
             [
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
                 "Install | Third Of This Test is uninstalled. 1 file (2 KB) is left in <HDD>\\G\\Third. | uninstall none | timers 0",
             ],
             went);
@@ -736,12 +736,12 @@ public sealed class AGameUninstalled : IDisposable
 
         Same(
             [
-                "1: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
-                "2: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
-                "3: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
-                "4: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "1: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
+                "2: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
+                "3: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
+                "4: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
                 "5: Install | Third Of This Test is uninstalled. 5 files (10 KB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
-                "again: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "again: Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
             ],
             went);
     }
@@ -794,10 +794,10 @@ public sealed class AGameUninstalled : IDisposable
         Same(
             [
                 "Play |  | uninstall block",
-                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller may ask whether to keep your saved games. | Uninstall | change none",
                 "\"D:\\G\\Third\\unins000.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART",
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none",
-                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none",
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller may ask whether to keep your saved games. | uninstall none | timers 1",
                 "Install | Third Of This Test is uninstalled. | uninstall none | timers 0 busy false",
             ],
             went);
@@ -816,7 +816,7 @@ public sealed class AGameUninstalled : IDisposable
         Same(
             [
                 "Play | Third Of This Test was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again. | uninstall block | busy false",
-                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller may ask whether to keep your saved games. | Uninstall | change none",
                 "started 2",
             ],
             went);
@@ -841,7 +841,7 @@ public sealed class AGameUninstalled : IDisposable
             [
                 "Uninstall | Third Of This Test is running. Close it, then press Uninstall again. | Uninstall (dead) | change none",
                 "jobs 0 running false | asked of D:\\G\\Third",
-                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller asks whether to keep your saved games. | Uninstall | change none",
+                "Uninstall | Press Uninstall to remove Third Of This Test from D:\\G\\Third. Its uninstaller may ask whether to keep your saved games. | Uninstall | change none",
                 "jobs 1",
             ],
             went);
