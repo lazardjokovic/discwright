@@ -89,29 +89,7 @@ public static class Shaper
         GetWindowRect(window, out whole);
         P origin = new P();
         ClientToScreen(window, ref origin);
-        double sx = (double)(client.Rt - client.L) / pageWidth;
-        double sy = (double)(client.B - client.T) / pageHeight;
-        int dx = origin.X - whole.L, dy = origin.Y - whole.T;
-
-        List<int> rects = new List<int>();
-
-        for (int y = 0; y < h2; y++)
-        {
-            int x = 0;
-
-            while (x < w)
-            {
-                while (x < w && !inside[y * w + x]) x++;
-                if (x >= w) break;
-                int from = x;
-                while (x < w && inside[y * w + x]) x++;
-
-                rects.Add(dx + (int)Math.Floor(from * sx * pageWidth / w));
-                rects.Add(dy + (int)Math.Floor(y * sy * pageHeight / h2));
-                rects.Add(dx + (int)Math.Ceiling(x * sx * pageWidth / w));
-                rects.Add(dy + (int)Math.Ceiling((y + 1) * sy * pageHeight / h2));
-            }
-        }
+        List<int> rects = Kept(inside, w, h2, client.Rt - client.L, client.B - client.T, origin.X - whole.L, origin.Y - whole.T);
 
         // RGNDATA: a header of 32 bytes and then the rectangles.
         int count = rects.Count / 4;
@@ -130,6 +108,47 @@ public static class Shaper
         if (region == IntPtr.Zero) return 1;
 
         return SetWindowRgn(window, region, true) != 0 ? 0 : 1;
+    }
+
+    // The rectangles of the window that are kept, four numbers each: the
+    // picture w by h over an inside of wide by high, that far into the window.
+    // A pixel of the window is kept when its middle is in a pixel of the
+    // picture that is. Any pixel touched was kept until then, and a menu
+    // drawn at 125 percent showed up to a pixel of its background outside
+    // its border, all the way round: seen on the test machine, 2026-12-23.
+    public static List<int> Kept(bool[] inside, int w, int h, int wide, int high, int dx, int dy)
+    {
+        List<int> rects = new List<int>();
+
+        for (int y = 0; y < h; y++)
+        {
+            int top = From(y, h, high), bottom = From(y + 1, h, high), x = 0;
+            if (bottom <= top) continue;
+
+            while (x < w)
+            {
+                while (x < w && !inside[y * w + x]) x++;
+                if (x >= w) break;
+                int from = x;
+                while (x < w && inside[y * w + x]) x++;
+
+                int left = From(from, w, wide), right = From(x, w, wide);
+                if (right <= left) continue;
+                rects.Add(dx + left);
+                rects.Add(dy + top);
+                rects.Add(dx + right);
+                rects.Add(dy + bottom);
+            }
+        }
+
+        return rects;
+    }
+
+    // The first pixel of the window whose middle is at or past this edge of
+    // the picture's.
+    static int From(int edge, int of, int over)
+    {
+        return (int)Math.Ceiling((double)edge * over / of - 0.5);
     }
 
     // The window's inside with its corners cut round, measured as the
