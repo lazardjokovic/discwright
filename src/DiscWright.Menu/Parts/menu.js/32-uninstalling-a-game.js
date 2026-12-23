@@ -56,10 +56,10 @@ function whichCopyIsUninstalled(gogs, ours, name, exists) {
         }
     }
 
-    if (best) {
-        return best;
-    }
-
+    // A folder of files only when its name is the surer one, which is how the
+    // copy that is played is chosen. GOG's was taken whatever its name was:
+    // with GOG's "X Gold" and a folder game "X" both installed, Play started
+    // X and Uninstall took away X Gold.
     for (i = 0; i < ours.length; i++) {
         how = howSureTheSameGame(ours[i].name, name);
 
@@ -204,17 +204,30 @@ var A_FOLDER_BEING_REMOVED_ENDS = ".dwremoving";
 // gone. Removing it as it stood took the files it could and left the rest:
 // seen in this menu's own tests on 18 December 2026, a game with its program
 // deleted and its data left, which neither plays nor says it is installed.
+//
+// A game off a set several share sits in its numbered folder inside one
+// named for it: C:\Games\Bright Falls\01 - Bright Falls. The outer one was
+// made for it and goes as well, but only empty, which rd without its /s sees
+// to. Left there, seen on a real menu on 23 December 2026, it was a folder
+// with a game's name and nothing in it.
 function theUninstallCommand(how) {
-    var taken;
+    var taken, parts;
 
     if (how.kind === "gog") {
         return setQuote(how.uninstaller) + " " + QUIET_UNINSTALL_SWITCHES;
     }
 
-    taken = String(how.folder).split(BACKSLASH).pop() + A_FOLDER_BEING_REMOVED_ENDS;
+    parts = String(how.folder).split(BACKSLASH);
+    taken = parts.pop() + A_FOLDER_BEING_REMOVED_ENDS;
 
-    return "ren " + setQuote(how.folder) + " " + setQuote(taken)
-        + " && rd /s /q " + setQuote(how.folder + A_FOLDER_BEING_REMOVED_ENDS);
+    // What an earlier go could not remove is out of the way first: Windows
+    // renames nothing onto a name that is taken, and that was said as the
+    // game being in use, every time.
+    return "(if exist " + setQuote(how.folder + A_FOLDER_BEING_REMOVED_ENDS)
+        + " rd /s /q " + setQuote(how.folder + A_FOLDER_BEING_REMOVED_ENDS) + ") & ren "
+        + setQuote(how.folder) + " " + setQuote(taken)
+        + " && rd /s /q " + setQuote(how.folder + A_FOLDER_BEING_REMOVED_ENDS)
+        + (/^[0-9]+ - /.test(taken) && parts.length > 1 ? " && rd " + setQuote(parts.join(BACKSLASH)) : "");
 }
 
 // The line while it goes.
@@ -274,10 +287,16 @@ function whatWasLeftBehindSays(left, folder) {
 // What an uninstall left, as {uninstalled, says}. stillThere is whether
 // the copy is still on the machine: GOG's by its registry, a folder by the
 // folder. left is what is still in a GOG game's folder, {files, bytes},
-// when anybody looked.
-function whatAnUninstallLeft(name, how, stillThere, left) {
+// when anybody looked. stayed is whether a folder of files was taken and
+// not all of it would go: said, since nothing else ever would.
+function whatAnUninstallLeft(name, how, stillThere, left, stayed) {
     if (!stillThere) {
-        return { uninstalled: true, says: name + " is uninstalled." + (how.kind === "gog" ? whatWasLeftBehindSays(left, how.folder) : "") };
+        return {
+            uninstalled: true,
+            says: name + " is uninstalled."
+                + (how.kind === "gog" ? whatWasLeftBehindSays(left, how.folder)
+                    : stayed ? " Some of its files would not go. They are in " + how.folder + A_FOLDER_BEING_REMOVED_ENDS + "." : "")
+        };
     }
 
     if (how.kind === "gog") {

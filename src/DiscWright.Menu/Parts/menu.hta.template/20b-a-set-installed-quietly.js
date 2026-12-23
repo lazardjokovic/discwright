@@ -34,7 +34,8 @@ function showWhereASetsGameGoes() {
     // folder picked for the one before it.
     share.goes = whereAGameGoes(whereGamesGo(quietly.picked, theFoldersGogKeeps(), aGameCanGoOnTheDriveOf), game.name);
     beside = whereASetsCopyGoesBeside(share.goes, theNameOnTheSet());
-    share.dir = whereASetsCopyStays(beside, before, copiedIn(beside), copiedIn(before));
+    share.dir = aFolderCanBeMadeAt(files, beside)
+        ? whereASetsCopyStays(beside, before, copiedIn(beside), copiedIn(before)) : before;
 
     scan = scanTheSet();
     is = whatTheDriveOfAFolderIs(share.goes);
@@ -45,6 +46,34 @@ function showWhereASetsGameGoes() {
         Number(game.needs) || Number(game.bytes) || 0, Number(game.needs) > 0, is.free,
         whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready), scan, SET.of,
         DISC.games.length > 1 ? share.discs : null));
+}
+
+// Whether this menu may make that folder. GOG's installer goes anywhere,
+// because Windows asks and is told Yes; the menu copies the discs as the
+// person who opened it. With GOG's games kept under Program Files the copy
+// was to go beside the game, where only the installer may write, and the set
+// could not be installed at all. Found by reading, 23 December 2026. Tried
+// and not worked out, since who may write where is Windows' to say.
+function aFolderCanBeMadeAt(files, path) {
+    var at = path, tried;
+
+    try {
+        while (at && !files.FolderExists(at)) {
+            at = files.GetParentFolderName(at);
+        }
+
+        if (!at) {
+            return false;
+        }
+
+        tried = files.BuildPath(at, "dw" + files.GetTempName());
+        files.CreateFolder(tried);
+        files.DeleteFolder(tried, true);
+
+        return true;
+    } catch (mayNot) {
+        return false;
+    }
 }
 
 // Install, on the page: the folder shown is the answer, and the set goes to

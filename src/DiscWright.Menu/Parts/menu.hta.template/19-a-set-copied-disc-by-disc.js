@@ -34,6 +34,7 @@ function copyThisDisc() {
             theSetsCopy = null;
             restoring.stopping = false;
             restoring.stopped = true;
+            restoring.stoppedOn = showing;
             restoring.copying = "";
             theSetStops();
             document.getElementById("stopTheCopy").className = "btn";

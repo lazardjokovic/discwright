@@ -26,7 +26,11 @@ function restoreGo() {
     try {
         makeTheWholePath(files, dir);
     } catch (cannotMake) {
+        // The page asks again at the next press, where another folder can be
+        // picked. Kept as answered, every press after this one said the same
+        // and nothing but closing the menu got past it.
         theSetStops();
+        mine.asked = false;
         alert("That folder could not be made: " + dir);
         return;
     }
@@ -52,6 +56,7 @@ function restoreGo() {
 
         if (drive.FreeSpace < need) {
             theSetStops();
+            mine.asked = false;
             alert("There is not enough room to install this game.\n\nIt needs about "
                 + Math.round(need / 1048576) + " MB free in " + dir + " while it works, and the drive has "
                 + Math.round(drive.FreeSpace / 1048576) + " MB.");
