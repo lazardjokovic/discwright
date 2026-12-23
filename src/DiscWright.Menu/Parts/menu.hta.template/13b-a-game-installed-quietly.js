@@ -141,15 +141,19 @@ function installItQuietly() {
     quietly.percent = 0;
     quietly.samples = [];
 
-    // Held the way an installer that is watched holds the page: no second
-    // installer from another game's button, and no Back on a set.
+    aQuietInstallHoldsThePage();
+    drawAQuietInstall(whatAQuietInstallSays(quietly.game.name, 0, 0, 0, false, ""));
+    window.setTimeout(lookAtTheQuietInstall, 1000);
+}
+
+// Held the way an installer that is watched holds the page: no second
+// installer from another game's button, and no Back on a set.
+function aQuietInstallHoldsThePage() {
     restoring.busy = true;
     restoring.installing = true;
     holdBack();
     sayOnTheBigButton("Installing\u2026");
     document.getElementById("doIt").parentNode.className = "btn next dead";
-    drawAQuietInstall(whatAQuietInstallSays(quietly.game.name, 0, 0, 0, false, ""));
-    window.setTimeout(lookAtTheQuietInstall, 1000);
 }
 
 // Takes away what an install that broke had copied, when the menu may, and

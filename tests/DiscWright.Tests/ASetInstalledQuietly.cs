@@ -243,6 +243,55 @@ public sealed class ASetInstalledQuietly : IDisposable
             went);
     }
 
+    private const string TheSmallButton =
+        "function small() { var b = el('stopTheCopy'); return b.style.display === 'block' ? b.innerText + (String(b.className || '').indexOf('dead') >= 0 ? ' (dead)' : '') : 'gone'; }\n";
+
+    // Filmed on 23 December 2026: between the last disc and the installer the button said Install
+    // again for a tenth of a second, and Pause went, so that Exit took its place under the pointer.
+    [Fact]
+    public void From_the_last_disc_to_the_end_of_the_install_the_buttons_stay_where_they_are()
+    {
+        string[] went = OnThePage(
+            TheSmallButton
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push('waiting: ' + small());\n"
+
+            // What is on the screen while the installer is looked at, which is when Windows paints.
+            + "var really = whyItCannotStartQuietly; whyItCannotStartQuietly = function () { out.push('looked at: ' + now() + ' | ' + small() + ' | ' + el('restoreBar').style.display); return really(); };\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return quietJobs.length > 0; });\n"
+            + "out.push('started: ' + now() + ' | ' + small());\n"
+            + "doing = { workers: 2, read: 31 }; tick(); out.push('installing: ' + now() + ' | ' + small());\n"
+            + "installedNow = true; over = true; code = 0; tick();\n"
+            + "out.push('over: ' + now() + ' | ' + small());\n");
+
+        Same(
+            [
+                "waiting: Pause (dead)",
+                "looked at: Installing... (dead) | Installing Big Game. 60%. | Pause (dead) | block",
+                "started: Installing... (dead) | Installing Big Game. 60%. | Pause (dead)",
+                "installing: Installing... (dead) | Installing Big Game. 78%. | Pause (dead)",
+                "over: Play | Big Game is installed in <temp>\\Games\\Big Game. Play starts it. | gone",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void An_installer_that_may_not_start_after_the_last_disc_leaves_Install_to_press_again()
+    {
+        string[] went = OnThePage(
+            TheSmallButton
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "whyItCannotStartQuietly = function () { return 'It is running already.'; };\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return alerts.length > 0 && !restoring.busy; });\n"
+            + "out.push(now() + ' | ' + small() + ' | started ' + quietJobs.length + ' | said ' + alerts.join('/') + ' | bar ' + el('restoreBar').style.display + ' | installing ' + restoring.installing);\n");
+
+        Same(["Install | Every disc has been read. Install finishes it. | gone | started 0 | said It is running already. | bar none | installing false"], went);
+    }
+
     [Fact]
     public void One_press_asks_where_the_game_goes_copies_both_discs_and_installs_with_no_window()
     {

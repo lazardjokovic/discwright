@@ -3597,6 +3597,20 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(height, Ask($"String(aBoxOfWholeLines({room}, 18, 16))"));
     }
 
+    // The bar over the line, 23 December 2026: left out, the box ended 22 pixels short and cut
+    // its one line of words through the middle on a panel made for two buttons.
+    [Theory]
+    [InlineData("false", 0, "18", "50")]
+    [InlineData("false", 4, "40", "72")]
+    [InlineData("false", 12, "48", "80")]
+    [InlineData("true", 0, "0", "32")]
+    [InlineData("true", 4, "16", "48")]
+    public void The_bar_over_the_line_is_counted_before_its_whole_lines(string inItsPlace, int barHigh, string over, string height)
+    {
+        Assert.Equal(over, Ask($"String(whatStandsOverTheLine({inItsPlace}, {barHigh}))"));
+        Assert.Equal(height, Ask($"String(aBoxOfWholeLines(34, whatStandsOverTheLine({inItsPlace}, {barHigh}), 16))"));
+    }
+
     // Nine games, two showing: a step of 46 is a button of 38 and its gap of 8,
     // the list shows 84 and holds 414, so it scrolls as far as 330, seven
     // whole steps and the gap under the last button.
@@ -3995,7 +4009,8 @@ public sealed class TheMenuScript : IDisposable
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
 
         // No gap over the first line of one that was given a place of its own.
-        Assert.Contains("under.style.height = aBoxOfWholeLines(room, whereTheLineIs() ? 0 : 18, 16) + \"px\";", page, StringComparison.Ordinal);
+        Assert.Contains("over = whatStandsOverTheLine(!!whereTheLineIs(), document.getElementById(\"restoreBar\").offsetHeight || 0);", page, StringComparison.Ordinal);
+        Assert.Contains("under.style.height = aBoxOfWholeLines(room, over, 16) + \"px\";", page, StringComparison.Ordinal);
 
         // And the two numbers are the line's own: its margin above and its
         // line's height.
