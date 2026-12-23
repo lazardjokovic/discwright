@@ -144,6 +144,37 @@ function mayRemoveTheCopy(dir) {
     return parts.length >= 3 && parts[parts.length - 2].toLowerCase() === "games" && last.length > 0;
 }
 
+// Whether the game itself is in that folder, or is that folder. where is
+// whereTheGameIs's answer.
+function theGameLivesIn(dir, where) {
+    var at = withoutTheLastSlash(String(dir || "").split("/").join(BACKSLASH)).toLowerCase() + BACKSLASH;
+    var homes = where ? [where.dir, where.exe] : [];
+    var i, home;
+
+    for (i = 0; i < homes.length; i++) {
+        home = String(homes[i] || "").split("/").join(BACKSLASH).toLowerCase() + BACKSLASH;
+
+        if (home.length > 1 && home.indexOf(at) === 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Whether the copy in dir may be offered for removal, and removed, for this
+// game. Never for a folder of game files, whose copy is the game, and never
+// a folder the installed game is in, whatever kind it is.
+//
+// The name of the folder alone was enough before a folder of files counted
+// as installed. After that a folder game on a set several games share was
+// offered as "Remove the copy" when its screen was opened again, because it
+// goes in a folder under Games, and the press deleted the game with its
+// saves. Found by reading, 23 December 2026, before any release had it.
+function theCopyOfAGameMayGo(dir, game, where) {
+    return mayRemoveTheCopy(dir) && !isAFolderOfFiles(game) && !theGameLivesIn(dir, where);
+}
+
 // Moves this program's own working folder out of dir when it is in it, to
 // the folder above. Windows will not remove a folder a running program is
 // standing in, and "Permission denied" about a folder already emptied is

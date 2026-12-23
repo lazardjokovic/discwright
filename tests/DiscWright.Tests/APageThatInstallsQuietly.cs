@@ -517,6 +517,30 @@ public sealed class APageThatInstallsQuietly : IDisposable
             went);
     }
 
+    [Theory]
+    // GOG's uninstaller, whatever its number, is written at the very end.
+    [InlineData("unins000.exe")]
+    [InlineData("UNINS001.EXE")]
+    public void A_game_that_is_whole_and_only_was_not_recognised_is_never_removed(string uninstaller)
+    {
+        // The registry's name for it matched nothing, or Windows did not answer.
+        string[] went = OnThePage(
+            ADisc(HollowKnight),
+            AnInstallerThatCopies
+            + "showGame(0); doTheThing(); whereGo(); look(2, 500000000);\n"
+            + "copies('game.exe'); copies('" + uninstaller + "');\n"
+            + "over = true; code = 5; tick();\n"
+            + "out.push(tail(now()));\n"
+            + "out.push('its folder ' + holds().toLowerCase());\n");
+
+        Assert.Equal(
+            [
+                "Install | no bar | Hollow Knight is in <disc>\\games\\Hollow Knight, but the menu cannot find it among the games on this PC. Start it from that folder.",
+                "its folder game.exe," + uninstaller.ToLowerInvariant(),
+            ],
+            went);
+    }
+
     [Fact]
     public void A_folder_that_was_there_before_the_install_is_never_removed()
     {

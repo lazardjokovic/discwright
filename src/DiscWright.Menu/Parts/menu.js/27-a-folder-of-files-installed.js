@@ -153,7 +153,12 @@ function whatAFolderInstallLeft(name, folder, bad, missing, stuck, plays, remain
 // which a rename on the disc never touches. exe is what starts it, or nothing
 // when nobody picked that when the disc was made: then its folder is what
 // there is to open.
-function whatIsWrittenOfAFolderGame(game, folder) {
+//
+// goesIn is the folder of games the next one is offered. Beside this one, as
+// a rule. On a set several games share the files are one folder further in,
+// and top is the folder the game was put in: without it the second game was
+// offered a place inside the first one's folder, and the third inside both.
+function whatIsWrittenOfAFolderGame(game, folder, top) {
     var name = String(game.match || game.name);
     var plays = game.plays && String(game.plays).length > 0
         ? String(onTheDisc(folder, game.plays)).split("/").join(BACKSLASH)
@@ -165,7 +170,8 @@ function whatIsWrittenOfAFolderGame(game, folder) {
         key: WHERE_FOLDER_GAMES_ARE_WRITTEN + BACKSLASH + folderNameFor(name).split(BACKSLASH).join(" "),
         gameName: name,
         path: withoutTheLastSlash(folder),
-        exe: plays
+        exe: plays,
+        goesIn: withoutTheLastSlash(top || folder).replace(/[\\][^\\]*$/, "")
     };
 }
 
@@ -179,7 +185,7 @@ function writeAFolderGameDown(written) {
         shell.RegWrite(at + "path", written.path, "REG_SZ");
         shell.RegWrite(at + "exe", written.exe, "REG_SZ");
         shell.RegWrite("HKCU" + BACKSLASH + WHERE_FOLDER_GAMES_ARE_WRITTEN + BACKSLASH + "GamesGoIn",
-            String(written.path).replace(/[\\][^\\]*$/, ""), "REG_SZ");
+            written.goesIn, "REG_SZ");
         return true;
     } catch (wouldNotWrite) {
         return false;

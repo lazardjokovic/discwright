@@ -411,7 +411,8 @@ function howFarAQuietInstallIsKept(percent, drawn) {
 //
 // read is what the installer's programs had read when it ended, and remains
 // what became of the folder after an install that broke: "removed", "there",
-// or nothing when it had put nothing anywhere.
+// "whole" when the game is there and only was not recognised, or nothing when
+// it had put nothing anywhere.
 function whatAQuietInstallLeft(name, installed, code, folder, read, remains) {
     if (installed) {
         return { installed: true, says: name + " is installed in " + folder + ". Play starts it." };
@@ -421,6 +422,13 @@ function whatAQuietInstallLeft(name, installed, code, folder, read, remains) {
         return {
             installed: false,
             says: name + " was not installed, because the installer was not allowed to start or was cancelled. Install tries again."
+        };
+    }
+
+    if (remains === "whole") {
+        return {
+            installed: false,
+            says: name + " is in " + folder + ", but the menu cannot find it among the games on this PC. Start it from that folder."
         };
     }
 
@@ -468,7 +476,14 @@ function aQuietInstallFailedForGood(installed, code, read) {
 // folder was not there: then everything in it is what this install put
 // there. A folder that was there already is somebody's, whatever is in it,
 // and so is anything that is not a folder inside a drive.
-function whatIsDoneWithWhatABrokenInstallLeft(folder, wasThereBefore, isThereNow) {
+//
+// "keep" is a game that is whole and was not recognised: its uninstaller is
+// there, which GOG's installer writes when it has got to the end and the
+// broken one above never had. The menu finds a game by its name, and a name
+// GOG writes another way, or a Windows that does not answer just then, was
+// taken for an install that broke, and the whole game was deleted. Found by
+// reading, 23 December 2026.
+function whatIsDoneWithWhatABrokenInstallLeft(folder, wasThereBefore, isThereNow, hasItsUninstaller) {
     var inside = withoutTheLastSlash(String(folder || ""));
 
     if (!isThereNow) {
@@ -479,14 +494,25 @@ function whatIsDoneWithWhatABrokenInstallLeft(folder, wasThereBefore, isThereNow
         return "leave";
     }
 
+    if (hasItsUninstaller) {
+        return "keep";
+    }
+
     return "remove";
 }
 
-// What Exit says while a game installs, in place of leaving. An installer
+// What Exit says while something is at work out of sight, in place of
+// leaving: work is "install", "update" or "uninstall". An installer
 // nobody can see would be left running with nothing on screen to say so, and
 // stopping one part way leaves half a game: measured, 1.6 GB of it.
-function whyTheMenuStaysWhileInstalling(name) {
-    return name + " is still installing. The menu stays until it is done.";
+//
+// Only a game's installer was asked about until 23 December 2026. Exit in
+// the middle of an update left the patch at work and never started the ones
+// after it, and in the middle of a folder of files left half a game with
+// nothing to say so.
+function whyTheMenuStays(work, name) {
+    return name + " is still " + (work === "update" ? "being updated" : work === "uninstall" ? "being uninstalled" : "installing")
+        + ". The menu stays until it is done.";
 }
 
 // ---------------------------------------------------------------------------

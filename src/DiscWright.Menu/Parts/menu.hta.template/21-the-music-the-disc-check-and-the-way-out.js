@@ -107,8 +107,9 @@ function checkThisDisc() {
     }
 
     // Never under a copy off the same disc. The button is drawn dead then,
-    // and a press on it does nothing.
-    if (SET && restoring.busy) {
+    // and a press on it does nothing. Nor under an install, on a disc of any
+    // kind: the two would read it at once, and both write the same line.
+    if (restoring.busy) {
         return;
     }
 
@@ -153,7 +154,7 @@ function checkThisDisc() {
         // The install page, if that is what is showing, knows whether there
         // is room for its button to be live.
         if (document.getElementById("whereScreen").style.display === "block") {
-            showWhere();
+            whatIsAskedIsDrawnAgain();
         }
 
         sayTheCheck(verdict);
@@ -165,10 +166,23 @@ function sayTheCheck(words) {
     theLineIsTheChecks = words !== null;
 }
 
+// What is at work with no window of its own, in the words Exit says in place
+// of leaving, or nothing. See whyTheMenuStays in menu.js.
+function whyTheMenuStaysNow() {
+    return quietly.running ? whyTheMenuStays("install", quietly.game.name)
+        : putting.running ? whyTheMenuStays("install", putting.game.name)
+        : addOnQuietly.running ? whyTheMenuStays("install", addOnQuietly.name)
+        : updateQuietly.running ? whyTheMenuStays("update", updateQuietly.name)
+        : uninstalling.running ? whyTheMenuStays("uninstall", uninstalling.game.name)
+        : "";
+}
+
 function doExit() {
-    // Not while a game installs out of sight: see whyTheMenuStaysWhileInstalling.
-    if (quietly.running) {
-        sayUnderneath(whyTheMenuStaysWhileInstalling(quietly.game.name));
+    var stays = whyTheMenuStaysNow();
+
+    // Not while something installs, updates or uninstalls out of sight.
+    if (stays) {
+        sayUnderneath(stays);
         return;
     }
 

@@ -154,13 +154,20 @@ function installItQuietly() {
 // Takes away what an install that broke had copied, when the menu may, and
 // answers what became of it: "removed", "there", or nothing when there was
 // nothing. folder is where the game was going, and wasThere whether that
-// folder was there before anything was started.
-function removeWhatABrokenInstallLeft(folder, wasThere) {
+// folder was there before anything was started. ended is whether an
+// uninstaller in the folder says that the installer got to its end, which a
+// folder of files copied from an installed game cannot be asked.
+function removeWhatABrokenInstallLeft(folder, wasThere, ended) {
     var files = new ActiveXObject("Scripting.FileSystemObject");
-    var does = whatIsDoneWithWhatABrokenInstallLeft(folder, wasThere, files.FolderExists(folder));
+    var does = whatIsDoneWithWhatABrokenInstallLeft(
+        folder, wasThere, files.FolderExists(folder), !!ended && anUninstallerIsIn(files, folder));
 
     if (does === "nothing") {
         return "";
+    }
+
+    if (does === "keep") {
+        return "whole";
     }
 
     if (does === "remove") {
@@ -171,6 +178,24 @@ function removeWhatABrokenInstallLeft(folder, wasThere) {
     }
 
     return files.FolderExists(folder) ? "there" : "removed";
+}
+
+// Whether GOG's uninstaller is at the top of a folder, whatever its number.
+function anUninstallerIsIn(files, folder) {
+    var each;
+
+    try {
+        for (each = new Enumerator(files.GetFolder(folder).Files); !each.atEnd(); each.moveNext()) {
+            if (/^unins[0-9]+[.]exe$/i.test(String(each.item().Name))) {
+                return true;
+            }
+        }
+    } catch (cannotLook) {
+        // Not knowing is not a reason to delete.
+        return true;
+    }
+
+    return false;
 }
 
 // Whether the installer and every part of it are where the disc said, in
@@ -231,7 +256,7 @@ function theQuietInstallIsOver(code) {
     var installed = isInstalled(game);
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var left = whatAQuietInstallLeft(
-        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere) : "");
+        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere, true) : "");
     var now = gameAt(DISC.games, showing);
 
     quietly.running = false;

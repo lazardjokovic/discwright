@@ -1406,6 +1406,65 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
     }
 
     [Fact]
+    public async Task A_folder_game_on_a_shared_set_is_never_offered_as_a_copy_to_remove_and_the_next_one_goes_beside_it()
+    {
+        string folder = Path.Combine(_root, "src", "Loose");
+        Directory.CreateDirectory(folder);
+
+        ListedFile[] listed = [new("game.exe", 300), new("data one.pak", 600), new("data two.pak", 600)];
+
+        foreach (ListedFile file in listed)
+        {
+            File.WriteAllBytes(Path.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
+        }
+
+        GameFolder loose = new(folder, GameKind.FilesWithLauncher, "Loose", "Loose", null, listed, [listed[0]], null);
+        string[] discs = await Built(new DiscProject("TWO", [loose, OnTheDisk("Second", 600)], new DiscOptions()), 1000);
+
+        string[] said = Page(discs, 1,
+            "var goesIn = ''; var keeps = writeAFolderGameDown; writeAFolderGameDown = function (w) { goesIn = w.goesIn; return keeps(w); };\n"
+            + "showGame(0); doTheThing(); whereGo();\n"
+            + "pump(function () { if (restoring.wanting > 0 && restoring.wanting !== SET.discIn) { putIn(restoring.wanting); } return written.length > 0; });\n"
+            + "out.push('written: ' + written.join(' + '));\n"
+            + "out.push('the next one goes in: ' + tag(goesIn));\n"
+
+            // Its screen left and opened again, which is where it was offered.
+            + "goBack(); showGame(0);\n"
+            + "out.push(el('doIt').innerText + ' | gathered=' + whereItIs() + ' remove=' + shown('removeTheCopy'));\n"
+
+            // And should anything ever press it, nothing goes.
+            + "var before = under(HDD); removeTheCopyNow();\n"
+            + "out.push('pressed: ' + (under(HDD) === before && before.indexOf('game.exe') >= 0 ? 'the game is all there' : 'THE GAME IS GONE'));\n");
+
+        Same(
+            [
+                "written: <HDD>/home/Games/Loose/01 - Loose | Loose | <HDD>/home/Games/Loose/01 - Loose/game.exe",
+                "the next one goes in: <HDD>/home/Games",
+                "Play | gathered=gathered remove=hidden",
+                "pressed: the game is all there",
+            ],
+            said);
+    }
+
+    [Theory]
+    // An installer's copy, with the game somewhere else or not there at all.
+    [InlineData("'D:\\\\Games\\\\Lanternhold installer'", "'setup.exe'", "{ dir: 'D:\\\\Games\\\\Lanternhold', exe: 'D:\\\\Games\\\\Lanternhold\\\\game.exe' }", "true")]
+    [InlineData("'D:\\\\Games\\\\Lanternhold'", "'setup.exe'", "null", "true")]
+    // The game installed into it, or under it, however the path is written.
+    [InlineData("'D:\\\\Games\\\\Lanternhold'", "'setup.exe'", "{ dir: 'd:/games/lanternhold/', exe: '' }", "false")]
+    [InlineData("'D:\\\\Games\\\\Lanternhold\\\\'", "'setup.exe'", "{ dir: '', exe: 'D:\\\\Games\\\\Lanternhold\\\\bin\\\\game.exe' }", "false")]
+    // A game whose folder only begins with the same letters is another folder.
+    [InlineData("'D:\\\\Games\\\\Lantern'", "'setup.exe'", "{ dir: 'D:\\\\Games\\\\Lanternhold', exe: '' }", "true")]
+    // A folder of files is its own copy, wherever it is and whatever it is called.
+    [InlineData("'D:\\\\Games\\\\Loose installer'", "''", "null", "false")]
+    // What the name of the folder already ruled out stays ruled out.
+    [InlineData("'D:\\\\'", "'setup.exe'", "null", "false")]
+    public void A_copy_may_go_only_while_the_game_is_not_in_it(string dir, string runs, string where, string may)
+    {
+        Same([may], Words($"String(theCopyOfAGameMayGo({dir}, {{ name: 'x', runs: {runs} }}, {where}))"));
+    }
+
+    [Fact]
     public async Task A_copy_left_from_another_day_is_offered_when_the_menu_is_opened_again_and_only_for_a_game_that_is_installed()
     {
         string[] discs = await TheThreeGames();

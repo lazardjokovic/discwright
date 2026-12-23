@@ -110,7 +110,7 @@ function theSetsCopyAfterAQuietInstall(game, installed) {
     try {
         dir = whereItIs() === "gathered" ? theShare().dir : "";
 
-        if (aSetsCopyIsRemovedByItself(installed, theShare().goes, dir && mayRemoveTheCopy(dir))) {
+        if (aSetsCopyIsRemovedByItself(installed, theShare().goes, dir && theCopyMayGo(game, dir))) {
             wrong = removeTheCopy(new ActiveXObject("Scripting.FileSystemObject"), dir);
         }
     } catch (cannotRemove) {
