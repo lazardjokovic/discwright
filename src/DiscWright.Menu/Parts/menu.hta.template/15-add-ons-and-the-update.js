@@ -3,6 +3,14 @@
 // add-on of another game is not the one installing.
 var addOnRunning = null;
 
+// Whether an add-on or the update has to wait: one of them is installing, or
+// a game is being uninstalled. Seen on the owner's PC, 23 December 2026: with
+// GOG's uninstaller asking about saved games, Update could still be pressed,
+// and would have patched a game on its way out.
+function anAddOnHasToWait() {
+    return addOnRunning !== null || uninstalling.running;
+}
+
 // One add-on that is not a patch. The patches have one button of their own.
 function runTheAddOn(which) {
     var game = gameAt(DISC.games, showing);
@@ -13,7 +21,7 @@ function runTheAddOn(which) {
     // still a click, and a patch run before its game half-applies to nothing
     // and leaves no sign that it did. And one at a time: a second press
     // while the first installer is still coming up started a second one.
-    if (!whatAnAddOnRuns(others[which], installed, theDisc()) || addOnRunning !== null) {
+    if (!whatAnAddOnRuns(others[which], installed, theDisc()) || anAddOnHasToWait()) {
         return;
     }
 
@@ -189,7 +197,7 @@ function runTheUpdate() {
 
     // One at a time, as an add-on is: a second press while the patches run
     // quietly would start them a second time.
-    if (!theUpdateCommand(addOns, installed, theDisc()) || addOnRunning !== null) {
+    if (!theUpdateCommand(addOns, installed, theDisc()) || anAddOnHasToWait()) {
         return;
     }
 

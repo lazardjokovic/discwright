@@ -219,6 +219,31 @@ public sealed class ASetInstalledQuietly : IDisposable
         + "showTheSet(gameAt(DISC.games, 0));\n";
 
     [Fact]
+    public void While_a_disc_is_copied_the_line_says_how_long_that_disc_has_left_and_a_new_disc_begins_again()
+    {
+        string[] went = OnThePage(
+            "aSetGoesAsOne(gameAt(DISC.games, 0), true); asOne.looks = [{ at: 1, read: 5 }];\n"
+            + "aSetsDiscBeginsAsOne(); out.push('looks kept from the disc before: ' + asOne.looks.length);\n"
+
+            // Half a minute of a disc that gives 1000 bytes a second and brings 200000.
+            + "(function () { var at = (new Date()).getTime() - 30000, s; for (s = 0; s < 30; s++) { asOne.looks.push({ at: at + s * 1000, read: s * 1000 }); } }());\n"
+            + "restoring.copying = 'big.bin'; restoring.wanting = 0; restoring.done = 10000; restoring.read = 20000; restoring.bytes = 190000; restoring.all = 200000;\n"
+            + "out.push(theSetsLineAsOne().replace(/[0-9]+%/, 'N%') + ' | looks ' + asOne.looks.length);\n"
+
+            // Windows would not say how much was read: that look is not one.
+            + "asOne.looks = []; restoring.read = undefined;\n"
+            + "out.push(theSetsLineAsOne().replace(/[0-9]+%/, 'N%') + ' | looks ' + asOne.looks.length);\n");
+
+        Same(
+            [
+                "looks kept from the disc before: 0",
+                "Installing Big Game. N%. About 3 minutes left on this disc. | looks 31",
+                "Installing Big Game. N%. | looks 0",
+            ],
+            went);
+    }
+
+    [Fact]
     public void One_press_asks_where_the_game_goes_copies_both_discs_and_installs_with_no_window()
     {
         string[] went = OnThePage(

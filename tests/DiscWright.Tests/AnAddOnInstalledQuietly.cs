@@ -184,7 +184,7 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
 
                 // No window of GOG's, and no folder told.
                 "windows 0 | \"<disc>\\Add-ons\\setup_colonels.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART",
-                "Installing... | Play (dead) | 3 of 3 dead | 0% | Starting. From a disc this can take a minute.",
+                "Installing... | Play (dead) | 3 of 3 dead | 0% | Starting. Windows checks the installer first, which can take a few minutes from a disc.",
                 "Play (dead) | 3 of 3 dead | 0% | Windows asks whether the installer may make changes. Installing starts when you say Yes.",
                 "Play (dead) | 3 of 3 dead | 47% | Installing The Two Colonels. 47%.",
                 "started 1 windows 0 closed=false",

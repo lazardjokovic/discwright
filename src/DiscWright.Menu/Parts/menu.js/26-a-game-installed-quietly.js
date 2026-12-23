@@ -378,7 +378,8 @@ function theReadingOfAQuietInstallIsOver(samples, installerBytes, reads) {
 //
 // Three stretches have nothing to count. Before the installer's working
 // program exists, Windows is reading the whole installer off the disc to see
-// who signed it. While Windows asks its question, nothing happens at all.
+// who signed it: 1.2 GB off a real DVD took a minute and three quarters, on
+// 23 December 2026. While Windows asks its question, nothing happens at all.
 // And at the end the reading is over and the installer's last steps are not.
 //
 // workers is how many of the installer's working programs are running, read
@@ -387,7 +388,7 @@ function theReadingOfAQuietInstallIsOver(samples, installerBytes, reads) {
 // answer.
 function whatAQuietInstallSays(name, workers, read, percent, stalled, timeLeft) {
     if (workers === 0 && read < 1048576) {
-        return { bar: 0, says: "Starting. From a disc this can take a minute." };
+        return { bar: 0, says: "Starting. Windows checks the installer first, which can take a few minutes from a disc." };
     }
 
     if (workers < 2 && read < QUIET_BEGUN_AT) {

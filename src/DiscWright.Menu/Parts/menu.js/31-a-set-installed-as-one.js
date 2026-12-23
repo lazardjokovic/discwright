@@ -86,12 +86,37 @@ function howMuchOfASetIsHere(rows, joins, sizeOf, leavingOut) {
 
 // The line under the bar while the discs are read. One thing is going on as
 // far as anybody at the screen is concerned, and it is the installing.
-function whatASetSaysAsOne(name, percent, wanting) {
+// timeLeft is howLongADiscHasLeft's answer.
+function whatASetSaysAsOne(name, percent, wanting, timeLeft) {
     if (wanting) {
         return "Put disc " + wanting + " in. Installing carries on by itself once it is there.";
     }
 
-    return "Installing " + name + ". " + percent + "%.";
+    return "Installing " + name + ". " + percent + "%." + (timeLeft ? " " + timeLeft : "");
+}
+
+// A look at how far the disc in the drive has been read, kept beside the
+// others as {at, read}: one a second at most, however often the line is
+// drawn, and none that goes back, as the count does for a moment between
+// two files. Nothing is kept when how much was read cannot be told.
+function aDiscIsLookedAt(samples, at, read) {
+    var last = samples.length > 0 ? samples[samples.length - 1] : null;
+
+    if (read >= 0 && (!last || (at - last.at >= 1000 && read >= last.read))) {
+        samples.push({ at: at, read: read });
+    }
+}
+
+// How long the disc in the drive has left, in words, or nothing while that
+// cannot be told. bytes is what this disc brings.
+//
+// Of this disc and not of the game: how long somebody takes to change a disc
+// is not known, and when the next one is wanted is what they need to know.
+//
+// Seen on two real CDs, 23 December 2026: two minutes a disc with a figure
+// and no time. The images every earlier run was made from copy in seconds.
+function howLongADiscHasLeft(samples, bytes) {
+    return howLongAQuietInstallHasLeft(samples, bytes, 100).replace(/ left\.$/, " left on this disc.");
 }
 
 // The line under the bar once the installer runs, from what a quiet install

@@ -124,9 +124,46 @@ public sealed class ASetInstalledAsOne : IDisposable
     [InlineData("'Big Game', 48, 0", "Installing Big Game. 48%.")]
     [InlineData("'Big Game', 0, 0", "Installing Big Game. 0%.")]
     [InlineData("'Big Game', 48, 2", "Put disc 2 in. Installing carries on by itself once it is there.")]
+    [InlineData("'Big Game', 48, 0, 'About 2 minutes left on this disc.'", "Installing Big Game. 48%. About 2 minutes left on this disc.")]
+    // A disc waited for is the one thing to say, whatever the last one had left.
+    [InlineData("'Big Game', 48, 2, 'About 2 minutes left on this disc.'", "Put disc 2 in. Installing carries on by itself once it is there.")]
     public void While_the_discs_are_read_the_line_says_installing_and_asks_for_the_next_disc(string asked, string says)
     {
         Assert.Equal(says, Ask($"whatASetSaysAsOne({asked})"));
+    }
+
+    [Theory]
+    // A real CD, 23 December 2026: 690 MB at 6 MB a second.
+    [InlineData(22, 6, 690, "About 2 minutes left on this disc.")]
+    [InlineData(100, 6, 690, "Less than a minute left on this disc.")]
+    // Too few looks to say anything by.
+    [InlineData(10, 6, 690, "")]
+    // Nothing read, so no speed.
+    [InlineData(60, 0, 690, "")]
+    // A big disc in a slow drive.
+    [InlineData(300, 5, 8000, "About 22 minutes left on this disc.")]
+    public void While_a_disc_is_read_it_is_said_how_long_that_disc_has_left(int seconds, int each, int disc, string says)
+    {
+        Assert.Equal(says, Ask(
+            "(function () { var looks = [], s; for (s = 0; s < " + seconds + "; s++) { "
+            // Drawn twice a second, which is not two looks.
+            + "aDiscIsLookedAt(looks, s * 1000, s * " + each + "); aDiscIsLookedAt(looks, s * 1000 + 500, s * " + each + "); } "
+            + "return howLongADiscHasLeft(looks, " + disc + "); }())"));
+    }
+
+    [Theory]
+    [InlineData("[1000, 5], [2000, 9]", "1000:5 2000:9")]
+    // Drawn again within the second.
+    [InlineData("[1000, 5], [1500, 7], [2000, 9]", "1000:5 2000:9")]
+    // Between two files the count goes back for a moment.
+    [InlineData("[1000, 5], [2000, 3], [3000, 9]", "1000:5 3000:9")]
+    // Windows would not say how much was read.
+    [InlineData("[1000, -1], [2000, -1]", "")]
+    public void A_look_at_a_disc_is_kept_once_a_second_and_never_backwards(string looks, string kept)
+    {
+        Assert.Equal(kept, Ask(
+            "(function (all) { var k = [], o = [], i; for (i = 0; i < all.length; i++) { aDiscIsLookedAt(k, all[i][0], all[i][1]); } "
+            + "for (i = 0; i < k.length; i++) { o.push(k[i].at + ':' + k[i].read); } return o.join(' '); }([" + looks + "]))"));
     }
 
     [Fact]

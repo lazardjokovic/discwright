@@ -615,7 +615,7 @@ public sealed class BuildingADisc : IDisposable
         Assert.Contains("Add-ons/patch_hollow_knight", menu, StringComparison.Ordinal);
         // The gate the page asks: the game installed, and no add-on's
         // installer already running. It asks canRunAddOnYet inside.
-        Assert.Contains("anAddOnMayStart(installed, addOnRunning !== null)", menu, StringComparison.Ordinal);
+        Assert.Contains("anAddOnMayStart(installed, anAddOnHasToWait())", menu, StringComparison.Ordinal);
     }
 
     [Fact]

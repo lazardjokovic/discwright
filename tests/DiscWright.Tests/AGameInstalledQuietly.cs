@@ -461,7 +461,7 @@ public sealed class AGameInstalledQuietly : IDisposable
 
     [Theory]
     // Nothing of the installer running yet: Windows is reading it off the disc.
-    [InlineData(0, "0", 0, "false", "''", "0|Starting. From a disc this can take a minute.")]
+    [InlineData(0, "0", 0, "false", "''", "0|Starting. Windows checks the installer first, which can take a few minutes from a disc.")]
     // Its first program is there and has read next to nothing: Windows is asking.
     [InlineData(1, "2000000", 0, "false", "''", "0|Windows asks whether the installer may make changes. Installing starts when you say Yes.")]
     // At work.
