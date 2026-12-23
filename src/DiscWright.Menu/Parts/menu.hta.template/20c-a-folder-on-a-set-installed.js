@@ -93,7 +93,7 @@ function aSetsFolderIsInstalledNow(game, dir) {
     }
 
     folder = theGamesFolder(dir, game ? game.folder : "").split("/").join(BACKSLASH);
-    written = whatIsWrittenOfAFolderGame(game, folder);
+    written = whatIsWrittenOfAFolderGame(game, folder, String(dir).split("/").join(BACKSLASH));
     could = writeAFolderGameDown(written);
 
     theSetStops();

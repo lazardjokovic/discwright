@@ -58,6 +58,24 @@ function showWhere() {
     fitTheWordsOf(document.getElementById("whereCancel"));
 }
 
+// Whatever this page is asking, asked again with what is so now: a check of
+// the disc has just ended, and the button it held may be live again. Each
+// asker draws its own. Drawn as a set's own page, whatever was up, an
+// Uninstall page turned into one that said Install and uninstalled when it
+// was pressed, and on a disc of no set it was a script error that left the
+// button dead. Found by reading, 23 December 2026.
+function whatIsAskedIsDrawnAgain() {
+    if (uninstalling.asking) {
+        drawTheUninstallPage();
+    } else if (quietly.asking) {
+        showWhereAGameGoes();
+    } else if (putting.asking) {
+        showWhereAFolderGoes();
+    } else if (SET) {
+        showWhere();
+    }
+}
+
 // Back to the game, without having copied anything.
 function hideWhere() {
     document.getElementById("whereScreen").style.display = "none";

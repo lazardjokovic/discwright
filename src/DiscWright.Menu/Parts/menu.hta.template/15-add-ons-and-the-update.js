@@ -126,13 +126,18 @@ function watchTheAddOn(game, which, name, exeName) {
 //               its copy removed, or years later. They alone are copied off
 //               their discs, and again() is called when they are all there.
 function whereTheyRunFrom(addOns, name, again) {
-    if (!SET || whyNothingRuns()) {
+    if (whyNothingRuns()) {
         return theDisc();
     }
 
-    // One job at a time on the drive, and one installer at a time.
+    // One job at a time on the drive, and one installer at a time, on a
+    // disc of any kind.
     if (restoring.busy || checking) {
         return null;
+    }
+
+    if (!SET) {
+        return theDisc();
     }
 
     var files = new ActiveXObject("Scripting.FileSystemObject");

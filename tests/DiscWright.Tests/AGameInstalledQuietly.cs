@@ -560,14 +560,20 @@ public sealed class AGameInstalledQuietly : IDisposable
     public void What_a_broken_install_left_is_removed_only_from_a_folder_it_made_itself(string folder, string wasThere, string isThere, string does)
     {
         Assert.Equal(does, Ask($"whatIsDoneWithWhatABrokenInstallLeft('{folder}', {wasThere}, {isThere})"));
+
+        // With its uninstaller there it got to its end, and nothing is ever removed.
+        Assert.Equal(
+            does == "remove" ? "keep" : does,
+            Ask($"whatIsDoneWithWhatABrokenInstallLeft('{folder}', {wasThere}, {isThere}, true)"));
     }
 
-    [Fact]
-    public void Exit_while_a_game_installs_says_why_the_menu_stays()
+    [Theory]
+    [InlineData("install", "Hollow Knight is still installing. The menu stays until it is done.")]
+    [InlineData("update", "Hollow Knight is still being updated. The menu stays until it is done.")]
+    [InlineData("uninstall", "Hollow Knight is still being uninstalled. The menu stays until it is done.")]
+    public void Exit_while_something_is_at_work_says_why_the_menu_stays(string work, string says)
     {
-        Assert.Equal(
-            "Hollow Knight is still installing. The menu stays until it is done.",
-            Ask("whyTheMenuStaysWhileInstalling('Hollow Knight')"));
+        Assert.Equal(says, Ask($"whyTheMenuStays('{work}', 'Hollow Knight')"));
     }
 
     // ------------------------------------------------ what Windows is asked

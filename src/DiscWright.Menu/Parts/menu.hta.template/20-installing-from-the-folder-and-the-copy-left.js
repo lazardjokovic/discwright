@@ -142,7 +142,7 @@ function offerToRemoveTheCopy(installed) {
     var game = gameAt(DISC.games, showing);
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var dir = SET ? theShare().dir : "";
-    var bytes = SET && installed && mayRemoveTheCopy(dir) ? bytesIn(files, dir) : 0;
+    var bytes = SET && installed && theCopyMayGo(game, dir) ? bytesIn(files, dir) : 0;
     var button = document.getElementById("removeTheCopy");
 
     sayUnderneath(whatTheInstallerLeft(installed, game.name, bytes, dir));
@@ -177,7 +177,7 @@ function offerTheCopyThatIsThere(game) {
 
     try {
         dir = theRestoreFolder();
-        bytes = mayRemoveTheCopy(dir) ? bytesIn(new ActiveXObject("Scripting.FileSystemObject"), dir) : 0;
+        bytes = theCopyMayGo(game, dir) ? bytesIn(new ActiveXObject("Scripting.FileSystemObject"), dir) : 0;
     } catch (cannotLook) {
         bytes = 0;
     }
@@ -189,10 +189,24 @@ function offerTheCopyThatIsThere(game) {
     }
 }
 
+// See theCopyOfAGameMayGo in menu.js.
+function theCopyMayGo(game, dir) {
+    return !!game && theCopyOfAGameMayGo(dir, game, whereTheGameIs(game.match || game.name));
+}
+
 function removeTheCopyNow() {
     var game = gameAt(DISC.games, showing);
     var files = new ActiveXObject("Scripting.FileSystemObject");
-    var wrong = removeTheCopy(files, SET ? theShare().dir : "");
+    var dir = SET ? theShare().dir : "";
+    var wrong;
+
+    // Asked again at the press: this deletes a folder.
+    if (!theCopyMayGo(game, dir)) {
+        document.getElementById("removeTheCopy").style.display = "none";
+        return;
+    }
+
+    wrong = removeTheCopy(files, dir);
 
     if (wrong) {
         alert(wrong);

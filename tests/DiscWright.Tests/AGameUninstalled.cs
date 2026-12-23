@@ -401,6 +401,88 @@ public sealed class AGameUninstalled : IDisposable
         Assert.True(Directory.Exists(Path.Combine(_hdd, "home", "Games")));
     }
 
+    /// <summary>A check of the disc that goes on until the test says it is over.</summary>
+    private const string ACheckThatWaits =
+        "readUtf8 = function () { return ''; }; sumsFrom = function () { return [1]; }; sumsTrouble = function () { return ''; };\n"
+        + "var checkIsOver = null; checkTheDisc = function (disc, sums, say, done) { checkIsOver = function () { done('Every one of them is what was burned.'); }; };\n";
+
+    [Fact]
+    public void A_check_of_the_disc_that_ends_leaves_the_Uninstall_page_the_Uninstall_page()
+    {
+        string[] went = OnThePage(
+            ACheckThatWaits
+            + "installTheLooseOne();\n"
+            + "checkThisDisc(); uninstallIt(); out.push('while it checks: ' + pageIs());\n"
+
+            // Held while the disc is read, so a press does nothing.
+            + "whereGo(); out.push('pressed: ' + (uninstalling.running ? 'UNINSTALLING' : 'nothing') + ' | folder ' + there(GAME));\n"
+            + "checkIsOver(); out.push('when it is over: ' + pageIs());\n"
+            + "whereCancel(); out.push(now() + ' | folder ' + there(GAME));\n");
+
+        const string Page = "Uninstall | Press Uninstall to remove " + Loose + " from <HDD>\\home\\Games\\" + Loose + ". Everything in that folder goes, saved games kept there too. | Uninstall";
+
+        Same(
+            [
+                "while it checks: " + Page + " (dead) | change none",
+                "pressed: nothing | folder true",
+                "when it is over: " + Page + " | change none",
+                "Play | Every one of them is what was burned. | uninstall block | folder true",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_check_that_ends_under_an_install_page_gives_its_button_back()
+    {
+        string[] went = OnThePage(
+            ACheckThatWaits
+            + "showGame(0); doTheThing(); checkThisDisc(); out.push(pageIs().split(' | ')[0] + ' ' + el('whereGo').className);\n"
+            + "checkIsOver(); out.push(pageIs().split(' | ')[0] + ' ' + el('whereGo').className);\n"
+            + "whereGo(); out.push('installing ' + putting.running);\n"
+
+            // And none is begun under an install, which reads the same disc.
+            + "checkIsOver = null; checkThisDisc(); out.push('a check under it: ' + (checkIsOver ? 'BEGUN' : 'none'));\n"
+            + "pump(function () { return !putting.running; }); out.push(buttonIs());\n");
+
+        Same(["Install btn next dead", "Install btn next", "installing true", "a check under it: none", "Play"], went);
+    }
+
+    [Fact]
+    public void Nothing_of_a_games_own_is_run_off_a_disc_that_is_being_checked_or_installed_from()
+    {
+        string[] went = OnThePage(
+            "showGame(0);\n"
+            + "function runs() { return whereTheyRunFrom([], 'Two Colonels', null) === null ? 'nothing' : 'off the disc'; }\n"
+            + "out.push(runs()); checking = true; out.push(runs()); checking = false;\n"
+            + "restoring.busy = true; out.push(runs()); restoring.busy = false; out.push(runs());\n");
+
+        Same(["off the disc", "nothing", "nothing", "off the disc"], went);
+    }
+
+    [Fact]
+    public void Exit_waits_for_a_folder_of_files_an_add_on_an_update_and_an_uninstall()
+    {
+        string[] went = OnThePage(
+            "function leaves() { closed = false; doExit(); return closed + ' | ' + el('stillWanted').innerText; }\n"
+            + "showGame(0); doTheThing(); whereGo(); out.push(leaves());\n"
+            + "pump(function () { return !putting.running; });\n"
+            + "addOnQuietly.running = true; addOnQuietly.name = 'Two Colonels'; out.push(leaves()); addOnQuietly.running = false;\n"
+            + "updateQuietly.running = true; updateQuietly.name = 'Hollow Knight'; out.push(leaves()); updateQuietly.running = false;\n"
+            + "uninstallIt(); whereGo(); out.push(leaves());\n"
+            + "pump(function () { return !uninstalling.running; });\n"
+            + "out.push(leaves().split(' | ')[0]);\n");
+
+        Same(
+            [
+                "false | " + Loose + " is still installing. The menu stays until it is done.",
+                "false | Two Colonels is still installing. The menu stays until it is done.",
+                "false | Hollow Knight is still being updated. The menu stays until it is done.",
+                "false | " + Loose + " is still being uninstalled. The menu stays until it is done.",
+                "true",
+            ],
+            went.Where(line => line != "close").ToArray());
+    }
+
     [Fact]
     public void Cancel_touches_nothing_and_gives_the_page_back_as_it_was()
     {

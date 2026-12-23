@@ -59,6 +59,12 @@ function uninstallIt() {
 
     // Nothing to choose on this page but yes or no.
     document.getElementById("whereChange").style.display = "none";
+    drawTheUninstallPage();
+}
+
+function drawTheUninstallPage() {
+    var game = uninstalling.game;
+
     drawWhereAGameGoes(game, anUninstallPageSays(
         game.name, uninstalling.how,
         uninstalling.how && uninstalling.how.kind === "folder" ? whyThisFolderGameStays(uninstalling.how.folder) : "",
