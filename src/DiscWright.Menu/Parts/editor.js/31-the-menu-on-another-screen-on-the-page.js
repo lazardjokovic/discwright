@@ -47,7 +47,7 @@ function edDrawThePreview() {
 
     parts.innerHTML = aBoxOfTheScreen(0, 0, at.wide, at.high, "#3B5568; outline: 1px solid #8C95A1") + aBoxOfTheScreen(0, at.high - at.taskbar, at.wide, at.taskbar, "#12161B")
         + (framed ? aBoxOfTheScreen(at.menuLeft, at.menuTop - at.bar, Math.round(at.showsWide * at.size), at.bar, "#F3F3F3; color: #1B1D21; overflow: hidden; white-space: nowrap;"
-            + " font-family: 'Segoe UI', Tahoma, sans-serif; text-indent: " + Math.round(12 * at.small) + "px; font-size: " + Math.round(12 * at.small) + "px; line-height: " + at.bar + "px", edPlain(DISC.game)) : "");
+            + " font-family: 'Segoe UI', Tahoma, sans-serif; text-indent: " + Math.round(12 * shown.scaling * at.small) + "px; font-size: " + Math.round(12 * shown.scaling * at.small) + "px; line-height: " + at.bar + "px", edPlain(DISC.game)) : "");
     parts.style.left = left + "px";
     parts.style.top = top + "px";
     parts.style.display = "block";

@@ -77,9 +77,9 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [MemberData(nameof(EverySize))]
     public void At_every_size_on_every_screen_the_menu_is_between_the_columns_and_nothing_is_on_anything(double size)
     {
-        // Real screens, by the room they have after Windows' own scaling and
-        // the taskbar: 1366 by 768, 1080 lines at 100%, 125% and 150%, 1200
-        // lines, 1440 lines, 2160 lines, and one far wider than it is high.
+        // Rooms a page can be told it has, the taskbar taken off: 1366 by 768,
+        // 1280 by 720, 1536 by 864, screens of 1080, 1200, 1440 and 2160 lines,
+        // and one far wider than it is high.
         (int Wide, int High)[] rooms = [(1366, 728), (1280, 672), (1536, 824), (1920, 1032), (1920, 1152), (2560, 1392), (3440, 1392), (3840, 2112), (640, 440)];
         string[] said = Ask("(function () { var r = [" + string.Join(",", rooms.Select(r => $"[{r.Wide},{r.High}]")) + "], out = [], at, d; for (at = 0; at < r.length; at++) { d = theDeskAt("
             + size.ToString(CultureInfo.InvariantCulture)
@@ -135,19 +135,22 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [InlineData("1920, 1080, 1, true", "1, 760 by 480, fits")]
     [InlineData("2560, 1440, 1, true", "1.25, 950 by 600, fits")]
     [InlineData("3840, 2160, 1, true", "1.5, 1140 by 720, fits")]
-    // Four times as many pixels at twice the scaling is the same screen again.
-    [InlineData("3840, 2160, 2, true", "1, 1520 by 960, fits")]
-    [InlineData("3840, 2160, 1.5, true", "1.25, 1425 by 900, fits")]
+    // Windows' scaling leaves the menu alone, as measured on the test machine.
+    [InlineData("1920, 1200, 1.25, true", "1, 760 by 480, fits")]
+    [InlineData("1920, 1200, 1.5, true", "1, 760 by 480, fits")]
+    [InlineData("3840, 2160, 2, true", "1.5, 1140 by 720, fits")]
+    [InlineData("3840, 2160, 1.5, true", "1.5, 1140 by 720, fits")]
+    // But its taskbar is taller, and here it takes the room for 125%.
+    [InlineData("2560, 1400, 1, true", "1.25, 950 by 600, fits")]
+    [InlineData("2560, 1400, 1.5, true", "1, 760 by 480, fits")]
     [InlineData("1366, 768, 1, true", "1, 760 by 480, fits")]
-    // 911 by 512 as Windows gives it, less its taskbar: 464 high.
-    [InlineData("1366, 768, 1.5, true", "1, 1140 by 720, does not fit")]
-    [InlineData("1920, 1080, 2, true", "1, 1520 by 960, does not fit")]
-    // The title bar alone is what does not fit: 528 high for 480 and 31.
-    [InlineData("1152, 864, 1.5, true", "1, 1140 by 720, fits")]
-    [InlineData("1152, 822, 1.5, true", "1, 1140 by 720, does not fit")]
-    [InlineData("1152, 822, 1.5, false", "1, 1140 by 720, fits")]
+    [InlineData("1366, 768, 1.5, true", "1, 760 by 480, fits")]
+    // The taskbar and the title bar are what does not fit: 480, 72 and 46.5.
+    [InlineData("1024, 599, 1.5, true", "1, 760 by 480, fits")]
+    [InlineData("1024, 598, 1.5, true", "1, 760 by 480, does not fit")]
+    [InlineData("1024, 598, 1.5, false", "1, 760 by 480, fits")]
     // Tall enough and not wide enough: a screen stood on its side.
-    [InlineData("1080, 1920, 1.5, true", "1, 1140 by 720, does not fit")]
+    [InlineData("720, 1280, 1, true", "1, 760 by 480, does not fit")]
     public void On_another_screen_the_menu_is_as_big_as_it_would_be_there(string screen, string expected)
     {
         Assert.Equal(expected, Ask("(function () { var m = theMenuOnAScreen(" + screen + ", 1400, 800); return m.drawn + ', ' + m.pixelsWide + ' by ' + m.pixelsHigh + ', ' + (m.fits ? 'fits' : 'does not fit'); }())"));
@@ -162,7 +165,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Equal(
             "same",
             Ask("(function () { var s, z, w, k; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { w = ED_SCREENS[s]; k = ED_SCALINGS[z];"
-                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuIsDrawn(w.wide / k, w.high / k - 48, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
+                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuIsDrawn(w.wide, w.high - 48 * k, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
     }
 
     [Fact]
@@ -204,8 +207,16 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     public void What_is_said_of_a_screen_too_small_says_so()
     {
         Assert.Equal(
-            "<b>1366 by 768 at 200%</b> &nbsp; The menu is drawn at 100% and is 1520 by 960 of the screen's pixels. <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>",
-            Ask("whatIsSaidOfAScreen(ED_SCREENS[0], 2, theMenuOnAScreen(1366, 768, 2, true, 1000, 500))"));
+            "<b>640 by 480 at 100%</b> &nbsp; The menu is drawn at 100% and is 760 by 480 of the screen's pixels. <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>",
+            Ask("whatIsSaidOfAScreen({ wide: 640, high: 480 }, 1, theMenuOnAScreen(640, 480, 1, true, 1000, 500))"));
+
+        // Everything else there is half as big again, and the menu is not.
+        Assert.Equal(
+            "<b>1920 by 1080 at 150%</b> &nbsp; The menu is drawn at 100% and is 760 by 480 of the screen's pixels. Other programs are drawn at 150% there, so it looks small beside them.",
+            Ask("whatIsSaidOfAScreen(ED_SCREENS[1], 1.5, theMenuOnAScreen(1920, 1080, 1.5, true, 1000, 500))"));
+        Assert.Equal(
+            "<b>3840 by 2160 at 150%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
+            Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1.5, theMenuOnAScreen(3840, 2160, 1.5, true, 1000, 500))"));
         Assert.Equal(
             "<b>3840 by 2160 at 100%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
             Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1, theMenuOnAScreen(3840, 2160, 1, true, 1000, 500))"));
@@ -308,7 +319,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         // A 1920 by 1080 screen at 100%, the taskbar along the bottom; the
         // test machine's 1920 by 1200, at 100% and at 150%, where the taskbar
         // is taller and a window at twice the size went into it; 1280 by 720
-        // and 1536 by 864, a 1920 by 1080 screen at 150% and 125%; a 4K
+        // and 1536 by 864; a 4K
         // screen, and one of 1440 lines; and nothing at all.
         Assert.Equal(sizes, Ask($"shown(theSizesThatFit({roomWide}, {roomHigh}))"));
     }

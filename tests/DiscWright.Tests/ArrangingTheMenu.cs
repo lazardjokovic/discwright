@@ -2122,13 +2122,24 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public void On_a_screen_too_small_the_menu_is_cut_off_where_that_screen_ends()
     {
-        // 1366 by 768 at 200% is 683 by 384 to Windows, less the taskbar and
-        // the title bar: 683 by 305 of the menu's 760 by 480.
+        // 683 by 384, which none of the screens it offers is: less the
+        // taskbar and the title bar, 683 by 305 of the menu's 760 by 480.
         Assert.Equal(
             "rect(0px, 683px, 305px, 0px) then auto",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 "var cut; screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = edDrawTheHandlesAt = function () {};"
-                + " arranging.desk = theDeskAt(1.5, 1920, 1152); edPreviewOn(0, 2); cut = things.stage.style.clip; edPreviewOn(1, 1); return cut + ' then ' + things.stage.style.clip;"));
+                + " arranging.desk = theDeskAt(1.5, 1920, 1152); ED_SCREENS[0] = { wide: 683, high: 384 }; edPreviewOn(0, 1); cut = things.stage.style.clip; edPreviewOn(1, 1); return cut + ' then ' + things.stage.style.clip;"));
+    }
+
+    [Fact]
+    public void A_title_bar_is_written_in_as_much_bigger_as_Windows_draws_it()
+    {
+        // The menu's own size is the same in both: only what Windows draws grows.
+        Assert.Equal(
+            "true, the menu the same: true",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "function big() { return parseInt(/font-size: (\\d+)px/.exec(things.edScreen.innerHTML)[1], 10); } var once, twice, was; screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = edDrawTheHandlesAt = function () {};"
+                + " arranging.desk = theDeskAt(1.5, 1920, 1152); edPreviewOn(0, 1); once = big(); was = things.stage.style.msTransform; edPreviewOn(0, 2); twice = big(); return (twice >= 2 * once - 1 && twice > once) + ', the menu the same: ' + (was === things.stage.style.msTransform);"));
     }
 
     [Theory]

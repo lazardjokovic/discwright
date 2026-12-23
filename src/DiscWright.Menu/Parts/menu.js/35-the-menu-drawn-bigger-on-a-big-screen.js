@@ -9,9 +9,10 @@
 // the same menu, everything where it always was in its own pixels, and
 // only the drawing scaled, as the arranging page draws it bigger.
 //
-// The screen is measured as the page sees it, after Windows' own scaling,
-// so a 4K screen set to 150% is the screen of 2560 by 1440 it looks like
-// and is drawn at 125%, not 150% on top of 150%.
+// The screen is measured as the page sees it, which is in the screen's own
+// pixels whatever Windows' scaling is: Windows leaves a menu's window alone,
+// so nothing is made bigger twice. Measured on the test machine, 23 December
+// 2026: 1920 by 1200 at 100, 125 and 150%.
 
 // The sizes a menu can be drawn at, the same four the arranging page has.
 var A_MENU_IS_DRAWN_AT = [1, 1.25, 1.5, 2];
