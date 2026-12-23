@@ -88,7 +88,7 @@ function aRunningGameIsLeftAlone(game, press) {
 function hideTheUninstallPage() {
     uninstalling.asking = false;
     document.getElementById("whereChange").style.display = "";
-    document.getElementById("whereScreen").style.display = "none";
+    putAwayWhatWasAsked();
     document.getElementById("gameScreen").style.display = "block";
     document.getElementById("stillWanted").style.display = "block";
     fitThePanel();

@@ -72,12 +72,13 @@ function drawWhereAGameGoes(game, page) {
     fitTheWordsOf(document.getElementById("whereGo"));
     fitTheWordsOf(document.getElementById("whereChange"));
     fitTheWordsOf(document.getElementById("whereCancel"));
+    makeRoomForWhatIsAsked();
 }
 
 // Back to the game's own screen, as it was.
 function hideWhereAGameGoes() {
     quietly.asking = false;
-    document.getElementById("whereScreen").style.display = "none";
+    putAwayWhatWasAsked();
     document.getElementById("gameScreen").style.display = "block";
     document.getElementById("stillWanted").style.display = "block";
     fitThePanel();
