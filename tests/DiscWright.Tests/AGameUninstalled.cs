@@ -307,6 +307,11 @@ public sealed class AGameUninstalled : IDisposable
     // Seen on Metro Exodus: two files, and one a moment later.
     [InlineData("{ files: 2, bytes: 1300000 }", "{ files: 1, bytes: 1253424 }", 2, "false")]
     [InlineData("{ files: 1, bytes: 1253424 }", "{ files: 1, bytes: 1253424 }", 3, "true")]
+    // Standing still with a file of the uninstaller's own there yet: it is not done.
+    [InlineData("{ files: 164, bytes: 900, own: 1 }", "{ files: 164, bytes: 900, own: 1 }", 3, "false")]
+    [InlineData("{ files: 164, bytes: 900, own: 1 }", "{ files: 164, bytes: 900, own: 0 }", 3, "true")]
+    // One that never goes is not waited for either.
+    [InlineData("{ files: 164, bytes: 900, own: 1 }", "{ files: 164, bytes: 900, own: 1 }", 5, "true")]
     // As many files and not as many bytes is still changing.
     [InlineData("{ files: 1, bytes: 1253424 }", "{ files: 1, bytes: 900 }", 2, "false")]
     // It is not waited for without end: the fifth look is said whatever it holds.
@@ -641,7 +646,8 @@ public sealed class AGameUninstalled : IDisposable
             + "tick();\n"
             + "out.push(now() + ' | timers ' + window.timers.length);\n"
 
-            // The same on two looks running: that is what is left.
+            // The same on two looks running, and its own two gone: that is what is left.
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFile(HOW.folder + BACKSLASH + 'unins000.*');\n"
             + "tick();\n"
             + "out.push(now() + ' | timers ' + window.timers.length);\n"
 
@@ -665,6 +671,38 @@ public sealed class AGameUninstalled : IDisposable
                 "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
                 "Install | Third Of This Test is uninstalled. 2 files (2 MB) are left in <HDD>\\G\\Third. | uninstall none | timers 0",
                 "Install | Third Of This Test is uninstalled. | uninstall none",
+            ],
+            went);
+    }
+
+    // Martian Dreams, as watched on the test machine: the uninstaller's
+    // program goes, nothing moves for two seconds, and the rest goes at once
+    // with its own .ini.
+    [Fact]
+    public void An_uninstaller_that_stands_still_before_its_last_files_is_waited_for()
+    {
+        string third = Path.Combine(_hdd, "G", "Third");
+        Directory.CreateDirectory(third);
+
+        foreach (string each in new[] { "unins000.ini", "EULA.txt", "SAVED.DAT" })
+        {
+            File.WriteAllBytes(Path.Combine(third, each), new byte[2048]);
+        }
+
+        string[] went = OnThePage(
+            AGogGame
+            + "HOW.folder = HDD + BACKSLASH + 'G' + BACKSLASH + 'Third';\n"
+            + "function gone1(name) { new ActiveXObject('Scripting.FileSystemObject').DeleteFile(HOW.folder + BACKSLASH + name); }\n"
+            + "showGame(1); uninstallIt(); whereGo();\n"
+            + "gone = true; over = true; tick(); tick(); tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n"
+            + "gone1('unins000.ini'); gone1('EULA.txt'); tick(); tick();\n"
+            + "out.push(now() + ' | timers ' + window.timers.length);\n");
+
+        Same(
+            [
+                "Uninstalling... (dead) | Uninstalling Third Of This Test. Its uninstaller asks whether to keep your saved games. | uninstall none | timers 1",
+                "Install | Third Of This Test is uninstalled. 1 file (2 KB) is left in <HDD>\\G\\Third. | uninstall none | timers 0",
             ],
             went);
     }

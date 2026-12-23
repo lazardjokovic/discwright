@@ -149,19 +149,22 @@ function lookAtWhatIsLeft() {
     theUninstallIsOver(now);
 }
 
-// What is still in a folder, as {files, bytes}, with the uninstaller's own
-// files at the top of it left out: they go by themselves a moment later.
+// What is still in a folder, as {files, bytes, own}, with the uninstaller's
+// own files at the top of it counted apart: they go by themselves a moment
+// later, and until they have, it is not done.
 // Nothing when the folder is gone or cannot be read.
 function whatIsStillIn(folder) {
     var files = new ActiveXObject("Scripting.FileSystemObject");
-    var left = { files: 0, bytes: 0 };
+    var left = { files: 0, bytes: 0, own: 0 };
 
     function look(at, top) {
         var each = new Enumerator(files.GetFolder(at).Files);
         var under = new Enumerator(files.GetFolder(at).SubFolders);
 
         for (; !each.atEnd(); each.moveNext()) {
-            if (!(top && isAnUninstallersOwn(each.item().Name))) {
+            if (top && isAnUninstallersOwn(each.item().Name)) {
+                left.own++;
+            } else {
                 left.files++;
                 left.bytes += Number(each.item().Size);
             }
