@@ -253,11 +253,21 @@ function howFarAQuietInstallIs(read, installerBytes, reads, before) {
 var QUIET_TIME_LEFT_FROM = 4;
 var QUIET_TIME_LEFT_OVER = 45;
 
+// And how far the reading has to be, in hundredths, before a look counts
+// for its speed, and how many such looks it takes.
+//
+// Seen on the owner's PC and the test machine, 23 December 2026: the looks
+// while Windows' question was open, with nothing read, counted as slow
+// reading, and Hollow Knight with a minute and a half to go said "About 12
+// minutes left".
+var QUIET_READING_BEGINS_AT = 1;
+var QUIET_TIME_LEFT_AFTER = 10;
+
 // How long is left, in words, or nothing while it cannot be told. From how
 // fast the installer has read over the last looks, each {at, read}, at in
 // thousandths of a second.
 function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
-    var first, last, rate, left, minutes, all;
+    var from, first, last, rate, left, minutes, all;
 
     if (!samples || samples.length < 20 || !(reads > 0) || !(installerBytes > 0)) {
         return "";
@@ -270,7 +280,17 @@ function howLongAQuietInstallHasLeft(samples, installerBytes, reads) {
         return "";
     }
 
-    first = samples[Math.max(0, samples.length - QUIET_TIME_LEFT_OVER)];
+    from = Math.max(0, samples.length - QUIET_TIME_LEFT_OVER);
+
+    while (from < samples.length && samples[from].read < all * QUIET_READING_BEGINS_AT / 100) {
+        from++;
+    }
+
+    if (samples.length - from <= QUIET_TIME_LEFT_AFTER) {
+        return "";
+    }
+
+    first = samples[from];
     rate = (last.read - first.read) / Math.max(1, (last.at - first.at) / 1000);
 
     if (rate <= 0) {
