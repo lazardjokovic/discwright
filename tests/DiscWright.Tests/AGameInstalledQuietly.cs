@@ -329,6 +329,25 @@ public sealed class AGameInstalledQuietly : IDisposable
             Ask($"howLongAQuietInstallHasLeft({Looks(46, 20_000_000, slowFirst: 100)}, 1241513984, 290)"));
     }
 
+    [Theory]
+    // Windows' question open for so many looks with nothing read, and then
+    // so many at 40 MB a second: 3.6 GB in all is a minute and a half.
+    // It said "About 12 minutes left" on a real install.
+    [InlineData(35, 6, "")]
+    [InlineData(35, 10, "")]
+    [InlineData(35, 11, "About 1 minute left.")]
+    [InlineData(35, 30, "About 1 minute left.")]
+    [InlineData(200, 12, "About 1 minute left.")]
+    // Nobody asked, and the reading there from the first look.
+    [InlineData(0, 20, "About 1 minute left.")]
+    public void The_looks_before_the_reading_began_do_not_count_as_slow_reading(int still, int reading, string says)
+    {
+        string looks =
+            $"(function () {{ var s = [], read = 0, i; for (i = 0; i < {still + reading}; i++) {{ if (i >= {still}) {{ read += 40000000; }} s.push({{ at: i * 1000, read: read }}); }} return s; }}())";
+
+        Assert.Equal(says, Ask($"howLongAQuietInstallHasLeft({looks}, 1241513984, 290)"));
+    }
+
     [Fact]
     public void A_burst_in_the_last_seconds_does_not_halve_what_is_said()
     {
