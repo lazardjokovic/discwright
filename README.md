@@ -22,10 +22,10 @@ Keep the whole look as one file, with a still or a moving background, and put it
 
 **From the [Microsoft Store](https://apps.microsoft.com/detail/9NS2FK1N3KKC).** Microsoft signs the Store copy, so Windows opens it without a warning, and the Store keeps it up to date.
 
-**Or from GitHub, [DiscWright 2.2.0 for Windows](../../releases/latest):**
+**Or from GitHub, [DiscWright 2.3.0 for Windows](../../releases/latest):**
 
-- **`DiscWright-2.2.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
-- **`DiscWright-2.2.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
+- **`DiscWright-2.3.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
+- **`DiscWright-2.3.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
 Windows 10 or 11, 64-bit. Everything the app needs is inside it; there is nothing else to install.
 
@@ -71,7 +71,7 @@ An icon (a `.ico`, or any PNG or JPG and DiscWright makes the icon), a backgroun
 
 **The menu is yours to arrange.** The list of buttons sits on the left or the right, so it stays clear of a logo in your picture. Choose the font, or bring a font file of your own, or one installed on your PC, and the colour of the text. Give the main menu a heading of its own, or none, and take the window's frame off if the picture should stand alone. The manual and the extras can be rows in the list or small buttons in the corner, and the music and the menu's own sounds each have a loudness of their own.
 
-Until the game is installed the menu's button says **Install**. On a PC that already has the game, the same disc says **Play**.
+Until the game is installed the menu's button says **Install**. On a PC that already has the game, the same disc says **Play** and offers **Uninstall**.
 
 A background can be filled, fitted, stretched or tiled. When it is cropped, drag and zoom to choose the part that is kept.
 
@@ -85,11 +85,15 @@ The menu opens exactly as the disc will show it, before anything is built.
 
 ### 4. Arrange it, if you like
 
-**Arrange the menu...** opens the menu in a page where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
+**Arrange the menu...** opens the menu in a page that fills the screen, where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
 
 A picture can be turned by the round handle above it, flipped, made see-through and hung off the menu's edge, and an animated GIF goes on moving. The bar of a long list is a part of its own, to drag anywhere, widen, round and colour, and so is what the disc says, which rests in the bottom corner away from the buttons until you put it somewhere else.
 
 ![A picture turned by the round handle above it, then the list's bar dragged off the list, rounded and given its own colours](docs/more-to-arrange.gif)
+
+Hold Ctrl and press several parts, or drag a box round them, and they move together. **Preview on...** shows the menu on a screen from 1366 by 768 up to 4K, at the size it would really have there.
+
+![The arranging page filling the screen, several parts moved together, and Preview on... showing the menu on a 1080 and a 4K screen](docs/arranging-on-the-whole-screen.gif)
 
 While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found.
 
@@ -115,17 +119,23 @@ A game whose folder has moved since stays under the list in red, with **Find it.
 
 ![A project opened with Dead Space named in red under the list, Find it... pressed, and the game back on the list](docs/a-game-that-moved.gif)
 
+## Installed from its own menu
+
+Put the disc in and press **Install**. The menu asks where the game goes, says how much room it needs, and installs it itself with one bar and the time left, until the button says **Play**. Windows asks once whether the installer may make changes. Add-ons and updates install the same way, and **Uninstall** takes the game off again.
+
+![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
+
+This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder, and DiscWright says which games install quietly while you make the disc.
+
 ## Bigger than one disc
 
 Choose the blank you have, and a game that does not fit becomes a **set**: as many discs as it takes, numbered, each with the manual and the extras so whichever disc somebody picks up has them. Tick **Split a file too big for one disc** and a single file larger than a disc is cut across them and put back together on the way in. Burning writes the discs one after another and asks for the next blank in between.
 
-Put any disc of the set in and press **Install disc 1 of 2**. A page asks where the installer should be put back together, suggesting the drive with the most room and saying how much it needs.
+Put any disc of the set in and press **Install**. The menu asks once where the game goes, asks for each disc in turn, carries on by itself when it arrives, and shows one bar across all of them. A cut file is joined and checked on the way, and the copy it made is removed at the end. **Pause** stops the copying, and **Resume** carries on from there.
+
+A game whose installer has a window of its own is copied together first, into a folder you choose, and then its installer is started.
 
 ![Install disc 1 of 2, and the page that asks where the installer goes](docs/set-install-page.gif)
-
-The menu copies the disc, opens the tray, asks for the next one, carries on by itself when it arrives, joins any cut files, checks them, and starts the game's own installer, which then asks where to install the game. Once it is installed the menu says **Play**, and offers to remove the copy it made.
-
-![Disc 1 is copied, disc 2 is asked for and copied, the installer is put back together and started](docs/set-copy-and-swap.gif)
 
 ## More than one game, and not only GOG
 
@@ -183,7 +193,7 @@ A disc of a set adds `Disc set.txt`, which lists every file of the whole set wit
 
 - **The menu needs `mshta.exe`.** It ships with Windows, but some locked down machines disable it. The icon and the name still work; only the menu is affected.
 - **Disc names are limited to what Windows can show.** AutoRun reads `autorun.inf` in the system codepage, so accented Latin letters are fine and Cyrillic, Greek and Chinese are not. DiscWright shows exactly what This PC will display.
-- **A set installs from a copy, never straight off the discs.** GOG's installer asks for its parts out of order and more than once, so the discs are copied back into one folder first.
+- **A GOG game on a set installs from a copy, never straight off the discs.** GOG's installer asks for its parts out of order and more than once, so the discs are copied back into one folder first, which takes that much more room while it installs.
 - **Windows XP and older cannot read the disc** unless **Readable by Windows 98 and Mac OS 9** is ticked under More options, which adds the older file systems beside UDF. A game whose installer comes in parts over 2 GB cannot have them.
 
 ## How much fits
