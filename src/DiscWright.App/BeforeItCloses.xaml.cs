@@ -79,12 +79,26 @@ public partial class BeforeItCloses : Window
     /// Asks whenever this window is closed with something to lose, and keeps
     /// it open unless the answer lets it go.
     /// </summary>
-    internal static void Watch(Window window, MakeADisc screen)
+    /// <param name="window">The window that is closed.</param>
+    /// <param name="screen">The disc on it.</param>
+    /// <param name="takeWhatIsArranged">
+    /// Takes what the page a menu is arranged in saved last. It is looked at
+    /// now and then, so what was moved there just before the close was not on
+    /// the disc yet: it was lost, and with nothing else to lose not even
+    /// asked about.
+    /// </param>
+    internal static void Watch(Window window, MakeADisc screen, Action takeWhatIsArranged)
     {
         window.Closing += (_, closing) =>
         {
-            if (closing.Cancel || _anUpdateIsClosingIt
-                || screen.Saving.WhatClosingAsks() is not WhatClosingAsks asked)
+            if (closing.Cancel || _anUpdateIsClosingIt)
+            {
+                return;
+            }
+
+            takeWhatIsArranged();
+
+            if (screen.Saving.WhatClosingAsks() is not WhatClosingAsks asked)
             {
                 return;
             }

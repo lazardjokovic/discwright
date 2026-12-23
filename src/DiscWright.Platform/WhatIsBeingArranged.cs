@@ -56,6 +56,9 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
     /// </summary>
     public Func<string>? WrittenFrom { get; set; }
 
+    /// <summary>What to do as a page starts being followed, before anything it saves is taken.</summary>
+    public Action? Opened { get; set; }
+
     /// <summary>
     /// What to do when the page asks for something: <see cref="Artwork"/> or
     /// <see cref="Again"/>. Anything else in its folder is thrown away
@@ -81,6 +84,7 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
         _file = file;
         _lastTaken = default;
         _writtenFrom = WrittenFrom?.Invoke();
+        Opened?.Invoke();
 
         try
         {
@@ -102,6 +106,14 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
     /// is left for the next look.
     /// </summary>
     public void Look() => Look(answering: true);
+
+    /// <summary>
+    /// The same, answering nothing it asks for. What is about to be asked or
+    /// written down needs the page as it stands, and a change made there
+    /// since the last look would be lost without a word: a disc closed
+    /// within a second of the last part moved.
+    /// </summary>
+    public void TakeWhatItSaved() => Look(answering: false);
 
     private void Look(bool answering)
     {

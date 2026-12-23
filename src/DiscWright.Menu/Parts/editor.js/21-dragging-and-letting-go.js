@@ -144,6 +144,13 @@ function edLetGo() {
     if (held.moved) {
         if (held.goesBack) {
             theDesign()[held.part] = null;
+
+            // As its button does: a box for a game's screen alone waits for
+            // nothing, and came back with the next box the list was given.
+            if (held.part === "list") {
+                theDesign().listOfAGame = null;
+            }
+
             arranging.note = "";
         }
 
@@ -237,10 +244,14 @@ function edRenameWhatIsAt(x, y) {
 // the way back in was a button that showed only once it was chosen.
 var THE_PARTS_THAT_GO_BACK = { heading: 1, list: 1, actions: 1, exit: 1, line: 1, bar: 1 };
 
+//
+// Not a list a game's screen has for its own. The way back is one for both
+// screens, and taking it dropped the main menu's list back in the panel as
+// well, out of sight. Its tools have "The same place as on the main menu".
 function edWhereItGoesBack(part) {
     var design = theDesign(), was, home;
 
-    if (!THE_PARTS_THAT_GO_BACK[part]) {
+    if (!THE_PARTS_THAT_GO_BACK[part] || (part === "list" && edWhichListIsInSight(design) === "listOfAGame")) {
         return null;
     }
 
@@ -280,7 +291,9 @@ function edPut(part, box, stretched) {
         // box around all of them.
         design.corner = { left: box.left, top: box.top, column: !!(design.corner && design.corner.column) };
     } else if (part === "windowButtons") {
-        design.windowButtons = { left: box.left, top: box.top };
+        // The pair is placed by Minimise, and Close stands beside it. With
+        // Minimise somewhere of its own the box moved is Close's alone.
+        design.windowButtons = { left: box.left - (edIsApart("tuck") && !edIsApart("shut") ? CLOSE_STANDS_IN : 0), top: box.top };
     } else if (part === "heading") {
         design.heading = { left: box.left, top: box.top, width: design.heading ? design.heading.width : box.width };
     } else if (part === "actions") {

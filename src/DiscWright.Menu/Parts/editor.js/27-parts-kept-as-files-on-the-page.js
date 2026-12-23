@@ -121,7 +121,13 @@ function edUseAFile() {
         return;
     }
 
-    edDo(function () { DISC.design = got.design; });
+    // What is not the design's stays as it is on this menu: a part says
+    // nothing of its heading or of how its background is framed.
+    edDo(function (design) {
+        got.design.menuHeading = design.menuHeading;
+        got.design.backgroundKept = design.backgroundKept;
+        DISC.design = got.design;
+    });
     arranging.told = (got.kind === "template" ? "The whole menu is from " : "Took the " + got.kind.replace("-", " ") + " from ") + theNameAlone(theFolderOf(file)) + ". Undo puts it back as it was.";
     arranging.toldBad = false;
     edChoose(edPartOfKind(got.kind));

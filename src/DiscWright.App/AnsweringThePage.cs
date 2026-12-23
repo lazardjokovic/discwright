@@ -31,18 +31,21 @@ internal static class AnsweringThePage
     /// <param name="window">The window that is asked.</param>
     /// <param name="screen">The disc on that window.</param>
     /// <param name="pages">The pages this program has open.</param>
-    /// <param name="following">What follows the page.</param>
+    /// <param name="says">What takes each save of the page.</param>
     /// <param name="artwork">Opens Artwork, music and extras, and comes back when it is closed.</param>
     /// <param name="again">Writes the page again and opens it.</param>
     public static WhatIsBeingArranged For(
         Window window,
         MakeADisc screen,
         OnePreviewAtATime pages,
-        WhatIsBeingArranged following,
+        WhatThePageSays says,
         Action artwork,
         Action again)
     {
+        WhatIsBeingArranged following = new(says.Take, new PicturesThePageAsksFor(new WindowsImages()));
+
         following.WrittenFrom = screen.Preview.WhatAPageWouldBeWrittenFrom;
+        following.Opened = says.Opened;
 
         // Not from inside the look that found the ask: opening a window
         // there would leave that look unfinished for as long as it is open.

@@ -143,7 +143,7 @@ public partial class App : Application
 
         // Closed with a disc on it that is kept nowhere as it stands, it
         // asks first.
-        BeforeItCloses.Watch(window, screen);
+        BeforeItCloses.Watch(window, screen, () => window.Arranged?.TakeWhatItSaved());
         window.Show();
 
         // After it is on screen, because anything this asks about needs a

@@ -369,7 +369,7 @@ public class SavingItForLater
 
         // And only a page that is being followed is closed.
         int letting = window.IndexOf("private void LetGoOfThePageBeingArranged()", StringComparison.Ordinal);
-        Assert.Contains("if (_arranged is not { IsFollowing: true })", window[letting..(letting + 400)], StringComparison.Ordinal);
+        Assert.Contains("if (Arranged is not { IsFollowing: true })", window[letting..(letting + 400)], StringComparison.Ordinal);
     }
 
     // ------------------------------------------- closing with it unsaved
@@ -583,9 +583,14 @@ public class SavingItForLater
         string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
         string asking = File.ReadAllText(Repository.File("src", "DiscWright.App", "BeforeItCloses.xaml.cs"));
 
-        Assert.Contains("BeforeItCloses.Watch(window, screen);", app, StringComparison.Ordinal);
+        Assert.Contains("BeforeItCloses.Watch(window, screen, () => window.Arranged?.TakeWhatItSaved());", app, StringComparison.Ordinal);
         Assert.Contains("BeforeItCloses.AnUpdateIsClosingIt();", app, StringComparison.Ordinal);
         Assert.Contains("window.Closing +=", asking, StringComparison.Ordinal);
+
+        // What was moved on the arranging page a moment ago is taken before
+        // anything is asked, and so before it is known whether to ask.
+        int taken = asking.IndexOf("            takeWhatIsArranged();", StringComparison.Ordinal);
+        Assert.True(taken > 0 && taken < asking.IndexOf("screen.Saving.WhatClosingAsks()", StringComparison.Ordinal));
 
         // Closed by its cross or Esc, the question means Stay: never the
         // answer that throws the disc away.

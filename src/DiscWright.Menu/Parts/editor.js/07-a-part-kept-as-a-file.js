@@ -220,6 +220,13 @@ function aPartToKeep(design, kind, at) {
         says.groups = tidy.groups;
     }
 
+    // Where the message rests, when what is written here would be taken to
+    // mean the other place. It was never said, and a menu kept with its
+    // message under the buttons came back with it in the corner.
+    if ((whole || says.kind === "panel") && some && !tidy.line && theDesignOf({ design: says }, true).lineIn !== tidy.lineIn) {
+        says.lineIn = tidy.lineIn;
+    }
+
     says.format = theFormatADesignNeeds(says);
 
     return some ? { kind: says.kind, text: written(says, ""), files: files } : null;

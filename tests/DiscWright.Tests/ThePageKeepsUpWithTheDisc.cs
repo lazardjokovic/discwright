@@ -81,7 +81,7 @@ public sealed class ThePageKeepsUpWithTheDisc
         screen.Label = "SHELF";
 
         string written = screen.Preview.WhatAPageWouldBeWrittenFrom();
-        Action<string> take = ALookOnTheScreen.WhatTheArrangingPageSaves(screen);
+        Action<string> take = new WhatThePageSays(screen).Take;
 
         // Everything a page saves at once: parts moved, a heading typed, the
         // background framed, words chosen.
@@ -111,10 +111,13 @@ public sealed class ThePageKeepsUpWithTheDisc
         string answering = File.ReadAllText(Repository.File("src", "DiscWright.App", "AnsweringThePage.cs")).ReplaceLineEndings("\n");
 
         Assert.Contains(
-            "_arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatIsBeingArranged(",
+            "Arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatThePageSays(_screen), ",
             window,
             StringComparison.Ordinal);
         Assert.Contains("() => WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));", window, StringComparison.Ordinal);
+
+        // As a page is opened, what it starts by saying is noted.
+        Assert.Contains("following.Opened = says.Opened;", answering, StringComparison.Ordinal);
 
         Assert.Contains("following.WrittenFrom = screen.Preview.WhatAPageWouldBeWrittenFrom;", answering, StringComparison.Ordinal);
 

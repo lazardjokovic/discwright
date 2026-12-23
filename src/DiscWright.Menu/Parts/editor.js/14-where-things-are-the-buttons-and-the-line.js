@@ -168,12 +168,21 @@ function edCornerButtons(onlyTheDiscs) {
     return boxes;
 }
 
+// How far Close stands to the right of where the pair is put, which is
+// where Minimise is: see placeTheWindowsButtons.
+var CLOSE_STANDS_IN = 28;
+
+// Whether one of the window's two buttons was put somewhere of its own.
+function edIsApart(id) {
+    return anIconSitsApart(theDesignOf(DISC, true), id);
+}
+
 // The cross and the dash, likewise.
 function edWindowButtons() {
-    var boxes = [], tidy = theDesignOf(DISC, true);
+    var boxes = [];
 
-    if (!anIconSitsApart(tidy, "tuck")) { boxes.push(edBoxOf(el("tuck"))); }
-    if (!anIconSitsApart(tidy, "shut")) { boxes.push(edBoxOf(el("shut"))); }
+    if (!edIsApart("tuck")) { boxes.push(edBoxOf(el("tuck"))); }
+    if (!edIsApart("shut")) { boxes.push(edBoxOf(el("shut"))); }
 
     return boxes;
 }

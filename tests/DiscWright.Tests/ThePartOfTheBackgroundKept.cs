@@ -718,7 +718,7 @@ public class ThePartOfTheBackgroundKept
         // page to be the same setting as this one, not a second.
         MakeADisc screen = TheScreen(1520, 480);
         screen.Artwork.Background = @"C:\art\back.png";
-        Action<string> saves = ALookOnTheScreen.WhatTheArrangingPageSaves(screen);
+        Action<string> saves = new WhatThePageSays(screen).Take;
 
         saves("{ \"format\": 1, \"backgroundKept\": { \"across\": 0.1, \"down\": 0.9, \"zoom\": 2.5 } }");
 
@@ -733,6 +733,25 @@ public class ThePartOfTheBackgroundKept
 
         Assert.Equal(new KeptPart(0.1, 0.9, 2.5), screen.AsAProject().Artwork!.Kept);
         Assert.NotNull(screen.Options.Design);
+    }
+
+    [Fact]
+    public void A_background_zoomed_here_while_the_page_is_open_is_not_put_back_by_its_next_save()
+    {
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.BackgroundZoom = 1.33333333;
+        WhatThePageSays page = new(screen);
+
+        screen.Artwork.BackgroundZoom = 2;
+        page.Take("{ \"format\": 1, \"backgroundKept\": { \"across\": 0.5, \"down\": 0.5, \"zoom\": 1.3333 } }");
+        Assert.Equal(2, screen.Artwork.BackgroundZoom, 6);
+
+        // Framed on the page, and that undone there: both are taken.
+        page.Take("{ \"format\": 1, \"backgroundKept\": { \"across\": 0.1, \"down\": 0.5, \"zoom\": 3 } }");
+        Assert.Equal(3, screen.Artwork.BackgroundZoom, 6);
+        page.Take("{ \"format\": 1, \"backgroundKept\": { \"across\": 0.5, \"down\": 0.5, \"zoom\": 1.3333 } }");
+        Assert.Equal(1.3333, screen.Artwork.BackgroundZoom, 6);
     }
 
     [Fact]
