@@ -128,10 +128,25 @@ function installASetsGameQuietly(game, run) {
     aSetGoesAsOne(game, true);
     showTheSet(game);
 
+    // Held at once, and drawn as the one install it still is. What was just
+    // drawn is a set at rest, and starting an installer gives Windows time to
+    // paint it: filmed on 23 December 2026, the button said Install again for
+    // a tenth of a second, and Pause went for good, which put Exit under a
+    // pointer on its way to it.
+    aQuietInstallHoldsThePage();
+    sayTheSet();
+
     quietly.game = game;
     quietly.run = String(run).split("/").join(BACKSLASH);
     quietly.folder = goes;
     installItQuietly();
+
+    // Refused, and said why: the button is there to be pressed again.
+    if (!quietly.running) {
+        restoring.installing = false;
+        theSetStops();
+        showTheSet(game);
+    }
 
     return true;
 }
