@@ -201,6 +201,54 @@ public sealed class AFolderOnASetInstalled : IDisposable
     }
 
     [Fact]
+    public void A_disc_taken_out_while_it_is_read_is_asked_for_again_and_the_copy_carries_on()
+    {
+        string[] went = OnThePage(
+            "var files = new ActiveXObject('Scripting.FileSystemObject'), disc2 = " + ThePageOnADiscOfASet.AsJScript(_disc2) + ", copies = 0, copyForReal = copyTheSetDisc;\n"
+
+            // Gone from the drive just as its files begin to copy.
+            + "copyTheSetDisc = function (work) { copies++; if (copies === 2) { files.MoveFolder(disc2, disc2 + ' out'); } copyForReal(work); };\n"
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return copies === 2 && (restoring.wanting > 0 || alerts.length > 0); });\n"
+            + "out.push(now() + ' | alerts ' + alerts.length + ' | asked for disc ' + restoring.wanting);\n"
+            + "files.MoveFolder(disc2 + ' out', disc2);\n"
+            + "pump(function () { return written.length > 0; });\n"
+            + "out.push(now() + ' | alerts ' + alerts.length + ' | copies ' + copies);\n");
+
+        Same(
+            [
+                "Installing... (dead) | Put disc 2 in. Installing carries on by itself once it is there. | alerts 0 | asked for disc 2",
+                "Play | Big Game is installed in <temp>\\home\\Games\\Big Game. Play starts it. | alerts 0 | copies 3",
+            ],
+            went);
+
+        Assert.Equal("ABCDEFG", File.ReadAllText(Path.Combine(_folder, "home", "Games", "Big Game", "data.pak")));
+    }
+
+    [Fact]
+    public void A_disc_still_in_the_drive_with_a_file_that_will_not_copy_is_said_to_be_scratched()
+    {
+        File.Delete(Directory.GetFiles(_disc2, "*.dwpart02", SearchOption.AllDirectories).Single());
+
+        string[] went = OnThePage(
+            "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return alerts.length > 0; });\n"
+            + "out.push(tail(alerts.join(' + ')).replace(/\\s+/g, ' '));\n"
+            + "out.push(now() + ' | busy ' + restoring.busy);\n");
+
+        Same(
+            [
+                "1 of the files on this disc would not copy. It may be scratched. Press Install to try again, or copy them in Explorer into <temp>\\home\\Games\\Big Game.",
+                "Install | Part of it has been read off the discs already. Install carries on from there. | busy false",
+            ],
+            went);
+    }
+
+    [Fact]
     public void With_nothing_picked_to_start_it_the_button_says_Open()
     {
         string[] went = OnThePage(

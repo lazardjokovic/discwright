@@ -1,11 +1,11 @@
 # game files to play: every file as it came out, its size, and its SHA-256.
 # Written by TheDiscsAsTheyComeOut. Read the change before committing one.
-disc\AUTORUN\menu.hta	208261	39cf6f9a6178c9004503fa3d622f6ba2784c696e440c28f0d6f61c363cb56a94
+disc\AUTORUN\menu.hta	208822	58abeff5812823e58e349c874295fd24e2984ce98675569daa345c1a1ff051c2
 disc\AUTORUN\menu.ico	34494	8624a52cd59171f5d79d65ba0c88b75da252a2d4d519092a7aff3d6aa089b499
 disc\AUTORUN\menu.js	289640	fc158bcbf366412d3229a9ed0da80202bfe1e7c84b32cb84d03c32b6a086135e
 disc\Start Here.hta	2013	e953ea1d91cf5a4b21b9e67c67eae386e8bff4c5f96a5ffc9d26ff10df9718c1
 disc\autorun.inf	169	6cfcd4e070ceda5cd7cf29a302c39b5bb52adabfd5541edc4208c0062c253694
-disc\checksums.sha256	1040	04e1341bc2c98a445f60bd1cd3719cdbbd02632776ae3127c0806bf829893dd7
+disc\checksums.sha256	1040	bcc080bd9a1355f0dc69ffec52aa9238d655d7ac8bfd9bd0764151812beafc16
 disc\data\harbour.pak	30000	71a733c5a79546da44cf6ff7f760840e92ca29ab84d5374f1210c7fd0e369617
 disc\harbour.exe	12000	1b9994f1262d5e62c360f8752c41006ccd4ddc9c558c08aace06050b8267f3fb
 discproject.json	1521	67eee5eba486ae67f84f2e694276cb3624cb324ef06bac3b4bb2d739dd42e9bb
