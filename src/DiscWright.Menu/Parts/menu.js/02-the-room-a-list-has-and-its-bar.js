@@ -202,3 +202,16 @@ function aBoxOfWholeLines(room, above, line) {
     return above + (lines < 2 ? 2 : lines) * line;
 }
 
+// What stands over the first of those lines: the line's own gap, and the bar
+// while it shows, as high as it was made, with 18 over it under the buttons
+// and 12 under it in the line's own place. Counted without the bar, a panel made for
+// two buttons cut "Installing Hollow Knight. 60%." through the middle for as
+// long as a set installed: filmed on 23 December 2026.
+function whatStandsOverTheLine(inItsPlace, barHigh) {
+    if (inItsPlace) {
+        return barHigh ? barHigh + 12 : 0;
+    }
+
+    return barHigh ? 18 + barHigh + 18 : 18;
+}
+

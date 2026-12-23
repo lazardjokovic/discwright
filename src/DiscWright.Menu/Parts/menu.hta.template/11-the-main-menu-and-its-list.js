@@ -112,7 +112,7 @@ function fitTheGameList() {
 function fitAboveWhatIsBelow(listId, belowId) {
     var list = document.getElementById(listId);
     var below = document.getElementById(belowId);
-    var room, real, button, holds, whole, lent = 0, line, said;
+    var room, real, button, holds, whole, lent = 0, line, said, over;
     var apart = DESIGNED && theListSitsApart(DESIGN);
 
     var under = document.getElementById("underAll");
@@ -200,9 +200,10 @@ function fitAboveWhatIsBelow(listId, belowId) {
     }
 
     // In whole lines, so the last one showing is never cut through the
-    // middle: 18 above the first, as #stillWanted's margin, and 16 a line.
+    // middle: what stands above the first, and 16 a line.
     if (under.scrollHeight > room) {
-        under.style.height = aBoxOfWholeLines(room, whereTheLineIs() ? 0 : 18, 16) + "px";
+        over = whatStandsOverTheLine(!!whereTheLineIs(), document.getElementById("restoreBar").offsetHeight || 0);
+        under.style.height = aBoxOfWholeLines(room, over, 16) + "px";
     }
 }
 
