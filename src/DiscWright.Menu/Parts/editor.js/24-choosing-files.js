@@ -37,53 +37,57 @@ function edAskForAPicture() {
     return chosen;
 }
 
-function edChooseBorder() {
+// The same, handed to then once DiscWright has checked it. One it refused
+// is not put in: the page has said why, and what was there stays. It is
+// asked about afresh, so a picture made right under the same name is taken.
+function edAskForACheckedPicture(then) {
     var file = edAskForAPicture();
 
     if (file) {
-        edDo(function (design) { design.border = file; });
-        edChoose("border");
+        edAskAfresh(file);
+        edWhenChecked(file, function (copy) {
+            if (copy) {
+                then(file);
+            }
+        });
     }
 }
 
+function edChooseBorder() {
+    edAskForACheckedPicture(function (file) {
+        edDo(function (design) { design.border = file; });
+        edChoose("border");
+    });
+}
+
 function edAddPicture() {
-    var file = edAskForAPicture(), probe;
+    edAskForACheckedPicture(function (file) {
+        // Its own size, which only loading it says. Placed in the middle.
+        var probe = new Image();
 
-    if (!file) {
-        return;
-    }
+        probe.onload = function () {
+            var fit = aPictureBroughtToFit(probe.width || 100, probe.height || 100);
 
-    // Its own size, which only loading it says. Placed in the middle.
-    probe = new Image();
-
-    probe.onload = function () {
-        var fit = aPictureBroughtToFit(probe.width || 100, probe.height || 100);
-
-        edDo(function (design) {
-            design.pictures.push({
-                file: file,
-                left: Math.round((STAGE_WIDE - fit.width) / 2),
-                top: Math.round((STAGE_HIGH - fit.height) / 2),
-                width: fit.width,
-                height: fit.height
+            edDo(function (design) {
+                design.pictures.push({
+                    file: file,
+                    left: Math.round((STAGE_WIDE - fit.width) / 2),
+                    top: Math.round((STAGE_HIGH - fit.height) / 2),
+                    width: fit.width,
+                    height: fit.height
+                });
             });
-        });
 
-        edChoose("picture" + (theDesign().pictures.length - 1));
-    };
+            edChoose("picture" + (theDesign().pictures.length - 1));
+        };
 
-    probe.onerror = function () {
-        alert("That picture would not open.");
-    };
+        probe.onerror = function () {
+            alert("That picture would not open.");
+        };
 
-    // Measured on the copy DiscWright wrote, once it has, like everything
-    // else this page shows. A picture it refused is never placed: the page
-    // has said why.
-    edAskAfresh(file);
-    edWhenChecked(file, function (copy) {
-        if (copy) {
-            probe.src = asThePageAsksForAFile(file);
-        }
+        // Measured on the copy DiscWright wrote, like everything else this
+        // page shows.
+        probe.src = asThePageAsksForAFile(file);
     });
 }
 
@@ -105,11 +109,9 @@ function edReorderPicture(at, by) {
 }
 
 function edChooseButtonPicture(which) {
-    var file = edAskForAPicture();
-
-    if (file) {
+    edAskForACheckedPicture(function (file) {
         edDo(function (design) { edButtonsOf(design)[which] = file; });
-    }
+    });
 }
 
 // One small button's part of a design, made saying nothing when it has none.
@@ -126,11 +128,9 @@ function edIconOf(design, name) {
 }
 
 function edChooseIconPicture(name, which) {
-    var file = edAskForAPicture();
-
-    if (file) {
+    edAskForACheckedPicture(function (file) {
         edDo(function (design) { edIconOf(design, name)[which] = file; });
-    }
+    });
 }
 
 // A small button back in its row, wearing what it wore.

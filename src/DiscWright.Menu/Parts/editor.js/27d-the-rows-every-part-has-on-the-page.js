@@ -292,9 +292,10 @@ function edTakeOffWhatItWears(icon, key) {
 // Another file for a picture already placed, which stays where it is and as
 // it was turned.
 function edChooseAnotherPicture(at) {
-    var file = edAskForAPicture();
-
-    if (file) {
-        edDo(function (design) { design.pictures[at].file = file; });
-    }
+    edAskForACheckedPicture(function (file) {
+        // Taken off while the check was waited for, there is nothing to change.
+        if (theDesign().pictures[at]) {
+            edDo(function (design) { design.pictures[at].file = file; });
+        }
+    });
 }

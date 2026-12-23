@@ -1000,6 +1000,76 @@ public sealed class ArrangingTheMenu : IDisposable
                 "edChoose('list'); drag(600, 300, 400, 320, { alt: true }); return 'game ' + shown(theDesign().listOfAGame) + ' main ' + shown(theDesign().list);"));
     }
 
+    [Fact]
+    public void A_list_a_games_screen_has_for_its_own_is_not_dropped_back_in_the_panel_with_the_main_menus()
+    {
+        const string Two = "{ list: { left: 490, top: 80, width: 200, height: 300 }, listOfAGame: { left: 490, top: 80, width: 200, height: 300 } }";
+        const string Dropped = "edChoose('list'); drag(600, 300, 604, 302); var d = theDesign(); return (d.list ? 'main has its box' : 'main in the panel') + ', ' + (d.listOfAGame ? 'game has its box' : 'game has none') + ', offered ' + (theTools().indexOf('d.listOfAGame = null') >= 0);";
+
+        Assert.Equal("main has its box, game has its box, offered false", AskOfAMenuStoodInFor("game", 28, Two, Dropped));
+
+        // The box both screens share goes back as it always did.
+        Assert.Equal("main in the panel, game has none, offered false", AskOfAMenuStoodInFor("chooser", 28, Two, Dropped));
+        Assert.Equal("true", AskOfAMenuStoodInFor("chooser", 28, Two, "edChoose('list'); edDrawTools(); return String(theTools().indexOf('d.listOfAGame = null') >= 0);"));
+    }
+
+    [Theory]
+    // Minimise somewhere of its own: Close goes where it is dragged, and no further.
+    [InlineData("{ windowButtons: { left: 600, top: 30 }, icons: { minimise: { left: 20, top: 20 } } }", "{left:500,top:80}")]
+    // The two together are placed by Minimise.
+    [InlineData("{ windowButtons: { left: 600, top: 30 } }", "{left:500,top:80}")]
+    public void Close_dragged_without_Minimise_does_not_jump(string design, string placed)
+    {
+        Assert.Equal(
+            placed,
+            AskOfAMenuStoodInFor("chooser", 28, design,
+                "var apart = !!theDesign().icons; node('tuck', null, apart ? 30 : 610, apart ? 40 : 50, 22, 21); node('shut', null, 638, 50, 22, 21);"
+                + " edChoose('windowButtons'); drag(638, 40, 538, 90, { alt: true }); return shown(theDesign().windowButtons);"));
+    }
+
+    [Fact]
+    public void A_heading_and_a_framing_taken_back_are_said_as_the_page_was_opened_with_them()
+    {
+        const string Opened = "DISC.look.heading = 'My Games'; DISC.backgroundWhole = { width: 900, height: 600, across: 0.25, down: 0.75, zoom: 1.5 };"
+            + " function told() { var s = whatAFileSays(theDesignWritten(theDesign())), k = s.backgroundKept; return s.menuHeading + ' ' + (k ? k.across + ' ' + k.down + ' ' + k.zoom : 'NOT SAID'); }"
+            + " var out = []; edWithWhatIsTheWindows(theDesign()); out.push(told());"
+            + " edDo(function (d) { d.menuHeading = 'Another'; d.backgroundKept = aFraming(0, 0, 3); }); out.push(told());";
+
+        Assert.Equal(
+            "My Games 0.25 0.75 1.5 | Another 0 0 3 | My Games 0.25 0.75 1.5 | Another 0 0 3 | My Games 0.25 0.75 1.5",
+            AskOfAMenuStoodInFor("chooser", 28, "{}", Opened + " edUndo(); out.push(told()); edRedo(); out.push(told()); edStartAgain(); out.push(told()); return out.join(' | ');"));
+
+        // A picture that is not framed says nothing of a framing.
+        Assert.Equal("undefined", AskOfAMenuStoodInFor("chooser", 28, "{}", "return typeof edWithWhatIsTheWindows({}).backgroundKept;"));
+
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        Assert.Contains("    edWithWhatIsTheWindows(theDesign());\n", editor, StringComparison.Ordinal);
+
+        // A template put on leaves both as they are.
+        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("template")]
+    [InlineData("panel")]
+    public void Where_the_discs_message_rests_goes_with_a_menu_kept_as_a_file(string kind)
+    {
+        // In the corner of a menu that arranges something: unsaid, it
+        // came back under the buttons. And under them on one that arranges
+        // nothing a place goes by: unsaid, it came back in the corner.
+        const string Back = "(function (d) {{ var kept = aPartToKeep(theDesignOf({{ design: d }}, true), '{0}', 0); return aDesignWithAPart({{}}, whatAFileSays(kept.text), 'C:/kept').design.lineIn; }}({1}))";
+
+        const string APanelOfItsOwn = "{ panel: { left: 10, top: 20, width: 240, height: 400 }";
+
+        Assert.Equal("corner", Ask(string.Format(CultureInfo.InvariantCulture, Back, kind, APanelOfItsOwn + ", lineIn: 'corner' }")));
+        Assert.Equal("panel", Ask(string.Format(CultureInfo.InvariantCulture, Back, kind, APanelOfItsOwn + ", lineIn: 'panel' }")));
+
+        if (kind == "template")
+        {
+            Assert.Equal("panel", Ask(string.Format(CultureInfo.InvariantCulture, Back, kind, "{ fade: true, lineIn: 'panel' }")));
+        }
+    }
+
     // ------------------------------------- the line the disc talks on, moved
 
     [Theory]
@@ -1819,7 +1889,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "lit first: not offered | p.png l.png, says l.png | p.png [] | [] [] | sound u.png o.png | [] [] 0",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
-                "var out = [], ask = 'p.png', b, i; edDrawTheOutside = edDrawTheGrid = function () {}; edAskForAPicture = function () { return ask; }; edChoose('buttons'); pressTheButton('Lit');"
+                "var out = [], ask = 'p.png', b, i; edDrawTheOutside = edDrawTheGrid = function () {}; edWhenChecked = function (file, then) { then(file); }; edAskForAPicture = function () { return ask; }; edChoose('buttons'); pressTheButton('Lit');"
                 + " out.push('lit first: ' + (theTools().indexOf(\"edChooseButtonPicture('pictureLit')\") < 0 ? 'not offered' : 'OFFERED')); pressTheButton('Usual'); pressTheButton('Choose...'); ask = 'l.png'; pressTheButton('Lit'); pressTheButton('Choose...');"
                 + " b = theDesign().buttons; out.push(b.picture + ' ' + b.pictureLit + ', says ' + /edFileOf\">([^<]*)</.exec(theTools())[1]); pressTheButton('Take it off'); out.push(b.picture + ' [' + b.pictureLit + ']'); b.pictureLit = 'l.png';"
                 + " pressTheButton('Usual'); pressTheButton('Take it off'); out.push('[' + b.picture + '] [' + b.pictureLit + ']');"
@@ -1833,7 +1903,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "{file:c.png,left:70,top:150,width:180,height:120,turned:15,opacity:40} | the dialog closed: c.png | taken off: 0",
             AskOfAMenuStoodInFor("chooser", 28, "{ pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120, turned: 15, opacity: 40 }] }",
-                "var out = [], ask = 'c.png', p; edAskForAPicture = function () { return ask; }; edChoose('picture0'); pressTheButton('Another...'); p = theDesign().pictures[0];"
+                "var out = [], ask = 'c.png', p; edWhenChecked = function (file, then) { then(file); }; edAskForAPicture = function () { return ask; }; edChoose('picture0'); pressTheButton('Another...'); p = theDesign().pictures[0];"
                 + " out.push('{file:' + p.file + ',left:' + p.left + ',top:' + p.top + ',width:' + p.width + ',height:' + p.height + ',turned:' + p.turned + ',opacity:' + p.opacity + '}');"
                 + " ask = ''; pressTheButton('Another...'); out.push('the dialog closed: ' + theDesign().pictures[0].file); pressTheButton('Take it off'); out.push('taken off: ' + theDesign().pictures.length); return out.join(' | ');"));
     }

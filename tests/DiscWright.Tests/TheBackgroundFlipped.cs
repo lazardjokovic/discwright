@@ -317,6 +317,20 @@ public sealed class TheBackgroundFlipped : IDisposable
         Assert.DoesNotContain("backgroundFlip", TheTextOf(new AKeptLook(BackgroundColour: "#1B3A4B", Flipped: BackgroundFlip.Down)), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_look_that_2_2_0_would_open_without_its_flip_or_its_letters_is_one_it_says_no_to()
+    {
+        AKeptLook plain = new(Background: Path.Combine(_folder, "back.png"));
+        File.WriteAllBytes(plain.Background!, [1]);
+
+        Assert.Contains("\"format\": 1", TheTextOf(plain), StringComparison.Ordinal);
+        Assert.Contains("\"format\": 3", TheTextOf(plain with { Flipped = BackgroundFlip.Across }), StringComparison.Ordinal);
+        Assert.Contains("\"format\": 3", TheTextOf(plain with { Look = MenuLook.Plain with { Names = MenuNames.Capitals } }), StringComparison.Ordinal);
+
+        // Turned over with no picture to turn is nothing written, and nothing to say.
+        Assert.Contains("\"format\": 1", TheTextOf(new AKeptLook(BackgroundColour: "#1B3A4B", Flipped: BackgroundFlip.Down)), StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------------------ the dialog
 
     [Fact]

@@ -244,7 +244,12 @@ function edTheListsOwn(design) {
                 : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
         }
 
-        html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; d.listOfAGame = null; })") + "</div>";
+        // Both screens' lists go back together, so it is offered where the
+        // one in sight is both screens'. See edWhereItGoesBack.
+        if (edWhichListIsInSight(design) === "list") {
+            html += "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.list = null; d.listOfAGame = null; })") + "</div>";
+        }
+
         html += "<div class=\"edNote\">The list is on its own: it stays where it is put when the panel moves, "
             + (design.listOfAGame
                 ? (edTheListIsAGames()

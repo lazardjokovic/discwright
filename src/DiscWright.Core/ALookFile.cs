@@ -67,6 +67,18 @@ public static class ALookFile
     /// </summary>
     public const int Format = MenuDesign.TheNewestFormat;
 
+    /// <summary>
+    /// What a look says it is. The arrangement's own, or the newest for what
+    /// came after 2.2.0 and belongs to no arrangement: a background turned
+    /// over, and the letters of the games' names. 2.2.0 reads 2, and opened
+    /// such a look without them and without a word.
+    /// </summary>
+    private static int TheFormatItNeeds(AKeptLook kept) =>
+        (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is not null)
+            || (kept.Look?.Names ?? MenuNames.AsListed) != MenuNames.AsListed
+                ? Format
+                : kept.Design?.TheFormatItNeeds ?? 1;
+
     /// <summary>The most files a look holds: a template's pictures, a background and a font, with room to spare.</summary>
     public const int MostFiles = 64;
 
@@ -113,7 +125,7 @@ public static class ALookFile
         using (Utf8JsonWriter writing = new(text, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             writing.WriteStartObject();
-            writing.WriteNumber("format", kept.Design?.TheFormatItNeeds ?? 1);
+            writing.WriteNumber("format", TheFormatItNeeds(kept));
             writing.WriteString("kind", "look");
 
             TheLookAsJson.Write(writing, kept.Look ?? MenuLook.Plain);

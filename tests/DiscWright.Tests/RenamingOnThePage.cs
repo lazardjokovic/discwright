@@ -72,7 +72,7 @@ public class RenamingOnThePage
     public void A_heading_typed_on_the_page_is_the_window_s_heading_and_one_typed_in_the_window_is_not_put_back()
     {
         MakeADisc screen = AFontOfOnesOwn.TheScreen(new AFontOfOnesOwn.FontsThatSay(null));
-        Action<string> saves = ALookOnTheScreen.WhatTheArrangingPageSaves(screen);
+        Action<string> saves = new WhatThePageSays(screen).Take;
 
         // The page starts from the window's heading, which is the disc's name.
         saves("{ \"format\": 1, \"menuHeading\": \"\" }");
@@ -86,6 +86,19 @@ public class RenamingOnThePage
         // the page's next save, of something else, does not undo it.
         screen.Look.MenuHeading = "Typed in the window";
         saves("{ \"format\": 1, \"menuHeading\": \"The Knight of Hallownest\", \"headingSize\": 30 }");
+        Assert.Equal("Typed in the window", screen.Look.MenuHeading);
+
+        // Typed in the window before the page says anything of its own: the
+        // page's first save hands back what it was opened with, and that is
+        // no change of the page's.
+        WhatThePageSays another = new(screen);
+        screen.Look.MenuHeading = "Typed before its first save";
+        another.Take("{ \"format\": 1, \"menuHeading\": \"Typed in the window\" }");
+        Assert.Equal("Typed before its first save", screen.Look.MenuHeading);
+
+        // The page opened again starts from what is here now.
+        another.Opened();
+        another.Take("{ \"format\": 1, \"menuHeading\": \"Typed in the window\" }");
         Assert.Equal("Typed in the window", screen.Look.MenuHeading);
 
         // Undone on the page, it goes back to what the page started from.

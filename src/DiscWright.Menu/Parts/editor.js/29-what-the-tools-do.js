@@ -269,7 +269,7 @@ function edShow(which) {
 // Not asked first: Undo brings the arrangement back, and a box to press
 // through is one more thing between somebody and what they asked for.
 function edStartAgain() {
-    edDo(function () { DISC.design = { pictures: [] }; });
+    edDo(function () { DISC.design = edWithWhatIsTheWindows({ pictures: [] }); });
     edChoose("");
 }
 

@@ -261,10 +261,10 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
     [Fact]
     public void The_window_hands_what_follows_the_page_something_to_answer_with()
     {
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "AnsweringThePage.cs"));
 
         Assert.Contains(
-            "new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages())),",
+            "new(says.Take, new PicturesThePageAsksFor(new WindowsImages()));",
             window,
             StringComparison.Ordinal);
     }
@@ -280,6 +280,24 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         following.Follow(Path.Combine(_page, "design.json"));
 
         return (following, asked);
+    }
+
+    [Fact]
+    public void What_the_page_saved_last_is_taken_without_answering_what_it_asks()
+    {
+        List<string> told = [], asked = [];
+        WhatIsBeingArranged following = new(saved => told.Add(saved)) { WrittenFrom = () => "a", Asked = asked.Add, Opened = () => told.Add("opened") };
+
+        following.Follow(Path.Combine(_page, "design.json"));
+        File.WriteAllText(Path.Combine(_page, "design.json"), "{ }");
+        ThePageWants(WhatIsBeingArranged.Artwork + ".txt");
+
+        following.TakeWhatItSaved();
+        Assert.Equal(["opened", "{ }"], told);
+        Assert.Empty(asked);
+
+        following.Look();
+        Assert.Equal([WhatIsBeingArranged.Artwork], asked);
     }
 
     private void ThePageWants(string name)
@@ -754,13 +772,13 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             "edAskForAPicture = function () { return " + Js(logo) + "; };\n"
                 + "var later = []; window.setTimeout = function (then) { later.push(then); return 1; };\n"
                 + "edAddPicture();\n"
-                + "var first = images.length + ' [' + images[0].src + ']';\n"
+                + "var first = images.length;\n"
                 + "copyReady(" + Js(logo) + ", 1);\n"
                 + "var due = later; later = []; for (var at = 0; at < due.length; at++) { due[at](); }\n",
             "first + ' | ' + images[0].src",
             "standin.js");
 
-        Assert.Equal("1 [] | " + Copy(1), said);
+        Assert.Equal("0 | " + Copy(1), said);
     }
 
     // The page's half of the same: it says what the answer said, and a
@@ -790,14 +808,47 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
                 + "edAddPicture();\n"
                 + "var askedAgain = files.FileExists(edCheckingFolder('asked') + '/2.txt');\n"
                 + "refuse(2, '');\n",
-            "told.join(' | ') + ' | asked again: ' + askedAgain + ' | placed: [' + images[0].src + ']'",
+            "told.join(' | ') + ' | asked again: ' + askedAgain + ' | placed: ' + images.length",
             "standin.js");
 
         Assert.Equal(
             "That picture is 39.7 MB, and the most a picture on a menu can be is 20 MB, so it is not shown: a long animation.gif"
             + " | That picture would not open as a picture, so it is not shown: a long animation.gif"
-            + " | asked again: true | placed: []",
+            + " | asked again: true | placed: 0",
             said);
+    }
+
+    [Theory]
+    [InlineData("edChooseBorder()", "border")]
+    [InlineData("edChooseButtonPicture('picture')", "buttons.picture")]
+    [InlineData("edChooseIconPicture('sound', 'picture')", "icons.sound.picture")]
+    [InlineData("edChooseAnotherPicture(0)", "pictures[0].file")]
+    public void A_picture_is_put_on_a_part_once_it_is_checked_and_one_refused_is_asked_about_again(string choose, string where)
+    {
+        // Put in before the check came back, one that was refused stayed in
+        // the design: nothing on the page, and a picture the disc could not
+        // take. And made right under the same name, it was never asked
+        // about again.
+        File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
+        string before = APicture("before.png"), chosen = APicture("chosen.png");
+
+        string said = Ask(
+            "edAskForAPicture = function () { return " + Js(chosen) + "; }; edChoose = function () {}; edDrawTools = function () {}; edSave = function () {}; edSay = function () {}; edDrawChosen = function () {}; edDrawTheOutside = function () {}; wearTheDesign = function () {};\n"
+                + "DISC.design = { border: " + Js(before) + ", buttons: { picture: " + Js(before) + " }, icons: { sound: { picture: " + Js(before) + " } }, pictures: [{ file: " + Js(before) + ", left: 1, top: 2, width: 30, height: 40 }] };\n"
+                + "var later = []; window.setTimeout = function (then) { later.push(then); return 1; };\n"
+                + "function due() { var now = later, at; later = []; for (at = 0; at < now.length; at++) { now[at](); } }\n"
+                + "function has() { return theNameAlone(String(theDesign()." + where + ")); }\n"
+                + "var out = [];\n"
+                + choose + "; out.push('chosen: ' + has());\n"
+                + "var asked = pictureChecks.asked, checked = edCheckingFolder('checked');\n"
+                + "if (!files.FolderExists(checked)) { files.CreateFolder(checked); }\n"
+                + "files.CreateTextFile(checked + '/' + asked + '.no', true, false).Close(); due(); due(); out.push('refused: ' + has());\n"
+                + choose + "; out.push('asked again: ' + (pictureChecks.asked > asked));\n"
+                + "copyReady(" + Js(chosen) + ", pictureChecks.asked); due(); out.push('checked: ' + has());\n",
+            "out.join(' | ')",
+            "standin.js");
+
+        Assert.Equal("chosen: before.png | refused: before.png | asked again: true | checked: chosen.png", said);
     }
 
     /// <summary>How the page names the checked copy of the picture asked about with this number.</summary>

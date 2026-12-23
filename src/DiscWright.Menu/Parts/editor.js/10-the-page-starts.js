@@ -247,9 +247,7 @@ function startArranging() {
     arranging.showTheOthers = false;
     edShowTheSmallButtons();
 
-    // The heading as the window has it, so that a heading typed here and
-    // then undone goes back to it, in the window as well. See edRename.
-    theDesign().menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
+    edWithWhatIsTheWindows(theDesign());
 
     arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
     kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
@@ -270,6 +268,24 @@ function startArranging() {
     }
 
     edGoWhereThePageWas();
+}
+
+// A design with the two things beside it that are DiscWright's window's, as
+// the page was opened with them: the heading, and how the background is
+// framed. Said from the first save on, so that one changed here and then
+// undone, or started again, goes back in the window as well. Left out, a
+// framing taken back said nothing, and the disc kept the one taken back.
+// See edRename, and WhatThePageSays in the app.
+function edWithWhatIsTheWindows(design) {
+    var whole = DISC.backgroundWhole;
+
+    design.menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
+
+    if (whole) {
+        design.backgroundKept = aFraming(whole.across, whole.down, whole.zoom);
+    }
+
+    return design;
 }
 
 // The desk its own colour, and the menu the one the page had. A menu with no

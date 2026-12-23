@@ -1228,8 +1228,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        _arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatIsBeingArranged(ALookOnTheScreen.WhatTheArrangingPageSaves(_screen), new PicturesThePageAsksFor(new WindowsImages())), () => WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));
-        _arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
+        Arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatThePageSays(_screen), () => WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));
+        Arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
 
         int thisTime = ++_timesArranged;
 
@@ -1265,7 +1265,7 @@ public partial class MainWindow : Window
         _whileArranging ??= new System.Windows.Threading.DispatcherTimer(
             TimeSpan.FromMilliseconds(700),
             System.Windows.Threading.DispatcherPriority.Background,
-            (_, _) => _arranged?.Look(),
+            (_, _) => Arranged?.Look(),
             Dispatcher);
 
         _whileArranging.Start();
@@ -1275,7 +1275,7 @@ public partial class MainWindow : Window
     /// What follows the file the page being arranged saves into, and hands
     /// each change to the project. Made the first time a menu is arranged.
     /// </summary>
-    private WhatIsBeingArranged? _arranged;
+    internal WhatIsBeingArranged? Arranged { get; private set; }
 
     /// <summary>How many times a menu has been opened to arrange, to tell the last one's closing from an earlier one's.</summary>
     private int _timesArranged;
@@ -1286,7 +1286,7 @@ public partial class MainWindow : Window
     /// <summary>One last look, and no more: before the folder it is in is emptied, and when the page has gone.</summary>
     private void StopFollowingWhatIsArranged()
     {
-        _arranged?.Stop();
+        Arranged?.Stop();
         _whileArranging?.Stop();
     }
 
@@ -1303,7 +1303,7 @@ public partial class MainWindow : Window
     /// </remarks>
     private void LetGoOfThePageBeingArranged()
     {
-        if (_arranged is not { IsFollowing: true })
+        if (Arranged is not { IsFollowing: true })
         {
             return;
         }
