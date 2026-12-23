@@ -1446,6 +1446,19 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             said);
     }
 
+    [Fact]
+    public async Task Stopped_is_said_only_on_the_screen_of_the_game_that_was_stopped()
+    {
+        string[] said = Page(
+            await TwoGamesEachOverTwoDiscs(), 1,
+            "showGame(0); restoring.stopped = true; restoring.stoppedOn = 0;\n"
+            + "sayTheSet(); out.push(lineIs().split(' ')[0]);\n"
+            + "showGame(1); out.push(lineIs().split(' ')[0] === 'Stopped.' ? 'SAID OF THE OTHER' : 'not said');\n"
+            + "showGame(0); out.push(lineIs().split(' ')[0]);\n");
+
+        Same(["Stopped.", "not said", "Stopped."], said);
+    }
+
     [Theory]
     // An installer's copy, with the game somewhere else or not there at all.
     [InlineData("'D:\\\\Games\\\\Lanternhold installer'", "'setup.exe'", "{ dir: 'D:\\\\Games\\\\Lanternhold', exe: 'D:\\\\Games\\\\Lanternhold\\\\game.exe' }", "true")]

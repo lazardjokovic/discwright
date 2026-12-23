@@ -114,6 +114,10 @@ public sealed class AGameUninstalled : IDisposable
     [InlineData("[{ name: 'Metro Exodus', path: 'D:\\\\G\\\\Metro Exodus', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins000.exe', dependsOn: '' }],"
         + " [{ name: 'Metro Exodus', path: 'D:\\\\Games\\\\Metro Exodus', key: 'k' }]",
         "gog|Metro Exodus|D:\\G\\Metro Exodus|D:\\G\\Metro Exodus\\unins000.exe")]
+    // Unless the folder's name is the surer one: the copy that is played is the one that goes.
+    [InlineData("[{ name: 'Metro Exodus Gold Edition', path: 'D:\\\\G\\\\Metro Gold', uninstaller: 'D:\\\\G\\\\Metro Exodus\\\\unins000.exe', dependsOn: '' }],"
+        + " [{ name: 'Metro Exodus', path: 'D:\\\\Games\\\\Metro Exodus', key: 'k' }]",
+        "folder|Metro Exodus|D:\\Games\\Metro Exodus|k")]
     // One written down with no folder is nothing to remove.
     [InlineData("[], [{ name: 'Metro Exodus', path: '', key: 'k' }]", "nothing")]
     [InlineData("[], []", "nothing")]
@@ -179,7 +183,9 @@ public sealed class AGameUninstalled : IDisposable
     // GOG's own uninstaller, asked to show nothing but its one question.
     [InlineData("{ kind: 'gog', uninstaller: 'D:\\\\G\\\\Hollow Knight\\\\unins000.exe' }", "\"D:\\G\\Hollow Knight\\unins000.exe\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART")]
     // A folder is taken under another name first, which Windows refuses while anything in it is open.
-    [InlineData("{ kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }", "ren \"D:\\Games\\Bright Falls\" \"Bright Falls.dwremoving\" && rd /s /q \"D:\\Games\\Bright Falls.dwremoving\"")]
+    [InlineData("{ kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls' }", "(if exist \"D:\\Games\\Bright Falls.dwremoving\" rd /s /q \"D:\\Games\\Bright Falls.dwremoving\") & ren \"D:\\Games\\Bright Falls\" \"Bright Falls.dwremoving\" && rd /s /q \"D:\\Games\\Bright Falls.dwremoving\"")]
+    // Off a set several share, the folder named for the game is round its numbered one.
+    [InlineData("{ kind: 'folder', folder: 'D:\\\\Games\\\\Bright Falls\\\\01 - Bright Falls' }", "(if exist \"D:\\Games\\Bright Falls\\01 - Bright Falls.dwremoving\" rd /s /q \"D:\\Games\\Bright Falls\\01 - Bright Falls.dwremoving\") & ren \"D:\\Games\\Bright Falls\\01 - Bright Falls\" \"01 - Bright Falls.dwremoving\" && rd /s /q \"D:\\Games\\Bright Falls\\01 - Bright Falls.dwremoving\" && rd \"D:\\Games\\Bright Falls\"")]
     public void What_is_run_is_the_games_own_uninstaller_or_the_folders_removal(string how, string command)
     {
         Assert.Equal(command, Ask($"theUninstallCommand({how})"));
@@ -457,6 +463,44 @@ public sealed class AGameUninstalled : IDisposable
             + "restoring.busy = true; out.push(runs()); restoring.busy = false; out.push(runs());\n");
 
         Same(["off the disc", "nothing", "nothing", "off the disc"], went);
+    }
+
+    [Fact]
+    public void What_an_earlier_go_could_not_remove_does_not_stand_in_the_way_of_the_next()
+    {
+        string[] went = OnThePage(
+            "installTheLooseOne();\n"
+            + "var fso = new ActiveXObject('Scripting.FileSystemObject');\n"
+            + "fso.CreateFolder(GAME + '.dwremoving'); fso.CreateTextFile(GAME + '.dwremoving' + BACKSLASH + 'left.dll').Close();\n"
+            + "uninstallIt(); whereGo(); pump(function () { return !uninstalling.running; });\n"
+            + "out.push(now() + ' | folder ' + there(GAME) + ', the one before ' + there(GAME + '.dwremoving'));\n"
+
+            // And when some of it stays, that is said.
+            + "installTheLooseOne(); aFolderIsThere = function () { return true; };\n"
+            + "uninstallIt(); whereGo(); pump(function () { return !uninstalling.running; });\n"
+            + "out.push(tag(el('stillWanted').innerText));\n");
+
+        Same(
+            [
+                "Install | " + Loose + " is uninstalled. | uninstall none | folder false, the one before false",
+                Loose + " is uninstalled. Some of its files would not go. They are in <HDD>\\home\\Games\\" + Loose + ".dwremoving.",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void The_folder_round_a_numbered_one_goes_with_it_unless_it_holds_something_else()
+    {
+        string[] went = OnThePage(
+            "var fso = new ActiveXObject('Scripting.FileSystemObject');\n"
+            + "function removed(name, also) { var outer = HDD + BACKSLASH + name, inner = outer + BACKSLASH + '01 - ' + name, job;\n"
+            + "  fso.CreateFolder(outer); fso.CreateFolder(inner); fso.CreateTextFile(inner + BACKSLASH + 'game.exe').Close();\n"
+            + "  if (also) { fso.CreateTextFile(outer + BACKSLASH + also).Close(); }\n"
+            + "  job = startAJob(theUninstallCommand({ kind: 'folder', folder: inner })); for (var i = 0; !jobIsDone(job) && i < 200; i++) { WScript.Sleep(50); }\n"
+            + "  return 'the game ' + there(inner) + ', the folder round it ' + there(outer); }\n"
+            + "out.push(removed('Alone', '')); out.push(removed('With a mod', 'mod.zip'));\n");
+
+        Same(["the game false, the folder round it false", "the game false, the folder round it true"], went);
     }
 
     [Fact]

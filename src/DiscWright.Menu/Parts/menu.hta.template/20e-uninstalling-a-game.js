@@ -183,18 +183,33 @@ function whatIsStillIn(folder) {
     return left;
 }
 
+function aFolderIsThere(folder) {
+    try {
+        return new ActiveXObject("Scripting.FileSystemObject").FolderExists(folder);
+    } catch (cannotLook) {
+        return false;
+    }
+}
+
 // leftBehind is what GOG's uninstaller left in the folder, or nothing.
 function theUninstallIsOver(leftBehind) {
     var game = uninstalling.game;
     var how = uninstalling.how;
     var stillThere = aCopyIsStillThere(how);
-    var left = whatAnUninstallLeft(game.name, how, stillThere, leftBehind);
+    var left = whatAnUninstallLeft(
+        game.name, how, stillThere, leftBehind,
+        how.kind === "folder" && aFolderIsThere(how.folder + A_FOLDER_BEING_REMOVED_ENDS));
     var now = gameAt(DISC.games, showing);
 
     // A folder of files that is gone is forgotten, so the button says
     // Install again and not Play of a game that is not there.
     if (left.uninstalled && how.kind === "folder") {
         forgetAFolderGame(how.key);
+    }
+
+    // Installed again from the same set, it is asked again where it goes.
+    if (left.uninstalled && SET) {
+        theShare().asked = false;
     }
 
     uninstalling.running = false;

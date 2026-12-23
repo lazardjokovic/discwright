@@ -162,8 +162,29 @@ function copyTheSetDisc(work) {
         state.all += mine[i].bytes;
     }
 
+    // Somebody pressed Stop just as a file ended, when nothing was running to
+    // be stopped. It was lost then: the button stayed at "Pausing" and the
+    // next disc was copied.
+    function stoppedBetweenFiles() {
+        if (!(work.stop && work.stop())) {
+            return false;
+        }
+
+        work.say({ copying: "", done: state.done, all: state.all });
+
+        if (work.stopped) {
+            work.stopped();
+        }
+
+        return true;
+    }
+
     function next() {
         var row;
+
+        if (stoppedBetweenFiles()) {
+            return;
+        }
 
         if (state.at >= mine.length) {
             work.say({ copying: "", done: state.done, all: state.all });

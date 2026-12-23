@@ -280,6 +280,46 @@ public sealed class AnInstallPaused : IDisposable
     }
 
     [Fact]
+    public void Pause_pressed_as_the_last_file_of_a_disc_ends_is_a_pause()
+    {
+        string[] went = OnThePage(
+            // Pressed in the moment between the last file and what comes after it.
+            "var reallyWritable = makeItWritable; makeItWritable = function (files, path) { if (/game[.]exe$/.test(path)) { stopTheCopy(); } return reallyWritable(files, path); };\n"
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.stopped || restoring.wanting > 0; });\n"
+            + "out.push(now().replace(/[0-9]+%/, 'N%') + ' | small button: ' + small() + ' | busy ' + restoring.busy + ' stopping ' + restoring.stopping);\n"
+            + "makeItWritable = reallyWritable; doTheThing();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push(now());\n");
+
+        Same(
+            [
+                "Resume | Paused at N%. Resume carries on from there. | small button: Pause (dead) | busy false stopping false",
+                "Installing... (dead) | Put disc 2 in. Installing carries on by itself once it is there.",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void A_game_uninstalled_and_installed_again_is_asked_where_it_goes()
+    {
+        string[] went = OnThePage(
+            "forgetAFolderGame = function () { return true; }; aCopyIsStillThere = function () { return false; };\n"
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.wanting > 0; });\n"
+            + "discTwoGoesIn();\n"
+            + "pump(function () { return written.length > 0; });\n"
+            + "out.push(now().split(' | ')[0]);\n"
+            + "uninstalling.game = gameAt(DISC.games, 0); uninstalling.how = { kind: 'folder', folder: there.dir, key: 'k' };\n"
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFolder(there.dir, true); there = null; theUninstallIsOver(null);\n"
+            + "out.push(now()); doTheThing(); out.push(page());\n"
+            + "whereGo(); out.push('one bar and one word: ' + aSetIsBusyAsOne() + ' ' + dots(el('doIt').innerText));\n"
+            + "pump(function () { return restoring.wanting > 0; });\n");
+
+        Same(["Play", "Install | Big Game is uninstalled.", "the page that asks where", "one bar and one word: true Installing..."], went);
+    }
+
+    [Fact]
     public void A_paused_game_that_was_installed_some_other_way_in_the_meantime_is_a_game_with_Play()
     {
         string[] went = OnThePage(

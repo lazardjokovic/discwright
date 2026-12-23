@@ -172,8 +172,9 @@ function sayTheSet(scan) {
         words = aSharedSetsLineSays(sits, theShare(), gameAt(DISC.games, showing).name);
     }
 
-    // Stopped by hand: said first, until the set goes to work again.
-    if (restoring.stopped && !restoring.busy && words) {
+    // Stopped by hand: said first, until the set goes to work again, and only
+    // of the game that was.
+    if (restoring.stopped && restoring.stoppedOn === showing && !restoring.busy && words) {
         words = "Stopped. " + words;
     }
 

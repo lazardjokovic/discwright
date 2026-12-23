@@ -277,6 +277,44 @@ public sealed class ASetInstalledQuietly : IDisposable
     }
 
     [Fact]
+    public void Beside_a_game_kept_where_the_menu_may_not_write_the_copy_goes_where_it_always_did()
+    {
+        string[] went = OnThePage(
+            "var asked = []; aFolderCanBeMadeAt = function (files, path) { asked.push(tail(path)); return false; };\n"
+            + "doTheThing(); out.push(tail(theShare().goes) + ' | ' + tail(theShare().dir) + ' | asked of ' + asked.join(','));\n");
+
+        Same(["<temp>\\Games\\Big Game | <temp>\\Proposed\\Big Game installer | asked of <temp>\\Games\\Big Game installer"], went);
+    }
+
+    [Fact]
+    public void Whether_a_folder_can_be_made_is_tried_and_leaves_nothing_behind()
+    {
+        string[] went = OnThePage(
+            "var fso = new ActiveXObject('Scripting.FileSystemObject');\n"
+            + "function holds() { return fso.GetFolder(TEMP).SubFolders.Count; } var before = holds();\n"
+            + "out.push(aFolderCanBeMadeAt(fso, TEMP + BACKSLASH + 'not' + BACKSLASH + 'yet' + BACKSLASH + 'there') + ' ' + aFolderCanBeMadeAt(fso, TEMP) + ' | left ' + (holds() - before));\n"
+
+            // A drive that is not there, and one that will not have it.
+            + "out.push(String(aFolderCanBeMadeAt(fso, '')));\n"
+            + "out.push(String(aFolderCanBeMadeAt({ FolderExists: function () { return true; }, BuildPath: function (a, b) { return a + b; }, GetTempName: function () { return 'x'; }, CreateFolder: function () { throw new Error('Permission denied'); } }, 'C:/Program Files')));\n");
+
+        Same(["true true | left 0", "false", "false"], went);
+    }
+
+    [Theory]
+    [InlineData("makeTheWholePath = function () { throw new Error('Permission denied'); };", "That folder could not be made")]
+    [InlineData("setBytesNeeded = function () { return 1e16; };", "There is not enough room")]
+    public void After_a_folder_that_will_not_do_the_next_press_asks_where_again(string wrong, string says)
+    {
+        string[] went = OnThePage(
+            "doTheThing();\n" + wrong + "\n"
+            + "whereGo(); out.push((alerts.length === 1 && alerts[0].indexOf('" + says + "') === 0) + ' | busy ' + restoring.busy + ' | ' + pageIs());\n"
+            + "doTheThing(); out.push('pressed again: ' + pageIs().split(' | ')[0] + ' | alerts ' + alerts.length);\n");
+
+        Same(["true | busy false | no page", "pressed again: Install | alerts 1"], went);
+    }
+
+    [Fact]
     public void A_copy_that_will_not_be_removed_is_offered_on_its_button_as_it_always_was()
     {
         string[] went = OnThePage(
