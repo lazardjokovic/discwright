@@ -125,7 +125,7 @@ Put the disc in and press **Install**. The menu asks where the game goes, says h
 
 ![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
 
-This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder, and DiscWright says which games install quietly while you make the disc.
+This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder.
 
 ## Bigger than one disc
 
