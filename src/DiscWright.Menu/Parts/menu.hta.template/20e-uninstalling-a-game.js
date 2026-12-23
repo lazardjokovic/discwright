@@ -115,6 +115,8 @@ function uninstallGo() {
     holdBack();
     sayOnTheBigButton("Uninstalling\u2026");
     document.getElementById("doIt").parentNode.className = "btn next dead";
+    showAddOnsOf(uninstalling.game);
+    fitTheAddOns();
     sayUnderneath(whatAnUninstallSays(uninstalling.game.name, uninstalling.how));
     window.setTimeout(lookAtTheUninstall, 1000);
 }

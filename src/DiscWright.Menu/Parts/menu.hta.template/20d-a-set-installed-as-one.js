@@ -11,7 +11,8 @@ var asOne = {
     all: 0,             // bytes the discs hold of it
     before: 0,          // bytes read off the discs before the one in the drive
     counted: false,     // whether the disc that finished has been counted
-    percent: 0          // how far the bar has been drawn
+    percent: 0,         // how far the bar has been drawn
+    looks: []           // how far the disc in the drive was at each look
 };
 
 // A set goes to work this way, or carries on.
@@ -63,11 +64,15 @@ function aSetsDiscBeginsAsOne() {
 
     countTheSetAsOne(SET.discIn);
     asOne.counted = false;
+
+    // A disc has a speed of its own, and the wait for it is not reading.
+    asOne.looks = [];
 }
 
 // The line while the discs are read, and the bar's figure kept with it.
 function theSetsLineAsOne() {
     var read = typeof restoring.read === "number" && restoring.read > 0 ? restoring.read : 0;
+    var timeLeft = "";
 
     if (typeof restoring.bytes === "number" && read > restoring.bytes) {
         read = restoring.bytes;
@@ -76,6 +81,9 @@ function theSetsLineAsOne() {
     if (restoring.copying) {
         asOne.percent = howFarASetIs(
             asOne.before + (restoring.done || 0) + read, asOne.all, false, 0, asOne.installer, asOne.percent);
+        aDiscIsLookedAt(
+            asOne.looks, (new Date()).getTime(), typeof restoring.read === "number" ? (restoring.done || 0) + read : -1);
+        timeLeft = howLongADiscHasLeft(asOne.looks, restoring.all);
     } else if (!asOne.counted) {
         // A disc has finished: counted once from the folder, and exactly.
         asOne.counted = true;
@@ -83,7 +91,7 @@ function theSetsLineAsOne() {
         asOne.percent = howFarASetIs(asOne.before, asOne.all, false, 0, asOne.installer, asOne.percent);
     }
 
-    return whatASetSaysAsOne(asOne.game.name, asOne.percent, restoring.wanting);
+    return whatASetSaysAsOne(asOne.game.name, asOne.percent, restoring.wanting, timeLeft);
 }
 
 // What a quiet install draws, seen as the end of the one bar.

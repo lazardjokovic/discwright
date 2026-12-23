@@ -315,8 +315,8 @@ public sealed class APageThatInstallsQuietly : IDisposable
             [
                 "game | windows 0",
                 "\"<disc>\\setup_hollow_knight.exe\" /VERYSILENT /SP- /SUPPRESSMSGBOXES /NORESTART /DIR=\"E:\\Games\\Hollow Knight\"",
-                "Installing... (dead) | 0% | Starting. From a disc this can take a minute.",
-                "Installing... (dead) | 0% | Starting. From a disc this can take a minute.",
+                "Installing... (dead) | 0% | Starting. Windows checks the installer first, which can take a few minutes from a disc.",
+                "Installing... (dead) | 0% | Starting. Windows checks the installer first, which can take a few minutes from a disc.",
                 "Installing... (dead) | 0% | Windows asks whether the installer may make changes. Installing starts when you say Yes.",
                 "Installing... (dead) | 32% | Installing Hollow Knight. 32%.",
                 "Installing... (dead) | 65% | Installing Hollow Knight. 65%.",

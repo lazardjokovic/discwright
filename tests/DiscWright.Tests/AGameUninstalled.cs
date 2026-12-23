@@ -747,6 +747,36 @@ public sealed class AGameUninstalled : IDisposable
     }
 
     [Fact]
+    public void Neither_the_update_nor_an_add_on_can_be_pressed_while_the_game_is_uninstalled()
+    {
+        const string Buttons =
+            "function theButtons() { var h = String(el('addOns').innerHTML), m = h.match(/class=\"?btn( dead)?/g) || []; return m.length + ' buttons, ' + (h.match(/btn dead/g) || []).length + ' dead'; }\n";
+
+        string[] went = OnThePage(
+            AGogGame
+            + "gameAt(DISC.games, 1).addOns = [{ name: 'Update 1.1', runs: 'patch_third_1.0_to_1.1.exe', patch: true }, { name: 'Map', runs: 'setup_map.exe' }];\n"
+            + Buttons
+            + "var started = []; startTheCommand = function (line) { started.push(line); return ''; }; startIt = startTheCommand; whereTheyRunFrom = function () { return theDisc(); };\n"
+            + "showGame(1); out.push(theButtons());\n"
+            + "uninstallIt(); whereGo(); out.push(theButtons());\n"
+            + "runTheUpdate(); runTheAddOn(0); out.push('started ' + started.length + ', jobs ' + jobs.length + ', add-on running ' + (addOnRunning !== null));\n"
+
+            // Not uninstalled after all: they can be pressed again.
+            + "over = true; tick(); out.push(theButtons());\n"
+            + "runTheUpdate(); runTheAddOn(0); out.push('started ' + (started.length > 0));\n");
+
+        Same(
+            [
+                "2 buttons, 0 dead",
+                "2 buttons, 2 dead",
+                "started 0, jobs 1, add-on running false",
+                "2 buttons, 0 dead",
+                "started true",
+            ],
+            went);
+    }
+
+    [Fact]
     public void A_game_GOGs_installer_installed_is_taken_off_by_GOGs_own_uninstaller()
     {
         string[] went = OnThePage(

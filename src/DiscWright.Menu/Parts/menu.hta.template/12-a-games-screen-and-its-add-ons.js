@@ -165,8 +165,8 @@ function showAddOnsOf(game) {
     var installed = isInstalled(game);
 
     // Dead before the game is installed, and all of them while one of them
-    // is installing: one installer at a time.
-    var dead = anAddOnMayStart(installed, addOnRunning !== null) ? '' : ' dead';
+    // is installing or a game is uninstalled: one at a time.
+    var dead = anAddOnMayStart(installed, anAddOnHasToWait()) ? '' : ' dead';
     var names = [], says, html = "", i;
 
     // The patches are one button, since 2026-11-09: four patch buttons
