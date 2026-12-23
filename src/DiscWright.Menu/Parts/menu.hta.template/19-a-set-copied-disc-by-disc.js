@@ -44,12 +44,7 @@ function copyThisDisc() {
             theSetsCopy = null;
 
             if (bad > 0) {
-                var into = theRestoreFolder();
-
-                theSetStops();
-                showTheSet(gameAt(DISC.games, showing));
-                alert(bad + " of the files on this disc would not copy.\n\nIt may be scratched. Press Install to try again, "
-                    + "or copy them in Explorer into " + into + ".");
+                aDiscWouldNotCopy(bad);
                 return;
             }
 
@@ -58,6 +53,25 @@ function copyThisDisc() {
     };
 
     copyTheSetDisc(theSetsCopy);
+}
+
+// Files of this disc would not copy. The drive is asked which disc is in it
+// before the disc is blamed: one taken out while it was read was called
+// scratched, and Install had to be pressed again. Seen on the test machine
+// on 23 December 2026. It is asked for again instead, and the copy carries
+// on by itself once it is back, as it does for the next disc.
+function aDiscWouldNotCopy(bad) {
+    seeWhichDiscIsIn(function (inTheDrive) {
+        if (inTheDrive !== SET.discIn) {
+            waitForTheNextDisc(scanTheSet());
+            return;
+        }
+
+        theSetStops();
+        showTheSet(gameAt(DISC.games, showing));
+        alert(bad + " of the files on this disc would not copy.\n\nIt may be scratched. Press Install to try again, "
+            + "or copy them in Explorer into " + theRestoreFolder() + ".");
+    });
 }
 
 // Stop, while a disc of a set copies. Since 2.0.6, the owner's request: a
