@@ -93,6 +93,10 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// folder and open it. Not asked with fewer than two, so an implementation
     /// does not have to check.
     /// </param>
+    /// <param name="Which">
+    /// Any question with two answers: true for the likely one. With nobody to
+    /// ask, a folder of files stays one.
+    /// </param>
     /// <summary>
     /// The words of <see cref="TheQuestions.AddingThemSeparately"/>, for one
     /// game inside a folder and for several.
@@ -147,7 +151,8 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
         Func<string, IReadOnlyList<string>, int, bool> AddingThemSeparately,
         Func<GameFolder, bool> LeavingItForItsGame,
         Func<GameFolder, IReadOnlyList<LeftBehind>, int, (GameFolder Game, IReadOnlyList<LeftBehind> AddOns, TheSameAnswers? ForTheRest)?> WhatElseIsInThere,
-        Func<GameFolder, GameFolder> WhicheverStartsIt)
+        Func<GameFolder, GameFolder> WhicheverStartsIt,
+        Func<AQuestion, bool>? Which = null)
     {
         /// <summary>
         /// Every question answered the way somebody who closed the dialog
@@ -311,9 +316,12 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     // plausible launcher the menu runs it, with none it copies
                     // the folder and opens it, and a dialog offering a choice
                     // of one is a dialog nobody should see.
+                    GameFolder toPutOn = taken.LauncherCandidates.Count >= 2 ? asking.WhicheverStartsIt(taken) : taken;
+
+                    // And whether that one starts the game or installs it,
+                    // when it could be either. See AboutAnInstaller.
                     yield return new WhatToDo.PutItOn(
-                        taken.LauncherCandidates.Count >= 2 ? asking.WhicheverStartsIt(taken) : taken,
-                        asAddOns);
+                        AboutAnInstaller.Asked(toPutOn, reader.Facts, asking.Which), asAddOns);
                     break;
 
                 // Said about the one folder it is about, rather than kept for

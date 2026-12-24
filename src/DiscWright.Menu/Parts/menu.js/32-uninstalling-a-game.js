@@ -44,7 +44,11 @@ function uninstallIsHeld(bigButtonSays, busy) {
 // is for playing. Never anything that depends on another game: that is an
 // add-on, and its name begins with its game's. And never one of GOG's
 // whose uninstaller is not there, since there is nothing to run.
-function whichCopyIsUninstalled(gogs, ours, name, exists) {
+//
+// others are the ones another shop's installer put there, each {name, path,
+// uninstaller, key, id}. Its own uninstaller takes it away, and never the
+// menu: the menu did not put that folder there.
+function whichCopyIsUninstalled(gogs, ours, name, exists, others) {
     var best = null, sure = 0, i, how;
 
     for (i = 0; i < gogs.length; i++) {
@@ -66,6 +70,18 @@ function whichCopyIsUninstalled(gogs, ours, name, exists) {
         if (how > sure && ours[i].path) {
             sure = how;
             best = { kind: "folder", name: ours[i].name, folder: withoutTheLastSlash(ours[i].path), key: ours[i].key };
+        }
+    }
+
+    for (i = 0; others && i < others.length; i++) {
+        how = howSureTheSameGame(others[i].name, name);
+
+        if (how > sure) {
+            sure = how;
+            best = {
+                kind: "another", name: others[i].name, folder: withoutTheLastSlash(others[i].path),
+                key: others[i].key, uninstaller: others[i].uninstaller, id: others[i].id
+            };
         }
     }
 
@@ -186,6 +202,8 @@ function anUninstallPageSays(name, how, whyNot, running) {
     // 23 December 2026, with saves in the game's folder and outside it.
     if (how.kind === "gog") {
         says += " Its uninstaller may ask whether to keep your saved games.";
+    } else if (how.kind === "another") {
+        says += " Its own uninstaller opens and asks what it needs to.";
     } else if (whyNot) {
         says = name + " is in " + how.folder + ". " + whyNot;
     } else {
@@ -220,6 +238,10 @@ function theUninstallCommand(how) {
         return setQuote(how.uninstaller) + " " + QUIET_UNINSTALL_SWITCHES;
     }
 
+    if (how.kind === "another") {
+        return howAnotherShopsGameGoes(how.uninstaller);
+    }
+
     parts = String(how.folder).split(BACKSLASH);
     taken = parts.pop() + A_FOLDER_BEING_REMOVED_ENDS;
 
@@ -236,7 +258,8 @@ function theUninstallCommand(how) {
 // The line while it goes.
 function whatAnUninstallSays(name, how) {
     return "Uninstalling " + name + "."
-        + (how.kind === "gog" ? " Its uninstaller may ask whether to keep your saved games." : "");
+        + (how.kind === "gog" ? " Its uninstaller may ask whether to keep your saved games."
+            : how.kind === "another" ? " Its own uninstaller has the rest of the questions." : "");
 }
 
 // Whether a file in a game's folder is its uninstaller's own, which GOG's
@@ -304,12 +327,12 @@ function whatAnUninstallLeft(name, how, stillThere, left, stayed) {
         return {
             uninstalled: true,
             says: name + " is uninstalled."
-                + (how.kind === "gog" ? whatWasLeftBehindSays(left, how.folder)
+                + (how.kind !== "folder" ? whatWasLeftBehindSays(left, how.folder)
                     : stayed ? " Some of its files would not go. They are in " + how.folder + A_FOLDER_BEING_REMOVED_ENDS + "." : "")
         };
     }
 
-    if (how.kind === "gog") {
+    if (how.kind !== "folder") {
         return {
             uninstalled: false,
             says: name + " was not uninstalled, because its uninstaller was not allowed to start or was cancelled. Uninstall tries again."
@@ -365,7 +388,8 @@ function whatThereIsToUninstall(name) {
         }
     }
 
-    return whichCopyIsUninstalled(gogs, ours, name, function (path) { return files.FileExists(path); });
+    return whichCopyIsUninstalled(
+        gogs, ours, name, function (path) { return files.FileExists(path); }, theOtherGamesToUninstall(registry, name));
 }
 
 // Whether what was to be uninstalled is still on the machine.
@@ -375,6 +399,10 @@ function aCopyIsStillThere(how) {
     try {
         if (how.kind === "folder") {
             return new ActiveXObject("Scripting.FileSystemObject").FolderExists(how.folder);
+        }
+
+        if (how.kind === "another") {
+            return !!whatItsEntrySays(wmiFor("default").Get("StdRegProv"), how.id, "UninstallString");
         }
 
         still = whatThereIsToUninstall(how.name);

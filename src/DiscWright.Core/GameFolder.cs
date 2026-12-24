@@ -4,7 +4,7 @@ namespace DiscWright.Core;
 /// What a folder turned out to be.
 /// </summary>
 /// <param name="Path">The folder it was read from.</param>
-/// <param name="Kind">Which of the three shapes it is.</param>
+/// <param name="Kind">Which of the four shapes it is.</param>
 /// <param name="Name">
 /// What to call it on the menu and the cover. Taken from the installer's own
 /// version information where there is one, because "The Witcher: Enhanced
@@ -15,7 +15,8 @@ namespace DiscWright.Core;
 /// The name the disc's menu hands to its "is this game installed" lookup.
 /// </param>
 /// <param name="Installer">
-/// The GOG installer, for a <see cref="GameKind.GogInstaller"/>. Null otherwise.
+/// The program that installs it, for a <see cref="GameKind.GogInstaller"/> and
+/// for an <see cref="GameKind.AnotherInstaller"/>. Null otherwise.
 /// </param>
 /// <param name="Files">
 /// Exactly what goes on the disc. For a GOG download that is the installer and
@@ -108,6 +109,24 @@ public sealed record GameFolder(
         Installer is null ? [] : AddOn.PartsOf(Installer, Files);
 
     /// <summary>
+    /// The same folder, with one of its programs said to be what installs the
+    /// game rather than what starts it.
+    /// </summary>
+    /// <remarks>
+    /// Everything in the folder still goes on the disc. Another shop's
+    /// installer keeps its data beside it under names of its own, and nothing
+    /// here can tell which of them it reads. Nothing is left to start it by:
+    /// the game is not in this folder but where the installer puts it, and
+    /// the menu finds that once it has run.
+    /// </remarks>
+    public GameFolder InstalledBy(ListedFile program) => this with
+    {
+        Kind = GameKind.AnotherInstaller,
+        Installer = program,
+        LauncherCandidates = []
+    };
+
+    /// <summary>
     /// Whether a file is among the game's files, by the path it has inside
     /// the folder, the same way <see cref="Without"/> finds one to take off.
     /// </summary>
@@ -121,7 +140,7 @@ public sealed record GameFolder(
     public long LargestFile => Files.Count == 0 ? 0 : Files.Max(file => file.Bytes);
 }
 
-/// <summary>The three shapes a folder of a game can take.</summary>
+/// <summary>The four shapes a folder of a game can take.</summary>
 public enum GameKind
 {
     /// <summary>A GOG download: one <c>setup_*.exe</c> and its numbered parts.</summary>
@@ -137,5 +156,11 @@ public enum GameKind
     /// Game files with nothing to run. Not a failure: the disc's menu offers the
     /// folder instead, and the disc is still a disc.
     /// </summary>
-    FilesOnly
+    FilesOnly,
+
+    /// <summary>
+    /// A folder holding an installer that is not GOG's, which somebody said it
+    /// is. It opens in its own window, and the whole folder goes on the disc.
+    /// </summary>
+    AnotherInstaller
 }

@@ -113,6 +113,10 @@
 # paused, and the small button under the bar saying Pause or Stop.
 20f-an-install-paused.js
 
+# An installer from another shop, the page's part: how the machine was before it, the
+# look at what is new once it has closed, and going on looking for one that comes late.
+20g-an-installer-from-another-shop.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js

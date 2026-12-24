@@ -122,12 +122,22 @@ function uninstallGo() {
 }
 
 function lookAtTheUninstall() {
-    if (!jobIsDone(uninstalling.job)) {
+    if (uninstalling.job && !jobIsDone(uninstalling.job)) {
         window.setTimeout(lookAtTheUninstall, 1000);
         return;
     }
 
-    jobCode(uninstalling.job);
+    if (uninstalling.job) {
+        jobCode(uninstalling.job);
+        uninstalling.job = null;
+        uninstalling.looks = 0;
+    }
+
+    if (anotherShopsUninstallerIsStillAtIt(uninstalling.how, ++uninstalling.looks)) {
+        window.setTimeout(lookAtTheUninstall, 1000);
+        return;
+    }
+
     uninstalling.left = null;
     uninstalling.looks = 0;
     lookAtWhatIsLeft();
@@ -208,7 +218,7 @@ function theUninstallIsOver(leftBehind) {
 
     // A folder of files that is gone is forgotten, so the button says
     // Install again and not Play of a game that is not there.
-    if (left.uninstalled && how.kind === "folder") {
+    if (left.uninstalled && how.kind !== "gog") {
         forgetAFolderGame(how.key);
     }
 

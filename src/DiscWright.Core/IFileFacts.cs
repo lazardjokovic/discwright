@@ -24,4 +24,13 @@ public interface IFileFacts
     /// is a perfectly good answer.
     /// </remarks>
     string? ProductNameOf(string path);
+
+    /// <summary>
+    /// Whether an executable says about itself that it installs something.
+    /// </summary>
+    /// <remarks>
+    /// A hint for a question and never an answer. False when it says nothing
+    /// or cannot be read, which is what most games do.
+    /// </remarks>
+    bool SaysItInstalls(string path) => false;
 }

@@ -5947,7 +5947,7 @@ public class TheMainWindowWithoutAWindow
         // it rather than reading it. This guard is weaker than it was on
         // purpose: a real test took the part worth having.
         Assert.Contains("TakingFoldersOn.TheQuestions asking = new(", code, StringComparison.Ordinal);
-        Assert.Contains("WhicheverStartsIt);", code, StringComparison.Ordinal);
+        Assert.Contains("WhicheverStartsIt,", code, StringComparison.Ordinal);
     }
 
     [Fact]

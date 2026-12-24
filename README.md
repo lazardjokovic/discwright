@@ -125,7 +125,7 @@ Put the disc in and press **Install**. The menu asks where the game goes, says h
 
 ![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
 
-This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder.
+This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder. When it closes, the menu looks for where the game went, and **Play** starts it from there. **Uninstall** opens the game's own uninstaller.
 
 ## Bigger than one disc
 
@@ -153,7 +153,7 @@ Every disc's menu lists every game. A game on the disc in the drive installs str
 
 ![Two games on one disc: each game's Manual and Extras open that game's own](docs/each-game-its-own-menu.gif)
 
-**A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it.
+**A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it. DiscWright asks when a program looks like an installer. An installer that adds neither an entry to Windows' list of apps nor a shortcut leaves nothing to find the game by, so that one is started from Windows as usual.
 
 ## Burned and checked
 
