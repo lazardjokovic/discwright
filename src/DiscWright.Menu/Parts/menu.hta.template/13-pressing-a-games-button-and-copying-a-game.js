@@ -88,6 +88,10 @@ function doTheThing() {
         return;
     }
 
+    if (doing.act === "install") {
+        anInstallerIsAboutToStart();
+    }
+
     wrong = startIt(doing.run, doing.from, doing.args);
 
     if (wrong) {

@@ -55,6 +55,7 @@ function installFromTheFolder() {
     sayUnderneath(startingTheInstallerSays(dir));
 
     window.setTimeout(function () {
+        anInstallerIsAboutToStart();
         wrong = startIt(run, dir);
 
         if (wrong) {
@@ -89,7 +90,7 @@ function watchTheInstaller(game, run) {
 
     function look() {
         var running = installerIsRunning(exeName);
-        var installed;
+        var installed, wentTo;
 
         polls++;
 
@@ -104,6 +105,7 @@ function watchTheInstaller(game, run) {
 
         restoring.busy = false;
         restoring.installing = false;
+        wentTo = findWhereItWent(game);
         installed = isInstalled(game);
         now = gameAt(DISC.games, showing);
 
@@ -118,8 +120,13 @@ function watchTheInstaller(game, run) {
         // on screen are that game's, and only the line is about this one.
         if (now !== game) {
             showAddOnsOf(now);
-            sayUnderneath(whatTheInstallerLeft(installed, game.name, 0, ""));
+            sayUnderneath(wentTo || whatTheInstallerLeft(installed, game.name, 0, ""));
             fitTheAddOns();
+
+            if (!installed) {
+                goOnLookingForIt(game);
+            }
+
             return;
         }
 
@@ -129,6 +136,17 @@ function watchTheInstaller(game, run) {
         showAddOnsOf(game);
 
         offerToRemoveTheCopy(installed);
+
+        // Where another shop's installer put it, which nobody else knows;
+        // but not over the line about a copy that may go.
+        if (wentTo && document.getElementById("removeTheCopy").style.display !== "block") {
+            sayUnderneath(wentTo);
+            fitTheAddOns();
+        }
+
+        if (!installed) {
+            goOnLookingForIt(game);
+        }
     }
 
     window.setTimeout(look, 2000);

@@ -129,7 +129,8 @@ function whereTheGameIs(match) {
 
     // After GOG's, so that a game GOG registered is the one played when
     // both are there: the folders of files the menu installed itself.
-    entries = entries.concat(theFolderGamesWrittenDown(registry, match));
+    // And the ones another shop's installer put there, found once it closed.
+    entries = entries.concat(theFolderGamesWrittenDown(registry, match), theOtherGamesWrittenDown(registry, match));
 
     return theInstalledCopyOf(
         entries,

@@ -419,9 +419,10 @@ public partial class MainWindow : Window
         // behaved.
         TakingFoldersOn.TheQuestions asking = new(
             AddingThemSeparately,
-            LeavingItForItsGame,
+            game => Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name)),
             (game, left, after) => WhatElseIsInThere.Ask(this, game, left, after),
-            WhicheverStartsIt);
+            WhicheverStartsIt,
+            Ask);
 
         foreach (TakingFoldersOn.WhatToDo step in LookingThrough.Through(this, _disk, [.. folders]) is IFileSystem looked ? new TakingFoldersOn(looked, _reader).From(folders, asking, _screen.Adding.IsOnAlready) : [])
         {
@@ -1710,7 +1711,8 @@ public partial class MainWindow : Window
             this,
             $"Which file starts {game.Name}?",
             "Nothing is guessed here. A disc whose only button runs the wrong file is worse than one that "
-                + "installs the folder and opens it, which is what this does if you would rather not say.",
+                + "installs the folder and opens it, which is what this does if you would rather not say. "
+                + "If one of them is the game's installer, pick that one.",
             game.LauncherCandidates,
             file => file.RelativePath) is ListedFile chosen
             ? game with { LauncherCandidates = [chosen] }
@@ -1718,16 +1720,6 @@ public partial class MainWindow : Window
 
     private bool AddingThemSeparately(string folder, IReadOnlyList<string> inside, int loose) =>
         Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose));
-
-    /// <summary>
-    /// Whether to leave an add-on off and wait for the game it belongs to.
-    /// </summary>
-    /// <remarks>
-    /// Not a refusal. It still goes on if somebody wants it to; it just must
-    /// not go on in silence, because on the disc it becomes a game in the menu
-    /// and running it does nothing.
-    /// </remarks>
-    private bool LeavingItForItsGame(GameFolder game) => Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name));
 
     private void Explain(Refusal refusal) =>
         MessageBox.Show(

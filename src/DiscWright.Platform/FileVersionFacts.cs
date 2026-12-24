@@ -14,13 +14,19 @@ namespace DiscWright.Platform;
 /// </remarks>
 public sealed class FileVersionFacts : IFileFacts
 {
-    public string? ProductNameOf(string path)
+    public string? ProductNameOf(string path) =>
+        WhatItSays(path)?.ProductName is string reported && !string.IsNullOrWhiteSpace(reported) ? reported : null;
+
+    public bool SaysItInstalls(string path) =>
+        WhatItSays(path) is FileVersionInfo says
+        && AnInstallerFromAnotherShop.IsSaidToInstall(
+            [says.FileDescription, says.Comments, says.ProductName, says.InternalName, says.OriginalFilename]);
+
+    private static FileVersionInfo? WhatItSays(string path)
     {
         try
         {
-            string? reported = FileVersionInfo.GetVersionInfo(path).ProductName;
-
-            return string.IsNullOrWhiteSpace(reported) ? null : reported;
+            return FileVersionInfo.GetVersionInfo(path);
         }
         catch (FileNotFoundException)
         {

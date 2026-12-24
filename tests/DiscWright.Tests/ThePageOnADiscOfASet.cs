@@ -2437,6 +2437,10 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             + "  <script language=\"JScript\" src=\"standins.js\" />\n"
             + "  <script language=\"JScript\" src=\"menu.js\" />\n"
             + "  <script language=\"JScript\" src=\"page.js\" />\n"
+            // Never what is installed on the PC the suite runs on: read there, an
+            // installer's end took seconds, and what another program put there
+            // meanwhile could be taken for the game and written down.
+            + "  <script language=\"JScript\">whatWindowsLists = function () { return []; }; theShortcutsThereAre = function () { return []; };</script>\n"
             + (withTheDesignsRules ? "  <script language=\"JScript\" src=\"design.js\" />\n" : string.Empty)
             + "  <script language=\"JScript\" src=\"test.js\" />\n"
             + "</job>\n",

@@ -99,6 +99,13 @@ public static class ReopenAProject
 
                     found = found with { Own = own.Count > 0 ? own : null };
 
+                    // Reading the folder never finds another shop's installer:
+                    // somebody said which file it is, and the file remembers.
+                    if (AnInstallerFromAnotherShop.TheOneRemembered(entry, found) is ListedFile installs)
+                    {
+                        found = found.InstalledBy(installs);
+                    }
+
                     games.Add(entry.Name is string named && named.Length > 0
                         ? found with { Name = named }
                         : found);
