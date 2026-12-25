@@ -151,3 +151,6 @@
 # A patch made of files: a game's patches as one button, what it says, why they cannot
 # go on the game, and what is said while they are copied over it and after. The deciding only.
 38-a-patch-made-of-files.js
+
+# An add-on's installer that asks for a folder: the line that says which to choose.
+39-an-installer-that-asks-for-a-folder.js
