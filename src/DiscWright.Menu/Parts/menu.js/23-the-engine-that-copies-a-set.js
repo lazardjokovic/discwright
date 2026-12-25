@@ -89,16 +89,50 @@ function makeItWritable(files, path) {
 // everything alike. Told to copy the same ones too, it still left one time in
 // three what it calls modified, and the switch for those is not in every
 // Windows. Found by this menu's own tests, 25 December 2026.
+//
+// How often a file that is held is tried again, over a whole patch, 400
+// milliseconds apart. What a patch has just written is read by whatever looks
+// at new files, and the next patch may want to replace it that moment: given
+// up on at once, the game was left half updated for nothing. Over the patch
+// and not for each file, or a game with a hundred of them held would take
+// minutes to say so.
+var TRIES_AT_WHAT_IS_HELD = 20;
+
 function copyAGameOff(work) {
     var sizeOf = sizeOfUnder(work.files, work.destination);
-    var state = { at: 0, bad: 0, stuck: 0, done: 0, all: howMuchInAll(work.items), startedAt: 0, samples: [] };
+    var state = { at: 0, bad: 0, stuck: 0, done: 0, all: howMuchInAll(work.items), startedAt: 0, samples: [], unsettled: [], moreTries: TRIES_AT_WHAT_IS_HELD };
+
+    // Does what a held file may stop, again after a moment for as long as
+    // there are tries left, and then says whether it went.
+    function whenItGoes(attempt, then) {
+        if (attempt()) {
+            then(true);
+        } else if (state.moreTries <= 0) {
+            then(false);
+        } else {
+            state.moreTries--;
+            window.setTimeout(function () { whenItGoes(attempt, then); }, 400);
+        }
+    }
+
+    // The old ones that were held when they should have gone, or come back.
+    function settleTheRest() {
+        var one = state.unsettled.shift();
+
+        if (!one) {
+            work.say({ copying: "", done: state.done, all: state.all });
+            work.after(state.bad, state.stuck);
+            return;
+        }
+
+        whenItGoes(function () { return settleTheOldOne(work.files, one.path, one.arrived); }, settleTheRest);
+    }
 
     function next() {
         var one, relative, landing;
 
         if (state.at >= work.items.length) {
-            work.say({ copying: "", done: state.done, all: state.all });
-            work.after(state.bad, state.stuck);
+            settleTheRest();
             return;
         }
 
@@ -126,14 +160,25 @@ function copyAGameOff(work) {
         } catch (cannotMake) {
         }
 
-        // One that cannot be moved is in use, and would have been left as it was.
-        if (work.over && !setTheOldOneAside(work.files, landing)) {
-            state.bad++;
-            state.at++;
-            next();
+        if (!work.over) {
+            copyIt(one, relative, landing, saying);
             return;
         }
 
+        // One that cannot be moved is in use, and would have been left as it was.
+        whenItGoes(function () { return setTheOldOneAside(work.files, landing); }, function (itWent) {
+            if (itWent) {
+                copyIt(one, relative, landing, saying);
+                return;
+            }
+
+            state.bad++;
+            state.at++;
+            next();
+        });
+    }
+
+    function copyIt(one, relative, landing, saying) {
         var job = startAJob(setCopyCommand(work.from, work.destination, relative));
 
         waitForJob(job, function (code) {
@@ -142,8 +187,8 @@ function copyAGameOff(work) {
             // and neither answer is enough on its own.
             var arrived = code < 8 && sizeOf(relative) === one.bytes;
 
-            if (work.over) {
-                settleTheOldOne(work.files, landing, arrived);
+            if (work.over && !settleTheOldOne(work.files, landing, arrived)) {
+                state.unsettled.push({ path: landing, arrived: arrived });
             }
 
             if (!arrived) {
@@ -192,15 +237,16 @@ function setTheOldOneAside(files, path) {
 }
 
 // The old one goes once the new one is there, and comes back when it is not.
+// Answers whether it did, or there was none.
 function settleTheOldOne(files, path, arrived) {
     try {
         if (!files.FileExists(theOldOneOf(path))) {
-            return;
+            return true;
         }
 
         if (arrived) {
             files.DeleteFile(theOldOneOf(path), true);
-            return;
+            return true;
         }
 
         if (files.FileExists(path)) {
@@ -208,8 +254,10 @@ function settleTheOldOne(files, path, arrived) {
         }
 
         files.MoveFile(theOldOneOf(path), path);
+        return true;
     } catch (held) {
-        // Left beside it: a file too many is better than one missing.
+        // Left beside it for now: a file too many is better than one missing.
+        return false;
     }
 }
 
