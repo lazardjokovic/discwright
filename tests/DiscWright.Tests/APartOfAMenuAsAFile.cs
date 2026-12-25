@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 
+using DiscWright.Core;
 using DiscWright.Menu;
 
 using Xunit;
@@ -52,6 +53,24 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     // ------------------------------------------------ a file is read, never run
+
+    [Fact]
+    public void Every_word_of_a_menu_can_be_renamed_and_the_file_keeps_it()
+    {
+        // "Copy and play" has spaces in it, and the file dropped what it was renamed to.
+        string words = string.Join(", ", MenuDesign.WordsAMenuSays.Select((own, at) => $"'{own}': 'Word {at}'"));
+        string all = string.Join(",", MenuDesign.WordsAMenuSays.Select((own, at) => $"{own}=Word {at}"));
+        string said = " return (function (w) { var out = [], i; for (i = 0; i < WORDS_A_MENU_SAYS.length; i++) { out.push(WORDS_A_MENU_SAYS[i] + '=' + w[WORDS_A_MENU_SAYS[i]]); } return out.join(','); }";
+
+        Assert.Equal(all, Ask("(function () { var d = theDesignOf({ design: { words: { " + words + " } } }, true);"
+            + said + "(whatAFileSays(theDesignWritten(d)).words)); }())"));
+
+        foreach (string kind in (string[])["template", "buttons"])
+        {
+            Assert.Equal(all, Ask("(function () { var d = theDesignOf({ design: { words: { " + words + " } } }, true);"
+                + said + "(aDesignWithAPart({}, whatAFileSays(aPartToKeep(d, '" + kind + "', 0).text), 'C:/kept').design.words)); }())"));
+        }
+    }
 
     [Fact]
     public void A_file_is_read_into_numbers_words_lists_and_things_with_names()
@@ -122,7 +141,7 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     {
         Assert.Equal(
             "{kept:1}",
-            Ask("""shown(whatAFileSays('{"toString": 1, "constructor": 2, "hasOwnProperty": 3, "__proto__": 4, "a b": 5, "kept": 1}'))"""));
+            Ask("""shown(whatAFileSays('{"toString": 1, "constructor": 2, "hasOwnProperty": 3, "__proto__": 4, "a-b": 5, " a": 6, "a  b": 7, "a ": 8, "kept": 1}'))"""));
     }
 
     [Theory]
