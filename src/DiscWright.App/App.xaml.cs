@@ -29,6 +29,15 @@ namespace DiscWright.App;
 /// </remarks>
 public partial class App : Application
 {
+    /// <summary>The right to be the one that is open, kept until this one ends: see <see cref="OnlyOneOpen"/>.</summary>
+    private OnlyOneOpen? _only;
+
+    /// <summary>
+    /// How long one that is open already may take to answer. It answers at
+    /// once, unless it is starting or closing itself.
+    /// </summary>
+    private static readonly TimeSpan ThePatienceWithTheOther = TimeSpan.FromSeconds(12);
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -52,6 +61,21 @@ public partial class App : Application
         string? package = ThisCopy.PackageFamilyName();
 
         TheLogOnDisk log = new(TheLogOnDisk.ForThisUser(package));
+
+        // Only one is open at a time. Before anything is made or looked for,
+        // so that a second one is gone again before anybody sees it.
+        _only = OnlyOneOpen.OrHandOver(
+            OnlyOneOpen.ForThisUser(),
+            [.. e.Args.Where(Directory.Exists).Select(Path.GetFullPath)],
+            ThePatienceWithTheOther,
+            log.Write);
+
+        if (_only is null)
+        {
+            Shutdown();
+            return;
+        }
+
         log.Write($"DiscWright {WhatThisBuildIs()} started.");
         WorthAsking.Log = log;
 
@@ -152,6 +176,13 @@ public partial class App : Application
         // message loop has not begun, and anything that wants to put a window
         // in front of somebody has nowhere to put it yet.
         window.Dispatcher.BeginInvoke(() => window.AddWhatWeWereOpenedWith(e.Args));
+        WhenItIsOpenedAgain.Watch(window, screen, _only);
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _only?.Dispose();
+        base.OnExit(e);
     }
 
     /// <summary>
