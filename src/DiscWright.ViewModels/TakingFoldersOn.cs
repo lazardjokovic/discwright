@@ -65,8 +65,9 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// The four things somebody has to be asked, and nothing else.
     /// </summary>
     /// <param name="AddingThemSeparately">
-    /// Given the folder, the games inside it and how many files sit loose:
-    /// true to add each game on its own, false to add the folder as one game.
+    /// Given the folder, the games inside it, how many files sit loose, and
+    /// what else is in there that is no game and stays off the disc: true to
+    /// add each game on its own, false to add the folder as one game.
     /// With one game inside, the count is of what sits beside its folder, and
     /// true adds the game with those as its extras. Worded by
     /// <see cref="AboutTheGamesInside"/>.
@@ -95,7 +96,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// </param>
     /// <param name="Which">
     /// Any question with two answers: true for the likely one. With nobody to
-    /// ask, a folder of files stays one.
+    /// ask, a folder of files stays one, and what may be a game is left off.
     /// </param>
     /// <summary>
     /// The words of <see cref="TheQuestions.AddingThemSeparately"/>, for one
@@ -107,7 +108,12 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     /// For several, the files loose in the folder; for one, the things beside
     /// the game's folder.
     /// </param>
-    public static AQuestion AboutTheGamesInside(string folder, IReadOnlyList<string> inside, int loose)
+    /// <param name="noGames">
+    /// For several, what is beside them that is no game, which is left off
+    /// when they are added separately. Never without saying so.
+    /// </param>
+    public static AQuestion AboutTheGamesInside(
+        string folder, IReadOnlyList<string> inside, int loose, IReadOnlyList<string>? noGames = null)
     {
         string named = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
 
@@ -139,7 +145,12 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                     ? string.Empty
                     : loose == 1
                         ? " The one file sitting loose in it goes on the disc either way."
-                        : $" The {loose} files sitting loose in it go on the disc either way."),
+                        : $" The {loose} files sitting loose in it go on the disc either way.")
+                + (noGames is not { Count: > 0 }
+                    ? string.Empty
+                    : noGames.Count == 1
+                        ? $" One thing in it is no game, and added separately it is left off: {ByName(noGames)}."
+                        : $" {noGames.Count} things in it are no games, and added separately they are left off: {ByName(noGames)}."),
             $"Add all {inside.Count} separately",
             "Add it as one game")
         {
@@ -147,8 +158,41 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
         };
     }
 
+    /// <summary>
+    /// The words about folders beside GOG downloads that have a program in
+    /// them, which may be games and may be anything.
+    /// </summary>
+    /// <param name="folders">Those folders, relative to the one that was pointed at.</param>
+    public static AQuestion AboutWhatMayBeAGame(IReadOnlyList<string> folders)
+    {
+        ArgumentNullException.ThrowIfNull(folders);
+
+        bool one = folders.Count == 1;
+        string named = ByName(WhatIsBesideTheGames.Called(folders));
+
+        return new AQuestion(
+            one ? $"{named} may be a game too" : $"{folders.Count} more folders in there may be games",
+            (one ? $"{named} is not a GOG download, and it has a program in it." : $"{named} are not GOG downloads, and each has a program in it.")
+                + (one
+                    ? " Added, it goes on the disc as a game of its own, with all its files. Left off, it can still be added by itself."
+                    : " Added, each goes on the disc as a game of its own, with all its files. Left off, any of them can still be added by itself."),
+            one ? "Add it too" : $"Add all {folders.Count} too",
+            one ? "Leave it off" : "Leave them off")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+        };
+    }
+
+    /// <summary>Up to five of them by name, or four and how many more there are.</summary>
+    private static string ByName(IReadOnlyList<string> names) => names.Count switch
+    {
+        1 => names[0],
+        > 5 => string.Join(", ", names.Take(4)) + $" and {names.Count - 4} more",
+        _ => string.Join(", ", names.Take(names.Count - 1)) + " and " + names[^1]
+    };
+
     public sealed record TheQuestions(
-        Func<string, IReadOnlyList<string>, int, bool> AddingThemSeparately,
+        Func<string, IReadOnlyList<string>, int, IReadOnlyList<string>, bool> AddingThemSeparately,
         Func<GameFolder, bool> LeavingItForItsGame,
         Func<GameFolder, IReadOnlyList<LeftBehind>, int, (GameFolder Game, IReadOnlyList<LeftBehind> AddOns, TheSameAnswers? ForTheRest)?> WhatElseIsInThere,
         Func<GameFolder, GameFolder> WhicheverStartsIt,
@@ -160,7 +204,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
         /// nothing about the launcher.
         /// </summary>
         public static TheQuestions NobodyIsAsked { get; } = new(
-            (folder, inside, loose) => false,
+            (folder, inside, loose, noGames) => false,
             game => false,
             (game, left, after) => (game, [], null),
             game => game);
@@ -206,11 +250,24 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                 // games inside it, so it belongs to the disc. Carried over
                 // rather than dropped, because taking a folder apart must not
                 // cost somebody a file.
-                string[] loose = [.. listing.AtTheTop.Select(file => Path.Combine(folder, file.RelativePath))];
+                // Not what Windows keeps there for itself, which nobody put
+                // in the folder and nobody would find on the disc.
+                string[] loose = [.. listing.AtTheTop.Where(file => !file.IsWindowsOwn).Select(file => Path.Combine(folder, file.RelativePath))];
+                WhatIsBesideTheGames beside = WhatIsBesideTheGames.In(listing, inside);
 
-                if (asking.AddingThemSeparately(folder, inside, loose.Length))
+                if (asking.AddingThemSeparately(folder, inside, loose.Length, beside.NoGames))
                 {
-                    foreach (WhatToDo step in From([.. inside.Select(each => Path.Combine(folder, each))], asking, isOnAlready))
+                    // One that is on the list already was not left out.
+                    string[] mayBe = [.. beside.WithAProgram.Where(each => isOnAlready?.Invoke(Path.Combine(folder, each)) != true)];
+
+                    // Asked before the first of them goes on, because each can
+                    // bring questions of its own, and this one is about the
+                    // folder.
+                    IReadOnlyList<string> games = mayBe.Length > 0 && asking.Which?.Invoke(AboutWhatMayBeAGame(mayBe)) == true
+                        ? [.. inside.Concat(mayBe).Order(TheOrderOfAFolder.Same)]
+                        : inside;
+
+                    foreach (WhatToDo step in From([.. games.Select(each => Path.Combine(folder, each))], asking, isOnAlready))
                     {
                         yield return step;
                     }
@@ -229,7 +286,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
             {
                 IReadOnlyList<GameExtra> beside = WhatWasLeftBehind.BesideTheGame(listing, inside[0]);
 
-                if (beside.Count == 0 || asking.AddingThemSeparately(folder, inside, beside.Count))
+                if (beside.Count == 0 || asking.AddingThemSeparately(folder, inside, beside.Count, []))
                 {
                     foreach (WhatToDo step in From([Path.Combine(folder, inside[0])], asking, isOnAlready))
                     {

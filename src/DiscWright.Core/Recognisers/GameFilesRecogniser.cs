@@ -82,7 +82,8 @@ public sealed class GameFilesRecogniser : IGameFolderRecogniser
             null);
     }
 
-    private static bool IsPlausiblyTheGame(ListedFile file) =>
+    /// <summary>Whether a program is not one of those that are never the game.</summary>
+    internal static bool IsPlausiblyTheGame(ListedFile file) =>
         !NeverTheGame.Any(never => file.Name.StartsWith(never, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>

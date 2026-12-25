@@ -297,7 +297,7 @@ public sealed class LookingThroughWhatWasAdded : IDisposable
     }
 
     private static TakingFoldersOn.TheQuestions Separately { get; } =
-        TakingFoldersOn.TheQuestions.NobodyIsAsked with { AddingThemSeparately = (folder, inside, loose) => true };
+        TakingFoldersOn.TheQuestions.NobodyIsAsked with { AddingThemSeparately = (folder, inside, loose, noGames) => true };
 
     private static TakingFoldersOn Taking(IFileSystem disk) =>
         new(disk, GameFolderReader.InTheUsualOrder(new NoFactsToRead()));

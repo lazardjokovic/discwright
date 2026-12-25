@@ -67,8 +67,7 @@ public static class GamesInside
         [
             .. holders
                 .Where(folder => !holders.Any(outer => IsInside(folder, outer)))
-                .OrderBy(Depth)
-                .ThenBy(each => each, StringComparer.OrdinalIgnoreCase)
+                .Order(TheOrderOfAFolder.Same)
         ];
     }
 
@@ -82,14 +81,6 @@ public static class GamesInside
 
         return slash < 0 ? string.Empty : relativePath[..slash];
     }
-
-    /// <remarks>
-    /// Counted rather than split, because the overload a three argument Split
-    /// picks is not the one it looks like, and this quietly said four folders
-    /// down was two.
-    /// </remarks>
-    private static int Depth(string relativeFolder) =>
-        1 + relativeFolder.Count(character => character == '/' || character == (char)92);
 
     private static bool IsInside(string inner, string outer) =>
         inner.Length > outer.Length

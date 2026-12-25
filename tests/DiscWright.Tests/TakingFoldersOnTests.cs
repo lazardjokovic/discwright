@@ -648,7 +648,7 @@ public class TakingFoldersOnTests
         public Func<GameFolder, GameFolder>? AnswerAboutTheLauncher { get; init; }
 
         public TakingFoldersOn.TheQuestions Questions => new(
-            (folder, inside, loose) =>
+            (folder, inside, loose, noGames) =>
             {
                 InOrder.Add($"separately: {Path.GetFileName(folder)}, {inside.Count} games, {loose} loose");
                 return Separately;

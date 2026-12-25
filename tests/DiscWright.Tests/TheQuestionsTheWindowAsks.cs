@@ -98,6 +98,9 @@ public class TheQuestionsTheWindowAsks
         },
         { "a folder of one game", TakingFoldersOn.AboutTheGamesInside(@"C:\Various", ["Duke"], 1) },
         { "a folder of games", TakingFoldersOn.AboutTheGamesInside(@"C:\Various", ["Duke", "Doom"], 0) },
+        { "a folder of games and other things", TakingFoldersOn.AboutTheGamesInside(@"C:\Various", ["Duke", "Doom"], 2, ["Covers", "Zines"]) },
+        { "what may be a game", TakingFoldersOn.AboutWhatMayBeAGame(["Paper"]) },
+        { "what may be games", TakingFoldersOn.AboutWhatMayBeAGame(["Paper", "Quake"]) },
         { "the next blank", WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(2, 3), "D:") },
         { "carrying on a set", WhatASetAsks.WhetherToCarryOn(2, 3) },
         { "a preview of a set", WhatAPreviewAsks.ForASetOf(3)! },
@@ -161,7 +164,7 @@ public class TheQuestionsTheWindowAsks
             "Ask(WhatTheWindowAsks.ToErase(only.Holding, only.Drive))",
             "Ask(WhatTheWindowAsks.ToPushTheTrayShut(drive.Drive))",
             "Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name))",
-            "Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose))"
+            "Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose, noGames))"
         })
         {
             Assert.Contains(asked, code, StringComparison.Ordinal);
