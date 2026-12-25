@@ -536,6 +536,16 @@ public static class Refusals
             "The disc in it may now be unusable. Windows said: " + windowsSaid);
 
     /// <summary>
+    /// Every speed the drive offered, refused by the drive that offered it, and
+    /// the disc none the worse. Said apart from the refusal above, because
+    /// somebody told their disc may be unusable throws a good one away.
+    /// </summary>
+    public static Refusal TheDriveRefusedEverySpeed(string drive) =>
+        new($"{drive} would not write this disc at any speed it offers",
+            "The drive says the disc is still blank, so it can still be used. Try a disc of another make, or "
+                + "burn the image in another drive.");
+
+    /// <summary>
     /// The folder is on the list already, with everything it holds.
     /// </summary>
     /// <remarks>

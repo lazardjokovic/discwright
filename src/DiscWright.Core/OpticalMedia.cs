@@ -68,6 +68,12 @@ public static class OpticalMedia
     public static bool CanBeErased(int mediaType) =>
         Known.TryGetValue(mediaType, out var known) && known.Rewritable;
 
+    /// <summary>
+    /// Whether it is a DVD with two layers, which the drive knows by its type.
+    /// A Blu-ray's type does not say how many layers it has.
+    /// </summary>
+    public static bool HasTwoLayers(int mediaType) => mediaType is 8 or 11 or 13;
+
     /// <summary>Which family it belongs to, which is what sets 1x.</summary>
     public static MediaFamily FamilyOf(int mediaType) =>
         Known.TryGetValue(mediaType, out var known) ? known.Family : MediaFamily.Dvd;
