@@ -30,6 +30,8 @@
 
 # Rules: which of the seven rows of tools a part has a use for, and which several share.
 06c-the-rows-every-part-has.js
+# Rules: where the two columns of tools are, and where one that is dragged goes.
+06d-where-the-columns-are.js
 
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
@@ -61,6 +63,8 @@
 # The grid drawn over the menu, another size chosen, and the size and the grid kept for
 # the next time the page opens.
 12-the-grid-and-the-size-kept.js
+# The two columns drawn where they are, and dragged by their titles.
+12b-the-columns-moved.js
 
 # Where on the screen the page's window was, kept so a page DiscWright writes again
 # opens in the same place.

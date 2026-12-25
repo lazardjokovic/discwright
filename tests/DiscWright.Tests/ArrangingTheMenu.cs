@@ -2232,9 +2232,9 @@ public sealed class ArrangingTheMenu : IDisposable
     [Theory]
     // Along the foot of the tools, which end where it begins, drawn as big as
     // they are; and on a screen with one size they have all of the column.
-    [InlineData(1920, 1032, "890 then 934 to 972")]
-    [InlineData(3840, 2112, "1286 then 1995 to 2052")]
-    [InlineData(1366, 728, "624 then 668 to 668")]
+    [InlineData(1920, 1032, "864 then 934 to 972")]
+    [InlineData(3840, 2112, "1260 then 1995 to 2052")]
+    [InlineData(1366, 728, "598 then 668 to 668")]
     public void The_tools_end_where_the_zoom_begins(int roomWide, int roomHigh, string expected)
     {
         Assert.Equal(
@@ -5540,6 +5540,8 @@ public sealed class ArrangingTheMenu : IDisposable
             node("edAlways", null, 0, 0, 0, 0);
             node("edZoom", null, 0, 0, 0, 0);
             node("edParts", null, 0, 0, 0, 0);
+            node("edPartsHead", null, 0, 0, 0, 0);
+            node("edToolsHead", null, 0, 0, 0, 0);
             node("edBehind", null, 0, 0, 0, 0);
             node("edScreen", null, 0, 0, 0, 0);
             node("edGrid", null, 0, 0, 0, 0);

@@ -586,11 +586,9 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         Assert.Contains("stage.style.left = desk.stageLeft + \"px\";\n    stage.style.top = desk.stageTop + \"px\";", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(el(\"edAlways\"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);", place, StringComparison.Ordinal);
-        Assert.Contains("edPutATool(el(\"edParts\"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);", place, StringComparison.Ordinal);
-        Assert.Contains("edPutATool(el(\"edTools\"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop - zoom, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("    edPlaceTheColumns();\n", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(el(\"edZoom\"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);", place, StringComparison.Ordinal);
-        Assert.Contains("el(\"edParts\").style.display = desk.columns === 2 ? \"block\" : \"none\";", place, StringComparison.Ordinal);
         Assert.Contains("edDrawTheHandlesAt(howBigAHandleIsDrawn(size));", place, StringComparison.Ordinal);
     }
 
@@ -746,7 +744,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown));", keep, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt));", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was

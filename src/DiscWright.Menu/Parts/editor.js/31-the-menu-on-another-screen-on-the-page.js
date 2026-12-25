@@ -54,8 +54,7 @@ function edDrawThePreview() {
     stage.style.clip = at.fits && sight.wholeMenu ? "auto" : "rect(" + sight.cut.top + "px, " + sight.cut.right + "px, " + sight.cut.bottom + "px, " + sight.cut.left + "px)";
     edPutATool(el("edBehind"), left + menuLeft + Math.round(sight.cut.left * at.size), top + menuTop + Math.round(sight.cut.top * at.size),
         Math.round((sight.cut.right - sight.cut.left) * at.size), Math.round((sight.cut.bottom - sight.cut.top) * at.size), 1);
-    el("edParts").style.display = "none";
-    el("edTools").style.display = "none";
+    edPlaceTheColumns();
     edPutATool(el("edSays"), left, top + sight.high + 12, sight.wide, 0, desk.tools);
 
     // Only what is in sight of it: the rest would be drawn over the words and
@@ -93,7 +92,6 @@ function edStopThePreview() {
     arranging.note = "";
     el("edScreen").style.display = "none";
     el("stage").style.clip = "auto";
-    el("edTools").style.display = "block";
     edPlaceTheDesk(was.size);
     edDrawTheGrid();
     edChoose(was.part);

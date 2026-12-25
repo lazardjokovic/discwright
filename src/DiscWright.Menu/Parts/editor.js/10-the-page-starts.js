@@ -30,6 +30,8 @@ var arranging = {
     grid: 0,           // how far apart the grid's lines are while it is on, and 0 while it is off
     gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
     gridFaint: false,  // the grid drawn fainter
+    columnsAt: { parts: null, tools: null }, // where each column was moved to, or null at its own edge: see whereAColumnIs
+    column: null,      // the column being dragged: see edTakeAColumn
     messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
     tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
@@ -116,6 +118,13 @@ function startArranging() {
         // for the menu's parts where there is room: see theDeskAt.
         + "#edTools, #edParts { position: absolute; left: 0; top: 0; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
+        // The title a column is dragged by, and a column that was: up in front, with an edge of its own to tell it from the menu under it.
+        + ".edHead { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 5px 0 0 13px; background: #262A31; color: #AEB6C1; border-bottom: 1px solid #4F5763; cursor: move;"
+        + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; }"
+        + ".edHead:hover { color: #FFFFFF; } .edHead .edB { position: absolute; right: 5px; top: 1px; padding: 0 8px; line-height: 19px; }"
+        + ".edGrip { display: inline-block; width: 2px; height: 10px; margin: 0 9px -1px 0; border-left: 2px dotted #8C95A1; border-right: 2px dotted #8C95A1; }"
+        + ".edHead.moved { z-index: 61; border: 1px solid #8C95A1; border-bottom-color: #4F5763; padding: 4px 0 0 12px; }"
+        + "#edTools.moved, #edParts.moved { z-index: 61; box-sizing: border-box; border: 1px solid #8C95A1; border-top: 0; padding-bottom: 6px; }"
         + ".edTabs { padding: 12px 0 0 6px; } .edTabs .edB { width: 128px; margin-right: 4px; padding: 3px 0; box-sizing: border-box; text-align: center; font-weight: bold; }"
         // A group is a box with its heading on its top edge, the way a
         // window's own groups are drawn. It is drawn in the margin the rows
@@ -229,6 +238,7 @@ function startArranging() {
     tools = document.createElement("div");
     tools.id = "edTools";
     document.body.appendChild(tools);
+    edMakeTheHeads();
 
     tools = document.createElement("div");
     tools.id = "edZoom";
@@ -264,6 +274,7 @@ function startArranging() {
     edLookWhichSizesFit();
     kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
     arranging.messageShown = kept.message;
+    arranging.columnsAt = kept.columnsAt;
     edPlaceTheDesk(kept.size || arranging.fits);
     window.setInterval(edKeepTheDeskFillingItsWindow, 1000);
     edLookWhetherTheDiscMovedOn();
@@ -355,10 +366,11 @@ function edKeepTheDeskFillingItsWindow() {
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
     var desk = theDeskAt(size, screen.availWidth, screen.availHeight), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
-    var zoom = arranging.sizes.length > 1 ? ED_ZOOM_HIGH * desk.tools : 0;
+    var zoom;
 
     arranging.size = size;
     arranging.desk = desk;
+    zoom = edTheZoomsHeight();
     arranging.room = edTheRoom();
     stage.style.left = desk.stageLeft + "px";
     stage.style.top = desk.stageTop + "px";
@@ -367,11 +379,9 @@ function edPlaceTheDesk(size) {
     theLinesFollow(size);
     edPutATool(el("edBehind"), desk.stageLeft, desk.stageTop, desk.stageWide, desk.stageHigh, 1);
     edPutATool(el("edAlways"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);
-    edPutATool(el("edParts"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);
-    edPutATool(el("edTools"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop - zoom, desk.tools);
+    edPlaceTheColumns();
     edPutATool(el("edZoom"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);
     edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);
-    el("edParts").style.display = desk.columns === 2 ? "block" : "none";
     edDrawTheHandlesAt(howBigAHandleIsDrawn(size));
 
     if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
