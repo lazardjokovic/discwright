@@ -69,23 +69,36 @@ function edDrawTheOutside() {
     picture.src = asThePageAsksForAFile(wants);
 }
 
+// The desktop of a screen the menu is previewed on, red, green and blue.
+var ED_THE_DESKTOP = [59, 85, 104];
+
 // What is cut away painted as the desk, with a faint hatch so it reads as
-// "not there", and everything else left clear.
+// "not there", and everything else left clear. On a previewed screen it is
+// painted as that screen's desktop, which is what is seen there.
 function edPaintTheOutside(pen, outside) {
-    var data = pen.createImageData(STAGE_WIDE, STAGE_HIGH), at, x, y;
+    var data = pen.createImageData(STAGE_WIDE, STAGE_HIGH), at, x, y, colour;
+    var gaps = arranging.preview ? ED_THE_DESKTOP : [35, 39, 46], lines = arranging.preview ? ED_THE_DESKTOP : [58, 64, 74];
 
     for (at = 0; at < outside.length; at++) {
         x = at % STAGE_WIDE;
         y = (at - x) / STAGE_WIDE;
 
         if (outside[at] === 1) {
-            data.data[at * 4] = (x + y) % 12 < 2 ? 58 : 35;
-            data.data[at * 4 + 1] = (x + y) % 12 < 2 ? 64 : 39;
-            data.data[at * 4 + 2] = (x + y) % 12 < 2 ? 74 : 46;
+            colour = (x + y) % 12 < 2 ? lines : gaps;
+            data.data[at * 4] = colour[0];
+            data.data[at * 4 + 1] = colour[1];
+            data.data[at * 4 + 2] = colour[2];
             data.data[at * 4 + 3] = 255;
         }
     }
 
     pen.putImageData(data, 0, 0);
+}
+
+// The same painted again, for a preview that begins or ends.
+function edPaintTheOutsideAgain() {
+    if (arranging.outside) {
+        edPaintTheOutside(el("edOutside").getContext("2d"), arranging.outside);
+    }
 }
 
