@@ -164,7 +164,7 @@ public sealed partial class TheToolsInGroups : IDisposable
 
         // How the menu is looked at is in the strip, which never scrolls.
         AssertInOrder(Between(Editor, "function edUndoRedoAndTryIt()", "\n}\n"), "edUndo()", "edRedo()", "edTryIt()");
-        AssertInOrder(Between(Editor, "function edTheStrip()", "\n}\n"), "edTheScreens()", "edHowTheScreensArePlaced()", "edTheSizes()", "edTheGridsTools()", "edTheMessagesTools()", "edUndoRedoAndTryIt()");
+        AssertInOrder(Between(Editor, "function edTheStrip()", "\n}\n"), "edTheScreens()", "edHowTheScreensArePlaced()", "edTheGridsTools()", "edTheMessagesTools()", "edUndoRedoAndTryIt()");
         Assert.Equal(1, Count(Editor, "<h3>While arranging</h3>"));
         Assert.Equal(1, Count(Editor, "<h3>The whole menu</h3>"));
     }

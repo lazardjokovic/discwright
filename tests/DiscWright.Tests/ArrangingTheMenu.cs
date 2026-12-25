@@ -1653,7 +1653,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " edDo(function (d) { edButtonsOf(d).lit = ''; }); said.push(theDesign().buttons.lit);"
                 + " edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1); edStep('buttons.litWidth', 1);"
                 + " said.push(theDesign().buttons.words + ' 3 ' + theDesign().buttons.litWidth);"
-                + " el = function () { return { value: '#abcdef' }; }; edTyped('buttons.words'); said.push(theDesign().buttons.words);"
+                + " el = function () { return { value: '#abcdef', style: {} }; }; edTyped('buttons.words'); said.push(theDesign().buttons.words);"
                 + " return said.join(' | ');"));
     }
 
@@ -2020,8 +2020,10 @@ public sealed class ArrangingTheMenu : IDisposable
     // placed, the grid and the message are with the parts, once.
     [InlineData(1920, 1152, "strip: screens placed grid message; parts:")]
     [InlineData(1560, 852, "strip: screens placed grid message; parts:")]
-    [InlineData(1440, 852, "strip: screens; parts: placed grid message")]
-    [InlineData(1366, 728, "strip: screens; parts: placed grid message")]
+    [InlineData(1440, 852, "strip: screens placed grid message; parts:")]
+    // The sizes are not on it any more, so a laptop has room for the rest.
+    [InlineData(1366, 728, "strip: screens placed grid message; parts:")]
+    [InlineData(1280, 672, "strip: screens; parts: placed grid message")]
     // Wide enough in the screen's pixels and not in the strip's own, which
     // is drawn at 125% here.
     [InlineData(1600, 1400, "strip: screens; parts: placed grid message")]
@@ -2124,6 +2126,67 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 "var held; arranging.preview = " + preview + "; press(560, 150); held = arranging.held ? 'takes hold' : 'does not'; arranging.held = null; arranging.part = '';"
                 + " point(560, 150); edPressedTwice(); return held + ', twice: ' + (arranging.part || 'nothing');"));
+    }
+
+    // xniwo, discwright#98, 25 December 2026: the zoom and Preview on had the
+    // same numbers in the same place.
+    [Fact]
+    public void The_zoom_is_in_the_corner_and_goes_a_size_at_a_time_and_back_to_the_one_that_fits()
+    {
+        Assert.Equal(
+            "150%, no more | to 1.25, no Fit | to 1, no less | to 1.25 | to 1.5 | to 1.25 | no sizes in the strip",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = []; edResize = function (s) { out.push('to ' + s); arranging.size = s; edDrawTheZoom(); }; function can(w) { return things.edZoom.innerHTML.indexOf('return false;\">' + w + '</a>') > 0 && things.edZoom.innerHTML.indexOf('onclick=\"; return false;\">' + w + '</a>') < 0; }"
+                + " function go(w) { var h = things.edZoom.innerHTML, e = h.indexOf('; return false;\">' + w + '</a>'); eval(h.substring(h.lastIndexOf('onclick=\"', e) + 9, e)); }"
+                + " function size() { return /<b>(.*?)<\\/b>/.exec(things.edZoom.innerHTML)[1]; }"
+                + " arranging.sizes = [1, 1.25, 1.5]; arranging.fits = 1.25; arranging.size = 1.5; arranging.desk = theDeskAt(1.5, 1920, 1032); edDrawTools();"
+                + " out.push(size() + (can('+') ? '' : ', no more') + (can('Fit') ? '' : ', no Fit'));"
+                + " go('&#8211;'); out[1] += can('Fit') ? '' : ', no Fit'; go('&#8211;'); out[2] += can('&#8211;') ? '' : ', no less'; go('+'); go('+'); go('Fit');"
+                + " out.push(things.edAlways.innerHTML.indexOf('%') < 0 ? 'no sizes in the strip' : 'STILL IN THE STRIP'); return out.join(' | ');"));
+    }
+
+    [Theory]
+    [InlineData("[1]", "null", "none")]
+    [InlineData("[1, 1.25]", "null", "block")]
+    [InlineData("[1, 1.25]", "{ screen: 1, scaling: 1 }", "none")]
+    public void The_zoom_is_there_with_a_size_to_choose_and_not_over_another_screen(string sizes, string preview, string shown)
+    {
+        Assert.Equal(
+            shown + (shown == "none" ? " and empty" : " and says it"),
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "arranging.sizes = " + sizes + "; arranging.preview = " + preview + "; edDrawTools(); return things.edZoom.style.display + (things.edZoom.innerHTML ? ' and says it' : ' and empty');"));
+    }
+
+    [Theory]
+    // Along the foot of the tools, which end where it begins, drawn as big as
+    // they are; and on a screen with one size they have all of the column.
+    [InlineData(1920, 1032, "890 then 934 to 972")]
+    [InlineData(3840, 2112, "1286 then 1995 to 2052")]
+    [InlineData(1366, 728, "624 then 668 to 668")]
+    public void The_tools_end_where_the_zoom_begins(int roomWide, int roomHigh, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var t, z; screen = { width: " + roomWide + ", availWidth: " + roomWide + ", availHeight: " + roomHigh + " }; edDrawTheHandlesAt = function () {}; theWindowWasMadeAnotherSize = function () { return false; };"
+                + " document.documentElement = {}; edLookWhichSizesFit(); edPlaceTheDesk(arranging.fits); t = things.edTools.style; z = things.edZoom.style;"
+                + " return parseInt(t.height, 10) + ' then ' + parseInt(z.top, 10) + ' to ' + Math.round(parseInt(z.top, 10) + (z.height === 'auto' ? 0 : parseInt(z.height, 10)) * arranging.desk.tools);"));
+    }
+
+    // Another screen keeps the real size, going back leaves it, and what is
+    // seen of the menu is cut to the room so it is not over the words.
+    [Fact]
+    public void A_screen_is_looked_at_as_big_as_it_really_is_when_asked_to_be()
+    {
+        Assert.Equal(
+            "57% whole auto | real scale(1.25) auto, 1856 by 828 seen, the menu at 473px, its button lit | real scale(1.5) rect | real scale(1.5) rect | whole again | whole when opened again",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "var out = []; screen = { width: 1920, height: 1080, availWidth: 1920, availHeight: 1032 }; document.documentElement = { clientWidth: 1896, clientHeight: 972 }; edDrawTheGrid = edDrawTheHandlesAt = function () {}; arranging.desk = theDeskAt(1.5, 1920, 1032);"
+                + " function how() { return (arranging.preview.real ? 'real ' + things.stage.style.msTransform : 'whole') + ' ' + things.stage.style.clip.substring(0, 4); }"
+                + " edPreviewOn(2, 1.25); out.push((/here at (\\d+)%/.exec(said())[1] + '%') + ' ' + how()); pressTheButton('Real size');"
+                + " out.push(how() + ', ' + parseInt(things.edScreen.style.width, 10) + ' by ' + parseInt(things.edScreen.style.height, 10) + ' seen, the menu at ' + things.stage.style.left + (/class=\"edB on\"[^>]*>Real size</.test(things.edAlways.innerHTML) ? ', its button lit' : '')); arranging.desk = theDeskAt(1, 1366, 728); pressTheButton('3840 by 2160'); out.push(how());"
+                + " pressTheButton('150%'); out.push(how()); pressTheButton('Real size'); out.push(arranging.preview.real ? 'STILL REAL' : 'whole again');"
+                + " pressTheButton('Real size'); edPlaceTheDesk = function () {}; edStopThePreview(); edPreviewOn(1, 1); out.push(arranging.preview.real ? 'REAL' : 'whole when opened again'); return out.join(' | ');"));
     }
 
     [Fact]
@@ -5318,6 +5381,7 @@ public sealed class ArrangingTheMenu : IDisposable
             node("stage", null, 10, 20, 760, 480);
             node("edSays", null, 0, 0, 0, 0);
             node("edAlways", null, 0, 0, 0, 0);
+            node("edZoom", null, 0, 0, 0, 0);
             node("edParts", null, 0, 0, 0, 0);
             node("edBehind", null, 0, 0, 0, 0);
             node("edScreen", null, 0, 0, 0, 0);

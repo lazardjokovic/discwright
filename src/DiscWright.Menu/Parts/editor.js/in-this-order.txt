@@ -137,6 +137,9 @@
 # The seven rows drawn for whatever is chosen, and what each changes.
 27d-the-rows-every-part-has-on-the-page.js
 
+# How big the menu is drawn while it is arranged, chosen in the bottom right corner.
+27e-the-zoom-in-the-corner.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 

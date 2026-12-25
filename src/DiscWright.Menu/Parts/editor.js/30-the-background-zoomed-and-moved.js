@@ -84,7 +84,7 @@ function theBackgroundDragged(whole, kept, dx, dy) {
 
 // Ctrl and the wheel: the background zoomed where the pointer is, and chosen.
 // Anything else the wheel does is the page's own, the tools scrolling. The
-// page's own size is Drawn at, in the tools, so Ctrl and the wheel are not
+// page's own size is Zoom, in the corner, so Ctrl and the wheel are not
 // that.
 function edWheel() {
     var e = window.event, at, notches;

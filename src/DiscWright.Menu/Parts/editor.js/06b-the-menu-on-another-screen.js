@@ -44,12 +44,13 @@ var ED_TITLE_BAR_HIGH = 31;
 // howBigTheMenuOpens is what makes a menu bigger there. It opens in the middle of what the taskbar
 // leaves, as putTheWindowInTheMiddle has it. fits is whether the whole menu
 // is on the screen, title bar and all, and showsWide and showsHigh are how
-// much of it is, in the menu's own pixels.
-function theMenuOnAScreen(wide, high, scaling, framed, roomWide, roomHigh) {
+// much of it is, in the menu's own pixels. With real the screen is drawn as
+// big as it is, a pixel for a pixel, whatever room there is.
+function theMenuOnAScreen(wide, high, scaling, framed, roomWide, roomHigh, real) {
     var taskbar = ED_TASKBAR_HIGH * scaling, free = high - taskbar;
     var drawn = howBigTheMenuOpens(wide, free, scaling, STAGE_WIDE, STAGE_HIGH);
     var menuWide = STAGE_WIDE * drawn, menuHigh = STAGE_HIGH * drawn, bar = framed ? ED_TITLE_BAR_HIGH * scaling : 0;
-    var small = Math.min(roomWide / wide, roomHigh / high);
+    var small = real ? 1 : Math.min(roomWide / wide, roomHigh / high);
     var left = Math.max(0, (wide - menuWide) / 2), top = Math.max(0, (free - menuHigh - bar) / 2) + bar;
 
     return {
@@ -70,16 +71,56 @@ function theMenuOnAScreen(wide, high, scaling, framed, roomWide, roomHigh) {
     };
 }
 
+// How much of a screen drawn at its real size is in sight, when it is bigger
+// than the room there is for it: the part about the menu's middle, as far as
+// the screen goes. The menu's own share of it is in the menu's pixels, for
+// what is cut off it, and wholeMenu says whether nothing of it is.
+function whatIsInSight(at, roomWide, roomHigh) {
+    var wide = Math.min(at.wide, Math.floor(roomWide)), high = Math.min(at.high, Math.floor(roomHigh));
+    var left = middleOf(at.menuLeft, at.showsWide * at.size, wide, at.wide), top = middleOf(at.menuTop - at.bar, at.showsHigh * at.size + at.bar, high, at.high);
+    var cut = {
+        left: Math.max(0, Math.round((left - at.menuLeft) / at.size)),
+        top: Math.max(0, Math.round((top - at.menuTop) / at.size)),
+        right: Math.min(at.showsWide, Math.round((left + wide - at.menuLeft) / at.size)),
+        bottom: Math.min(at.showsHigh, Math.round((top + high - at.menuTop) / at.size))
+    };
+
+    function middleOf(from, long, room, all) {
+        return Math.round(Math.max(0, Math.min(all - room, from + long / 2 - room / 2)));
+    }
+
+    return {
+        left: left,
+        top: top,
+        wide: wide,
+        high: high,
+        cut: cut,
+        wholeScreen: wide === at.wide && high === at.high,
+        wholeMenu: cut.left === 0 && cut.top === 0 && cut.right === at.showsWide && cut.bottom === at.showsHigh
+    };
+}
+
+function howItIsDrawnHere(at, sight) {
+    return at.small !== 1
+        ? " Shown here at " + aSizeInWords(at.small) + " of its real size, so that the whole screen is in sight."
+        : sight.wholeScreen ? " This is its real size."
+        : " This is its real size, with " + (sight.wholeMenu ? "only the middle of the screen in sight." : "as much of the menu in sight as there is room for.");
+}
+
 function aScreenInWords(which) {
     return which.wide + " by " + which.high;
 }
 
 // What is said under it: the screen, how big the menu is drawn there and how
 // many of the screen's own pixels it is, when everything else there is drawn
-// bigger than it is, and when it is too big for the screen.
-function whatIsSaidOfAScreen(which, scaling, at) {
+// bigger than it is, and when it is too big for the screen. And how much
+// smaller than that it is drawn here. xniwo, discwright#98, 25 December 2026,
+// measured the menu on the drawn screen and got other numbers than the ones
+// said, which are the real ones.
+function whatIsSaidOfAScreen(which, scaling, at, sight) {
     return "<b>" + aScreenInWords(which) + " at " + aSizeInWords(scaling) + "</b> &nbsp; The menu is drawn at " + aSizeInWords(at.drawn) + " and is "
         + at.pixelsWide + " by " + at.pixelsHigh + " of the screen's pixels."
         + (scaling > at.drawn ? " Other programs are drawn at " + aSizeInWords(scaling) + " there, so it looks small beside them." : "")
-        + (at.fits ? "" : " <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>");
+        + (at.fits ? "" : " <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>")
+        + howItIsDrawnHere(at, sight);
 }

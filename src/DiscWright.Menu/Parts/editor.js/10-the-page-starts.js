@@ -33,6 +33,7 @@ var arranging = {
     messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
     tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
+    fits: 1,           // the size of those that fits the screen best: see edLookWhichSizesFit
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
 };
 
@@ -159,7 +160,11 @@ function startArranging() {
         // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
         + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
         + "#edBehind { position: absolute; z-index: -1; }"
-        + "#edScreen { position: absolute; z-index: -2; display: none; }"
+        + "#edScreen { position: absolute; z-index: -2; display: none; overflow: hidden; outline: 1px solid #8C95A1; }"
+        // The zoom, along the foot of the column on the right.
+        + "#edZoom { position: absolute; left: 0; top: 0; display: none; box-sizing: border-box; padding-top: 1px; background: #262A31; color: #D7DCE2;"
+        + " border-top: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; z-index: 60; }"
+        + "#edZoom b { display: inline-block; width: 44px; margin-right: 4px; text-align: center; color: #FFFFFF; }"
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
         + "#edSays b { color: #FFFFFF; }"
@@ -223,6 +228,10 @@ function startArranging() {
     document.body.appendChild(tools);
 
     tools = document.createElement("div");
+    tools.id = "edZoom";
+    document.body.appendChild(tools);
+
+    tools = document.createElement("div");
     tools.id = "edScreen";
     document.body.appendChild(tools);
 
@@ -249,10 +258,10 @@ function startArranging() {
 
     edWithWhatIsTheWindows(theDesign());
 
-    arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
+    edLookWhichSizesFit();
     kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
     arranging.messageShown = kept.message;
-    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));
+    edPlaceTheDesk(kept.size || arranging.fits);
     window.setInterval(edKeepTheDeskFillingItsWindow, 1000);
     edLookWhetherTheDiscMovedOn();
 
@@ -320,7 +329,7 @@ function edKeepTheDeskFillingItsWindow() {
         return;
     }
 
-    arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
+    edLookWhichSizesFit();
 
     if (arranging.preview) {
         arranging.preview.size = Math.min(arranging.preview.size, arranging.sizes[arranging.sizes.length - 1]);
@@ -343,6 +352,7 @@ function edKeepTheDeskFillingItsWindow() {
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
     var desk = theDeskAt(size, screen.availWidth, screen.availHeight), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
+    var zoom = arranging.sizes.length > 1 ? ED_ZOOM_HIGH * desk.tools : 0;
 
     arranging.size = size;
     arranging.desk = desk;
@@ -354,7 +364,8 @@ function edPlaceTheDesk(size) {
     edPutATool(el("edBehind"), desk.stageLeft, desk.stageTop, desk.stageWide, desk.stageHigh, 1);
     edPutATool(el("edAlways"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);
     edPutATool(el("edParts"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);
-    edPutATool(el("edTools"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);
+    edPutATool(el("edTools"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop - zoom, desk.tools);
+    edPutATool(el("edZoom"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);
     edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);
     el("edParts").style.display = desk.columns === 2 ? "block" : "none";
     edDrawTheHandlesAt(howBigAHandleIsDrawn(size));
