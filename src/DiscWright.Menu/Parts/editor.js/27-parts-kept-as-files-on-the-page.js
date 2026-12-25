@@ -7,6 +7,15 @@
 function edTell(words, bad) {
     arranging.told = words;
     arranging.toldBad = bad === true;
+
+    // A picture that cannot be checked is said while the page still starts,
+    // before there are tools to say it in, and the page stopped there with
+    // nothing arranged: seen on the test machine, 25 December 2026. Kept, it
+    // is said when the tools are first drawn.
+    if (!el("edTools")) {
+        return;
+    }
+
     edDrawTools();
 
     // It is said above the parts. With twenty pictures among them the column
