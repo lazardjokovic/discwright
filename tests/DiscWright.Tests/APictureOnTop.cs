@@ -41,7 +41,7 @@ public sealed class APictureOnTop
     {
         MenuDesign design = new(Pictures: [new DesignPicture("a.png", 10, 20, 30, 40, OnTop: true)]);
 
-        Assert.Equal(MenuDesign.TheNewestFormat, design.TheFormatItNeeds);
+        Assert.Equal(3, design.TheFormatItNeeds);
         Assert.True(Assert.Single(design.Tidied().PicturesOrNone).OnTop);
         Assert.NotEqual(new MenuDesign(Pictures: [new DesignPicture("a.png", 10, 20, 30, 40)]), design);
     }

@@ -1,11 +1,17 @@
 // ------------------------------------------------------------ the pointer
 
+// The pointer in the window's own pixels, for the tools: a slider, a column.
+function edOnTheWindow() {
+    return { x: window.event.clientX, y: window.event.clientY };
+}
+
+// And in the menu's, for everything that is done to the menu.
 function edPoint() {
-    var stage = el("stage").getBoundingClientRect();
+    var at = edOnTheWindow(), stage = el("stage").getBoundingClientRect();
 
     return {
-        x: onTheMenu(window.event.clientX - stage.left, arranging.size),
-        y: onTheMenu(window.event.clientY - stage.top, arranging.size)
+        x: onTheMenu(at.x - stage.left, arranging.size),
+        y: onTheMenu(at.y - stage.top, arranging.size)
     };
 }
 

@@ -14,6 +14,7 @@ function theDesignOf(disc, anywhere) {
         rounded: aNumberWithin(given.rounded, 0, ROUNDED_MOST, 0),
         fade: given.fade === true,
         opensAt: theSizeADesignOpensAt(given.opensAt),
+        scanlines: aNumberWithin(given.scanlines, 0, 100, 0),
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),

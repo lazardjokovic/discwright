@@ -325,6 +325,11 @@ public sealed record DesignPicture(
 /// discwright#98, 25 December 2026: "to be able to zoom in or out to set
 /// their preferred default resolution for their menu". The page's opensAt.
 /// </param>
+/// <param name="Scanlines">
+/// How strong the dark lines across the background, the border and the
+/// pictures are, 0 to 100, none for 0. xniwo, discwright#98, 25 December
+/// 2026: "A slider option for scanline strength". The page's scanlines.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -350,7 +355,8 @@ public sealed record MenuDesign(
     bool Fade = false,
     MenuDesign? OnAGame = null,
     IReadOnlyList<string>? Groups = null,
-    int OpensAt = 0)
+    int OpensAt = 0,
+    int Scanlines = 0)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -386,7 +392,7 @@ public sealed record MenuDesign(
     public const int HeadingLargest = 64;
 
     /// <summary>The newest way of writing a design this app knows.</summary>
-    public const int TheNewestFormat = 3;
+    public const int TheNewestFormat = 4;
 
     /// <summary>
     /// Which way of writing this design needs: 1 when everything in it was
@@ -418,13 +424,17 @@ public sealed record MenuDesign(
     /// word: the games' screens placed apart, the corners cut round, the fade, the buttons' letters, ring
     /// and push, and a picture on top or kept to a screen. Not the install
     /// bar's look, which an older menu has no bar to wear, nor the groups, which draw nothing,
-    /// nor how big it opens, which an older menu takes from the screen. Anything new to a design goes here until the next release,
+    /// nor how big it opens, which an older menu takes from the screen.
+    /// </para>
+    /// <para>
+    /// What came after 2.3.0, which reads 3: the lines across the pictures. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        CameAfter220 ? TheNewestFormat
+        Scanlines > 0 ? TheNewestFormat
+        : CameAfter220 ? 3
         : Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? 2
         : 1;
 
@@ -487,6 +497,7 @@ public sealed record MenuDesign(
         && Rounded == other.Rounded
         && Fade == other.Fade
         && OpensAt == other.OpensAt
+        && Scanlines == other.Scanlines
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -706,7 +717,8 @@ public sealed record MenuDesign(
             Fade,
             OnAGame?.OnlyItsPlaces(),
             TidiedGroups(became),
-            SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0);
+            SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0,
+            Math.Clamp(Scanlines, 0, 100));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -1036,7 +1048,8 @@ public sealed record MenuDesign(
             root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
                 : null,
-            Whole(root, "opensAt", 0));
+            Whole(root, "opensAt", 0),
+            Whole(root, "scanlines", 0));
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1103,6 +1116,11 @@ public sealed record MenuDesign(
         if (OpensAt > 0)
         {
             writing.WriteNumber("opensAt", OpensAt);
+        }
+
+        if (Scanlines > 0)
+        {
+            writing.WriteNumber("scanlines", Scanlines);
         }
 
         if (Panel is not null)

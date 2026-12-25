@@ -64,7 +64,7 @@ function written(value, indent) {
 }
 
 // Which way of writing a design needs: 1 when everything in it was known to
-// 2.1.0, 2 when something came with 2.2.0, and 3 when something came after. A reader takes what it knows and
+// 2.1.0, 2 when something came with 2.2.0, 3 with 2.3.0, and 4 when something came after. A reader takes what it knows and
 // leaves the rest, so 2.1.0 opened a template made here without a word and
 // drew it without its moved bar, with its turned picture upright. It refuses
 // a format above its own by name, so the file only has to say 2, and says it
@@ -75,10 +75,10 @@ function written(value, indent) {
 // turned, flipped, see-through or hanging off the menu's edge. What came
 // after 2.2.0, which reads 2: the games' screens placed on their own, a
 // window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
-// to a screen. Not the install bar's look: an older menu has no bar to wear it.
+// to a screen. After 2.3.0, which reads 3: the lines across the pictures. Not the install bar's look: an older menu has no bar to wear it.
 // Nor the groups: nothing is drawn by them. Nor how big the menu opens, which
 // an older one takes from the screen.
-var THE_NEWEST_FORMAT = 3;
+var THE_NEWEST_FORMAT = 4;
 
 // Whether a design holds something 2.2.0 would drop without a word.
 function aDesignHoldsWhatCameAfter220(says) {
@@ -97,8 +97,13 @@ function aDesignHoldsWhatCameAfter220(says) {
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    if (says && aDesignHoldsWhatCameAfter220(says)) {
+    // The lines across the pictures, which 2.3.0 would leave out.
+    if (says && says.scanlines > 0) {
         return THE_NEWEST_FORMAT;
+    }
+
+    if (says && aDesignHoldsWhatCameAfter220(says)) {
+        return 3;
     }
 
     if (says && (says.line || says.listOfAGame || says.bar)) {
@@ -130,6 +135,7 @@ function theDesignWritten(design) {
     if (tidy.rounded > 0) { kept.rounded = tidy.rounded; }
     if (tidy.fade === true) { kept.fade = true; }
     if (tidy.opensAt > 0) { kept.opensAt = tidy.opensAt; }
+    if (tidy.scanlines > 0) { kept.scanlines = tidy.scanlines; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

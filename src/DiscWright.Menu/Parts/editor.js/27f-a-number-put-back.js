@@ -21,6 +21,7 @@ function edAsItComes(id) {
     // number that is stepped.
     return key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
         : id.indexOf("picture") === 0 ? 100
+        : key === "scanlines" ? 0
         : edWhatHolds({ pictures: [] }, id, false)[key];
 }
 

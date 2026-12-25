@@ -101,8 +101,8 @@ public sealed class TheAppReadsATemplate : IDisposable
     }
 
     [Theory]
-    [InlineData("4")]
-    [InlineData("3.5")]
+    [InlineData("5")]
+    [InlineData("4.5")]
     [InlineData("\"one\"")]
     public void One_written_by_a_newer_DiscWright_is_left_to_it(string format)
     {
@@ -113,6 +113,7 @@ public sealed class TheAppReadsATemplate : IDisposable
     [InlineData("1")]
     [InlineData("2")]
     [InlineData("3")]
+    [InlineData("4")]
     public void One_written_the_way_this_DiscWright_writes_is_read(string format)
     {
         // 2 is what a template says when it holds something 2.1.0 did not
@@ -120,7 +121,7 @@ public sealed class TheAppReadsATemplate : IDisposable
         MenuDesign read = Read("{\"format\": " + format + ", \"kind\": \"template\", \"bar\": {\"left\": 700, \"top\": 96, \"height\": 300}}");
 
         Assert.Equal(700, read.Bar?.Left);
-        Assert.Equal(3, ATemplateFile.Format);
+        Assert.Equal(4, ATemplateFile.Format);
     }
 
     /// <summary>The names the page's own tests try against a part (APartOfAMenuAsAFile), and a few more.</summary>

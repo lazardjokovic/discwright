@@ -143,6 +143,9 @@
 # The Reset at the end of every row with a minus and a plus: the number as it comes.
 27f-a-number-put-back.js
 
+# How strong the lines across the pictures are: a slider, and the row it is in.
+27g-the-lines-and-their-slider.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 

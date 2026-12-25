@@ -223,6 +223,7 @@ function wearTheDesign() {
     placeTheCornerButtons();
     placeTheWindowsButtons();
     theBarIsThere();
+    drawTheLines();
 
     // And the lists fitted again to a panel that may be another size. Not
     // before a screen is showing, which the first call is.

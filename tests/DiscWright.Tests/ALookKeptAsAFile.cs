@@ -138,8 +138,8 @@ public sealed class ALookKeptAsAFile
     [Fact]
     public void One_written_by_a_newer_DiscWright_is_left_to_it()
     {
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 4, "kind": "look"}""").Headline);
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 3.5, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 5, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 4.5, "kind": "look"}""").Headline);
     }
 
     // ------------------------------------------- a look says when it is newer
@@ -152,6 +152,7 @@ public sealed class ALookKeptAsAFile
         { "none", 1 },
         { "a panel", 1 },
         { "how big it opens", 1 },
+        { "lines across the pictures", 4 },
         { "a picture", 1 },
         { "a picture at the menu's very edge", 1 },
         { "the list's bar", 2 },
@@ -201,6 +202,7 @@ public sealed class ALookKeptAsAFile
         "round corners" => new MenuDesign(Rounded: 12),
         "the fade" => new MenuDesign(Fade: true),
         "how big it opens" => new MenuDesign(OpensAt: 200),
+        "lines across the pictures" => new MenuDesign(Scanlines: 30),
         "the install bar" => new MenuDesign(Progress: new DesignProgress()),
         "the buttons as they come" => new MenuDesign(Buttons: new DesignButtons()),
         "the buttons' letters" => new MenuDesign(Buttons: new DesignButtons(Words: "#FFB000")),
@@ -257,7 +259,7 @@ public sealed class ALookKeptAsAFile
         Assert.Equal(design.Line, back.Design?.Line);
         Assert.Equal(design.ListOfAGame, back.Design?.ListOfAGame);
         Assert.Equal(design.Bar, back.Design?.Bar);
-        Assert.Equal(3, ALookFile.Format);
+        Assert.Equal(4, ALookFile.Format);
     }
 
     public static TheoryData<string> NamesThatGoSomewhere =>

@@ -209,6 +209,7 @@ function edStep(ids, by) {
         // picture nobody made see-through from all of it.
         if (key === "size" && !its) { its = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true); }
         if (key === "opacity" && its === undefined) { its = 100; }
+        if (key === "scanlines" && !its) { its = 0; }
 
         edSetEach(design, ids, Number(its) + by);
         DISC.design = theDesignOf(DISC, true);
