@@ -24,11 +24,8 @@ MainWindow.xaml: APatchWithNothingToPatch
 MainWindow.xaml: AboutTheDiscInTheDrive
 MainWindow.xaml: AboutTheImage
 MainWindow.xaml: AddAGame
-MainWindow.xaml: AddAManual
-MainWindow.xaml: AddExtras
 MainWindow.xaml: Appearance
 MainWindow.xaml: ArrangeTheMenu
-MainWindow.xaml: AttachAnAddOn
 MainWindow.xaml: BurnIt
 MainWindow.xaml: CheckForANewVersion
 MainWindow.xaml: Checksums
@@ -76,7 +73,6 @@ MainWindow.xaml: TakeOffThisRow
 MainWindow.xaml: TakeOffWhatIsLeftOff
 MainWindow.xaml: TheBlanks
 MainWindow.xaml: TheBlanksHeading
-MainWindow.xaml: ThePickedGame
 MainWindow.xaml: TheWayOut
 MainWindow.xaml: TheWindow
 MainWindow.xaml: TheWorry
@@ -124,6 +120,10 @@ PickOne.xaml: Headline
 PickOne.xaml: NoneOfThem
 PickOne.xaml: PickOne
 PickOne.xaml: TakeThatOne
+ThePickedGamesOwn.xaml: AddAManual
+ThePickedGamesOwn.xaml: AddExtras
+ThePickedGamesOwn.xaml: AttachAnAddOn
+ThePickedGamesOwn.xaml: ThePickedGame
 WhatElseGoesOnIt.xaml: AnInstalledFont
 WhatElseGoesOnIt.xaml: AnyBackgroundColour
 WhatElseGoesOnIt.xaml: AnyInk

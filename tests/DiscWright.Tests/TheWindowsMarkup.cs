@@ -572,6 +572,7 @@ public class TheWindowsMarkup
     [InlineData("MainWindow.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
+    [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]
@@ -1873,17 +1874,21 @@ public class TheWindowsMarkup
         Assert.Equal("{Binding What}", (string?)plain.Attribute("Text"));
         Assert.Equal("{Binding CanBeEither, Converter={StaticResource WhenNot}}", (string?)plain.Attribute("Visibility"));
 
-        XElement manual = Assert.Single(window.Descendants(Xaml + "Button"), each => IdOf(each) == "AddAManual");
-        XElement extras = Assert.Single(window.Descendants(Xaml + "Button"), each => IdOf(each) == "AddExtras");
+        // Under the list on a control of its own, which the window shows once.
+        XElement links = Markup("ThePickedGamesOwn.xaml");
+        Assert.Single(window.Descendants(XNamespace.Get("clr-namespace:DiscWright.App") + "ThePickedGamesOwn"));
+
+        XElement manual = Assert.Single(links.Descendants(Xaml + "Button"), each => IdOf(each) == "AddAManual");
+        XElement extras = Assert.Single(links.Descendants(Xaml + "Button"), each => IdOf(each) == "AddExtras");
         XElement line = manual.Parent!;
         Assert.Same(line, extras.Parent);
         Assert.Equal("{Binding ThePickedGame, Converter={StaticResource WhenAnything}}", (string?)line.Attribute("Visibility"));
         Assert.Contains(line.Elements(Xaml + "TextBlock"), each => IdOf(each) == "ThePickedGame");
         Assert.All([manual, extras], link => Assert.Equal("{Binding NothingIsRunning}", (string?)link.Attribute("IsEnabled")));
 
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
-        Assert.Contains("_screen.Attaching.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);", code, StringComparison.Ordinal);
-        Assert.Contains("_screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);", code, StringComparison.Ordinal);
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "ThePickedGamesOwn.xaml.cs"));
+        Assert.Contains("screen.Attaching.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);", code, StringComparison.Ordinal);
+        Assert.Contains("screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);", code, StringComparison.Ordinal);
 
         // One folder at a time: Windows' folder picker refuses several with
         // "The folder name is not valid" and adds nothing, found on the VM on
@@ -1892,7 +1897,10 @@ public class TheWindowsMarkup
         extrasPicker = extrasPicker[..extrasPicker.IndexOf("\n    }", StringComparison.Ordinal)];
         Assert.DoesNotContain("Multiselect", extrasPicker, StringComparison.Ordinal);
         Assert.Contains("one folder at a time", extrasPicker, StringComparison.Ordinal);
-        Assert.Contains("_screen.Attaching.SwapWhatItIs(row);", code, StringComparison.Ordinal);
+        Assert.Contains(
+            "_screen.Attaching.SwapWhatItIs(row);",
+            File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs")),
+            StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1901,7 +1909,7 @@ public class TheWindowsMarkup
         // Reported against 2.0.4: an add-on kept apart from its game had no
         // way under the game's Install button, and the question about an
         // add-on with no game said to attach it when nothing attached.
-        XElement window = Window();
+        XElement window = Markup("ThePickedGamesOwn.xaml");
         XElement attach = Assert.Single(window.Descendants(Xaml + "Button"), each => IdOf(each) == "AttachAnAddOn");
         XElement manual = Assert.Single(window.Descendants(Xaml + "Button"), each => IdOf(each) == "AddAManual");
 
@@ -1913,7 +1921,7 @@ public class TheWindowsMarkup
         Assert.Equal("AttachAnAddOnToThePickedGame", (string?)attach.Attribute("Click"));
         Assert.False(string.IsNullOrWhiteSpace((string?)attach.Attribute("ToolTip")));
 
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "ThePickedGamesOwn.xaml.cs"));
 
         string picker = code[code.IndexOf("private void AttachAnAddOnToThePickedGame", StringComparison.Ordinal)..];
         picker = picker[..picker.IndexOf("\n    }", StringComparison.Ordinal)];
@@ -1921,8 +1929,8 @@ public class TheWindowsMarkup
         // Several at once, because a game's DLC is seldom one file, and
         // only what was picked is handed on.
         Assert.Contains("Multiselect = true", picker, StringComparison.Ordinal);
-        Assert.Contains("_screen.Attaching.AttachToThePickedGame(asking.FileNames);", picker, StringComparison.Ordinal);
-        Assert.Contains("asking.ShowDialog(this) == true", picker, StringComparison.Ordinal);
+        Assert.Contains("screen.Attaching.AttachToThePickedGame(asking.FileNames);", picker, StringComparison.Ordinal);
+        Assert.Contains("asking.ShowDialog(Window.GetWindow(this)) == true", picker, StringComparison.Ordinal);
 
         // The question that turns an add-on away sends somebody to this
         // link by the words that are on it.

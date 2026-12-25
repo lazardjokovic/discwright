@@ -1405,7 +1405,7 @@ public class TheOrderOfTheGames
         // And the line under them is one line: nothing in it wraps, the
         // name gives way, and what is left on it is the three links.
         System.Xml.Linq.XElement name = Assert.Single(
-            window.Descendants(xaml + "TextBlock"),
+            System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", "ThePickedGamesOwn.xaml")).Descendants(xaml + "TextBlock"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "ThePickedGame");
 
         Assert.Equal(xaml + "StackPanel", name.Parent!.Name);

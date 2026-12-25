@@ -49,7 +49,7 @@ public class TheWindowStaysJoinedUp
     /// <remarks>
     /// And the controls the main window places, which read its context.
     /// </remarks>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "WhatElseGoesOnIt.xaml"];
+    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "ThePickedGamesOwn.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -95,7 +95,7 @@ public class TheWindowStaysJoinedUp
         Assert.Equal(written, followed);
 
         // A control is small on purpose, and its floor is what it has.
-        int floor = window == "NotWhereItWasLeft.xaml" ? 1 : 50;
+        int floor = window is "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" ? 1 : 50;
         Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
     }
 

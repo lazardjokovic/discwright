@@ -753,66 +753,6 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>A manual of the picked game's own, from anywhere on the machine.</summary>
-    private void AddAManualToThePickedGame(object sender, RoutedEventArgs e)
-    {
-        Microsoft.Win32.OpenFileDialog asking = new()
-        {
-            Title = "The manual of " + _screen.ThePickedGame,
-            Filter = AManual.ForThePicker,
-            Multiselect = true
-        };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            _screen.Attaching.AddTheGamesOwn(asking.FileNames, GameExtraKind.Manual);
-        }
-    }
-
-    /// <summary>
-    /// Add-ons of the picked game, from anywhere on the machine: the
-    /// installers, each of which brings the parts beside it.
-    /// </summary>
-    private void AttachAnAddOnToThePickedGame(object sender, RoutedEventArgs e)
-    {
-        Microsoft.Win32.OpenFileDialog asking = new()
-        {
-            Title = "An add-on of " + _screen.ThePickedGame + ": a DLC, a patch, a mod",
-            Filter = "Something that installs|*.exe|Anything|*.*",
-            Multiselect = true
-        };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            _screen.Attaching.AttachToThePickedGame(asking.FileNames);
-        }
-    }
-
-    /// <summary>
-    /// Extras of the picked game's own: a folder, going on whole, the way an
-    /// artbook or a folder of maps is kept.
-    /// </summary>
-    /// <remarks>
-    /// One folder at a time, and the link pressed again for the next. It
-    /// offered several at once until the by-hand pass on 2026-11-14 found
-    /// Windows' folder picker refusing exactly that: two folders picked and
-    /// Select Folder answered "The folder name is not valid" and added
-    /// nothing, whatever the names were and however Select Folder was
-    /// pressed. Somebody would have met that with their own artbook.
-    /// </remarks>
-    private void AddExtrasToThePickedGame(object sender, RoutedEventArgs e)
-    {
-        Microsoft.Win32.OpenFolderDialog asking = new()
-        {
-            Title = "An extra of " + _screen.ThePickedGame + ", one folder at a time"
-        };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            _screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);
-        }
-    }
-
     /// <summary>
     /// Erases a disc and nothing else.
     /// </summary>
