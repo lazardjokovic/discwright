@@ -57,6 +57,8 @@ public static class WriteSpeeds
     /// <para>
     /// Sixteen for a CD and eight for everything else, which are v1's figures,
     /// arrived at by burning discs rather than by reading a specification.
+    /// Four for a disc with two layers: it is the fussiest kind there is, and
+    /// the drives that fail on one fail at the top of what they offer.
     /// </para>
     /// </remarks>
     public static int? Choose(IReadOnlyList<int> offered, int mediaType)
@@ -66,7 +68,9 @@ public static class WriteSpeeds
             return null;
         }
 
-        double cap = OpticalMedia.FamilyOf(mediaType) == MediaFamily.Cd ? 16 : 8;
+        double cap = OpticalMedia.FamilyOf(mediaType) == MediaFamily.Cd ? 16
+            : OpticalMedia.HasTwoLayers(mediaType) ? 4
+            : 8;
 
         int[] slowEnough =
         [
@@ -78,4 +82,13 @@ public static class WriteSpeeds
         // every speed is fast would be a strange way to protect somebody.
         return slowEnough.Length > 0 ? slowEnough[0] : offered.Min();
     }
+
+    /// <summary>
+    /// The speed to write at, and then every slower one the drive offered, for
+    /// a drive that refuses the first.
+    /// </summary>
+    public static IReadOnlyList<int> ToTry(IReadOnlyList<int> offered, int mediaType) =>
+        Choose(offered, mediaType) is int chosen
+            ? [.. offered.Where(each => each <= chosen).Distinct().OrderByDescending(each => each)]
+            : [];
 }

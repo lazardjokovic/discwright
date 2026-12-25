@@ -29,6 +29,13 @@ internal static class TheNumbers
     /// </para>
     /// </remarks>
     internal const int NothingInTheDrive = unchecked((int)0xC0AA0202);
+
+    /// <summary>
+    /// "The media's speed is incompatible with the device":
+    /// E_IMAPI_RECORDER_MEDIA_SPEED_MISMATCH, from Microsoft's own list of
+    /// IMAPI's answers. Not seen on a drive here.
+    /// </summary>
+    internal const int TheSpeedIsRefused = unchecked((int)0xC0AA020F);
 }
 
 /// <summary>

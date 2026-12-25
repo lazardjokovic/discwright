@@ -82,7 +82,7 @@ public partial class App : Application
             disk, new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(), WhatThisBuildIs(),
             fonts: new WindowsFonts());
 
-        WindowsBurner burner = new();
+        WindowsBurner burner = new(log);
 
         // Closing is the window's thread's business, so it is queued there
         // rather than done from wherever the download finished.

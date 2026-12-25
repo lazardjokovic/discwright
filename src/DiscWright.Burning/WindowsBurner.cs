@@ -20,14 +20,22 @@ namespace DiscWright.Burning;
 /// the disc goes.
 /// </para>
 /// </remarks>
-public sealed class WindowsBurner : IBurnDiscs, IEraseDiscs, IWorkTheTray
+public sealed class WindowsBurner(IKeepALog? log = null) : IBurnDiscs, IEraseDiscs, IWorkTheTray
 {
+    private readonly IKeepALog _log = log ?? new NothingIsLogged();
+
     public async Task<Outcome<BurnedDisc>> Burn(
         string imagePath,
         Recorder onto,
         IProgress<BurnProgress>? progress,
         CancellationToken ct) =>
-        await Task.Run(() => Write(imagePath, onto, progress, ct), ct);
+        await Task.Run(
+            () => OneSpeedAfterAnother.Burn(
+                onto,
+                speed => Write(imagePath, onto, speed, progress, ct),
+                () => IsStillBlank(onto),
+                _log),
+            ct);
 
     /// <summary>
     /// Erases a rewritable disc, taking everything on it.
@@ -40,15 +48,23 @@ public sealed class WindowsBurner : IBurnDiscs, IEraseDiscs, IWorkTheTray
     public Task<Outcome<string>> BlankIt(Recorder disc, IProgress<EraseProgress>? progress, CancellationToken ct) =>
         Task.Run(() => DoTheErase(disc, progress), ct);
 
-    private static Outcome<BurnedDisc> Write(
+    /// <summary>
+    /// Whether the drive says nothing has been written to the disc in it, asked
+    /// afresh. A drive that will not say is taken to mean no.
+    /// </summary>
+    private bool IsStillBlank(Recorder onto) =>
+        new WindowsRecorders(_log).All().Any(each => each.Id == onto.Id && each.Blank);
+
+    private OneSpeedAfterAnother.Attempt Write(
         string imagePath,
         Recorder onto,
+        int? speed,
         IProgress<BurnProgress>? progress,
         CancellationToken ct)
     {
         if (!System.IO.File.Exists(imagePath))
         {
-            return Refusals.ThereIsNothingToPutOnADisc();
+            return new(Refusals.ThereIsNothingToPutOnADisc());
         }
 
         object? recorder = null;
@@ -73,16 +89,17 @@ public sealed class WindowsBurner : IBurnDiscs, IEraseDiscs, IWorkTheTray
             // exactly the audience for a game on a disc.
             writer.ForceMediaToBeClosed = true;
 
-            if (WriteSpeeds.Choose(onto.Speeds, onto.MediaType) is int sectors)
+            if (speed is int sectors)
             {
                 try
                 {
                     writer.SetWriteSpeed(sectors, false);
                 }
-                catch (COMException)
+                catch (COMException wrong)
                 {
                     // The drive would not take it, so its own choice stands.
                     // Not worth stopping a burn over.
+                    _log.Write($"The drive would not be told a speed (0x{wrong.HResult:X8}), so it uses its own.");
                 }
             }
 
@@ -112,11 +129,16 @@ public sealed class WindowsBurner : IBurnDiscs, IEraseDiscs, IWorkTheTray
             {
             }
 
-            return new BurnedDisc(onto.Drive, (int)clock.Elapsed.TotalSeconds, reports, listening.Attached);
+            return new(new BurnedDisc(onto.Drive, (int)clock.Elapsed.TotalSeconds, reports, listening.Attached));
         }
         catch (COMException wrong)
         {
-            return Refusals.TheDriveCouldNotWriteIt(onto.Drive, FirstLineOf(wrong.Message));
+            _log.Write($"The write stopped after {(int)clock.Elapsed.TotalSeconds} seconds: "
+                + $"{FirstLineOf(wrong.Message)} (0x{wrong.HResult:X8}).");
+
+            return new(
+                Refusals.TheDriveCouldNotWriteIt(onto.Drive, FirstLineOf(wrong.Message)),
+                wrong.HResult == TheNumbers.TheSpeedIsRefused);
         }
         catch (InvalidComObjectException wrong)
         {
@@ -124,7 +146,7 @@ public sealed class WindowsBurner : IBurnDiscs, IEraseDiscs, IWorkTheTray
             // past the catch above and out to the window as raw exception
             // text. A burn is longer and has more objects in flight, so if it
             // can happen at all it can happen here.
-            return Refusals.WindowsLetGoOfTheDrive(onto.Drive, FirstLineOf(wrong.Message));
+            return new(Refusals.WindowsLetGoOfTheDrive(onto.Drive, FirstLineOf(wrong.Message)));
         }
         finally
         {
