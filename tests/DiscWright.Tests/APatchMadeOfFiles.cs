@@ -559,6 +559,82 @@ public sealed class APatchMadeOfFiles : IDisposable
         Assert.Equal("the game 1.1", TheInstalled("game.exe"));
     }
 
+    // Reading a file keeps it from being moved, as whatever is looking at one
+    // does. tries counts how often each was asked to make way.
+    private const string AHeldFile =
+        "var files = new ActiveXObject('Scripting.FileSystemObject'), tries = {}, held = {}, aside = setTheOldOneAside;\n"
+        + "function hold(path) { held[path] = files.OpenTextFile(path, 1); }\n"
+        + "function letGo(path) { held[path].Close(); held[path] = null; }\n"
+        + "function named(path) { return path.substring(path.lastIndexOf(BACKSLASH) + 1); }\n"
+        + "setTheOldOneAside = function (f, path) { tries[named(path)] = (tries[named(path)] || 0) + 1; asked(path); return aside(f, path); };\n"
+        + "function asked(path) { }\n";
+
+    [Fact]
+    public async Task A_file_held_for_a_moment_is_waited_for()
+    {
+        // The second patch moves a file the first wrote a moment ago, and
+        // something may still be looking at it.
+        string disc = await ADiscWithTwoPatches();
+
+        string[] went = OnThePage(
+            disc,
+            AHeldFile + "showGame(0); install();\n"
+            + "asked = function (path) { if (named(path) !== 'game.exe') { return; } if (tries['game.exe'] === 2) { hold(path); } if (tries['game.exe'] === 6) { letGo(path); } };\n"
+            + "var settle = settleTheOldOne, settled = 0; settleTheOldOne = function (f, path, arrived) { settled++; return settle(f, path, arrived); };\n"
+            + "runTheAddOn(0); patched(); out.push(now() + ' | asked ' + tries['game.exe'] + ' times, settled ' + settled);\n");
+
+        // And each of the four files is seen to once and not waited for again.
+        Assert.Equal(["Play | no bar | " + Loose + " is updated to 1.2. | asked 6 times, settled 4"], went);
+        Assert.Equal("the game 1.2", TheInstalled("game.exe"));
+    }
+
+    [Fact]
+    public async Task However_many_are_held_the_waiting_is_over_after_a_while()
+    {
+        string disc = await ADiscWith(APatch("Patch 1.1", ("game.exe", "the game 1.1"), (@"data\level.pak", "level 1.1"), (@"data\new.pak", "new in 1.1")));
+
+        string[] went = OnThePage(
+            disc,
+            AHeldFile + "showGame(0); install();\n"
+            + "hold(whereTheGameIs('" + Loose + "').dir + BACKSLASH + 'game.exe'); hold(whereTheGameIs('" + Loose + "').dir + BACKSLASH + 'data' + BACKSLASH + 'level.pak');\n"
+            + "runTheAddOn(0); patched(); out.push(now()); out.push((tries['game.exe'] + tries['level.pak']) + ' and ' + tries['new.pak'] + ', one of them ' + Math.min(tries['game.exe'], tries['level.pak']));\n");
+
+        // Twenty times more than it takes, over the whole patch and not for
+        // each, or a game with a hundred files held would take minutes to
+        // say so. What is not held goes on all the same.
+        Assert.Equal(
+            [
+                "Play | no bar | " + Loose + " is not updated all the way, so it may not start. 2 files of Patch 1.1 would not copy. Press Update to 1.1 again.",
+                "22 and 1, one of them 1",
+            ],
+            went);
+        Assert.Equal("the game 1.0", TheInstalled("game.exe"));
+        Assert.Equal("new in 1.1", TheInstalled(@"data\new.pak"));
+    }
+
+    [Theory]
+    [InlineData(false, " is updated to 1.1.", "the game 1.1")]
+    [InlineData(true, " is not updated all the way, so it may not start. 1 file of Patch 1.1 would not copy. Press Update to 1.1 again.", "the game 1.0")]
+    public async Task An_old_one_held_when_it_should_go_or_come_back_does_so_at_the_end(bool theNewOneFails, string says, string holds)
+    {
+        // Left as it was, one that would not go is a file too many in the
+        // game's folder, and one that would not come back is a game with
+        // nothing to start it.
+        string disc = await ADiscWith(APatch("Patch 1.1", ("game.exe", "the game 1.1"), (@"data\level.pak", "level 1.1")));
+
+        string[] went = OnThePage(
+            disc,
+            AHeldFile + "showGame(0); install();\n"
+            + "var settle = settleTheOldOne, command = setCopyCommand, settled = [];\n"
+            + (theNewOneFails ? "setCopyCommand = function (from, to, what) { return what === 'game.exe' ? 'cmd /c exit 8' : command(from, to, what); };\n" : string.Empty)
+            + "settleTheOldOne = function (f, path, arrived) { var old = theOldOneOf(path), first = named(path) === 'game.exe' && settled.length === 0; settled.push(named(path)); if (first) { hold(old); } else if (held[old]) { if (settled.length > 4) { letGo(old); } } return settle(f, path, arrived); };\n"
+            + "runTheAddOn(0); patched(); out.push(now()); out.push(settled.slice(0, 3).join(' '));\n");
+
+        Assert.Equal(["Play | no bar | " + Loose + says, "game.exe level.pak game.exe"], went);
+        Assert.Equal(holds, TheInstalled("game.exe"));
+        Assert.Equal("level 1.1", TheInstalled(@"data\level.pak"));
+    }
+
     [Fact]
     public async Task The_disc_taken_out_part_way_is_said_to_be_out()
     {
@@ -697,13 +773,14 @@ public sealed class APatchMadeOfFiles : IDisposable
             + "swapUntil(function () { return patching.name !== '' && !patching.running; });\n"
             + "out.push(lineIs() + ' | swapped discs: ' + (swaps.length > 0) + ' | alerts ' + alerts.length);\n");
 
-        Assert.Equal(
-            [
-                "Play | Update to 1.2",
-                "asks where to fetch them",
-                Loose + " is updated to 1.2. | swapped discs: true | alerts 0",
-            ],
-            went);
+        string all = string.Join("\n", went);
+
+        // Said whole: two that differ are cut short, and on 25 December 2026
+        // that hid why it had failed on another machine.
+        if (all != "Play | Update to 1.2\nasks where to fetch them\n" + Loose + " is updated to 1.2. | swapped discs: true | alerts 0")
+        {
+            Assert.Fail(all);
+        }
         Assert.Equal("the game 1.2", TheInstalled("game.exe"));
         Assert.Equal(Of('p', 14 * MB), File.ReadAllBytes(Path.Combine(WhereItWent, "data.big")));
         Assert.Equal(15 * MB, new FileInfo(Path.Combine(WhereItWent, "data", "big.pak")).Length);

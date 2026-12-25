@@ -2355,7 +2355,9 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         // waits for robocopy.
         //
         // It gives up two ways and says which. A page that never settles is a
-        // failure after a minute rather than a test that never ends: with a
+        // failure after three minutes rather than a test that never ends, and
+        // three because a set of discs copied on a machine busy with the rest
+        // of the suite has taken more than one: with a
         // fault planted in the scan, the page would ask for disc 1 again for
         // ever. A page that runs out of work before getting there is a
         // failure too, which it did not used to be.
@@ -2371,7 +2373,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         // a pump is running except the timers it runs, so an empty queue
         // means the condition can no longer come true, and saying so is free.
         + "function pump(until) {\n"
-        + "    var deadline = (new Date()).getTime() + 60 * 1000;\n"
+        + "    var deadline = (new Date()).getTime() + 3 * 60 * 1000;\n"
         + "    while (!until()) {\n"
         + "        if ((new Date()).getTime() > deadline) { throw new Error('the page never settled: ' + out.join(' | ') + ' | alerts=' + alerts.join(' / ')); }\n"
         + "        if (!window.timers.length) { throw new Error('the page stopped with nothing left to run, before what this was waiting for happened: ' + out.join(' | ') + ' | alerts=' + alerts.join(' / ')); }\n"
@@ -2391,7 +2393,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         // confusion this pair of functions now avoids. One of those tests
         // records closed as a result, and it is false.
         + "function drain() {\n"
-        + "    var deadline = (new Date()).getTime() + 60 * 1000;\n"
+        + "    var deadline = (new Date()).getTime() + 3 * 60 * 1000;\n"
         + "    while (window.timers.length) {\n"
         + "        if ((new Date()).getTime() > deadline) { throw new Error('the page never ran out of work: ' + out.join(' | ') + ' | alerts=' + alerts.join(' / ')); }\n"
         + "        WScript.Sleep(10);\n"
