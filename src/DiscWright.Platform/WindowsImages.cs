@@ -102,7 +102,7 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             return true;
         }
         catch (Exception refused) when (
-            GdiCouldNotRead(refused) || refused is IOException or UnauthorizedAccessException or ExternalException or ArgumentException)
+            MovingPictures.IsDamage(refused) || refused is IOException or UnauthorizedAccessException)
         {
             // Whatever was begun is not left behind as half a picture.
             try

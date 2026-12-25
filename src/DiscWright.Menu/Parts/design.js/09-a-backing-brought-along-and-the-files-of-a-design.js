@@ -203,6 +203,12 @@ function theWindowTakesTheBordersShape(design, look) {
 // the menu's own pixels. MenuDesign.RoundedMost.
 var ROUNDED_MOST = 40;
 
+// The most pictures one menu holds, which is more than a menu this size has
+// room for: a list with no end is a page that never finishes loading from a
+// CD. MenuDesign.MostPictures. And what is said to somebody adding one more.
+var MOST_PICTURES = 20;
+var NO_MORE_PICTURES = "This menu has twenty pictures already, which is as many as one holds.";
+
 // Whether the window's corners are cut round: a menu with no frame, whose
 // design asked, and which is not cut to its border's outline instead, which
 // gives it its corners. xniwo, discwright#98, 20 December 2026: "Rounded

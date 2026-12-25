@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text;
 
+using DiscWright.Core;
 using DiscWright.Platform;
 
 using Xunit;
@@ -817,6 +818,62 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             + " | asked again: true | placed: 0",
             said);
     }
+
+    // The other way the editor "would add no more pictures until it was
+    // started again". The twenty first went on the list of parts, was left
+    // off the menu and off the disc, and nothing was said.
+    [Theory]
+    [InlineData(19, "asked for a file, placed 20, told ")]
+    [InlineData(20, "asked for nothing, placed 20, told This menu has twenty pictures already, which is as many as one holds. Take one off to add another.")]
+    public void The_twenty_first_picture_is_refused_in_words_before_a_file_is_chosen(int already, string expected)
+    {
+        File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
+        string logo = APicture("logo.png");
+
+        string said = Ask(
+            HoldingSoMany(already, logo)
+                + "var chose = 'nothing'; edAskForAPicture = function () { chose = 'a file'; return " + Js(logo) + "; };\n"
+                + "edAddPicture(); due(); if (chose !== 'nothing') { copyReady(" + Js(logo) + ", pictureChecks.asked); due(); images[0].onload(); }\n",
+            "'asked for ' + chose + ', placed ' + DISC.design.pictures.length + ', told ' + told.join(' | ')",
+            "standin.js");
+
+        Assert.Equal(expected.Trim(), said);
+    }
+
+    [Fact]
+    public void One_more_added_while_a_picture_was_being_checked_does_not_make_twenty_one()
+    {
+        File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
+        string logo = APicture("logo.png");
+
+        string said = Ask(
+            HoldingSoMany(19, logo)
+                + "edAskForAPicture = function () { return " + Js(logo) + "; };\n"
+                + "edAddPicture(); due(); copyReady(" + Js(logo) + ", pictureChecks.asked); due();\n"
+                + "DISC.design.pictures.push({ file: " + Js(logo) + ", left: 1, top: 2, width: 30, height: 40 });\n"
+                + "images[0].onload();\n",
+            "DISC.design.pictures.length + ' ' + told.join(' | ')",
+            "standin.js");
+
+        Assert.Equal("20 This menu has twenty pictures already, which is as many as one holds. Take one off to add another.", said);
+    }
+
+    [Fact]
+    public void The_page_and_the_app_agree_on_how_many_pictures_a_menu_holds()
+    {
+        string said = Ask(
+            "var many = [], at; for (at = 0; at < 25; at++) { many.push({ file: 'a.png', left: at, top: 2, width: 30, height: 40 }); }\n",
+            "MOST_PICTURES + ' ' + theDesignOf({ design: { pictures: many } }, true).pictures.length");
+
+        Assert.Equal(MenuDesign.MostPictures + " " + MenuDesign.MostPictures, said);
+    }
+
+    private static string HoldingSoMany(int already, string file) =>
+        "DISC.design = { pictures: [] };\n"
+            + "for (var each = 0; each < " + already + "; each++) { DISC.design.pictures.push({ file: " + Js(file) + ", left: each, top: 2, width: 30, height: 40 }); }\n"
+            + "edChange = function (then) { then(DISC.design); }; edChoose = function () {};\n"
+            + "var later = []; window.setTimeout = function (then) { later.push(then); return 1; };\n"
+            + "function due() { var now = later, at; later = []; for (at = 0; at < now.length; at++) { now[at](); } }\n";
 
     [Theory]
     [InlineData("edChooseBorder()", "border")]

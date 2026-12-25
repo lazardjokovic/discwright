@@ -470,11 +470,11 @@ function aDesignWithAPart(design, said, folder) {
 
     // A picture is added to the ones there are, never in place of them.
     if (kind === "picture") {
-        if (clean.pictures.length > 0 && now.pictures.length >= 20) {
-            return { refused: "This menu has twenty pictures already, which is as many as one holds." };
+        if (clean.pictures.length > 0 && now.pictures.length >= MOST_PICTURES) {
+            return { refused: NO_MORE_PICTURES };
         }
 
-        for (at = 0; at < clean.pictures.length && now.pictures.length < 20; at++) {
+        for (at = 0; at < clean.pictures.length && now.pictures.length < MOST_PICTURES; at++) {
             now.pictures.push(clean.pictures[at]);
             took = true;
         }

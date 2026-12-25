@@ -2049,6 +2049,23 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " var t = theTools(); function early(w) { var at = t.indexOf(w), first = t.indexOf('edGroup'); return at >= 0 && at < first; } return early('Kept as a file.') + ' ' + early('It could not be saved.');"));
     }
 
+    // Said above the parts, and Add a picture is below them: with twenty
+    // pictures on the list the column is scrolled past what was said. The
+    // column it is not said in stays where it was, and so does this one when
+    // there is nothing wrong.
+    [Theory]
+    [InlineData(1920, 1152, "parts 300, tools 200 | parts 0, tools 200")]
+    [InlineData(1366, 728, "parts 300, tools 200 | parts 300, tools 0")]
+    public void What_went_wrong_is_brought_into_sight(int roomWide, int roomHigh, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                "arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); things.edParts.scrollTop = 300; things.edTools.scrollTop = 200;"
+                + " function at() { return 'parts ' + things.edParts.scrollTop + ', tools ' + things.edTools.scrollTop; }"
+                + " edTell('Kept as a file.'); var said = at(); edTell('That would not open.', true); return said + ' | ' + at();"));
+    }
+
     [Theory]
     [InlineData(1920, 1152)]
     [InlineData(1366, 728)]
