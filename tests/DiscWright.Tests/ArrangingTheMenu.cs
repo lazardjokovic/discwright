@@ -1701,6 +1701,78 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " if (r.pictures.length) { out.push('[' + said(r.pictures) + ']'); } return out.join(' '); }())"));
     }
 
+    // A row of the tools by its label, one of its buttons pressed, whether
+    // one can be, and what Reset says it goes back to.
+    private const string ARowOfTheTools =
+        "edDraw = edDrawChosen = edSay = edSave = function () {}; theNextShownButton = function () { return null; };"
+        + " function rowOf(label) { var each = theTools().split('<div class=\"edRow'), at; for (at = 0; at < each.length; at++) { if (each[at].indexOf('<label>' + label + '</label>') >= 0 && each[at].indexOf('>Reset</a>') > 0) { return each[at]; } } }"
+        + " function does(label, word) { var r = rowOf(label), end = r.indexOf('; return false;\">' + word + '</a>'); return r.substring(r.lastIndexOf('onclick=\"', end) + 9, end); }"
+        + " function pressed(label, word) { eval(does(label, word)); edDrawTools(); }"
+        + " function reset(label) { return (does(label, 'Reset') ? 'back to ' : 'grey at ') + /title=\"Back to ([^\"]*)\"/.exec(rowOf(label))[1]; }";
+
+    // xniwo, discwright#98, 25 December 2026: "A 'Default', 'Reset', or '100%'
+    // button next to any - and + zoom function in the menu".
+    [Theory]
+    [InlineData("buttons", "Height", "+", "DISC.design.buttons.height", "grey at 38 | 40, back to 38 | 38, grey at 38")]
+    [InlineData("buttons", "Height", "&#8211;", "DISC.design.buttons.height", "grey at 38 | 36, back to 38 | 38, grey at 38")]
+    [InlineData("buttons", "Gap", "+", "DISC.design.buttons.gap", "grey at 9 | 10, back to 9 | 9, grey at 9")]
+    [InlineData("buttons", "Ring", "+", "DISC.design.buttons.litWidth", "grey at 1 | 2, back to 1 | 1, grey at 1")]
+    [InlineData("buttons", "How solid", "+", "DISC.design.buttons.opacity", "grey at 22 | 32, back to 22 | 22, grey at 22")]
+    [InlineData("panel", "How solid", "&#8211;", "DISC.design.panel.opacity", "grey at 58 | 48, back to 58 | 58, grey at 58")]
+    [InlineData("picture0", "How solid", "&#8211;", "edValueOfEach('picture0.opacity')", "grey at 100 | 90, back to 100 | 100, grey at 100")]
+    [InlineData("heading", "Letters", "+", "edHeadingSize()", "grey at 17, as the look says | 18, back to 17, as the look says | 17, grey at 17, as the look says")]
+    [InlineData("line", "Thick", "+", "DISC.design.progress.height", "grey at 4 | 5, back to 4 | 4, grey at 4")]
+    [InlineData("icon.sound", "Size", "+", "edIconOf(DISC.design, 'sound').size || 30", "grey at 30 | 32, back to 30 | 30, grey at 30")]
+    [InlineData("icon.close", "Size", "&#8211;", "edIconOf(DISC.design, 'close').size || 24", "grey at 24 | 22, back to 24 | 24, grey at 24")]
+    [InlineData("border", "Corners", "+", "DISC.design.rounded", "grey at 12 px | 16, back to 12 px | 12, grey at 12 px")]
+    [InlineData("background", "Zoom %", "+", "inHundreds(DISC.design.backgroundKept.zoom)", "grey at 100% | 110, back to 100% | 100, grey at 100%")]
+    public void Every_number_with_a_minus_and_a_plus_goes_back_to_what_it_comes_as(string part, string label, string press, string value, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12, icons: { sound: { picture: 'C:/a.png' }, close: { picture: 'C:/b.png' } }, pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120 }] }",
+                ARowOfTheTools + " var out = []; DISC.theLooksHeadingSize = 17; DISC.backgroundWhole = { file: 'c.png', wide: 1520, high: 960, across: 0.5, down: 0.5, zoom: 1, softPast: 2 }; edChoose('" + part + "'); edDrawTools();"
+                + " out.push(reset('" + label + "')); pressed('" + label + "', '" + press + "'); out.push((" + value + ") + ', ' + reset('" + label + "')); pressed('" + label + "', 'Reset');"
+                + " out.push((" + value + ") + ', ' + reset('" + label + "')); return out.join(' | ');"));
+    }
+
+    [Fact]
+    public void No_row_has_a_minus_and_a_plus_without_a_reset_but_how_many_the_list_shows()
+    {
+        Assert.Equal(
+            "list: Shows",
+            AskOfAMenuStoodInFor("chooser", 28, "{ rounded: 12, list: { left: 20, top: 30, width: 200, height: 200 }, icons: { sound: { picture: 'C:/a.png' } }, pictures: [{ file: 'a.png', left: 70, top: 150, width: 180, height: 120 }] }",
+                ARowOfTheTools + " var out = [], parts = ['background', 'border', 'panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner', 'windowButtons', 'icon.sound', 'icon.close', 'picture0'], at, rows, n;"
+                + " DISC.backgroundWhole = { file: 'c.png', wide: 1520, high: 960, across: 0.5, down: 0.5, zoom: 1, softPast: 2 };"
+                + " for (at = 0; at < parts.length; at++) { edChoose(parts[at]); rows = edTheChosensTools().split('<div class=\"edRow'); for (n = 1; n < rows.length; n++) {"
+                + " if (rows[n].indexOf('>+</a>') >= 0 && rows[n].indexOf('>Reset</a>') < 0) { out.push(parts[at] + ': ' + /<label>([^<]*)</.exec(rows[n])[1]); } } } return out.join(', ');"));
+    }
+
+    [Fact]
+    public void Reset_with_several_parts_chosen_puts_each_back_to_its_own()
+    {
+        Assert.Equal(
+            "grey at 58 and 22 | 68 68, back to 58 and 22 | 58 22, grey at 58 and 22 | 70 22, back to 58 and 22 | 58 30, back to 58 and 22",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ARowOfTheTools + " var out = []; function both() { return DISC.design.panel.opacity + ' ' + DISC.design.buttons.opacity; } arranging.several = ['panel', 'buttons']; edChoose('several'); edDrawTools();"
+                + " out.push(reset('How solid')); pressed('How solid', '+'); out.push(both() + ', ' + reset('How solid')); pressed('How solid', 'Reset'); out.push(both() + ', ' + reset('How solid'));"
+                + " DISC.design.panel.opacity = 70; edDrawTools(); out.push(both() + ', ' + reset('How solid')); DISC.design.panel.opacity = 58; DISC.design.buttons.opacity = 30; edDrawTools(); out.push(both() + ', ' + reset('How solid')); return out.join(' | ');"));
+    }
+
+    // The background's looks at the same place when it is no longer zoomed,
+    // and Centre, which has nothing to do with how much, is grey in the middle.
+    [Theory]
+    [InlineData("{ across: 0.25, down: 1, zoom: 2 }", "0.25 1 1, Centre can be pressed")]
+    [InlineData("{ across: 0.5, down: 0.5, zoom: 2 }", "0.5 0.5 1, Centre is grey")]
+    public void The_backgrounds_reset_leaves_where_it_is_looked_at(string kept, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{ backgroundKept: " + kept + " }",
+                ARowOfTheTools + " var its; DISC.backgroundWhole = { file: 'c.png', wide: 1520, high: 960, across: 0.5, down: 0.5, zoom: 1, softPast: 2 }; edChoose('background'); edDrawTools(); pressed('Zoom %', 'Reset');"
+                + " its = DISC.design.backgroundKept; return [its.across, its.down, its.zoom].join(' ') + (/onclick=\"; return false;\">Centre</.test(theTools()) ? ', Centre is grey' : ', Centre can be pressed');"));
+    }
+
     [Fact]
     public void Every_part_has_the_same_rows_in_the_same_order_and_the_ones_it_has_no_use_for_are_grey()
     {
