@@ -1658,8 +1658,8 @@ public partial class MainWindow : Window
             ? game with { LauncherCandidates = [chosen] }
             : game;
 
-    private bool AddingThemSeparately(string folder, IReadOnlyList<string> inside, int loose) =>
-        Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose));
+    private bool AddingThemSeparately(string folder, IReadOnlyList<string> inside, int loose, IReadOnlyList<string> noGames) =>
+        Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose, noGames));
 
     private void Explain(Refusal refusal) =>
         MessageBox.Show(

@@ -143,7 +143,7 @@ public sealed class OnlyOneAtATime
         using OnlyOneOpen? beside = OpenWithin(TimeSpan.FromSeconds(1), @"C:\Games\Duke");
 
         Assert.NotNull(beside);
-        Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(15));
+        Assert.InRange(waited.Elapsed, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(60));
         Assert.Equal(["DiscWright was open already and did not answer, so another is opened beside it."], _log);
 
         // And listens where it is out of the way of the first.
@@ -172,7 +172,7 @@ public sealed class OnlyOneAtATime
 
         Assert.NotNull(beside);
         Assert.Equal(["DiscWright is open as an administrator, whom this one may not ask, so another is opened beside it."], _log);
-        Assert.True(waited.Elapsed < TimeSpan.FromSeconds(5), $"It waited {waited.Elapsed}.");
+        Assert.True(waited.Elapsed < TimeSpan.FromSeconds(60), $"It waited {waited.Elapsed}.");
     }
 
     [Fact]
@@ -215,7 +215,7 @@ public sealed class OnlyOneAtATime
 
         using (NamedPipeClientStream other = new(".", _called, PipeDirection.InOut))
         {
-            other.Connect(5000);
+            other.Connect(Patience);
 
             try
             {

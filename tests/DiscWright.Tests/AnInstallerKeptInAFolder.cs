@@ -237,7 +237,7 @@ public class AnInstallerKeptInAFolder
         int asked = 0;
 
         return new(
-            (_, _, _) => false,
+            (_, _, _, _) => false,
             _ => false,
             (game, left, _) =>
             {
