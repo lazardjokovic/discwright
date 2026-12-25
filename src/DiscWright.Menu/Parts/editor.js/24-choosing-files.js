@@ -60,13 +60,37 @@ function edChooseBorder() {
     });
 }
 
+// Whether the menu holds as many pictures as one can, and if so that is said.
+//
+// xniwo, discwright#98, 20 December 2026: "the editor was not able to add any
+// additional images until I restarted. No errors, just nothing showing."
+// The twenty first was put on the list of parts and left off the menu, and
+// nothing said why. Asked before a file is chosen, and again once it has
+// been checked, since another may have been added while it was.
+function edThereIsNoRoomForAPicture() {
+    if (theDesign().pictures.length < MOST_PICTURES) {
+        return false;
+    }
+
+    edTell(NO_MORE_PICTURES + " Take one off to add another.", true);
+    return true;
+}
+
 function edAddPicture() {
+    if (edThereIsNoRoomForAPicture()) {
+        return;
+    }
+
     edAskForACheckedPicture(function (file) {
         // Its own size, which only loading it says. Placed in the middle.
         var probe = new Image();
 
         probe.onload = function () {
             var fit = aPictureBroughtToFit(probe.width || 100, probe.height || 100);
+
+            if (edThereIsNoRoomForAPicture()) {
+                return;
+            }
 
             edDo(function (design) {
                 design.pictures.push({

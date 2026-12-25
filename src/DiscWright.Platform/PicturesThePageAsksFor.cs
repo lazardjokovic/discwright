@@ -79,9 +79,9 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
                 // The refusal carries why, in plain letters, for the page to
                 // say. It was an empty file, and the page had one sentence
                 // for every reason: see WhyNot.
-                if (TheCopyOf(wanted, answers, number) is null)
+                if (WhyItIsNotTaken(wanted, answers, number) is string why)
                 {
-                    File.WriteAllText(Path.Combine(answers, number + ".no"), WhyNot(wanted), System.Text.Encoding.ASCII);
+                    File.WriteAllText(Path.Combine(answers, number + ".no"), why, System.Text.Encoding.ASCII);
                 }
 
                 File.Delete(ask);
@@ -94,6 +94,42 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
         }
     }
 
+    /// <summary>The copy written, or why there is none.</summary>
+    /// <remarks>
+    /// <para>
+    /// xniwo, discwright#98, 20 December 2026: "the editor was not able to
+    /// add any additional images until I restarted. No errors, just nothing
+    /// showing." And on the 25th, that it came of "testing out random web gif
+    /// creations until it bugged out with any image".
+    /// </para>
+    /// <para>
+    /// Of 449 odd GIFs tried that day four made the decoder say something
+    /// nobody had caught. It went out through the timer that looks at the
+    /// page, into a box behind a page that fills the screen, and the ask was
+    /// still in its folder. So the next look met it first and stopped there
+    /// again, and no picture chosen after it was ever answered.
+    /// </para>
+    /// <para>
+    /// So whatever a file makes the decoder say, that file is refused and the
+    /// next one is looked at. Only a file held or half written is left for
+    /// the next look, by the caller.
+    /// </para>
+    /// </remarks>
+    private string? WhyItIsNotTaken(string wanted, string answers, string number)
+    {
+        try
+        {
+            return TheCopyOf(wanted, answers, number) is null ? WhyNot(wanted) : null;
+        }
+        catch (Exception damaged) when (damaged is not (IOException or UnauthorizedAccessException))
+        {
+            return NotAPicture;
+        }
+    }
+
+    /// <summary>What is said of a file no decoder here can read.</summary>
+    private const string NotAPicture = "That file would not open as a picture";
+
     /// <summary>Why a picture was refused, as a sentence's beginning for the page to finish.</summary>
     /// <remarks>
     /// xniwo, 20 December 2026, of GIFs added as pictures: "Some gifs also
@@ -105,8 +141,6 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
     /// </remarks>
     private string WhyNot(string wanted)
     {
-        const string NotAPicture = "That file would not open as a picture";
-
         try
         {
             if (!Path.IsPathFullyQualified(wanted) || !Pictures.Contains(Path.GetExtension(wanted).ToLowerInvariant()))

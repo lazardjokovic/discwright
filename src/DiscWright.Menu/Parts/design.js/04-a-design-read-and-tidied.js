@@ -167,9 +167,7 @@ function theDesignOf(disc, anywhere) {
         };
     }
 
-    // No more than twenty, which is more than a menu this size has room for:
-    // a list with no end is a page that never finishes loading from a CD.
-    for (at = 0; given.pictures && at < given.pictures.length && design.pictures.length < 20; at++) {
+    for (at = 0; given.pictures && at < given.pictures.length && design.pictures.length < MOST_PICTURES; at++) {
         picture = given.pictures[at];
         file = picture ? aFileOfTheDesign(picture.file, anywhere) : "";
         box = file ? aPicturesBox(picture) : null;

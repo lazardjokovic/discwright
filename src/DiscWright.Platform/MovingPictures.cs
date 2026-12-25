@@ -39,6 +39,22 @@ namespace DiscWright.Platform;
 /// </remarks>
 internal static class MovingPictures
 {
+    /// <summary>
+    /// The most a GIF's own size may come to, in pixels, before it is taken
+    /// to be damaged. An 8K screen is half of it. A GIF says its size in its
+    /// first ten bytes, up to 65,535 either way, and one byte gone wrong
+    /// there asked for sixteen gigabytes to draw it in.
+    /// </summary>
+    private const long MostOfACanvas = 64L * 1024 * 1024;
+
+    /// <summary>
+    /// Whether an exception is what a damaged picture makes the decoder say,
+    /// rather than a file that is held or not there.
+    /// </summary>
+    internal static bool IsDamage(Exception wrong) =>
+        wrong is NotSupportedException or FormatException or ExternalException or ArgumentException
+            or InvalidOperationException or OverflowException or OutOfMemoryException;
+
     /// <summary>How a picture moves, or null when it is still or not a GIF or WebP.</summary>
     internal static PictureMotion? MotionOf(string path)
     {
@@ -62,6 +78,11 @@ internal static class MovingPictures
 
         if (IsAGif(decoder))
         {
+            if (IsBeyondDrawing(TheSizeOfAGif(decoder)))
+            {
+                return null;
+            }
+
             // Hundredths of a second, and none at all where a picture has no
             // timing block. MovingBackground turns nothing into a tenth.
             List<int> hundredths = [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)];
@@ -156,6 +177,14 @@ internal static class MovingPictures
         }
 
         (int wholeWide, int wholeHigh) = TheSizeOfAGif(decoder);
+
+        // Before anything is drawn, and not after: a size nobody can use is
+        // refused by its numbers, without the memory to draw it in.
+        if (wholeWide > mostEitherWay || wholeHigh > mostEitherWay)
+        {
+            return false;
+        }
+
         IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(
             [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)],
             MovingBackground.MostPicturesOf(wholeWide, wholeHigh));
@@ -169,7 +198,7 @@ internal static class MovingPictures
             width = wide;
             height = high;
 
-            if (shows.TryGetValue(at, out int milliseconds) && wide <= mostEitherWay && high <= mostEitherWay)
+            if (shows.TryGetValue(at, out int milliseconds))
             {
                 pictures.Add(new AGifWritten.APicture((int[])canvas.Clone(), milliseconds / 10));
             }
@@ -308,10 +337,6 @@ internal static class MovingPictures
             each(at, shown);
         });
 
-    /// <summary>
-    /// The same, as the pixels themselves: alpha, red, green and blue in one
-    /// number each, a row after a row. The pixels are lent for the call only.
-    /// </summary>
     /// <summary>How big a GIF is as a whole, which a picture of it need not be.</summary>
     private static (int Wide, int High) TheSizeOfAGif(WicDecoder decoder)
     {
@@ -325,6 +350,20 @@ internal static class MovingPictures
         return (width, height);
     }
 
+    private static bool IsBeyondDrawing((int Wide, int High) size) => (long)size.Wide * size.High > MostOfACanvas;
+
+    /// <summary>
+    /// The same, as the pixels themselves: alpha, red, green and blue in one
+    /// number each, a row after a row. The pixels are lent for the call only.
+    /// </summary>
+    /// <remarks>
+    /// A picture in the middle that cannot be read leaves what was there
+    /// before it, and the rest go on, as a browser shows such a GIF. xniwo,
+    /// discwright#98, 25 December 2026: "testing out random web gif creations
+    /// until it bugged out with any image". One of nothing by nothing pixels
+    /// threw out of here, past everything that takes a picture, and so did
+    /// one put past the edge of its own GIF.
+    /// </remarks>
     private static void TheGifsCanvases(WicDecoder decoder, Action<int, int[], int, int> each)
     {
         (int width, int height) = TheSizeOfAGif(decoder);
@@ -333,46 +372,76 @@ internal static class MovingPictures
 
         for (int at = 0; at < decoder.Frames.Count; at++)
         {
-            WicFrame frame = decoder.Frames[at];
-            int left = Number(frame, "/imgdesc/Left") ?? 0;
-            int top = Number(frame, "/imgdesc/Top") ?? 0;
-            int disposal = Number(frame, "/grctlext/Disposal") ?? 0;
-            int[]? before = disposal == 3 ? (int[])canvas.Clone() : null;
+            if (ThePatch(decoder, at, width, height) is not APatch patch)
+            {
+                each(at, canvas, width, height);
+                continue;
+            }
 
-            System.Windows.Media.Imaging.FormatConvertedBitmap pixels = new(frame, WicFormats.Bgra32, null, 0);
-            int patchWidth = pixels.PixelWidth;
-            int patchHeight = pixels.PixelHeight;
-            int[] patch = new int[patchWidth * patchHeight];
-            pixels.CopyPixels(patch, patchWidth * 4, 0);
+            int[]? before = patch.Disposal == 3 ? (int[])canvas.Clone() : null;
 
             // Only where the patch is not see-through: a GIF's pixel is
             // either there or not, so this is all the blending it needs.
-            for (int y = 0; y < patchHeight; y++)
+            for (int y = 0; y < patch.High; y++)
             {
-                for (int x = 0; x < patchWidth; x++)
+                for (int x = 0; x < patch.Wide; x++)
                 {
-                    int pixel = patch[(y * patchWidth) + x];
+                    int pixel = patch.Pixels[(y * patch.Wide) + x];
 
-                    if (((pixel >>> 24) & 0xFF) != 0 && left + x < width && top + y < height)
+                    if (((pixel >>> 24) & 0xFF) != 0)
                     {
-                        canvas[((top + y) * width) + left + x] = pixel;
+                        canvas[((patch.Top + y) * width) + patch.Left + x] = pixel;
                     }
                 }
             }
 
             each(at, canvas, width, height);
 
-            if (disposal == 2)
+            if (patch.Disposal == 2)
             {
-                for (int y = top; y < Math.Min(height, top + patchHeight); y++)
+                for (int y = 0; y < patch.High; y++)
                 {
-                    Array.Clear(canvas, (y * width) + left, Math.Max(0, Math.Min(patchWidth, width - left)));
+                    Array.Clear(canvas, ((patch.Top + y) * width) + patch.Left, patch.Wide);
                 }
             }
             else if (before is not null)
             {
                 canvas = before;
             }
+        }
+    }
+
+    /// <summary>What one picture of a GIF puts on the whole of it, and what it leaves behind.</summary>
+    private sealed record APatch(int[] Pixels, int Left, int Top, int Wide, int High, int Disposal);
+
+    /// <summary>
+    /// One picture of a GIF as it is stored, as much of it as is on the GIF,
+    /// or nothing when it is damaged or all of it is past an edge.
+    /// </summary>
+    private static APatch? ThePatch(WicDecoder decoder, int at, int width, int height)
+    {
+        try
+        {
+            WicFrame frame = decoder.Frames[at];
+            int left = Number(frame, "/imgdesc/Left") ?? 0;
+            int top = Number(frame, "/imgdesc/Top") ?? 0;
+            System.Windows.Media.Imaging.FormatConvertedBitmap pixels = new(frame, WicFormats.Bgra32, null, 0);
+            int wide = Math.Min(pixels.PixelWidth, width - left);
+            int high = Math.Min(pixels.PixelHeight, height - top);
+
+            if (wide < 1 || high < 1)
+            {
+                return null;
+            }
+
+            int[] patch = new int[wide * high];
+            pixels.CopyPixels(new System.Windows.Int32Rect(0, 0, wide, high), patch, wide * 4, 0);
+
+            return new APatch(patch, left, top, wide, high, Number(frame, "/grctlext/Disposal") ?? 0);
+        }
+        catch (Exception damaged) when (IsDamage(damaged))
+        {
+            return null;
         }
     }
 

@@ -8,6 +8,13 @@ function edTell(words, bad) {
     arranging.told = words;
     arranging.toldBad = bad === true;
     edDrawTools();
+
+    // It is said above the parts. With twenty pictures among them the column
+    // is scrolled down to Add a picture, and why one was refused would be
+    // said where nobody is looking.
+    if (bad) {
+        el(arranging.desk && arranging.desk.columns === 2 ? "edParts" : "edTools").scrollTop = 0;
+    }
 }
 
 // Text as the page can show it, whatever is in it.
