@@ -43,7 +43,7 @@ public class TheManualsThePickerOffers
 
     [Theory]
     [InlineData("MainWindow.xaml.cs", "private void ChooseTheManual(")]
-    [InlineData("MainWindow.xaml.cs", "private void AddAManualToThePickedGame(")]
+    [InlineData("ThePickedGamesOwn.xaml.cs", "private void AddAManualToThePickedGame(")]
     [InlineData("WhatElseGoesOnIt.xaml.cs", "private void ChooseTheManual(")]
     public void Every_place_a_manual_is_chosen_asks_the_one_list(string window, string where)
     {
