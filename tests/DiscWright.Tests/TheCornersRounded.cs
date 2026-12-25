@@ -41,7 +41,7 @@ public sealed class TheCornersRounded
     {
         // 2.1.0 would draw the menu square without a word, as if the corners
         // had never been asked for.
-        Assert.Equal(MenuDesign.TheNewestFormat, new MenuDesign(Rounded: 12).TheFormatItNeeds);
+        Assert.Equal(3, new MenuDesign(Rounded: 12).TheFormatItNeeds);
     }
 
     [Theory]

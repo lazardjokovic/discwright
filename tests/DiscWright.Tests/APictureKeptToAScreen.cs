@@ -25,7 +25,7 @@ public sealed class APictureKeptToAScreen
         Assert.Equal(on, Assert.Single(read.PicturesOrNone).ShownOnTidied);
         Assert.Contains("\"shownOn\": \"" + on + "\"", read.Written(), StringComparison.Ordinal);
         Assert.Equal(read, MenuDesign.Read(read.Written()));
-        Assert.Equal(MenuDesign.TheNewestFormat, read.TheFormatItNeeds);
+        Assert.Equal(3, read.TheFormatItNeeds);
     }
 
     [Theory]

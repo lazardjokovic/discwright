@@ -42,8 +42,8 @@ public sealed class TheFadeAndThePush
     [Fact]
     public void Either_is_written_as_the_newer_format()
     {
-        Assert.Equal(MenuDesign.TheNewestFormat, new MenuDesign(Fade: true).TheFormatItNeeds);
-        Assert.Equal(MenuDesign.TheNewestFormat, new MenuDesign(Buttons: new DesignButtons(Pushed: true)).TheFormatItNeeds);
+        Assert.Equal(3, new MenuDesign(Fade: true).TheFormatItNeeds);
+        Assert.Equal(3, new MenuDesign(Buttons: new DesignButtons(Pushed: true)).TheFormatItNeeds);
         Assert.Equal(1, new MenuDesign(Buttons: new DesignButtons()).TheFormatItNeeds);
     }
 

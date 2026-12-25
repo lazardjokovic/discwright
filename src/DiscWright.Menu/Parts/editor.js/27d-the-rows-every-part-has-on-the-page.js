@@ -10,6 +10,7 @@ function edWhatHolds(design, id, make) {
     if (name === "panel") { return make ? edPanelOf(design) : design.panel || { colour: "#060E11", opacity: 58 }; }
     if (name === "bar") { return make ? edBarOf(design) : design.bar || theColoursABarComesIn(design); }
     if (name === "progress") { return make ? edInstallBarOf(design) : design.progress || theInstallBarOf({}); }
+    if (name === "background") { return design; }
     if (name === "icon") { return edIconOf(design, edIconNamed(arranging.part).name); }
     if (name.indexOf("picture") === 0) { return design.pictures[Number(name.substring(7))]; }
 

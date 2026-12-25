@@ -360,8 +360,8 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     [Theory]
-    [InlineData("""{"format": 4, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
-    [InlineData("""{"format": 3.5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
+    [InlineData("""{"format": 4.5, "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""{"format": "soon", "border": "t.png"}""", "That was made by a newer DiscWright than this one.")]
     [InlineData("""[1, 2]""", "That file is not a part of a menu or a template.")]
     [InlineData("""12""", "That file is not a part of a menu or a template.")]

@@ -62,3 +62,7 @@
 # The background's zoom and place as kept, the heading's size, and the words somebody
 # gave the heading and the buttons.
 13-the-background-framed-and-the-heading.js
+
+# Fine dark lines across the background, the border and the pictures, and never over
+# the words: how far apart, how strong, and drawn on the page.
+14-lines-across-the-pictures.js

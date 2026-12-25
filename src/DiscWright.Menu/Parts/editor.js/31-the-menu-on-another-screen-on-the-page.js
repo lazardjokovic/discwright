@@ -50,6 +50,7 @@ function edDrawThePreview() {
     stage.style.left = (left + menuLeft) + "px";
     stage.style.top = (top + menuTop) + "px";
     stage.style.msTransform = "scale(" + at.size + ")";
+    theLinesFollow(at.size);
     stage.style.clip = at.fits && sight.wholeMenu ? "auto" : "rect(" + sight.cut.top + "px, " + sight.cut.right + "px, " + sight.cut.bottom + "px, " + sight.cut.left + "px)";
     edPutATool(el("edBehind"), left + menuLeft + Math.round(sight.cut.left * at.size), top + menuTop + Math.round(sight.cut.top * at.size),
         Math.round((sight.cut.right - sight.cut.left) * at.size), Math.round((sight.cut.bottom - sight.cut.top) * at.size), 1);

@@ -323,12 +323,16 @@ public sealed class TheBackgroundFlipped : IDisposable
         AKeptLook plain = new(Background: Path.Combine(_folder, "back.png"));
         File.WriteAllBytes(plain.Background!, [1]);
 
-        Assert.Contains("\"format\": 1", TheTextOf(plain), StringComparison.Ordinal);
-        Assert.Contains("\"format\": 3", TheTextOf(plain with { Flipped = BackgroundFlip.Across }), StringComparison.Ordinal);
-        Assert.Contains("\"format\": 3", TheTextOf(plain with { Look = MenuLook.Plain with { Names = MenuNames.Capitals } }), StringComparison.Ordinal);
+        Assert.Equal(1, TheFormatOf(plain));
+        Assert.Equal(3, TheFormatOf(plain with { Flipped = BackgroundFlip.Across }));
+        Assert.Equal(3, TheFormatOf(plain with { Look = MenuLook.Plain with { Names = MenuNames.Capitals } }));
+
+        // Not less for an arrangement that needs less, and more for one that needs more.
+        Assert.Equal(3, TheFormatOf(plain with { Flipped = BackgroundFlip.Across, Design = new MenuDesign(Bar: new DesignBar(700, 96, 300)) }));
+        Assert.Equal(4, TheFormatOf(plain with { Flipped = BackgroundFlip.Across, Design = new MenuDesign(Scanlines: 30) }));
 
         // Turned over with no picture to turn is nothing written, and nothing to say.
-        Assert.Contains("\"format\": 1", TheTextOf(new AKeptLook(BackgroundColour: "#1B3A4B", Flipped: BackgroundFlip.Down)), StringComparison.Ordinal);
+        Assert.Equal(1, TheFormatOf(new AKeptLook(BackgroundColour: "#1B3A4B", Flipped: BackgroundFlip.Down)));
     }
 
     // ------------------------------------------------------------ the dialog
@@ -370,6 +374,14 @@ public sealed class TheBackgroundFlipped : IDisposable
         (text.Length - text.Replace(what, string.Empty, StringComparison.Ordinal).Length) / what.Length;
 
     private static string TheTextOf(AKeptLook look) => ALookFile.Write(look).Text;
+
+    // The look's own, and not the one the arrangement inside it says.
+    private static int TheFormatOf(AKeptLook look)
+    {
+        using System.Text.Json.JsonDocument written = System.Text.Json.JsonDocument.Parse(TheTextOf(look));
+
+        return written.RootElement.GetProperty("format").GetInt32();
+    }
 
     private Bitmap Written(string picture, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped)
     {

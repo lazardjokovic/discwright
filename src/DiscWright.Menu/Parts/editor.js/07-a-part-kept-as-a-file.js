@@ -111,6 +111,12 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    // And so are the lines, which go across every picture of it.
+    if (whole && tidy.scanlines > 0) {
+        says.scanlines = tidy.scanlines;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.headingSize > 0) {
         says.headingSize = tidy.headingSize;
         some = true;
@@ -291,6 +297,7 @@ function aDesignWithAPart(design, said, folder) {
 
     if (whole) {
         given.opensAt = said.opensAt;
+        given.scanlines = said.scanlines;
     }
 
     if (whole || kind === "panel") {
@@ -379,7 +386,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.bar || clean.onAGame);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame);
         now = clean;
     }
 

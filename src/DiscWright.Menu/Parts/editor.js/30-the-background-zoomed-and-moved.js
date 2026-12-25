@@ -145,7 +145,7 @@ function edBackgroundTools() {
     var whole = DISC.backgroundWhole, kept, html = "";
 
     if (!whole) {
-        return html + "<div class=\"edNote\">It can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
+        return edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
     }
 
     kept = edBackgroundKept();
@@ -162,6 +162,8 @@ function edBackgroundTools() {
     html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001
         ? "Past " + inHundreds(whole.softPast) + "% the menu is bigger than the picture has pixels for, so it softens."
         : "Sharp up to " + inHundreds(Math.min(whole.softPast, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
+
+    html += edTheLinesTools();
 
     if (DISC.backgroundWhole.moves) {
         html += "<div class=\"edNote\">It moves, so while arranging it is drawn from smaller pictures, and may look softer here than it will on the disc.</div>";

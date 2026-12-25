@@ -62,21 +62,21 @@ public static class ALookFile
     public const string TextName = "look.json";
 
     /// <summary>
-    /// The newest way of writing a look this app knows. A look says 2 only
+    /// The newest way of writing a look this app knows. A look says more than 1 only
     /// when its arrangement needs it: see <see cref="MenuDesign.TheFormatItNeeds"/>.
     /// </summary>
     public const int Format = MenuDesign.TheNewestFormat;
 
     /// <summary>
-    /// What a look says it is. The arrangement's own, or the newest for what
-    /// came after 2.2.0 and belongs to no arrangement: a background turned
+    /// What a look says it is. The arrangement's own, and 3 at the least for
+    /// what came with 2.3.0 and belongs to no arrangement: a background turned
     /// over, and the letters of the games' names. 2.2.0 reads 2, and opened
     /// such a look without them and without a word.
     /// </summary>
     private static int TheFormatItNeeds(AKeptLook kept) =>
         (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is not null)
             || (kept.Look?.Names ?? MenuNames.AsListed) != MenuNames.AsListed
-                ? Format
+                ? Math.Max(3, kept.Design?.TheFormatItNeeds ?? 1)
                 : kept.Design?.TheFormatItNeeds ?? 1;
 
     /// <summary>The most files a look holds: a template's pictures, a background and a font, with room to spare.</summary>

@@ -43,6 +43,10 @@ function drawTheMenuAtItsSize() {
 
     stage.style.msTransformOrigin = "0 0";
     stage.style.msTransform = DRAWN_AT === 1 ? "" : "scale(" + DRAWN_AT + ")";
+
+    if (DESIGNED) {
+        theLinesFollow(DRAWN_AT);
+    }
 }
 
 // Once a second: the menu drawn again to fill its window, when Windows has

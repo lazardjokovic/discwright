@@ -528,8 +528,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             editor,
             StringComparison.Ordinal);
         Assert.Contains(
-            "        x: onTheMenu(window.event.clientX - stage.left, arranging.size),\n"
-            + "        y: onTheMenu(window.event.clientY - stage.top, arranging.size)",
+            "        x: onTheMenu(at.x - stage.left, arranging.size),\n"
+            + "        y: onTheMenu(at.y - stage.top, arranging.size)",
             editor,
             StringComparison.Ordinal);
         Assert.Contains(
@@ -546,7 +546,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(4, reading.Length);
+        Assert.Equal(5, reading.Length);
 
         foreach (int at in reading)
         {
@@ -555,7 +555,9 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             Assert.True(
                 line.Contains("onTheMenu(", StringComparison.Ordinal)
                 || line.Contains("stage = el(\"stage\").getBoundingClientRect();", StringComparison.Ordinal)
-                || line.Contains("its = element.getBoundingClientRect();", StringComparison.Ordinal),
+                || line.Contains("its = element.getBoundingClientRect();", StringComparison.Ordinal)
+                // How far along a slider the pointer is, both of them the screen's.
+                || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal),
                 $"line {at + 1} reads a box off the screen: {line.Trim()}");
         }
 
@@ -861,15 +863,16 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         {
             string text = File.ReadAllText(TheMenusFiles.AsBuilt(file));
 
-            // On a disc a picture somebody turned is turned, and the page is
+            // On a disc a picture somebody turned is turned, the lines across
+            // the pictures are drawn small again by as much, and the page is
             // drawn at the size the screen has room for (see
             // TheMenuDrawnForTheScreen): never at the size it was arranged at.
             Assert.Equal(
-                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);"
+                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);|lines.style.msTransformOrigin = \"0 0\";|lines.style.msTransform = size === 1 ? \"\" : \"scale(\" + 1 / size + \")\";"
                 : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";"
                 : string.Empty,
                 string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
-            Assert.Equal(file == "menu.hta.template" ? 1 : 0, text.Split("scale(").Length - 1);
+            Assert.Equal(file == "menu.js" ? 0 : 1, text.Split("scale(").Length - 1);
             Assert.DoesNotContain("arranging.size", text, StringComparison.Ordinal);
             Assert.DoesNotContain("theDeskAt", text, StringComparison.Ordinal);
         }

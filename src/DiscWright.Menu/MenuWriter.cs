@@ -448,6 +448,11 @@ public static class MenuWriter
             parts.Add(("opensAt", JScript.Number(design.OpensAt)));
         }
 
+        if (design.Scanlines > 0)
+        {
+            parts.Add(("scanlines", JScript.Number(design.Scanlines)));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(
