@@ -6,7 +6,7 @@
 // a press on it does nothing, see edPressed.
 function edPreviewOn(screenAt, scaling) {
     if (!arranging.preview) {
-        arranging.preview = { size: arranging.size, part: arranging.part };
+        arranging.preview = { size: arranging.size, part: arranging.part, real: false };
         arranging.part = "";
         el("edGrid").style.display = "none";
     }
@@ -30,30 +30,44 @@ function edPreviewOnAScreen() {
     edPreviewOn(nearest, theScalingNearest(howMuchWindowsScales(screen.deviceXDPI)));
 }
 
+// The screen drawn as big as it is, or small enough to be seen whole. Stays
+// as it was chosen when another screen is looked at.
+function edPreviewAtItsRealSize(real) {
+    arranging.preview.real = real;
+    edDrawThePreview();
+}
+
 function edDrawThePreview() {
     var desk = arranging.desk, shown = arranging.preview, which = ED_SCREENS[shown.screen], stage = el("stage"), parts = el("edScreen");
     var top = desk.toolsTop + ED_AROUND, framed = !theWindowHasNoFrame(DISC.look);
-    var at = theMenuOnAScreen(which.wide, which.high, shown.scaling, framed, desk.wide - 2 * ED_AROUND, desk.high - top - ED_SAYS_HIGH * desk.tools);
-    var left = Math.floor((desk.wide - at.wide) / 2);
+    var roomWide = desk.wide - 2 * ED_AROUND, roomHigh = desk.high - top - ED_SAYS_HIGH * desk.tools;
+    var at = theMenuOnAScreen(which.wide, which.high, shown.scaling, framed, roomWide, roomHigh, shown.real === true);
+    var sight = whatIsInSight(at, roomWide, roomHigh), left = Math.floor((desk.wide - sight.wide) / 2);
+    var menuLeft = at.menuLeft - sight.left, menuTop = at.menuTop - sight.top;
 
     arranging.size = at.size;
-    stage.style.left = (left + at.menuLeft) + "px";
-    stage.style.top = (top + at.menuTop) + "px";
+    stage.style.left = (left + menuLeft) + "px";
+    stage.style.top = (top + menuTop) + "px";
     stage.style.msTransform = "scale(" + at.size + ")";
-    stage.style.clip = at.fits ? "auto" : "rect(0px, " + at.showsWide + "px, " + at.showsHigh + "px, 0px)";
-    edPutATool(el("edBehind"), left + at.menuLeft, top + at.menuTop, Math.round(at.showsWide * at.size), Math.round(at.showsHigh * at.size), 1);
+    stage.style.clip = at.fits && sight.wholeMenu ? "auto" : "rect(" + sight.cut.top + "px, " + sight.cut.right + "px, " + sight.cut.bottom + "px, " + sight.cut.left + "px)";
+    edPutATool(el("edBehind"), left + menuLeft + Math.round(sight.cut.left * at.size), top + menuTop + Math.round(sight.cut.top * at.size),
+        Math.round((sight.cut.right - sight.cut.left) * at.size), Math.round((sight.cut.bottom - sight.cut.top) * at.size), 1);
     el("edParts").style.display = "none";
     el("edTools").style.display = "none";
-    edPutATool(el("edSays"), left, top + at.high + 12, at.wide, 0, desk.tools);
+    edPutATool(el("edSays"), left, top + sight.high + 12, sight.wide, 0, desk.tools);
 
-    parts.innerHTML = aBoxOfTheScreen(0, 0, at.wide, at.high, "#3B5568; outline: 1px solid #8C95A1") + aBoxOfTheScreen(0, at.high - at.taskbar, at.wide, at.taskbar, "#12161B")
-        + (framed ? aBoxOfTheScreen(at.menuLeft, at.menuTop - at.bar, Math.round(at.showsWide * at.size), at.bar, "#F3F3F3; color: #1B1D21; overflow: hidden; white-space: nowrap;"
+    // Only what is in sight of it: the rest would be drawn over the words and
+    // the strip, and make the page longer than its window.
+    parts.style.width = sight.wide + "px";
+    parts.style.height = sight.high + "px";
+    parts.innerHTML = aBoxOfTheScreen(-sight.left, -sight.top, at.wide, at.high, "#3B5568") + aBoxOfTheScreen(-sight.left, at.high - at.taskbar - sight.top, at.wide, at.taskbar, "#12161B")
+        + (framed ? aBoxOfTheScreen(menuLeft, menuTop - at.bar, Math.round(at.showsWide * at.size), at.bar, "#F3F3F3; color: #1B1D21; overflow: hidden; white-space: nowrap;"
             + " font-family: 'Segoe UI', Tahoma, sans-serif; text-indent: " + Math.round(12 * shown.scaling * at.small) + "px; font-size: " + Math.round(12 * shown.scaling * at.small) + "px; line-height: " + at.bar + "px", edPlain(DISC.game)) : "");
     parts.style.left = left + "px";
     parts.style.top = top + "px";
     parts.style.display = "block";
 
-    arranging.note = whatIsSaidOfAScreen(which, shown.scaling, at);
+    arranging.note = whatIsSaidOfAScreen(which, shown.scaling, at, sight);
     edDrawChosen();
     edDrawTools();
     edSay();
@@ -96,5 +110,6 @@ function edThePreviewsStrip() {
         scalings += edB(aSizeInWords(ED_SCALINGS[at]), "edPreviewOn(" + shown.screen + ", " + ED_SCALINGS[at] + ")", ED_SCALINGS[at] === shown.scaling);
     }
 
-    return edBitsInARow("<a class=\"edB go\" href=\"#\" onclick=\"edStopThePreview(); return false;\">Back to arranging</a>", [edTheScreens(), screens, scalings]);
+    return edBitsInARow("<a class=\"edB go\" href=\"#\" onclick=\"edStopThePreview(); return false;\">Back to arranging</a>", [edTheScreens(), screens, scalings,
+        edB("Real size", "edPreviewAtItsRealSize(" + (shown.real !== true) + ")", shown.real === true)]);
 }

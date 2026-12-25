@@ -202,23 +202,101 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         }
     }
 
+    // Drawn whole, all of the screen is in sight, and the menu as much of it
+    // as is on that screen.
+    // At its real size a pixel is a pixel, what is in sight is no bigger than
+    // the room, the menu is in the middle of it as far as the screen goes,
+    // and it is cut off just where the sight of it ends.
+    [Theory]
+    [InlineData(1302, 516)]
+    [InlineData(1480, 640)]
+    [InlineData(1856, 828)]
+    [InlineData(2496, 1157)]
+    [InlineData(3776, 1846)]
+    public void At_its_real_size_a_screen_is_seen_through_the_room_there_is(int roomWide, int roomHigh)
+    {
+        string room = roomWide + ", " + roomHigh;
+        string[] said = Ask("(function () { var out = [], s, z, f, m, w, i, c; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { for (f = 0; f < 2; f++) {"
+            + " m = theMenuOnAScreen(ED_SCREENS[s].wide, ED_SCREENS[s].high, ED_SCALINGS[z], f === 1, " + room + "); w = whatIsInSight(m, " + room + ");"
+            + " if (!w.wholeScreen || w.left || w.top || w.wide !== m.wide || w.high !== m.high || w.cut.left || w.cut.top || w.cut.right !== m.showsWide || w.cut.bottom !== m.showsHigh) { return 'not whole: ' + s + ' ' + z; }"
+            + " m = theMenuOnAScreen(ED_SCREENS[s].wide, ED_SCREENS[s].high, ED_SCALINGS[z], f === 1, " + room + ", true); i = whatIsInSight(m, " + room + "); c = i.cut;"
+            + " out.push([m.small, m.wide, m.high, i.left, i.top, i.wide, i.high, m.menuLeft, m.menuTop - m.bar, m.showsWide * m.size, m.showsHigh * m.size + m.bar, c.left, c.top, c.right, c.bottom, m.size, m.showsWide, m.showsHigh, i.wholeMenu ? 1 : 0, i.wholeScreen ? 1 : 0, m.bar].join(',')); } } } return out.join(';'); }())").Split(';');
+
+        Assert.Equal(32, said.Length);
+
+        foreach (string each in said)
+        {
+            double[] m = [.. each.Split(',').Select(one => double.Parse(one, CultureInfo.InvariantCulture))];
+            (double wide, double high, double left, double top, double seesWide, double seesHigh) = (m[1], m[2], m[3], m[4], m[5], m[6]);
+            (double menuLeft, double menuTop, double menuWide, double menuHigh) = (m[7], m[8], m[9], m[10]);
+
+            Assert.Equal(1, m[0]);
+            Assert.Equal((Math.Min(wide, roomWide), Math.Min(high, roomHigh)), (seesWide, seesHigh));
+            Assert.InRange(left, 0, wide - seesWide);
+            Assert.InRange(top, 0, high - seesHigh);
+            Assert.Equal(seesWide == wide && seesHigh == high, m[19] == 1);
+
+            // In the middle, unless the screen ends first.
+            Assert.True(left == 0 || left == wide - seesWide || Math.Abs(menuLeft + (menuWide / 2) - left - (seesWide / 2)) <= 1, each);
+            Assert.True(top == 0 || top == high - seesHigh || Math.Abs(menuTop + (menuHigh / 2) - top - (seesHigh / 2)) <= 1, each);
+
+            // With room for all of it, all of it is there.
+            if (menuWide <= seesWide && menuHigh <= seesHigh)
+            {
+                Assert.Equal((0d, 0d, m[16], m[17], 1d), (m[11], m[12], m[13], m[14], m[18]));
+            }
+
+            // Where it is cut is where the sight ends, to a pixel of the menu.
+            double size = m[15], stageTop = menuTop + m[20];
+            Assert.InRange((m[11] * size) + menuLeft, Math.Max(left, menuLeft) - size, Math.Max(left, menuLeft) + size);
+            Assert.InRange((m[12] * size) + stageTop, Math.Max(top, stageTop) - size, Math.Max(top, stageTop) + size);
+            Assert.InRange((m[13] * size) + menuLeft, Math.Min(left + seesWide, menuLeft + menuWide) - size, Math.Min(left + seesWide, menuLeft + menuWide) + size);
+            Assert.InRange((m[14] * size) + stageTop, Math.Min(top + seesHigh, menuTop + menuHigh) - size, Math.Min(top + seesHigh, menuTop + menuHigh) + size);
+        }
+    }
+
+    // xniwo measured the menu in the picture they were shown, 774 by 489 for
+    // the 950 by 600 that was said, and asked which was right.
+    [Theory]
+    [InlineData("2560, 1440, 1.25, true, 2086, 1173", " Shown here at 81% of its real size, so that the whole screen is in sight.")]
+    [InlineData("1366, 768, 1, true, 3776, 1846", " Shown here at 240% of its real size, so that the whole screen is in sight.")]
+    [InlineData("1920, 1080, 1, true, 1920, 1080", " This is its real size.")]
+    [InlineData("1920, 1080, 1, true, 1919, 1080, true", " This is its real size, with only the middle of the screen in sight.")]
+    [InlineData("1366, 768, 1, true, 3776, 1846, true", " This is its real size.")]
+    [InlineData("2560, 1440, 1.25, true, 1856, 828, true", " This is its real size, with only the middle of the screen in sight.")]
+    [InlineData("3840, 2160, 2, true, 1856, 828, true", " This is its real size, with as much of the menu in sight as there is room for.")]
+    public void How_much_smaller_it_is_drawn_here_is_said(string screen, string expected)
+    {
+        string[] of = screen.Split(", ");
+
+        Assert.Equal(
+            expected.Trim(),
+            Ask("(function () { var m = theMenuOnAScreen(" + screen + "), said = whatIsSaidOfAScreen({ wide: " + of[0] + ", high: " + of[1] + " }, " + of[2] + ", m, whatIsInSight(m, " + of[4] + ", " + of[5] + "));"
+                + " return said.substring(said.indexOf('pixels.') + 7); }())"));
+    }
+
     [Fact]
     public void What_is_said_of_a_screen_too_small_says_so()
     {
         Assert.Equal(
             "<b>640 by 480 at 100%</b> &nbsp; The menu is drawn at 100% and is 760 by 480 of the screen's pixels. <span style=\"color: #FF8A7A\">This screen is too small for the whole menu.</span>",
-            Ask("whatIsSaidOfAScreen({ wide: 640, high: 480 }, 1, theMenuOnAScreen(640, 480, 1, true, 1000, 500))"));
+            Ask(SaidOf("640, 480", "1")));
 
         // Bigger than the screen has room for: the menu goes as far as it can.
         Assert.Equal(
             "<b>1920 by 1080 at 200%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels. Other programs are drawn at 200% there, so it looks small beside them.",
-            Ask("whatIsSaidOfAScreen(ED_SCREENS[1], 2, theMenuOnAScreen(1920, 1080, 2, true, 1000, 500))"));
+            Ask(SaidOf("1920, 1080", "2")));
         Assert.Equal(
             "<b>3840 by 2160 at 150%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
-            Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1.5, theMenuOnAScreen(3840, 2160, 1.5, true, 1000, 500))"));
+            Ask(SaidOf("3840, 2160", "1.5")));
         Assert.Equal(
             "<b>3840 by 2160 at 100%</b> &nbsp; The menu is drawn at 150% and is 1140 by 720 of the screen's pixels.",
-            Ask("whatIsSaidOfAScreen(ED_SCREENS[3], 1, theMenuOnAScreen(3840, 2160, 1, true, 1000, 500))"));
+            Ask(SaidOf("3840, 2160", "1")));
+
+        // Without how it is drawn here, which every one of them has after it.
+        static string SaidOf(string screen, string scaling) =>
+            "(function () { var m = theMenuOnAScreen(" + screen + ", " + scaling + ", true, 1000, 500), said = whatIsSaidOfAScreen({ wide: " + screen.Replace(", ", ", high: ", StringComparison.Ordinal) + " }, " + scaling
+                + ", m, whatIsInSight(m, 1000, 500)); return said.substring(0, said.indexOf(' Shown here at')); }())";
     }
 
     [Theory]
@@ -501,7 +579,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Contains("stage.style.left = desk.stageLeft + \"px\";\n    stage.style.top = desk.stageTop + \"px\";", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(el(\"edAlways\"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(el(\"edParts\"), 0, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);", place, StringComparison.Ordinal);
-        Assert.Contains("edPutATool(el(\"edTools\"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(el(\"edTools\"), desk.toolsLeft, desk.toolsTop, ED_TOOLS_WIDE * desk.tools, desk.high - desk.toolsTop - zoom, desk.tools);", place, StringComparison.Ordinal);
+        Assert.Contains("edPutATool(el(\"edZoom\"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);", place, StringComparison.Ordinal);
         Assert.Contains("edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);", place, StringComparison.Ordinal);
         Assert.Contains("el(\"edParts\").style.display = desk.columns === 2 ? \"block\" : \"none\";", place, StringComparison.Ordinal);
         Assert.Contains("edDrawTheHandlesAt(howBigAHandleIsDrawn(size));", place, StringComparison.Ordinal);
@@ -564,8 +643,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     {
         string start = Between(Editor, "function startArranging() {", "\n}\n");
 
-        int room = start.IndexOf("arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);", StringComparison.Ordinal);
-        int placed = start.IndexOf("edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));", StringComparison.Ordinal);
+        int room = start.IndexOf("edLookWhichSizesFit();", StringComparison.Ordinal);
+        int placed = start.IndexOf("edPlaceTheDesk(kept.size || arranging.fits);", StringComparison.Ordinal);
         int worn = start.IndexOf("wearTheDesign();", StringComparison.Ordinal);
         int tools = start.IndexOf("document.body.appendChild(tools);", StringComparison.Ordinal);
         int says = start.IndexOf("document.body.appendChild(says);", StringComparison.Ordinal);
@@ -760,21 +839,13 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     }
 
     [Fact]
-    public void The_tools_offer_the_sizes_only_when_there_is_more_than_one()
+    public void The_sizes_are_looked_up_when_the_page_opens_and_when_the_screen_changes_and_not_each_time_the_tools_are_drawn()
     {
-        string tools = Between(Editor, "function edTheSizes() {", "\n}\n");
-
-        Assert.Contains("sizes = arranging.sizes", tools, StringComparison.Ordinal);
-        Assert.Contains("if (sizes.length > 1) {", tools, StringComparison.Ordinal);
-        Assert.Contains("html += \"<label>Drawn at</label>\";", tools, StringComparison.Ordinal);
-        Assert.Contains(
-            "html += edB(aSizeInWords(sizes[at]), \"edResize(\" + sizes[at] + \")\", sizes[at] === arranging.size);",
-            tools,
-            StringComparison.Ordinal);
-
-        // Not asked of the screen each time the tools are drawn: a page with
-        // no screen draws them too, under the tests.
-        Assert.DoesNotContain("screen.", tools, StringComparison.Ordinal);
+        Assert.Equal(3, Editor.Split("edLookWhichSizesFit()").Length - 1);
+        Assert.DoesNotContain("screen.", Between(Editor, "function edTheZoom() {", "\n}\n"), StringComparison.Ordinal);
+        Assert.Equal(
+            "1,1.25,1.5 fits 1.5",
+            Ask("(function () { screen = { availWidth: 1920, availHeight: 1032 }; edLookWhichSizesFit(); return arranging.sizes.join(',') + ' fits ' + arranging.fits; }())"));
     }
 
     [Fact]
@@ -872,7 +943,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     public void The_arranging_page_looks_once_a_second()
     {
         Assert.Contains(
-            "    edPlaceTheDesk(kept.size || theSizeToArrangeAt(screen.availWidth, screen.availHeight));\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n",
+            "    edPlaceTheDesk(kept.size || arranging.fits);\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n",
             Editor,
             StringComparison.Ordinal);
     }

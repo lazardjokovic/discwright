@@ -14,11 +14,6 @@ function edTheStrip() {
 
     if (theStripHoldsAll(edTheStripsWidth())) {
         bits.push(edHowTheScreensArePlaced());
-    }
-
-    bits.push(edTheSizes());
-
-    if (theStripHoldsAll(edTheStripsWidth())) {
         bits.push(edTheGridsTools());
         bits.push(edTheMessagesTools());
     }
@@ -76,21 +71,6 @@ function edHowThePlacesAreSaid(apart) {
         : "The panel, the heading, the list and its bar, the buttons under it, the small buttons and the disc's message are moved here for "
             + (theScreenShowing() === "chooserScreen" ? "the main menu only." : "the games' screens only.")
             + " The border, the pictures and how the buttons look are the same on both. Together again keeps the places of the screen in sight.";
-}
-
-// The sizes the screen has room for, when there is more than one.
-function edTheSizes() {
-    var sizes = arranging.sizes, html = "", at;
-
-    if (sizes.length > 1) {
-        html += "<label>Drawn at</label>";
-
-        for (at = 0; at < sizes.length; at++) {
-            html += edB(aSizeInWords(sizes[at]), "edResize(" + sizes[at] + ")", sizes[at] === arranging.size);
-        }
-    }
-
-    return html;
 }
 
 // The grid, which says under the menu what it does when it is turned on.

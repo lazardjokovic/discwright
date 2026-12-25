@@ -26,6 +26,7 @@ function edDrawTools() {
     var says = edWhatThePageSays();
 
     el("edAlways").innerHTML = edTheStrip();
+    edDrawTheZoom();
 
     if (arranging.desk && arranging.desk.columns === 2) {
         el("edParts").innerHTML = says + inGroups(edThePartsTools());

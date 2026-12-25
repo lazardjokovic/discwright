@@ -12,7 +12,7 @@
 var ED_SIZES = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 
 // The room about the menu, the columns of tools beside it, the strip along
-// the top and the words under the menu, in the window's own pixels, whatever
+// the top, the zoom under the tools and the words under the menu, in the window's own pixels, whatever
 // size the menu is drawn at. Above the menu there is less at the least than
 // beside it: with 20 there, a screen of 1920 by 1200 had 200% taken away for
 // 12 pixels.
@@ -20,6 +20,7 @@ var ED_AROUND = 20;
 var ED_ABOVE = 8;
 var ED_TOOLS_WIDE = 280;
 var ED_STRIP_HIGH = 44;
+var ED_ZOOM_HIGH = 38;
 var ED_SAYS_HIGH = 80;
 
 // What a window's frame and title bar add to the inside asked for, at most.
@@ -105,10 +106,10 @@ function theSizeToArrangeAt(roomWide, roomHigh) {
 }
 
 // Whether the strip along the top is long enough for all of it, in its own
-// pixels, however big it is drawn. When it is
-// not, how the screens are placed, the grid and the message are with the
-// menu's parts instead.
-var ED_ALL_ON_THE_STRIP = 1500;
+// pixels, however big it is drawn: 1,270 with a grid that can be made
+// fainter. When it is not, how the screens are placed, the grid and the
+// message are with the menu's parts instead.
+var ED_ALL_ON_THE_STRIP = 1310;
 
 function theStripHoldsAll(wide) {
     return wide >= ED_ALL_ON_THE_STRIP;
