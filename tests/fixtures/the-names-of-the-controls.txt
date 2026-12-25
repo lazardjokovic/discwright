@@ -127,6 +127,8 @@ ThePickedGamesOwn.xaml: AddExtras
 ThePickedGamesOwn.xaml: AddAPatch
 ThePickedGamesOwn.xaml: AttachAnAddOn
 ThePickedGamesOwn.xaml: ThePickedGame
+UndoAndRedo.xaml: RedoOnTheList
+UndoAndRedo.xaml: UndoOnTheList
 WhatElseGoesOnIt.xaml: AnInstalledFont
 WhatElseGoesOnIt.xaml: AnyBackgroundColour
 WhatElseGoesOnIt.xaml: AnyInk

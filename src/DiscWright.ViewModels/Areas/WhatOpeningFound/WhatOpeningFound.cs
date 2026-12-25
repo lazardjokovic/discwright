@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using DiscWright.Core;
 
@@ -52,6 +52,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     private readonly Action<GameFolder> _arrived;
     private readonly Action<string> _said;
     private readonly Action _whatChanged;
+    private readonly Func<IDisposable> _oneStep;
 
     /// <summary>What did not come back, for the line about it.</summary>
     private Reopened? _back;
@@ -85,6 +86,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// <param name="arrived">A game has joined, which may name the disc.</param>
     /// <param name="said">Told the name of what changed, so the amber lines look again.</param>
     /// <param name="whatChanged">The games on the disc changed.</param>
+    /// <param name="oneStep">Held while several games are found, so that one Undo takes them all back.</param>
     internal WhatOpeningFound(
         TheGamesOnIt onIt,
         TheWork work,
@@ -94,7 +96,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         Action takeTheTicks,
         Action<GameFolder> arrived,
         Action<string> said,
-        Action whatChanged)
+        Action whatChanged,
+        Func<IDisposable> oneStep)
     {
         _onIt = onIt;
         _work = work;
@@ -105,6 +108,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _arrived = arrived;
         _said = said;
         _whatChanged = whatChanged;
+        _oneStep = oneStep;
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -200,6 +204,51 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _wasAt.Clear();
         WhatFindingDid = null;
         WhatDidNotComeBack = null;
+    }
+
+    /// <summary>
+    /// The red rows and what is behind them, for Undo to give back: which
+    /// games were not found, what was kept for them, and the ticks each had
+    /// when it went.
+    /// </summary>
+    internal AsItStood Keep()
+    {
+        Reopened? back = _back;
+        string[] stillGone = [.. _stillGone];
+        KeptThoughGone[] kept = [.. _kept];
+        string[] leftOff = [.. _leftOff];
+        AGameNotFound[] notFound = [.. NotFound];
+        KeyValuePair<AGameNotFound, AThingOnTheDisc>[] rows = [.. _rowsOfTheGone];
+        KeyValuePair<string, string>[] wasAt = [.. _wasAt];
+
+        return new AsItStood([.. notFound, .. kept], () =>
+        {
+            Refusal? before = AGameIsNotFound();
+
+            Forget();
+            _back = back;
+            _stillGone.AddRange(stillGone);
+            _kept.AddRange(kept);
+            _leftOff.UnionWith(leftOff);
+
+            foreach (AGameNotFound each in notFound)
+            {
+                NotFound.Add(each);
+            }
+
+            foreach ((AGameNotFound game, AThingOnTheDisc row) in rows)
+            {
+                _rowsOfTheGone[game] = row;
+            }
+
+            foreach ((string now, string was) in wasAt)
+            {
+                _wasAt[now] = was;
+            }
+
+            AnswerTheRefusal(before);
+            SayItAgain();
+        });
     }
 
     internal void TellWhatDidNotComeBack()
@@ -400,6 +449,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             return null;
         }
 
+        // One step to undo, however many games it finds.
+        using IDisposable one = _oneStep();
         FolderListing listing = looked.List(folder);
         Refusal? before = AGameIsNotFound();
 
@@ -455,6 +506,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             return null;
         }
 
+        using IDisposable one = _oneStep();
         Refusal? before = AGameIsNotFound();
         List<AGameNotFound> back = [.. TakeBackFrom(looked.List(folder), looked, [.. NotFound]).Select(each => each.Game)];
 

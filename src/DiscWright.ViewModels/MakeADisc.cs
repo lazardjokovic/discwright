@@ -129,7 +129,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             () => Medium,
             () => OutputFolder, () => Building!.Made is not null);
         _settling = new SettlingOnADrive(machine.Drives, machine.Eraser, Say, machine.Patience);
-        Reopening = new WhatOpeningFound(OnIt, Work, machine.Reader, machine.Disk, machine.HowBigIs, TakeTheTicksAsTheAnswer, AGameArrived, TheDrivesSaid, Reconsider);
+        Reopening = new WhatOpeningFound(OnIt, Work, machine.Reader, machine.Disk, machine.HowBigIs, TakeTheTicksAsTheAnswer, AGameArrived, TheDrivesSaid, Reconsider, () => Undo!.OneStep());
 
         // First, because Reconsider tells it what was planned. The blanks are
         // made just below, and nothing is planned before the constructor's
@@ -158,7 +158,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
         // Adds games and takes things off. What a new game names, what the
         // ticks now mean and what changed are the screen's to say.
-        Adding = new AddingAndTakingOff(OnIt, AGameArrived, TakeTheTicksAsTheAnswer, Reconsider, machine.Reader?.Facts);
+        Adding = new AddingAndTakingOff(OnIt, AGameArrived, TakeTheTicksAsTheAnswer, Reconsider, () => Undo!.OneStep(), machine.Reader?.Facts);
 
         // Asks the plan, made just above, whether there is anything to
         // preview and what it would make.
@@ -258,6 +258,13 @@ public sealed class MakeADisc : INotifyPropertyChanged
             Blanks.ABlankWasUsed,
             InTheDrives.JustWrittenTo,
             InTheDrives.LookAgainIfADiscMovedMeanwhile);
+
+        // Shown the list at the end of whatever changes it, and puts it back
+        // with what the red rows and the order had beside it.
+        Undo = new UndoOnTheList(
+            OnIt, Work, () => Reopening.NotFound, [Reopening.Keep, Order.Keep],
+            () => (Label, OutputFolder), CallItAgain, TakeTheTicksAsTheAnswer,
+            () => Reopening.AGameHasGone(), row => WhatIsSelected = row);
         Reconsider();
     }
 
@@ -329,6 +336,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// An area of its own; see <see cref="ThePlan"/>.
     /// </summary>
     public ThePlan Plan { get; }
+
+    /// <summary>Undo and Redo on the list of games. An area of its own; see <see cref="UndoOnTheList"/>.</summary>
+    public UndoOnTheList Undo { get; }
 
     /// <summary>The preview, and the menu written to be arranged.</summary>
     public ThePreview Preview { get; }
@@ -1146,18 +1156,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     /// <summary>Whether pressing Delete would take anything off.</summary>
     /// <remarks>
-    /// <para>
     /// Exactly what is picked, so a key that does nothing when pressed is a
     /// key with nothing to do rather than a surprise.
-    /// </para>
-    /// <para>
-    /// <strong>This used to enable a Remove button</strong>, and before that
-    /// the button meant two things, what was selected or everything unticked
-    /// when nothing was. The button is gone: every row carries its own way
-    /// off at its right edge, so removing is a gesture on the thing itself,
-    /// and this rule now belongs to the Delete key, which still works on
-    /// whatever is picked.
-    /// </para>
     /// </remarks>
     public bool CanTakeSomethingOff => !Work.IsWorking && WhatIsSelected is { IsOnlyToLookAt: false };
 
@@ -1416,10 +1416,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// over from the last thing that went wrong off the screen, which is a
     /// dead button quietly tidying away the only explanation somebody had.
     /// </para>
-    /// <para>
-    /// Found by the walk, the first time it could reach a window that was
-    /// empty and still had something to say.
-    /// </para>
     /// </remarks>
     public void StartAgain()
     {
@@ -1436,12 +1432,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         OnIt.Loose.Clear();
 
         // Through the things that already say they changed, rather than
-        // through the fields behind them. Cleared as fields, the panel went
-        // on showing a manual that was no longer on the disc, and the line on
-        // the window went on saying the disc had one. A second list of what
-        // to announce is a list that drifts from the first, which is how this
-        // was missed: every one of these has a setter that announces, and
-        // none of them was in the list below.
+        // through the fields behind them: cleared as fields, the panel went
+        // on showing a manual that was no longer on the disc.
         MusicAndExtras.Manual = null;
         MusicAndExtras.ExtrasFolder = null;
         MusicAndExtras.Music = null;
@@ -1495,13 +1487,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Burning.TellTheImages();
         Tell(nameof(HasAnythingOnIt));
 
-        // Which puts the window back to the sentence it opens with, and works
-        // the refusal out again from nothing.
-        //
+        // Which puts the window back to the sentence it opens with.
         // Reconsider rather than leaning on the name being cleared to do it.
         // Clearing a name that is already empty changes nothing and so
         // reconsiders nothing, and an empty window was left showing "The disc
         // needs a name" from when it had games and no name.
+        Undo.Forget();
         Reconsider();
         Started();
         Burning.LookForImages();
@@ -1561,6 +1552,21 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             OutputFolder = where;
             _theFolderWasSuggested = true;
+        }
+    }
+
+    /// <summary>
+    /// The name and the folder a game had given the disc, taken away with the
+    /// game by Undo or given again by Redo, and a suggestion again then.
+    /// </summary>
+    private void CallItAgain(string label, string folder)
+    {
+        Label = label;
+
+        if (folder != OutputFolder)
+        {
+            OutputFolder = folder;
+            _theFolderWasSuggested = folder.Length > 0;
         }
     }
 
@@ -1644,10 +1650,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
             _theFolderWasSuggested = false;
         }
 
-        // The images are already sitting in that folder, and without this
-        // nothing goes looking for them, so Burn to a disc stayed dead after
-        // opening a project that was finished and ready to write. The setter
-        // for OutputFolder does this; assigning the field behind it does not.
+        // The images are already sitting in that folder, and the setter that
+        // looks for them was gone round: Burn to a disc stayed dead without.
         Burning.LookForImages();
 
         if (back.Medium is Medium chosen)
@@ -1681,15 +1685,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Look.TakeBack();
         Tell(nameof(WhichFontTheMenuWears));
 
-        // The artwork, the manual, the tune and the folder of extras, which a
-        // project file carries and which nothing here announced.
+        // The artwork, the manual, the tune and the folder of extras.
         //
         // So a project opened with an icon, a cover and a manual on it showed
         // a panel with none of them named, while the disc it built got all
         // three. Every one of those pickers reads its own property once and
         // then believes what it read.
-        //
-        // Found by the walk, the first time it was taught to open a project.
         Artwork.TellEverything();
 
         MusicAndExtras.TellEverything();
@@ -1703,6 +1704,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // did not come back cannot be rows, so this line is their only trace.
         Reopening.TakeTheNewsOf(back);
 
+        Undo.Forget();
         Reconsider();
     }
 
@@ -1725,6 +1727,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             Order.TheOrderIsNobodysOwn();
         }
+
+        Undo.Look();
 
         Worry = HasNoName ? null : DiscLabel.WhatWindowsWillMakeOfIt(Label, _machine.Encoding);
 
@@ -1862,8 +1866,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // anything clears and nothing announced. The line is about the burn
         // that has just been left behind, so a build started after one left
         // it on screen underneath a bar that had gone back to nothing.
-        //
-        // Found by the walk, once it could press Make and Burn.
         Building.TellAboutTheImage();
 
         // And the line about the last burn, which every start clears and
@@ -1925,12 +1927,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // button that stayed dead for ever.
         Preview.TellCanPreview();
 
-        // Here, rather than in the four setters that used to announce it one
-        // at a time. It names the files carried loose now, and those arrive
-        // through AlsoOnTheDisc and go through StartAgain and OpenThis, none
-        // of which is a setter with a line to add. Four places that announce
-        // a line is four places to forget the fifth, which is the shape of
-        // every bug the walk has found on this window. All of them end here.
+        // Here, rather than in each setter that changes it: it names the
+        // files carried loose too, which arrive and go through no setter.
+        // All of them end here.
         Tell(nameof(WhatElseIsChosen));
 
         // The set in the folder is the set named after this disc, so a name

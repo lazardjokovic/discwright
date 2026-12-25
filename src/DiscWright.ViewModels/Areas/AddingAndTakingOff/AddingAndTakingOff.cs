@@ -43,6 +43,7 @@ public sealed class AddingAndTakingOff
     private readonly Action<GameFolder> _arrived;
     private readonly Action _takeTheTicks;
     private readonly Action _whatChanged;
+    private readonly Func<IDisposable> _oneStep;
     private readonly IFileFacts? _facts;
 
     /// <summary>Adding and taking off, handed the games it changes and what it asks of the screen.</summary>
@@ -50,13 +51,16 @@ public sealed class AddingAndTakingOff
     /// <param name="arrived">Names the disc and the folder from a game that has just arrived, when nothing has yet.</param>
     /// <param name="takeTheTicks">Carries the ticks into the games and says what changed. Each row is handed it, to call when its tick changes.</param>
     /// <param name="whatChanged">Says what changed, once a game has come or gone.</param>
+    /// <param name="oneStep">Held while one press changes the list several times, so that one Undo takes it all back.</param>
     internal AddingAndTakingOff(
         TheGamesOnIt onIt,
         Action<GameFolder> arrived,
         Action takeTheTicks,
         Action whatChanged,
+        Func<IDisposable> oneStep,
         IFileFacts? facts = null)
     {
+        _oneStep = oneStep;
         _facts = facts;
         _onIt = onIt;
         _arrived = arrived;
@@ -208,7 +212,7 @@ public sealed class AddingAndTakingOff
     /// <para>
     /// A tick and this button mean different things. Unticked is <em>not on
     /// this disc</em>, still listed, and one click from coming back. Removed
-    /// is <em>gone</em>, and comes back only by adding the folder again.
+    /// is <em>gone</em>, and comes back by adding the folder again or by Undo.
     /// </para>
     /// <para>
     /// <strong>Nothing picked takes nothing off.</strong> This used to clear
@@ -243,6 +247,8 @@ public sealed class AddingAndTakingOff
     /// </remarks>
     public void TakeOffWhatIsLeftOff()
     {
+        using IDisposable one = _oneStep();
+
         // Settled before anything comes off, and by position rather than by
         // row, for the two reasons written down where it is worked out.
         IReadOnlyList<int> wholly = _onIt.Tree.WhichGamesAreWhollyOff();
@@ -435,6 +441,7 @@ public sealed class AddingAndTakingOff
     /// <param name="add">The window's way of adding folders, with its questions.</param>
     public void TakeTheDrop(IReadOnlyList<ADroppedFolder> drop, Action<IReadOnlyList<string>> add)
     {
+        using IDisposable one = _oneStep();
         HashSet<string> onBefore = new(
             drop.Where(each => IsOnAlready(each.Folder)).Select(each => each.Folder),
             StringComparer.OrdinalIgnoreCase);

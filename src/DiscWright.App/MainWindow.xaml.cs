@@ -415,8 +415,8 @@ public partial class MainWindow : Window
         // a dialog, and a step becomes a change to the screen.
         //
         // The steps arrive one at a time, so a game appears on the list before
-        // the next folder is asked about, which is how this has always
-        // behaved.
+        // the next folder is asked about, and one Undo takes them all back.
+        using IDisposable one = _screen.Undo.OneStep();
         TakingFoldersOn.TheQuestions asking = new(
             AddingThemSeparately,
             game => Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name)),
@@ -677,7 +677,7 @@ public partial class MainWindow : Window
     /// only what the tree draws it in is new, and that exists once the tree
     /// has laid itself out.
     /// </remarks>
-    private void KeepPicked(AThingOnTheDisc? row)
+    internal void KeepPicked(AThingOnTheDisc? row)
     {
         if (row is null)
         {

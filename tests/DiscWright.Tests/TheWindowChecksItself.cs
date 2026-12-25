@@ -265,6 +265,9 @@ public class TheWindowChecksItself
                 nameof(MakeADisc.WhyNot), nameof(MakeADisc.TheWayOut),
                 nameof(MakeADisc.WhatTheWayOutIsCalled), nameof(MakeADisc.HasAnythingOnIt),
                 nameof(MakeADisc.CanStartAgain),
+
+                // And that it can be taken back, which is what Undo is for.
+                nameof(UndoOnTheList.CanUndo), nameof(UndoOnTheList.WhatUndoDoes),
             ];
 
             foreach (string line in left.Split(Environment.NewLine).Skip(1))

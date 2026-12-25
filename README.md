@@ -61,6 +61,8 @@ Drop its GOG download folder on the window, or use **Add a game**. DiscWright re
 
 Anything else in that folder is explained, not just listed. GOG patches are read against the installer: a patch the installer already covers arrives unticked and says why, so a disc does not carry 650 MB it will never use. A patch that adds something goes on as an add-on.
 
+**Undo**, over the list, takes back whatever you did to it last, and Ctrl+Z does the same.
+
 ![The Hollow Knight folder goes on, and its three patches are explained as already covered by the installer](docs/add-a-game.gif)
 
 ### 2. Choose how it looks
