@@ -198,8 +198,8 @@ public sealed class TheOrder : INotifyPropertyChanged
         !_work.IsWorking && _theOrderIsSomebodysOwn && !InOrder(TheGamesInOrder(how))
             ? new AQuestion(
                 "Sort the games, and lose the order you put them in?",
-                "You moved games into an order of your own. Sorting replaces it, and the only way back is to "
-                    + "move them again.",
+                "You moved games into an order of your own. Sorting replaces it. Undo, above the list, "
+                    + "puts it back.",
                 "Sort them",
                 "Keep my order")
             {
@@ -515,6 +515,18 @@ public sealed class TheOrder : INotifyPropertyChanged
     /// fewer than two are left and there is no order to be anybody's.
     /// </summary>
     internal void TheOrderIsNobodysOwn() => _theOrderIsSomebodysOwn = false;
+
+    /// <summary>
+    /// Whose order it is, for Undo to give back with the order itself: a sort
+    /// taken back leaves the order somebody made, and the next sort asks
+    /// about it again.
+    /// </summary>
+    internal AsItStood Keep()
+    {
+        bool somebodysOwn = _theOrderIsSomebodysOwn;
+
+        return new AsItStood([], () => _theOrderIsSomebodysOwn = somebodysOwn);
+    }
 
     /// <summary>
     /// A list kept, rather than swapped, with what it now holds, because the

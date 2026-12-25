@@ -222,14 +222,12 @@
 
             <!-- What goes on it -->
             <DockPanel Grid.Column="0">
-                <!-- Alone on its row, like WHAT IT IS CALLED across the way.
-                     The preview button used to share this row, which made the
-                     header as tall as the button and spent that height on
-                     nothing; the button now sits on the toolbar below, and
-                     the list got the difference. -->
-                <TextBlock DockPanel.Dock="Top"
-                           Style="{StaticResource Step}"
-                           Text="WHAT GOES ON IT" />
+                <!-- Undo and Redo are links and no taller than the words, so
+                     the list keeps the height a button here would take. -->
+                <Grid DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource Step}" Text="WHAT GOES ON IT" />
+                    <app:UndoAndRedo HorizontalAlignment="Right" VerticalAlignment="Top" />
+                </Grid>
 
                 <!-- Said under the tree rather than beside a row, because
                      it is about the disc and not about one file. Leaving the

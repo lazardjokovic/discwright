@@ -31,6 +31,12 @@ public sealed class TheGamesOnItAreShared
         typeof(AThingOnTheDisc),
     ];
 
+    // The one thing allowed to hold a row besides: a step of Undo, which has
+    // to put that very row back, open where it was open. It is a note of how
+    // the list stood and is never shown or changed, which is why the setter
+    // is looked at below.
+    private const string AStepsOwnRow = "AGameAsItStood.<Row>k__BackingField";
+
     private const BindingFlags Everything =
         BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
@@ -52,6 +58,12 @@ public sealed class TheGamesOnItAreShared
                 }
             }
         }
+
+        // Once and no more, and written once, as the note is made.
+        Assert.True(twice.Remove(AStepsOwnRow), "A step of Undo holds no row any more, so nothing here has to allow it one.");
+        Assert.Contains(
+            typeof(System.Runtime.CompilerServices.IsExternalInit),
+            everything.Single(each => each.Name == "AGameAsItStood").GetProperty("Row", Everything)!.SetMethod!.ReturnParameter.GetRequiredCustomModifiers());
 
         Assert.True(
             twice.Count == 0,

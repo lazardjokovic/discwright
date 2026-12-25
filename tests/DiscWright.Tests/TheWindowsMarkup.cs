@@ -259,19 +259,29 @@ public class TheWindowsMarkup
     }
 
     [Fact]
-    public void The_heading_over_the_list_has_its_row_to_itself()
+    public void The_heading_over_the_list_shares_its_row_only_with_two_links_no_taller_than_it()
     {
         // The preview button used to share this row, which made the header as
         // tall as the button and needed a bottom alignment and a negative
         // margin to keep the heading on the list it names. The button lives on
-        // the toolbar now; anything moved back up here brings all of that back,
-        // so the heading stays a plain row of the panel with nothing beside it.
+        // the toolbar now; a button moved back up here brings all of that back.
+        // Undo and Redo are links, whose height is their words' and no more
+        // than the heading's: 16 pixels both, measured on the test machine.
         XElement heading = Window()
             .Descendants(Xaml + "TextBlock")
             .Single(each => (string?)each.Attribute("Text") == "WHAT GOES ON IT");
 
-        Assert.Equal("DockPanel", heading.Parent!.Name.LocalName);
+        Assert.Equal("DockPanel", heading.Parent!.Parent!.Name.LocalName);
+        Assert.Equal(["TextBlock", "UndoAndRedo"], heading.Parent.Elements().Select(each => each.Name.LocalName));
         Assert.Null(heading.Attribute("VerticalAlignment"));
+        Assert.All(
+            Markup("UndoAndRedo.xaml").Descendants(Xaml + "Button"),
+            link =>
+            {
+                Assert.Equal("{StaticResource AsALink}", (string?)link.Attribute("Style"));
+                Assert.Null(link.Attribute("Padding"));
+                Assert.Null(link.Attribute("Height"));
+            });
     }
 
     [Fact]
@@ -574,6 +584,7 @@ public class TheWindowsMarkup
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("PickOne.xaml")]
+    [InlineData("UndoAndRedo.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]
     [InlineData("WorthAsking.xaml")]

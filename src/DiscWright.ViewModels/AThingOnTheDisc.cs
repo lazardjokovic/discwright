@@ -549,6 +549,28 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
         Changed();
     }
 
+    /// <summary>
+    /// Ticks everything under this row but these, and says so on every row,
+    /// the folders between included: a row that is drawn already shows only
+    /// what it is told about. For Undo, which has the rows back as they were
+    /// ticked.
+    /// </summary>
+    internal void TickAllBut(IReadOnlySet<AThingOnTheDisc> off)
+    {
+        if (_inside.Count == 0)
+        {
+            SetQuietly(!off.Contains(this));
+            return;
+        }
+
+        foreach (AThingOnTheDisc each in _inside)
+        {
+            each.TickAllBut(off);
+        }
+
+        Changed();
+    }
+
     private void TellTheWayUp()
     {
         for (AThingOnTheDisc? up = _above; up is not null; up = up._above)

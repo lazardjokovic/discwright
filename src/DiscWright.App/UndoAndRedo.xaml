@@ -1,0 +1,33 @@
+<!--
+    Undo and Redo, at the end of the heading over the list of games.
+
+    A control of its own rather than more of MainWindow.xaml, which only gets
+    smaller, beside the area it presses: Areas/UndoOnTheList.
+
+    Always there and grey while there is nothing to undo, so that it is known
+    to exist before it is needed. What it would undo is said when it is
+    pointed at, grey or not.
+-->
+<UserControl x:Class="DiscWright.App.UndoAndRedo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal">
+        <Button Content="Undo"
+                Style="{StaticResource AsALink}"
+                IsEnabled="{Binding Undo.CanUndo}"
+                Click="TakeItBack"
+                ToolTip="{Binding Undo.WhatUndoDoes}"
+                ToolTipService.ShowOnDisabled="True"
+                AutomationProperties.HelpText="{Binding Undo.WhatUndoDoes}"
+                AutomationProperties.AutomationId="UndoOnTheList" />
+        <TextBlock Style="{StaticResource Aside}" Text="·" Margin="7,0" />
+        <Button Content="Redo"
+                Style="{StaticResource AsALink}"
+                IsEnabled="{Binding Undo.CanRedo}"
+                Click="DoItAgain"
+                ToolTip="{Binding Undo.WhatRedoDoes}"
+                ToolTipService.ShowOnDisabled="True"
+                AutomationProperties.HelpText="{Binding Undo.WhatRedoDoes}"
+                AutomationProperties.AutomationId="RedoOnTheList" />
+    </StackPanel>
+</UserControl>
