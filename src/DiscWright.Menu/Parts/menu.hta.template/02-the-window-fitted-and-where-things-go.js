@@ -55,6 +55,10 @@ function drawTheMenuAtItsSize() {
 // machine on 22 December 2026: after the scaling changed, a window asked
 // for one size measured another inside, every time, and the menu shrank a
 // little each second until it was half its size.
+//
+// A window with a shape kept the one it had, made for the size it was: on
+// the test machine, 25 December 2026, it showed a corner of the menu after
+// the scaling went up, and the page's edge round it after it went down.
 function keepTheMenuFillingItsWindow() {
     var inside = document.documentElement;
 
@@ -67,6 +71,7 @@ function keepTheMenuFillingItsWindow() {
     WINDOW_WIDE = inside.clientWidth;
     WINDOW_HIGH = inside.clientHeight;
     drawTheMenuAtItsSize();
+    cutTheWindowAgain();
 }
 
 // The list against the edge somebody chose. The panel is drawn on the right

@@ -318,6 +318,13 @@ public sealed record DesignPicture(
 /// disc does not carry it. xniwo, discwright#98, 20 December 2026: "Also
 /// consider a manual group-ungroup option". The page's groups.
 /// </param>
+/// <param name="OpensAt">
+/// How big the menu opens, in hundreds of what it is, one of
+/// <see cref="SizesItOpensAt"/>, or 0 for as big as the screen has it. On a
+/// screen with no room for that it opens as big as there is room for. xniwo,
+/// discwright#98, 25 December 2026: "to be able to zoom in or out to set
+/// their preferred default resolution for their menu". The page's opensAt.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -342,8 +349,12 @@ public sealed record MenuDesign(
     int Rounded = 0,
     bool Fade = false,
     MenuDesign? OnAGame = null,
-    IReadOnlyList<string>? Groups = null)
+    IReadOnlyList<string>? Groups = null,
+    int OpensAt = 0)
 {
+    /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
+    public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
+
     /// <summary>The roundest the corners are cut, the page's ROUNDED_MOST.</summary>
     public const int RoundedMost = 40;
 
@@ -406,7 +417,8 @@ public sealed record MenuDesign(
     /// What came after 2.2.0, which reads 2 and would drop these without a
     /// word: the games' screens placed apart, the corners cut round, the fade, the buttons' letters, ring
     /// and push, and a picture on top or kept to a screen. Not the install
-    /// bar's look, which an older menu has no bar to wear, nor the groups, which draw nothing. Anything new to a design goes here until the next release,
+    /// bar's look, which an older menu has no bar to wear, nor the groups, which draw nothing,
+    /// nor how big it opens, which an older menu takes from the screen. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
@@ -474,6 +486,7 @@ public sealed record MenuDesign(
         && HeadingSize == other.HeadingSize
         && Rounded == other.Rounded
         && Fade == other.Fade
+        && OpensAt == other.OpensAt
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -692,7 +705,8 @@ public sealed record MenuDesign(
             Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost),
             Fade,
             OnAGame?.OnlyItsPlaces(),
-            TidiedGroups(became));
+            TidiedGroups(became),
+            SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0);
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -1021,7 +1035,8 @@ public sealed record MenuDesign(
             Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null,
             root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
-                : null);
+                : null,
+            Whole(root, "opensAt", 0));
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1083,6 +1098,11 @@ public sealed record MenuDesign(
         if (Fade)
         {
             writing.WriteBoolean("fade", true);
+        }
+
+        if (OpensAt > 0)
+        {
+            writing.WriteNumber("opensAt", OpensAt);
         }
 
         if (Panel is not null)

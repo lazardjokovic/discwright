@@ -168,6 +168,7 @@ function startArranging() {
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
         + "#edSays b { color: #FFFFFF; }"
+        + ".edOpens { margin-bottom: 4px; white-space: nowrap; } .edOpens label { display: inline-block; margin-right: 7px; } .edOpens .edB { padding: 1px 7px; margin-right: 3px; }"
         + "#edSays .edLinedUpWith { color: #FF8AE2; }";
 
     // Behind the menu, in the colour the page had: see edTellTheDeskFromTheMenu.

@@ -41,10 +41,11 @@ function edDrawThePreview() {
     var desk = arranging.desk, shown = arranging.preview, which = ED_SCREENS[shown.screen], stage = el("stage"), parts = el("edScreen");
     var top = desk.toolsTop + ED_AROUND, framed = !theWindowHasNoFrame(DISC.look);
     var roomWide = desk.wide - 2 * ED_AROUND, roomHigh = desk.high - top - ED_SAYS_HIGH * desk.tools;
-    var at = theMenuOnAScreen(which.wide, which.high, shown.scaling, framed, roomWide, roomHigh, shown.real === true);
+    var told = theDesign().opensAt || 0, at = theMenuOnAScreen(which.wide, which.high, shown.scaling, framed, roomWide, roomHigh, shown.real === true, told);
     var sight = whatIsInSight(at, roomWide, roomHigh), left = Math.floor((desk.wide - sight.wide) / 2);
     var menuLeft = at.menuLeft - sight.left, menuTop = at.menuTop - sight.top;
 
+    shown.drawn = at.drawn;
     arranging.size = at.size;
     stage.style.left = (left + menuLeft) + "px";
     stage.style.top = (top + menuTop) + "px";
@@ -67,7 +68,7 @@ function edDrawThePreview() {
     parts.style.top = top + "px";
     parts.style.display = "block";
 
-    arranging.note = whatIsSaidOfAScreen(which, shown.scaling, at, sight);
+    arranging.note = edHowBigItOpens(told) + whatIsSaidOfAScreen(which, shown.scaling, at, sight, told);
     edDrawChosen();
     edDrawTools();
     edSay();
@@ -95,6 +96,38 @@ function edStopThePreview() {
     edPlaceTheDesk(was.size);
     edDrawTheGrid();
     edChoose(was.part);
+}
+
+// How big the menu opens, on every screen, chosen where it is seen. Under the
+// screen and not in the strip, which has the scalings of the screen drawn and
+// would have two rows of the same numbers. xniwo, discwright#98, 25 December
+// 2026: "allow someone creating a menu in this same Preview On window to be
+// able to zoom in or out to set their preferred default resolution".
+function edHowBigItOpens(told) {
+    var html = "<div class=\"edOpens\"><label>This menu opens</label>" + edB("to suit the screen", "edOpensAt(0)", told === 0), at;
+
+    for (at = 0; at < SIZES_A_MENU_IS_GIVEN.length; at++) {
+        html += edB("at " + SIZES_A_MENU_IS_GIVEN[at] + "%", "edOpensAt(" + SIZES_A_MENU_IS_GIVEN[at] + ")", told === SIZES_A_MENU_IS_GIVEN[at]);
+    }
+
+    return html + "</div>";
+}
+
+function edOpensAt(told) {
+    edDo(function (design) { design.opensAt = told; });
+    edDrawThePreview();
+}
+
+// The same keys the menu on a disc has, a size more or less from the one it
+// opens at on the screen looked at: see whatAKeyDoesToTheSize. No room for
+// more leaves it as it was.
+function edOpensAtByHand(what) {
+    var shown = arranging.preview, which = ED_SCREENS[shown.screen], next = what === "back" ? 0
+        : theNextSizeOfTheMenu(shown.drawn, what === "bigger", which.wide, which.high - ED_TASKBAR_HIGH * shown.scaling, shown.scaling, STAGE_WIDE, STAGE_HIGH);
+
+    if (next !== shown.drawn) {
+        edOpensAt(Math.round(next * 100));
+    }
 }
 
 // The strip while a screen is looked at: the way back, which of the menu's

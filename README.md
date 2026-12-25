@@ -91,7 +91,7 @@ A picture can be turned by the round handle above it, flipped, made see-through 
 
 ![A picture turned by the round handle above it, then the list's bar dragged off the list, rounded and given its own colours](docs/more-to-arrange.gif)
 
-Hold Ctrl and press several parts, or drag a box round them, and they move together. **Preview on...** shows the menu on a screen from 1366 by 768 up to 4K, at the size it would really have there.
+Hold Ctrl and press several parts, or drag a box round them, and they move together. **Preview on...** shows the menu on a screen from 1366 by 768 up to 4K, at the size it would really have there. Under it you can choose how big the menu opens, from 100% to 400%, where it otherwise suits the screen by itself. Whoever has the disc can change that for themselves: Ctrl with + and -, or with the wheel, makes a finished menu bigger and smaller, and Ctrl and 0 puts it back.
 
 ![The arranging page filling the screen, several parts moved together, and Preview on... showing the menu on a 1080 and a 4K screen](docs/arranging-on-the-whole-screen.gif)
 

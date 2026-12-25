@@ -54,8 +54,8 @@ function start() {
         comeOnTheScreenOnceDrawn();
     }
 
-    document.onkeydown = function () { return !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
-    document.onmousewheel = function () { return !theWheelTurnedAList(window.event); };
+    document.onkeydown = function () { return !aKeyChangedTheSize(window.event) && !aKeyWasPressed(window.event.keyCode, window.event.repeat); };
+    document.onmousewheel = function () { return !theWheelChangedTheSize(window.event) && !theWheelTurnedAList(window.event); };
     theArrowsTurnTheListsAButtonAPress();
     // Through a picture drawn on top, to the button under it.
     document.onmousemove = function () {

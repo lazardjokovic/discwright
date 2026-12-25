@@ -78,7 +78,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 | The file | What it is | Parts |
 |---|---|---|
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 39 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 36 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 37 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 16 |
 | `editor.js` | The arranging page. Never on a disc. | 43 |
 
@@ -107,7 +107,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Another shop's installer: finding where the game went, and its own uninstaller | 37 | 20g | | |
 | An install paused and carried on | 33 | 20f | | |
 | The panel given room while the menu asks something | 36 | 18b | | |
-| The menu drawn bigger on a big screen, and again when the screen changes under it | 35 | 01, 02, 03, 04, 06, 09 | | 10 |
+| The menu drawn bigger on a big screen, and again when the screen changes under it; as big as it was told to open; made bigger by the keys | 35 | 01, 02, 02b, 03, 04, 06, 09 | | 10, 31 |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | The install bar as a part of a design: its colours, thickness and ends | | | 08b | 17b |

@@ -70,14 +70,106 @@ function howBigTheMenuOpens(roomWide, roomHigh, scaling, menuWide, menuHigh) {
         each = A_MENU_IS_DRAWN_AT[at];
 
         // A hundredth, since a scaling may come out a hair under its step.
-        if (each > size && each <= scaling + 0.01
-                && menuWide * each + A_FRAME_TAKES_WIDE * scaling <= roomWide
-                && menuHigh * each + A_FRAME_TAKES_HIGH * scaling <= roomHigh) {
+        if (each > size && each <= scaling + 0.01 && theWholeMenuFits(each, roomWide, roomHigh, scaling, menuWide, menuHigh)) {
             size = each;
         }
     }
 
     return size;
+}
+
+// Whether a menu drawn that big is on the screen whole, its frame and all.
+function theWholeMenuFits(size, roomWide, roomHigh, scaling, menuWide, menuHigh) {
+    return menuWide * size + A_FRAME_TAKES_WIDE * scaling <= roomWide && menuHigh * size + A_FRAME_TAKES_HIGH * scaling <= roomHigh;
+}
+
+// ------------------------------------------- a size somebody chose
+//
+// xniwo, discwright#98, 25 December 2026: "to be able to zoom in or out to
+// set their preferred default resolution for their menu", and "Perhaps even
+// a hotkey on a finished menu could be used to scale in or out on any
+// monitor from the default background size of 760x480 up to the maximum
+// suitable for the system running".
+
+// Every size a menu can be given by somebody, in hundreds: more of them than
+// a screen chooses from by itself, up to what a 4K one has room for.
+var SIZES_A_MENU_IS_GIVEN = [100, 125, 150, 200, 250, 300, 400];
+
+// The size a design says its menu opens at, in hundreds, or 0, which is by
+// the screen. Anything but one of the sizes is by the screen too.
+function theSizeADesignOpensAt(given) {
+    var at;
+
+    for (at = 0; at < SIZES_A_MENU_IS_GIVEN.length; at++) {
+        if (SIZES_A_MENU_IS_GIVEN[at] === given) {
+            return given;
+        }
+    }
+
+    return 0;
+}
+
+// How big a menu opens that was told how big: that, or the biggest under it
+// that is on this screen whole, and on a screen too small for any of them the
+// menu as it is. Told nothing, by the screen as ever.
+function howBigItOpensWhenTold(told, roomWide, roomHigh, scaling, menuWide, menuHigh) {
+    var size = SIZES_A_MENU_IS_GIVEN[0] / 100, at, each;
+
+    if (!theSizeADesignOpensAt(told)) {
+        return howBigTheMenuOpens(roomWide, roomHigh, scaling, menuWide, menuHigh);
+    }
+
+    for (at = 0; at < SIZES_A_MENU_IS_GIVEN.length; at++) {
+        each = SIZES_A_MENU_IS_GIVEN[at] / 100;
+
+        if (each * 100 <= told && theWholeMenuFits(each, roomWide, roomHigh, scaling, menuWide, menuHigh)) {
+            size = each;
+        }
+    }
+
+    return size;
+}
+
+// The next size up or down from the one it is, whatever that is: Windows may
+// have made it one between two. Up, only what is on the screen whole. Down,
+// never under the menu as it is. The size it is when there is no other.
+function theNextSizeOfTheMenu(size, up, roomWide, roomHigh, scaling, menuWide, menuHigh) {
+    var at, each, found = size;
+
+    for (at = 0; at < SIZES_A_MENU_IS_GIVEN.length; at++) {
+        each = SIZES_A_MENU_IS_GIVEN[at] / 100;
+
+        if (up && each > size + 0.01 && theWholeMenuFits(each, roomWide, roomHigh, scaling, menuWide, menuHigh)) {
+            return each;
+        }
+
+        if (!up && each < size - 0.01) {
+            found = each;
+        }
+    }
+
+    return found;
+}
+
+// What a key with Ctrl held does to the size: bigger, smaller, or back to
+// the one it opened at, as in every browser. Nothing for any other, nor with
+// Alt held as well, which is how some keyboards write their other letters.
+function whatAKeyDoesToTheSize(key, ctrl, alt) {
+    if (!ctrl || alt) {
+        return "";
+    }
+
+    return key === 187 || key === 107 ? "bigger" : key === 189 || key === 109 ? "smaller" : key === 48 || key === 96 ? "back" : "";
+}
+
+// Where a window that grows or shrinks goes, across or down: about its own
+// middle, and not past the edge of the screen it is on. One on another
+// screen than the first is only kept about its middle, since the page is
+// told of no screen but the first.
+function whereAGrownWindowGoes(from, long, nowLong, room) {
+    var middle = from + long / 2, to = Math.round(middle - nowLong / 2);
+
+    return middle < 0 || middle > room ? to : Math.max(0, Math.min(room - nowLong, to));
 }
 
 // Whether something else made the window another size from the one the

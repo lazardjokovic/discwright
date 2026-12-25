@@ -105,6 +105,12 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    // How big the menu opens is the whole menu's, and no part's.
+    if (whole && tidy.opensAt > 0) {
+        says.opensAt = tidy.opensAt;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.headingSize > 0) {
         says.headingSize = tidy.headingSize;
         some = true;
@@ -283,6 +289,10 @@ function aDesignWithAPart(design, said, folder) {
         given.rounded = said.rounded;
     }
 
+    if (whole) {
+        given.opensAt = said.opensAt;
+    }
+
     if (whole || kind === "panel") {
         given.panel = said.panel;
         given.fade = said.fade;
@@ -369,7 +379,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.bar || clean.onAGame);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.bar || clean.onAGame);
         now = clean;
     }
 

@@ -13,6 +13,7 @@ function theDesignOf(disc, anywhere) {
         shaped: given.shaped === true,
         rounded: aNumberWithin(given.rounded, 0, ROUNDED_MOST, 0),
         fade: given.fade === true,
+        opensAt: theSizeADesignOpensAt(given.opensAt),
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),

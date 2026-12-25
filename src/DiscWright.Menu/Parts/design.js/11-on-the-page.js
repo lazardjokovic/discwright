@@ -300,24 +300,34 @@ function takeTheShapeOfTheBorder() {
         return;
     }
 
-    try {
-        var title = "DiscWright " + new Date().getTime();
-
-        document.title = title;
-
-        new ActiveXObject("WScript.Shell").Run(
-            theLineThatShapesTheWindow(
-                onTheDisc(theDisc(), "AUTORUN/shape.exe"),
-                title,
-                whatTheWindowIsCutTo(DESIGN, DISC.look, theDisc())),
-            0, true);
-    } catch (cannotShape) {
-    }
+    cutTheWindowToItsShape();
 
     // Still off the screen: it comes on once it is drawn, from start(), by
     // comeOnTheScreenOnceDrawn below.
     SHAPED = false;
     WAITING_TO_BE_DRAWN = true;
+}
+
+// The cutting itself, once as the menu opens and again whenever the window
+// is another size, see cutTheWindowAgain. Answers whether the window has its shape: the helper
+// says 0 when it was cut.
+function cutTheWindowToItsShape() {
+    var was = document.title, title = "DiscWright " + new Date().getTime(), cut = false;
+
+    try {
+        document.title = title;
+        cut = new ActiveXObject("WScript.Shell").Run(
+            theLineThatShapesTheWindow(
+                onTheDisc(theDisc(), "AUTORUN/shape.exe"),
+                title,
+                whatTheWindowIsCutTo(DESIGN, DISC.look, theDisc())),
+            0, true) === 0;
+    } catch (cannotShape) {
+    }
+
+    document.title = was;
+
+    return cut;
 }
 
 // ------------------------------------------------- a screen faded in

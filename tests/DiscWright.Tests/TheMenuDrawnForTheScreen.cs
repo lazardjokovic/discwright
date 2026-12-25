@@ -144,7 +144,7 @@ public sealed class TheMenuDrawnForTheScreen : IDisposable
     public void The_page_asks_the_screen_and_never_while_the_menu_is_arranged()
     {
         Assert.Contains(
-            "var DRAWN_AT = ARRANGING ? 1 : howBigTheMenuOpens(screen.availWidth, screen.availHeight, howMuchWindowsScales(screen.deviceXDPI), 760, 480);\n"
+            "var DRAWN_AT = ARRANGING ? 1 : howBigItOpensHere();\n"
             + "var WINDOW_WIDE = ARRANGING ? 1080 : Math.round(760 * DRAWN_AT);\n"
             + "var WINDOW_HIGH = ARRANGING ? 600 : Math.round(480 * DRAWN_AT);\n",
             Page,

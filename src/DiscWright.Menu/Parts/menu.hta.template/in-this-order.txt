@@ -10,6 +10,9 @@
 # corner, the small corner buttons placed, and the window's own way out.
 02-the-window-fitted-and-where-things-go.js
 
+# Ctrl with +, -, 0 or the wheel: the menu a size bigger or smaller, and back.
+02b-the-menu-made-bigger-by-hand.js
+
 # A window with no frame dragged by its background, the way into the disc, the
 # disc's own manual and extras, and the window's icon.
 03-the-window-dragged-and-the-discs-own-things.js

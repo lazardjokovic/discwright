@@ -160,11 +160,17 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     {
         // The disc asks with what Windows leaves of the screen, which is less
         // the taskbar: see the head of the page.
-        Assert.Contains("howBigTheMenuOpens(screen.availWidth, screen.availHeight, howMuchWindowsScales(screen.deviceXDPI), 760, 480)", File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")), StringComparison.Ordinal);
+        Assert.Contains("howBigItOpensWhenTold(DESIGN ? DESIGN.opensAt : 0, screen.availWidth, screen.availHeight, howMuchWindowsScales(screen.deviceXDPI), 760, 480)", File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")), StringComparison.Ordinal);
         Assert.Equal(
             "same",
             Ask("(function () { var s, z, w, k; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { w = ED_SCREENS[s]; k = ED_SCALINGS[z];"
                 + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500).drawn !== howBigTheMenuOpens(w.wide, w.high - 48 * k, k, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } return 'same'; }())"));
+
+        // And told how big to open, the same as the disc told it.
+        Assert.Equal(
+            "same 112",
+            Ask("(function () { var s, z, t, w, k, many = 0; for (s = 0; s < ED_SCREENS.length; s++) { for (z = 0; z < ED_SCALINGS.length; z++) { for (t = 0; t < SIZES_A_MENU_IS_GIVEN.length; t++) { w = ED_SCREENS[s]; k = ED_SCALINGS[z]; many++;"
+                + " if (theMenuOnAScreen(w.wide, w.high, k, true, 1000, 500, false, SIZES_A_MENU_IS_GIVEN[t]).drawn !== howBigItOpensWhenTold(SIZES_A_MENU_IS_GIVEN[t], w.wide, w.high - 48 * k, k, 760, 480)) { return aScreenInWords(w) + ' at ' + k; } } } } return 'same ' + many; }())"));
     }
 
     [Fact]
@@ -259,7 +265,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     // the 950 by 600 that was said, and asked which was right.
     [Theory]
     [InlineData("2560, 1440, 1.25, true, 2086, 1173", " Shown here at 81% of its real size, so that the whole screen is in sight.")]
-    [InlineData("1366, 768, 1, true, 3776, 1846", " Shown here at 240% of its real size, so that the whole screen is in sight.")]
+    [InlineData("1366, 768, 1, true, 3776, 1846", " Shown here at 240% of its real size.")]
     [InlineData("1920, 1080, 1, true, 1920, 1080", " This is its real size.")]
     [InlineData("1920, 1080, 1, true, 1919, 1080, true", " This is its real size, with only the middle of the screen in sight.")]
     [InlineData("1366, 768, 1, true, 3776, 1846, true", " This is its real size.")]
