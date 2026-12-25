@@ -151,6 +151,7 @@ public sealed class ALookKeptAsAFile
     {
         { "none", 1 },
         { "a panel", 1 },
+        { "how big it opens", 1 },
         { "a picture", 1 },
         { "a picture at the menu's very edge", 1 },
         { "the list's bar", 2 },
@@ -199,6 +200,7 @@ public sealed class ALookKeptAsAFile
         "the screens placed apart" => new MenuDesign(OnAGame: new MenuDesign(LineIn: MenuDesign.LineInItsCorner)),
         "round corners" => new MenuDesign(Rounded: 12),
         "the fade" => new MenuDesign(Fade: true),
+        "how big it opens" => new MenuDesign(OpensAt: 200),
         "the install bar" => new MenuDesign(Progress: new DesignProgress()),
         "the buttons as they come" => new MenuDesign(Buttons: new DesignButtons()),
         "the buttons' letters" => new MenuDesign(Buttons: new DesignButtons(Words: "#FFB000")),

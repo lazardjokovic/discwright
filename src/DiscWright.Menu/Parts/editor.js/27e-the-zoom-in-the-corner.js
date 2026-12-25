@@ -35,6 +35,15 @@ function edZoomBy(steps) {
     }
 }
 
+// Ctrl with + and -, and with 0 for the one that fits.
+function edZoomByAKey(what) {
+    if (what !== "back") {
+        edZoomBy(what === "bigger" ? 1 : -1);
+    } else if (arranging.size !== arranging.fits) {
+        edResize(arranging.fits);
+    }
+}
+
 // The sizes this screen has room for, and the one that fits it best, looked
 // up again when the screen changes.
 function edLookWhichSizesFit() {

@@ -96,6 +96,7 @@ function edWheel() {
     e.returnValue = false;
 
     if (arranging.preview) {
+        edOpensAtByHand(e.wheelDelta < 0 ? "smaller" : "bigger");
         return false;
     }
 

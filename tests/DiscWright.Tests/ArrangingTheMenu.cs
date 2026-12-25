@@ -2180,8 +2180,8 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor("chooser", 28, "{ list: { left: 20, top: 30, width: 200, height: 200 } }",
                 "var out = [], was; screen = { width: 1920, height: 1200, availWidth: 1920, availHeight: 1152 }; document.documentElement = { clientWidth: 1896, clientHeight: 1092 }; edDrawTheGrid = function () {};"
                 + " edDrawTheHandlesAt = function () {}; arranging.size = 1.5; arranging.desk = theDeskAt(1.5, 1920, 1152); edChoose('list'); was = theDesignWritten(theDesign());"
-                + " pressTheButton('Preview on...'); out.push((arranging.part === '' ? 'nothing' : arranging.part) + ' chosen, tools ' + things.edTools.style.display + ', screen ' + things.edScreen.style.display + ', ' + said().split(' The menu')[0].replace(/ +$/, '') + (things.edBehind.style.left === things.stage.style.left && things.edBehind.style.top === things.stage.style.top && things.edBehind.style.width === Math.round(760 * arranging.size) + 'px' ? ', a sheet behind the menu' : ', NO SHEET'));"
-                + " pressTheButton('3840 by 2160'); out.push(/drawn at \\d+%/.exec(said())[0] + ', ' + said().split(' The menu')[0].replace(/ +$/, ''));"
+                + " pressTheButton('Preview on...'); out.push((arranging.part === '' ? 'nothing' : arranging.part) + ' chosen, tools ' + things.edTools.style.display + ', screen ' + things.edScreen.style.display + ', ' + /\\d+ by \\d+ at \\d+%/.exec(said())[0] + (things.edBehind.style.left === things.stage.style.left && things.edBehind.style.top === things.stage.style.top && things.edBehind.style.width === Math.round(760 * arranging.size) + 'px' ? ', a sheet behind the menu' : ', NO SHEET'));"
+                + " pressTheButton('3840 by 2160'); out.push(/drawn at \\d+%/.exec(said())[0] + ', ' + /\\d+ by \\d+ at \\d+%/.exec(said())[0]);"
                 + " press(60, 60); out.push((arranging.held ? 'takes hold' : 'does not take hold') + ', ' + (arranging.preview ? 'still previewing' : 'gone back')); letGo();"
                 + " pressTheButton('1366 by 768'); pressTheButton('200%'); edStopThePreview(); out.push(arranging.part + ' chosen at ' + arranging.size + ', tools ' + things.edTools.style.display + ', screen ' + things.edScreen.style.display + ', clip ' + things.stage.style.clip + ', sheet back ' + (things.edBehind.style.width === arranging.desk.stageWide + 'px' && things.edBehind.style.left === things.stage.style.left)"
                 + " + ', said of a screen: ' + (said().indexOf('The menu is drawn at') >= 0) + ', design as it was: ' + (was === theDesignWritten(theDesign()))); return out.join(' | ');"));
@@ -2306,6 +2306,91 @@ public sealed class ArrangingTheMenu : IDisposable
                 "var undone = 0; screen = { width: 1366, height: 768, availWidth: 1366, availHeight: 728 }; document.documentElement = { clientWidth: 1342, clientHeight: 668 }; edDrawTheGrid = edDrawTheHandlesAt = function () {}; edUndo = function () { undone++; };"
                 + " arranging.desk = theDeskAt(1, 1366, 728); edPreviewOn(0, 1); window.event = { keyCode: " + key + ", ctrlKey: " + (key == 90 ? "true" : "false") + ", srcElement: null }; edKey();"
                 + " return !!arranging.preview + ' and ' + (undone ? 'undone' : 'nothing undone');"));
+    }
+
+    // ------------------------------------------- how big the menu opens
+
+    private const string ABigScreen =
+        "var out = []; screen = { width: 1920, height: 1080, availWidth: 1920, availHeight: 1032 }; document.documentElement = { clientWidth: 1896, clientHeight: 972 }; edDrawTheGrid = edDrawTheHandlesAt = function () {}; arranging.desk = theDeskAt(1.5, 1920, 1032);"
+        + " function lit() { return /class=\"edB on\"[^>]*>([^<]*)</.exec(things.edSays.innerHTML)[1]; }"
+        + " function how() { return lit() + ', drawn at ' + /drawn at (\\d+)%/.exec(said())[1] + ', kept as ' + (whatAFileSays(theDesignWritten(theDesign())).opensAt || 'nothing') + (/no room for (\\d+)%/.test(said()) ? ', no room for ' + RegExp.$1 : ''); }"
+        + " function key(code) { window.event = { keyCode: code, ctrlKey: true, srcElement: null }; return edKey(); }";
+
+    [Fact]
+    public void How_big_the_menu_opens_is_chosen_where_it_is_seen()
+    {
+        Assert.Equal(
+            "to suit the screen, drawn at 100, kept as nothing | at 150%, drawn at 150, kept as 150 | at 300%, drawn at 200, kept as 300, no room for 300 | at 300%, drawn at 300, kept as 300 | at 100%, drawn at 100, kept as 100 | to suit the screen, drawn at 150, kept as nothing",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ABigScreen + " edPreviewOn(1, 1); out.push(how()); pressTheButton('at 150%'); out.push(how()); pressTheButton('at 300%'); out.push(how()); pressTheButton('3840 by 2160'); out.push(how());"
+                + " pressTheButton('at 100%'); out.push(how()); pressTheButton('to suit the screen'); out.push(how()); return out.join(' | ');"));
+    }
+
+    // Every one of them is there, and drawn as one of the design's changes:
+    // one step back on the arranging page undoes it.
+    [Fact]
+    public void The_size_is_a_change_like_any_other()
+    {
+        Assert.Equal(
+            "8 to choose from, 1 to undo, then by the screen again",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ABigScreen + " var many; edPreviewOn(1, 1); many = things.edSays.innerHTML.match(/class=\"edB/g).length; pressTheButton('at 200%'); edPlaceTheDesk = function () {}; edStopThePreview(); many += ' to choose from, ' + arranging.undo.length + ' to undo';"
+                + " edUndo(); return many + ', then ' + (theDesign().opensAt ? 'STILL ' + theDesign().opensAt : 'by the screen again');"));
+    }
+
+    // The keys a finished menu has, here on the screen looked at.
+    [Theory]
+    [InlineData("edPreviewOn(1, 1)", "at 125% at 150% at 200% at 200% / at 150% at 125% at 100% at 100% / to suit the screen")]
+    [InlineData("edPreviewOn(0, 1)", "at 125% at 125% at 125% at 125% / at 100% at 100% at 100% at 100% / to suit the screen")]
+    // Where the screen would have it at 150%, on from there.
+    [InlineData("edPreviewOn(3, 1)", "at 200% at 250% at 300% at 400% / at 300% at 250% at 200% at 150% / to suit the screen")]
+    // No room for more than it has: still the screen's to say.
+    [InlineData("edPreviewOn(0, 2)", "to suit the screen to suit the screen to suit the screen to suit the screen / to suit the screen to suit the screen to suit the screen to suit the screen / to suit the screen")]
+    public void The_same_keys_as_on_a_finished_menu_choose_it(string screen, string expected)
+    {
+        Assert.Equal(
+            expected,
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ABigScreen + " var at; " + screen + "; for (at = 0; at < 4; at++) { key(187); out.push(lit()); } out.push('/'); for (at = 0; at < 4; at++) { key(109); out.push(lit()); } out.push('/'); key(48); out.push(lit()); return out.join(' ');"));
+    }
+
+    [Fact]
+    public void And_so_does_ctrl_with_the_wheel()
+    {
+        Assert.Equal(
+            "false at 125%, false to suit the screen",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ABigScreen + " edPreviewOn(1, 1); window.event = { ctrlKey: true, wheelDelta: 120 }; out.push(edWheel() + ' ' + lit()); pressTheButton('to suit the screen'); window.event = { ctrlKey: true, wheelDelta: -120 }; out.push(edWheel() + ' ' + lit()); return out.join(', ');"));
+    }
+
+    // While it is arranged they are the zoom's, in the corner, and choose
+    // nothing for the disc. Not while a word is typed.
+    [Fact]
+    public void While_it_is_arranged_the_keys_are_the_zooms()
+    {
+        Assert.Equal(
+            "1.5: false 1.25 false 1 false 1 false 1.25 false 1.5, fits, true 1.5, opens at nothing",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ABigScreen + " function press(code) { out.push(key(code) + ' ' + arranging.size); } edPlaceTheDesk = function (size) { arranging.size = size; }; edResize = function (size) { arranging.size = size; }; edLookWhichSizesFit(); arranging.size = arranging.fits;"
+                + " press(189); press(189); press(109); press(107); press(48); var typed; window.event = { keyCode: 189, ctrlKey: true, srcElement: { tagName: 'INPUT' } }; typed = edKey() + ' ' + arranging.size;"
+                + " return arranging.fits + ': ' + out.join(' ') + (arranging.size === arranging.fits ? ', fits' : '') + ', ' + typed + ', opens at ' + (theDesign().opensAt || 'nothing');"));
+    }
+
+    // The whole menu kept as a file says it, as the whole menu's own, and a
+    // part of one does not.
+    [Theory]
+    [InlineData("template", "200 200")]
+    [InlineData("panel", "nothing 125")]
+    [InlineData("buttons", "nothing 125")]
+    public void A_whole_menu_kept_as_a_file_takes_its_size_along(string kind, string expected)
+    {
+        Assert.Equal(
+            expected,
+            Ask("(function () { var from = { opensAt: 200, panel: { left: 1, top: 2, width: 300, height: 200 }, buttons: { height: 40 } }, kept, took;"
+                + " kept = whatAFileSays(aPartToKeep(from, '" + kind + "', 0).text); took = aDesignWithAPart({ opensAt: 125 }, kept, 'C:/kept').design; return (kept.opensAt || 'nothing') + ' ' + (took.opensAt || 'nothing'); }())"));
+
+        // And a file that holds nothing else is a menu all the same.
+        Assert.Equal("200", Ask("String(aDesignWithAPart({}, whatAFileSays(aPartToKeep({ opensAt: 200 }, 'template', 0).text), 'C:/kept').design.opensAt)"));
     }
 
     [Theory]
@@ -4681,7 +4766,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("shown(theDesignOf({}, false))"));
 
         Assert.Equal(
-            "{border:design/1.png,shaped:true,rounded:0,fade:false,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
+            "{border:design/1.png,shaped:true,rounded:0,fade:false,opensAt:0,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
             + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,progress:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
@@ -5590,7 +5675,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // A button of the tools found by its words and pressed: what it is
         // wired to is run, as the page runs it.
         function pressTheButton(words) {
-            var html = theTools(), end = -1, start;
+            var html = theTools() + (things.edSays.innerHTML || ""), end = -1, start;
 
             // The first that does something: a grey one says the same words.
             do {
@@ -6298,7 +6383,8 @@ public sealed class ArrangingTheMenu : IDisposable
             LineIn: MenuDesign.LineUnderTheButtons,
             Progress: new DesignProgress("#ff0000", "#00ff00", 8, true),
             Rounded: 16,
-            Fade: true);
+            Fade: true,
+            OpensAt: 150);
 
         await TheDiscAgreesWithTheFile(design);
 

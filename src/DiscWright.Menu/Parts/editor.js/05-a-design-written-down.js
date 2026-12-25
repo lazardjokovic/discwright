@@ -76,7 +76,8 @@ function written(value, indent) {
 // after 2.2.0, which reads 2: the games' screens placed on their own, a
 // window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
 // to a screen. Not the install bar's look: an older menu has no bar to wear it.
-// Nor the groups: nothing is drawn by them.
+// Nor the groups: nothing is drawn by them. Nor how big the menu opens, which
+// an older one takes from the screen.
 var THE_NEWEST_FORMAT = 3;
 
 // Whether a design holds something 2.2.0 would drop without a word.
@@ -128,6 +129,7 @@ function theDesignWritten(design) {
     if (tidy.shaped === true) { kept.shaped = true; }
     if (tidy.rounded > 0) { kept.rounded = tidy.rounded; }
     if (tidy.fade === true) { kept.fade = true; }
+    if (tidy.opensAt > 0) { kept.opensAt = tidy.opensAt; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

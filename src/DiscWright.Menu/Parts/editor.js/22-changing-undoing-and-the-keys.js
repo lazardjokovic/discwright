@@ -106,7 +106,7 @@ function edSave() {
 // --------------------------------------------------------------- the keys
 
 function edKey() {
-    var e = window.event, key = e.keyCode, step = e.shiftKey ? 10 : 1, from = e.srcElement, box, part = arranging.part;
+    var e = window.event, key = e.keyCode, step = e.shiftKey ? 10 : 1, from = e.srcElement, box, part = arranging.part, size = whatAKeyDoesToTheSize(key, e.ctrlKey, e.altKey);
 
     // Typing in a box is typing.
     if (from && from.tagName === "INPUT") {
@@ -114,11 +114,16 @@ function edKey() {
         return true;
     }
 
-    // Another screen is looked at, not arranged on: only the way back.
+    // Another screen is looked at, not arranged on: only the way back, and
+    // how big the menu opens there.
     if (arranging.preview) {
         if (key === 27) { edStopThePreview(); }
+        if (size) { edOpensAtByHand(size); }
         return false;
     }
+
+    // The keys that make a finished menu bigger are the zoom's here.
+    if (size) { edZoomByAKey(size); return false; }
 
     if (e.ctrlKey && key === 90) { edUndo(); return false; }
     if (e.ctrlKey && key === 89) { edRedo(); return false; }

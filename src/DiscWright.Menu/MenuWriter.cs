@@ -443,6 +443,11 @@ public static class MenuWriter
             parts.Add(("fade", "true"));
         }
 
+        if (design.OpensAt > 0)
+        {
+            parts.Add(("opensAt", JScript.Number(design.OpensAt)));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(

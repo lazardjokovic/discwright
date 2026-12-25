@@ -3644,7 +3644,7 @@ public sealed class TheMenuScript : IDisposable
         string turning = page[page.IndexOf("function theWheelTurnedAList(e) {", StringComparison.Ordinal)..];
         turning = turning[..turning.IndexOf("\n}", StringComparison.Ordinal)];
 
-        Assert.Contains("document.onmousewheel = function () { return !theWheelTurnedAList(window.event); };", start, StringComparison.Ordinal);
+        Assert.Contains("document.onmousewheel = function () { return !theWheelChangedTheSize(window.event) && !theWheelTurnedAList(window.event); };", start, StringComparison.Ordinal);
         Assert.Contains("e.clientX < box.left || e.clientX >= box.right || e.clientY < box.top || e.clientY >= box.bottom", turning, StringComparison.Ordinal);
         Assert.Contains("list.scrollTop = whereTheWheelLeavesAList(", turning, StringComparison.Ordinal);
         Assert.Contains("if (!e || e.ctrlKey) {", turning, StringComparison.Ordinal);
