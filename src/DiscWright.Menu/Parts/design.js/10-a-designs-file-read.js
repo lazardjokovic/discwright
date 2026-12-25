@@ -148,7 +148,9 @@ function whatAFileSays(text) {
 
                     // A plain name only, and never one every thing already
                     // has, like toString: a file does not get to replace those.
-                    if (/^[A-Za-z][A-Za-z0-9]{0,39}$/.test(name) && Object.prototype[name] === undefined) {
+                    // With single spaces inside it, because a button's new
+                    // words are kept under its old ones, "Copy and play".
+                    if (name.length <= 40 && /^[A-Za-z][A-Za-z0-9]*( [A-Za-z0-9]+)*$/.test(name) && Object.prototype[name] === undefined) {
                         thing[name] = held;
                     }
                 } else {
