@@ -690,7 +690,8 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             };
         }
         document = {
-            getElementById: function (id) { made[id] = made[id] || thing(id); return made[id]; },
+            // Every part of the page but the lines, which are not in it until a design has some.
+            getElementById: function (id) { if (id === "lines") { return null; } made[id] = made[id] || thing(id); return made[id]; },
             createElement: function () { return thing(""); }
         };
         placeTheCornerButtons = function () {};

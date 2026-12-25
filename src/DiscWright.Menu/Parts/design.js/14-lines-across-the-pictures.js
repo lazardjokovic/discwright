@@ -43,10 +43,12 @@ function theLinesFollow(size) {
 
 // The lines, on the stage and as big as it, but drawn small again by as much
 // as the stage is drawn big: a pixel of them is a pixel of the screen, or
-// they would come out thick and thin by turns. Made when a design first has
-// them, so a menu without has nothing of them.
+// they would come out thick and thin by turns. They are in a box as big as
+// the menu that cuts them off, because this engine goes by how big they are
+// before they are drawn small when it reckons how far a page can slide.
+// Made when a design first has them, so a menu without has nothing of them.
 function drawTheLines() {
-    var size = THE_STAGE_IS_DRAWN_AT, lines = document.getElementById("lines"), strength = DESIGN ? DESIGN.scanlines : 0;
+    var size = THE_STAGE_IS_DRAWN_AT, lines = document.getElementById("lines"), strength = DESIGN ? DESIGN.scanlines : 0, drawn;
 
     if (!lines && strength > 0) {
         lines = document.createElement("div");
@@ -54,7 +56,11 @@ function drawTheLines() {
         lines.style.position = "absolute";
         lines.style.left = "0px";
         lines.style.top = "0px";
-        lines.style.msTransformOrigin = "0 0";
+        lines.style.width = STAGE_WIDE + "px";
+        lines.style.height = STAGE_HIGH + "px";
+        lines.style.overflow = "hidden";
+        lines.appendChild(document.createElement("div"));
+        lines.firstChild.style.msTransformOrigin = "0 0";
         document.getElementById("stage").insertBefore(lines, document.getElementById("picturesOnTop"));
     }
 
@@ -64,8 +70,10 @@ function drawTheLines() {
 
     lines.style.display = strength > 0 ? "block" : "none";
     lines.style.opacity = String(strength / 100);
-    lines.style.width = Math.ceil(STAGE_WIDE * size) + "px";
-    lines.style.height = Math.ceil(STAGE_HIGH * size) + "px";
-    lines.style.msTransform = size === 1 ? "" : "scale(" + 1 / size + ")";
-    lines.style.backgroundImage = "url(data:image/png;base64," + A_LINE_AND_A_GAP[howFarApartTheLinesAre(size) - 2] + ")";
+
+    drawn = lines.firstChild.style;
+    drawn.width = Math.ceil(STAGE_WIDE * size) + "px";
+    drawn.height = Math.ceil(STAGE_HIGH * size) + "px";
+    drawn.msTransform = size === 1 ? "" : "scale(" + 1 / size + ")";
+    drawn.backgroundImage = "url(data:image/png;base64," + A_LINE_AND_A_GAP[howFarApartTheLinesAre(size) - 2] + ")";
 }

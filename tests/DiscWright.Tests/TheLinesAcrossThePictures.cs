@@ -190,10 +190,10 @@ public sealed class TheLinesAcrossThePictures : IDisposable
 
     // A stage of three things, and the lines put among them.
     private const string AStage =
-        "var held = ['pictures', 'border', 'picturesOnTop', 'panel'], made = null, DESIGNED = true; DISC = { look: {} }; DESIGN = null;"
-        + " document = { createElement: function () { made = { id: '', style: {} }; return made; }, getElementById: function (id) {"
+        "var held = ['pictures', 'border', 'picturesOnTop', 'panel'], made = null, within = null, DESIGNED = true; DISC = { look: {} }; DESIGN = null;"
+        + " document = { createElement: function () { var one = { id: '', style: {}, appendChild: function (what) { this.firstChild = within = what; } }; made = made || one; return one; }, getElementById: function (id) {"
         + " if (id === 'lines') { return made && made.id === 'lines' ? made : null; } if (id === 'stage') { return { insertBefore: function (what, before) { var at; for (at = 0; at < held.length; at++) { if (held[at] === before.id) { held.splice(at, 0, what.id); return; } } } }; } return { id: id }; } };"
-        + " function how() { var s = made && made.style, k; if (!s) { return 'none made'; } if (s.display !== 'block') { return s.display; } for (k = 0; k < A_LINE_AND_A_GAP.length; k++) { if (s.backgroundImage === 'url(data:image/png;base64,' + A_LINE_AND_A_GAP[k] + ')') { return s.width + ' by ' + s.height + ' at ' + s.opacity + ', ' + (s.msTransform || 'as it is') + ', ' + (k + 2) + ' apart'; } } return 'NO PICTURE'; }";
+        + " function how() { var s = made && made.style, box = s, k; if (!s) { return 'none made'; } if (s.display !== 'block') { return s.display; } s = within ? within.style : s; if (!within || box.width !== '760px' || box.height !== '480px' || box.overflow !== 'hidden' || box.msTransform || s.msTransformOrigin !== '0 0') { return 'NOT CUT TO THE MENU'; } for (k = 0; k < A_LINE_AND_A_GAP.length; k++) { if (s.backgroundImage === 'url(data:image/png;base64,' + A_LINE_AND_A_GAP[k] + ')') { return s.width + ' by ' + s.height + ' at ' + box.opacity + ', ' + (s.msTransform || 'as it is') + ', ' + (k + 2) + ' apart'; } } return 'NO PICTURE'; }";
 
     [Fact]
     public void They_go_over_the_pictures_and_the_border_and_under_the_panel_and_what_is_on_top()
@@ -203,7 +203,10 @@ public sealed class TheLinesAcrossThePictures : IDisposable
             Ask("(function () { var out = []; drawTheLines(); out.push(how()); DESIGN = { scanlines: 40 }; drawTheLines(); drawTheLines(); out.push(how()); out.push(held.join(' ')); DESIGN = { scanlines: 0 }; drawTheLines(); out.push(how()); return out.join(' | '); }())", AStage));
     }
 
-    // Drawn small again by as much as the stage is drawn big.
+    // Drawn small again by as much as the stage is drawn big, in a box as big
+    // as the menu that cuts them off: this engine reckons how far a page can
+    // slide by how big they are before that, and the arranging page could be
+    // dragged 192 pixels aside, seen on the test machine, 25 December 2026.
     [Theory]
     [InlineData("1.25", "950px by 600px at 0.4, scale(0.8), 3 apart")]
     [InlineData("1.5", "1140px by 720px at 0.4, scale(0.6666666666666666), 3 apart")]

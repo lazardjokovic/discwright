@@ -866,7 +866,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             // drawn at the size the screen has room for (see
             // TheMenuDrawnForTheScreen): never at the size it was arranged at.
             Assert.Equal(
-                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);|lines.style.msTransformOrigin = \"0 0\";|lines.style.msTransform = size === 1 ? \"\" : \"scale(\" + 1 / size + \")\";"
+                file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);|lines.firstChild.style.msTransformOrigin = \"0 0\";|drawn.msTransform = size === 1 ? \"\" : \"scale(\" + 1 / size + \")\";"
                 : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";"
                 : string.Empty,
                 string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
