@@ -31,6 +31,22 @@
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource RefusalInk}"
                            Text="Not where they were. The disc is made once each one is found or left off." />
+                <!-- With one there is nothing to find with it, and Find it...
+                     looks for the others in the same folder anyway. This says
+                     so to somebody with thirty of them. -->
+                <Button HorizontalAlignment="Left"
+                        Margin="0,4,0,0"
+                        Content="Find them all in one folder..."
+                        Style="{StaticResource AsALink}"
+                        ToolTip="Choose the folder your games are in now. Every one of these that is in it goes back on the list, however deep."
+                        Visibility="{Binding Reopening.SeveralNotFound, Converter={StaticResource WhenSo}}"
+                        Click="FindThemAll"
+                        AutomationProperties.AutomationId="FindThemAll" />
+                <TextBlock TextWrapping="Wrap"
+                           Margin="0,4,0,0"
+                           Text="{Binding Reopening.WhatFindingDid}"
+                           Visibility="{Binding Reopening.WhatFindingDid, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatFindingDid" />
                 <ItemsControl ItemsSource="{Binding Reopening.NotFound}"
                               AutomationProperties.AutomationId="TheGamesNotFound">
                     <ItemsControl.ItemTemplate>
@@ -42,7 +58,7 @@
                                             Margin="12,0,0,0">
                                     <Button Content="Find it..."
                                             Style="{StaticResource AsALink}"
-                                            ToolTip="Choose the folder it is in now. It is read again there and goes back on the list."
+                                            ToolTip="Choose the folder it is in now, or the one your games are in. It goes back on the list, with any other of these that is there."
                                             Click="FindIt"
                                             AutomationProperties.AutomationId="FindIt" />
                                     <TextBlock Style="{StaticResource Aside}" Text="·" Margin="6,0" />

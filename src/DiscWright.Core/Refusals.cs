@@ -314,6 +314,40 @@ public static class Refusals
         new("That folder is on the list already",
             $"{folder} is one of the games on this disc. Choose the folder the missing game is in now.");
 
+    /// <remarks>
+    /// Find it... pointed at a folder the game is not in. It was taken from
+    /// there whatever the folder held, xniwo, discwright#98, 25 December 2026.
+    /// </remarks>
+    /// <param name="missing">The game that was asked for.</param>
+    /// <param name="folder">Where somebody said it is.</param>
+    /// <param name="othersThatWere">Other missing games that were in there, and are back on the list.</param>
+    public static Refusal ThatGameIsNotInThere(AGameNotFound missing, string folder, IReadOnlyList<string> othersThatWere)
+    {
+        ArgumentNullException.ThrowIfNull(missing);
+        ArgumentNullException.ThrowIfNull(othersThatWere);
+
+        string lookedFor = missing.Game.Installer is { Length: > 0 } installer
+            ? $"Its installer, {System.IO.Path.GetFileName(installer)}, is not in {folder}."
+            : $"No folder called {System.IO.Path.GetFileName(missing.Folder.TrimEnd('\\', '/'))}, which is what it was in, is in {folder}.";
+
+        return new($"{missing.Name} is not in that folder",
+            lookedFor
+                + (othersThatWere.Count == 0
+                    ? " Choose the folder it is in now, or the folder your games are in."
+                    : othersThatWere.Count == 1
+                        ? $" Another missing game is, and it is back on the list: {othersThatWere[0]}."
+                        : $" {othersThatWere.Count} other missing games are, and they are back on the list: {string.Join(", ", othersThatWere)}."),
+            [],
+            new Remedy("Choose another folder", RemedyKind.PickFolder));
+    }
+
+    /// <remarks>Find them all... pointed at a folder none of them is in.</remarks>
+    public static Refusal NoneOfTheMissingGamesIsInThere(string folder) =>
+        new("None of the missing games is in that folder",
+            $"A GOG game is looked for by its installer, and any other by the name of the folder it was in. Neither is anywhere in {folder}.",
+            [],
+            new Remedy("Choose another folder", RemedyKind.PickFolder));
+
     public static Refusal ThatProjectHasNoGamesInIt() =>
         new("That project has no games in it",
             "It was read, and there is nothing in it to put on a disc. The file may have been written by "

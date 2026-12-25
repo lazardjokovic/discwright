@@ -842,6 +842,9 @@ public class TheNewsAfterOpening : IDisposable
 
     private static string Json(string path) => System.Text.Json.JsonSerializer.Serialize(path);
 
+    /// <summary>The same screen, for the tests that build nothing with it.</summary>
+    internal static MakeADisc AScreenOnThisDisk() => TheScreenOnThisDisk().Screen;
+
     private static (MakeADisc Screen, ABuilderThatDoesNothing Builder) TheScreenOnThisDisk()
     {
         ABuilderThatDoesNothing builder = new();

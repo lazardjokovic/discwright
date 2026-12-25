@@ -35,6 +35,16 @@ public sealed record ListedFile(string RelativePath, long Bytes)
     /// <summary>The file's name, without the folders in front of it.</summary>
     public string Name => RelativePath[(RelativePath.LastIndexOfAny(['/', '\\']) + 1)..];
 
+    /// <summary>
+    /// Whether it is one Windows or a Mac keeps in a folder for itself, and
+    /// so nothing anybody put there. A folder emptied of its games still has
+    /// a hidden desktop.ini in it.
+    /// </summary>
+    public bool IsWindowsOwn =>
+        Name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase)
+        || Name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)
+        || Name.Equals(".DS_Store", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>The name with its extension taken off.</summary>
     public string NameWithoutExtension
     {

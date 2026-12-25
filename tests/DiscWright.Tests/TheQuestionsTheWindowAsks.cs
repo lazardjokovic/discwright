@@ -91,6 +91,11 @@ public class TheQuestionsTheWindowAsks
         { "erasing", WhatTheWindowAsks.ToErase("DVD-RW", "D:") },
         { "the tray", WhatTheWindowAsks.ToPushTheTrayShut("D:") },
         { "an add-on", WhatTheWindowAsks.AboutAnAddOnOnItsOwn("setup_dlc.exe") },
+        {
+            "whether a folder is the missing game", WhatTheWindowAsks.WhetherItIsThatGame(
+                new AGameNotFound(new ProjectEntry(@"D:\Duke", "Duke", "Duke", null, false, -1, false), []),
+                new GameFolder(@"E:\Sam", GameKind.FilesOnly, "Sam", "Sam", null, [], [], null))
+        },
         { "a folder of one game", TakingFoldersOn.AboutTheGamesInside(@"C:\Various", ["Duke"], 1) },
         { "a folder of games", TakingFoldersOn.AboutTheGamesInside(@"C:\Various", ["Duke", "Doom"], 0) },
         { "the next blank", WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(2, 3), "D:") },

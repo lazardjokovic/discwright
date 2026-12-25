@@ -36,7 +36,7 @@ public partial class NotWhereItWasLeft : UserControl
     /// <summary>
     /// Asks where the game is now, starting beside where it was, since a
     /// folder renamed or moved one level is the commonest case; and says in a
-    /// box why, when that folder will not do, as adding a game does.
+    /// box why, when it is not in that folder, as adding a game does.
     /// </summary>
     private void FindIt(object sender, RoutedEventArgs e)
     {
@@ -45,19 +45,43 @@ public partial class NotWhereItWasLeft : UserControl
             return;
         }
 
-        OpenFolderDialog asking = new() { Title = $"Where is {missing.Name} now?" };
+        if (WhichFolder($"Where is {missing.Name} now? Its folder, or the one your games are in", missing) is string folder)
+        {
+            SayWhyNot(screen.Reopening.FindIt(
+                missing, folder, LookingThroughThem, question => WorthAsking.Ask(Window.GetWindow(this), question)));
+        }
+    }
 
-        if (TheNearestFolderThereIs(missing.Folder) is string near)
+    /// <summary>The same for all of them at once, in the folder they were moved to.</summary>
+    private void FindThemAll(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MakeADisc screen
+            && screen.Reopening.NotFound.FirstOrDefault() is AGameNotFound first
+            && WhichFolder("Which folder are your games in now?", first) is string folder)
+        {
+            SayWhyNot(screen.Reopening.FindThemAll(folder, LookingThroughThem));
+        }
+    }
+
+    /// <summary>A drive of games takes a while to look through: said, counted, and able to be stopped.</summary>
+    private IFileSystem? LookingThroughThem(IFileSystem disk, IReadOnlyList<string> folders) =>
+        LookingThrough.Through(Window.GetWindow(this), disk, folders);
+
+    private string? WhichFolder(string title, AGameNotFound nearWhere)
+    {
+        OpenFolderDialog asking = new() { Title = title };
+
+        if (TheNearestFolderThereIs(nearWhere.Folder) is string near)
         {
             asking.InitialDirectory = near;
         }
 
-        if (asking.ShowDialog(Window.GetWindow(this)) != true)
-        {
-            return;
-        }
+        return asking.ShowDialog(Window.GetWindow(this)) == true ? asking.FolderName : null;
+    }
 
-        if (screen.Reopening.FindIt(missing, asking.FolderName) is Refusal refused)
+    private void SayWhyNot(Refusal? refusal)
+    {
+        if (refusal is Refusal refused)
         {
             MessageBox.Show(
                 Window.GetWindow(this),

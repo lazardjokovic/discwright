@@ -33,8 +33,8 @@ namespace DiscWright.ViewModels.Areas;
 /// <para>
 /// <strong>What it never does.</strong> It never opens a project, and never
 /// builds or saves: the save asks it which games to write back, and the
-/// build asks it whether any are left. A game found again goes at the end of
-/// the list, and the screen says what that changed.
+/// build asks it whether any are left. A game found again goes back in the
+/// place it had on the list, and the screen says what that changed.
 /// </para>
 /// <para>
 /// Taken out of <c>MakeADisc</c> on 13 December 2026, moved first with
@@ -68,6 +68,12 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     // The rows of a game that went while it was on the list, as they were
     // ticked, so finding it again brings the ticks back with it.
     private readonly Dictionary<AGameNotFound, AThingOnTheDisc> _rowsOfTheGone = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>For each game found again, by where it is now, where the project had left it.</summary>
+    private readonly Dictionary<string, string> _wasAt = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Whether a game that came back brought its ticks with it.</summary>
+    private bool _takeTheTicksAgain;
 
     /// <summary>Reopening, handed the games on the disc and what it reads them with.</summary>
     /// <param name="onIt">The games on the disc, which a game found again joins.</param>
@@ -117,6 +123,16 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// <summary>Whether any game is still not found, for the red panel.</summary>
     public bool AnyNotFound => NotFound.Count > 0;
 
+    /// <summary>Whether more than one is, for Find them all.</summary>
+    public bool SeveralNotFound => NotFound.Count > 1;
+
+    /// <summary>
+    /// How many came back with the last one found, while others are still
+    /// missing, or nothing. Said in the red panel, which goes when it is
+    /// empty: then the list shows them all.
+    /// </summary>
+    public string? WhatFindingDid { get; private set; }
+
     /// <summary>
     /// The manuals, extras and add-ons the last opened project named and did
     /// not find, of games it did, for a save to write back.
@@ -161,6 +177,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _kept.AddRange(back.Kept);
         NotFound.Clear();
         _rowsOfTheGone.Clear();
+        _wasAt.Clear();
+        WhatFindingDid = null;
 
         foreach (AGameNotFound missing in back.NotFound)
         {
@@ -179,6 +197,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _kept.Clear();
         NotFound.Clear();
         _rowsOfTheGone.Clear();
+        _wasAt.Clear();
+        WhatFindingDid = null;
         WhatDidNotComeBack = null;
     }
 
@@ -186,6 +206,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WhatDidNotComeBack)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyNotFound)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(SeveralNotFound)));
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(WhatFindingDid)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AnyKept)));
         _said(nameof(WhatDidNotComeBack));
     }
@@ -246,7 +268,8 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
             // First of the red rows, since the list is walked from its end:
             // they come out in the order they were on the list.
-            AGameNotFound gone = AGameNotFound.Of(game, _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == which), keptForIt);
+            AGameNotFound gone = AGameNotFound.Of(game, _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == which), keptForIt)
+                with { After = [.. _onIt.Games.Take(at).Select(WhereItWas)] };
             NotFound.Insert(0, gone);
             _rowsOfTheGone[gone] = _onIt.Tree[at];
             _kept.RemoveAll(each => each.IsOf(game.Path));
@@ -288,6 +311,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         }
 
         _rowsOfTheGone.Remove(missing);
+        WhatFindingDid = null;
         AnswerTheRefusal(before);
         SayItAgain();
         _whatChanged();
@@ -320,85 +344,333 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// Reads the game from the folder somebody says it is in now, and puts it
-    /// on the disc under the name the project kept, with its own manual,
-    /// extras and add-ons.
+    /// Finds a game again in the folder somebody points at, or in one inside
+    /// it, and every other missing game that is in there with it.
     /// </summary>
     /// <returns>
-    /// Why it was not taken from there, for the window to say in a box as it
-    /// does for a game added that cannot be read; or nothing, when it was
-    /// taken, or there is nothing to find it with.
+    /// Why it was not found there, for the window to say in a box as it does
+    /// for a game added that cannot be read; or nothing, when it was, or when
+    /// somebody was asked and said no.
     /// </returns>
     /// <remarks>
     /// <para>
-    /// At the end of the list, where a game added goes: the arrows put it
-    /// back in its place. Putting it back where it was would mean moving
-    /// every add-on of every game after it, for an order one press restores.
+    /// xniwo, 25 December 2026. It took any folder it was given as that game:
+    /// the empty one with a hidden desktop.ini, and the one that holds all
+    /// the games. And each missing game had to be pointed at by itself. Now
+    /// the folder is looked through for all of them, by what they are, see
+    /// <see cref="WhereTheGamesAreNow"/>, and somebody is asked only when
+    /// there is a game in it that nothing says is this one.
     /// </para>
     /// <para>
     /// The same folder already on the list is refused rather than taken
     /// twice, as adding it again would be.
     /// </para>
     /// </remarks>
-    public Refusal? FindIt(AGameNotFound missing, string folder)
+    /// <param name="missing">The game whose Find it... was pressed.</param>
+    /// <param name="folder">Where somebody says it is.</param>
+    /// <param name="looking">
+    /// Looks through folders while somebody waits, and answers with a disk
+    /// that knows what they hold, or nothing when it was stopped. The disk
+    /// itself is read when nothing is given.
+    /// </param>
+    /// <param name="ask">Puts a question; with nobody to ask, the answer is no.</param>
+    public Refusal? FindIt(
+        AGameNotFound missing,
+        string folder,
+        Func<IFileSystem, IReadOnlyList<string>, IFileSystem?>? looking = null,
+        Func<AQuestion, bool>? ask = null)
     {
         if (_reader is null || !NotFound.Contains(missing))
         {
             return null;
         }
 
-        if (_onIt.Games.Any(game => string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase)))
+        if (IsOnTheList(folder))
         {
             return Refusals.ThatFolderIsOnTheListAlready(folder);
         }
 
+        if (!_disk.FolderExists(folder))
+        {
+            return Refusals.ThatFolderIsNotThere(folder);
+        }
+
+        if (LookThrough([folder], looking) is not IFileSystem looked)
+        {
+            return null;
+        }
+
+        FolderListing listing = looked.List(folder);
         Refusal? before = AGameIsNotFound();
 
-        switch (ReopenAProject.FoundAgain(missing, folder, _reader, _disk, _howBigIs))
+        // The one that was asked about first, so that a folder two of them
+        // could be is that one's.
+        List<(AGameNotFound Game, string At)> found = TakeBackFrom(listing, looked, [missing, .. NotFound.Where(each => each != missing)]);
+        List<AGameNotFound> back = [.. found.Select(each => each.Game)];
+        Refusal? refused = null;
+
+        if (back.Contains(missing))
+        {
+            back.AddRange(TakeBackThoseBeside(missing, found.First(each => each.Game == missing).At, looking));
+        }
+        else if (back.Count > 0)
+        {
+            refused = Refusals.ThatGameIsNotInThere(missing, folder, [.. back.Select(each => each.Name)]);
+        }
+        else
+        {
+            refused = AskWhetherThatIsIt(missing, listing, looked, ask, back);
+        }
+
+        TheyAreBack(back, before, missing);
+        return refused;
+    }
+
+    /// <summary>
+    /// Finds every missing game that is in the folder somebody points at,
+    /// however deep.
+    /// </summary>
+    /// <returns>Why none was, for the window to say; or nothing.</returns>
+    /// <remarks>
+    /// xniwo, 25 December 2026: "This would take a long time for long lists
+    /// that have many but not all files moved." Nothing is asked: what is not
+    /// surely one of them stays in red.
+    /// </remarks>
+    /// <param name="folder">The folder the games are in now.</param>
+    /// <param name="looking">As <see cref="FindIt"/>'s.</param>
+    public Refusal? FindThemAll(string folder, Func<IFileSystem, IReadOnlyList<string>, IFileSystem?>? looking = null)
+    {
+        if (_reader is null || NotFound.Count == 0)
+        {
+            return null;
+        }
+
+        if (!_disk.FolderExists(folder))
+        {
+            return Refusals.ThatFolderIsNotThere(folder);
+        }
+
+        if (LookThrough([folder], looking) is not IFileSystem looked)
+        {
+            return null;
+        }
+
+        Refusal? before = AGameIsNotFound();
+        List<AGameNotFound> back = [.. TakeBackFrom(looked.List(folder), looked, [.. NotFound]).Select(each => each.Game)];
+
+        TheyAreBack(back, before, null);
+        return back.Count == 0 ? Refusals.NoneOfTheMissingGamesIsInThere(folder) : null;
+    }
+
+    private IFileSystem? LookThrough(
+        IReadOnlyList<string> folders, Func<IFileSystem, IReadOnlyList<string>, IFileSystem?>? looking) =>
+        looking is null ? _disk : looking(_disk, folders);
+
+    private bool IsOnTheList(string folder) =>
+        _onIt.Games.Any(game => string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Puts back each of these games that is surely in a folder, and says which were.</summary>
+    private List<(AGameNotFound Game, string At)> TakeBackFrom(
+        FolderListing listing, IFileSystem looked, IReadOnlyList<AGameNotFound> wanted)
+    {
+        WhereTheGamesAreNow there = new(listing);
+        List<(AGameNotFound Game, string At)> back = [];
+
+        foreach (AGameNotFound each in wanted)
+        {
+            foreach (string place in there.PlacesFor(each))
+            {
+                string at = place.Length == 0 ? listing.Path : Path.Combine(listing.Path, place);
+
+                if (!IsOnTheList(at)
+                    && ReadFrom(each, at, looked) is Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found)
+                    && WhereTheGamesAreNow.IsIt(each, found.Game))
+                {
+                    PutItBack(each, found);
+                    back.Add((each, at));
+                    break;
+                }
+            }
+        }
+
+        return back;
+    }
+
+    /// <summary>
+    /// The other missing games that were beside one just found, taken back
+    /// from beside where it is now.
+    /// </summary>
+    private List<AGameNotFound> TakeBackThoseBeside(
+        AGameNotFound found, string now, Func<IFileSystem, IReadOnlyList<string>, IFileSystem?>? looking)
+    {
+        (AGameNotFound Game, string At)[] could =
+        [
+            .. NotFound
+                .Select(each => (Game: each, At: WhereTheGamesAreNow.HadItMovedTheSame(found.Folder, now, each.Folder)))
+                .Where(each => each.At is not null && _disk.FolderExists(each.At) && !IsOnTheList(each.At))
+                .Select(each => (each.Game, each.At!))
+        ];
+
+        if (could.Length == 0 || LookThrough([.. could.Select(each => each.At)], looking) is not IFileSystem looked)
+        {
+            return [];
+        }
+
+        List<AGameNotFound> back = [];
+
+        foreach ((AGameNotFound game, string at) in could)
+        {
+            back.AddRange(TakeBackFrom(looked.List(at), looked, [game]).Select(each => each.Game));
+        }
+
+        return back;
+    }
+
+    /// <summary>
+    /// The folder holds a game, perhaps, and nothing says it is this one:
+    /// asked, or refused when it cannot be.
+    /// </summary>
+    private Refusal? AskWhetherThatIsIt(
+        AGameNotFound missing, FolderListing listing, IFileSystem looked, Func<AQuestion, bool>? ask, List<AGameNotFound> back)
+    {
+        switch (ReadFrom(missing, listing.Path, looked))
         {
             case Outcome<AGameFoundAgain>.No refused:
                 return refused.Refusal;
 
+            // A GOG download is never a folder without an installer at its
+            // top, and a folder of several downloads is where games are kept.
+            // Asked about, each would go on the disc whole as this one.
+            case Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found)
+                when (missing.Game.WasAGogDownload && found.Game.Kind != GameKind.GogInstaller)
+                    || GamesInside.Of(listing).Count > 1:
+                return Refusals.ThatGameIsNotInThere(missing, listing.Path, []);
+
             case Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found):
-                int at = _onIt.Games.Count;
-                _onIt.Games.Add(found.Game);
-                _onIt.AsFound.Add(found.Game);
-
-                foreach (AddOn addOn in found.AddOns)
+                if (ask is null)
                 {
-                    AddOn here = addOn with { BelongsTo = at };
-                    _onIt.AddOns.Add(here);
-                    _onIt.AddOnsAsFound.Add(here);
+                    return Refusals.ThatGameIsNotInThere(missing, listing.Path, []);
                 }
 
-                AThingOnTheDisc row = TheTreeOfWhatGoesOn.For(
-                    found.Game,
-                    _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
-                    _takeTheTicks);
-
-                // Ticked as it was when it went, if it went while on the
-                // list; a game a project did not find has no ticks to keep.
-                bool remembered = _rowsOfTheGone.Remove(missing, out AThingOnTheDisc? itWas);
-                _onIt.Tree.Add(remembered ? row.RememberingFrom(itWas!, missing.Folder, folder) : row);
-
-                NotFound.Remove(missing);
-                _stillGone.AddRange(found.StillGone);
-                _kept.AddRange(found.Kept);
-
-                // Which carries the ticks into the game and its add-ons.
-                if (remembered)
+                if (ask(WhatTheWindowAsks.WhetherItIsThatGame(missing, found.Game)))
                 {
-                    _takeTheTicks();
+                    PutItBack(missing, found);
+                    back.Add(missing);
                 }
 
-                AnswerTheRefusal(before);
-                _arrived(found.Game);
-                SayItAgain();
-                _whatChanged();
                 return null;
         }
 
         return null;
+    }
+
+    private Outcome<AGameFoundAgain> ReadFrom(AGameNotFound missing, string folder, IFileSystem looked) =>
+        ReopenAProject.FoundAgain(missing, folder, _reader!, looked, _howBigIs);
+
+    /// <summary>
+    /// Puts a game that was found on the disc again, under the name the
+    /// project kept, with its own manual, extras and add-ons, in the place it
+    /// had among the others.
+    /// </summary>
+    /// <remarks>
+    /// It went at the end until 25 December 2026, when one press of an arrow
+    /// put it right. With thirty of them found at once it does not.
+    /// </remarks>
+    private void PutItBack(AGameNotFound missing, AGameFoundAgain found)
+    {
+        int at = ItsPlace(missing);
+
+        // Through every place it has been, for one that goes more than once.
+        _wasAt[found.Game.Path] = _wasAt.GetValueOrDefault(missing.Folder, missing.Folder);
+        _onIt.Games.Insert(at, found.Game);
+        _onIt.AsFound.Insert(at, found.Game);
+        MakeRoomAt(at, _onIt.AddOns, found.AddOns);
+        MakeRoomAt(at, _onIt.AddOnsAsFound, found.AddOns);
+
+        AThingOnTheDisc row = TheTreeOfWhatGoesOn.For(
+            found.Game,
+            _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
+            _takeTheTicks);
+
+        // Ticked as it was when it went, if it went while on the list; a game
+        // a project did not find has no ticks to keep.
+        if (_rowsOfTheGone.Remove(missing, out AThingOnTheDisc? itWas))
+        {
+            row = row.RememberingFrom(itWas, missing.Folder, found.Game.Path);
+            _takeTheTicksAgain = true;
+        }
+
+        _onIt.Tree.Insert(at, row);
+        NotFound.Remove(missing);
+        _stillGone.AddRange(found.StillGone);
+        _kept.AddRange(found.Kept);
+        _arrived(found.Game);
+    }
+
+    /// <summary>After the last game on the list that was before it, or at the end when nobody knows.</summary>
+    private int ItsPlace(AGameNotFound missing)
+    {
+        if (missing.After is not IReadOnlyList<string> before)
+        {
+            return _onIt.Games.Count;
+        }
+
+        for (int at = _onIt.Games.Count - 1; at >= 0; at--)
+        {
+            if (before.Contains(WhereItWas(_onIt.Games[at]), StringComparer.OrdinalIgnoreCase))
+            {
+                return at + 1;
+            }
+        }
+
+        return 0;
+    }
+
+    /// <summary>The folder a game on the list was in when the project was opened.</summary>
+    private string WhereItWas(GameFolder game) => _wasAt.GetValueOrDefault(game.Path, game.Path);
+
+    /// <summary>Every add-on of a game at or after a place told that its game is one further down, and that place's own put in.</summary>
+    private static void MakeRoomAt(int at, List<AddOn> addOns, IReadOnlyList<AddOn> itsOwn)
+    {
+        AddOn[] now =
+        [
+            .. addOns
+                .Select(addOn => addOn.BelongsTo >= at ? addOn with { BelongsTo = addOn.BelongsTo + 1 } : addOn)
+                .Concat(itsOwn.Select(addOn => addOn with { BelongsTo = at }))
+                .OrderBy(addOn => addOn.BelongsTo)
+        ];
+
+        addOns.Clear();
+        addOns.AddRange(now);
+    }
+
+    /// <summary>What changed said once, however many came back.</summary>
+    private void TheyAreBack(List<AGameNotFound> back, Refusal? before, AGameNotFound? asked)
+    {
+        if (back.Count == 0)
+        {
+            return;
+        }
+
+        // Which carries the ticks into the games and their add-ons.
+        if (_takeTheTicksAgain)
+        {
+            _takeTheTicksAgain = false;
+            _takeTheTicks();
+        }
+
+        int others = back.Count(each => each != asked);
+
+        WhatFindingDid = others == 0 || NotFound.Count == 0
+            ? null
+            : (asked is not null && back.Contains(asked)
+                    ? others == 1 ? "1 other was found there too, and is" : $"{others} others were found there too, and are"
+                    : others == 1 ? "1 was found there, and is" : $"{others} were found there, and are")
+                + " back on the list.";
+
+        AnswerTheRefusal(before);
+        SayItAgain();
+        _whatChanged();
     }
 
     /// <summary>
