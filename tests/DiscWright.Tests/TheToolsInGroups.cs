@@ -191,8 +191,6 @@ public sealed partial class TheToolsInGroups : IDisposable
         Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.windowButtons = null; })\", false, !design.windowButtons)", Editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"As shown\", \"edIconAsItComes('\" + name + \"')\"", Editor, StringComparison.Ordinal);
 
-        // The background's is not a part put back: it undoes the zoom.
-        Assert.Contains("edB(\"Not zoomed\", \"edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })\")", Editor, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"panel\", \"The menu's panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"buttons\", \"The buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);

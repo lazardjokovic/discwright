@@ -150,11 +150,12 @@ function edBackgroundTools() {
     kept = edBackgroundKept();
 
     html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
-        + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001) + "</div>";
+        + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001)
+        + edResetB("edDo(function (d) { d.backgroundKept = aFraming(edBackgroundKept().across, edBackgroundKept().down, 1); })", kept.zoom === 1, "100%") + "</div>";
     html += "<div class=\"edRow\">" + edNumber("Across %", "background.across", inHundreds(kept.across))
         + edNumber("Down %", "background.down", inHundreds(kept.down)) + "</div>";
-    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })")
-        + edB("Not zoomed", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, 1); })") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })",
+        false, kept.across === 0.5 && kept.down === 0.5) + "</div>";
     html += "<div class=\"edNote\">Ctrl and the wheel zoom it where the pointer is, and dragging where no other part is moves it. 100% just covers the menu."
         + " The same as the background's zoom in Artwork, music and extras: changed here, changed there.</div>";
     html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001

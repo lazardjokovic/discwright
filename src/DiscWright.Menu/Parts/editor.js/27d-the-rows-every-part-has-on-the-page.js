@@ -170,7 +170,8 @@ function edTheSharedRows() {
 
     html += "</div>";
     html += edRowOf(rows.solid, "How solid", edBoxFor("", rows.solid || "edNotSolid", rows.solid ? edValueOfEach(rows.solid) : "", !!rows.solid)
-        + edB("&#8211;", "edStep('" + rows.solid + "', -10)", false, !rows.solid) + edB("+", "edStep('" + rows.solid + "', 10)", false, !rows.solid));
+        + edB("&#8211;", "edStep('" + rows.solid + "', -10)", false, !rows.solid) + edB("+", "edStep('" + rows.solid + "', 10)", false, !rows.solid)
+        + edResetEach(rows.solid));
     html += edRowOf(rows.words, "Words", edTheWordsRow(design, rows.words));
     html += edRowOf(rows.ends, rows.ends === "corners" ? "Corners" : "Ends", edTheEndsRow(design, rows.ends));
 
@@ -218,13 +219,16 @@ function edTheEndsRow(design, whose) {
         + edB("Round", "edMakeRound('" + whose + "', true)", !!whose && round === each.length, !whose);
 }
 
+// How round corners are when they are first made round, in pixels.
+var ED_ROUND_COMES = 12;
+
 function edMakeRound(whose, round) {
     edDo(function (design) {
         var each = whose.split(" "), at;
 
         for (at = 0; at < each.length; at++) {
             if (each[at] === "corners") {
-                design.rounded = round ? design.rounded || 12 : 0;
+                design.rounded = round ? design.rounded || ED_ROUND_COMES : 0;
             } else {
                 (each[at] === "bar" ? edBarOf(design) : edInstallBarOf(design)).round = round;
             }

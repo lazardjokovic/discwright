@@ -1,0 +1,55 @@
+// ----------------------------------------------- a number put back
+
+// The last in every row with a minus and a plus: the number as it comes, in
+// one press. xniwo, discwright#98, 25 December 2026: "A 'Default', 'Reset',
+// or '100%' button next to any - and + zoom function in the menu". The
+// heading and the background had one each, called two things and a row below
+// the numbers they were for, and the others had none. How many the list
+// shows has none still: a list comes as tall as the panel has room for, which
+// Back in the panel gives it again.
+//
+// Grey when the number is already as it comes. Its hint says which that is.
+function edResetB(does, already, to) {
+    return "<span title=\"Back to " + to + "\">" + edB("Reset", does, false, already) + "</span>";
+}
+
+// What a number comes as, in a menu nobody arranged.
+function edAsItComes(id) {
+    var key = edKeyOf(id);
+
+    // A picture is all there until it is made see-through, and has no other
+    // number that is stepped.
+    return key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
+        : id.indexOf("picture") === 0 ? 100
+        : edWhatHolds({ pictures: [] }, id, false)[key];
+}
+
+// The same for a row that stands for several parts: each to its own.
+function edReset(ids) {
+    edDo(function (design) {
+        var each = ids.split(" "), at;
+
+        for (at = 0; at < each.length; at++) {
+            edSetEach(design, each[at], edAsItComes(each[at]));
+        }
+
+        DISC.design = theDesignOf(DISC, true);
+    });
+}
+
+function edResetEach(ids) {
+    var each = ids ? ids.split(" ") : [], at, as = [], already = true, now;
+
+    if (!ids) {
+        return edB("Reset", "", false, true);
+    }
+
+    for (at = 0; at < each.length; at++) {
+        // A small button nobody sized says 0 of itself.
+        now = edValueOfEach(each[at]) || (edKeyOf(each[at]) === "size" ? edAsItComes(each[at]) : 0);
+        already = already && now === edAsItComes(each[at]);
+        as.push(edAsItComes(each[at]));
+    }
+
+    return edResetB("edReset('" + ids + "')", already, as.join(" and "));
+}

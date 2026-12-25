@@ -16,7 +16,8 @@ function edFileName(path) {
 
 function edStepRow(label, id, value, by, unit) {
     return "<div class=\"edRow\"><label>" + label + "</label>"
-        + edB("&#8211;", "edStep('" + id + "', -" + by + ")") + "<b>" + value + (unit || "") + "</b> &nbsp;" + edB("+", "edStep('" + id + "', " + by + ")") + "</div>";
+        + edB("&#8211;", "edStep('" + id + "', -" + by + ")") + "<b>" + value + (unit || "") + "</b> &nbsp;" + edB("+", "edStep('" + id + "', " + by + ")")
+        + edResetEach(id) + "</div>";
 }
 
 // The tools drawn: the strip along the top, the menu's parts, and what is
@@ -159,7 +160,8 @@ function edTheButtonsOwn(design) {
         html += "<div class=\"edNote\">The picture is stretched to each button. The lit one shows under the pointer and the arrow keys.</div>";
     } else {
         html += "<div class=\"edRow\"><label>Ring</label>" + edB("&#8211;", "edStep('buttons.litWidth', -1)", false, (buttons.litWidth || 1) <= 1)
-            + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST) + "</div>";
+            + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST)
+            + edResetEach("buttons.litWidth") + "</div>";
         html += "<div class=\"edNote\">The ring is what a button wears under the pointer and the arrow keys. Letters with no colour of their own are as the look has them.</div>";
     }
 
@@ -172,9 +174,9 @@ function edTheHeadingsOwn(design) {
 
     html += "<div class=\"edRow\">" + edNumber("Letters", "headingSize", edHeadingSize())
         + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
-        + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST) + "</div>";
-    html += "<div class=\"edRow\">" + edB("As the look says", "edDo(function (d) { d.headingSize = 0; })", false, !(design.headingSize > 0))
-        + (design.heading ? edB("Back in the panel", "edDo(function (d) { d.heading = null; })") : "") + "</div>";
+        + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST)
+        + edResetB("edDo(function (d) { d.headingSize = 0; })", !(design.headingSize > 0), edTheLooksHeadingSize() + ", as the look says") + "</div>";
+    html += design.heading ? "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.heading = null; })") + "</div>" : "";
     html += "<div class=\"edNote\">" + (design.headingSize > 0
         ? "Its own size, in pixels. As the look says, it would be " + edTheLooksHeadingSize() + "."
         : "The size the menu's text size gives it, in pixels.") + " Ctrl and the wheel over it make it bigger or smaller.</div>";
@@ -461,7 +463,8 @@ function edTheCorners(design, noFrame) {
 
     if (rounded > 0) {
         html += "<div class=\"edRow\"><label>Corners</label>" + edB("&#8211;", "edRoundTheCorners(" + Math.max(1, rounded - 4) + ")", false, rounded <= 1)
-            + "<b>" + rounded + " px</b> &nbsp;" + edB("+", "edRoundTheCorners(" + (rounded + 4) + ")", false, rounded >= ROUNDED_MOST) + "</div>";
+            + "<b>" + rounded + " px</b> &nbsp;" + edB("+", "edRoundTheCorners(" + (rounded + 4) + ")", false, rounded >= ROUNDED_MOST)
+            + edResetB("edRoundTheCorners(ED_ROUND_COMES)", rounded === ED_ROUND_COMES, ED_ROUND_COMES + " px") + "</div>";
     }
 
     html += "<div class=\"edNote\">" + (rounded === 0
