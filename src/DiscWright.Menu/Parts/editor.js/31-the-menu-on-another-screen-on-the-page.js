@@ -9,6 +9,7 @@ function edPreviewOn(screenAt, scaling) {
         arranging.preview = { size: arranging.size, part: arranging.part, real: false };
         arranging.part = "";
         el("edGrid").style.display = "none";
+        edPaintTheOutsideAgain();
     }
 
     arranging.preview.screen = screenAt;
@@ -61,7 +62,7 @@ function edDrawThePreview() {
     // the strip, and make the page longer than its window.
     parts.style.width = sight.wide + "px";
     parts.style.height = sight.high + "px";
-    parts.innerHTML = aBoxOfTheScreen(-sight.left, -sight.top, at.wide, at.high, "#3B5568") + aBoxOfTheScreen(-sight.left, at.high - at.taskbar - sight.top, at.wide, at.taskbar, "#12161B")
+    parts.innerHTML = aBoxOfTheScreen(-sight.left, -sight.top, at.wide, at.high, "rgb(" + ED_THE_DESKTOP.join(", ") + ")") + aBoxOfTheScreen(-sight.left, at.high - at.taskbar - sight.top, at.wide, at.taskbar, "#12161B")
         + (framed ? aBoxOfTheScreen(menuLeft, menuTop - at.bar, Math.round(at.showsWide * at.size), at.bar, "#F3F3F3; color: #1B1D21; overflow: hidden; white-space: nowrap;"
             + " font-family: 'Segoe UI', Tahoma, sans-serif; text-indent: " + Math.round(12 * shown.scaling * at.small) + "px; font-size: " + Math.round(12 * shown.scaling * at.small) + "px; line-height: " + at.bar + "px", edPlain(DISC.game)) : "");
     parts.style.left = left + "px";
@@ -90,6 +91,7 @@ function edStopThePreview() {
 
     arranging.preview = null;
     arranging.note = "";
+    edPaintTheOutsideAgain();
     el("edScreen").style.display = "none";
     el("stage").style.clip = "auto";
     edPlaceTheDesk(was.size);
