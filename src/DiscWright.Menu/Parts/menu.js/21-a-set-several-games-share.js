@@ -205,12 +205,18 @@ function someOfItIsElsewhereSays(what, discs) {
 }
 
 // The files those add-ons are, as paths in the set: each one's own file,
-// and its parts where it has them.
-function whatAddOnsAreMadeOf(addOns) {
+// and its parts where it has them. Of patches made of files, every file the
+// set lists under them: rows and joins are everything it lists.
+function whatAddOnsAreMadeOf(addOns, rows, joins) {
     var paths = [];
     var i, k;
 
     for (i = 0; i < (addOns || []).length; i++) {
+        if (addOns[i].patches) {
+            paths = paths.concat(theFilesOfPatchesInASet(addOns[i].patches, rows, joins));
+            continue;
+        }
+
         paths.push(String(addOns[i].runs));
 
         for (k = 0; k < (addOns[i].parts || []).length; k++) {

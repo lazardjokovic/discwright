@@ -38,6 +38,11 @@ function theInstalledCopyOf(entries, match, exists, folderOf, joined, folderIsTh
             if (entry.ours && !entry.exe && entry.path && folderIsThere && folderIsThere(entry.path)
                     && sure - 0.5 > bestSure) {
                 best = { exe: "", dir: entry.path, from: entry.path, args: "" };
+
+                if (entry.ofFiles) {
+                    best.ofFiles = true;
+                }
+
                 bestSure = sure - 0.5;
             }
 
@@ -50,6 +55,13 @@ function theInstalledCopyOf(entries, match, exists, folderOf, joined, folderIsTh
             from: entry.workingDir || entry.path || folderOf(exe),
             args: entry.launchParam ? String(entry.launchParam).replace(/^\s+|\s+$/g, "") : ""
         };
+
+        // Said only of a folder of files the menu put there itself, which is
+        // the only kind it writes in again: see "A patch made of files".
+        if (entry.ofFiles) {
+            best.ofFiles = true;
+        }
+
         bestSure = sure;
     }
 

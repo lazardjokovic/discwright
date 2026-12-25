@@ -227,6 +227,7 @@ function theFolderGamesWrittenDown(registry, match) {
 
         found.push({
             ours: true,
+            ofFiles: true,
             name: name,
             path: oneStringFrom(registry, UNDER_THE_PERSONS_OWN_KEY, key, "path"),
             exe: oneStringFrom(registry, UNDER_THE_PERSONS_OWN_KEY, key, "exe")

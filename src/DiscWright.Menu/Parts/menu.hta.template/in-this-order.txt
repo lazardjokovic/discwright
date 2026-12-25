@@ -70,6 +70,10 @@
 # one after the other, the game's bar meanwhile, and what is shown when it is over.
 15c-an-update-installed-quietly.js
 
+# A patch made of files, the page's part: each copied over the installed game in its
+# turn, the game's bar meanwhile, and what is shown when it is over.
+15d-a-patch-made-of-files.js
+
 # A set, on this disc's menu: its file read, the one big button and the line under it
 # drawn, and seeing which disc is in the drive.
 16-a-set-shown.js

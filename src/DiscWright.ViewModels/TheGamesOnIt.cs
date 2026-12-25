@@ -61,7 +61,18 @@ public sealed class TheGamesOnIt
     internal List<string> Loose { get; } = [];
 
     /// <summary>The row the tree has picked, or nothing.</summary>
-    internal AThingOnTheDisc? Picked { get; set; }
+    internal AThingOnTheDisc? Picked
+    {
+        get;
+        set
+        {
+            field = value;
+            AnotherIsPicked?.Invoke();
+        }
+    }
+
+    /// <summary>Said when another row is picked, for what depends on which game it is of.</summary>
+    internal event Action? AnotherIsPicked;
 
     /// <summary>
     /// Which game a row belongs to, as its place in the list, or minus one

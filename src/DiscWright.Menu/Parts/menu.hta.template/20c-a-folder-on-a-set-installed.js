@@ -99,7 +99,12 @@ function aSetsFolderIsInstalledNow(game, dir) {
     theSetStops();
     aSetIsDoneAsOne();
     showTheSet(game);
+
+    // Its add-ons and patches can be pressed now. They stayed dead until the
+    // screen was left and come back to.
+    showAddOnsOf(game);
     sayUnderneath(whatAFolderInstallLeft(game.name, folder, 0, "", false, written.exe, "", could).says);
+    fitTheAddOns();
 
     return true;
 }

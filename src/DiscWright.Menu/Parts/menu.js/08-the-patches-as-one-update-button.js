@@ -15,7 +15,7 @@ function theUpdateChain(addOns) {
     var ordered = addOnsInOrder(addOns || []), chain = [], i;
 
     for (i = 0; i < ordered.length; i++) {
-        if (ordered[i].name.indexOf("Update ") === 0) {
+        if (ordered[i].name.indexOf("Update ") === 0 && !isAPatchOfFiles(ordered[i])) {
             chain.push(ordered[i]);
         }
     }
@@ -23,17 +23,18 @@ function theUpdateChain(addOns) {
     return chain;
 }
 
-// Everything that is not a patch, in the order somebody chose.
+// Everything that is not a patch with an installer, in the order somebody
+// chose, and the patches made of files as one: see "A patch made of files".
 function theOtherAddOns(addOns) {
     var ordered = addOnsInOrder(addOns || []), others = [], i;
 
     for (i = 0; i < ordered.length; i++) {
-        if (ordered[i].name.indexOf("Update ") !== 0) {
+        if (ordered[i].name.indexOf("Update ") !== 0 || isAPatchOfFiles(ordered[i])) {
             others.push(ordered[i]);
         }
     }
 
-    return others;
+    return withThePatchesOfFilesAsOne(others);
 }
 
 // What the one button says: the version the chain ends at, without the

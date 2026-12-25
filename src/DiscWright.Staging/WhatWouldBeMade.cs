@@ -297,8 +297,24 @@ public static class WhatWouldBeMade
         string folder = OnTheDisc.FolderFor(at + 1, games[at], games.Count);
         int which = project.Games.ToList().IndexOf(games[at]);
 
-        foreach (AddOn addOn in project.AddOnsFor(which))
+        AddOn[] its = [.. project.AddOnsFor(which)];
+
+        foreach (AddOn addOn in its)
         {
+            // A patch made of files goes in a folder of its own, each file in
+            // its place, which is what the menu copies over the game.
+            if (addOn.IsFiles)
+            {
+                string into = System.IO.Path.Combine(folder, AddOn.Folder, APatchOfFiles.FolderFor(its, addOn));
+
+                foreach (AddOnPart file in addOn.PartsOrNone)
+                {
+                    yield return (System.IO.Path.Combine(into, file.GoesTo!), file.Path, file.Bytes);
+                }
+
+                continue;
+            }
+
             yield return (
                 System.IO.Path.Combine(folder, AddOn.Folder, System.IO.Path.GetFileName(addOn.Path)),
                 addOn.Path,

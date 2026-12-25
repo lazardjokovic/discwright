@@ -122,6 +122,7 @@ PickOne.xaml: PickOne
 PickOne.xaml: TakeThatOne
 ThePickedGamesOwn.xaml: AddAManual
 ThePickedGamesOwn.xaml: AddExtras
+ThePickedGamesOwn.xaml: AddAPatch
 ThePickedGamesOwn.xaml: AttachAnAddOn
 ThePickedGamesOwn.xaml: ThePickedGame
 WhatElseGoesOnIt.xaml: AnInstalledFont

@@ -28,7 +28,7 @@ function runTheAddOn(which) {
     // One run saying nothing is not started on a game that is running.
     // Asked before any disc is, so nothing is fetched for a press that
     // comes to nothing.
-    if (anAddOnInstallsQuietly(others[which])
+    if ((anAddOnInstallsQuietly(others[which]) || others[which].patches)
             && aRunningGameIsLeftAlone(game, whatTheAddOnButtonsSay([others[which].name], game.name)[0])) {
         return;
     }
@@ -39,6 +39,19 @@ function runTheAddOn(which) {
         function () { runTheAddOn(which); });
 
     if (from === null) {
+        return;
+    }
+
+    // Patches made of files are copied over the game, and nothing is run.
+    if (others[which].patches) {
+        var preview = whyNothingRuns();
+
+        if (preview) {
+            alert(preview);
+            return;
+        }
+
+        putThePatchesOn(game, which, others[which].name, others[which].patches, from);
         return;
     }
 
@@ -150,7 +163,7 @@ function whereTheyRunFrom(addOns, name, again) {
 
     var files = new ActiveXObject("Scripting.FileSystemObject");
     var share = theShare();
-    var paths = whatAddOnsAreMadeOf(addOns);
+    var paths = whatAddOnsAreMadeOf(addOns, SET.all, SET.joins);
     var found = whereAddOnsAreInTheSet(share, SET.all, SET.joins, paths);
     var onThisDisc = true;
     var i;

@@ -133,6 +133,8 @@ public static class MenuWriter
                     ("bins", JScript.Number(addOn.Quietly.Parts)),
                 },
 
+            .. addOn.IsFiles ? [("files", "1")] : Array.Empty<(string, string)>(),
+
             // Only a patch has steps, and only one whose file says how many.
             .. addOn.Quietly is { Steps: > 0 } patch ? [("steps", JScript.Number(patch.Steps))] : Array.Empty<(string, string)>(),
         ]);
@@ -954,4 +956,11 @@ public sealed record MenuGame(
 /// What the menu needs to install it without a window of GOG's, or nothing
 /// when its button opens the add-on's own installer.
 /// </param>
-public sealed record MenuAddOn(string Name, string Runs, IReadOnlyList<string>? Parts = null, AQuietInstall? Quietly = null);
+public sealed record MenuAddOn(string Name, string Runs, IReadOnlyList<string>? Parts = null, AQuietInstall? Quietly = null)
+{
+    /// <summary>
+    /// Whether it is a patch made of files: <see cref="Runs"/> is the folder
+    /// they are in, and they are copied over the game.
+    /// </summary>
+    public bool IsFiles { get; init; }
+}

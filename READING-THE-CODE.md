@@ -47,7 +47,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | A folder looked through away from the window before it is taken on, with the files so far, the seconds and a Stop | `Areas/LookingThroughAFolder`, which hands back a disk that already knows what was found, so a folder of games is walked once; the real walk that can be watched and stopped is `WindowsFileSystem` | `LookingThrough`, shown by `MainWindow` only once the wait is noticed | `LookingThroughWhatWasAdded`, `TheGamesInsideAFolder` |
 | The order of the games: the arrows, dragging a game or an add-on, sorting | `Areas/TheOrder`, handed the games on it; the screen builds a game's branch again and says what changed | `MainWindow`, the list's arrows and Sort | `TheOrderOfTheGames` |
 | Renaming a game in place: F2, a double click, Rename on its right click | `Areas/Renaming`, handed the games on it; the screen says whether anything is running and works out what a new name changed | `MainWindow`, the list | `RenamingAGameOnTheList` |
-| Attaching to the picked game: its own manuals and extras, add-on installers, a manual made an extra or back | `Areas/AttachingToAGame`, handed the games on it; the screen builds the game's branch again | `ThePickedGamesOwn`, the links under the list | `TheAddOns`, `AttachingAnAddOnByHand` |
+| Attaching to the picked game: its own manuals and extras, add-on installers, a patch made of files, a manual made an extra or back | `Areas/AttachingToAGame`, handed the games on it; the screen builds the game's branch again | `ThePickedGamesOwn`, the links under the list | `TheAddOns`, `AttachingAnAddOnByHand`, `APatchMadeOfFiles` |
 | The menu's look: list side, font, text size, column, frame, small buttons, loudness | `Areas/TheMenusLook` | `WhatElseGoesOnIt`, the menu's part | `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
 | Artwork: icon, background, cover, disc face, the menu's font file | `Areas/TheArtwork` | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
 | Music, sounds, the manual and extras | `Areas/TheMusicAndExtras` | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |
@@ -76,8 +76,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 37 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 34 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 38 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 35 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 16 |
 | `editor.js` | The arranging page. Never on a disc. | 41 |
 
@@ -97,6 +97,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A folder of game files installed like a game | 16, 23, 27 | 13c, 18 | | |
 | An add-on installed quietly, without GOG's window | 28 | 15b | | |
 | An update installed quietly: the patches one after the other, without GOG's windows | 34 | 15c | | |
+| A patch made of files, copied over a game that is a folder of files: several as one button, in their order | 38 | 15d | | |
 | A set installed quietly, asked once where the game goes | 29 | 20b | | |
 | A folder of game files on a set, installed like a game | 30 | 20c | | |
 | A game on several discs, installed as one thing: one bar, one word | 31 | 20d | | |

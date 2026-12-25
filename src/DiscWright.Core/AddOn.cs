@@ -40,6 +40,13 @@ public sealed partial record AddOn(
     /// <summary>Its parts, or none.</summary>
     public IReadOnlyList<AddOnPart> PartsOrNone => Parts ?? [];
 
+    /// <summary>
+    /// Whether it is a patch made of files, copied over the game, and not
+    /// something that installs: <see cref="Path"/> is a folder then, and the
+    /// parts are every file in it. See <see cref="APatchOfFiles"/>.
+    /// </summary>
+    public bool IsFiles { get; init; }
+
     /// <summary>How big it is with everything it needs beside it.</summary>
     public long BytesWithItsParts => Bytes + PartsOrNone.Sum(part => part.Bytes);
 
@@ -365,4 +372,11 @@ public sealed partial record AddOn(
 /// <summary>One numbered part of an add-on's installer.</summary>
 /// <param name="Path">Where it is now.</param>
 /// <param name="Bytes">How big it is.</param>
-public sealed record AddOnPart(string Path, long Bytes);
+public sealed record AddOnPart(string Path, long Bytes)
+{
+    /// <summary>
+    /// Where it goes in the game's folder, for a file of a patch made of
+    /// files. Nothing for an installer's part, which goes beside it.
+    /// </summary>
+    public string? GoesTo { get; init; }
+}

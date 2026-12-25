@@ -107,7 +107,9 @@ function addOnsInOrder(addOns) {
     var patches = [], others = [], i;
 
     for (i = 0; i < addOns.length; i++) {
-        if (addOns[i].name.indexOf("Update ") === 0) {
+        // A patch made of files keeps the place the disc gives it, whatever it
+        // is called: that order is the one they are copied in.
+        if (addOns[i].name.indexOf("Update ") === 0 && !isAPatchOfFiles(addOns[i])) {
             patches.push(addOns[i]);
         } else {
             others.push(addOns[i]);

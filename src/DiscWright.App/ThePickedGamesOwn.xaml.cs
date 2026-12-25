@@ -93,4 +93,32 @@ public partial class ThePickedGamesOwn : UserControl
             screen.Attaching.AddTheGamesOwn([asking.FolderName], GameExtraKind.Extra);
         }
     }
+
+    /// <summary>
+    /// A patch of the picked game that is a folder of files, one folder at a
+    /// time as extras are, and in a box why when that folder will not do.
+    /// </summary>
+    private void AddAPatchToThePickedGame(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MakeADisc screen)
+        {
+            return;
+        }
+
+        Microsoft.Win32.OpenFolderDialog asking = new()
+        {
+            Title = "A patch of " + screen.ThePickedGame + ": the folder of its files, one patch at a time"
+        };
+
+        if (asking.ShowDialog(Window.GetWindow(this)) == true
+            && screen.Attaching.AddAPatchOfFiles(asking.FolderName) is Refusal refused)
+        {
+            MessageBox.Show(
+                Window.GetWindow(this),
+                $"{refused.Headline}\n\n{refused.Because}",
+                "DiscWright",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
 }

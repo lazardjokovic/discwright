@@ -139,7 +139,7 @@ A game whose installer has a window of its own is copied together first, into a 
 
 ## More than one game, and not only GOG
 
-Add several and they go on one disc when they fit, with a chooser in the menu leading to each game's own screen. DLC, expansions, patches and mods go on the game they belong to, and stay greyed until that game is installed, because GOG's installer refuses a patch for a game that is not there several clicks into it. A game's patches fold into one **Update to 1.5.12620** button that runs them in order. An add-on kept in another folder can be attached to its game by hand.
+Add several and they go on one disc when they fit, with a chooser in the menu leading to each game's own screen. DLC, expansions, patches and mods go on the game they belong to, and stay greyed until that game is installed, because GOG's installer refuses a patch for a game that is not there several clicks into it. A game's patches fold into one **Update to 1.5.12620** button that runs them in order. An add-on kept in another folder can be attached to its game by hand. For a game that is a folder of files, **Add a patch** takes a patch that is only files to copy over it: the disc puts each in a folder of its own in the order of their versions, and one button copies them over the installed game in that order.
 
 **When they do not fit, they share one set.** The games fill the discs in the order of your list, so three games that come to two and a half discs take three, and the window says which game lands on which disc before anything is built. Drag a game to another place and the line follows. To give each game a disc of its own, tick **Give each game a disc of its own**.
 
