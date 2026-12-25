@@ -220,7 +220,8 @@ function showAddOnsOf(game) {
         rememberTheWholeName(
             document.getElementById("addOn" + i),
             addOnRunning !== null && addOnRunning.game === game && addOnRunning.which === i ? null : says[i]);
-        document.getElementById("addOn" + i).parentNode.title = others[i].name;
+        document.getElementById("addOn" + i).parentNode.title =
+            others[i].patches ? whatThePatchesAre(others[i].patches) : others[i].name;
     }
 
     var buttons = (chain.length > 0 ? 1 : 0) + others.length;

@@ -464,6 +464,21 @@ public static class Refusals
             $"{file} is not there any more. Nothing has been built. Put it back and build again, "
                 + "or take the add-on off the list.");
 
+    /// <summary>The folder picked as a patch has the game itself in it.</summary>
+    public static Refusal APatchThatIsTheGame(string folder, string game) =>
+        new("That is the game and not a patch for it",
+            $"{game} is in {folder}. Choose the folder that holds only the patch's files.");
+
+    /// <summary>The folder picked as a patch has no file in it.</summary>
+    public static Refusal APatchWithNoFiles(string folder) =>
+        new("There are no files in that folder",
+            $"{folder} is empty, so there is nothing to copy over the game. A patch that came as a .zip has to be unpacked first.");
+
+    /// <summary>The picked game is not one a patch made of files can go on.</summary>
+    public static Refusal APatchNeedsAGameThatIsFiles(string game) =>
+        new($"{game} is installed by an installer",
+            "A folder of files can be copied over a game that is a folder of files itself. Attach the patch's own installer as an add-on instead.");
+
     /// <summary>
     /// The folder a preview or the arranging page is written to is held
     /// open, most often by a menu opened from the last one.

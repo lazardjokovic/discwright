@@ -104,6 +104,12 @@ function withoutTheGamesName(name, game) {
 // their number, and never down to nothing.
 function withoutItsVersion(name) {
     var text = String(name || "");
+
+    // Where an update goes to is all its button says.
+    if (/^Update to /.test(text)) {
+        return text;
+    }
+
     var cut = text.replace(/(\s*\([^()]*\))+\s*$/, "");
 
     cut = cut.replace(/\s+gog\s+[0-9][0-9a-z.]*\s*$/i, "");

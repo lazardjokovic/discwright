@@ -173,6 +173,7 @@ function whyTheMenuStaysNow() {
         : putting.running ? whyTheMenuStays("install", putting.game.name)
         : addOnQuietly.running ? whyTheMenuStays("install", addOnQuietly.name)
         : updateQuietly.running ? whyTheMenuStays("update", updateQuietly.name)
+        : patching.running ? whyTheMenuStays("update", patching.name)
         : uninstalling.running ? whyTheMenuStays("uninstall", uninstalling.game.name)
         : "";
 }

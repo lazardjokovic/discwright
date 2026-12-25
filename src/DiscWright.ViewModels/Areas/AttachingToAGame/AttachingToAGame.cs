@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using DiscWright.Core;
 
 namespace DiscWright.ViewModels.Areas;
@@ -39,7 +40,7 @@ namespace DiscWright.ViewModels.Areas;
 /// nothing it does changed.
 /// </para>
 /// </remarks>
-public sealed class AttachingToAGame
+public sealed class AttachingToAGame : INotifyPropertyChanged
 {
     private readonly TheGamesOnIt _onIt;
     private readonly TheWork _work;
@@ -68,6 +69,67 @@ public sealed class AttachingToAGame
         _howBigIs = howBigIs;
         _disk = disk;
         _buildTheBranchAgain = buildTheBranchAgain;
+        _onIt.AnotherIsPicked += SayWhetherItCanTakeOne;
+
+        // Another project opened takes the picked game away and picks nothing.
+        _onIt.Tree.CollectionChanged += (_, _) => SayWhetherItCanTakeOne();
+    }
+
+    private void SayWhetherItCanTakeOne() =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CanTakeAPatchOfFiles)));
+
+    /// <inheritdoc />
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>
+    /// Whether the picked game is one a patch made of files can go on: a
+    /// folder of files itself. The link that adds one is there only then.
+    /// </summary>
+    public bool CanTakeAPatchOfFiles =>
+        _onIt.GameOf(_onIt.Picked) is int at and >= 0 && at < _onIt.AsFound.Count && APatchOfFiles.CanGoOn(_onIt.AsFound[at]);
+
+    /// <summary>
+    /// Adds a folder of files to the picked game as a patch, copied over the
+    /// game by the disc's menu, in its place among the others by the version
+    /// it goes to.
+    /// </summary>
+    /// <returns>Why it was not added, or nothing when it was, or is on already.</returns>
+    public Refusal? AddAPatchOfFiles(string folder)
+    {
+        int at = _onIt.GameOf(_onIt.Picked);
+
+        if (at < 0 || _work.IsWorking)
+        {
+            return null;
+        }
+
+        GameFolder game = _onIt.AsFound[at];
+
+        if (!APatchOfFiles.CanGoOn(game))
+        {
+            return Refusals.APatchNeedsAGameThatIsFiles(game.Name);
+        }
+
+        if (_onIt.AddOnsAsFound.Any(addOn => addOn.BelongsTo == at && TheSameFile(addOn.Path, folder.TrimEnd('\\', '/'))))
+        {
+            return null;
+        }
+
+        switch (APatchOfFiles.From(folder, at, game, _disk))
+        {
+            case Outcome<AddOn>.No refused:
+                return refused.Refusal;
+
+            case Outcome<AddOn>.Ok(AddOn patch):
+                IReadOnlyList<AddOn> withIt = APatchOfFiles.WithOneMore(_onIt.AddOnsAsFound, patch);
+
+                _onIt.AddOnsAsFound.Clear();
+                _onIt.AddOnsAsFound.AddRange(withIt);
+                _buildTheBranchAgain(at);
+                break;
+        }
+
+        return null;
     }
 
     /// <summary>

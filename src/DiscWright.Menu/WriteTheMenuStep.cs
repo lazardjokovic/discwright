@@ -389,7 +389,7 @@ public sealed class WriteTheMenuStep(
                             game.Installer?.Name,
                             System.IO.Path.GetFileName(addOn.Path))
                         != WhatAPatchAdds.NothingTheInstallerLacks)
-                    .Select(addOn => new MenuAddOn(
+                    .Select(addOn => addOn.IsFiles ? APatchOf(context.Project, at, folder, addOn) : new MenuAddOn(
                         addOn.Name,
                         Join(Join(folder, AddOn.Folder), System.IO.Path.GetFileName(addOn.Path)),
 
@@ -434,6 +434,14 @@ public sealed class WriteTheMenuStep(
 
         return onTheMenu;
     }
+
+    /// <summary>
+    /// A patch made of files, as the menu is told of it: the folder its files
+    /// are in, and that it is one. The files are not named, because there can
+    /// be thousands and the menu reads the folder.
+    /// </summary>
+    private static MenuAddOn APatchOf(DiscProject project, int game, string folder, AddOn patch) =>
+        new(patch.Name, Join(Join(folder, AddOn.Folder), APatchOfFiles.FolderFor(project.AddOnsFor(game), patch))) { IsFiles = true };
 
     /// <summary>
     /// A path on the disc, with forward slashes, because it goes into the

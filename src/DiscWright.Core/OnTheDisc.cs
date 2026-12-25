@@ -100,7 +100,7 @@ public static class OnTheDisc
     /// telling apart.
     /// </para>
     /// </remarks>
-    private static string AsAFolder(string name)
+    internal static string AsAFolder(string name)
     {
         string tidied = Tidied(name);
 

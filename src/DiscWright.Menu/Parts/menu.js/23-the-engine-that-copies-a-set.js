@@ -81,7 +81,14 @@ function makeItWritable(files, path) {
 // whatThereIsToCopy gathered, from is the folder on the disc they came out
 // of, say is called with {copying, done, all, startedAt, rate} as it goes,
 // and after with how many files would not copy and how many would not be
-// made writable.
+// made writable. over is whether a file that is there already is
+// replaced outright, which a patch needs and a game does not.
+//
+// Robocopy leaves a file alone when the one that is there has its size and
+// date, and a patch is often a byte changed out of an archive that dates
+// everything alike. Told to copy the same ones too, it still left one time in
+// three what it calls modified, and the switch for those is not in every
+// Windows. Found by this menu's own tests, 25 December 2026.
 function copyAGameOff(work) {
     var sizeOf = sizeOfUnder(work.files, work.destination);
     var state = { at: 0, bad: 0, stuck: 0, done: 0, all: howMuchInAll(work.items), startedAt: 0, samples: [] };
@@ -119,13 +126,27 @@ function copyAGameOff(work) {
         } catch (cannotMake) {
         }
 
+        // One that cannot be moved is in use, and would have been left as it was.
+        if (work.over && !setTheOldOneAside(work.files, landing)) {
+            state.bad++;
+            state.at++;
+            next();
+            return;
+        }
+
         var job = startAJob(setCopyCommand(work.from, work.destination, relative));
 
         waitForJob(job, function (code) {
             // Both questions, as the set copy asks them: robocopy says 8 and
             // up for a failure and the size says whether the bytes are there,
             // and neither answer is enough on its own.
-            if (code >= 8 || sizeOf(relative) !== one.bytes) {
+            var arrived = code < 8 && sizeOf(relative) === one.bytes;
+
+            if (work.over) {
+                settleTheOldOne(work.files, landing, arrived);
+            }
+
+            if (!arrived) {
                 state.bad++;
             } else {
                 state.done += one.bytes;
@@ -143,6 +164,55 @@ function copyAGameOff(work) {
 
     next();
 }
+
+// Where a file about to be replaced waits until the new one is there.
+function theOldOneOf(path) {
+    return path + ".before-the-patch";
+}
+
+// Moves a file about to be replaced out of the way, and answers whether
+// none is left where the new one goes.
+//
+// Moved and not deleted: with the disc pulled out part way, a deleted one
+// left a game with nothing to start it.
+function setTheOldOneAside(files, path) {
+    try {
+        if (files.FileExists(path)) {
+            if (files.FileExists(theOldOneOf(path))) {
+                files.DeleteFile(theOldOneOf(path), true);
+            }
+
+            files.MoveFile(path, theOldOneOf(path));
+        }
+
+        return true;
+    } catch (inUse) {
+        return false;
+    }
+}
+
+// The old one goes once the new one is there, and comes back when it is not.
+function settleTheOldOne(files, path, arrived) {
+    try {
+        if (!files.FileExists(theOldOneOf(path))) {
+            return;
+        }
+
+        if (arrived) {
+            files.DeleteFile(theOldOneOf(path), true);
+            return;
+        }
+
+        if (files.FileExists(path)) {
+            files.DeleteFile(path, true);
+        }
+
+        files.MoveFile(theOldOneOf(path), path);
+    } catch (held) {
+        // Left beside it: a file too many is better than one missing.
+    }
+}
+
 // Copies one disc's share of the set into the folder, one file at a time,
 // each started and then waited for.
 //

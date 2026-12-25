@@ -141,6 +141,15 @@ public static class ReopenAProject
                 continue;
             }
 
+            // A patch made of files is a folder, read again as it is now.
+            if (files.FolderExists(installer)
+                && APatchOfFiles.CanGoOn(games[belongsTo])
+                && APatchOfFiles.Again(installer, entry.Name, belongsTo, games[belongsTo], files) is AddOn patch)
+            {
+                addOns.Add(patch);
+                continue;
+            }
+
             // Its game came back and it did not: named as gone, the same as a
             // game's own manual that moved. Attached, it was a button on the
             // disc with nothing behind it, sized at nothing, found on

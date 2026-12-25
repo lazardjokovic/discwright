@@ -52,7 +52,7 @@ public static class WhatHasGoneSinceItWasAdded
 
         foreach (AddOn addOn in project.AddOnsOrNone)
         {
-            string? gone = !files.FileExists(addOn.Path)
+            string? gone = !(addOn.IsFiles ? files.FolderExists(addOn.Path) : files.FileExists(addOn.Path))
                 ? addOn.Path
                 : addOn.PartsOrNone.Select(part => part.Path).FirstOrDefault(part => !files.FileExists(part));
 
