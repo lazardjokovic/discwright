@@ -74,6 +74,10 @@
 # turn, the game's bar meanwhile, and what is shown when it is over.
 15d-a-patch-made-of-files.js
 
+# An add-on's installer that asks for a folder, the page's part: the game's folder
+# copied, and the line that says to choose it.
+15e-an-installer-that-asks-for-a-folder.js
+
 # A set, on this disc's menu: its file read, the one big button and the line under it
 # drawn, and seeing which disc is in the drive.
 16-a-set-shown.js

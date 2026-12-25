@@ -85,7 +85,7 @@ function watchTheAddOn(game, which, name, exeName) {
     theUninstallButtonIsLookedAtAgain();
     withdrawTheCopysOffer();
     showAddOnsOf(game);
-    sayUnderneath(whatInstallingSays(name));
+    sayWhichFolderToChoose(game, name);
 
     function look() {
         var running = installerIsRunning(exeName);
@@ -245,6 +245,9 @@ function runTheUpdate() {
 
     if (wrong) {
         alert(wrong);
+        return;
     }
+
+    sayWhichFolderToChoose(game, whatInstallingTheUpdateIs(addOns));
 }
 

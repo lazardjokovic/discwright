@@ -384,7 +384,7 @@ public sealed class AnAddOnInstalledQuietly : IDisposable
             + "out.push('started ' + jobs.length + ' windows ' + windows.join(',') + ' | ' + barIs() + ' | ' + lineIs());\n");
 
         Assert.Equal(
-            ["started 0 windows Soundtrack Installer.exe | no bar | Installing Soundtrack. This menu waits for the installer and says when it is done."],
+            ["started 0 windows Soundtrack Installer.exe | no bar | Installing Soundtrack. If it asks for a folder, choose C:/G."],
             went);
     }
 

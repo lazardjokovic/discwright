@@ -840,7 +840,7 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
             [
                 "Play | 0 of 2 dead | no bar | Hollow Knight was not updated. The update stopped part way. Its button opens GOG's own updater, which says more.",
                 "jobs 1 failed true true",
-                "jobs 1 windows 1 | cmd /s /c \"\"<d | Play | 0 of 2 dead | no bar | Hollow Knight was not updated. The update stopped part way. Its button opens GOG's own updater, which says more.",
+                "jobs 1 windows 1 | cmd /s /c \"\"<d | Play | 0 of 2 dead | no bar | Installing the update to 1.5.12620. If it asks for a folder, choose C:/G.",
             ],
             went);
     }
