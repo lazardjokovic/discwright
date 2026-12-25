@@ -66,6 +66,41 @@ public static class WhatTheWindowAsks
         IfClosed = AnAnswer.TheOtherWay,
     };
 
+    /// <summary>
+    /// When Find it... was pointed at a folder that holds a game, and nothing
+    /// says it is the one that is missing.
+    /// </summary>
+    /// <param name="missing">The game that was asked for.</param>
+    /// <param name="there">The game the folder holds.</param>
+    public static AQuestion WhetherItIsThatGame(AGameNotFound missing, GameFolder there)
+    {
+        ArgumentNullException.ThrowIfNull(missing);
+        ArgumentNullException.ThrowIfNull(there);
+
+        string itWas = missing.Game.Installer is { Length: > 0 } installer
+            ? $"Its installer was {Path.GetFileName(installer)}"
+            : $"It was in a folder called {NameOf(missing.Folder)}";
+        string thisIs = missing.Game.Installer is { Length: > 0 } && there.Installer is ListedFile here
+            ? $"the one in this folder is {here.Name}"
+            : $"this folder is called {NameOf(there.Path)}";
+
+        return new(
+            $"Is that {missing.Name}?",
+            $"{itWas}, and {thisIs}. Taken anyway, what is in this folder goes on the disc as {missing.Name}.",
+            $"Yes, that is {missing.Name}",
+            "No, leave it missing")
+        {
+            IfClosed = AnAnswer.TheOtherWay,
+        };
+    }
+
+    private static string NameOf(string folder)
+    {
+        string trimmed = folder.TrimEnd('\\', '/');
+
+        return Path.GetFileName(trimmed) is { Length: > 0 } name ? name : trimmed;
+    }
+
     /// <summary>When what was added installs onto a game rather than being one.</summary>
     /// <param name="installer">The add-on's installer, by name.</param>
     public static AQuestion AboutAnAddOnOnItsOwn(string? installer) => new(

@@ -49,7 +49,11 @@ public sealed class GameFilesRecogniser : IGameFolderRecogniser
 
     public Outcome<GameFolder>? Recognise(FolderListing folder)
     {
-        if (folder.Files.Count == 0)
+        // Nothing, or only what Windows keeps in a folder for itself. A
+        // folder the games had been moved out of still had its hidden
+        // desktop.ini, and that went on the list as a game: xniwo,
+        // discwright#98, 25 December 2026.
+        if (folder.Files.All(file => file.IsWindowsOwn))
         {
             return Refusals.ThatFolderIsEmpty(folder);
         }

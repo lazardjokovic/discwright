@@ -2034,6 +2034,36 @@ public class TheWindowsMarkup
     }
 
     [Fact]
+    public void Several_games_that_moved_can_be_found_with_one_press_above_their_rows()
+    {
+        XElement panel = Markup("NotWhereItWasLeft.xaml");
+        XElement all = Assert.Single(panel.Descendants(Xaml + "Button"), each => IdOf(each) == "FindThemAll");
+        XElement rows = Assert.Single(panel.Descendants(Xaml + "ItemsControl"), each => IdOf(each) == "TheGamesNotFound");
+
+        Assert.Equal("Find them all in one folder...", (string?)all.Attribute("Content"));
+        Assert.Equal("FindThemAll", (string?)all.Attribute("Click"));
+
+        // With one, its own Find it... is all there is to press.
+        Assert.Equal("{Binding Reopening.SeveralNotFound, Converter={StaticResource WhenSo}}", (string?)all.Attribute("Visibility"));
+
+        // Above the rows, in the box that is dead while anything runs: under
+        // thirty of them nobody would find it.
+        Assert.Contains(rows, all.ElementsAfterSelf());
+        Assert.Contains(all.Ancestors(Xaml + "Border"), each => (string?)each.Attribute("IsEnabled") == "{Binding NothingIsRunning}");
+
+        XElement said = Assert.Single(panel.Descendants(Xaml + "TextBlock"), each => IdOf(each) == "WhatFindingDid");
+        Assert.Equal("{Binding Reopening.WhatFindingDid}", (string?)said.Attribute("Text"));
+        Assert.Equal("{Binding Reopening.WhatFindingDid, Converter={StaticResource WhenAnything}}", (string?)said.Attribute("Visibility"));
+
+        // A folder is looked through where the wait can be seen and stopped,
+        // and what is not surely the game is asked about.
+        string behind = File.ReadAllText(Repository.File("src", "DiscWright.App", "NotWhereItWasLeft.xaml.cs"));
+        Assert.Contains("screen.Reopening.FindThemAll(folder, LookingThroughThem)", behind, StringComparison.Ordinal);
+        Assert.Contains("missing, folder, LookingThroughThem, question => WorthAsking.Ask(Window.GetWindow(this), question)", behind, StringComparison.Ordinal);
+        Assert.Contains("LookingThrough.Through(Window.GetWindow(this), disk, folders)", behind, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void What_did_not_come_back_is_a_worry_line_that_stays_on_the_window()
     {
         // The news about a project that named more than came back,

@@ -31,6 +31,13 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
     public string Folder => Game.Folder;
 
     /// <summary>
+    /// Where the games before it on the list were, so that it goes back in
+    /// its own place when it is found. Nothing when nobody knows, and then it
+    /// goes at the end.
+    /// </summary>
+    public IReadOnlyList<string>? After { get; init; }
+
+    /// <summary>
     /// A game that was on the list and whose folder has gone since, as a
     /// project file would have had it, so it can wait in red like one a
     /// project did not find.

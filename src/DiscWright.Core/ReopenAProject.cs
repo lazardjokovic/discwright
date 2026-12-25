@@ -232,7 +232,13 @@ public static class ReopenAProject
 
         return new Reopened(project, opened.Medium, opened.OutputFolder, gone, trouble)
         {
-            NotFound = [.. notFound.Values.Select(each => new AGameNotFound(each.Game, each.AddOns))],
+            NotFound =
+            [
+                .. notFound.Select(each => new AGameNotFound(each.Value.Game, each.Value.AddOns)
+                {
+                    After = [.. opened.Entries.Take(each.Key).Where(entry => !entry.IsAnAddOn).Select(entry => entry.Folder)]
+                })
+            ],
             Kept = stillNamed
         };
     }

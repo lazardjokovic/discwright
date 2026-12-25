@@ -75,7 +75,7 @@ public static partial class APatchOfFiles
 
     private static AddOn? Read(string folder, int at, GameFolder game, IFileSystem files)
     {
-        ListedFile[] all = [.. files.List(folder).Files.Where(file => !IsWindowsOwn(file.Name))];
+        ListedFile[] all = [.. files.List(folder).Files.Where(file => !file.IsWindowsOwn)];
 
         if (all.Length == 0)
         {
@@ -257,12 +257,6 @@ public static partial class APatchOfFiles
 
         return place.ToString(CultureInfo.InvariantCulture) + " - " + OnTheDisc.AsAFolder(patch.Name);
     }
-
-    /// <summary>What Windows and the Mac leave in a folder, which is no part of any patch.</summary>
-    private static bool IsWindowsOwn(string name) =>
-        name.Equals("Thumbs.db", StringComparison.OrdinalIgnoreCase)
-        || name.Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)
-        || name.Equals(".DS_Store", StringComparison.OrdinalIgnoreCase);
 
     private static string Plainly(string path) => path.Replace('/', '\\');
 

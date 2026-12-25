@@ -119,7 +119,10 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
         folder.Files.Any(file =>
             file.Extension == ".exe"
             && file.Name.StartsWith("setup_", StringComparison.OrdinalIgnoreCase)
-            && AStagingFolder().IsMatch(FirstPartOf(file.RelativePath)));
+            && IsAFolderDiscsAreBuiltIn(FirstPartOf(file.RelativePath)));
+
+    /// <summary>Whether a folder has the name of one DiscWright builds a disc in, and empties to build it again.</summary>
+    internal static bool IsAFolderDiscsAreBuiltIn(string name) => AStagingFolder().IsMatch(name);
 
     private static string FirstPartOf(string relativePath)
     {
