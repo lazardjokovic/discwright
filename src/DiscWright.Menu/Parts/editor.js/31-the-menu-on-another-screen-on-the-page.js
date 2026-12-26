@@ -132,9 +132,10 @@ function edOpensAtByHand(what) {
 }
 
 // The strip while a screen is looked at: the way back, which of the menu's
-// screens, which screen it is on and what Windows' scaling is there.
+// screens, which screen it is on and what Windows' scaling is there. The
+// screens say what they are, so on a short strip their label goes first.
 function edThePreviewsStrip() {
-    var shown = arranging.preview, screens = "<label>On a screen of</label>", scalings = "<label>Windows' scaling</label>", at;
+    var shown = arranging.preview, screens = theStripHoldsAll(edTheStripsWidth(), DISC.games.length) ? "<label>On a screen of</label>" : "", scalings = "<label>Windows' scaling</label>", at;
 
     for (at = 0; at < ED_SCREENS.length; at++) {
         screens += edB(aScreenInWords(ED_SCREENS[at]), "edPreviewOn(" + at + ", " + shown.scaling + ")", at === shown.screen);

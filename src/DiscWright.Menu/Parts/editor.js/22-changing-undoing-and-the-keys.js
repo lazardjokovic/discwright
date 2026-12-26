@@ -114,6 +114,9 @@ function edKey() {
         return true;
     }
 
+    // So is choosing from the list of games.
+    if (arranging.picking !== null) { edKeyOnTheGames(key); return false; }
+
     // Another screen is looked at, not arranged on: only the way back, and
     // how big the menu opens there.
     if (arranging.preview) {

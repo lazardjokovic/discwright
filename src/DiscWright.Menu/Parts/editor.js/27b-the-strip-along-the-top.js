@@ -12,7 +12,7 @@ function edTheStrip() {
         return edThePreviewsStrip();
     }
 
-    if (theStripHoldsAll(edTheStripsWidth())) {
+    if (theStripHoldsAll(edTheStripsWidth(), DISC.games.length)) {
         bits.push(edHowTheScreensArePlaced());
         bits.push(edTheGridsTools());
         bits.push(edTheMessagesTools());
@@ -53,7 +53,7 @@ function edUndoRedoAndTryIt() {
 // Which screen is in sight, on a disc of several games.
 function edTheScreens() {
     return !(DISC.games.length > 1) ? "" : edB("The main menu", "edShow('chooser')", theScreenShowing() === "chooserScreen")
-        + edB("A game's screen", "edShow('game')", theScreenShowing() !== "chooserScreen");
+        + edB("A game's screen", "edShow('game')", theScreenShowing() !== "chooserScreen") + edTheGamesButton();
 }
 
 // Whether the two screens share their places. What that means is said under
@@ -96,7 +96,7 @@ function edTheMessagesTools() {
 function edWhatTheStripLeaves() {
     var bits, html = "", at;
 
-    if (theStripHoldsAll(edTheStripsWidth())) {
+    if (theStripHoldsAll(edTheStripsWidth(), DISC.games.length)) {
         return "";
     }
 

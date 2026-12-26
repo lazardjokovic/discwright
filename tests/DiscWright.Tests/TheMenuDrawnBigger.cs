@@ -546,7 +546,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(5, reading.Length);
+        Assert.Equal(6, reading.Length);
 
         foreach (int at in reading)
         {
@@ -557,7 +557,9 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 || line.Contains("stage = el(\"stage\").getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("its = element.getBoundingClientRect();", StringComparison.Ordinal)
                 // How far along a slider the pointer is, both of them the screen's.
-                || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal),
+                || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal)
+                // Where a button of the strip is, which is not on the menu: the list it opens goes under it, in the screen's pixels.
+                || line.Contains("left = Math.min(el(\"edWhichGame\").getBoundingClientRect().left, desk.wide - ", StringComparison.Ordinal),
                 $"line {at + 1} reads a box off the screen: {line.Trim()}");
         }
 
