@@ -296,15 +296,7 @@ function edAPicturesOwn(design, at) {
     html += "<div class=\"edRow\"><label>Drawn</label>" + edB("Behind", "edPutPictureOnTop(" + at + ", false)", picture.onTop !== true)
         + edB("On top", "edPutPictureOnTop(" + at + ", true)", picture.onTop === true) + "</div>";
 
-    // Kept to one screen. A picture the size of the menu on the games'
-    // screens is a second background. Not on a disc of one game, which has
-    // no main menu to tell apart.
-    if (DISC.games.length > 1) {
-        html += "<div class=\"edRow\"><label>Shown on</label>" + edB("All", "edShowPictureOn(" + at + ", '')", picture.shownOn !== "list" && picture.shownOn !== "games")
-            + edB("Main menu", "edShowPictureOn(" + at + ", 'list')", picture.shownOn === "list")
-            + edB("Games", "edShowPictureOn(" + at + ", 'games')", picture.shownOn === "games") + "</div>";
-    }
-
+    html += edTheScreensOfAPicture(picture, at);
     html += "<div class=\"edRow\">" + edB("Fill the menu", "edFillTheMenuWithPicture(" + at + ")") + edB("Forward", "edReorderPicture(" + at + ", 1)", false, at === design.pictures.length - 1)
         + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + "</div>";
     html += edKeepRow("picture", false, at);

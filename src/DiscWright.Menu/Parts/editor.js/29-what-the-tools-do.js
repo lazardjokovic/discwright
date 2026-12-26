@@ -87,28 +87,6 @@ function edPutPictureOnTop(at, onTop) {
     });
 }
 
-// A picture kept to the main menu or to the games' screens, or shown on
-// all of them, and the screen it is kept to shown, so it is not lost from
-// sight the moment it is chosen. xniwo, discwright#98, 20 December 2026:
-// "DW could have a different background for the main menu and game menu."
-function edShowPictureOn(at, on) {
-    edDo(function (design) {
-        if (design.pictures[at]) {
-            if (on === "list" || on === "games") {
-                design.pictures[at].shownOn = on;
-            } else {
-                delete design.pictures[at].shownOn;
-            }
-        }
-    });
-
-    if (on === "list" && theScreenShowing() !== "chooserScreen") {
-        edShow("chooser");
-    } else if (on === "games" && theScreenShowing() === "chooserScreen") {
-        edShow("game");
-    }
-}
-
 // A picture made the size of the whole menu, from its top left corner: a
 // background of its own, on the screens it is kept to.
 function edFillTheMenuWithPicture(at) {

@@ -75,7 +75,8 @@ function written(value, indent) {
 // turned, flipped, see-through or hanging off the menu's edge. What came
 // after 2.2.0, which reads 2: the games' screens placed on their own, a
 // window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
-// to a screen. After 2.3.0, which reads 3: the lines across the pictures. Not the install bar's look: an older menu has no bar to wear it.
+// to a screen. After 2.3.0, which reads 3: the lines
+// across the pictures, and a picture for one game. Not the install bar's look: an older menu has no bar to wear it.
 // Nor the groups: nothing is drawn by them. Nor how big the menu opens, which
 // an older one takes from the screen.
 var THE_NEWEST_FORMAT = 4;
@@ -94,11 +95,25 @@ function aDesignHoldsWhatCameAfter220(says) {
         || buttons.pushed === true || !!buttons.words || !!buttons.lit || buttons.litWidth > 1;
 }
 
+// Whether any of a design's pictures is for one game alone.
+function aPictureIsForOneGame(pictures) {
+    var at;
+
+    for (at = 0; at < pictures.length; at++) {
+        if (theGameAPictureIsFor(pictures[at]) !== "") {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    // The lines across the pictures, which 2.3.0 would leave out.
-    if (says && says.scanlines > 0) {
+    // The lines across the pictures, which 2.3.0 would leave out, and a
+    // picture for one game, which it would draw on every screen.
+    if (says && (says.scanlines > 0 || aPictureIsForOneGame(pictures))) {
         return THE_NEWEST_FORMAT;
     }
 

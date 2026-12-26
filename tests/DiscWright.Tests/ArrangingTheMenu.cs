@@ -2567,8 +2567,8 @@ public sealed class ArrangingTheMenu : IDisposable
         // Dragged or stretched, kept as a part, and used from a part: each
         // told the picture again by its place alone.
         Assert.Contains("design.pictures[at] = wearingWhatAPictureWore({ file: first.file, left: box.left, top: box.top, width: box.width, height: box.height }, first);", editor, StringComparison.Ordinal);
-        Assert.Contains("says.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));", editor, StringComparison.Ordinal);
-        Assert.Contains("given.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));", editor, StringComparison.Ordinal);
+        Assert.Contains("picture = wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture);\n                says.pictures.push(", editor, StringComparison.Ordinal);
+        Assert.Contains("picture = wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture);\n                given.pictures.push(", editor, StringComparison.Ordinal);
         Assert.Equal("{file:x.png,left:1,opacity:30,turned:180,flipDown:true}",
             Ask("shown(wearingWhatAPictureWore({ file: 'x.png', left: 1 }, { opacity: 30, turned: 180, flipDown: true, flipAcross: 1 }))"));
     }
@@ -6732,10 +6732,10 @@ public sealed class ArrangingTheMenu : IDisposable
         int game = page.IndexOf("function showGame(index)", StringComparison.Ordinal);
 
         Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"list\");\n    }", page[chooser..page.IndexOf("var rows", chooser, StringComparison.Ordinal)], StringComparison.Ordinal);
-        Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"games\");\n    }", page[game..page.IndexOf("if (DISC.games.length < 2)", game, StringComparison.Ordinal)], StringComparison.Ordinal);
+        Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"games\", game);\n    }", page[game..page.IndexOf("if (DISC.games.length < 2)", game, StringComparison.Ordinal)], StringComparison.Ordinal);
         // Drawn for the screen showing as the design is put on, not only as
         // the screen changes: a picture changed while arranging stays kept.
-        Assert.Contains("\"visible\";\n        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? \"\" : \"none\";", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Contains("\"visible\";\n        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? \"\" : \"none\";", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     [Theory]

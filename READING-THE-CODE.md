@@ -81,7 +81,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 39 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 37 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 17 |
-| `editor.js` | The arranging page. Never on a disc. | 47 |
+| `editor.js` | The arranging page. Never on a disc. | 48 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
 
@@ -131,6 +131,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Arranging: "Before it goes on a disc", the checks | | | | 09, 26 |
 | Arranging: the tools in their strip and columns, and the background zoomed | | | 13 | 06c, 27b, 27c, 27d, 27e, 27f, 28, 29, 30 |
 | Arranging: which game's screen is shown, and the list to choose another | | | | 26, 27b, 27h |
+| Arranging: which screens a picture is on, one game's among them | | | 02, 11 | 27h, 27i |
 | Arranging: the two columns of tools, dragged by their titles and put back | | | | 06d, 12b |
 | Arranging: the menu looked at on another screen | 35 | | | 06b, 31 |
 

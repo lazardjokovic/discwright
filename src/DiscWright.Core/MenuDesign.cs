@@ -220,7 +220,14 @@ public sealed record DesignProgress(
 /// <c>games</c> for the games' screens only, or every screen when it is
 /// anything else. A picture the size of the menu on the games' screens is
 /// a second background. xniwo, discwright#98, 20 December 2026: "DW could
-/// have a different background for the main menu and game menu."
+/// have a different background for the main menu and game menu." Or
+/// <c>game</c>, for the screen of <paramref name="Game"/> and no other.
+/// </param>
+/// <param name="Game">
+/// The one game it is for, by the name that game came with, which it keeps
+/// however it is renamed and wherever it is in the list. A tester, 26
+/// December 2026: "I figured that's how you'd add banners/other pictures to
+/// each game separately". The page's theGameAPictureIsFor is the same rule.
 /// </param>
 /// <remarks>
 /// The last four since xniwo asked, 12 December 2026, for a picture to be
@@ -230,13 +237,26 @@ public sealed record DesignProgress(
 public sealed record DesignPicture(
     string File, int Left, int Top, int Width, int Height,
     int Opacity = 100, int Turned = 0, bool FlipAcross = false, bool FlipDown = false, bool OnTop = false,
-    string? ShownOn = null)
+    string? ShownOn = null, string? Game = null)
 {
     /// <summary>The screens a picture may be kept to, as the page reads them.</summary>
     public static readonly IReadOnlyList<string> TheScreens = ["list", "games"];
 
+    /// <summary>What <see cref="ShownOn"/> says of a picture for one game.</summary>
+    public const string OnOneGame = "game";
+
+    /// <summary>The longest name of a game a picture is kept to. The page's THE_LONGEST_NAME_OF_A_GAME.</summary>
+    public const int LongestName = 300;
+
     /// <summary>Which screens it is kept to, or nothing for every one.</summary>
-    public string? ShownOnTidied => ShownOn is string on && TheScreens.Contains(on, StringComparer.Ordinal) ? on : null;
+    public string? ShownOnTidied =>
+        ShownOn is string on && TheScreens.Contains(on, StringComparer.Ordinal) ? on
+        : GameTidied is not null ? OnOneGame
+        : null;
+
+    /// <summary>The one game it is for, or nothing for a picture that is not for one.</summary>
+    public string? GameTidied =>
+        ShownOn == OnOneGame && !string.IsNullOrWhiteSpace(Game) && Game.Length <= LongestName ? Game : null;
 }
 
 /// <summary>
@@ -427,13 +447,13 @@ public sealed record MenuDesign(
     /// nor how big it opens, which an older menu takes from the screen.
     /// </para>
     /// <para>
-    /// What came after 2.3.0, which reads 3: the lines across the pictures. Anything new to a design goes here until the next release,
+    /// What came after 2.3.0, which reads 3: the lines across the pictures, and a picture for one game. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        Scanlines > 0 ? TheNewestFormat
+        Scanlines > 0 || PicturesOrNone.Any(picture => picture.GameTidied is not null) ? TheNewestFormat
         : CameAfter220 ? 3
         : Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? 2
         : 1;
@@ -556,6 +576,26 @@ public sealed record MenuDesign(
     };
 
     /// <summary>
+    /// The design without the pictures for games that are not among these,
+    /// which nothing on their disc would ever draw. When every game gets a
+    /// disc of its own, each carries its own pictures and not the others'.
+    /// </summary>
+    /// <remarks>
+    /// Before the files are numbered, so the step that copies them, the page
+    /// and the room they are given all go by what is left. Nothing is grouped
+    /// any more: a group goes by the pictures' numbers, and only the page that
+    /// arranges, which is given the whole design, asks after them.
+    /// </remarks>
+    public MenuDesign ForTheGames(IEnumerable<string> games)
+    {
+        HashSet<string> there = new(games, StringComparer.Ordinal);
+
+        return PicturesOrNone.All(picture => picture.GameTidied is not string game || there.Contains(game))
+            ? this
+            : this with { Pictures = [.. PicturesOrNone.Where(picture => picture.GameTidied is not string game || there.Contains(game))], Groups = null };
+    }
+
+    /// <summary>
     /// The design as a disc carries it: every file under the name it has
     /// there, which is a number and the kind of picture it is, and nothing of
     /// where it came from on somebody's machine. Nor of what is grouped,
@@ -674,7 +714,8 @@ public sealed record MenuDesign(
                     picture.FlipAcross,
                     picture.FlipDown,
                     picture.OnTop,
-                    picture.ShownOnTidied));
+                    picture.ShownOnTidied,
+                    picture.GameTidied));
             }
         }
 
@@ -992,7 +1033,7 @@ public sealed record MenuDesign(
                 {
                     pictures.Add(new DesignPicture(
                         file, Whole(each, "left", 0), Whole(each, "top", 0), Whole(each, "width", 100), Whole(each, "height", 100),
-                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown"), Yes(each, "onTop"), Text(each, "shownOn")));
+                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown"), Yes(each, "onTop"), Text(each, "shownOn"), Text(each, "game")));
                 }
             }
         }
@@ -1253,6 +1294,11 @@ public sealed record MenuDesign(
                 if (picture.ShownOnTidied is string shownOn)
                 {
                     writing.WriteString("shownOn", shownOn);
+                }
+
+                if (picture.GameTidied is string game)
+                {
+                    writing.WriteString("game", game);
                 }
 
                 writing.WriteEndObject();

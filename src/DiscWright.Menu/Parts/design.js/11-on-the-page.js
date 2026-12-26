@@ -188,7 +188,7 @@ function wearTheDesign() {
         }
 
         picture.style.visibility = shown === "" ? "hidden" : "visible";
-        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? "" : "none";
+        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? "" : "none";
 
         picture.style.left = DESIGN.pictures[at].left + "px";
         picture.style.top = DESIGN.pictures[at].top + "px";
@@ -429,26 +429,42 @@ function thePicturesInTheirOrder(held) {
 // The main menu until the page says otherwise.
 var picturesAreOn = "list";
 
+// And whose screen it is, by the name the menu knows the game by.
+var picturesAreOnGame = "";
+
 // Whether a picture is drawn on the screen showing: one kept to the main
 // menu or to the games' screens only there, every other one everywhere.
 // xniwo, discwright#98, 20 December 2026: "DW could have a different
-// background for the main menu and game menu."
-function aPictureIsOnTheScreen(picture, on) {
+// background for the main menu and game menu." One for a game is drawn on
+// that game's screen and no other.
+function aPictureIsOnTheScreen(picture, on, game) {
+    var only = theGameAPictureIsFor(picture);
+
+    if (only !== "") {
+        return on === "games" && only === game;
+    }
+
     return !picture || picture.shownOn !== "list" && picture.shownOn !== "games" || picture.shownOn === on;
 }
 
+// What a game is known by whatever it is called on the menu.
+function theNameAGameIsKnownBy(game) {
+    return String(game.match || game.name || "");
+}
+
 // The page has gone to another screen: the pictures kept to it are drawn,
-// and those kept to the other are not. "list" or "games".
-function thePicturesAreOn(on) {
+// and those kept to the other are not. "list", or "games" and which game.
+function thePicturesAreOn(on, game) {
     var at, picture;
 
     picturesAreOn = on === "games" ? "games" : "list";
+    picturesAreOnGame = on === "games" && game ? theNameAGameIsKnownBy(game) : "";
 
     for (at = 0; DESIGN && at < DESIGN.pictures.length; at++) {
         picture = document.getElementById("picture" + at);
 
         if (picture) {
-            picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn) ? "" : "none";
+            picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? "" : "none";
         }
     }
 

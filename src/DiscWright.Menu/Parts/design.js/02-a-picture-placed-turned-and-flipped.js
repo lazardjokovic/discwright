@@ -37,8 +37,22 @@ function wearingWhatAPictureWore(onto, from) {
     if (from.flipDown === true) { onto.flipDown = true; }
     if (from.onTop === true) { onto.onTop = true; }
     if (from.shownOn === "list" || from.shownOn === "games") { onto.shownOn = from.shownOn; }
+    if (theGameAPictureIsFor(from) !== "") { onto.shownOn = "game"; onto.game = from.game; }
 
     return onto;
+}
+
+// The one game a picture is for, by the name the menu knows the game by, or
+// nothing for a picture that is not for one. By its name and not its number:
+// a game taken off or put higher in the list would hand its picture to
+// another. And by the name it came with, which a game keeps however it is
+// renamed. A tester, 26 December 2026: "I figured that's how you'd add
+// banners/other pictures to each game separately".
+var THE_LONGEST_NAME_OF_A_GAME = 300;
+
+function theGameAPictureIsFor(picture) {
+    return picture && picture.shownOn === "game" && typeof picture.game === "string" && /\S/.test(picture.game)
+        && picture.game.length <= THE_LONGEST_NAME_OF_A_GAME ? picture.game : "";
 }
 
 // How far a picture is turned once it has been flipped as it is seen: the

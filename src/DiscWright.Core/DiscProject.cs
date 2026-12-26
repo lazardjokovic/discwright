@@ -43,6 +43,13 @@ public sealed record DiscProject(
     /// </summary>
     public IReadOnlyList<KeptThoughGone> Kept { get; init; } = [];
 
+    /// <summary>
+    /// The menu's design as far as this disc has a use for it, or nothing
+    /// when nobody arranged one. Asked here by everything that puts it on a
+    /// disc, so that all of them mean the same pictures.
+    /// </summary>
+    public MenuDesign? DesignOnTheDisc => Options.Design?.Tidied().ForTheGames(Games.Select(game => game.MatchName));
+
     /// <summary>The add-ons, or none.</summary>
     public IReadOnlyList<AddOn> AddOnsOrNone => AddOns ?? [];
 

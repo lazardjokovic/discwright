@@ -120,7 +120,7 @@ public sealed class WhichGameIsShown : IDisposable
     {
         string list = Ask("(function () { on = 'gameScreen'; arranging.game = 1; edOpenTheGames(); return things.edGames.innerHTML; }())");
 
-        Assert.StartsWith("<div class=\"edNote\">They all share one arrangement: a part moved on one game's screen moves on the others.</div>", list, StringComparison.Ordinal);
+        Assert.StartsWith("<div class=\"edNote\">They all share one arrangement: a part moved on one game's screen moves on the others. A picture can be for one game alone: choose the picture, then One game.</div>", list, StringComparison.Ordinal);
         Assert.EndsWith(
             "<a class=\"edGame\" id=\"edGame0\" href=\"#\" onclick=\"edPickTheGame(0); return false;\">Bigfell</a>"
                 + "<a class=\"edGame at on\" id=\"edGame1\" href=\"#\" onclick=\"edPickTheGame(1); return false;\">Tom &amp; Jerry &lt;Deluxe&gt;</a>"

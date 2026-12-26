@@ -37,11 +37,11 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
 
     public string Says => "putting the menu's design on";
 
-    public bool AppliesTo(BuildContext context) => context.Project.Options.Design?.Tidied().Files.Count > 0;
+    public bool AppliesTo(BuildContext context) => context.Project.DesignOnTheDisc?.Files.Count > 0;
 
     public Task Run(BuildContext context, CancellationToken ct)
     {
-        IReadOnlyList<string> files = context.Project.Options.Design!.Tidied().Files;
+        IReadOnlyList<string> files = context.Project.DesignOnTheDisc!.Files;
 
         context.Writer.MakeFolder(context.On(MenuFolder + @"\" + MenuDesign.FolderOnTheDisc));
 

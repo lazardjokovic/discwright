@@ -20,6 +20,7 @@ var arranging = {
     checking: null,    // the timer that has them look again, see edCheckSoon
     game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
     picking: null,     // the game the list of games is on while it is open, or null: see edOpenTheGames
+    pickingFor: null,  // the picture a game is chosen for in that list, or null when it is which game to show
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
     desk: null,        // where everything is at that size on this screen: see theDeskAt
