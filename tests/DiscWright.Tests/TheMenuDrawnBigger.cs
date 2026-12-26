@@ -558,8 +558,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 || line.Contains("its = element.getBoundingClientRect();", StringComparison.Ordinal)
                 // How far along a slider the pointer is, both of them the screen's.
                 || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal)
-                // Where a button of the strip is, which is not on the menu: the list it opens goes under it, in the screen's pixels.
-                || line.Contains("left = Math.min(el(\"edWhichGame\").getBoundingClientRect().left, desk.wide - ", StringComparison.Ordinal),
+                // Where a button of the strip or the tools is, neither of them on the menu: the list it opens goes under it, in the screen's pixels.
+                || line.Contains("at = edTheButtonOfTheGames().getBoundingClientRect();", StringComparison.Ordinal),
                 $"line {at + 1} reads a box off the screen: {line.Trim()}");
         }
 

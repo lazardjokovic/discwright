@@ -77,7 +77,7 @@ public sealed class ADesignKeepsToItself : IDisposable
     ];
 
     private static readonly Regex KnowsADesign = new(
-        @"\bMenuDesign\b|\bDesign(Panel|Buttons|Corner|Place|Picture|Align)\b|\bOptions\.Design\b|\bCopyTheDesignStep\b",
+        @"\bMenuDesign\b|\bDesign(Panel|Buttons|Corner|Place|Picture|Align)\b|\b(Options\.Design|DesignOnTheDisc)\b|\bCopyTheDesignStep\b",
         RegexOptions.Compiled);
 
     private static IEnumerable<string> TheProgramsOwnFiles() =>
