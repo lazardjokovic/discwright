@@ -52,6 +52,22 @@ function isNeverTheGameItself(path) {
         || /(uninstall|uninstaller|setup|installer|crashhandler(32|64)?|crashreporter|crashpad_handler)[.]exe$/.test(name);
 }
 
+// Whether a program is the one that uninstalls the game, by what Windows' list
+// runs for that. A name does not say it: World of Padman's is unwop.exe, its
+// entry took its icon from it, and Play opened the uninstaller. Found with the
+// real one, 26 December 2026.
+function isItsUninstaller(path, uninstaller) {
+    return uninstaller.file !== "" && String(path).toLowerCase() === uninstaller.file.toLowerCase();
+}
+
+// Whether a shortcut uninstalls the game: it is called that, or does what
+// Windows' list would. A game that uninstalls itself when it is told to is
+// started by a shortcut that does not tell it to.
+function isAShortcutToUninstall(shortcut, uninstaller) {
+    return /(^|\s)(uninstall|uninstaller|deinstall|deinstallieren|d.sinstaller|desinstalar|disinstalla)(\s|$)/i.test(shortcut.name)
+        || isItsUninstaller(shortcut.target, uninstaller) && (!uninstaller.args || (shortcut.args || "") === uninstaller.args);
+}
+
 // A command as Windows' list has it, as {file, args}, the file without its
 // quotes. Half of them are written with a space in the path and no quotes,
 // which cmd reads as a program called C:\Program.
@@ -155,11 +171,12 @@ function theFolderItIsIn(entry, windows) {
 
 // The shortcut that starts the game, out of some, or null: the one called by
 // the game's name, or the one program they all start.
-function theShortcutToTheGame(match, shortcuts, exists) {
+function theShortcutToTheGame(match, shortcuts, exists, uninstaller) {
     var good = [], named = null, sure = 0, at, how;
 
     for (at = 0; at < shortcuts.length; at++) {
-        if (isNeverTheGameItself(shortcuts[at].target) || !exists(shortcuts[at].target)) {
+        if (isNeverTheGameItself(shortcuts[at].target) || isAShortcutToUninstall(shortcuts[at], uninstaller)
+                || !exists(shortcuts[at].target)) {
             continue;
         }
 
@@ -196,11 +213,12 @@ function theShortcutToTheGame(match, shortcuts, exists) {
 // The program is the one a shortcut starts, since that is the shop's own
 // answer, with the arguments it gives. Then the one the entry's icon is taken
 // from, then the only one in the folder that could be it or the one called by
-// the game's name. With none of those, nothing is named and the menu opens
-// the folder.
+// the game's name. Never the one that uninstalls it. With none of those,
+// nothing is named and the menu opens the folder.
 function whereAnotherShopsGameWent(match, what, exists, programsIn) {
     var entry = whichOfTheListIsTheGame(match, what.before, what.listed);
     var folder = entry ? theFolderItIsIn(what.theRest(entry), what.windows) : "";
+    var uninstaller = aCommandInTwo(entry ? entry.uninstaller : "");
     var around = [], at, start, icon, all, could = [];
 
     for (at = 0; at < what.shortcuts.length; at++) {
@@ -211,7 +229,7 @@ function whereAnotherShopsGameWent(match, what, exists, programsIn) {
         }
     }
 
-    start = theShortcutToTheGame(match, around, exists);
+    start = theShortcutToTheGame(match, around, exists, uninstaller);
 
     if (start) {
         return {
@@ -228,7 +246,7 @@ function whereAnotherShopsGameWent(match, what, exists, programsIn) {
 
     icon = theProgramOfAnIcon(entry.icon);
 
-    if (!isNeverTheGameItself(icon) && isInsideAFolder(icon, folder) && exists(icon)) {
+    if (!isNeverTheGameItself(icon) && !isItsUninstaller(icon, uninstaller) && isInsideAFolder(icon, folder) && exists(icon)) {
         return { name: entry.name, path: folder, exe: icon, args: "", from: "", id: entry.id };
     }
 
@@ -239,7 +257,7 @@ function whereAnotherShopsGameWent(match, what, exists, programsIn) {
     }
 
     for (at = 0; at < all.length; at++) {
-        if (!isNeverTheGameItself(all[at])) {
+        if (!isNeverTheGameItself(all[at]) && !isItsUninstaller(folder + BACKSLASH + all[at], uninstaller)) {
             could.push(all[at]);
         }
     }
@@ -604,12 +622,12 @@ function howAnotherShopsGameGoes(command) {
 // Whether one of these programs is an uninstaller still at work. The one that
 // was started copies itself to a temporary folder and ends, so that it can
 // remove itself, and goes on from there under a name of its kind's: Au_.exe
-// or Un_A.exe, _iu14D2N.tmp. Its going says nothing about whether it is done.
+// or Un_A.exe or Un.exe, _iu14D2N.tmp. Its going says nothing about whether it is done.
 function anUninstallerIsAmong(names) {
     var at;
 
     for (at = 0; at < names.length; at++) {
-        if (/^(au_|un_[a-z]|unins[0-9]*|uninst|uninstall)[.]exe$|^(_iu|_unins).*[.]tmp$/i.test(String(names[at]))) {
+        if (/^(au_|un|un_[a-z]|unins[0-9]*|uninst|uninstall)[.]exe$|^(_iu|_unins).*[.]tmp$/i.test(String(names[at]))) {
             return true;
         }
     }
