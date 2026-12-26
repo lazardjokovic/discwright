@@ -99,6 +99,8 @@ Hold Ctrl and press several parts, or drag a box round them, and they move toget
 
 While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found. With several games, the button beside **A game's screen**, such as **1 of 3**, lists them all, so you can go to any game's screen and see how it looks. The games share one arrangement, but not every picture has to be shared: with **Shown on**, a picture goes on every screen, only on the main menu, only on the games' screens, or on **One game** you choose, for a banner or a background of its own.
 
+![A picture kept to one game with Shown on, then the list of games: each game's screen has its own picture](docs/a-picture-for-one-game.gif)
+
 ![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
 
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels.
@@ -117,9 +119,9 @@ DiscWright writes the disc as a folder and as an ISO and checks every file it wr
 
 Every build writes a `discproject.json` beside the ISO. **Open one you built** loads it back, months later, to change one thing and build again. **Save it for later** writes the same file without building.
 
-A game whose folder has moved since stays under the list in red, with **Find it...** and **Leave it off** beside it, and the disc is not made until each one is found or left off. Saving keeps what was not found.
+A game whose folder has moved since stays under the list in red, with **Find it...** and **Leave it off** beside it, and the disc is not made until each one is found or left off. When several have moved, **Find them all in one folder...** brings them back together. Saving keeps what was not found.
 
-![A project opened with Dead Space named in red under the list, Find it... pressed, and the game back on the list](docs/a-game-that-moved.gif)
+![Four games that moved, named in red: Find them all in one folder... brings all four back, one is taken off the list and Undo puts it back](docs/moved-games-found-and-undo.gif)
 
 ## Installed from its own menu
 
@@ -156,6 +158,8 @@ Every disc's menu lists every game. A game on the disc in the drive installs str
 ![Two games on one disc: each game's Manual and Extras open that game's own](docs/each-game-its-own-menu.gif)
 
 **A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it. DiscWright asks when a program looks like an installer. An installer that adds neither an entry to Windows' list of apps nor a shortcut leaves nothing to find the game by, so that one is started from Windows as usual.
+
+![A game with an installer that is not GOG's: Install opens it, the menu waits, and Play starts the game](docs/a-game-from-another-shop.gif)
 
 ## Burned and checked
 
