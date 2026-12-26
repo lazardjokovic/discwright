@@ -117,6 +117,9 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
         Assert.Equal(never, Ask($"String(isNeverTheGameItself('C:\\\\Games\\\\Road\\\\{name}'))"));
     }
 
+    // World of Padman 1.7.0's entry, 26 December 2026, under another name: Play opened its uninstaller.
+    private const string Odd = @"{ id: 'new', name: 'LANTERN ROAD 1.7.0', icon: 'C:\\G\\Road\\unroad.exe', uninstaller: 'C:\\G\\Road\\unroad.exe' }";
+
     private const string Entry = @"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road', icon: 'C:\\G\\Road\\icon.exe,0', uninstaller: '' }";
 
     [Theory]
@@ -131,6 +134,18 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     [InlineData(@"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road' }", "[]", "['edit.exe', 'LanternRoad.exe']", @"C:\G\Road|C:\G\Road\LanternRoad.exe||")]
     // Two that could be it: nothing is named, and the folder is opened.
     [InlineData(@"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road' }", "[]", "['edit.exe', 'play.exe']", @"C:\G\Road|||")]
+    // The uninstaller is the one Windows says it is, whatever it is called:
+    // not by its shortcut, nor as the icon, nor as the only program there.
+    [InlineData(Odd, @"[{ id: 'p', name: 'Play LANTERN ROAD 1.7.0', target: 'C:\\G\\Road\\road.x86_64.exe' }, { id: 'u', name: 'Uninstall LANTERN ROAD 1.7.0', target: 'c:\\g\\road\\UNROAD.exe' }]", "[]", @"C:\G\Road|C:\G\Road\road.x86_64.exe||")]
+    [InlineData(Odd, @"[{ id: 'u', name: 'Road away', target: 'c:\\g\\road\\UNROAD.exe' }, { id: 'q', name: 'Road away, quickly', target: 'C:\\G\\Road\\unroad.exe', args: '/S' }]", "['unroad.exe', 'game.exe']", @"C:\G\Road|C:\G\Road\game.exe||")]
+    [InlineData(Odd, "[]", "['unroad.exe', 'game.exe']", @"C:\G\Road|C:\G\Road\game.exe||")]
+    [InlineData(Odd, "[]", "['unroad.exe', 'edit.exe', 'play.exe']", @"C:\G\Road|||")]
+    // A game that uninstalls itself when told to: only a shortcut that does not tell it to says it is the game.
+    [InlineData(@"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road', icon: 'C:\\G\\Road\\road.exe', uninstaller: 'C:\\G\\Road\\road.exe /remove' }", "[]", "['road.exe']", @"C:\G\Road|||")]
+    [InlineData(@"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road', uninstaller: 'C:\\G\\Road\\road.exe /remove' }", @"[{ id: 'u', name: 'Lantern Road', target: 'C:\\G\\Road\\road.exe', args: '/remove' }, { id: 'p', name: 'Road', target: 'C:\\G\\Road\\road.exe' }]", "['road.exe']", @"C:\G\Road|C:\G\Road\road.exe||")]
+    // Nothing in Windows' list to say which is the uninstaller: its shortcut's own name does.
+    [InlineData("null", @"[{ id: 'u', name: 'Uninstall Lantern Road', target: 'C:\\G\\Road\\unroad.exe' }, { id: 'p', name: 'Play', target: 'C:\\G\\Road\\road.exe' }]", "[]", @"C:\G\Road|C:\G\Road\road.exe||")]
+    [InlineData("null", @"[{ id: 'p', name: 'Uninstalled Dreams', target: 'C:\\G\\Dreams\\dreams.exe' }]", "[]", @"C:\G\Dreams|C:\G\Dreams\dreams.exe||")]
     // The folder is not there at all.
     [InlineData(@"{ id: 'new', name: 'Lantern Road', folder: 'C:\\G\\Road' }", "[]", "null", "nothing")]
     // Nothing in Windows' list, only a new shortcut: that is where it is.
@@ -180,6 +195,8 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     [Theory]
     [InlineData("'Au_.exe'", "true")]
     [InlineData("'Un_A.exe'", "true")]
+    [InlineData("'Un.exe'", "true")]
+    [InlineData("'unreal.exe', 'under.exe'", "false")]
     [InlineData("'_iu14D2N.tmp'", "true")]
     [InlineData("'unins000.exe'", "true")]
     [InlineData("'explorer.exe', 'road.exe', 'setup.tmp'", "false")]
