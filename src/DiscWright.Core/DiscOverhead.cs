@@ -52,7 +52,7 @@ public static class DiscOverhead
         }
 
         // A design's pictures, copied as they are onto every disc.
-        foreach (string file in project.Options.Design?.Files ?? [])
+        foreach (string file in project.DesignOnTheDisc?.Files ?? [])
         {
             bytes += sizeOf(file);
         }

@@ -97,7 +97,7 @@ Hold Ctrl and press several parts, or drag a box round them, and they move toget
 
 ![The arranging page filling the screen, several parts moved together, and Preview on... showing the menu on a 1080 and a 4K screen](docs/arranging-on-the-whole-screen.gif)
 
-While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found. With several games, the button beside **A game's screen**, such as **1 of 3**, lists them all, so you can go to any game's screen and see how it looks. The games share one arrangement.
+While you arrange, a box called **Before it goes on a disc** checks every screen the menu has, for every game: that Install and Play and Exit can be reached, that nothing runs off the menu and that no part sits on another. **Show** goes to anything it found. With several games, the button beside **A game's screen**, such as **1 of 3**, lists them all, so you can go to any game's screen and see how it looks. The games share one arrangement, but not every picture has to be shared: with **Shown on**, a picture goes on every screen, only on the main menu, only on the games' screens, or on **One game** you choose, for a banner or a background of its own.
 
 ![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
 

@@ -658,6 +658,7 @@ public static class MenuWriter
             .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
             .. picture.OnTop ? [("onTop", "true")] : Array.Empty<(string, string)>(),
             .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
+            .. picture.GameTidied is string game ? [("game", JScript.Literal(game))] : Array.Empty<(string, string)>(),
         ])));
 
     /// <summary>One small button as the page carries it: a place only when it has one of its own.</summary>

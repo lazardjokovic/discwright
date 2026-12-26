@@ -10,7 +10,7 @@
 // The list is drawn here and is not the engine's own box of choices, which
 // opens somewhere else when what it is in is drawn bigger.
 
-var ED_GAMES_WIDE = 300;
+var ED_GAMES_WIDE = 300, ED_GAMES_HIGH = 320;
 
 // The button beside A game's screen: which one it is, or how many there are.
 function edTheGamesButton() {
@@ -21,12 +21,16 @@ function edTheGamesButton() {
 }
 
 // The list itself: that they are arranged alike first, where it is read,
-// and then every game by its name, in the order the menu has them.
+// and then every game by its name, in the order the menu has them. Opened
+// from a picture, it says what choosing does there, and lights its game.
 function edTheGamesToPick() {
-    var html = "<div class=\"edNote\">They all share one arrangement: a part moved on one game's screen moves on the others.</div>", at, kind;
+    var picture = arranging.pickingFor, at, kind;
+    var html = "<div class=\"edNote\">" + (picture !== null ? "The picture is shown on the screen of the game you choose, and on no other."
+        : "They all share one arrangement: a part moved on one game's screen moves on the others. A picture can be for one game alone: choose the picture, then One game.") + "</div>";
+    var lit = picture !== null ? edWhichGameAPictureIsFor(theDesign().pictures[picture]) : theScreenShowing() !== "chooserScreen" ? edTheGameShown() : -1;
 
     for (at = 0; at < DISC.games.length; at++) {
-        kind = (at === arranging.picking ? " at" : "") + (theScreenShowing() !== "chooserScreen" && at === edTheGameShown() ? " on" : "");
+        kind = (at === arranging.picking ? " at" : "") + (at === lit ? " on" : "");
         html += "<a class=\"edGame" + kind + "\" id=\"edGame" + at + "\" href=\"#\" onclick=\"edPickTheGame(" + at + "); return false;\">" + edPlain(DISC.games[at].name) + "</a>";
     }
 
@@ -50,7 +54,7 @@ function edMakeTheGames() {
 
 function edIsOnTheGames(on) {
     while (on) {
-        if (on.id === "edGames" || on.id === "edWhichGame") {
+        if (on.id === "edGames" || on.id === "edWhichGame" || on.id === "edPicturesGame") {
             return true;
         }
 
@@ -61,19 +65,32 @@ function edIsOnTheGames(on) {
 }
 
 // Opened under its button, no lower than the window goes, and shut by the
-// same button.
-function edOpenTheGames() {
-    var list = el("edGames"), desk = arranging.desk, left, top;
+// same button. picture is which picture a game is chosen for, when the
+// list is opened from its tools rather than from the strip.
+function edOpenTheGames(picture) {
+    var list = el("edGames"), desk = arranging.desk, left, top, at;
+    var wanted = picture === undefined ? null : picture, again = arranging.picking !== null && arranging.pickingFor === wanted;
 
-    if (arranging.picking !== null) {
-        edShutTheGames();
+    edShutTheGames();
+
+    if (again) {
         return;
     }
 
-    arranging.picking = edTheGameShown();
+    arranging.pickingFor = wanted;
+    at = wanted === null ? -1 : edWhichGameAPictureIsFor(theDesign().pictures[wanted]);
+    arranging.picking = at < 0 ? edTheGameShown() : at;
     edLightTheGamesButton();
-    left = Math.min(el("edWhichGame").getBoundingClientRect().left, desk.wide - (ED_GAMES_WIDE + 8) * desk.tools);
+    at = edTheButtonOfTheGames().getBoundingClientRect();
+    left = Math.min(at.left, desk.wide - (ED_GAMES_WIDE + 8) * desk.tools);
     top = (ED_STRIP_HIGH - 6) * desk.tools;
+
+    // A picture's tools may be far down, and the list needs room to be read:
+    // under its button when there is some, and higher when there is not.
+    if (wanted !== null) {
+        top = Math.max(top, Math.min(at.bottom, desk.high - ED_GAMES_HIGH * desk.tools));
+    }
+
     list.innerHTML = edTheGamesToPick();
     list.style.maxHeight = Math.floor((desk.high - top) / desk.tools - 12) + "px";
     list.style.display = "block";
@@ -90,17 +107,36 @@ function edShutTheGames() {
     arranging.picking = null;
     el("edGames").style.display = "none";
     edLightTheGamesButton();
+    arranging.pickingFor = null;
 }
 
 // Lit while the list is open, and nothing else drawn again: a press on
 // another button shuts the list first, and with the tools written afresh
 // under it that button would be gone before the press was let go.
 function edLightTheGamesButton() {
-    el("edWhichGame").getElementsByTagName("a")[0].className = "edB" + (arranging.picking !== null ? " on" : "");
+    var button = edTheButtonOfTheGames(), picture = arranging.pickingFor;
+    var on = arranging.picking !== null || picture !== null && theGameAPictureIsFor(theDesign().pictures[picture]) !== "";
+
+    if (button) {
+        button.getElementsByTagName("a")[0].className = "edB" + (on ? " on" : "");
+    }
+}
+
+// The button the list was opened from. A picture's goes with its tools.
+function edTheButtonOfTheGames() {
+    return el(arranging.pickingFor === null ? "edWhichGame" : "edPicturesGame");
 }
 
 function edPickTheGame(at) {
+    var picture = arranging.pickingFor;
+
     edShutTheGames();
+
+    if (picture !== null) {
+        edShowPictureOn(picture, "game", at);
+        return;
+    }
+
     arranging.game = at;
     edShow("game");
 }

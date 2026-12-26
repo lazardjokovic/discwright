@@ -16,7 +16,7 @@ function edBoxOfAPicture(at) {
 
     // Nowhere on a screen it is not drawn on: not found, lined up with or
     // checked against there.
-    return picture && el("picture" + at) && aPictureIsOnTheScreen(picture, picturesAreOn) ? { left: picture.left, top: picture.top, width: picture.width, height: picture.height } : null;
+    return picture && el("picture" + at) && aPictureIsOnTheScreen(picture, picturesAreOn, picturesAreOnGame) ? { left: picture.left, top: picture.top, width: picture.width, height: picture.height } : null;
 }
 
 function edDrawChosen() {

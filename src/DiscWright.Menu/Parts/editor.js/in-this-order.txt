@@ -153,6 +153,9 @@
 # Which of the disc's games is shown: the button on the strip, and the list it opens.
 27h-which-game-is-shown.js
 
+# Which screens a picture is on, one game's among them, and going to a screen it is on.
+27i-where-a-picture-is-shown.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 

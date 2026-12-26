@@ -22,9 +22,9 @@ function showGame(index) {
     document.getElementById("gameScreen").style.display = "block";
 
     // Faded in from the main menu, when the design asked, and with the
-    // pictures kept to the games' screens.
+    // pictures kept to the games' screens or to this game's.
     if (DESIGNED) {
-        thePicturesAreOn("games");
+        thePicturesAreOn("games", game);
     }
 
     if (cameFromTheList && DESIGNED) {

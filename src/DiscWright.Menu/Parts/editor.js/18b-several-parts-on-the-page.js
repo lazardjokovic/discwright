@@ -50,6 +50,7 @@ function edChooseTheRow(part) {
     if (edOneMoreIsHeld() && edMoves(part)) {
         edChooseAsWell([part]);
     } else {
+        edGoWhereAPictureIsShown(part);
         edChoose(part);
     }
 }

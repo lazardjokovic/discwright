@@ -683,6 +683,8 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     [InlineData("{ buttons: { pushed: true } }", "3")]
     [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, turned: 5 }, { file: 'a.png', left: 1, top: 1, width: 60, height: 40, onTop: true }] }", "3")]
     [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'list' }] }", "3")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'game', game: 'Harbour' }] }", "4")]
+    [InlineData("{ pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'game' }] }", "1")]
     [InlineData("{ bar: { left: 700, top: 96, height: 300 }, pictures: [{ file: 'a.png', left: 1, top: 1, width: 60, height: 40, shownOn: 'games' }] }", "3")]
     public void A_design_needs_a_newer_format_only_for_what_an_older_app_did_not_know(string design, string format)
     {

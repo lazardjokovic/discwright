@@ -30,7 +30,7 @@ function edThePartsTools() {
     }
 
     for (at = 0; at < design.pictures.length; at++) {
-        html += edPartRow("picture" + at, "Picture: " + edFileName(design.pictures[at].file), "");
+        html += edPartRow("picture" + at, "Picture: " + edFileName(design.pictures[at].file), edWhereAPictureIsSaid(design.pictures[at]));
     }
 
     html += "<div class=\"edRow\">" + edB("Add a picture...", "edAddPicture()") + "</div>";

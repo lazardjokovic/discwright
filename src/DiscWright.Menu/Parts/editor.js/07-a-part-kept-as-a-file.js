@@ -220,7 +220,8 @@ function aPartToKeep(design, kind, at) {
             if (whole || each === at) {
                 picture = tidy.pictures[each];
                 says.pictures = says.pictures || [];
-                says.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
+                picture = wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture);
+                says.pictures.push(whole ? picture : forNoOneGame(picture));
                 some = true;
             }
         }
@@ -242,6 +243,18 @@ function aPartToKeep(design, kind, at) {
     says.format = theFormatADesignNeeds(says);
 
     return some ? { kind: says.kind, text: written(says, ""), files: files } : null;
+}
+
+// A picture kept by itself is for whatever menu it is put on: one still for
+// a game of the disc it came from would be put on another disc and never
+// seen. A template keeps which game each is for, with all else it holds.
+function forNoOneGame(picture) {
+    if (picture.shownOn === "game") {
+        delete picture.shownOn;
+        delete picture.game;
+    }
+
+    return picture;
 }
 
 // The games' letters, the ring round a lit button, how thick it is and the
@@ -374,7 +387,8 @@ function aDesignWithAPart(design, said, folder) {
             picture = said.pictures[at];
 
             if (picture && typeof picture === "object") {
-                given.pictures.push(wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture));
+                picture = wearingWhatAPictureWore({ file: beside(picture.file), left: picture.left, top: picture.top, width: picture.width, height: picture.height }, picture);
+                given.pictures.push(whole ? picture : forNoOneGame(picture));
             }
         }
     }
