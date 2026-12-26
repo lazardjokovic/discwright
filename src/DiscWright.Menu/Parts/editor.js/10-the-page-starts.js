@@ -19,6 +19,7 @@ var arranging = {
     checkedFor: "",    // what they went by when they found it, see edWhatTheChecksGoBy
     checking: null,    // the timer that has them look again, see edCheckSoon
     game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
+    picking: null,     // the game the list of games is on while it is open, or null: see edOpenTheGames
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
     desk: null,        // where everything is at that size on this screen: see theDeskAt
@@ -114,6 +115,12 @@ function startArranging() {
         + "#edAlways .edFirst .edB { padding: 4px 14px; font-size: 13px; font-weight: bold; margin-right: 6px; }"
         + "#edAlways .edB.go { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
         + "#edAlways .edB.go:hover { background: #FFE07A; }"
+        // The games of the disc, opened under their button on the strip.
+        + "#edAlways #edWhichGame .edB { padding: 3px 6px; margin-right: 0; }"
+        + "#edGames { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
+        + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; z-index: 70; }"
+        + ".edGame { display: block; padding: 5px 14px; line-height: 17px; color: #FFFFFF; text-decoration: none; cursor: default; word-wrap: break-word; }"
+        + ".edGame:hover, .edGame.at { background: #4A515D; } .edGame.on { background: #FFD24A; color: #1B1D21; } .edGame.on.at { background: #FFE07A; }"
         // One column on the right for what is chosen, and one on the left
         // for the menu's parts where there is room: see theDeskAt.
         + "#edTools, #edParts { position: absolute; left: 0; top: 0; background: #2E333B; color: #D7DCE2;"
@@ -251,6 +258,7 @@ function startArranging() {
     says = document.createElement("div");
     says.id = "edSays";
     document.body.appendChild(says);
+    edMakeTheGames();
 
     document.onkeydown = edKey;
     document.onmousewheel = edWheel;

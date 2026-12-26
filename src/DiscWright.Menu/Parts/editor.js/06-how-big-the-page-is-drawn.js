@@ -109,10 +109,14 @@ function theSizeToArrangeAt(roomWide, roomHigh) {
 // pixels, however big it is drawn: 1,270 with a grid that can be made
 // fainter. When it is not, how the screens are placed, the grid and the
 // message are with the menu's parts instead.
+//
+// With several games there is the button that says which is shown as well,
+// 57 pixels at "1 of 3" and 14 more for every other figure: "10 of 12".
 var ED_ALL_ON_THE_STRIP = 1310;
+var ED_ALL_WITH_THE_GAMES = 1328;
 
-function theStripHoldsAll(wide) {
-    return wide >= ED_ALL_ON_THE_STRIP;
+function theStripHoldsAll(wide, games) {
+    return wide >= (games > 1 ? ED_ALL_WITH_THE_GAMES + 14 * (String(games).length - 1) : ED_ALL_ON_THE_STRIP);
 }
 
 // How big the yellow squares are drawn beside the size of the menu: with it

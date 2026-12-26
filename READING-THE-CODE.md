@@ -130,6 +130,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Arranging: pictures checked first, choosing files, what is cut away | | | | 23, 24, 25 |
 | Arranging: "Before it goes on a disc", the checks | | | | 09, 26 |
 | Arranging: the tools in their strip and columns, and the background zoomed | | | 13 | 06c, 27b, 27c, 27d, 27e, 27f, 28, 29, 30 |
+| Arranging: which game's screen is shown, and the list to choose another | | | | 26, 27b, 27h |
 | Arranging: the two columns of tools, dragged by their titles and put back | | | | 06d, 12b |
 | Arranging: the menu looked at on another screen | 35 | | | 06b, 31 |
 

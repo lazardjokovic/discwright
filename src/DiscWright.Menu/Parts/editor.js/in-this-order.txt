@@ -150,6 +150,9 @@
 # How strong the lines across the pictures are: a slider, and the row it is in.
 27g-the-lines-and-their-slider.js
 
+# Which of the disc's games is shown: the button on the strip, and the list it opens.
+27h-which-game-is-shown.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 
