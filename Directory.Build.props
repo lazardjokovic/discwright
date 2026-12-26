@@ -49,8 +49,11 @@
       2.3.0 on 2026-12-23: a game installed, updated and uninstalled from the
       disc's own menu, the arranging page on the whole screen, several parts
       moved together, and the menu bigger on a big screen.
+
+      2.4.0 on 2026-12-26: games and patches that are not from GOG, Undo for
+      the list, moved games found all at once, and pictures for one game.
     -->
-    <Version>2.3.0</Version>
+    <Version>2.4.0</Version>
 
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
