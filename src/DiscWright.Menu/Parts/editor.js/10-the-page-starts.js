@@ -118,7 +118,8 @@ function startArranging() {
         // The games of the disc, opened under their button on the strip.
         + "#edAlways #edWhichGame .edB { padding: 3px 6px; margin-right: 0; }"
         + "#edGames { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
-        + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; z-index: 70; }"
+        + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; z-index: 70;"
+        + " scrollbar-face-color: #4A515D; scrollbar-track-color: #1F2329; scrollbar-arrow-color: #AEB6C1; scrollbar-shadow-color: #1F2329; scrollbar-highlight-color: #1F2329; scrollbar-3dlight-color: #1F2329; scrollbar-darkshadow-color: #1F2329; }"
         + ".edGame { display: block; padding: 5px 14px; line-height: 17px; color: #FFFFFF; text-decoration: none; cursor: default; word-wrap: break-word; }"
         + ".edGame:hover, .edGame.at { background: #4A515D; } .edGame.on { background: #FFD24A; color: #1B1D21; } .edGame.on.at { background: #FFE07A; }"
         // One column on the right for what is chosen, and one on the left

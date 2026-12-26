@@ -237,7 +237,7 @@ public sealed class WhichGameIsShown : IDisposable
         Assert.InRange(starts.IndexOf("    edMakeTheGames();\n", StringComparison.Ordinal), 0, starts.IndexOf("    edPlaceTheDesk(", StringComparison.Ordinal));
         Assert.Contains("    picking: null,", editor, StringComparison.Ordinal);
         // Over the columns, moved ones too, which are at 61 and 62.
-        Assert.Contains("overflow-x: hidden; overflow-y: auto; z-index: 70; }", editor, StringComparison.Ordinal);
+        Assert.Contains("overflow-x: hidden; overflow-y: auto; z-index: 70;", editor, StringComparison.Ordinal);
     }
 
     private string Ask(string expression)
