@@ -91,7 +91,7 @@ function theSetsLineAsOne() {
         asOne.percent = howFarASetIs(asOne.before, asOne.all, false, 0, asOne.installer, asOne.percent);
     }
 
-    return whatASetSaysAsOne(asOne.game.name, asOne.percent, restoring.wanting, timeLeft);
+    return whatASetSaysAsOne(asOne.game.name, asOne.percent, restoring.wanting, timeLeft, restoring.anotherSets);
 }
 
 // What a quiet install draws, seen as the end of the one bar.

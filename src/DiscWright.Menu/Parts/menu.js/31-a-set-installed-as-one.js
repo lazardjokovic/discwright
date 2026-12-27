@@ -87,9 +87,9 @@ function howMuchOfASetIsHere(rows, joins, sizeOf, leavingOut) {
 // The line under the bar while the discs are read. One thing is going on as
 // far as anybody at the screen is concerned, and it is the installing.
 // timeLeft is howLongADiscHasLeft's answer.
-function whatASetSaysAsOne(name, percent, wanting, timeLeft) {
+function whatASetSaysAsOne(name, percent, wanting, timeLeft, anotherSets) {
     if (wanting) {
-        return "Put disc " + wanting + " in. Installing carries on by itself once it is there.";
+        return whichDiscToPutIn(wanting, anotherSets) + " Installing carries on by itself once it is there.";
     }
 
     return "Installing " + name + ". " + percent + "%." + (timeLeft ? " " + timeLeft : "");

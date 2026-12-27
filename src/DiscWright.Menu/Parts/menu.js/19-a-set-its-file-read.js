@@ -120,6 +120,33 @@ function whichDiscTheSetFileSays(text) {
     return match ? parseInt(match[1], 10) : 0;
 }
 
+// The id of the set a set file was written for, or nothing on a disc made
+// before there was one. It is worked out from every file on every disc, so
+// it is the same on all the discs of a set and on no other.
+function whichSetTheFileSays(text) {
+    var match = String(text || "").match(/^\s*Set id\s+([0-9a-f]+)\s*$/im);
+
+    return match ? match[1].toLowerCase() : "";
+}
+
+// Whether a set file is from another set than the one this menu is
+// installing. Only when both say who they are: a disc that does not is
+// taken by its number, as every disc was before 27 December 2026.
+function isAnotherSets(text, setId) {
+    var its = whichSetTheFileSays(text);
+
+    return its !== "" && String(setId || "") !== "" && its !== setId;
+}
+
+// Which disc of this set a set file is from, or 0 when it is from none.
+//
+// The number alone is not enough. Two sets of the same game have the same
+// file names, so disc 3 of the other one was taken for this one's, and an
+// installer put together from both was started.
+function whichDiscOfThisSet(text, setId) {
+    return isAnotherSets(text, setId) ? 0 : whichDiscTheSetFileSays(text);
+}
+
 // How many discs the set file says there are, or 0.
 function howManyDiscsTheSetFileSays(text) {
     var match = String(text || "").match(/^\s*disc\s+(\d+)\s+of\s+(\d+)\./im);
