@@ -385,8 +385,8 @@ public static class MenuWriter
                 "%%BUTTONINK%%",
                 SolidColour.Tidied((facts.Look ?? MenuLook.Plain).Ink) ?? MenuLook.TheButtonsOwnInk,
                 StringComparison.Ordinal)
-            // "Pick a game" and the other small lines: their grey, or the
-            // colour chosen a little dimmer. See MenuLook.TheHintsStyle.
+            // "Pick a game" and the other small lines: the colour chosen, or
+            // the heading's own, a little dimmer. See MenuLook.TheHintsStyle.
             .Replace("%%HINTINK%%", MenuLook.TheHintsStyle((facts.Look ?? MenuLook.Plain).Ink), StringComparison.Ordinal)
             // And the menu's notes, the line the disc talks on among them,
             // the same way. See MenuLook.TheNotesStyle.

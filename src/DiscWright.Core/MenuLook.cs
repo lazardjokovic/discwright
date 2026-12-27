@@ -124,16 +124,13 @@ public sealed record MenuLook(
     /// <summary>What the buttons are written in when nobody chose: a shade quieter.</summary>
     public const string TheButtonsOwnInk = "#CBD6DB";
 
-    /// <summary>What the small lines such as "Pick a game" are written in when nobody chose.</summary>
-    public const string TheHintsOwnInk = "#5E727A";
-
     /// <summary>How much of the chosen colour the small lines wear.</summary>
     public const double TheHintsShareOfTheInk = 0.8;
 
     /// <summary>
-    /// The style the small lines such as "Pick a game" are written in: their
-    /// own grey when nobody chose a colour, and the colour chosen, a little
-    /// dimmer, when somebody did.
+    /// The style the small lines such as "Pick a game" are written in: the
+    /// colour chosen, a little dimmer, or the heading's own, as much dimmer,
+    /// when nobody chose one.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -143,13 +140,19 @@ public sealed record MenuLook(
     /// text colour rather than have a colour of its own.
     /// </para>
     /// <para>
+    /// When nobody chose, it kept a dark grey made for a dark picture, and
+    /// over a pale one it was all but gone: seen on 27 December 2026, trying
+    /// Start again on the Slate template. The owner the same day: "yes make
+    /// Pick a game lighter in both", here and on the website.
+    /// </para>
+    /// <para>
     /// The solid colour first and then the same through rgba, the way every
     /// see-through colour on the page is written, so an engine without rgba
     /// still has a colour. Only six hex figures this program tidied ever reach
     /// it, and the numbers are written in the invariant culture.
     /// </para>
     /// </remarks>
-    public static string TheHintsStyle(string? ink) => InItsOwnGreyOr(ink, TheHintsOwnInk);
+    public static string TheHintsStyle(string? ink) => InItsOwnGreyOr(SolidColour.Tidied(ink) ?? TheHeadingsOwnInk, TheHeadingsOwnInk);
 
     /// <summary>
     /// What the menu's notes are written in when nobody chose: the line the

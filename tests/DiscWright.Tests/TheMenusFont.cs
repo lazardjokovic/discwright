@@ -337,12 +337,12 @@ public class TheMenusFont
     }
 
     [Fact]
-    public void The_small_lines_keep_their_grey_when_no_colour_was_chosen()
+    public void The_small_lines_are_the_headings_own_colour_a_little_dimmer_when_none_was_chosen()
     {
         string page = MenuWriter.MenuPage(AMenu(new MenuLook()));
 
         Assert.Contains(
-            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #5E727A; }",
+            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #dfe9ee; color: rgba(223, 233, 238, 0.8); }",
             page,
             StringComparison.Ordinal);
         Assert.DoesNotContain("%%HINTINK%%", page, StringComparison.Ordinal);
