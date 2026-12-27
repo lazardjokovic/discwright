@@ -111,7 +111,7 @@ public class WaitingForADiscToComeBack
         // so ten minutes between a burn and its check could not be told apart
         // from a drive that was slow. Every question through WorthAsking is
         // written down with its answer.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         int start = code.IndexOf("private Task<bool> ShutTheTray(Recorder drive)", StringComparison.Ordinal);
         Assert.True(start >= 0, "ShutTheTray is not where it was");
 
@@ -124,6 +124,10 @@ public class WaitingForADiscToComeBack
         // And the window no longer waits for the drive itself, on its own
         // thread, where a slow drive froze it.
         Assert.DoesNotContain("Directory.EnumerateFileSystemEntries", code, StringComparison.Ordinal);
+        Assert.DoesNotContain(
+            "Directory.EnumerateFileSystemEntries",
+            File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs")),
+            StringComparison.Ordinal);
     }
 
     [Fact]

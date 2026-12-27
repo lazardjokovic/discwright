@@ -256,7 +256,7 @@ public class TheQuestionsASetAsks
         // read off disk, like the markup guards. What is pinned is that both
         // questions come from the screen and that the window no longer
         // negates the answer, which is how the two came to be backwards.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
 
         Assert.Contains("WhatASetAsks.WhetherToCarryOn(", code, StringComparison.Ordinal);
         Assert.Contains("WhatASetAsks.ForTheNextBlank(", code, StringComparison.Ordinal);

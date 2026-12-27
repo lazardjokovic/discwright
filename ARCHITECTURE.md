@@ -792,7 +792,7 @@ It asks first, but **only when there is something to lose**. Confirming an empty
 
 ### The markup is a tested thing
 
-`TheWindowsMarkup` reads `MainWindow.xaml` **as XML from the source tree**, rather than loading the built window. Nothing may reference the window project, including the tests, which is reason enough on its own. Until 2026-10-16 there was a second reason: Smart App Control here refused to load our own unsigned assemblies into a test host, so a test that instantiated a window passed on the VM and failed here.
+`TheWindowsMarkup` reads `MainWindow.xaml` **as XML from the source tree**, with every panel it places read where it is placed, rather than loading the built window. Nothing may reference the window project, including the tests, which is reason enough on its own. Until 2026-10-16 there was a second reason: Smart App Control here refused to load our own unsigned assemblies into a test host, so a test that instantiated a window passed on the VM and failed here.
 
 It guards six things: every interactive control carries an id, no two ids are the same, the window is still the size the design was drawn at, exactly one button wears the accent colour, no colour is written out in figures instead of named, and the button that makes the disc is **dead rather than hidden** when it cannot be pressed.
 

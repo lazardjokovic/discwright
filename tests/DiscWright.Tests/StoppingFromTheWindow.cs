@@ -374,7 +374,7 @@ public class StoppingFromTheWindow
     public void Stop_is_beside_Build_it_while_a_build_runs_and_Build_it_stays_where_it_is()
     {
         XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
-        XElement window = XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!;
+        XElement window = XDocument.Load(Repository.File("src", "DiscWright.App", "TheFoot.xaml")).Root!;
 
         XElement Named(string id) => Assert.Single(
             window.Descendants(), each => (string?)each.Attribute("AutomationProperties.AutomationId") == id);
@@ -406,12 +406,12 @@ public class StoppingFromTheWindow
     [Fact]
     public void The_window_asks_before_it_stops_anything()
     {
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         string handler = code[code.IndexOf("private void StopTheBuild(", StringComparison.Ordinal)..];
         handler = handler[..handler.IndexOf("private async void MakeTheDisc(", StringComparison.Ordinal)];
 
-        Assert.Contains("if (_screen.Building.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))", handler, StringComparison.Ordinal);
-        Assert.Contains("_screen.Building.StopTheBuild();", handler, StringComparison.Ordinal);
+        Assert.Contains("if (Screen.Building.WhatStoppingWouldLose() is AQuestion losing && Ask(losing))", handler, StringComparison.Ordinal);
+        Assert.Contains("Screen.Building.StopTheBuild();", handler, StringComparison.Ordinal);
         Assert.Equal(1, handler.Split("StopTheBuild();").Length - 1);
     }
 

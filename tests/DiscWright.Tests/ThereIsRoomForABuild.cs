@@ -202,12 +202,12 @@ public class ThereIsRoomForABuild
     [Fact]
     public void The_window_asks_it_first_and_builds_only_on_a_yes()
     {
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         string handler = code[code.IndexOf("private async void MakeTheDisc(", StringComparison.Ordinal)..];
-        handler = handler[..handler.IndexOf("await _screen.Building.MakeIt();", StringComparison.Ordinal)];
+        handler = handler[..handler.IndexOf("await Screen.Building.MakeIt();", StringComparison.Ordinal)];
 
-        int room = handler.IndexOf("if (_screen.WhetherThereIsRoom() is AQuestion tight && !Ask(tight))", StringComparison.Ordinal);
-        int over = handler.IndexOf("if (_screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))", StringComparison.Ordinal);
+        int room = handler.IndexOf("if (Screen.WhetherThereIsRoom() is AQuestion tight && !Ask(tight))", StringComparison.Ordinal);
+        int over = handler.IndexOf("if (Screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))", StringComparison.Ordinal);
 
         // Room first: no point agreeing to delete an earlier build for one
         // that is then not started.

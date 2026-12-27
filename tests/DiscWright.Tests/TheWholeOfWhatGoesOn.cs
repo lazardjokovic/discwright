@@ -235,7 +235,7 @@ public class TheWholeOfWhatGoesOn
     {
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement window = System.Xml.Linq.XDocument
-            .Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!;
+            .Load(Repository.File("src", "DiscWright.App", "TheFoot.xaml")).Root!;
 
         string? Id(System.Xml.Linq.XElement each) => (string?)each.Attribute("AutomationProperties.AutomationId");
 

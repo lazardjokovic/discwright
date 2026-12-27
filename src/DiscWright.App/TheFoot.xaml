@@ -1,0 +1,313 @@
+﻿<!--
+    The foot of the window: what it will make, anything worth saying about it,
+    and the buttons that erase, burn, stop and build.
+
+    The refusal lives here rather than in a dialog, because a refusal somebody
+    reads before pressing anything is a sentence, and the same refusal after a
+    click is a wasted decision.
+
+    A control of its own rather than more of MainWindow.xaml, which only gets
+    smaller. It shows what Areas/ThePlan, BuildingTheDisc, BurningADisc and
+    ErasingADisc know, through the screen it sits on.
+-->
+<UserControl x:Class="DiscWright.App.TheFoot"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Padding="18,14"
+            Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Edge}"
+            BorderThickness="1"
+            CornerRadius="4">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Text="{Binding Plan.WhatItWillMake}"
+                           Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
+                           AutomationProperties.AutomationId="WhatItWillMake" />
+
+                <!-- How much that is, the menu and everything else
+                     counted, discwright#98, 8 December 2026: the figure
+                     under the list is the games alone. -->
+                <StackPanel Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}">
+                    <TextBlock Style="{StaticResource Aside}"
+                               Margin="0,2,0,0"
+                               Text="{Binding Plan.HowMuchThatIs}"
+                               Visibility="{Binding Plan.HowMuchThatIs, Converter={StaticResource WhenAnything}}"
+                               AutomationProperties.AutomationId="HowMuchThatIs" />
+                </StackPanel>
+
+                <!-- While it runs, the same line says what it is doing,
+                     because that is the only thing anybody wants from it
+                     then. -->
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Text="{Binding Work.Doing}"
+                           Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
+                           AutomationProperties.AutomationId="Doing" />
+
+                <ProgressBar Height="14"
+                             Margin="0,10,0,0"
+                             Maximum="1"
+                             Value="{Binding Work.HowFar, Mode=OneWay}"
+                             Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
+                             AutomationProperties.AutomationId="HowFar" />
+
+                <!-- What the two buttons actually mean. This program made
+                     nothing but an ISO once, and the words outlasted that
+                     by a long way: somebody reading "make the disc" has
+                     every reason to think it burns one. -->
+                <TextBlock Style="{StaticResource Aside}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="Building puts the discs on this PC. Burning writes one to a real disc."
+                           Visibility="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
+                           AutomationProperties.AutomationId="WhatTheButtonsMean" />
+
+                <!-- The sentence under the list counts what is unticked,
+                     and in the second watching session the owner pressed
+                     Build not knowing whether the unticked row was going
+                     along: nothing at this button connected it to that
+                     sentence. This is the connection, at the exact
+                     moment the question is asked, without a dialog
+                     interrupting every build. It stays while the work
+                     runs, because it is just as true then. -->
+                <TextBlock Style="{StaticResource Aside}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding WhatBuildingGoesWithout}"
+                           Visibility="{Binding WhatBuildingGoesWithout, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatBuildingGoesWithout" />
+
+                <!-- What the image or the drive had to say that stopped
+                     nothing: the older file systems left off because one
+                     file is too big for them, and how many times the
+                     drive reported while it wrote. The screen worked both
+                     out from the first day, the tests heard both
+                     announced, and nothing on the window ever showed
+                     them, so the one warning that a disc asked to be
+                     readable on an old machine is not reached nobody. -->
+                <TextBlock Style="{StaticResource Aside}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Building.AboutTheImage}"
+                           Visibility="{Binding Building.AboutTheImage, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="AboutTheImage" />
+
+                <!-- What became of a build that was stopped: that what
+                     it had written is gone, or what could not be
+                     deleted. Left where it can be read, until the next
+                     build starts. -->
+                <TextBlock Style="{StaticResource Aside}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Building.HowTheStopWent}"
+                           Visibility="{Binding Building.HowTheStopWent, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheStopWent" />
+
+                <!-- How the last burn came out, left where it can be read
+                     again. It arrived in a message box and was gone at
+                     OK, and it is the one sentence somebody holding the
+                     disc wants to look at twice. Worry ink when the disc
+                     or the set is not right, the same ink as a disc of the
+                     wrong size, and the style sits here for the reason
+                     given beside that one. -->
+                <TextBlock Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Burning.HowTheBurnWent}"
+                           Visibility="{Binding Burning.HowTheBurnWent, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheBurnWent">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Burning.TheBurnWentBadly}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+
+                <!-- Collapsed when there is nothing to say. An empty line
+                     still takes the height of a line, and two of them were
+                     most of the gap at the bottom of this window. -->
+                <!-- The reason is the tooltip, and the numbers are drawn.
+                     A Refusal has always carried a headline, a sentence
+                     saying why, and its figures, and this window showed
+                     the headline alone: "One file is bigger than a whole
+                     disc" with no name of the file, no size, and no room
+                     left on a disc to compare it against. The sentence
+                     wants about 930 pixels and there are 655, which is
+                     the whole reason the figures exist, so the figures go
+                     on the window and the sentence goes where hovering
+                     finds it. -->
+                <TextBlock Foreground="{DynamicResource RefusalInk}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding WhyNot.Headline}"
+                           ToolTip="{Binding WhyNot.Because}"
+                           Visibility="{Binding WhyNot, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhyNot" />
+
+                <!-- What to do about it, when the window can do it.
+                     Every refusal has carried one of these since they
+                     were written and none of them was ever shown, so a
+                     refusal that knew exactly how to be put right
+                     arrived as a red line and nothing else.
+
+                     Quiet rather than a button: the red line above is
+                     the thing to read, and this is the thing to press
+                     once it has been read. -->
+                <Button Content="{Binding WhatTheWayOutIsCalled}"
+                        Style="{StaticResource Quietly}"
+                        Margin="0,4,0,0"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        Visibility="{Binding WhatTheWayOutIsCalled, Converter={StaticResource WhenAnything}}"
+                        Click="TakeTheWayOut"
+                        AutomationProperties.AutomationId="TheWayOut" />
+
+                <ItemsControl Margin="0,4,0,0"
+                              ItemsSource="{Binding WhyNot.Figures}"
+                              Visibility="{Binding WhyNot.Figures.Count, Converter={StaticResource WhenSome}}"
+                              AutomationProperties.AutomationId="WhyNotFigures">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <!-- Wrapped, because two figures fit on this
+                                 line and a third would be drawn off the
+                                 end of a window nobody can widen. -->
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                <TextBlock Style="{StaticResource Aside}"
+                                           Text="{Binding Label}"
+                                           AutomationProperties.Name="{Binding Label}" />
+                                <TextBlock Margin="6,0,0,0"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Ink}"
+                                           Text="{Binding Value}"
+                                           AutomationProperties.Name="{Binding Value}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- The worry whole, headline, figures and its way out,
+                     so its cross hides all of it. Only the headline went,
+                     the first time it was pressed in the real window, and
+                     the name typed and "Rename the disc" stayed behind
+                     under nothing. -->
+                <StackPanel Visibility="{Binding Notices[Worry], Converter={StaticResource WhenSo}}"
+                            AutomationProperties.AutomationId="TheWorry">
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource PutAside}"
+                                Tag="Worry"
+                                Click="PutTheNoticeAside"
+                                ToolTip="Hide this until it says something else"
+                                AutomationProperties.Name="Hide this until it says something else"
+                                AutomationProperties.AutomationId="PutAsideWorry" />
+                        <TextBlock Foreground="{DynamicResource WorryInk}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding Worry.Headline}"
+                                   ToolTip="{Binding Worry.Because}"
+                                   AutomationProperties.AutomationId="Worry" />
+                    </DockPanel>
+
+                    <!-- A worry carries figures too, and the one that has
+                         them is the one that needs them most: it shows the
+                         name you typed beside the name the disc will really
+                         show, which is what makes the decision obvious. -->
+                    <ItemsControl Margin="0,4,0,0"
+                                  ItemsSource="{Binding Worry.Figures}"
+                                  Visibility="{Binding Worry.Figures.Count, Converter={StaticResource WhenSome}}"
+                                  AutomationProperties.AutomationId="WorryFigures">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                    <TextBlock Style="{StaticResource Aside}"
+                                               Text="{Binding Label}"
+                                               AutomationProperties.Name="{Binding Label}" />
+                                    <TextBlock Margin="6,0,0,0"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Ink}"
+                                               Text="{Binding Value}"
+                                               AutomationProperties.Name="{Binding Value}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- What to do about the worry, which is the one way out
+                     that was computed and never shown: "Rename the disc",
+                     beside the name the disc will really show. -->
+                <Button Content="{Binding WhatTheWorrysWayOutIsCalled}"
+                        Style="{StaticResource Quietly}"
+                        Margin="0,4,0,0"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        Visibility="{Binding WhatTheWorrysWayOutIsCalled, Converter={StaticResource WhenAnything}}"
+                        Click="TakeTheWorrysWayOut"
+                        AutomationProperties.AutomationId="TheWorrysWayOut" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Nothing to do with the disc being made. Somebody
+                     with a drawer of used rewritables wants them blank
+                     again, and the only way to erase one used to be to be
+                     half way through a burn and be asked. -->
+                <Button Content="Erase a disc"
+                        Style="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        IsEnabled="{Binding Erasing.CanErase}"
+                        Click="EraseADisc"
+                        AutomationProperties.AutomationId="EraseADisc" />
+
+                <Button Content="Burn to a disc"
+                        Style="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        IsEnabled="{Binding Burning.CanBurn}"
+                        Click="BurnIt"
+                        AutomationProperties.AutomationId="BurnIt" />
+
+                <!-- Stop, beside Build it while a build is running,
+                     since that is where the eye already is. Build it
+                     stays where it is and goes grey, as it always has
+                     while it cannot be pressed: a button that
+                     disappears leaves nothing to work towards. An
+                     ordinary button and not the accent: the accent is
+                     the thing to do next, and stopping is the thing to
+                     be able to do. It asks before it stops, because
+                     what was built is deleted. -->
+                <Button Content="Stop"
+                        Style="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        Visibility="{Binding Building.CanStopTheBuild, Converter={StaticResource WhenSo}}"
+                        ToolTip="Stops the build and deletes what it has written so far. It asks first."
+                        Click="StopTheBuild"
+                        AutomationProperties.AutomationId="StopTheBuild" />
+
+                <Button Content="Build it"
+                        Style="{StaticResource TheButton}"
+                        IsEnabled="{Binding CanMakeIt}"
+                        Click="MakeTheDisc"
+                        AutomationProperties.AutomationId="MakeTheDisc" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
