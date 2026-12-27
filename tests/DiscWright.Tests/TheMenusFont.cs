@@ -342,7 +342,7 @@ public class TheMenusFont
         string page = MenuWriter.MenuPage(AMenu(new MenuLook()));
 
         Assert.Contains(
-            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #DFE9EE; color: rgba(223, 233, 238, 0.8); }",
+            ".hint { margin: 0 0 14px 0; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #dfe9ee; color: rgba(223, 233, 238, 0.8); }",
             page,
             StringComparison.Ordinal);
         Assert.DoesNotContain("%%HINTINK%%", page, StringComparison.Ordinal);
