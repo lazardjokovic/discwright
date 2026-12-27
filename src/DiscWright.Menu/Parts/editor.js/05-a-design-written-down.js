@@ -157,6 +157,7 @@ function theDesignWritten(design) {
     if (tidy.buttons) { kept.buttons = tidy.buttons; }
     if (tidy.words) { kept.words = tidy.words; }
     if (typeof tidy.menuHeading === "string") { kept.menuHeading = tidy.menuHeading; }
+    if (typeof tidy.menuInk === "string") { kept.menuInk = tidy.menuInk; }
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
     if (tidy.pictures && tidy.pictures.length > 0) { kept.pictures = tidy.pictures; }

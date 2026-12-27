@@ -38,6 +38,12 @@ function theDesignOf(disc, anywhere) {
         design.menuHeading = aHeadingAsTyped(given.menuHeading);
     }
 
+    // The colour of the letters, the window's as well, and only from the page
+    // that arranges: see theRulesOfLettersPutBack.
+    if (typeof given.menuInk === "string") {
+        design.menuInk = aColourOrNothing(given.menuInk);
+    }
+
     // How the background is framed, only where it was said: see
     // theBackgroundKeptOf.
     if (given.backgroundKept) {
