@@ -36,9 +36,9 @@
 # following the colour of the buttons.
 07-the-lists-scrollbars.js
 
-# Rules: letters too dark for the menu's own panel, and put back in their own colours
-# by Start again. Said only by the page that arranges.
-07b-letters-put-back-to-their-own.js
+# Rules: letters too dark for the menu's own panel, and put back to light by
+# Start again. Said only by the page that arranges.
+07b-letters-put-back-to-light.js
 
 # The list's bar as a part of the menu's own: where it stands, its colours, its
 # slider, and a press or a drag on it.

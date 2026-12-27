@@ -1029,10 +1029,10 @@ public sealed class ArrangingTheMenu : IDisposable
 
     [Theory]
     // Letters lost on the menu's own dark panel, and ones that are not.
-    [InlineData("#2A3138", "")]
-    [InlineData("#3B2A1A", "")]
-    [InlineData("#000000", "")]
-    [InlineData("#7F1D1D", "")]
+    [InlineData("#2A3138", "#DFE9EE")]
+    [InlineData("#3B2A1A", "#DFE9EE")]
+    [InlineData("#000000", "#DFE9EE")]
+    [InlineData("#7F1D1D", "#DFE9EE")]
     [InlineData("#E8C66A", "#E8C66A")]
     [InlineData("#7CFF9B", "#7CFF9B")]
     [InlineData("#FFFFFF", "#FFFFFF")]
@@ -1042,7 +1042,7 @@ public sealed class ArrangingTheMenu : IDisposable
             + " var out = []; edWithWhatIsTheWindows(theDesign()); out.push(told());"
             + " edStartAgain(); out.push(told()); edUndo(); out.push(told()); edRedo(); out.push(told()); edStartAgain(); out.push(told()); return out.join(' | ');";
 
-        string started = after + " dark" + (after.Length == 0 ? " put back" : string.Empty);
+        string started = after + " dark" + (after == "#DFE9EE" ? " put back" : string.Empty);
 
         Assert.Equal(
             string.Join(" | ", chosen + " pale", started, chosen + " pale", started, started),

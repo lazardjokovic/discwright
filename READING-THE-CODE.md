@@ -111,7 +111,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | The menu drawn bigger on a big screen, and again when the screen changes under it; as big as it was told to open; made bigger by the keys | 35 | 01, 02, 02b, 03, 04, 06, 09 | | 10, 31 |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
-| Start again puts letters too dark for the menu's own panel back in their own colours | | | 07b | 10, 29 |
+| Start again puts letters too dark for the menu's own panel back to light | | | 07b | 10, 29 |
 | The install bar as a part of a design: its colours, thickness and ends | | | 08b | 17b |
 | The keyboard and the pointer over a button | 12 | 09 | | |
 | Sounds, music, and a background that moves | 13 | 07, 08, 21 | | |

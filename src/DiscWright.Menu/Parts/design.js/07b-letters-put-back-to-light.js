@@ -1,4 +1,4 @@
-// ------------------------------------------- letters put back to their own
+// ------------------------------------------- letters put back to light
 //
 // The colour of the menu's letters is DiscWright's window's to choose, and
 // is written into the page's style. The page that arranges changes it in one
@@ -7,10 +7,13 @@
 // 27 December 2026 trying the templates, Slate and Parchment.
 //
 // Said beside the design as menuInk, as the heading is: the colour the page
-// was opened with, or nothing for the letters' own. Only there. The window
-// takes it, and a disc is written in whatever the window then has.
+// was opened with, or the light one. Only there. The window takes it, and a disc is written in whatever the window then has.
 
-var LETTERS_OWN = { heading: "#DFE9EE", buttons: "#CBD6DB", hints: "#5E727A", notes: "#8FA3AA" };
+// The light colour is the heading's own, and is chosen, not left to each
+// line's own: a menu nobody chose a colour for has its small lines in greys
+// made for a dark picture, and over Slate's pale one "Pick a game" was gone.
+var LETTERS_LIGHT = "#DFE9EE";
+var LETTERS_LIGHT_DIMMER = "rgba(223, 233, 238, 0.8)";
 var THE_PANELS_OWN = "#060E11";
 var LETTERS_CAN_BE_READ_FROM = 4.5;
 
@@ -35,23 +38,22 @@ function areLostOnThePanel(colour) {
         && (theLightOf(colour) + 0.05) / (theLightOf(THE_PANELS_OWN) + 0.05) < LETTERS_CAN_BE_READ_FROM;
 }
 
-// The rules that put the letters back in their own colours over the ones the
-// page was written in, and none at all unless the design says so. A button
-// that cannot be pressed keeps its look under the arrow keys, which the
-// page's own order of rules gave it.
+// The rules that put the letters in the light colour over the one the page was
+// written in, and none at all unless the design says so. The small lines are a
+// little dimmer, as DiscWright writes them for any colour chosen. A button
+// that cannot be pressed keeps its look under the arrow keys, which the page's
+// own order of rules gave it.
 function theRulesOfLettersPutBack(design) {
     var ring;
 
-    if (!design || design.menuInk !== "") {
+    if (!design || design.menuInk !== LETTERS_LIGHT) {
         return "";
     }
 
-    ring = " { border-color: " + LETTERS_OWN.heading + "; box-shadow: inset 0 0 0 1px " + LETTERS_OWN.heading + "; }\n";
+    ring = " { border-color: " + LETTERS_LIGHT + "; box-shadow: inset 0 0 0 1px " + LETTERS_LIGHT + "; }\n";
 
-    return "body { color: " + LETTERS_OWN.heading + "; }\n"
-        + ".btn, #whereSays { color: " + LETTERS_OWN.buttons + "; }\n"
-        + ".hint { color: " + LETTERS_OWN.hints + "; }\n"
-        + "#stillWanted, #addOnNote, #whereNote { color: " + LETTERS_OWN.notes + "; }\n"
+    return "body, .btn, #whereSays { color: " + LETTERS_LIGHT + "; }\n"
+        + ".hint, #stillWanted, #addOnNote, #whereNote { color: " + LETTERS_LIGHT + "; color: " + LETTERS_LIGHT_DIMMER + "; }\n"
         + ".btn[data-keys]" + ring
         + ".btn.dead[data-keys] { border-color: #1A2429; box-shadow: none; }\n"
         + "#mute[data-keys], #discManual[data-keys], #discExtras[data-keys], #openDisc[data-keys], #tuck[data-keys], #shut[data-keys]" + ring;
