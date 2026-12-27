@@ -296,6 +296,18 @@ public sealed class ThePreview : INotifyPropertyChanged
     /// </remarks>
     public string WhatAPageWouldBeWrittenFrom() => DiscWright.Core.WhatAPageIsWrittenFrom.Of(_asAProject(), _medium().Key);
 
+    /// <summary>The same, with the letters in the colour given and not the one on the window.</summary>
+    /// <param name="ink">The colour to count, or nothing for the letters' own.</param>
+    public string WhatAPageWouldBeWrittenFrom(string? ink)
+    {
+        DiscProject project = _asAProject();
+        MenuLook look = (project.Options.Look ?? MenuLook.Plain) with { Ink = ink };
+
+        return DiscWright.Core.WhatAPageIsWrittenFrom.Of(
+            project with { Options = project.Options with { Look = look.OrNothingWhenPlain() } },
+            _medium().Key);
+    }
+
     /// <summary>The page a menu is arranged in, beside the menu. MenuWriter says the same, a layer below.</summary>
     public const string WhatArrangesIsCalled = "arrange.hta";
 

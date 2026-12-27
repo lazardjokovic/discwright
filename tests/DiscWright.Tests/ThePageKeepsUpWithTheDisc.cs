@@ -119,7 +119,7 @@ public sealed class ThePageKeepsUpWithTheDisc
         // As a page is opened, what it starts by saying is noted.
         Assert.Contains("following.Opened = says.Opened;", answering, StringComparison.Ordinal);
 
-        Assert.Contains("following.WrittenFrom = screen.Preview.WhatAPageWouldBeWrittenFrom;", answering, StringComparison.Ordinal);
+        Assert.Contains("following.WrittenFrom = says.WhatItIsWrittenFrom;", answering, StringComparison.Ordinal);
 
         // Never from inside the look that found the ask.
         Assert.Contains("following.Asked = what => window.Dispatcher.BeginInvoke(() =>", answering, StringComparison.Ordinal);

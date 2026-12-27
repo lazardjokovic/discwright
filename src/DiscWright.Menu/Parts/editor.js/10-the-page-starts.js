@@ -303,9 +303,9 @@ function startArranging() {
     edGoWhereThePageWas();
 }
 
-// A design with the two things beside it that are DiscWright's window's, as
-// the page was opened with them: the heading, and how the background is
-// framed. Said from the first save on, so that one changed here and then
+// A design with the three things beside it that are DiscWright's window's, as
+// the page was opened with them: the heading, the colour chosen for the
+// letters, and how the background is framed. Said from the first save on, so that one changed here and then
 // undone, or started again, goes back in the window as well. Left out, a
 // framing taken back said nothing, and the disc kept the one taken back.
 // See edRename, and WhatThePageSays in the app.
@@ -313,6 +313,10 @@ function edWithWhatIsTheWindows(design) {
     var whole = DISC.backgroundWhole;
 
     design.menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
+
+    if (DISC.ink) {
+        design.menuInk = String(DISC.ink);
+    }
 
     if (whole) {
         design.backgroundKept = aFraming(whole.across, whole.down, whole.zoom);

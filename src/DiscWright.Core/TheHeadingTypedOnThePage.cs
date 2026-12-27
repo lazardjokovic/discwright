@@ -21,7 +21,10 @@ public static class TheHeadingTypedOnThePage
     public const string FieldName = "menuHeading";
 
     /// <summary>The heading as the page has it, empty for the disc's own name, or nothing when it says nothing.</summary>
-    public static string? In(string? saved)
+    public static string? In(string? saved) => TheWords(saved, FieldName);
+
+    /// <summary>Words the page saved beside the design under a name, or nothing when it says none.</summary>
+    internal static string? TheWords(string? saved, string field)
     {
         if (string.IsNullOrWhiteSpace(saved))
         {
@@ -33,7 +36,7 @@ public static class TheHeadingTypedOnThePage
             using JsonDocument document = JsonDocument.Parse(saved);
 
             return document.RootElement.ValueKind == JsonValueKind.Object
-                && document.RootElement.TryGetProperty(FieldName, out JsonElement typed)
+                && document.RootElement.TryGetProperty(field, out JsonElement typed)
                 && typed.ValueKind == JsonValueKind.String
                     ? typed.GetString()
                     : null;

@@ -83,8 +83,11 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
 
         _file = file;
         _lastTaken = default;
-        _writtenFrom = WrittenFrom?.Invoke();
+
+        // Told first: what the page was written from counts the letters'
+        // colour as the page was opened with it.
         Opened?.Invoke();
+        _writtenFrom = WrittenFrom?.Invoke();
 
         try
         {

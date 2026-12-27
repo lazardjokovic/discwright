@@ -5,14 +5,14 @@ namespace DiscWright.ViewModels;
 /// <summary>
 /// What takes each save of the page a menu is arranged in: the design to the
 /// menu's look, how the background was framed to the artwork, which keeps
-/// the one framing both windows show, and the heading typed there to the box
-/// it is typed in here.
+/// the one framing both windows show, the heading typed there to the box it is
+/// typed in here, and letters put back to their own colours to the look.
 /// </summary>
 /// <remarks>
 /// <para>
 /// The page says its heading and its framing in every save, starting from
 /// what this window had when it was opened. Most saves are of something
-/// else, so either is taken only when the page changed it since it last said
+/// else, so each is taken only when the page changed it since it last said
 /// one. Taken whenever it differed from what is here, a heading typed or a
 /// background zoomed in this window while the page is open was put back by
 /// the page's next save of a button moved.
@@ -34,6 +34,12 @@ public sealed class WhatThePageSays
 
     private KeptPart _framed = KeptPart.TheMiddle;
 
+    // The colour of the letters as the page was opened with it, and as it
+    // says it now: nothing is the letters' own.
+    private string? _inkItOpenedWith;
+
+    private string? _ink;
+
     /// <summary>What takes the saves of a page opened about now.</summary>
     public WhatThePageSays(MakeADisc screen)
     {
@@ -46,7 +52,22 @@ public sealed class WhatThePageSays
     {
         _heading = MenuLook.TidiedHeading(_screen.Look.MenuHeading);
         _framed = _screen.Artwork.TheFraming().Tidied();
+        _inkItOpenedWith = _screen.Look.MenuInk;
+        _ink = _inkItOpenedWith;
     }
+
+    /// <summary>
+    /// What the page would be written from if it were written now, to tell
+    /// whether it has fallen behind the window.
+    /// </summary>
+    /// <remarks>
+    /// A colour the page itself put back is counted as the one it was opened
+    /// with, or Start again would make the page say the disc had moved on.
+    /// Any other colour was chosen in the window, which the page cannot show.
+    /// </remarks>
+    public string WhatItIsWrittenFrom() =>
+        _screen.Preview.WhatAPageWouldBeWrittenFrom(
+            _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk);
 
     /// <summary>Takes one save of the page.</summary>
     public void Take(string saved)
@@ -66,6 +87,19 @@ public sealed class WhatThePageSays
             if (_heading != MenuLook.TidiedHeading(_screen.Look.MenuHeading))
             {
                 _screen.Look.MenuHeading = typed;
+            }
+        }
+
+        if (TheInkSaidOnThePage.In(saved) is string said && SolidColour.Tidied(said) != _ink)
+        {
+            // Started again, or that undone. A colour chosen in the window
+            // since is somebody's own, and is left as it is.
+            bool isStillThePages = _screen.Look.MenuInk == _ink;
+            _ink = SolidColour.Tidied(said);
+
+            if (isStillThePages)
+            {
+                _screen.Look.MenuInkText = said;
             }
         }
     }

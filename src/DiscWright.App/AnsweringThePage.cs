@@ -44,7 +44,7 @@ internal static class AnsweringThePage
     {
         WhatIsBeingArranged following = new(says.Take, new PicturesThePageAsksFor(new WindowsImages(), APartInAZip.Unpacked));
 
-        following.WrittenFrom = screen.Preview.WhatAPageWouldBeWrittenFrom;
+        following.WrittenFrom = says.WhatItIsWrittenFrom;
         following.Opened = says.Opened;
 
         // Not from inside the look that found the ask: opening a window

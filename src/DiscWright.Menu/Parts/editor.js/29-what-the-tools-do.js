@@ -247,8 +247,20 @@ function edShow(which) {
 
 // Not asked first: Undo brings the arrangement back, and a box to press
 // through is one more thing between somebody and what they asked for.
+//
+// The dark panel comes back with it, so letters chosen for a pale one go back
+// to their own colours: they could not be read on it. Letters that can stay
+// as they are, and a menu with no colour chosen says nothing of one.
 function edStartAgain() {
-    edDo(function () { DISC.design = edWithWhatIsTheWindows({ pictures: [] }); });
+    edDo(function (design) {
+        var ink = design.menuInk;
+
+        DISC.design = edWithWhatIsTheWindows({ pictures: [] });
+
+        if (typeof ink === "string") {
+            DISC.design.menuInk = areLostOnThePanel(ink) ? "" : ink;
+        }
+    });
     edChoose("");
 }
 

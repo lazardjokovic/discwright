@@ -1027,6 +1027,40 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " edChoose('windowButtons'); drag(638, 40, 538, 90, { alt: true }); return shown(theDesign().windowButtons);"));
     }
 
+    [Theory]
+    // Letters lost on the menu's own dark panel, and ones that are not.
+    [InlineData("#2A3138", "")]
+    [InlineData("#3B2A1A", "")]
+    [InlineData("#000000", "")]
+    [InlineData("#7F1D1D", "")]
+    [InlineData("#E8C66A", "#E8C66A")]
+    [InlineData("#7CFF9B", "#7CFF9B")]
+    [InlineData("#FFFFFF", "#FFFFFF")]
+    public void Start_again_puts_back_letters_lost_on_the_dark_panel_in_one_step(string chosen, string after)
+    {
+        const string Then = " function told() { return shown(whatAFileSays(theDesignWritten(theDesign())).menuInk) + (theDesign().panel ? ' pale' : ' dark') + (theRulesOfLettersPutBack(theDesign()) ? ' put back' : ''); }"
+            + " var out = []; edWithWhatIsTheWindows(theDesign()); out.push(told());"
+            + " edStartAgain(); out.push(told()); edUndo(); out.push(told()); edRedo(); out.push(told()); edStartAgain(); out.push(told()); return out.join(' | ');";
+
+        string started = after + " dark" + (after.Length == 0 ? " put back" : string.Empty);
+
+        Assert.Equal(
+            string.Join(" | ", chosen + " pale", started, chosen + " pale", started, started),
+            AskOfAMenuStoodInFor("chooser", 28, "{ panel: { left: 10, top: 10, width: 240, height: 370, colour: '#F0E6D2', opacity: 90 } }", "DISC.ink = '" + chosen + "';" + Then));
+    }
+
+    [Fact]
+    public void A_menu_with_no_colour_chosen_for_its_letters_says_nothing_of_one()
+    {
+        Assert.Equal(
+            "undefined undefined []",
+            AskOfAMenuStoodInFor("chooser", 28, "{ headingSize: 30 }",
+                "edWithWhatIsTheWindows(theDesign()); var was = typeof theDesign().menuInk; edStartAgain(); return was + ' ' + typeof theDesign().menuInk + ' [' + theRulesOfLettersPutBack(theDesign()) + ']';"));
+
+        // What is not a colour never reaches the page's style.
+        Assert.Equal("[]", AskOfAMenuStoodInFor("chooser", 28, "{ menuInk: 'red; } body {' }", "return '[' + theDesignOf(DISC, true).menuInk + ']';"));
+    }
+
     [Fact]
     public void A_heading_and_a_framing_taken_back_are_said_as_the_page_was_opened_with_them()
     {
@@ -1046,7 +1080,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edWithWhatIsTheWindows(theDesign());\n", editor, StringComparison.Ordinal);
 
         // A template put on leaves both as they are.
-        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
     }
 
     [Theory]

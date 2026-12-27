@@ -17,6 +17,9 @@
 /// Left out is what the page itself sets as somebody arranges, or every
 /// change made on the page would look like one made behind its back: the
 /// design, the heading typed on it, and which part of the background is kept.
+/// The colour of the letters is in it, because the page only ever puts it
+/// back: whoever follows a page says which colour to count, see
+/// WhatThePageSays.
 /// </para>
 /// </remarks>
 public static class WhatAPageIsWrittenFrom

@@ -283,6 +283,13 @@ public static class MenuWriter
         if (facts.Arranging && !facts.OnlyOneAtATime)
         {
             data.Append("    arranging: true,\n");
+
+            // The colour chosen for the letters, so that Start again can put
+            // back letters that would be lost on the menu's own dark panel.
+            if (SolidColour.Tidied(facts.Look?.Ink) is string ink)
+            {
+                data.Append("    ink: ").Append(JScript.Literal(ink)).Append(",\n");
+            }
         }
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(

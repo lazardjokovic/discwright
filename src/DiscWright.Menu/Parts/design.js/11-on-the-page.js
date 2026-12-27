@@ -211,7 +211,10 @@ function wearTheDesign() {
 
     try {
         if (rules.styleSheet) {
-            rules.styleSheet.cssText = theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+            // The letters first and alone, because a lit button's ring is
+            // read off the heading as it is then drawn.
+            rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN);
+            rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
                 + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
                 + theRulesTheInstallBarWears(DESIGN);
