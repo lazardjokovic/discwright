@@ -718,9 +718,9 @@ public class TheMainWindowWithoutAWindow
     {
         // Read off disk, like the other guards over the code behind. The
         // decision about what counts as a set was in the window and wrong.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
 
-        Assert.Contains("IReadOnlyList<string> set = _screen.Burning.TheSetToBurn;", code, StringComparison.Ordinal);
+        Assert.Contains("IReadOnlyList<string> set = Screen.Burning.TheSetToBurn;", code, StringComparison.Ordinal);
         Assert.DoesNotContain("Discs.Count: > 1", code, StringComparison.Ordinal);
     }
 
@@ -1487,7 +1487,7 @@ public class TheMainWindowWithoutAWindow
         // shows it as a line that stays. Nothing in this project can reference
         // the code behind, so the handler is read off disk, like the markup
         // guards, and must put up no box of its own about it.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
 
         int from = code.IndexOf("async void BurnIt(", StringComparison.Ordinal);
         Assert.True(from >= 0, "The window no longer has a Burn handler.");
@@ -5866,7 +5866,7 @@ public class TheMainWindowWithoutAWindow
         // the code behind, so cutting that wire left the whole suite green
         // and a word on the window that did nothing when pressed. Read off
         // disk, like the markup guards.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
 
         int from = code.IndexOf("void TakeTheWayOut", StringComparison.Ordinal);
         Assert.True(from >= 0, "The window no longer does anything about a refusal.");
@@ -5875,19 +5875,27 @@ public class TheMainWindowWithoutAWindow
         handler = handler[..handler.IndexOf(Environment.NewLine + "    }", StringComparison.Ordinal)];
 
         Assert.Contains("RemedyKind.PickFolder", handler, StringComparison.Ordinal);
-        Assert.Contains("ChooseWhereItGoes(", handler, StringComparison.Ordinal);
+        Assert.Contains("WantsAFolder?.Invoke(", handler, StringComparison.Ordinal);
 
         // The two that were computed and never carried out: a name to put
         // the cursor in, and a larger disc to aim at.
         Assert.Contains("RemedyKind.FocusField", handler, StringComparison.Ordinal);
-        Assert.Contains("PutTheCursorOnTheName(", handler, StringComparison.Ordinal);
+        Assert.Contains("WantsAName?.Invoke(", handler, StringComparison.Ordinal);
         Assert.Contains("RemedyKind.ChangeMedium", handler, StringComparison.Ordinal);
-        Assert.Contains("_screen.UseTheLargerDisc(", handler, StringComparison.Ordinal);
+        Assert.Contains("Screen.UseTheLargerDisc(", handler, StringComparison.Ordinal);
 
         // And the worry's, which is about the name too.
         int worry = code.IndexOf("void TakeTheWorrysWayOut", StringComparison.Ordinal);
         Assert.True(worry >= 0, "The window no longer does anything about a worry.");
-        Assert.Contains("PutTheCursorOnTheName(", code[worry..], StringComparison.Ordinal);
+        Assert.Contains("WantsAName?.Invoke(", code[worry..], StringComparison.Ordinal);
+
+        // The folder and the name are boxes of the window's own, so the foot
+        // asks for them, and the window has to be listening.
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+
+        Assert.Contains("TheFoot.WantsAFolder += (_, _) => ChooseWhereItGoes(", window, StringComparison.Ordinal);
+        Assert.Contains("TheFoot.WantsAName += (_, _) => PutTheCursorOnTheName(", window, StringComparison.Ordinal);
+        Assert.Contains("TheFoot.Tray = tray;", window, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -6004,10 +6012,13 @@ public class TheMainWindowWithoutAWindow
         //
         // Read off disk, like the markup guards, because nothing in this
         // project can reference the window's code behind.
-        string code = System.IO.File.ReadAllText(
-            Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        foreach (string file in new[] { "MainWindow.xaml.cs", "TheFoot.xaml.cs" })
+        {
+            string code = System.IO.File.ReadAllText(Repository.File("src", "DiscWright.App", file));
 
-        Assert.DoesNotContain("MessageBox.Show(this, wrong.Message", code, StringComparison.Ordinal);
+            Assert.DoesNotContain("MessageBox.Show(this, wrong.Message", code, StringComparison.Ordinal);
+            Assert.DoesNotContain("MessageBox.Show(TheWindow, wrong.Message", code, StringComparison.Ordinal);
+        }
     }
 
     [Fact]

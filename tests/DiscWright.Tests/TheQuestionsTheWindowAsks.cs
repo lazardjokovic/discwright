@@ -152,22 +152,32 @@ public class TheQuestionsTheWindowAsks
     {
         // So whatever a question has to say about how it is asked, every
         // question says it, and the dialog hears it in one place.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
-
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(code, @"WorthAsking\.Ask\("));
-        Assert.Contains("private bool Ask(AQuestion question) =>", code, StringComparison.Ordinal);
-
-        foreach (string asked in new[]
+        // The foot of the window is a panel of its own, with an Ask of its own
+        // that is the same one line.
+        Dictionary<string, string[]> asked = new(StringComparer.Ordinal)
         {
-            "Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())",
-            "Ask(WhatTheWindowAsks.ToStartANewDisc())",
-            "Ask(WhatTheWindowAsks.ToErase(only.Holding, only.Drive))",
-            "Ask(WhatTheWindowAsks.ToPushTheTrayShut(drive.Drive))",
-            "Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name))",
-            "Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose, noGames))"
-        })
+            ["MainWindow.xaml.cs"] =
+            [
+                "Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())",
+                "Ask(WhatTheWindowAsks.ToStartANewDisc())",
+                "Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name))",
+                "Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose, noGames))"
+            ],
+            ["TheFoot.xaml.cs"] =
+            [
+                "Ask(WhatTheWindowAsks.ToErase(only.Holding, only.Drive))",
+                "Ask(WhatTheWindowAsks.ToPushTheTrayShut(drive.Drive))"
+            ]
+        };
+
+        foreach ((string file, string[] questions) in asked)
         {
-            Assert.Contains(asked, code, StringComparison.Ordinal);
+            string code = File.ReadAllText(Repository.File("src", "DiscWright.App", file));
+
+            Assert.Single(System.Text.RegularExpressions.Regex.Matches(code, @"WorthAsking\.Ask\("));
+            Assert.Contains("private bool Ask(AQuestion question) =>", code, StringComparison.Ordinal);
+
+            Assert.All(questions, question => Assert.Contains(question, code, StringComparison.Ordinal));
         }
     }
 }

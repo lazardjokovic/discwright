@@ -231,14 +231,14 @@ public class AskingBeforeBuildingOver
         // The dialog itself is the window's and no test can press it. This
         // reads the handler: the question comes before MakeIt, and a no
         // returns before it.
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         string handler = window[window.IndexOf("private async void MakeTheDisc(", StringComparison.Ordinal)..];
         handler = handler[..handler.IndexOf("private async void BurnIt(", StringComparison.Ordinal)];
 
         int asks = handler.IndexOf(
-            "if (_screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))",
+            "if (Screen.Building.WhatBuildingHereReplaces() is AQuestion replacing && !Ask(replacing))",
             StringComparison.Ordinal);
-        int builds = handler.IndexOf("await _screen.Building.MakeIt();", StringComparison.Ordinal);
+        int builds = handler.IndexOf("await Screen.Building.MakeIt();", StringComparison.Ordinal);
 
         Assert.True(asks >= 0, "The handler does not ask.");
         Assert.True(builds > asks, "The handler builds before it asks.");

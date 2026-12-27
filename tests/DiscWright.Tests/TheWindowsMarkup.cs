@@ -536,7 +536,7 @@ public class TheWindowsMarkup
         // And the window asks it that way. The markup leaving it open is only
         // half the guard: something still has to say so for the one question
         // whose answer cannot be taken back.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         int asking = code.IndexOf("Which disc should be erased?", StringComparison.Ordinal);
 
         Assert.True(asking > 0, "the erase question has moved");
@@ -582,6 +582,7 @@ public class TheWindowsMarkup
     [InlineData("MainWindow.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
+    [InlineData("TheFoot.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]
@@ -846,7 +847,7 @@ public class TheWindowsMarkup
             // In the window, or in a control it places, as the line about
             // what did not come back has been since 13 December 2026.
             XElement line = Assert.Single(
-                Window().Descendants(Xaml + "TextBlock").Concat(Markup("NotWhereItWasLeft.xaml").Descendants(Xaml + "TextBlock")),
+                Window().Descendants(Xaml + "TextBlock"),
                 each => IdOf(each) == which);
 
             // No visibility of its own: the panel's is the only one, so a
@@ -1797,7 +1798,46 @@ public class TheWindowsMarkup
 
     // ------------------------------------------------------------------ helpers
 
-    private static XElement Window() => Markup("MainWindow.xaml");
+    /// <summary>
+    /// The main window with every panel it places filled in where it is placed,
+    /// so a test finds a control wherever it is kept.
+    /// </summary>
+    private static XElement Window()
+    {
+        XElement window = Markup("MainWindow.xaml");
+        FillInThePanelsOf(window);
+
+        return window;
+    }
+
+    private static void FillInThePanelsOf(XElement markup)
+    {
+        XNamespace ours = "clr-namespace:DiscWright.App";
+
+        foreach (XElement placed in markup.Descendants().Where(each => each.Name.Namespace == ours).ToArray())
+        {
+            // A control of ours that is code alone has no file to fill in.
+            if (!File.Exists(Path.Combine(Repository.File("src", "DiscWright.App"), placed.Name.LocalName + ".xaml")))
+            {
+                continue;
+            }
+
+            XElement panel = Markup(placed.Name.LocalName + ".xaml");
+            FillInThePanelsOf(panel);
+            placed.Add(panel);
+        }
+    }
+
+    [Fact]
+    public void A_panel_is_read_where_the_window_places_it()
+    {
+        // The guard on the guards. A panel moved out of the window's file and
+        // not followed would leave every test above looking at less.
+        XElement foot = Assert.Single(Window().Descendants(), each => IdOf(each) == "MakeTheDisc");
+        Assert.Contains(foot.Ancestors(), each => each.Name.LocalName == "TheFoot");
+        Assert.DoesNotContain(Markup("MainWindow.xaml").Descendants(), each => IdOf(each) == "MakeTheDisc");
+    }
+
 
     private static XElement Markup(string window) =>
         XDocument.Load(Repository.File("src", "DiscWright.App", window)).Root!;

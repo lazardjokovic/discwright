@@ -358,11 +358,11 @@ public sealed class KeepingOnlyTheImage : IDisposable
     [Fact]
     public void The_window_says_what_the_screen_words_and_opens_the_folder_the_screen_names()
     {
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheFoot.xaml.cs"));
         string say = window[window.IndexOf("private void Say(BuiltDiscs made)", StringComparison.Ordinal)..];
         say = say[..say.IndexOf("private static string Quoted(", StringComparison.Ordinal)];
 
-        Assert.Contains("_screen.Building.WhatToSayOfWhatWasMade() is not (string words, string folder)", say, StringComparison.Ordinal);
+        Assert.Contains("Screen.Building.WhatToSayOfWhatWasMade() is not (string words, string folder)", say, StringComparison.Ordinal);
         Assert.DoesNotContain("made.Discs[0].Folder", say, StringComparison.Ordinal);
     }
 
