@@ -170,7 +170,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
                 ZipArchiveEntry entry = named[Path.GetFileName(path)];
                 string unpacked = path + ".unpacked";
 
-                if (!Unpack(entry, unpacked))
+                if (!APartInAZip.TakeOut(entry, unpacked))
                 {
                     return Refused(into, new Refusal("Part of that look is not what it says", entry.Name + " is bigger inside than it says it is."));
                 }
@@ -194,7 +194,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
         }
         catch
         {
-            TakeAway(into);
+            APartInAZip.TakeAway(into);
             throw;
         }
 
@@ -208,31 +208,6 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
             .Where(path => path is not null)
             .Select(path => path!)
             .Distinct(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>One file out of the zip, and false when it holds more than it says.</summary>
-    private static bool Unpack(ZipArchiveEntry entry, string to)
-    {
-        using Stream from = entry.Open();
-        using FileStream writing = new(to, FileMode.CreateNew, FileAccess.Write);
-
-        byte[] buffer = new byte[81920];
-        long left = entry.Length;
-        int read;
-
-        while ((read = from.Read(buffer, 0, buffer.Length)) > 0)
-        {
-            left -= read;
-
-            if (left < 0)
-            {
-                return false;
-            }
-
-            writing.Write(buffer, 0, read);
-        }
-
-        return true;
-    }
 
     private static bool IsAFont(string name) =>
         name.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".otf", StringComparison.OrdinalIgnoreCase);
@@ -257,26 +232,9 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
 
     private static Outcome<AKeptLook> Refused(string into, Refusal why)
     {
-        TakeAway(into);
+        APartInAZip.TakeAway(into);
 
         return why;
-    }
-
-    private static void TakeAway(string into)
-    {
-        try
-        {
-            if (Directory.Exists(into))
-            {
-                Directory.Delete(into, recursive: true);
-            }
-        }
-        catch (IOException)
-        {
-        }
-        catch (UnauthorizedAccessException)
-        {
-        }
     }
 
     private static Refusal NotALook() =>

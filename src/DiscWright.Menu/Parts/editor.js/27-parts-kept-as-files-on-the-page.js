@@ -52,7 +52,7 @@ function edAskForAPartsFile() {
         document.body.appendChild(holder);
     }
 
-    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\".json\" />";
+    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\".json,.zip\" />";
     input = el("edAskBox");
     input.click();
 
@@ -91,16 +91,26 @@ function edRead(path) {
 // A part or a whole template taken from a file into this menu. One change,
 // which Undo takes back like any other.
 function edUseAFile() {
-    var file = edAskForAPartsFile(), got, files, at;
+    var file = edAskForAPartsFile();
 
     if (!file) {
         return;
     }
 
-    if (!/\.json$/i.test(file)) {
-        edTell("That is not a part of a menu. A part's file ends in .json.", true);
-        return;
+    if (/\.zip$/i.test(file)) {
+        edTakeOutOfAZip(file, function (inside) { edUseThePartIn(inside, theNameAlone(file)); });
+    } else if (/\.dwlook$/i.test(file)) {
+        edTell("That is a whole look, with its background and font. Use it from Artwork, music and extras, or drop it on DiscWright's list of games.", true);
+    } else if (/\.json$/i.test(file)) {
+        edUseThePartIn(file, theNameAlone(theFolderOf(file)));
+    } else {
+        edTell("That is not a part of a menu. A part's file ends in .json or .zip.", true);
     }
+}
+
+// The same once its own file is known. from is what it is said to be from.
+function edUseThePartIn(file, from) {
+    var got, files, at;
 
     try {
         got = aDesignWithAPart(theDesign(), whatAFileSays(edRead(file)), theFolderOf(file));
@@ -144,7 +154,7 @@ function edUseAFile() {
         got.design.backgroundKept = design.backgroundKept;
         DISC.design = got.design;
     });
-    arranging.told = (got.kind === "template" ? "The whole menu is from " : "Took the " + got.kind.replace("-", " ") + " from ") + theNameAlone(theFolderOf(file)) + ". Undo puts it back as it was.";
+    arranging.told = (got.kind === "template" ? "The whole menu is from " : "Took the " + got.kind.replace("-", " ") + " from ") + from + ". Undo puts it back as it was.";
     arranging.toldBad = false;
     edChoose(edPartOfKind(got.kind));
 }

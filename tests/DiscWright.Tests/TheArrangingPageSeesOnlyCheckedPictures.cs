@@ -265,7 +265,7 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "AnsweringThePage.cs"));
 
         Assert.Contains(
-            "new(says.Take, new PicturesThePageAsksFor(new WindowsImages()));",
+            "new(says.Take, new PicturesThePageAsksFor(new WindowsImages(), APartInAZip.Unpacked));",
             window,
             StringComparison.Ordinal);
     }
@@ -926,6 +926,71 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
 
         Assert.Equal(["1.png"], TheAnswers());
+    }
+
+    // ------------------------------------------------------ a part in a ZIP
+
+    private const string AZipChosen =
+        "var later = []; window.setTimeout = function (then) { later.push(then); return 1; };\n"
+            + "function due() { var now = later, at; later = []; for (at = 0; at < now.length; at++) { now[at](); } }\n"
+            + "var used = []; edUseThePartIn = function (file, from) { used.push(file + ' from ' + from); };\n"
+            + "var files = new ActiveXObject('Scripting.FileSystemObject');\n";
+
+    [Fact]
+    public void A_zip_chosen_is_asked_about_and_the_part_the_app_took_out_of_it_is_used()
+    {
+        string part = Path.Combine(_folder, "Čarobnjak é", "border.json");
+        string zip = Path.Combine(_folder, "discwright-border-7.ZIP");
+        File.WriteAllText(zip, "a zip");
+
+        // The page's own half and the app's, each run for real: the page
+        // asks, the app answers, and the page looks again.
+        string asked = Ask(
+            AZipChosen + "edAskForAPartsFile = function () { return " + Js(zip) + "; };\n" + "edUseAFile(); due();\n",
+            "used.length + ' | ' + told.join('/') + ' | ' + later.length");
+
+        Assert.Equal("0 | Opening discwright-border-7.ZIP... | 1", asked);
+
+        new PicturesThePageAsksFor(new WindowsImages(), _ => part).Answer(_page);
+        Assert.Equal(["1.part"], TheAnswers());
+
+        string said = Ask(
+            AZipChosen + "edAskForAPartsFile = function () { return " + Js(zip) + "; };\n" + "edUseAFile(); due();\n",
+            "used.join('/') === " + Js(part + " from discwright-border-7.ZIP") + " ? 'used, and ' + later.length + ' looks to come' : used.join('/')");
+
+        Assert.Equal("used, and 0 looks to come", said);
+    }
+
+    [Fact]
+    public void A_zip_refused_says_why_and_one_never_answered_is_given_up()
+    {
+        string said = Ask(
+            AZipChosen
+                + "edAskForAPartsFile = function () { return 'C:\\\\a.zip'; };\n"
+                + "edUseAFile(); files.CreateFolder(edCheckingFolder('checked'));\n"
+                + "var no = files.CreateTextFile(edCheckingFolder('checked') + '/1.no', true, false); no.Write('That ZIP would not open. It is damaged.'); no.Close();\n"
+                + "due(); var first = later.length;\n"
+                + "A_ZIP_WAITS = -1; edUseAFile(); due();\n",
+            "told.join(' | ') + ' | ' + used.length + ' ' + first + ' ' + later.length");
+
+        Assert.Equal(
+            "Opening a.zip... | That ZIP would not open. It is damaged. | Opening a.zip... | "
+                + "DiscWright did not open that ZIP. Arrange the menu from DiscWright's window, or unpack it first and choose the .json file in it. | 0 0 0",
+            said);
+    }
+
+    [Theory]
+    [InlineData(@"C:\parts\DiscWright border 1\border.json", @"C:\parts\DiscWright border 1\border.json from DiscWright border 1", "")]
+    [InlineData(@"C:\a\Stone.dwlook", "", "That is a whole look, with its background and font. Use it from Artwork, music and extras, or drop it on DiscWright's list of games.")]
+    [InlineData(@"C:\a\notes.txt", "", "That is not a part of a menu. A part's file ends in .json or .zip.")]
+    [InlineData("", "", "")]
+    public void Anything_else_chosen_is_used_as_it_is_or_said_to_be_what_it_is(string file, string isUsed, string says)
+    {
+        string said = Ask(
+            AZipChosen + "edAskForAPartsFile = function () { return " + Js(file) + "; }; edUseAFile();\n",
+            "used.join('/') + '|' + told.join('/')");
+
+        Assert.Equal(isUsed + "|" + says, said);
     }
 
     [Fact]

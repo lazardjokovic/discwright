@@ -31,13 +31,18 @@ namespace DiscWright.Platform;
 /// is open, so there is no second thing to start and stop.
 /// </para>
 /// </remarks>
-public sealed class PicturesThePageAsksFor(IImages pictures)
+/// <param name="pictures">What reads a picture and writes it again.</param>
+/// <param name="takeOut">Takes a part of a menu out of a ZIP and says where its file is, or nothing where no ZIP is ever asked about.</param>
+public sealed class PicturesThePageAsksFor(IImages pictures, Func<string, Outcome<string>>? takeOut = null)
 {
     /// <summary>Where the page puts what it asks: one file per picture, named by a number, holding its path.</summary>
     public const string AskedFolder = "asked";
 
     /// <summary>Where the answers go: the copy, named by the same number, or that number with <c>.no</c>.</summary>
     public const string CheckedFolder = "checked";
+
+    /// <summary>What an answer about a ZIP ends in: a small file that says where the part's own file is now.</summary>
+    public const string APartIsHere = ".part";
 
     /// <summary>The kinds of picture a menu's design can wear, as the page's own rule has them.</summary>
     private static readonly string[] Pictures = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"];
@@ -119,11 +124,44 @@ public sealed class PicturesThePageAsksFor(IImages pictures)
     {
         try
         {
+            if (takeOut is not null && Path.IsPathFullyQualified(wanted) && Path.GetExtension(wanted).Equals(APartInAZip.Ending, StringComparison.OrdinalIgnoreCase))
+            {
+                return WhereThePartIs(takeOut, wanted, Path.Combine(answers, number));
+            }
+
             return TheCopyOf(wanted, answers, number) is null ? WhyNot(wanted) : null;
         }
         catch (Exception damaged) when (damaged is not (IOException or UnauthorizedAccessException))
         {
             return NotAPicture;
+        }
+    }
+
+    /// <summary>A ZIP taken out and where its part is written down, or why it was not.</summary>
+    /// <remarks>
+    /// In Unicode, so a folder with letters outside the machine's codepage
+    /// reaches the page as it is, and under another name first, as a copy is.
+    /// </remarks>
+    private static string? WhereThePartIs(Func<string, Outcome<string>> takeOut, string zip, string answer)
+    {
+        if (!File.Exists(zip))
+        {
+            return "That ZIP is not where it was chosen from";
+        }
+
+        switch (takeOut(zip))
+        {
+            case Outcome<string>.Ok taken:
+                File.WriteAllText(answer + ".writing", taken.Value, System.Text.Encoding.Unicode);
+                File.Move(answer + ".writing", answer + APartIsHere, overwrite: true);
+
+                return null;
+
+            case Outcome<string>.No no:
+                return no.Refusal.Headline + ". " + no.Refusal.Because;
+
+            default:
+                return NotAPicture;
         }
     }
 

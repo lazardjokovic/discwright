@@ -103,7 +103,7 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 
 ![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
 
-Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels.
+Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels. **Use a part or a template...** takes one as a ZIP too, with nothing to unpack first.
 
 **Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games. The heading, the music and the sounds stay that disc's own.
 

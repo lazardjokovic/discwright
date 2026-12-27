@@ -42,7 +42,7 @@ internal static class AnsweringThePage
         Action artwork,
         Action again)
     {
-        WhatIsBeingArranged following = new(says.Take, new PicturesThePageAsksFor(new WindowsImages()));
+        WhatIsBeingArranged following = new(says.Take, new PicturesThePageAsksFor(new WindowsImages(), APartInAZip.Unpacked));
 
         following.WrittenFrom = screen.Preview.WhatAPageWouldBeWrittenFrom;
         following.Opened = says.Opened;
