@@ -156,6 +156,9 @@
 # Which screens a picture is on, one game's among them, and going to a screen it is on.
 27i-where-a-picture-is-shown.js
 
+# A part that came as a ZIP: DiscWright asked to take it out, and its answer.
+27j-a-part-that-came-zipped.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 
