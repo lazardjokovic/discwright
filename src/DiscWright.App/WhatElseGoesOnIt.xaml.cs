@@ -56,6 +56,25 @@ public partial class WhatElseGoesOnIt : Window
         OnThisScreen.NoTallerThanTheScreen(this);
     }
 
+    /// <summary>
+    /// Opened on a look that was dropped on the main window: put on, and what
+    /// became of it said here, above everything it changed. It asks first when
+    /// the menu has a look somebody chose.
+    /// </summary>
+    internal static void WearingTheLookFrom(string file, Window window, MakeADisc screen)
+    {
+        WhatElseGoesOnIt shown = new(screen) { Owner = window };
+
+        if (shown._keeping.WouldReplaceSomething
+            && !WorthAsking.Ask(window, WhatTheWindowAsks.ToWearAnotherLook(System.IO.Path.GetFileName(file))))
+        {
+            return;
+        }
+
+        shown._keeping.Use(file);
+        shown.ShowDialog();
+    }
+
     private void ChooseTheDiscIcon(object sender, RoutedEventArgs e) =>
         TakeAPicture("The icon the disc wears", path => _screen.Artwork.DiscIcon = path);
 

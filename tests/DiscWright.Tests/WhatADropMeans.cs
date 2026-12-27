@@ -9,6 +9,65 @@ namespace DiscWright.Tests;
 /// </summary>
 public class WhatADropMeans
 {
+    // A look dropped on the list used to put the whole folder it lay in on
+    // the disc, which is most often somebody's Downloads.
+    [Theory]
+    [InlineData(@"C:\Downloads\Stone.dwlook")]
+    [InlineData(@"C:\Downloads\STONE.DWLOOK")]
+    public void A_look_is_taken_apart_and_never_means_the_folder_it_is_in(string look)
+    {
+        (string? found, IReadOnlyList<string> rest) = WhatWasDropped.ALookApart(
+            [@"C:\b\setup_b.exe", look, @"C:\a"], path => path == @"C:\a");
+
+        Assert.Equal(look, found);
+        Assert.Equal([@"C:\b\setup_b.exe", @"C:\a"], rest);
+    }
+
+    [Fact]
+    public void Of_two_looks_the_first_is_the_one_and_neither_is_a_game()
+    {
+        (string? found, IReadOnlyList<string> rest) = WhatWasDropped.ALookApart([@"C:\one.dwlook", @"C:\two.dwlook"], _ => false);
+
+        Assert.Equal(@"C:\one.dwlook", found);
+        Assert.Empty(rest);
+    }
+
+    [Fact]
+    public void A_folder_called_like_a_look_is_a_folder_and_other_files_are_left_as_they_were()
+    {
+        (string? found, IReadOnlyList<string> rest) = WhatWasDropped.ALookApart(
+            [@"C:\Old.dwlook", @"C:\notes.txt", @"C:\look.zip"], path => path == @"C:\Old.dwlook");
+
+        Assert.Null(found);
+        Assert.Equal([@"C:\Old.dwlook", @"C:\notes.txt", @"C:\look.zip"], rest);
+    }
+
+    [Fact]
+    public void What_is_handed_to_the_one_that_is_open_is_folders_and_looks_that_are_there() =>
+        Assert.Equal(
+            [@"C:\a", @"C:\Stone.dwlook"],
+            WhatWasDropped.WorthHandingOver(
+                [@"C:\a", "/quiet", @"C:\Stone.dwlook", @"C:\gone.dwlook", @"C:\notes.txt"],
+                path => path == @"C:\a",
+                path => path is @"C:\Stone.dwlook" or @"C:\notes.txt"));
+
+    // The window cannot be opened here, so how it is joined is read.
+    [Fact]
+    public void Both_ways_in_hand_a_look_over_and_it_is_put_on_after_the_drop()
+    {
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string handed = File.ReadAllText(Repository.File("src", "DiscWright.App", "ALookHandedOver.cs"));
+
+        Assert.Contains("ALookHandedOver.TakeApart(this, _screen, dropped,", window, StringComparison.Ordinal);
+        Assert.Contains("ALookHandedOver.TakeApart(this, _screen, arguments,", window, StringComparison.Ordinal);
+        Assert.Contains("window.Dispatcher.BeginInvoke(() => WhatElseGoesOnIt.WearingTheLookFrom(look, window, screen));", handed, StringComparison.Ordinal);
+
+        // And never over a look somebody made without asking.
+        string shown = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs"));
+        Assert.Contains("if (shown._keeping.WouldReplaceSomething", shown, StringComparison.Ordinal);
+        Assert.Contains("&& !WorthAsking.Ask(window, WhatTheWindowAsks.ToWearAnotherLook(", shown, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_folder_means_itself()
     {

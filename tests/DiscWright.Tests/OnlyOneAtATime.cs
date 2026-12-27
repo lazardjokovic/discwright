@@ -295,7 +295,7 @@ public sealed class OnlyOneAtATime
 
         // Paths are whole before they leave: the other one is in a folder of
         // its own, where a short one would mean another place.
-        Assert.Contains("e.Args.Where(Directory.Exists).Select(Path.GetFullPath)", start, StringComparison.Ordinal);
+        Assert.Contains("WhatWasDropped.WorthHandingOver(e.Args, Directory.Exists, File.Exists).Select(Path.GetFullPath)", start, StringComparison.Ordinal);
 
         string joined = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhenItIsOpenedAgain.cs"));
         Assert.Contains("screen.NothingIsRunning && ComingToTheFront.TakesClicks(handle)", joined, StringComparison.Ordinal);

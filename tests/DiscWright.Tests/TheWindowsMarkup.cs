@@ -2024,7 +2024,7 @@ public class TheWindowsMarkup
             Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
         Assert.Contains(
-            "_screen.Adding.TakeTheDrop(WhatWasDropped.Read(dropped, _disk.FolderExists), Add);",
+            "_screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, _disk.FolderExists), Add)",
             code, StringComparison.Ordinal);
         Assert.Contains(
             "!_screen.NothingIsRunning || e.Data.GetData(DataFormats.FileDrop)",
