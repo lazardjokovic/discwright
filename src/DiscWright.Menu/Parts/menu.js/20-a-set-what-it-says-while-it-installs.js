@@ -20,6 +20,15 @@ function restoreButtonSays(scan, discIn, discsInSet, installed, verb) {
     return verb || "Install";
 }
 
+// The disc being waited for, and what is wrong with the one in the drive
+// when that is a disc of another set: its label may well say the right
+// number, so "Put disc 3 in" alone would read as nothing having happened.
+function whichDiscToPutIn(wanting, anotherSets) {
+    return anotherSets
+        ? "That disc is from another set. Put disc " + wanting + " of this set in."
+        : "Put disc " + wanting + " in.";
+}
+
 // Opens the tray the disc is in, so that "put disc 2 in" arrives with the
 // drive already open and disc 1 already out. Through Windows Media Player's
 // control, which has been on every Windows since XP and is the one eject
@@ -265,7 +274,7 @@ function restoreSentence(scan, discIn, busy, folder) {
     }
 
     if (busy.wanting) {
-        return "Put disc " + busy.wanting + " in. This carries on by itself once it is there.";
+        return whichDiscToPutIn(busy.wanting, busy.anotherSets) + " This carries on by itself once it is there.";
     }
 
     if (!scan || !scan.total) {

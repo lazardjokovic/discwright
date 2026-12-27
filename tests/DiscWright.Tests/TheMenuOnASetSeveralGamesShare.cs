@@ -899,6 +899,132 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         Assert.Equal(["timers=1 wanting=3", "started=1 ejected=0"], said);
     }
 
+    // ================================================ a disc of another set
+
+    // Two sets of the same three games, made one after the other. Every file
+    // has the same name on both, and every disc the same number.
+    private async Task<string[]> TwoSetsOfTheSameGames()
+    {
+        string[] one = await TheThreeGames();
+        string aside = Path.Combine(_root, "the first set");
+        Directory.Move(_out, aside);
+        Directory.CreateDirectory(_out);
+
+        string[] another = await TheThreeGames();
+
+        return [.. one.Select(disc => Path.Combine(aside, Path.GetRelativePath(_out, disc))), .. another];
+    }
+
+    [Fact]
+    public async Task The_same_disc_of_another_set_is_not_taken_for_the_next_one()
+    {
+        string[] discs = await TwoSetsOfTheSameGames();
+
+        // It wants disc 3, and gets disc 3 of the other set: discs 4 to 6 here.
+        string[] said = Page(discs, 2,
+            "showGame(1); doTheThing(); whereGo(); pump(function () { return restoring.wanting > 0; });\n"
+            + "var before = under(HDD); var asked = looks;\n"
+            + "putIn(6); pump(function () { return looks > asked + 2 || started.length > 0 || !restoring.busy; });\n"
+            + "out.push('the other disc 3: ' + state() + ' | discIn=' + SET.discIn);\n"
+            + "out.push('nothing came off it: ' + (before === under(HDD)) + ' started=' + started.length);\n"
+
+            // Out again: what was said of it goes with it.
+            + "asked = looks; putIn(0); pump(function () { return looks > asked + 2; });\n"
+            + "out.push('out: ' + state());\n"
+            + "putIn(3); pump(function () { return started.length > 0; });\n"
+            + "out.push('the right one: started=' + started.length + ' ' + state());\n");
+
+        Same(
+            [
+                "the other disc 3: Install (dead) | That disc is from another set. Put disc 3 of this set in."
+                    + " This carries on by itself once it is there. | back live | discIn=2",
+                "nothing came off it: true started=0",
+                "out: Install (dead) | Put disc 3 in. This carries on by itself once it is there. | back live",
+                "the right one: started=1 Installing... (dead) | Installing Lanternhold."
+                    + " This menu waits for the installer and says when it is done. | back dead",
+            ],
+            said);
+    }
+
+    [Fact]
+    public async Task A_disc_of_another_set_put_in_by_hand_before_the_press_is_not_copied_either()
+    {
+        string[] discs = await TwoSetsOfTheSameGames();
+
+        string[] said = Page(discs, 2,
+            "showGame(1); putIn(5); doTheThing(); whereGo(); pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push(state() + ' | ejected=' + ejected + ' copied=' + (under(HDD).indexOf('setup') >= 0));\n"
+            + "putIn(2); pump(function () { return restoring.wanting === 3; });\n"
+            + "out.push(state() + ' | started=' + started.length);\n");
+
+        Same(
+            [
+                "Install (dead) | That disc is from another set. Put disc 2 of this set in."
+                    + " This carries on by itself once it is there. | back live | ejected=0 copied=false",
+                "Install (dead) | Put disc 3 in. This carries on by itself once it is there. | back live | started=0",
+            ],
+            said);
+    }
+
+    [Fact]
+    public async Task A_game_whole_on_one_disc_never_starts_off_another_sets_disc()
+    {
+        string[] discs = await TwoSetsOfTheSameGames();
+
+        string[] said = Page(discs, 1,
+            "showGame(2); doTheThing(); var asked = looks; putIn(6);\n"
+            + "pump(function () { return looks > asked + 2 || started.length > 0; });\n"
+            + "out.push(state() + ' | started=' + started.length);\n"
+
+            // Left, and another game asked for: nothing is said of a disc before.
+            + "goBack(); putIn(1); showGame(0); out.push(state());\n"
+
+            // And the same one again, before the drive has been looked at.
+            + "goBack(); showGame(2); doTheThing(); out.push(state());\n");
+
+        Same(
+            [
+                "Install (dead) | That disc is from another set. Put disc 3 of this set in."
+                    + " This carries on by itself once it is there. | back live | started=0",
+                "Install | (no line) | back live",
+                "Install (dead) | Put disc 3 in. This carries on by itself once it is there. | back live",
+            ],
+            said);
+    }
+
+    [Fact]
+    public async Task A_set_installed_as_one_says_it_too()
+    {
+        string[] discs = await TheThreeGames();
+
+        string[] said = Page(discs, 1,
+            "asOne.on = true; asOne.counted = true; asOne.game = DISC.games[1]; restoring.wanting = 3;\n"
+            + "out.push(theSetsLineAsOne()); restoring.anotherSets = true; out.push(theSetsLineAsOne());\n");
+
+        Same(
+            [
+                "Put disc 3 in. Installing carries on by itself once it is there.",
+                "That disc is from another set. Put disc 3 of this set in. Installing carries on by itself once it is there.",
+            ],
+            said);
+    }
+
+    [Fact]
+    public void Whose_disc_it_is_comes_from_the_sets_own_id_and_a_disc_without_one_goes_by_its_number()
+    {
+        const string Ours = "'  disc 2 of 3.  9 files\\n\\n  Set id      0a1b2c3d4e5f\\n'";
+
+        Assert.Equal(
+            ["0a1b2c3d4e5f", "", "false,true,false,false,false", "2,0,2,2,0"],
+            Words(
+                "whichSetTheFileSays(" + Ours + ")",
+                "whichSetTheFileSays('  disc 2 of 3.\\n')",
+                "[isAnotherSets(" + Ours + ", '0a1b2c3d4e5f'), isAnotherSets(" + Ours + ", 'ffffffffffff'), isAnotherSets(" + Ours
+                    + ", ''), isAnotherSets('  disc 2 of 3.\\n', 'ffffffffffff'), isAnotherSets('', 'ffffffffffff')].join(',')",
+                "[whichDiscOfThisSet(" + Ours + ", '0a1b2c3d4e5f'), whichDiscOfThisSet(" + Ours + ", 'ffffffffffff'), whichDiscOfThisSet("
+                    + Ours + ", ''), whichDiscOfThisSet('  disc 2 of 3.\\n', 'ffffffffffff'), whichDiscOfThisSet('', '')].join(',')"));
+    }
+
     // ============================================================ spread over discs
 
     [Fact]

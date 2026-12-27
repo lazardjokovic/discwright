@@ -52,6 +52,7 @@ function loadTheSet() {
         all: all,
         rows: theGamesPartOf(all, DISC.oursNotTheGame),
         joins: setJoinsFrom(text),
+        id: whichSetTheFileSays(text),
         discIn: whichDiscTheSetFileSays(text) || DISC.discNumber,
         of: DISC.discsInSet,
         shares: []
@@ -332,6 +333,7 @@ function theSetStops() {
     restoring.wanting = 0;
     restoring.whole = false;
     restoring.openTheTray = false;
+    restoring.anotherSets = false;
     restoring.what = null;
 }
 
@@ -361,6 +363,14 @@ function theDiscInIs(number) {
     return true;
 }
 
+// Which disc of this set a look at the drive found, or 0. A disc of another
+// set is none of it, and that is kept for the line to say.
+function whichDiscCameIn(found) {
+    restoring.anotherSets = isAnotherSets(found, SET.id);
+
+    return whichDiscOfThisSet(found, SET.id);
+}
+
 // Asks the drive which disc of the set is in it and hands then() its
 // number, or 0 when there is no disc of a set in it. A look like the
 // wait's, which is a job and never a read from the page: see lookAtTheDisc.
@@ -373,7 +383,7 @@ function seeWhichDiscIsIn(then) {
             return;
         }
 
-        then(whichDiscTheSetFileSays(whatTheLookFound(look)));
+        then(whichDiscCameIn(whatTheLookFound(look)));
     }
 
     window.setTimeout(ask, 50);

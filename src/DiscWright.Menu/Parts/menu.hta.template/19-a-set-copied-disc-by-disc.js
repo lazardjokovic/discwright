@@ -194,7 +194,8 @@ function checkForTheNextDisc() {
         return;
     }
 
-    var inTheDrive = whichDiscTheSetFileSays(found);
+    var saidOfAnother = restoring.anotherSets;
+    var inTheDrive = whichDiscCameIn(found);
     var wanted = restoring.whole && inTheDrive === restoring.wanting;
 
     for (var i = 0; scan && i < scan.need.length; i++) {
@@ -225,8 +226,9 @@ function checkForTheNextDisc() {
     }
 
     // Not the one, and it is still the disc that is in: the page says so
-    // from here on, in its title and on its buttons.
-    if (theDiscInIs(inTheDrive)) {
+    // from here on, in its title and on its buttons. A disc of another set
+    // is said on the line, and no longer once it is out again.
+    if (theDiscInIs(inTheDrive) || saidOfAnother !== restoring.anotherSets) {
         showTheSet(gameAt(DISC.games, showing));
     }
 
