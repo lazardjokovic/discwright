@@ -54,7 +54,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Equal("[1,1.25,1.5,2,2.5,3,4]", Ask("shown(ED_SIZES)"));
     }
 
-    public static TheoryData<double> EverySize() => [.. Sizes];
+    public static TheoryData<double> EverySize() => [0.875, .. Sizes];
 
     // Where everything goes, worked out here from the measures: a column of
     // tools is 280 wide, the strip 44 high and the words 80, all of them
@@ -376,12 +376,15 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [MemberData(nameof(Screens))]
     public void The_sizes_offered_are_those_whose_window_fits_and_the_one_chosen_is_the_biggest_with_two_columns(int roomWide, int roomHigh)
     {
-        double[] fit = [1, .. Sizes.Skip(1).Where(size =>
+        bool Fits(double size)
         {
             var desk = Desk(size, roomWide, roomHigh);
 
             return desk.Wide + 24 <= roomWide && desk.High + 60 <= roomHigh;
-        })];
+        }
+
+        double[] fit = [.. Sizes.Where(Fits)];
+        fit = fit.Length > 0 ? fit : [Fits(0.875) ? 0.875 : 1];
         double opens = fit.LastOrDefault(size => Desk(size, roomWide, roomHigh).Columns == 2, fit[^1]);
         string expected = "[" + string.Join(",", fit.Select(each => each.ToString(CultureInfo.InvariantCulture))) + "]";
 
@@ -393,6 +396,12 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [InlineData(1920, 1152, "[1,1.25,1.5,2]")]
     [InlineData(1920, 1128, "[1,1.25,1.5]")]
     [InlineData(1280, 680, "[1]")]
+
+    // 1024 by 768 and 1024 by 600, and 1280 by 720 with the taller taskbar
+    // of 125%. The second is too low for the menu at any size, so it stays.
+    [InlineData(1024, 728, "[0.875]")]
+    [InlineData(1024, 560, "[1]")]
+    [InlineData(1280, 660, "[0.875]")]
     [InlineData(1536, 824, "[1,1.25]")]
     [InlineData(3840, 2112, "[1,1.25,1.5,2,2.5,3]")]
     [InlineData(2560, 1392, "[1,1.25,1.5,2]")]
@@ -425,10 +434,13 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
             .Split(';');
 
         Assert.Equal(40, every.Length);
+        // The first is too small even for the smaller one. Those between it and
+        // the first with room for the menu as it is get the smaller one, alone.
         Assert.Equal("[1]", every[0]);
+        Assert.Contains("[0.875]", every);
         Assert.Equal("[1,1.25,1.5,2,2.5,3]", every[^1]);
 
-        foreach (string said in every)
+        foreach (string said in every.Where(each => each != "[0.875]"))
         {
             string[] got = said.Trim('[', ']').Split(',');
 

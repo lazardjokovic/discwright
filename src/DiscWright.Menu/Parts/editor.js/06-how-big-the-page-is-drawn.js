@@ -11,6 +11,12 @@
 // room for the biggest, and most screens for the first four.
 var ED_SIZES = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 
+// The size on a screen with no room for the menu as it is, such as one of
+// 1024 by 768: 95 pixels narrower, where 80 were wanted. The page went that
+// far off the right of the screen, tools and all. The menu gives way and not
+// the tools, whose words would be too small to read at the size that fits.
+var ED_ON_A_SMALL_SCREEN = 0.875;
+
 // The room about the menu, the columns of tools beside it, the strip along
 // the top, the zoom under the tools and the words under the menu, in the window's own pixels, whatever
 // size the menu is drawn at. Above the menu there is less at the least than
@@ -73,21 +79,26 @@ function theDeskAt(size, roomWide, roomHigh) {
     };
 }
 
-// The sizes whose window the screen has room for, smallest first. The menu
-// as it is is always one of them, even on a screen too small for it, since
-// there is nothing smaller to offer.
+// Whether the screen has room for the window with the menu at this size.
+function itFitsAt(size, roomWide, roomHigh) {
+    var desk = theDeskAt(size, roomWide, roomHigh);
+
+    return desk.wide + ED_FRAME_WIDE <= roomWide && desk.high + ED_FRAME_HIGH <= roomHigh;
+}
+
+// The sizes whose window the screen has room for, smallest first. On a
+// screen without room for the menu as it is, the one a little smaller when
+// that fits, and otherwise the menu as it is, on however small a screen.
 function theSizesThatFit(roomWide, roomHigh) {
-    var fit = [ED_SIZES[0]], at, desk;
+    var fit = [], at;
 
-    for (at = 1; at < ED_SIZES.length; at++) {
-        desk = theDeskAt(ED_SIZES[at], roomWide, roomHigh);
-
-        if (desk.wide + ED_FRAME_WIDE <= roomWide && desk.high + ED_FRAME_HIGH <= roomHigh) {
+    for (at = 0; at < ED_SIZES.length; at++) {
+        if (itFitsAt(ED_SIZES[at], roomWide, roomHigh)) {
             fit.push(ED_SIZES[at]);
         }
     }
 
-    return fit;
+    return fit.length ? fit : [itFitsAt(ED_ON_A_SMALL_SCREEN, roomWide, roomHigh) ? ED_ON_A_SMALL_SCREEN : ED_SIZES[0]];
 }
 
 // The size the menu is arranged at until somebody chooses another: the
