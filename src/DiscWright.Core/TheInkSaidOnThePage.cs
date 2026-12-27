@@ -16,12 +16,7 @@ public static class TheInkSaidOnThePage
     /// <summary>What the field is called in what the page saves.</summary>
     public const string FieldName = "menuInk";
 
-    /// <summary>
-    /// The colour as the page has it, empty for the letters' own, or nothing
-    /// when it says nothing or what it says is no colour.
-    /// </summary>
+    /// <summary>The colour as the page has it, or nothing when it says none.</summary>
     public static string? In(string? saved) =>
-        TheHeadingTypedOnThePage.TheWords(saved, FieldName) is string said
-            ? said.Length == 0 ? said : SolidColour.Tidied(said)
-            : null;
+        SolidColour.Tidied(TheHeadingTypedOnThePage.TheWords(saved, FieldName));
 }

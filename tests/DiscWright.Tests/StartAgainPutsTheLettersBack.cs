@@ -16,10 +16,12 @@ public class StartAgainPutsTheLettersBack
 {
     private const string Dark = "#2a3138";
 
+    private const string Light = "#dfe9ee";
+
     [Fact]
     public void The_colour_the_page_says_is_read_from_beside_the_design_and_the_design_passes_over_it()
     {
-        Assert.Equal(string.Empty, TheInkSaidOnThePage.In("{ \"menuInk\": \"\" }"));
+        Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": \"\" }"));
         Assert.Equal("#abcdef", TheInkSaidOnThePage.In("{ \"menuInk\": \"#ABCDEF\" }"));
         Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": \"red; } body {\" }"));
         Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": 4 }"));
@@ -40,10 +42,10 @@ public class StartAgainPutsTheLettersBack
         page.Take(Saying(Dark));
         Assert.Equal(Dark, screen.Look.MenuInk);
 
-        page.Take(Saying(string.Empty));
-        Assert.Null(screen.Look.MenuInk);
-        Assert.Equal(string.Empty, screen.Look.MenuInkText);
-        Assert.Null(screen.Options.Look?.Ink);
+        page.Take(Saying(Light));
+        Assert.Equal(Light, screen.Look.MenuInk);
+        Assert.Equal(Light, screen.Look.MenuInkText);
+        Assert.Equal(Light, screen.Options.Look?.Ink);
         Assert.Equal(written, page.WhatItIsWrittenFrom());
 
         page.Take(Saying(Dark));
@@ -67,15 +69,15 @@ public class StartAgainPutsTheLettersBack
         Assert.NotEqual(written, page.WhatItIsWrittenFrom());
 
         page.Take(Saying(Dark));
-        page.Take(Saying(string.Empty));
+        page.Take(Saying(Light));
         page.Take(Saying(Dark));
         Assert.Equal("#ffd24a", screen.Look.MenuInk);
         Assert.NotEqual(written, page.WhatItIsWrittenFrom());
 
         // Another page, opened from what is here now, is not behind.
         page.Opened();
-        page.Take(Saying(string.Empty));
-        Assert.Null(screen.Look.MenuInk);
+        page.Take(Saying(Light));
+        Assert.Equal(Light, screen.Look.MenuInk);
         string second = page.WhatItIsWrittenFrom();
         page.Opened();
         Assert.NotEqual(second, page.WhatItIsWrittenFrom());
@@ -93,18 +95,17 @@ public class StartAgainPutsTheLettersBack
     }
 
     [Fact]
-    public void The_letters_go_back_to_the_colours_the_menu_comes_in_everywhere_the_page_wears_them()
+    public void The_letters_go_back_to_the_light_the_menu_writes_for_that_colour_everywhere_the_page_wears_it()
     {
         string script = MenuWriter.TheScriptOfADesign();
 
-        foreach ((string name, string colour) in new[]
-        {
-            ("heading", MenuLook.TheHeadingsOwnInk), ("buttons", MenuLook.TheButtonsOwnInk),
-            ("hints", MenuLook.TheHintsOwnInk), ("notes", MenuLook.TheNotesOwnInk)
-        })
-        {
-            Assert.Contains(name + ": \"" + colour + "\"", script, StringComparison.Ordinal);
-        }
+        Assert.Contains("LETTERS_LIGHT = \"" + MenuLook.TheHeadingsOwnInk + "\";", script, StringComparison.Ordinal);
+
+        // The small lines as the disc will have them: without the dimmer
+        // colour they would change under somebody's eyes on the next opening.
+        string dimmer = MenuLook.TheHintsStyle(MenuLook.TheHeadingsOwnInk).Split("color: ")[^1].TrimEnd(';', ' ');
+        Assert.StartsWith("rgba(", dimmer, StringComparison.Ordinal);
+        Assert.Contains("LETTERS_LIGHT_DIMMER = \"" + dimmer + "\";", script, StringComparison.Ordinal);
 
         // As many places as the page's style has: one more there is one more
         // to put back here.

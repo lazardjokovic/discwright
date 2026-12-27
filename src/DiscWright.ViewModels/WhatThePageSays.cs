@@ -6,7 +6,7 @@ namespace DiscWright.ViewModels;
 /// What takes each save of the page a menu is arranged in: the design to the
 /// menu's look, how the background was framed to the artwork, which keeps
 /// the one framing both windows show, the heading typed there to the box it is
-/// typed in here, and letters put back to their own colours to the look.
+/// typed in here, and letters put back to light to the look.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -90,12 +90,12 @@ public sealed class WhatThePageSays
             }
         }
 
-        if (TheInkSaidOnThePage.In(saved) is string said && SolidColour.Tidied(said) != _ink)
+        if (TheInkSaidOnThePage.In(saved) is string said && said != _ink)
         {
             // Started again, or that undone. A colour chosen in the window
             // since is somebody's own, and is left as it is.
             bool isStillThePages = _screen.Look.MenuInk == _ink;
-            _ink = SolidColour.Tidied(said);
+            _ink = said;
 
             if (isStillThePages)
             {
