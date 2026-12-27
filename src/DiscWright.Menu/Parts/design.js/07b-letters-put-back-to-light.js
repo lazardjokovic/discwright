@@ -10,8 +10,8 @@
 // was opened with, or the light one. Only there. The window takes it, and a disc is written in whatever the window then has.
 
 // The light colour is the heading's own, and is chosen, not left to each
-// line's own: a menu nobody chose a colour for has its small lines in greys
-// made for a dark picture, and over Slate's pale one "Pick a game" was gone.
+// line's own: a menu nobody chose a colour for has the disc's message in a
+// grey made for a dark picture, and over Slate's pale one it was hard to read.
 var LETTERS_LIGHT = "#DFE9EE";
 var LETTERS_LIGHT_DIMMER = "rgba(223, 233, 238, 0.8)";
 var THE_PANELS_OWN = "#060E11";
