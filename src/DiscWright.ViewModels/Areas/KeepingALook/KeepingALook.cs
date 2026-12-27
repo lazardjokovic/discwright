@@ -129,6 +129,15 @@ public sealed class KeepingALook : INotifyPropertyChanged
             background is null ? BackgroundFlip.None : _disc.Flipped?.Invoke() ?? BackgroundFlip.None);
     }
 
+    /// <summary>
+    /// Whether another look put on would replace anything somebody chose. A
+    /// menu that is as it comes has nothing to lose, and is not asked about.
+    /// </summary>
+    public bool WouldReplaceSomething =>
+        TheLookNow() is var now
+        && (now.Design is not null || now.Background is not null || now.BackgroundColour is not null
+            || now.FontFile is not null || now.InstalledFont is not null || (now.Look ?? MenuLook.Plain) != MenuLook.Plain);
+
     /// <summary>Keeps the look in a file, and says so either way.</summary>
     public void Keep(string file)
     {

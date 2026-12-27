@@ -397,19 +397,19 @@ public partial class MainWindow : Window
             return;
         }
 
-        _screen.Adding.TakeTheDrop(WhatWasDropped.Read(dropped, _disk.FolderExists), Add);
+        ALookHandedOver.TakeApart(this, _screen, dropped, rest => _screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, _disk.FolderExists), Add));
     }
 
     /// <summary>
     /// Adds folders somebody named on the command line, so DiscWright can be
-    /// opened with a game rather than opened and then pointed at one.
+    /// opened with a game rather than opened and then pointed at one, or with a look.
     /// </summary>
     /// <remarks>
-    /// Anything that is not a folder is ignored rather than complained about.
+    /// Anything that is neither is ignored rather than complained about.
     /// A program started with a switch it does not know should open, not stop.
     /// </remarks>
     internal void AddWhatWeWereOpenedWith(IEnumerable<string> arguments) =>
-        Add([.. arguments.Where(_disk.FolderExists)]);
+        ALookHandedOver.TakeApart(this, _screen, arguments, rest => Add([.. rest.Where(_disk.FolderExists)]));
 
     private void Add(IEnumerable<string> folders)
     {

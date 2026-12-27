@@ -27,6 +27,19 @@ public static class WhatTheWindowAsks
         ThrowsSomethingAway = AnAnswer.TheLikelyOne,
     };
 
+    /// <summary>Before a look dropped on the window takes the place of the one the menu wears.</summary>
+    /// <param name="look">The file, by its own name.</param>
+    public static AQuestion ToWearAnotherLook(string look) => new(
+        $"Put {look} on the menu?",
+        "The background, the font, the colours and how the menu was arranged are replaced. "
+            + "To be able to go back, keep the look it has now first, under Artwork, music and extras.",
+        "Use this look",
+        "Leave the menu alone")
+    {
+        IfClosed = AnAnswer.TheOtherWay,
+        ThrowsSomethingAway = AnAnswer.TheLikelyOne,
+    };
+
     /// <summary>Before Start a new disc clears the window.</summary>
     public static AQuestion ToStartANewDisc() => new(
         "Start a new disc?",

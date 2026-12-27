@@ -1,3 +1,5 @@
+using DiscWright.Core;
+
 namespace DiscWright.ViewModels;
 
 /// <summary>
@@ -18,6 +20,35 @@ namespace DiscWright.ViewModels;
 /// </remarks>
 public static class WhatWasDropped
 {
+    /// <summary>
+    /// The look among what was dropped, and everything else. A look is a file
+    /// for the menu and never a game, so it does not stand for the folder it
+    /// lies in, which is most often somebody's Downloads.
+    /// </summary>
+    /// <remarks>
+    /// A menu wears one look, so of several the first is the one. The others
+    /// are left out of the rest as well: they are no more games than it is.
+    /// </remarks>
+    /// <param name="dropped">Whatever Windows handed over, files and folders mixed.</param>
+    /// <param name="isFolder">Whether a path is a folder, answered by the real disk.</param>
+    public static (string? Look, IReadOnlyList<string> TheRest) ALookApart(IEnumerable<string> dropped, Func<string, bool> isFolder)
+    {
+        ILookup<bool, string> parts = dropped.ToLookup(each => IsALook(each) && !isFolder(each));
+
+        return (parts[true].FirstOrDefault(), [.. parts[false]]);
+    }
+
+    /// <summary>
+    /// Of what DiscWright was opened with, what the one that is open already
+    /// is handed: folders and looks that are there, and no switch or stray file.
+    /// </summary>
+    public static IEnumerable<string> WorthHandingOver(IEnumerable<string> arguments, Func<string, bool> isFolder, Func<string, bool> isFile) =>
+        arguments.Where(each => isFolder(each) || (IsALook(each) && isFile(each)));
+
+    /// <summary>Whether a path has the ending a look kept as a file has.</summary>
+    public static bool IsALook(string path) =>
+        string.Equals(Path.GetExtension(path), ALookFile.Ending, StringComparison.OrdinalIgnoreCase);
+
     /// <summary>
     /// The folders a drop names, in the order dropped, each once. Two files
     /// out of the same folder are one folder, because they are one game and

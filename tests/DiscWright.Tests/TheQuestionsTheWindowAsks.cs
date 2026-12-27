@@ -25,6 +25,21 @@ public class TheQuestionsTheWindowAsks
             WhatTheWindowAsks.ToReplaceWhatIsHere());
 
     [Fact]
+    public void Another_look_names_its_file_and_says_what_goes() =>
+        Assert.Equal(
+            new AQuestion(
+                "Put Stone.dwlook on the menu?",
+                "The background, the font, the colours and how the menu was arranged are replaced. "
+                    + "To be able to go back, keep the look it has now first, under Artwork, music and extras.",
+                "Use this look",
+                "Leave the menu alone")
+            {
+                IfClosed = AnAnswer.TheOtherWay,
+                ThrowsSomethingAway = AnAnswer.TheLikelyOne,
+            },
+            WhatTheWindowAsks.ToWearAnotherLook("Stone.dwlook"));
+
+    [Fact]
     public void Starting_a_new_disc_offers_to_keep_what_is_here() =>
         Assert.Equal(
             new AQuestion(
@@ -88,6 +103,7 @@ public class TheQuestionsTheWindowAsks
     {
         { "replacing what is on the window", WhatTheWindowAsks.ToReplaceWhatIsHere() },
         { "starting a new disc", WhatTheWindowAsks.ToStartANewDisc() },
+        { "wearing another look", WhatTheWindowAsks.ToWearAnotherLook("Stone.dwlook") },
         { "erasing", WhatTheWindowAsks.ToErase("DVD-RW", "D:") },
         { "the tray", WhatTheWindowAsks.ToPushTheTrayShut("D:") },
         { "an add-on", WhatTheWindowAsks.AboutAnAddOnOnItsOwn("setup_dlc.exe") },

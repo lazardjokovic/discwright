@@ -66,7 +66,7 @@ public partial class App : Application
         // so that a second one is gone again before anybody sees it.
         _only = OnlyOneOpen.OrHandOver(
             OnlyOneOpen.ForThisUser(),
-            [.. e.Args.Where(Directory.Exists).Select(Path.GetFullPath)],
+            [.. WhatWasDropped.WorthHandingOver(e.Args, Directory.Exists, File.Exists).Select(Path.GetFullPath)],
             ThePatienceWithTheOther,
             log.Write);
 

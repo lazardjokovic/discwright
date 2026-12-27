@@ -154,6 +154,40 @@ public sealed class KeepingAndUsingALook
         Assert.Equal("A picture of that look would not open. x.png could not be read.", keeping.WhatHappened);
     }
 
+    [Fact]
+    public void A_menu_as_it_comes_has_nothing_another_look_would_replace()
+    {
+        // Not even with a heading of its own, which no look touches.
+        MakeADisc screen = TheScreen();
+        screen.Look.MenuHeading = "Emberfall";
+
+        Assert.False(Keeping(screen, new LooksThatHold(AStonesLook), @"C:\looks").WouldReplaceSomething);
+    }
+
+    public static TheoryData<string, Action<MakeADisc>> EverythingALookReplaces => new()
+    {
+        { "the background", screen => screen.Artwork.Background = @"C:\mine\sea.png" },
+        { "a colour behind the menu", screen => ALookOnTheScreen.Of(screen).SetColour("#203040") },
+        { "a font file", screen => screen.Artwork.MenuFontFile = @"C:\mine\old.ttf" },
+        { "an installed font", screen => screen.Artwork.MenuFontFile = Cinzel.Path },
+        { "how it was arranged", screen => ALookOnTheScreen.Of(screen).TakeDesign(new MenuDesign(Border: @"C:\mine\stone.png")) },
+        { "a choice in the window", screen => ALookOnTheScreen.Of(screen).WearLook(new MenuLook(ListOn: MenuSide.Left)) },
+    };
+
+    [Theory]
+    [MemberData(nameof(EverythingALookReplaces))]
+    public void Anything_somebody_chose_is_something_another_look_would_replace(string which, Action<MakeADisc> choose)
+    {
+        Assert.NotNull(which);
+        MakeADisc screen = TheScreen(Cinzel);
+        KeepingALook keeping = Keeping(screen, new LooksThatHold(AStonesLook), @"C:\looks");
+        Assert.False(keeping.WouldReplaceSomething);
+
+        choose(screen);
+
+        Assert.True(keeping.WouldReplaceSomething);
+    }
+
     private static KeepingALook Keeping(MakeADisc screen, ILooksAsFiles looks, string whereLooksGo) =>
         new(looks, whereLooksGo, ALookOnTheScreen.Of(screen));
 
