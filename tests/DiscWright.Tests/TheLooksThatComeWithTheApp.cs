@@ -28,9 +28,15 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     public static TheoryData<string> EveryOne => [.. TheLooksThatComeWithIt.All.Select(each => each.Name)];
 
     [Fact]
-    public void There_are_five_each_with_a_name_of_its_own_and_a_line_about_it()
+    public void There_are_thirteen_each_with_a_name_of_its_own_and_a_line_about_it()
     {
-        Assert.Equal(["Midnight", "Parchment", "Terminal", "Ember", "Slate"], TheLooksThatComeWithIt.All.Select(each => each.Name));
+        Assert.Equal(
+            [
+                "Midnight", "Parchment", "Terminal", "Ember", "Slate",
+                "Sunset", "Castle", "Orbit", "Pixels", "Peaks",
+                "Pines", "Deep", "Blueprint",
+            ],
+            TheLooksThatComeWithIt.All.Select(each => each.Name));
         Assert.All(TheLooksThatComeWithIt.All, each => Assert.InRange(each.InWords.Length, 20, 70));
         Assert.All(TheLooksThatComeWithIt.All, each => Assert.EndsWith(".", each.InWords, StringComparison.Ordinal));
 
@@ -92,6 +98,14 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     [InlineData("Terminal", "#1faa3a", "#002a10", false)]
     [InlineData("Ember", "#b8743a", "#3a1a0e", true)]
     [InlineData("Slate", "#5c6b7a", "#e6ebf0", true)]
+    [InlineData("Sunset", "#ff4fb8", "#3a1259", true)]
+    [InlineData("Castle", "#e0a070", "#33264e", true)]
+    [InlineData("Orbit", "#d9a066", "#1b2340", true)]
+    [InlineData("Pixels", "#ffd34d", "#27407c", false)]
+    [InlineData("Peaks", "#1f5f95", "#e3eef7", true)]
+    [InlineData("Pines", "#8db7a6", "#1f4a43", true)]
+    [InlineData("Deep", "#5fc9d6", "#0b4a69", true)]
+    [InlineData("Blueprint", "#bfd9f5", "#174c8a", false)]
     public void Each_has_an_install_bar_in_its_own_colours(string name, string fill, string track, bool round)
     {
         // The owner, 18 December 2026: "default templates should have default
@@ -124,6 +138,29 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
 
         using Stream file = which.TheFile();
         Assert.InRange(file.Length, 10_000, 200_000);
+    }
+
+    [Fact]
+    public void The_window_that_shows_them_stays_on_the_screen_and_scrolls_only_the_list()
+    {
+        // Three rows of them are taller than a laptop's screen. The window
+        // grows with what is in it and cannot be resized by hand, so one that
+        // outgrew the screen would have its buttons under the edge.
+        XDocument window = XDocument.Load(Repository.File("src", "DiscWright.App", "LooksThatComeWithIt.xaml"));
+        XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        XElement root = window.Root!;
+
+        Assert.Contains("SystemParameters.WorkArea", (string?)root.Attribute("MaxHeight"), StringComparison.Ordinal);
+        Assert.Contains("SystemParameters.WorkArea", (string?)root.Attribute("MaxWidth"), StringComparison.Ordinal);
+
+        // Everything but the list has a side of its own, and the list is last,
+        // which gives it what room is left and no more. In a StackPanel it
+        // would be given all it asked for, and never scroll.
+        XElement[] parts = [.. root.Elements(wpf + "DockPanel").Single().Elements()];
+
+        Assert.Equal(["Top", "Top", "Bottom", null], parts.Select(each => (string?)each.Attribute("DockPanel.Dock")));
+        Assert.Single(parts[^1].Descendants(wpf + "ListBox"));
+        Assert.Equal(2, parts[2].Elements(wpf + "Button").Count(each => (string?)each.Attribute("IsCancel") == "True" || (string?)each.Attribute("IsDefault") == "True"));
     }
 
     [Fact]

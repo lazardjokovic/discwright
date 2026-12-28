@@ -59,7 +59,7 @@
                         Style="{StaticResource Ordinary}"
                         Margin="8,0,0,0"
                         Click="UseALookThatComesWithIt"
-                        ToolTip="Five looks DiscWright comes with, each with a border of its own. Use one whole, or only its border."
+                        ToolTip="Looks DiscWright comes with, each with a border of its own. Use one whole, or only its border."
                         AutomationProperties.AutomationId="UseALookThatComesWithIt" />
             </StackPanel>
             <TextBlock x:Name="WhatBecameOfTheLook"
