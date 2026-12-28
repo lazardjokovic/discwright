@@ -52,6 +52,10 @@
 # design is, and whether the window takes its border's shape.
 09-a-backing-brought-along-and-the-files-of-a-design.js
 
+# Rules: what the disc says while it works, readable over any picture: its letters,
+# and a soft patch behind them where the panel is not enough.
+09b-the-message-over-any-picture.js
+
 # From here on it touches the page: taking the design saved beside it, wearing the
 # design, and placing the window's buttons and the small buttons that sit apart.
 11-on-the-page.js

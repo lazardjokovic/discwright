@@ -155,9 +155,8 @@ public sealed record MenuLook(
     public static string TheHintsStyle(string? ink) => InItsOwnGreyOr(SolidColour.Tidied(ink) ?? TheHeadingsOwnInk, TheHeadingsOwnInk);
 
     /// <summary>
-    /// What the menu's notes are written in when nobody chose: the line the
-    /// disc talks on, the note under an add-on, and the one on a set's
-    /// install page.
+    /// What the menu's notes are written in when nobody chose: the note under
+    /// an add-on, and the one on a set's install page.
     /// </summary>
     public const string TheNotesOwnInk = "#8FA3AA";
 
@@ -175,6 +174,34 @@ public sealed record MenuLook(
     /// small lines is the rule here: they follow the text colour.
     /// </remarks>
     public static string TheNotesStyle(string? ink) => InItsOwnGreyOr(ink, TheNotesOwnInk);
+
+    /// <summary>
+    /// The style of what the disc says while it works: the colour chosen, at
+    /// its full strength, or light letters when nobody chose or when the one
+    /// chosen would be lost on the dark patch behind them.
+    /// </summary>
+    /// <remarks>
+    /// It was written as the notes are, a grey made for a dark picture, and
+    /// over a pale one it could hardly be read. Nobody arranging a menu sees
+    /// it before the disc is in use, so it has to be readable by itself. The
+    /// owner, 28 December 2026. For an arranged menu design.js says the same
+    /// of the panel it has, in theRulesOfTheMessage.
+    /// </remarks>
+    public static string TheMessagesStyle(string? ink) =>
+        "color: " + (SolidColour.Tidied(ink) is string tidy && (LightOf(tidy) + 0.05) / (LightOf("#060E11") + 0.05) >= 4.5 ? tidy : TheHeadingsOwnInk) + ";";
+
+    /// <summary>How much light a colour gives, 0 to 1, as the web's rules for letters that can be read count it.</summary>
+    private static double LightOf(string colour)
+    {
+        double One(int at)
+        {
+            double part = Convert.ToInt32(colour.Substring(at, 2), 16) / 255.0;
+
+            return part <= 0.04045 ? part / 12.92 : Math.Pow((part + 0.055) / 1.055, 2.4);
+        }
+
+        return (0.2126 * One(1)) + (0.7152 * One(3)) + (0.0722 * One(5));
+    }
 
     private static string InItsOwnGreyOr(string? ink, string itsOwn)
     {

@@ -270,7 +270,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // Written with the rest of what a design draws, after them.
         string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("+ theRulesTheBarWears(DESIGN)\n                + theRulesTheInstallBarWears(DESIGN);", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesTheBarWears(DESIGN)\n                + theRulesTheInstallBarWears(DESIGN)", script, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1316,13 +1316,14 @@ public sealed class ArrangingTheMenu : IDisposable
             @"function whereTheLineIs\(\) \{\s*if \(DESIGNED && DESIGN\) \{\s*return theLineSitsApart\(DESIGN\) \? DESIGN\.line : null;\s*\}\s*return THE_LINES_CORNER;\s*\}",
             page);
 
-        // Behind its words, the panel's own colour, to the letter: what
-        // design.js brings along with a part off the panel.
+        // The panel's own colour, to the letter: what design.js brings along
+        // with a part off the panel. Behind the words themselves is a patch
+        // of the same colour, stronger: see TheMessageOverAnyPicture.
         string panels = System.Text.RegularExpressions.Regex.Match(page, @"#panel \{[^}]*?(background: #[0-9A-F]{6}; background: rgba\([^)]*\);)").Groups[1].Value;
 
         Assert.Equal("background: #060E11; background: rgba(6, 14, 17, 0.58);", panels);
-        Assert.Contains("#underAll.inItsCorner #stillWanted { margin-top: 0; padding: 0 8px; " + panels + " }", page, StringComparison.Ordinal);
-        Assert.Contains("#underAll.inItsCorner { position: absolute; }", page, StringComparison.Ordinal);
+        Assert.Contains("#underAll.inItsCorner #stillWanted { margin-top: 0; padding: 0 8px; }", page, StringComparison.Ordinal);
+        Assert.Contains("#underAll.inItsCorner { position: absolute; margin: -8px; padding: 8px; }", page, StringComparison.Ordinal);
         Assert.Contains("#underAll.inItsCorner #restoreBar { margin: 0 0 12px 0; }", page, StringComparison.Ordinal);
         Assert.Equal("{solid:#060E11,clear:rgba(6, 14, 17, 0.58)}", Ask("shown(theSameColourThrough('#060E11', 58))"));
     }

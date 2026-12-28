@@ -53,7 +53,7 @@ function theRulesOfLettersPutBack(design) {
     ring = " { border-color: " + LETTERS_LIGHT + "; box-shadow: inset 0 0 0 1px " + LETTERS_LIGHT + "; }\n";
 
     return "body, .btn, #whereSays { color: " + LETTERS_LIGHT + "; }\n"
-        + ".hint, #stillWanted, #addOnNote, #whereNote { color: " + LETTERS_LIGHT + "; color: " + LETTERS_LIGHT_DIMMER + "; }\n"
+        + ".hint, #addOnNote, #whereNote { color: " + LETTERS_LIGHT + "; color: " + LETTERS_LIGHT_DIMMER + "; }\n"
         + ".btn[data-keys]" + ring
         + ".btn.dead[data-keys] { border-color: #1A2429; box-shadow: none; }\n"
         + "#mute[data-keys], #discManual[data-keys], #discExtras[data-keys], #openDisc[data-keys], #tuck[data-keys], #shut[data-keys]" + ring;
