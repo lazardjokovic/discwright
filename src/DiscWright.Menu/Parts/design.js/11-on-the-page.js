@@ -217,7 +217,7 @@ function wearTheDesign() {
             rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
                 + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
-                + theRulesTheInstallBarWears(DESIGN);
+                + theRulesTheInstallBarWears(DESIGN) + theRulesOfTheMessage(DESIGN, theHeadingsInk(), sits);
         }
     } catch (cannotWriteRules) {
         // The buttons as they come, then: a menu all the same.

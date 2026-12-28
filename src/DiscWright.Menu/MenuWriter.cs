@@ -396,8 +396,9 @@ public static class MenuWriter
             // "Pick a game" and the other small lines: the colour chosen, or
             // the heading's own, a little dimmer. See MenuLook.TheHintsStyle.
             .Replace("%%HINTINK%%", MenuLook.TheHintsStyle((facts.Look ?? MenuLook.Plain).Ink), StringComparison.Ordinal)
-            // And the menu's notes, the line the disc talks on among them,
-            // the same way. See MenuLook.TheNotesStyle.
+            // What the disc says while it works, readable over any picture.
+            .Replace("%%MESSAGEINK%%", MenuLook.TheMessagesStyle((facts.Look ?? MenuLook.Plain).Ink), StringComparison.Ordinal)
+            // And the menu's notes, as the small lines are. See MenuLook.TheNotesStyle.
             .Replace("%%NOTEINK%%", MenuLook.TheNotesStyle((facts.Look ?? MenuLook.Plain).Ink), StringComparison.Ordinal)
             // The size of the heading and the buttons, as numbers this
             // program chose from four, so nothing a file says is written

@@ -283,7 +283,6 @@ public class TheMenusFont
         string page = MenuWriter.MenuPage(AMenu(new MenuLook(Ink: ink)));
         string worn = $"color: {SolidColour.Tidied(ink)}; color: rgba({parts}, 0.8); }}";
 
-        Assert.Contains("#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; " + worn, page, StringComparison.Ordinal);
         Assert.Contains("#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; " + worn, page, StringComparison.Ordinal);
         Assert.Contains("#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; " + worn, page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%NOTEINK%%", page, StringComparison.Ordinal);
@@ -311,12 +310,36 @@ public class TheMenusFont
         // Byte for byte what a menu with no colour chosen always said.
         string page = MenuWriter.MenuPage(AMenu(new MenuLook()));
 
-        Assert.Contains("#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; color: #8FA3AA; }", page, StringComparison.Ordinal);
         Assert.Contains("#addOnNote { margin: -4px 0 12px 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }", page, StringComparison.Ordinal);
         Assert.Contains("#whereNote { margin: 4px 0 0 0; font-size: 10px; line-height: 14px; color: #8FA3AA; }", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%NOTEINK%%", page, StringComparison.Ordinal);
         Assert.Equal("color: #8FA3AA;", MenuLook.TheNotesStyle(null));
         Assert.Equal("color: #8FA3AA;", MenuLook.TheNotesStyle("not a colour"));
+    }
+
+    [Theory]
+    [InlineData(null, "#DFE9EE")]
+    [InlineData("#F5C85A", "#f5c85a")]
+    // Made for a pale panel, and lost on the dark one a menu nobody arranged has.
+    [InlineData("#3A2A14", "#DFE9EE")]
+    [InlineData("#1f2a33", "#DFE9EE")]
+    public void What_the_disc_says_is_readable_over_any_picture_with_nothing_chosen(string? ink, string worn)
+    {
+        string page = MenuWriter.MenuPage(AMenu(new MenuLook(Ink: ink)));
+
+        Assert.Contains(
+            "#stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; color: " + worn + ";\n"
+                + "               background: #060E11; background: rgba(6, 14, 17, 0.66); box-shadow: 0 0 6px 5px rgba(6, 14, 17, 0.66); }",
+            page.ReplaceLineEndings("\n"),
+            StringComparison.Ordinal);
+
+        // A shadow is drawn round a box of no height too: seen on the test
+        // machine, a pale strip across a menu with nothing to say.
+        Assert.Contains("#stillWanted:empty { background: transparent; box-shadow: none; }", page, StringComparison.Ordinal);
+
+        // Room for the patch's soft edge, cut off at the edge of what holds it.
+        Assert.Contains("#underAll { overflow-x: hidden; overflow-y: auto; margin: 0 -8px; padding: 0 8px;", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("%%MESSAGEINK%%", page, StringComparison.Ordinal);
     }
 
     [Fact]
