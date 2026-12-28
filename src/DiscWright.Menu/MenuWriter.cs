@@ -113,6 +113,7 @@ public static class MenuWriter
                 ("bytes", JScript.Number(quietly.InstallerBytes)),
                 .. quietly.InstalledBytes > 0 ? [("needs", JScript.Number(quietly.InstalledBytes))] : Array.Empty<(string, string)>(),
                 .. quietly.Parts > 0 ? [("parts", JScript.Number(quietly.Parts))] : Array.Empty<(string, string)>(),
+                .. quietly.FromAnotherShop ? [("other", "1")] : Array.Empty<(string, string)>(),
             ];
 
     // An add-on's parts are already told as where each one is, which a set

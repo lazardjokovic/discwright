@@ -78,8 +78,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 43 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 39 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 44 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 40 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 17 |
 | `editor.js` | The arranging page. Never on a disc. | 51 |
 
@@ -98,6 +98,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A game installed quietly, without GOG's window | 26 | 13b, 18, 21 | | |
 | A folder of game files installed like a game | 16, 23, 27 | 13c, 18 | | |
 | A game found by the folder it went in | 37, 43 | 13b | | |
+| An installer from another shop, installed quietly | 26, 37, 44 | 13b, 13e | | |
 | Which of its programs Play starts, when a download is two games | 41, 42 | 13d, 18 | | |
 | An add-on installed quietly, without GOG's window | 28 | 15b | | |
 | An update installed quietly: the patches one after the other, without GOG's windows | 34 | 15c | | |

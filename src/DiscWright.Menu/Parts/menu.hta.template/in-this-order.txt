@@ -63,6 +63,10 @@
 # a button for each of them.
 13d-which-of-its-programs-play-starts.js
 
+# An installer from another shop, installed quietly: the button that opens its own window
+# instead, and where the game went.
+13e-another-shops-installer-run-quietly.js
+
 # Opening a game's manual and extras, and the disc's own.
 14-the-manual-and-the-extras.js
 

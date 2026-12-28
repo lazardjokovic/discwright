@@ -139,8 +139,8 @@ public class TellingAnInstallersKind
     [Fact]
     public void A_setup_that_is_not_GOGs_is_never_run_with_GOGs_switches_whatever_made_it()
     {
-        // Inno Setup makes many programs' installers. The switches silence
-        // GOG's because of what GOG built on top of it.
+        // Inno Setup makes many programs' installers. Another shop's has
+        // rules and words of its own: see AnInnoSetupInstaller.
         foreach (GameKind kind in Enum.GetValues<GameKind>().Where(each => each != GameKind.GogInstaller))
         {
             Assert.Null(AGogInstallersKind.HowItInstallsQuietly(AGame(kind, 50_000_000), AFrontThatSays("5.6.2")));
@@ -197,11 +197,11 @@ public class TellingAnInstallersKind
     }
 
     [Fact]
-    public async Task A_game_that_is_not_GOGs_has_no_file_read_for_it_at_all()
+    public async Task A_game_that_has_no_installer_has_no_file_read_for_it_at_all()
     {
         int read = 0;
 
-        foreach (GameKind kind in Enum.GetValues<GameKind>().Where(each => each != GameKind.GogInstaller))
+        foreach (GameKind kind in Enum.GetValues<GameKind>().Where(each => each is not (GameKind.GogInstaller or GameKind.AnotherInstaller)))
         {
             await TheMenuWrittenFor(
                 AGame(kind, 50_000_000),
