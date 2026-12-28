@@ -49,19 +49,21 @@ function whereBesideTheMenu(side, desk) {
 
 // Where a column is drawn: at its own edge and as tall as there is room for,
 // or where it was put, no taller than what is in it and never out of the
-// window, whatever size that has become since.
+// window, whatever size that has become since. Whichever of the two stands at
+// the right edge leaves the zoom at its foot in sight.
 function whereAColumnIs(which, place, desk, foot) {
-    var wide = ED_TOOLS_WIDE * desk.tools, left, top;
+    var wide = ED_TOOLS_WIDE * desk.tools, left, top, under;
 
     if (!place) {
         return { left: which === "parts" ? 0 : desk.toolsLeft, top: desk.toolsTop, high: desk.high - desk.toolsTop - (which === "parts" ? 0 : foot), moved: false };
     }
 
     left = whereBesideTheMenu(place.beside, desk);
-    left = left === null ? place.left : left;
-    top = Math.max(desk.toolsTop, Math.min(place.top, desk.high - ED_LEAST_OF_A_COLUMN * desk.tools));
+    left = Math.max(0, Math.min(left === null ? place.left : left, desk.wide - wide));
+    under = left + wide > desk.toolsLeft ? foot : 0;
+    top = Math.max(desk.toolsTop, Math.min(place.top, desk.high - under - ED_LEAST_OF_A_COLUMN * desk.tools));
 
-    return { left: Math.max(0, Math.min(left, desk.wide - wide)), top: top, high: desk.high - top, moved: true };
+    return { left: left, top: top, high: desk.high - under - top, moved: true };
 }
 
 // The place a column dragged to here is given. Near its own edge it is back

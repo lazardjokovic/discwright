@@ -187,7 +187,9 @@ public sealed partial class TheToolsInGroups : IDisposable
         // it says what the part's row says then.
         Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.panel = null; })\", false, !design.panel)", Editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.buttons = null; })\", false, !design.buttons)", Editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.corner = null; })\", false, !design.corner)", Editor, StringComparison.Ordinal);
+        // The small buttons' own colours go back with their place: lit while they
+        // are coloured, it would say "As shown" of something that is not.
+        Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.corner = null; d.smallButtons = null; })\", false, !design.corner && !design.smallButtons)", Editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.windowButtons = null; })\", false, !design.windowButtons)", Editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"As shown\", \"edIconAsItComes('\" + name + \"')\"", Editor, StringComparison.Ordinal);
 

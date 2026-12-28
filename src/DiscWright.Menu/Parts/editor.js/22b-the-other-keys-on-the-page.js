@@ -9,7 +9,11 @@ function edDidWhatAKeyIsFor(key, ctrl, alt, shift) {
     if (what === "the keys") {
         edShowTheKeys();
     } else if (what === "the next part" || what === "the part before") {
-        edChooseTheRow(theNextPart(edThePartsListed(), arranging.part, what === "the part before"));
+        // Not as its row is pressed: Shift is held to go back, and a row
+        // pressed with it held is one more chosen.
+        what = theNextPart(edThePartsListed(), arranging.part, what === "the part before");
+        edGoWhereAPictureIsShown(what);
+        edChoose(what);
     } else if (what === "the main menu" || what === "a game's screen") {
         if (DISC.games.length > 1) {
             edShow(what === "the main menu" ? "chooser" : "game");

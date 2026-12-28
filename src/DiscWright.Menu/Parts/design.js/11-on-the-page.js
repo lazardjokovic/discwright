@@ -74,7 +74,7 @@ function wearAColour(element, colour, opacity, fades) {
 // the design gives it one, or nothing when the page cannot say.
 function theHeadingsInk() {
     try {
-        return String(document.getElementById("discName").currentStyle.color || "");
+        return aColourAsWritten(document.getElementById("discName").currentStyle.color);
     } catch (noHeading) {
         return "";
     }

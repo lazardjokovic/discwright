@@ -17,6 +17,11 @@ var ED_SIZES = [1, 1.25, 1.5, 2, 2.5, 3, 4];
 // the tools, whose words would be too small to read at the size that fits.
 var ED_ON_A_SMALL_SCREEN = 0.875;
 
+// And in a window made as narrow as half a screen of 1920, whose inside is
+// 944: at the size above it wanted 985, so Windows' own half of a screen was
+// taken away again.
+var ED_IN_HALF_A_SCREEN = 0.8;
+
 // The room about the menu, the columns of tools beside it, the strip along
 // the top, the zoom under the tools and the words under the menu, in the window's own pixels, whatever
 // size the menu is drawn at. Above the menu there is less at the least than
@@ -100,7 +105,8 @@ function theSizesThatFit(roomWide, roomHigh, toolsAt) {
         }
     }
 
-    return fit.length ? fit : [itFitsAt(ED_ON_A_SMALL_SCREEN, roomWide, roomHigh, toolsAt) ? ED_ON_A_SMALL_SCREEN : ED_SIZES[0]];
+    return fit.length ? fit : [itFitsAt(ED_ON_A_SMALL_SCREEN, roomWide, roomHigh, toolsAt) ? ED_ON_A_SMALL_SCREEN
+        : itFitsAt(ED_IN_HALF_A_SCREEN, roomWide, roomHigh, toolsAt) ? ED_IN_HALF_A_SCREEN : ED_SIZES[0]];
 }
 
 // The size the menu is arranged at until somebody chooses another: the

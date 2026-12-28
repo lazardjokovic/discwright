@@ -41,6 +41,19 @@ public sealed class TheMessageOverAnyPicture : IDisposable
         }
     }
 
+    // A browser says a colour its own way, and the message took it for none:
+    // light letters over a pale menu, in the menu maker on the website.
+    [Theory]
+    [InlineData("'rgb(27, 40, 56)'", "#1B2838")]
+    [InlineData("'rgba(0, 9, 255, 0.5)'", "#0009FF")]
+    [InlineData("'#1b2838'", "#1b2838")]
+    [InlineData("'white'", "white")]
+    [InlineData("undefined", "")]
+    public void The_headings_colour_is_read_however_the_page_says_it(string said, string expected)
+    {
+        Assert.Equal("[" + expected + "]", Ask("(function () { this.document = { getElementById: function () { return { currentStyle: { color: " + said + " } }; } }; return '[' + theHeadingsInk() + ']'; }())"));
+    }
+
     private const string Wears = "(function (panel, ink, on) { var w = whatTheMessageWears(panel ? { panel: panel } : {}, ink, on); return w.ink + ' ' + w.colour + ' ' + w.share; }";
 
     [Theory]

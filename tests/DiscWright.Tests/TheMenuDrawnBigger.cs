@@ -54,7 +54,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Equal("[1,1.25,1.5,2,2.5,3,4]", Ask("shown(ED_SIZES)"));
     }
 
-    public static TheoryData<double> EverySize() => [0.875, .. Sizes];
+    public static TheoryData<double> EverySize() => [0.8, 0.875, .. Sizes];
 
     // Where everything goes, worked out here from the measures: a column of
     // tools is 280 wide, the strip 44 high and the words 80, all of them
@@ -384,7 +384,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         }
 
         double[] fit = [.. Sizes.Where(Fits)];
-        fit = fit.Length > 0 ? fit : [Fits(0.875) ? 0.875 : 1];
+        fit = fit.Length > 0 ? fit : [Fits(0.875) ? 0.875 : Fits(0.8) ? 0.8 : 1];
         double opens = fit.LastOrDefault(size => Desk(size, roomWide, roomHigh).Columns == 2, fit[^1]);
         string expected = "[" + string.Join(",", fit.Select(each => each.ToString(CultureInfo.InvariantCulture))) + "]";
 
@@ -440,7 +440,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         Assert.Contains("[0.875]", every);
         Assert.Equal("[1,1.25,1.5,2,2.5,3]", every[^1]);
 
-        foreach (string said in every.Where(each => each != "[0.875]"))
+        foreach (string said in every.Where(each => each is not "[0.875]" and not "[0.8]"))
         {
             string[] got = said.Trim('[', ']').Split(',');
 
@@ -656,7 +656,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         int wide = place.IndexOf("WINDOW_WIDE = desk.wide;", StringComparison.Ordinal);
         int high = place.IndexOf("WINDOW_HIGH = desk.high;", StringComparison.Ordinal);
         int asked = place.IndexOf("window.resizeTo(desk.wide, desk.high);", StringComparison.Ordinal);
-        int fitted = place.IndexOf("fitTheWindow();", StringComparison.Ordinal);
+        int fitted = place.IndexOf("fitTheWindow(stays);", StringComparison.Ordinal);
 
         Assert.True(wide >= 0 && high >= 0 && asked > wide && asked > high && fitted > asked);
     }
@@ -761,7 +761,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));", keep, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was

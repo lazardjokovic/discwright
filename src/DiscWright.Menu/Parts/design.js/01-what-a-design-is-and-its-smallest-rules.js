@@ -51,6 +51,22 @@ function aColourOrNothing(text) {
     return /^#[0-9A-Fa-f]{6}$/.test(said) ? said.toUpperCase() : "";
 }
 
+// A colour as a page says it is wearing it: a disc's as it was written, and a
+// browser's as "rgb(27, 40, 56)".
+function aColourAsWritten(said) {
+    var parts = /^rgba?\((\d+), *(\d+), *(\d+)/.exec(String(said || "")), text = "#", at;
+
+    if (!parts) {
+        return String(said || "");
+    }
+
+    for (at = 1; at <= 3; at++) {
+        text += (Number(parts[at]) < 16 ? "0" : "") + Number(parts[at]).toString(16);
+    }
+
+    return text.toUpperCase();
+}
+
 // One of a few words, or the first of them.
 function oneWordOf(said, words) {
     var word = String(said === null || said === undefined ? "" : said).toLowerCase(), at;

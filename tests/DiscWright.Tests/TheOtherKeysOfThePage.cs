@@ -113,7 +113,8 @@ public sealed class TheOtherKeysOfThePage : IDisposable
             edShow = function (which) { did.push('show ' + which); };
             edGrid = function (every, as) { arranging.grid = every; if (as) { arranging.gridAs = as; } did.push('grid ' + every + (as ? ' ' + as : '')); };
             edShowTheMessage = function (on) { arranging.messageShown = on; did.push('message ' + on); };
-            edChooseTheRow = edChoose = function (part) { arranging.part = part; did.push('on ' + part); };
+            edGoWhereAPictureIsShown = function () {};
+            edChoose = function (part) { arranging.part = part; did.push('on ' + part); };
             edFlipPicture = function (at, how) { did.push(how + ' ' + at); };
             edReorderPicture = function (at, by) { did.push('order ' + at + ' ' + by); };
             edHasABackground = function () { return true; };
@@ -145,6 +146,32 @@ public sealed class TheOtherKeysOfThePage : IDisposable
             "background border panel buttons list heading actions exit line bar corner picture0 picture1",
             Ask("(function () { stub(); return edThePartsListed().join(' '); }())", OnThePage));
         Assert.Equal("on background | on border | on background | on picture1", Pressed("key(9); key(9); key(9, { shift: true }); key(9, { shift: true });"));
+
+        // From one picture back to the one before it, and not to both.
+        Assert.Equal("on picture0", Pressed("arranging.part = 'picture1'; key(9, { shift: true });"));
+    }
+
+    // Page Up with a picture in hand put the one above it under the pointer.
+    [Theory]
+    [InlineData("held")]
+    [InlineData("column")]
+    [InlineData("menuHeld")]
+    public void No_key_does_anything_while_the_pointer_has_hold_of_something(string what)
+    {
+        Assert.Equal(
+            "",
+            Pressed("edUndo = edRedo = edTakeOffPicture = edZoomByAKey = function () { did.push('NOT LEFT ALONE'); }; arranging.part = 'picture1'; arranging." + what + " = {};"
+                + " key(33); key(49); key(9); key(46); key(27); key(37); key(90, { ctrl: true }); key(48, { ctrl: true });"));
+    }
+
+    // Only puts them away: it took hold of whatever it was on as well.
+    [Fact]
+    public void A_press_beside_the_keys_takes_hold_of_nothing()
+    {
+        Assert.Equal(
+            "false undefined undefined",
+            Pressed("var head = { setCapture: function () { did.push('TAKEN'); } }, was; el('stage').getBoundingClientRect = function () { return { left: 0, top: 0 }; }; edMakeTheKeys(); key(112); arranging.held = arranging.column = undefined;"
+                + " window.event = { clientX: 5, clientY: 5, button: 1, srcElement: { tagName: 'DIV', className: 'edHandle', id: 'edHse' } }; was = edPressed(); edTakeAColumn('tools', head); did.push([String(was), String(arranging.held), String(arranging.column)].join(' '));"));
     }
 
     [Fact]

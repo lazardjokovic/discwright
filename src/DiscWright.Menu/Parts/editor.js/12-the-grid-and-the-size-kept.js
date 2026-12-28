@@ -181,7 +181,8 @@ function edReadTheDeskKept() {
     return text;
 }
 
-// Written whenever either changes. Not being able to write it costs only
+// Written whenever either changes, with the size to go back to while another
+// screen is looked at. Not being able to write it costs only
 // the next page opening as it comes.
 function edKeepTheDesk() {
     var where = edWhereTheDeskIsKept(), files, folder, file;
@@ -199,7 +200,7 @@ function edKeepTheDesk() {
         }
 
         file = files.CreateTextFile(where, true);
-        file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));
+        file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));
         file.Close();
     } catch (cannotWrite) {
     }
