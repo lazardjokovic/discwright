@@ -254,6 +254,40 @@ public sealed class AnotherShopsInstallerRunQuietly : IDisposable
         return went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
     }
 
+    [Theory]
+    [InlineData("setup-1.bin,setup-2.bin", true)]
+    [InlineData("setup-1.bin,setup-10.bin,setup-2.bin,setup-3.bin,setup-4.bin,setup-5.bin,setup-6.bin,setup-7.bin,setup-8.bin,setup-9.bin", true)]
+    // Named the other way Inno Setup has, one out of the row, and something
+    // else that only begins like a part.
+    [InlineData("setup-1a.bin,setup-1b.bin", false)]
+    [InlineData("setup-1.bin,setup-3.bin", false)]
+    [InlineData("setup-1.bin,setup-extra.bin", false)]
+    public void Parts_the_menu_would_not_find_leave_it_its_own_window(string parts, bool quietly)
+    {
+        ListedFile setup = new("setup.exe", 1_000_000);
+        GameFolder game = new(
+            @"C:\games\Road", GameKind.AnotherInstaller, "Road", "Road", setup,
+            [setup, .. parts.Split(',').Select(name => new ListedFile(name, 5_000_000))], [], null);
+
+        AQuietInstall? how = AnInnoSetupInstaller.HowItInstallsQuietly(game, AFrontThatSays("6.7.0"));
+
+        Assert.Equal(quietly, how is not null);
+        Assert.Equal(quietly ? parts.Split(',').Length : 0, how?.Parts ?? 0);
+    }
+
+    [Theory]
+    // Windows was told No: nothing was read. The copy listed is another shop's.
+    [InlineData("5; quietly.read = 0", "Install")]
+    [InlineData("0; quietly.read = 9", "Play")]
+    public void One_refused_is_not_said_to_be_a_copy_that_was_there_before(string ended, string button)
+    {
+        string[] went = OnThePage(
+            "whatWindowsLists = function () { return [{ id: ID, name: ROAD }]; }; itIsInstalled(HDD + BACKSLASH + 'Elsewhere'); put('DisplayName', ROAD);\n"
+            + "showGame(0); doTheThing(); whereGo(); code = " + ended + "; done = true; tick(); out.push(now().split(' | ')[0]);\n");
+
+        Assert.Equal([button], went);
+    }
+
     private static GameFolder AGame(GameKind kind, string file)
     {
         ListedFile setup = new(file, 400_000_000);

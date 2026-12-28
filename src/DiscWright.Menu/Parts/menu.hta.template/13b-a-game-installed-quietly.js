@@ -138,6 +138,12 @@ function installItQuietly() {
 
     if (isFromAnotherShop(quietly.game)) {
         anInstallerIsAboutToStart();
+    } else {
+        // What this one brings is this game. The menu may still be looking
+        // for one whose installer closed a moment ago, and the only thing
+        // new on the machine was taken for that: Play started this game from
+        // the other's button, and Uninstall removed it.
+        elsewhere.looking++;
     }
 
     quietly.exe = quietly.run.split(BACKSLASH).pop();
@@ -271,7 +277,9 @@ function theQuietInstallIsOver(code) {
         || (!aQuietInstallNeverBegan(code, quietly.read)
             && anUninstallerIsIn(new ActiveXObject("Scripting.FileSystemObject"), quietly.folder)
             && aGameIsFoundByItsFolder(game, quietly.folder))
-        || (went = whereAnotherShopsWentQuietly(game)) !== "";
+        // Not when Windows was told No: a copy from somewhere else, called the
+        // same, was then said to be what had just been installed.
+        || (!aQuietInstallNeverBegan(code, quietly.read) && (went = whereAnotherShopsWentQuietly(game)) !== "");
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var discOut = !installed && thereIsNo(quietly.run, false);
     var remains = broke ? whatIsLeftOfTheGame(game, code) : "";

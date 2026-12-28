@@ -31,7 +31,8 @@ public static class AnInnoSetupInstaller
         if (game.Kind != GameKind.AnotherInstaller || game.Installer is not ListedFile installer
             || !string.Equals(installer.Extension, ".exe", StringComparison.OrdinalIgnoreCase)
             || AGogInstallersKind.TheVersionOfInnoSetupIn(theFrontOfItsInstaller) is not string version
-            || !WasTried(version))
+            || !WasTried(version)
+            || !ThePartsAreNamedAsTheMenuLooksForThem(installer, game.ThePartsOfItsInstaller))
         {
             return null;
         }
@@ -44,6 +45,20 @@ public static class AnInnoSetupInstaller
             Parts: game.ThePartsOfItsInstaller.Count,
             FromAnotherShop: true);
     }
+
+    /// <summary>
+    /// Whether the parts are setup-1.bin, setup-2.bin and so on, with none
+    /// missing.
+    /// </summary>
+    /// <remarks>
+    /// Inno Setup also names them setup-1a.bin and setup-1b.bin when it is
+    /// told to. The menu looks for every part by its number before it starts
+    /// a quiet installer, so such a game was refused as not all there, at
+    /// every press, with no way left to its own window.
+    /// </remarks>
+    private static bool ThePartsAreNamedAsTheMenuLooksForThem(ListedFile installer, IReadOnlyList<ListedFile> parts) =>
+        Enumerable.Range(1, parts.Count).All(number => parts.Any(part => string.Equals(
+            part.Name, FormattableString.Invariant($"{installer.NameWithoutExtension}-{number}.bin"), StringComparison.OrdinalIgnoreCase)));
 
     private static bool WasTried(string version) =>
         version.StartsWith("5.5.", StringComparison.Ordinal)
