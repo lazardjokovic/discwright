@@ -119,6 +119,13 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
         {
             return NotALook();
         }
+        catch (Exception cannot) when (cannot is IOException or UnauthorizedAccessException)
+        {
+            // Held by another program, not this person's to read, or no room
+            // left to unpack it in. A look opens with a double click now, and
+            // this was the box that says DiscWright stopped.
+            return new Refusal("That look could not be opened", cannot.Message);
+        }
     }
 
     private Outcome<AKeptLook> Unpacked(ZipArchive zip, string into)

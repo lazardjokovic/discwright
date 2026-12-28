@@ -50,11 +50,25 @@ public static class Media
     /// The figures above are what is planned against, a little under what the
     /// discs really hold, and an image is its files and a little more. So one
     /// planned to the last byte comes out a hair over the figure and still
-    /// fits the disc: a hundredth is allowed for that, which is less than
-    /// any real disc goes over. The drive has the last word when it burns.
+    /// fits the disc. So it is held against what discs sold as that
+    /// size really have. A hundredth over the figure was more than a DVD has,
+    /// and a disc too small was asked for. The drive has the last word when
+    /// it burns.
     /// </remarks>
     public static Medium? TheSmallestFor(long imageBytes) =>
-        All.FirstOrDefault(medium => imageBytes <= medium.Capacity + (medium.Capacity / 100));
+        All.FirstOrDefault(medium => imageBytes <= WhatARealOneHas(medium));
+
+    // In sectors of 2,048 bytes, as the drive counts them.
+    private static long WhatARealOneHas(Medium medium) => 2048 * medium.Key switch
+    {
+        "CD" => 360_000,
+        "DVD5" => 2_298_496,
+        "DVD9" => 4_173_824,
+        "BD25" => 12_219_392,
+        "BD50" => 24_438_784,
+        "BDXL" => 48_878_592,
+        _ => medium.Capacity / 2048,
+    };
 
     private static long Gib(double gibibytes) => (long)(gibibytes * 1024 * 1024 * 1024);
 }

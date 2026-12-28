@@ -368,6 +368,35 @@ public sealed class TheBackgroundFlipped : IDisposable
         Assert.Contains("TransformedBitmap over = new(small, new ScaleTransform(", converter, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(BackgroundFit.Fill)]
+    [InlineData(BackgroundFit.Fit)]
+    [InlineData(BackgroundFit.Stretch)]
+    [InlineData(BackgroundFit.Tile)]
+    public void A_see_through_picture_is_solid_over_the_menus_own_dark(BackgroundFit how)
+    {
+        // The disc lays the sharper copy over this one. Left see-through, both
+        // were seen at once and half solid came out as three quarters.
+        string picture = Path.Combine(_folder, "half.png");
+
+        using (Bitmap half = new(1520, 960))
+        {
+            using (Graphics drawing = Graphics.FromImage(half))
+            {
+                drawing.Clear(Color.FromArgb(128, 255, 255, 255));
+            }
+
+            half.Save(picture);
+        }
+
+        using Bitmap made = Written(picture, how, null, BackgroundFlip.None);
+        Color middle = made.GetPixel(380, 240);
+
+        Assert.Equal(255, middle.A);
+        Assert.InRange(middle.R, 0x85 - 3, 0x85 + 3);
+        Assert.InRange(middle.B, 0x8B - 3, 0x8B + 3);
+    }
+
     // --------------------------------------------------------------- helpers
 
     private static int Count(string text, string what) =>

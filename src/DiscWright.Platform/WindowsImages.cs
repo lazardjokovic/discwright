@@ -254,7 +254,21 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped)
     {
         using Image original = Opened(source);
-        using Bitmap canvas = Drawn(original, width, height, how, kept, flipped);
+        using Bitmap drawn = Drawn(original, width, height, how, kept, flipped);
+
+        // Solid, whatever the picture leaves see-through. The sharper copy is
+        // laid over this one on the disc, and where each let half of the dark
+        // page through, only a quarter of it was seen. Laid on the dark after
+        // it is drawn, because the smoothing that draws it well mixes colours
+        // lighter than the page does.
+        using Bitmap canvas = new(width, height, PixelFormat.Format32bppArgb);
+
+        using (Graphics solid = Graphics.FromImage(canvas))
+        {
+            solid.Clear(TheMenusOwnDark);
+            solid.DrawImage(drawn, new Rectangle(0, 0, width, height));
+        }
+
 
         canvas.Save(destination, ImageFormat.Png);
     }
@@ -425,9 +439,8 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
                 break;
 
             case BackgroundFit.Fit:
-                // All of it, as large as the menu allows, in the middle, and
-                // the rest solid in the menu's own dark rather than clear.
-                drawing.Clear(TheMenusOwnDark);
+                // All of it, as large as the menu allows, in the middle. The
+                // rest is the menu's own dark that it is all laid on after.
                 Draw(drawing, original, Scaled(original, width, height, covering: false), atTheEdges);
                 break;
 
