@@ -164,7 +164,7 @@ function sayTheSet(scan) {
         // it is pressed: see "A game on several discs, installed as one
         // thing".
         if (!restoring.busy && sits === "gathered" && aSetsGameGoesAsOne()) {
-            words = whatASetSaysBeforeAsOne(scan, SET.of);
+            words = whatASetSaysBeforeAsOne(scan, SET.of, DISC.games.length > 1 ? theShare().discs : null);
         }
     } else if (restoring.wanting) {
         // Its disc is being waited for, which is the one thing to say.

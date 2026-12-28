@@ -992,6 +992,20 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             said);
     }
 
+    // The set may have more discs than the game is on, and before Install is
+    // pressed the line said the set's.
+    [Fact]
+    public async Task A_game_installed_as_one_says_which_discs_it_is_on()
+    {
+        string[] discs = await TheThreeGames();
+
+        string[] said = Page(discs, 1,
+            "aSetsGameGoesAsOne = function () { return true; };\n"
+            + "for (var n = 0; n < 3; n++) { showGame(n); if (whereItIs() === 'gathered') { out.push(theShare().discs.join() + ' of ' + SET.of + ': ' + el('stillWanted').innerText); } }\n");
+
+        Same(["2,3 of 3: It is on discs 2 and 3. Install asks for each in turn."], said);
+    }
+
     [Fact]
     public async Task A_set_installed_as_one_says_it_too()
     {

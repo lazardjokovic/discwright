@@ -134,8 +134,10 @@ function whatASetsQuietInstallSays(name, now, percent, timeLeft) {
 }
 
 // The line under the button before anything is pressed. Nothing of copying:
-// what somebody needs to know is that discs will be asked for.
-function whatASetSaysBeforeAsOne(scan, discs) {
+// what somebody needs to know is that discs will be asked for. onDiscs is
+// which of them this game is on, when others share the set with it: a game on
+// two discs of four said it came on four, seen on 28 December 2026.
+function whatASetSaysBeforeAsOne(scan, discs, onDiscs) {
     if (!scan || !scan.total) {
         return "This disc says it is part of a set, but its list of files is missing.";
     }
@@ -148,7 +150,8 @@ function whatASetSaysBeforeAsOne(scan, discs) {
         return "Part of it has been read off the discs already. Install carries on from there.";
     }
 
-    return "It comes on " + discs + " discs. Install asks for each in turn.";
+    return (onDiscs && onDiscs.length ? "It is on " + discsInWords(onDiscs) + "." : "It comes on " + discs + " discs.")
+        + " Install asks for each in turn.";
 }
 
 // Whether the copy an installer was put together in is removed without
