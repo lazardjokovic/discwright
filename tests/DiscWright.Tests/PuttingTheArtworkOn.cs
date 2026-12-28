@@ -42,10 +42,10 @@ public class PuttingTheArtworkOn
 
         await Run(drew, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg"));
 
-        RecordingImages.Background made = Assert.Single(drew.Backgrounds);
+        // The menu's own size, for the engines that draw a picture at its
+        // own. The sharper one beside it is TheBackgroundSharp's.
+        RecordingImages.Background made = drew.Backgrounds[0];
 
-        // The menu's own size. A background made to any other size is a
-        // background the menu will stretch again at the far end.
         Assert.Equal(760, made.Width);
         Assert.Equal(480, made.Height);
         Assert.Equal(@"C:\stage\AUTORUN\background.png", made.Destination);
@@ -56,11 +56,11 @@ public class PuttingTheArtworkOn
     {
         RecordingImages cropped = new();
         await Run(cropped, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg"));
-        Assert.Equal(BackgroundFit.Fill, Assert.Single(cropped.Backgrounds).How);
+        Assert.All(cropped.Backgrounds, each => Assert.Equal(BackgroundFit.Fill, each.How));
 
         RecordingImages stretched = new();
         await Run(stretched, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg", BackgroundAsIs: true));
-        Assert.Equal(BackgroundFit.Stretch, Assert.Single(stretched.Backgrounds).How);
+        Assert.All(stretched.Backgrounds, each => Assert.Equal(BackgroundFit.Stretch, each.How));
     }
 
     [Theory]
@@ -74,7 +74,10 @@ public class PuttingTheArtworkOn
 
         await Run(drew, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg").Fitting(how));
 
-        Assert.Equal(how, Assert.Single(drew.Backgrounds).How);
+        // The sharper copy the same way as the small one, and none of a
+        // tiled one, which is shown at its own size.
+        Assert.Equal(how == BackgroundFit.Tile ? 1 : 2, drew.Backgrounds.Count);
+        Assert.All(drew.Backgrounds, each => Assert.Equal(how, each.How));
     }
 
     [Fact]
@@ -89,7 +92,8 @@ public class PuttingTheArtworkOn
             new RecordingWriter(),
             new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg").Keeping(new KeptPart(0.1, 0.9, 2)));
 
-        Assert.Equal(new KeptPart(0.1, 0.9, 2), Assert.Single(drew.Backgrounds).Kept);
+        Assert.Equal(2, drew.Backgrounds.Count);
+        Assert.All(drew.Backgrounds, each => Assert.Equal(new KeptPart(0.1, 0.9, 2), each.Kept));
     }
 
     [Fact]
@@ -99,7 +103,7 @@ public class PuttingTheArtworkOn
 
         await Run(drew, new RecordingWriter(), new DiscArtwork(BackgroundPath: @"C:\art\bg.jpg"));
 
-        Assert.Null(Assert.Single(drew.Backgrounds).Kept);
+        Assert.All(drew.Backgrounds, each => Assert.Null(each.Kept));
     }
 
     [Fact]
@@ -168,8 +172,14 @@ public class PuttingTheArtworkOn
 
         RecordingImages forADisc = new();
         await new CopyTheArtworkStep(forADisc).Run(Context(new RecordingWriter(), framed), CancellationToken.None);
-        RecordingImages.Background disc = Assert.Single(forADisc.Backgrounds);
+        RecordingImages.Background disc = forADisc.Backgrounds[0];
         Assert.Equal((760, 480, new KeptPart(0.2, 0.7, 2)), (disc.Width, disc.Height, disc.Kept));
+
+        // And as much sharper as the half of it that is kept has in it.
+        RecordingImages.Background sharp = forADisc.Backgrounds[1];
+        Assert.Equal(
+            (@"C:\stage\AUTORUN\background-large.png", 855, 540, new KeptPart(0.2, 0.7, 2)),
+            (sharp.Destination, sharp.Width, sharp.Height, sharp.Kept));
 
         // 1920 by 1080 covers 760 by 480 at 760 / 1920, so 760 by 428 is
         // short: it is the height that covers, 854 by 480 rounded up, and twice that.
@@ -183,7 +193,7 @@ public class PuttingTheArtworkOn
         RecordingImages stretched = new();
         await new CopyTheArtworkStep(stretched, whole: true).Run(
             Context(new RecordingWriter(), framed with { Shape = BackgroundFit.Stretch }), CancellationToken.None);
-        Assert.Equal((760, 480), (Assert.Single(stretched.Backgrounds).Width, Assert.Single(stretched.Backgrounds).Height));
+        Assert.Equal([(760, 480), (1520, 960)], stretched.Backgrounds.Select(each => (each.Width, each.Height)));
     }
 
     private static Task Run(

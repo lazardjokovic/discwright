@@ -494,7 +494,7 @@ public sealed class AMovingBackground : IDisposable
         DiscProject moving = still with { Artwork = still.Artwork! with { BackgroundMoves = true } };
 
         Assert.Equal(
-            MovingBackground.MostBytes,
+            MovingBackground.MostBytes - TheBackgroundSharp.MostBytes,
             DiscOverhead.For(moving, _ => 2_000_000) - DiscOverhead.For(still, _ => 2_000_000));
     }
 

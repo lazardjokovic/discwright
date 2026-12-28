@@ -61,6 +61,32 @@ public sealed class TheMenusKeys : IDisposable
         Assert.Equal(does, Ask($"whatAKeyDoes({keyCode})"));
     }
 
+    [Theory]
+    [InlineData(116, true)]
+    // Its neighbours, the letter R and the size keys do nothing to the page.
+    [InlineData(115, false)]
+    [InlineData(117, false)]
+    [InlineData(82, false)]
+    [InlineData(187, false)]
+    public void F5_is_kept_from_the_engine_which_would_load_the_menu_again(int keyCode, bool kept)
+    {
+        // 28 December 2026: a menu in the middle of an install forgot it.
+        Assert.Equal(kept ? "true" : "false", Ask($"String(aKeyWouldLoadThePageAgain({keyCode}))"));
+    }
+
+    [Fact]
+    public void And_the_arranging_page_keeps_it_from_the_engine_too_even_while_typing()
+    {
+        string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js"));
+        string keys = editor[editor.IndexOf("function edKey(", StringComparison.Ordinal)..];
+
+        int kept = keys.IndexOf("if (aKeyWouldLoadThePageAgain(key)) { return false; }", StringComparison.Ordinal);
+
+        Assert.InRange(kept, 0, keys.IndexOf("from.tagName === \"INPUT\"", StringComparison.Ordinal));
+        Assert.Contains("return !aKeyWouldLoadThePageAgain(key);", editor[editor.IndexOf("input.onkeydown", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.DoesNotContain("key === 116", editor, StringComparison.Ordinal);
+    }
+
     // ------------------------------------------------------- which button
 
     [Theory]
@@ -193,7 +219,7 @@ public sealed class TheMenusKeys : IDisposable
         // Returning false keeps the page from going on with a key the menu
         // dealt with: Backspace would otherwise go back through the page's own
         // history, and Enter would press a second time.
-        Assert.Contains("document.onkeydown = function () { return !aKeyChangedTheSize(window.event) && !aKeyWasPressed(window.event.keyCode, window.event.repeat); };", page, StringComparison.Ordinal);
+        Assert.Contains("document.onkeydown = function () { return !aKeyWouldLoadThePageAgain(window.event.keyCode) && !aKeyChangedTheSize(window.event) && !aKeyWasPressed(window.event.keyCode, window.event.repeat); };", page, StringComparison.Ordinal);
         Assert.Contains("theMouseMoved(e.screenX, e.screenY, DESIGNED ? throughAPictureOnTop(e.srcElement, e.clientX, e.clientY) : e.srcElement);", page, StringComparison.Ordinal);
 
         // A move, not "over": a screen drawn under a pointer standing still

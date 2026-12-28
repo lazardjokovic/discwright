@@ -89,7 +89,7 @@ function edRename(words) {
         if (key === 13) { edStopRenaming(true); return false; }
         if (key === 27) { edStopRenaming(false); return false; }
 
-        return true;
+        return !aKeyWouldLoadThePageAgain(key);
     };
 
     arranging.renaming.says = "<b>" + (words.what === "the heading" ? "The heading" : edHtml(words.own)) + "</b> &nbsp; Type its words. Enter keeps them, Esc leaves them as they were,"

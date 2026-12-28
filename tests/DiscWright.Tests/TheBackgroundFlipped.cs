@@ -153,7 +153,7 @@ public sealed class TheBackgroundFlipped : IDisposable
 
         ImagesThatRemember forADisc = new();
         await new CopyTheArtworkStep(forADisc).Run(Context(turned), CancellationToken.None);
-        Assert.Equal(BackgroundFlip.Down, Assert.Single(forADisc.Stills));
+        Assert.All(forADisc.Stills, each => Assert.Equal(BackgroundFlip.Down, each));
 
         ImagesThatRemember forThePage = new();
         await new CopyTheArtworkStep(forThePage, whole: true).Run(Context(turned), CancellationToken.None);

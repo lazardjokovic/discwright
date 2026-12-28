@@ -84,6 +84,11 @@ public static class DiscOverhead
             {
                 bytes += MovingBackground.MostBytes;
             }
+            else
+            {
+                // The sharper one beside it: see TheBackgroundSharp.
+                bytes += TheBackgroundSharp.MostBytes;
+            }
         }
 
         // The menu's own font, on every disc. At its own
