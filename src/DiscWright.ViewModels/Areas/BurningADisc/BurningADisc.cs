@@ -63,7 +63,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
     private readonly Action<string, double> _say;
     private readonly Action _started;
     private readonly Action<string?> _aboutTheImage;
-    private readonly Action _aBlankWasUsed;
+    private readonly Action<Recorder> _aBlankWasUsed;
     private readonly Action<string> _justWrittenTo;
     private readonly Func<Task> _lookAgainIfADiscMoved;
 
@@ -83,7 +83,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
     /// <param name="say">One line about what is happening, and how far through it is.</param>
     /// <param name="started">As a burn starts and ends: the screen announces everything a run changes.</param>
     /// <param name="aboutTheImage">What the drive said about its own reporting, for the line under the bar.</param>
-    /// <param name="aBlankWasUsed">A disc was written to: one blank fewer.</param>
+    /// <param name="aBlankWasUsed">A disc was written to: one blank fewer. Handed the drive as it was, blank in it, before the burn.</param>
     /// <param name="justWrittenTo">The drive holding the disc just written.</param>
     /// <param name="lookAgainIfADiscMoved">Once the burn is over: the drives are looked at if a disc moved meanwhile.</param>
     internal BurningADisc(
@@ -102,7 +102,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
         Action<string, double> say,
         Action started,
         Action<string?> aboutTheImage,
-        Action aBlankWasUsed,
+        Action<Recorder> aBlankWasUsed,
         Action<string> justWrittenTo,
         Func<Task> lookAgainIfADiscMoved)
     {
@@ -285,7 +285,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
 
                 case Outcome<BurnedDisc>.Ok(BurnedDisc burned):
                     _aboutTheImage(burned.AboutTheReporting);
-                    _aBlankWasUsed();
+                    _aBlankWasUsed(onto);
 
                     // Written is not the same as readable. The drive ejected so
                     // that whatever reads it next sees a freshly mounted volume.
@@ -332,6 +332,10 @@ public sealed class BurningADisc : INotifyPropertyChanged
             await _lookAgainIfADiscMoved();
         }
     }
+
+    /// <summary>The smallest size that image burns to, for asking for the next blank.</summary>
+    public Medium? TheSmallestSizeFor(string image) =>
+        _howBigIs(image) is > 0 and long bytes ? Media.TheSmallestFor(bytes) : null;
 
     /// <summary>
     /// Writes a whole set, one disc at a time, in order.
@@ -486,7 +490,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
 
                 // Written, so a blank of that size is gone, however the
                 // disc reads back.
-                _aBlankWasUsed();
+                _aBlankWasUsed(drive);
 
                 // Said before the tray, which may wait for a hand, so the
                 // window stops repeating the last thing the burn reported.

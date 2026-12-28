@@ -18,7 +18,7 @@ namespace DiscWright.Tests;
 /// <remarks>
 /// Settled with the owner on 2026-11-20: the size is suggested out of what
 /// is owned, and a blank comes off the count when a disc is burned, never
-/// when one is only built. One set of mixed sizes is not attempted. A burn
+/// when one is only built. One set of two sizes since 2026-12-28. A burn
 /// taking one off is <see cref="BurningOneDiscAndWatchingIt"/>'s.
 /// </remarks>
 public class TheBlanksSomebodyHas
@@ -189,6 +189,160 @@ public class TheBlanksSomebodyHas
 
         Assert.Null(ChoosingASize.FromTheBlanksOwned(project, _ => 1000, owned));
         Assert.Null(ChoosingASize.FromTheBlanksOwned(project, _ => 1000, BlanksOwned.None));
+    }
+
+    // Nine gigabytes in files a CD holds one of.
+    private static GameFolder NineGigabytes => AGameOf("Nine", 18, 500 * Mb);
+
+    [Theory]
+    // The little a DVD9 has left over goes on CDs.
+    [InlineData("CD=10;DVD9=5", "1 of your 5 DVD9, then 2 of your 10 CD", "DVD9 CD CD")]
+    // One CD is not enough for it, and a DVD5 is.
+    [InlineData("CD=1;DVD5=4;DVD9=5", "1 of your 5 DVD9, then 1 of your 4 DVD5", "DVD9 DVD5")]
+    // Two CDs hold less between them than one DVD5, and waste less.
+    [InlineData("CD=10;DVD5=4;DVD9=5", "1 of your 5 DVD9, then 2 of your 10 CD", "DVD9 CD CD")]
+    // As many large ones as there are, and never one more.
+    [InlineData("CD=12;DVD5=1", "1 of your 1 DVD5, then 10 of your 12 CD", "DVD5 CD CD CD CD CD CD CD CD CD CD")]
+    // Enough only when the two are used together.
+    [InlineData("DVD5=1;DVD9=1", "1 of your 1 DVD9, then 1 of your 1 DVD5", "DVD9 DVD5")]
+    [InlineData("CD=2;DVD5=2", "2 of your 2 DVD5, then 2 of your 2 CD", "DVD5 DVD5 CD CD")]
+    // Eighteen CDs would waste no more than they do and nobody burns eighteen.
+    [InlineData("CD=50;BD25=1", "1 of your 1 BD25", "BD25")]
+    // Nothing else to put it on, and then it is eighteen.
+    [InlineData("CD=50", "18 of your 50 CD", "CD CD CD CD CD CD CD CD CD CD CD CD CD CD CD CD CD CD")]
+    public void Two_sizes_are_used_when_that_wastes_less_or_when_neither_is_enough(string have, string says, string discs)
+    {
+        DiscProject project = AProjectOf(NineGigabytes);
+        BlanksOwned owned = BlanksOwned.FromText(have);
+
+        AChoiceFromTheBlanks chosen = ChoosingASize.FromTheBlanksOwned(project, _ => 1000, owned)!;
+        PlannedBuild planned = Assert.IsType<Outcome<PlannedBuild>.Ok>(WhatWouldBeMade.For(project, chosen.Medium, _ => 1000)).Value;
+
+        Assert.Equal(says + ", which wastes the least of the blanks you have.", chosen.InWords);
+        Assert.Equal(discs, string.Join(" ", planned.Outputs[0].Layout.Discs.Select(disc => disc.Size!.Key)));
+        Assert.Equal(planned.Discs, chosen.Discs);
+
+        // Never more of a size than there are.
+        Assert.All(
+            planned.Outputs[0].Layout.Discs.GroupBy(disc => disc.Size!),
+            size => Assert.InRange(size.Count(), 1, owned.Of(size.Key)));
+    }
+
+    [Fact]
+    public void Ruling_pairs_out_by_arithmetic_never_loses_the_best_one()
+    {
+        // Against planning every pair there is, which is what it saves.
+        Random dice = new(28122026);
+
+        for (int turn = 0; turn < 150; turn++)
+        {
+            GameFolder game = AGameOf("Any", dice.Next(1, 40), dice.Next(20, 690) * Mb);
+            DiscProject project = AProjectOf(game) with { Options = new DiscOptions(CutFiles: dice.Next(2) == 0) };
+            BlanksOwned owned = Media.All.Aggregate(BlanksOwned.None, (all, size) => all.With(size, dice.Next(3) == 0 ? 0 : dice.Next(1, 12)));
+
+            List<(bool, long, int)> every = [];
+
+            foreach (Medium large in Media.All.Where(size => owned.Of(size) > 0))
+            {
+                int discs = HowMany(project, large)?.Length ?? 0;
+
+                if (discs > 0 && discs <= owned.Of(large))
+                {
+                    every.Add((discs > ChoosingASize.ManyDiscs, discs * large.Capacity, discs));
+                }
+
+                foreach (Medium small in Media.All.Where(size => discs > 1 && size.Capacity < large.Capacity))
+                {
+                    Medium[]? two = HowMany(project, new AMixOfSizes(large, Math.Min(discs - 1, owned.Of(large)), small));
+
+                    if (two is not null && two.Count(size => size == small) <= owned.Of(small))
+                    {
+                        every.Add((two.Length > ChoosingASize.ManyDiscs, two.Sum(size => size.Capacity), two.Length));
+                    }
+                }
+            }
+
+            AChoiceFromTheBlanks? chosen = ChoosingASize.FromTheBlanksOwned(project, _ => 1000, owned);
+            Medium[]? really = chosen is null ? null : HowMany(project, chosen.Medium);
+
+            Assert.Equal(every.Count == 0, really is null);
+
+            if (really is not null)
+            {
+                Assert.Equal(every.Min(), (really.Length > ChoosingASize.ManyDiscs, really.Sum(size => size.Capacity), really.Length));
+            }
+        }
+
+        static Medium[]? HowMany(DiscProject project, Medium size) =>
+            WhatWouldBeMade.For(project, size, _ => 1000) is Outcome<PlannedBuild>.Ok(PlannedBuild planned)
+                ? [.. planned.Outputs[0].Layout.Discs.Select(disc => disc.Size!)]
+                : null;
+    }
+
+    [Fact]
+    public void Games_with_a_disc_each_are_never_put_on_two_sizes()
+    {
+        DiscProject project = AProjectOf(NineGigabytes, AGame("Small", 300 * Mb)) with { Options = new DiscOptions(ADiscForEachGame: true) };
+
+        AChoiceFromTheBlanks chosen = ChoosingASize.FromTheBlanksOwned(project, _ => 1000, BlanksOwned.FromText("CD=10;DVD9=5"))!;
+
+        Assert.Equal((Media.Dvd9, 3), (chosen.Medium, chosen.Discs));
+
+        // Each game's own discs begin with a large one, and there is one.
+        Assert.Null(ChoosingASize.FromTheBlanksOwned(project, _ => 1000, BlanksOwned.FromText("CD=10;DVD9=1")));
+    }
+
+    [Fact]
+    public void The_window_says_how_many_of_each_and_unticking_leaves_the_large_size()
+    {
+        MakeADisc screen = TheScreen(new Paper("CD=10;DVD9=5"));
+        screen.Adding.Add(NineGigabytes);
+        screen.ChooseTheSizeForMe = true;
+
+        Assert.Equal("DVD9", screen.TheSizeChosen?.Medium.Key);
+        Assert.Equal("1 of your 5 DVD9, then 2 of your 10 CD, which wastes the least of the blanks you have.", screen.WhyThatSize);
+        Assert.Equal("You have 5 blank DVD9 and 10 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
+        Assert.Equal("Needs 3 discs: 1 DVD9, then 2 CD. Every file fits on one, so each disc gets whole files and nothing is cut.", screen.Plan.WhatSplittingWouldDo);
+
+        screen.ChooseTheSizeForMe = false;
+
+        Assert.Equal(Media.Dvd9, screen.Medium);
+        Assert.StartsWith("Needs 2 discs. ", screen.Plan.WhatSplittingWouldDo, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_preview_made_for_one_size_is_not_the_one_for_two()
+    {
+        // Their keys are the same, and the menu says how many discs there are.
+        Assert.NotEqual(Media.Dvd9.AsAPlan, new AMixOfSizes(Media.Dvd9, 1, Media.Cd).AsAPlan);
+        Assert.NotEqual(new AMixOfSizes(Media.Dvd9, 2, Media.Cd).AsAPlan, new AMixOfSizes(Media.Dvd9, 1, Media.Cd).AsAPlan);
+        Assert.Equal("DVD9", Media.Dvd9.AsAPlan);
+    }
+
+    [Theory]
+    [InlineData(1, "CD")]
+    [InlineData(730_144_440, "CD")]
+    [InlineData(737_280_000, "CD")]
+    [InlineData(738_000_000, "DVD5")]
+    [InlineData(4_706_074_624, "DVD5")]
+    [InlineData(4_740_000_000, "DVD9")]
+    [InlineData(200_000_000_000, null)]
+    public void The_smallest_size_an_image_burns_to(long bytes, string? size) =>
+        Assert.Equal(size, Media.TheSmallestFor(bytes)?.Key);
+
+    [Theory]
+    // Either size of the two is right to have in the drive.
+    [InlineData(360_000, 2, true)]
+    [InlineData(4_173_824, 8, true)]
+    [InlineData(2_295_104, 9, false)]
+    public void Either_of_the_two_sizes_is_the_right_one_to_have_in(long sectors, int kind, bool right)
+    {
+        Recorder[] drives = [new("id", "E:", "A Drive", kind, true, sectors, [])];
+
+        string? said = TheDiscsThatAreIn.WhatIsWorthSaying(drives, new AMixOfSizes(Media.Dvd9, 1, Media.Cd));
+
+        Assert.Equal(right, said is null);
+        Assert.Equal(!right, said?.Contains("DVD9 8.5 GB (dual layer), then CD-R 700 MB", StringComparison.Ordinal) ?? false);
     }
 
     [Theory]
@@ -550,6 +704,13 @@ public class TheBlanksSomebodyHas
     }
 
     // ---------------------------------------------------------------- helpers
+
+    private static GameFolder AGameOf(string name, int files, long each)
+    {
+        ListedFile[] all = [.. Enumerable.Range(1, files).Select(at => new ListedFile($"setup_{name}-{at:000}.bin", each))];
+
+        return new GameFolder(@"C:\games\" + name, GameKind.GogInstaller, name, name, all[0], all, [], null);
+    }
 
     private static DiscProject AProjectOf(params GameFolder[] games) =>
         new("A DISC", games, new DiscOptions());

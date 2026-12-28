@@ -42,7 +42,8 @@ public class WalkingThroughASet
         // three discs and left the count where it was.
         BlanksOfTheSet kept = new("CD=4;DVD5=5;BD25=1");
         MakeADisc window = await ASetOf(3, new ABurnerThatRemembers(), blanks: kept);
-        Medium size = window.Medium;
+        // The blank in this test's drive, whatever the window aims at.
+        Medium size = Media.Cd;
         int before = BlanksOwned.FromText(kept.Text).Of(size);
         Assert.True(before >= 3, $"The test has too few blank {size.Key} to spend.");
 

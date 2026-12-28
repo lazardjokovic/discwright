@@ -308,6 +308,101 @@ public class ThePlanner
         Assert.Equal(RemedyKind.ChangeMedium, refusal.Remedy?.Kind);
     }
 
+    // ---------------------------------------------------------- two sizes
+
+    private static readonly Medium FourBytes = new("SMALL", "a four byte disc", 4);
+
+    [Theory]
+    // One large and then small ones, each filled to its own size.
+    [InlineData("10:9 4:4 4:1", 1, false, "9 4 1")]
+    [InlineData("10:10 10:7 4:4", 2, false, "6 4 7 4")]
+    // What fits on the large ones never starts a small one.
+    [InlineData("10:10 10:5", 3, false, "6 4 5")]
+    // Cut: the pieces are the size of the disc each goes on.
+    [InlineData("10:10 4:4 4:2", 1, true, "16")]
+    [InlineData("10:3 10:10 4:4 4:1", 2, true, "3 15")]
+    // Begun on a small one because the large ones are used up.
+    [InlineData("10:9 4:4 4:1", 1, true, "9 5")]
+    public void On_two_sizes_each_disc_is_filled_to_its_own(string discs, int large, bool cut, string sizes)
+    {
+        long[] files = [.. sizes.Split(' ').Select(long.Parse)];
+        PlanRequest request = new(Files(files), new AMixOfSizes(TenBytes, large, FourBytes), 0, 0, cut);
+        DiscLayout layout = Assert.IsType<Outcome<DiscLayout>.Ok>(DiscPlanner.Plan(request)).Value;
+
+        Assert.Equal(discs, string.Join(" ", layout.Discs.Select(disc => $"{disc.Size!.Capacity}:{disc.Bytes}")));
+        Assert.Equal(files.Sum(), layout.Discs.Sum(disc => disc.Bytes));
+    }
+
+    [Fact]
+    public void A_file_for_a_small_disc_that_only_fits_a_large_one_is_refused_by_the_small_ones_name()
+    {
+        Refusal refusal = Refused(new(Files(9, 5), new AMixOfSizes(TenBytes, 1, FourBytes), 0, 0, false));
+
+        Assert.Contains("a four byte disc", refusal.Because, StringComparison.Ordinal);
+        Assert.Contains("file1.bin", refusal.Because, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(4, 0)]
+    [InlineData(1, 3)]
+    public void The_menu_and_the_extras_have_to_fit_the_small_ones_too(long overhead, long extras) =>
+        Refused(new(Files(1), new AMixOfSizes(TenBytes, 1, FourBytes), overhead, extras, true));
+
+    [Fact]
+    public void A_manual_moved_to_an_earlier_disc_is_measured_against_that_disc()
+    {
+        // Room for three more on the large disc, and none on the first small.
+        PlanFile[] files = [.. Files(7, 4), new("manual.pdf", @"C:\m.pdf", 3, KeepWhole: true, EarlierWhenThereIsRoom: true)];
+        DiscLayout layout = Assert.IsType<Outcome<DiscLayout>.Ok>(
+            DiscPlanner.Plan(new(files, new AMixOfSizes(TenBytes, 1, FourBytes), 0, 0, false))).Value;
+
+        Assert.Equal(["10:10", "4:4"], layout.Discs.Select(disc => $"{disc.Size!.Capacity}:{disc.Bytes}"));
+        Assert.Contains(layout.Discs[0].Files, file => file.RelativePath == "manual.pdf");
+    }
+
+    [Fact]
+    public void A_manual_is_not_moved_to_a_small_disc_of_its_game_that_is_too_full_for_it()
+    {
+        PlanFile[] files =
+        [
+            new("big.bin", @"C:\big.bin", 10), new(@"game\a.bin", @"C:\a", 2), new(@"game\b.bin", @"C:\b", 4),
+            new(@"game\manual.pdf", @"C:\m.pdf", 3, KeepWhole: true, EarlierWhenThereIsRoom: true, Near: "game")
+        ];
+        DiscLayout layout = Assert.IsType<Outcome<DiscLayout>.Ok>(
+            DiscPlanner.Plan(new(files, new AMixOfSizes(TenBytes, 1, FourBytes), 0, 0, false))).Value;
+
+        Assert.Equal(["10:10", "4:2", "4:4", "4:3"], layout.Discs.Select(disc => $"{disc.Size!.Capacity}:{disc.Bytes}"));
+    }
+
+    [Fact]
+    public void However_the_files_fall_nothing_is_lost_and_no_disc_is_over_full()
+    {
+        Random dice = new(20261228);
+
+        for (int turn = 0; turn < 3000; turn++)
+        {
+            long[] files = [.. Enumerable.Range(0, dice.Next(1, 14)).Select(_ => (long)dice.Next(1, turn % 2 == 0 ? 15 : 120))];
+            Medium size = dice.Next(3) == 0 ? TenBytes : new AMixOfSizes(new Medium("L", "large", dice.Next(20, 60)), dice.Next(1, 5), new Medium("S", "small", dice.Next(8, 19)));
+            PlanRequest request = new(Files(files), size, dice.Next(0, 3), dice.Next(0, 3), true);
+            DiscLayout layout = Assert.IsType<Outcome<DiscLayout>.Ok>(DiscPlanner.Plan(request)).Value;
+
+            Assert.Equal(files.Sum(), layout.Discs.Sum(disc => disc.Files.Sum(file => file.Bytes)));
+            Assert.All(layout.Discs, disc =>
+            {
+                Assert.Equal(size.ForDisc(disc.Number), disc.Size);
+                Assert.Equal(disc.Bytes, disc.Files.Sum(file => file.Bytes));
+                Assert.InRange(disc.Bytes + request.OverheadPerDisc + request.BytesForTheExtras, 1, disc.Size!.Capacity);
+            });
+
+            // The pieces of a cut file run on without a gap, in the order of the discs.
+            foreach (IGrouping<string, PlannedFile> whole in layout.Discs.SelectMany(disc => disc.Files).Where(file => file.Part is not null).GroupBy(file => file.Source))
+            {
+                Assert.Equal(whole.Select((_, at) => whole.Take(at).Sum(file => file.Bytes)), whole.Select(file => file.Part!.Offset));
+                Assert.Equal(whole.First().Part!.WholeBytes, whole.Sum(file => file.Bytes));
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private static PlanFile[] Files(params long[] sizes) =>

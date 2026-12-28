@@ -114,7 +114,8 @@ public class BurningOneDiscAndWatchingIt
         // right the next time without anybody keeping it.
         BlanksOnPaper kept = new("CD=4;DVD5=3;BD25=1");
         AWindowWatched watched = new(blanks: kept);
-        Medium size = watched.Window.Medium;
+        // The blank in this test's drive, whatever the window aims at.
+        Medium size = Media.Cd;
         int before = BlanksOwned.FromText(kept.Text).Of(size);
 
         Assert.True(before > 0, $"The test has no blank {size.Key} to spend.");
@@ -137,6 +138,19 @@ public class BurningOneDiscAndWatchingIt
             (before - 1).ToString(System.Globalization.CultureInfo.InvariantCulture),
             watched.Window.Blanks.TheBlanks.Single(each => each.Medium == size).Typed);
         Assert.Contains(nameof(TheBlanksOwned.WhatThereIsOfThatSize), watched.WhatWasAnnounced());
+    }
+
+    [Fact]
+    public async Task What_comes_off_is_the_size_that_was_in_the_drive_and_not_the_size_chosen()
+    {
+        // A CD in the drive, for what was planned on DVD5s.
+        BlanksOnPaper kept = new("CD=4;DVD5=3;BD25=1");
+        AWindowWatched watched = new(blanks: kept);
+        watched.Window.Medium = Media.Dvd5;
+
+        await watched.Burn();
+
+        Assert.Equal("CD=3;DVD5=3;BD25=1", BlanksOwned.FromText(kept.Text).AsText());
     }
 
     [Fact]

@@ -81,11 +81,17 @@ public static class WhatASetAsks
     /// </summary>
     /// <param name="next">Which disc is wanted, and of how many.</param>
     /// <param name="drive">The drive it goes in.</param>
-    public static AQuestion ForTheNextBlank(WhichDisc.OfASet next, string drive) =>
+    /// <param name="atLeast">
+    /// The smallest size it fits on, when that is known. On a set of two
+    /// sizes the next disc is not always the size of the last one, and on
+    /// any other the last disc is often small enough for a smaller blank.
+    /// </param>
+    public static AQuestion ForTheNextBlank(WhichDisc.OfASet next, string drive, Medium? atLeast = null) =>
         new(
             $"Disc {next.Number - 1} is done. Put a blank in for {next.InWords}.",
-            $"Take disc {next.Number - 1} out of {drive}, label it, and put a blank disc in. The set is not "
-                + "finished until every disc is written, so stopping here leaves it half made.",
+            $"Take disc {next.Number - 1} out of {drive}, label it, and put a blank disc in. "
+                + (atLeast is null ? string.Empty : $"A {atLeast.Name} or larger will do. ")
+                + "The set is not finished until every disc is written, so stopping here leaves it half made.",
             "The blank is in",
             "Stop here")
         {

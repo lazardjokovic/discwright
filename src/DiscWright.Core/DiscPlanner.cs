@@ -75,7 +75,7 @@ public static class DiscPlanner
     /// the first disc of the game it is near when that is earlier than where
     /// it is and has room. Otherwise it stays where the plan put it.
     /// </summary>
-    private static void MoveEarlierIfThereIsRoom(List<PlannedDisc> discs, PlanFile file, long room)
+    private static void MoveEarlierIfThereIsRoom(List<PlannedDisc> discs, PlanFile file, Func<int, long> roomOn)
     {
         int now = discs.FindIndex(disc => disc.Files.Any(each => each.RelativePath == file.RelativePath));
 
@@ -85,7 +85,7 @@ public static class DiscPlanner
         }
 
         PlannedFile moving = discs[now].Files.First(each => each.RelativePath == file.RelativePath);
-        bool Fits(int at) => discs[at].Bytes + moving.Bytes <= room;
+        bool Fits(int at) => discs[at].Bytes + moving.Bytes <= roomOn(at + 1);
 
         int to = -1;
 
@@ -117,11 +117,16 @@ public static class DiscPlanner
 
     public static Outcome<DiscLayout> Plan(PlanRequest request)
     {
-        long room = request.Medium.Capacity - request.OverheadPerDisc;
+        // Of the first disc, and of the one no disc is smaller than. They
+        // are the same but on a set of two sizes, where the menu and the
+        // extras have to fit the small ones too.
+        long room = request.Medium.ForDisc(1).Capacity - request.OverheadPerDisc;
+        Medium smallest = request.Medium.ForDisc(int.MaxValue);
+        long roomOnTheSmallest = smallest.Capacity - request.OverheadPerDisc;
 
-        if (room <= 0)
+        if (roomOnTheSmallest <= 0)
         {
-            return Refusals.NoRoomLeftOnceTheMenuIsOn(request.Medium, request.OverheadPerDisc);
+            return Refusals.NoRoomLeftOnceTheMenuIsOn(smallest, request.OverheadPerDisc);
         }
 
         if (request.Files.Count == 0)
@@ -134,9 +139,9 @@ public static class DiscPlanner
         // At or over, because every disc carries them now: extras that fill a
         // disc to the last byte leave no room for the game on any of them,
         // and planning on would make empty discs for ever.
-        if (request.BytesForTheExtras > 0 && request.BytesForTheExtras >= room)
+        if (request.BytesForTheExtras > 0 && request.BytesForTheExtras >= roomOnTheSmallest)
         {
-            return Refusals.TheExtrasAloneWillNotFitOnADisc(request.BytesForTheExtras, request.Medium, room);
+            return Refusals.TheExtrasAloneWillNotFitOnADisc(request.BytesForTheExtras, smallest, roomOnTheSmallest);
         }
 
         // The manual, the extras and the loose files ride EVERY disc, so
@@ -154,8 +159,11 @@ public static class DiscPlanner
         List<PlannedFile> onThisDisc = [];
         long bytesOnThisDisc = 0;
 
-        // How much any disc can take once the extras are on it.
-        long RoomHere() => room - reserved;
+        // How much a disc can take once the extras are on it, and the one
+        // being filled now.
+        Medium SizeOf(int number) => request.Medium.ForDisc(number);
+        long RoomOn(int number) => SizeOf(number).Capacity - request.OverheadPerDisc - reserved;
+        long RoomHere() => RoomOn(discs.Count + 1);
 
         // Whether the disc being filled holds anything yet. Every disc does
         // when there are extras, even with no file on it, so a file too big
@@ -164,15 +172,24 @@ public static class DiscPlanner
 
         void FinishThisDisc()
         {
-            discs.Add(new PlannedDisc(discs.Count + 1, [.. onThisDisc], bytesOnThisDisc));
+            discs.Add(new PlannedDisc(discs.Count + 1, [.. onThisDisc], bytesOnThisDisc, SizeOf(discs.Count + 1)));
             onThisDisc = [];
             bytesOnThisDisc = 0;
         }
 
         foreach (PlanFile file in request.Files)
         {
-            // Every disc carries the same overhead and the same extras, so a
-            // file that will not fit one of them will not fit any of them.
+            // On a set of two sizes the disc after this one may be smaller. A
+            // file that fits neither what is left here nor a whole one of
+            // those is measured against the next disc, where it would go.
+            if (onThisDisc.Count > 0 && file.Bytes <= RoomHere() && bytesOnThisDisc + file.Bytes > RoomHere())
+            {
+                FinishThisDisc();
+            }
+
+            // Every disc of a size carries the same overhead and the same
+            // extras, and none after this one is larger, so a file that will
+            // not fit this one will not fit any of them.
             if (file.Bytes > RoomHere())
             {
                 // A manual or extras of a game's own goes on whole or not at
@@ -180,12 +197,12 @@ public static class DiscPlanner
                 // discs is an artbook on neither.
                 if (file.KeepWhole)
                 {
-                    return Refusals.AGamesOwnIsBiggerThanADisc(file, request.Medium, RoomHere());
+                    return Refusals.AGamesOwnIsBiggerThanADisc(file, SizeOf(discs.Count + 1), RoomHere());
                 }
 
                 if (!request.MayCutFiles)
                 {
-                    return Refusals.ThatOneFileIsBiggerThanADisc(file, request.Medium, RoomHere());
+                    return Refusals.ThatOneFileIsBiggerThanADisc(file, SizeOf(discs.Count + 1), RoomHere());
                 }
 
                 // The pieces start on a disc with no other file on it, so they
@@ -204,9 +221,9 @@ public static class DiscPlanner
                 // goes back together the same.
                 List<long> sizes = [];
 
-                for (long left = file.Bytes, here = RoomHere(); left > 0; here = RoomHere())
+                for (long left = file.Bytes; left > 0;)
                 {
-                    long take = Math.Min(here, left);
+                    long take = Math.Min(RoomOn(discs.Count + 1 + sizes.Count), left);
                     sizes.Add(take);
                     left -= take;
                 }
@@ -232,7 +249,7 @@ public static class DiscPlanner
 
                     if (index < count)
                     {
-                        discs.Add(new PlannedDisc(discs.Count + 1, [piece], take));
+                        discs.Add(new PlannedDisc(discs.Count + 1, [piece], take, SizeOf(discs.Count + 1)));
                     }
                     else
                     {
@@ -267,7 +284,7 @@ public static class DiscPlanner
         // see PlanFile.EarlierWhenThereIsRoom.
         foreach (PlanFile file in request.Files.Where(each => each.EarlierWhenThereIsRoom))
         {
-            MoveEarlierIfThereIsRoom(discs, file, RoomHere());
+            MoveEarlierIfThereIsRoom(discs, file, at => RoomOn(at));
         }
 
         // A disc a move left with nothing on it goes, and the rest close up.

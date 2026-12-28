@@ -294,7 +294,7 @@ public sealed class ThePreview : INotifyPropertyChanged
     /// Asked for, not shown: nothing on the window is drawn from it, so it is
     /// not one of the things the window has to be told has changed.
     /// </remarks>
-    public string WhatAPageWouldBeWrittenFrom() => DiscWright.Core.WhatAPageIsWrittenFrom.Of(_asAProject(), _medium().Key);
+    public string WhatAPageWouldBeWrittenFrom() => DiscWright.Core.WhatAPageIsWrittenFrom.Of(_asAProject(), _medium().AsAPlan);
 
     /// <summary>The same, with the letters in the colour given and not the one on the window.</summary>
     /// <param name="ink">The colour to count, or nothing for the letters' own.</param>
@@ -305,7 +305,7 @@ public sealed class ThePreview : INotifyPropertyChanged
 
         return DiscWright.Core.WhatAPageIsWrittenFrom.Of(
             project with { Options = project.Options with { Look = look.OrNothingWhenPlain() } },
-            _medium().Key);
+            _medium().AsAPlan);
     }
 
     /// <summary>The page a menu is arranged in, beside the menu. MenuWriter says the same, a layer below.</summary>

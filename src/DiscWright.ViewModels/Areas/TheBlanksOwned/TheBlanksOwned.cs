@@ -97,6 +97,12 @@ public sealed class TheBlanksOwned : INotifyPropertyChanged
                 return string.Empty;
             }
 
+            // Two sizes, chosen out of the blanks, so there are enough.
+            if (_theSize() is AMixOfSizes two)
+            {
+                return $"You have {_blanks.Of(two.Large)} blank {two.Large.Key} and {_blanks.Of(two.Small)} blank {two.Small.Key}.";
+            }
+
             int have = _blanks.Of(_theSize());
 
             // More discs than there are blanks for. discwright#98, 3
@@ -128,18 +134,27 @@ public sealed class TheBlanksOwned : INotifyPropertyChanged
     }
 
     /// <summary>
-    /// A disc was written to, so there is one blank fewer of the size
-    /// chosen. Written, whether or not it read back well: a disc that
+    /// A disc was written to, so there is one blank fewer of its size.
+    /// Written, whether or not it read back well: a disc that
     /// failed its check is not a blank any more either.
     /// </summary>
-    internal void ABlankWasUsed()
+    /// <remarks>
+    /// The size of the disc that was in the drive, when the drive says how
+    /// much it holds, and otherwise the size chosen. A set of two sizes has
+    /// no other way to tell, and a DVD9 burned with what fits a DVD5 took a
+    /// DVD5 off the count.
+    /// </remarks>
+    /// <param name="onto">The drive as it was, with the blank in it.</param>
+    internal void ABlankWasUsed(Recorder onto)
     {
-        if (_blanks.Of(_theSize()) == 0)
+        Medium used = TheDiscsThatAreIn.TheSizeOf(onto) ?? _theSize().ForDisc(1);
+
+        if (_blanks.Of(used) == 0)
         {
             return;
         }
 
-        _blanks = _blanks.Spending(_theSize());
+        _blanks = _blanks.Spending(used);
         _keeper?.Keep(_blanks.AsText());
 
         foreach (ABlankCount box in TheBlanks)

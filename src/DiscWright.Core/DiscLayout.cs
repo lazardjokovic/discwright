@@ -9,7 +9,8 @@ namespace DiscWright.Core;
 /// What was left for files after the menu and artwork took their share. Kept
 /// because every figure in a refusal and every "disc 2 of 3, 4.1 GB used" line
 /// is measured against it, and recomputing it elsewhere is how two parts of a
-/// program come to disagree about how big a disc is.
+/// program come to disagree about how big a disc is. On a set of two sizes
+/// it is the first disc's.
 /// </param>
 /// <param name="ExtrasOnEveryDisc">
 /// Whether there are a manual, extras or loose files, which ride every disc of
@@ -44,7 +45,8 @@ public sealed record DiscLayout(
 /// <param name="Number">From one. The number printed on the cover and shown by the menu.</param>
 /// <param name="Files">May be empty: a disc that carries only the extras has no files of its own.</param>
 /// <param name="Bytes">The files on this disc, summed. Not including the menu and artwork.</param>
-public sealed record PlannedDisc(int Number, IReadOnlyList<PlannedFile> Files, long Bytes);
+/// <param name="Size">The size it was planned for, which on a set of two sizes is not the same for every disc.</param>
+public sealed record PlannedDisc(int Number, IReadOnlyList<PlannedFile> Files, long Bytes, Medium? Size = null);
 
 /// <summary>
 /// A file as it will appear on a disc, which is not always a whole file.

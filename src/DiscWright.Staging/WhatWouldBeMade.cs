@@ -558,6 +558,26 @@ public sealed record PlannedBuild(IReadOnlyList<PlannedOutput> Outputs)
         }
     }
 
+    /// <summary>How many of each size, when the set is on two: ": 2 DVD9, then 1 CD". Otherwise nothing.</summary>
+    private string OfWhichSizes
+    {
+        get
+        {
+            // In the order they are burned, which is the large ones first.
+            IGrouping<string, PlannedDisc>[] sizes =
+            [
+                .. Outputs
+                    .SelectMany(output => output.Layout.Discs)
+                    .Where(disc => disc.Size is not null)
+                    .GroupBy(disc => disc.Size!.Key)
+            ];
+
+            return sizes.Length < 2
+                ? string.Empty
+                : ": " + string.Join(", then ", sizes.Select(each => $"{each.Count()} {each.Key}"));
+        }
+    }
+
     public string WhatCuttingComesTo(bool cuttingIsOn)
     {
         if (Discs > 1)
@@ -565,8 +585,8 @@ public sealed record PlannedBuild(IReadOnlyList<PlannedOutput> Outputs)
             string cut = WhatGetsCut;
 
             return cut.Length > 0
-                ? $"Needs {Discs} discs. {cut}"
-                : $"Needs {Discs} discs. Every file fits on one, so each disc gets whole files and nothing is cut.";
+                ? $"Needs {Discs} discs{OfWhichSizes}. {cut}"
+                : $"Needs {Discs} discs{OfWhichSizes}. Every file fits on one, so each disc gets whole files and nothing is cut.";
         }
 
         return cuttingIsOn ? "Fits on one disc, so nothing will be cut." : string.Empty;
