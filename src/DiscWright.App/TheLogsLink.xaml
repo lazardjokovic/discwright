@@ -1,0 +1,20 @@
+<!--
+    The link under the name that opens the log.
+
+    A control of its own rather than more of MainWindow.xaml, which only gets
+    smaller.
+-->
+<UserControl x:Class="DiscWright.App.TheLogsLink"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Orientation="Horizontal">
+        <!-- Asked for by the owner on 2026-11-10 after a night of rebuilding a
+             failed set from screenshots. Opens today's file in whatever opens
+             text, or the folder when today has nothing in it yet. -->
+        <Button Content="Open the log"
+                Style="{StaticResource Quietly}"
+                Click="OpenTheLog"
+                ToolTip="What DiscWright did and what the drives said, one file a day. It stays on this PC."
+                AutomationProperties.AutomationId="OpenTheLog" />
+    </StackPanel>
+</UserControl>
