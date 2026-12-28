@@ -29,7 +29,23 @@ function thePageOfAnotherShops(page, game) {
     return page;
 }
 
-// What is said after one, which is written of GOG's.
-function saidOfAnotherShops(says, game) {
+// Whether one says it got to its end. GOG's number is not asked, because its
+// installers fault after the game is whole. Another shop's 0 means what Inno
+// Setup says it does, and it has to be believed: such a game may have no
+// uninstaller, no entry in Windows' list and no shortcut, and with nothing
+// found the menu took it for one that broke and deleted the whole game.
+// Found by reading, 28 December 2026.
+function anotherShopsGotToItsEnd(game, code) {
+    return isFromAnotherShop(game) && code === 0;
+}
+
+// What is said after one, which is written of GOG's. remains is what became
+// of the folder it was told to go in, as whatAQuietInstallLeft has it.
+function saidOfAnotherShops(says, game, code, remains) {
+    if (anotherShopsGotToItsEnd(game, code) && remains === "") {
+        return game.name + "'s installer finished, and the menu cannot find where it put the game."
+            + " Install opens the game's own installer, which says where.";
+    }
+
     return isFromAnotherShop(game) ? String(says).replace("GOG's own installer", "the game's own installer") : says;
 }

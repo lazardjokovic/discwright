@@ -274,8 +274,8 @@ function theQuietInstallIsOver(code) {
         || (went = whereAnotherShopsWentQuietly(game)) !== "";
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var discOut = !installed && thereIsNo(quietly.run, false);
-    var left = whatAQuietInstallLeft(
-        game.name, installed, code, quietly.folder, quietly.read, broke ? removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere, true) : "", discOut);
+    var remains = broke ? whatIsLeftOfTheGame(game, code) : "";
+    var left = whatAQuietInstallLeft(game.name, installed, code, quietly.folder, quietly.read, remains, discOut);
     var now = gameAt(DISC.games, showing);
 
     quietly.running = false;
@@ -301,7 +301,7 @@ function theQuietInstallIsOver(code) {
     // Somebody may have gone to another game while this one installed: the
     // buttons on screen are that game's, and only the line is about this one.
     showAddOnsOf(now);
-    sayUnderneath(went || saidOfAnotherShops(left.says, game));
+    sayUnderneath(went || saidOfAnotherShops(left.says, game, installed ? null : code, remains));
     fitTheAddOns();
 
     // On a set, what was copied off the discs to install it from is removed

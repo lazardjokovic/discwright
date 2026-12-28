@@ -18,6 +18,19 @@ function openItsOwnInstaller() {
     game.quietFailed = false;
 }
 
+// What became of the folder a game was going in, when it is not found: see
+// removeWhatABrokenInstallLeft. One whose installer got to its end is left
+// as it is, whole.
+function whatIsLeftOfTheGame(game, code) {
+    var there = new ActiveXObject("Scripting.FileSystemObject").FolderExists(quietly.folder);
+
+    if (anotherShopsGotToItsEnd(game, code)) {
+        return there ? "whole" : "";
+    }
+
+    return removeWhatABrokenInstallLeft(quietly.folder, quietly.wasThere, true);
+}
+
 // Where it went, looked for as after its own window, when it is not where a
 // GOG game would be found. What the line says, or nothing.
 function whereAnotherShopsWentQuietly(game) {
