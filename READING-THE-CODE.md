@@ -78,9 +78,9 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 40 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 41 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 38 |
-| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 18 |
+| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 17 |
 | `editor.js` | The arranging page. Never on a disc. | 49 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
@@ -122,13 +122,13 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A set of discs: its file, the copy, the swap, the join, the install | 19, 20, 21, 22, 23 | 16, 17, 18, 19, 20 | | |
 | The disc check | 24 | 21 | | |
 | The styles and the page itself | | 22, 23 | | |
-| An arranged menu drawn: the design read, colours, what sits apart, files, coming on to the screen | | | 01, 02, 04, 05, 06, 06b, 09, 10, 11, 12, 13 | |
+| An arranged menu drawn: the design read, colours, what sits apart, files, coming on to the screen | 41 | | 01, 02, 04, 05, 06, 06b, 09, 11, 12, 13 | |
 | Lines across the pictures, and how strong they are | | 02 | 14 | 27g, 31 |
 | Arranging: dragging, snapping, stretching, turning, what lines up | | | 02 | 01, 02, 03, 08, 18, 19, 21 |
 | Arranging: the page, its size, the grid, where it was, what it asks of DiscWright | | | | 06, 10, 11, 12, 13 |
 | Arranging: several parts chosen and moved at once, and grouped | | | 06c | 08b, 08c, 18b, 18c, 19, 21, 22 |
 | Arranging: finding the parts on the page | | | | 14, 15, 16, 17 |
-| Arranging: a design written down, parts kept as files, undo and the keys | | | 10 | 05, 07, 22, 27 |
+| Arranging: a design written down, parts kept as files, undo and the keys | 41 | | | 05, 07, 22, 27 |
 | Arranging: pictures checked first, choosing files, what is cut away | | | | 23, 24, 25 |
 | Arranging: "Before it goes on a disc", the checks | | | | 09, 26 |
 | Arranging: the tools in their strip and columns, and the background zoomed | | | 13 | 06c, 27b, 27c, 27d, 27e, 27f, 28, 29, 30 |
