@@ -193,6 +193,7 @@ public sealed class ASetInstalledAsOne : IDisposable
 
     [Theory]
     [InlineData("{ ok: 0, total: 3 }, 2", "It comes on 2 discs. Install asks for each in turn.")]
+    [InlineData("{ ok: 0, total: 3 }, 4, [3, 4]", "It is on discs 3 and 4. Install asks for each in turn.")]
     [InlineData("{ ok: 1, total: 3 }, 2", "Part of it has been read off the discs already. Install carries on from there.")]
     [InlineData("{ ok: 3, total: 3, complete: true }, 2", "Every disc has been read. Install finishes it.")]
     [InlineData("{ ok: 3, total: 3, pending: 1 }, 2", "Every disc has been read. Install finishes it.")]
