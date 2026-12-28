@@ -128,6 +128,10 @@
 # look at what is new once it has closed, and going on looking for one that comes late.
 20g-an-installer-from-another-shop.js
 
+# Every game on a disc installed in one go, the page's part: the row at the end of the
+# list, the one page that asks, and each game's own buttons pressed one game after another.
+20h-every-game-installed-in-one-go.js
+
 # The music and its button, the disc check, Exit, and the copy going when the menu
 # goes. The page's script ends with this part.
 21-the-music-the-disc-check-and-the-way-out.js

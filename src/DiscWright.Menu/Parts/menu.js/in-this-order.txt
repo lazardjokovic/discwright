@@ -154,3 +154,7 @@
 
 # An add-on's installer that asks for a folder: the line that says which to choose.
 39-an-installer-that-asks-for-a-folder.js
+
+# Every game on a disc installed in one go: which are not on the machine, in what
+# order, what the one page says, and what is said when it is over. The deciding only.
+40-every-game-installed-in-one-go.js

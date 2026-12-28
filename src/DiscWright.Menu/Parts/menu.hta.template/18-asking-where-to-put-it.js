@@ -66,7 +66,9 @@ function showWhere() {
 // was pressed, and on a disc of no set it was a script error that left the
 // button dead. Found by reading, 23 December 2026.
 function whatIsAskedIsDrawnAgain() {
-    if (uninstalling.asking) {
+    if (allOfThem.asking) {
+        showWhereAllOfThemGo();
+    } else if (uninstalling.asking) {
         drawTheUninstallPage();
     } else if (quietly.asking) {
         showWhereAGameGoes();
@@ -87,6 +89,12 @@ function hideWhere() {
 // Copy and install, or Install when a whole copy is already there: the
 // folder shown is the answer, and the press carries on where it stopped.
 function whereGo() {
+    // And where all the games of the disc go.
+    if (allOfThem.asking) {
+        allGo();
+        return;
+    }
+
     // The same page asks whether a game is to be uninstalled.
     if (uninstalling.asking) {
         uninstallGo();
@@ -132,6 +140,11 @@ function whereGo() {
 function whereChange() {
     var picked;
 
+    if (allOfThem.asking) {
+        allChange();
+        return;
+    }
+
     if (quietly.asking) {
         quietChange();
         return;
@@ -164,6 +177,11 @@ function whereChange() {
 
 // Cancel: nothing is copied, and the next press asks again.
 function whereCancel() {
+    if (allOfThem.asking) {
+        allCancel();
+        return;
+    }
+
     if (uninstalling.asking) {
         uninstallCancel();
         return;

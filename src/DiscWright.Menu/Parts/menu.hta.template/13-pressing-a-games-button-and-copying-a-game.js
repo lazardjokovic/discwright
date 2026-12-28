@@ -19,7 +19,7 @@ function doTheThing() {
     //
     // On any disc, not only a set's: with one game installing, Back and then
     // another game's grey Install started a second installer on top of it.
-    if (restoring.busy) {
+    if (restoring.busy || aPersonPressedMeanwhile()) {
         return;
     }
 
@@ -59,7 +59,7 @@ function doTheThing() {
     }
 
     if (!doing) {
-        alert("There is nothing on this disc for that button to start.");
+        sayWhatIsWrong("There is nothing on this disc for that button to start.");
         return;
     }
 
@@ -75,7 +75,7 @@ function doTheThing() {
         wrong = openTheFolder(doing.run);
 
         if (wrong) {
-            alert(wrong);
+            sayWhatIsWrong(wrong);
         }
 
         return;
@@ -95,7 +95,7 @@ function doTheThing() {
     wrong = startIt(doing.run, doing.from, doing.args);
 
     if (wrong) {
-        alert(wrong);
+        sayWhatIsWrong(wrong);
         return;
     }
 

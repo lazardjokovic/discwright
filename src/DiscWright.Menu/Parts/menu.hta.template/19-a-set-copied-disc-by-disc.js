@@ -69,7 +69,7 @@ function aDiscWouldNotCopy(bad) {
 
         theSetStops();
         showTheSet(gameAt(DISC.games, showing));
-        alert(bad + " of the files on this disc would not copy.\n\nIt may be scratched. Press Install to try again, "
+        sayWhatIsWrong(bad + " of the files on this disc would not copy.\n\nIt may be scratched. Press Install to try again, "
             + "or copy them in Explorer into " + theRestoreFolder() + ".");
     });
 }
@@ -105,7 +105,7 @@ function putThePiecesBack(files) {
         },
         after: function (failed) {
             if (failed.length) {
-                alert(failed.length + " file(s) could not be put back together:\n\n" + failed.join("\n")
+                sayWhatIsWrong(failed.length + " file(s) could not be put back together:\n\n" + failed.join("\n")
                     + "\n\nThe pieces are still there, so nothing is lost. There may not be room.");
             }
 

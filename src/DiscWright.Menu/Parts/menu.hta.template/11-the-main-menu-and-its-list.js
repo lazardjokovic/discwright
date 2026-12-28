@@ -60,7 +60,14 @@ function showChooser() {
         rows += '<a class="btn" href="#" onclick="showGame(' + i + '); return false;"><span id="gameRow' + i + '"></span></a>';
     }
 
-    document.getElementById("gameList").innerHTML = rows;
+    // And one that installs them all, while more than one is not installed.
+    var all = theRowThatInstallsAll();
+
+    document.getElementById("gameList").innerHTML = rows + all;
+
+    if (all) {
+        writeTheRowThatInstallsAll();
+    }
 
     // The disc's own, on the screen that belongs to the whole disc: rows
     // under the list, or small buttons in the corner, never both.
@@ -97,6 +104,10 @@ function showChooser() {
 
     for (var k = 0; k < DISC.games.length; k++) {
         fitTheWordsOf(document.getElementById("gameRow" + k).parentNode);
+    }
+
+    if (all) {
+        fitTheWordsOf(document.getElementById("installAll").parentNode);
     }
 }
 
@@ -234,7 +245,7 @@ function sayUnderneath(words) {
     if (words === null) {
         line.style.display = "none";
     } else {
-        line.innerText = words;
+        line.innerText = saidOfAllOfThem(words);
         line.style.display = "block";
     }
 

@@ -36,6 +36,9 @@
                 <a class="btn next" href="#" onclick="doTheThing(); return false;"><span id="doIt"></span></a>
                 <a class="btn" id="removeTheCopy" href="#" onclick="removeTheCopyNow(); return false;" style="display: none"></a>
                 <a class="btn" id="stopTheCopy" href="#" onclick="stopTheCopy(); return false;" style="display: none">Stop</a>
+                <!-- Only while every game is being installed: see "Every game on a
+                     disc installed in one go". -->
+                <a class="btn" id="stopTheRest" href="#" onclick="stopAfterThisOne(); return false;" style="display: none">Stop after this one</a>
                 <div id="addOns"></div>
             </div>
             <div id="gameRoom"></div>

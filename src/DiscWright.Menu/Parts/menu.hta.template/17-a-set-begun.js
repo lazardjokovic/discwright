@@ -5,7 +5,7 @@ function restoreGo() {
     var preview = whyNothingRuns();
 
     if (preview) {
-        alert(preview);
+        sayWhatIsWrong(preview);
         return;
     }
 
@@ -31,7 +31,7 @@ function restoreGo() {
         // and nothing but closing the menu got past it.
         theSetStops();
         mine.asked = false;
-        alert("That folder could not be made: " + dir);
+        sayWhatIsWrong("That folder could not be made: " + dir);
         return;
     }
 
@@ -39,7 +39,7 @@ function restoreGo() {
 
     if (!scan.total) {
         theSetStops();
-        alert(restoreSentence(scan, SET.discIn, null, dir));
+        sayWhatIsWrong(restoreSentence(scan, SET.discIn, null, dir));
         return;
     }
 
@@ -57,7 +57,7 @@ function restoreGo() {
         if (drive.FreeSpace < need) {
             theSetStops();
             mine.asked = false;
-            alert("There is not enough room to install this game.\n\nIt needs about "
+            sayWhatIsWrong("There is not enough room to install this game.\n\nIt needs about "
                 + Math.round(need / 1048576) + " MB free in " + dir + " while it works, and the drive has "
                 + Math.round(drive.FreeSpace / 1048576) + " MB.");
             return;

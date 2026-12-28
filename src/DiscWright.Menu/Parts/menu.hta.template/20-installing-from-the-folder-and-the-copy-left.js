@@ -33,7 +33,7 @@ function installFromTheFolder() {
         wrong = openTheFolder(folder);
 
         if (wrong) {
-            alert(wrong);
+            sayWhatIsWrong(wrong);
         }
 
         return;
@@ -61,7 +61,7 @@ function installFromTheFolder() {
         if (wrong) {
             theSetStops();
             showTheSet(game);
-            alert(wrong);
+            sayWhatIsWrong(wrong);
             return;
         }
 
@@ -227,7 +227,7 @@ function removeTheCopyNow() {
     wrong = removeTheCopy(files, dir);
 
     if (wrong) {
-        alert(wrong);
+        sayWhatIsWrong(wrong);
         return;
     }
 
