@@ -21,6 +21,7 @@ var ED_HEAD_HIGH = 26;
 var ED_NEAR_AN_EDGE = 14;
 var ED_LEAST_OF_A_COLUMN = 150;
 var ED_OFF_THE_MENU = 14;
+var ED_THE_FAR_EDGE = 99999;
 
 // What a place is kept as, and read back from: "parts=right,60". One word,
 // so a DiscWright that never heard of it reads the rest and leaves it.
@@ -65,27 +66,52 @@ function whereAColumnIs(which, place, desk, foot) {
 
 // The place a column dragged to here is given. Near its own edge it is back
 // where it comes, near a side of the menu it is up against it, and near the
-// menu's top or the strip it is level with that.
-function whereAColumnGoes(which, left, top, desk) {
-    var wide = ED_TOOLS_WIDE * desk.tools, near = ED_NEAR_AN_EDGE * desk.tools, home = which === "parts" ? 0 : desk.toolsLeft, beside = "";
+// menu's top or the strip it is level with that. The other column pulls it
+// too, given where that is drawn: against either side of it, over or under
+// it in one line, and level with its top. And so does the far edge of the
+// window. xniwo, discwright#98, 28 December 2026.
+function whereAColumnGoes(which, left, top, desk, other) {
+    var wide = ED_TOOLS_WIDE * desk.tools, near = ED_NEAR_AN_EDGE * desk.tools, home = which === "parts" ? 0 : desk.toolsLeft, beside = "", places;
 
     function isNear(one, other) {
         return Math.abs(one - other) <= near;
     }
 
+    // The nearest of these places that is near enough, or where it is.
+    function pulledTo(from, places) {
+        var at, to = from, off = near;
+
+        for (at = 0; at < places.length; at++) {
+            if (Math.abs(places[at] - from) <= off) {
+                to = places[at];
+                off = Math.abs(places[at] - from);
+            }
+        }
+
+        return to;
+    }
+
     left = Math.max(0, Math.min(left, desk.wide - wide));
     top = Math.max(desk.toolsTop, Math.min(top, desk.high - ED_LEAST_OF_A_COLUMN * desk.tools));
-    top = isNear(top, desk.toolsTop) ? desk.toolsTop : isNear(top, desk.stageTop) ? desk.stageTop : top;
+    places = [0, desk.toolsLeft, whereBesideTheMenu("left", desk), whereBesideTheMenu("right", desk)];
+    left = pulledTo(left, other ? [other.left, other.left - wide, other.left + wide].concat(places) : places);
+    left = Math.max(0, Math.min(left, desk.wide - wide));
+    top = isNear(top, desk.toolsTop) ? desk.toolsTop
+        : pulledTo(top, !other ? [desk.stageTop]
+            : Math.abs(left - other.left) < wide ? [desk.stageTop, other.top, other.top + other.high] : [desk.stageTop, other.top]);
+    top = Math.max(desk.toolsTop, Math.min(top, desk.high - ED_LEAST_OF_A_COLUMN * desk.tools));
 
-    if (isNear(left, home) && top === desk.toolsTop) {
+    if (left === home && top === desk.toolsTop) {
         return null;
     }
 
-    if (isNear(left, whereBesideTheMenu("left", desk))) {
+    if (left === places[2]) {
         beside = "left";
-    } else if (isNear(left, whereBesideTheMenu("right", desk))) {
+    } else if (left === places[3]) {
         beside = "right";
     }
 
-    return { beside: beside, left: beside ? 0 : Math.round(left), top: Math.round(top) };
+    // The far edge is kept as further than any window goes, so that it is
+    // still the edge in a window of another size: see whereAColumnIs.
+    return { beside: beside, left: beside ? 0 : left === desk.toolsLeft ? ED_THE_FAR_EDGE : Math.round(left), top: Math.round(top) };
 }

@@ -381,7 +381,10 @@ public static class MenuWriter
             // the top of the page can take off: mshta reads it once, before
             // the page has a script to ask.
             .Replace("%%CAPTION%%", (facts.Look ?? MenuLook.Plain).NoFrame && !arranging ? "no" : "yes", StringComparison.Ordinal)
-            .Replace("%%BORDER%%", (facts.Look ?? MenuLook.Plain).NoFrame && !arranging ? "none" : "thin", StringComparison.Ordinal)
+            // And only the arranging page's edge can be taken hold of: a
+            // menu is the size it is drawn at.
+            .Replace("%%BORDER%%", arranging ? "thick" : (facts.Look ?? MenuLook.Plain).NoFrame ? "none" : "thin", StringComparison.Ordinal)
+            .Replace("%%MAXIMIZE%%", arranging ? "yes" : "no", StringComparison.Ordinal)
             // What the heading and the buttons are written in. Tidied here
             // as well, the last place before the disc, so only ever six hex
             // figures reach the page's style.

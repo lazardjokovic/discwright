@@ -33,6 +33,14 @@ var arranging = {
     gridAs: "points",  // the grid drawn as "points" where its lines cross, or as "squares"
     gridFaint: false,  // the grid drawn fainter
     columnsAt: { parts: null, tools: null }, // where each column was moved to, or null at its own edge: see whereAColumnIs
+    columnsWere: { parts: null, tools: null }, // and where it was before it was put back at its edge
+    windowMade: null,  // the inside of the window as somebody made it, or null filling the screen: see theRoomThereIs
+    windowBefore: null, // and before this last time, see edSettleTheWindow
+    windowMadeAt: 0,   // when, until it is settled
+    asking: false,     // laying the desk out in a window whose edge is in somebody's hand
+    menuMoved: null,   // how far the menu was moved from the middle, or null there: see howFarTheMenuGoes
+    menuHeld: null,    // the menu being moved: see edTakeTheMenu
+    menuPressed: 0,    // when the right button was last pressed
     column: null,      // the column being dragged: see edTakeAColumn
     messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
@@ -127,6 +135,8 @@ function startArranging() {
         // for the menu's parts where there is room: see theDeskAt.
         + "#edTools, #edParts { position: absolute; left: 0; top: 0; background: #2E333B; color: #D7DCE2;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; }"
+        // Over whatever is on the menu, which can be moved under them.
+        + "#edTools, #edParts, .edHead { z-index: 60; }"
         // The title a column is dragged by, and a column that was: up in front, with an edge of its own to tell it from the menu under it.
         + ".edHead { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 5px 0 0 13px; background: #262A31; color: #AEB6C1; border-bottom: 1px solid #4F5763; cursor: move;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; }"
@@ -134,7 +144,7 @@ function startArranging() {
         + ".edGrip { display: inline-block; width: 2px; height: 10px; margin: 0 9px -1px 0; border-left: 2px dotted #8C95A1; border-right: 2px dotted #8C95A1; }"
         + ".edHead.moved { z-index: 61; border: 1px solid #8C95A1; border-bottom-color: #4F5763; padding: 4px 0 0 12px; }"
         + "#edTools.moved, #edParts.moved { z-index: 61; box-sizing: border-box; border: 1px solid #8C95A1; border-top: 0; padding-bottom: 6px; }"
-        + ".edTabs { padding: 12px 0 0 6px; } .edTabs .edB { width: 128px; margin-right: 4px; padding: 3px 0; box-sizing: border-box; text-align: center; font-weight: bold; }"
+        + ".edTabs { padding: 12px 0 0 6px; } .edTabs .edB { width: 122px; margin-right: 4px; padding: 3px 0; box-sizing: border-box; text-align: center; font-weight: bold; }"
         // A group is a box with its heading on its top edge, the way a
         // window's own groups are drawn. It is drawn in the margin the rows
         // already had: 6 outside it, its edge, and 7 inside are the 14 a
@@ -187,7 +197,8 @@ function startArranging() {
         + "#edZoom b { display: inline-block; width: 44px; margin-right: 4px; text-align: center; color: #FFFFFF; }"
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
-        + "#edSays b { color: #FFFFFF; }"
+        // Over the menu it was moved down to, it needs something behind it.
+        + "#edSays.moved { background: #23272E; padding: 2px 0; z-index: 59; } #edSays b { color: #FFFFFF; }"
         + ".edOpens { margin-bottom: 4px; white-space: nowrap; } .edOpens label { display: inline-block; margin-right: 7px; } .edOpens .edB { padding: 1px 7px; margin-right: 3px; }"
         + "#edSays .edLinedUpWith { color: #FF8AE2; }";
 
@@ -233,7 +244,7 @@ function startArranging() {
     glass.onmousedown = edPressed;
     glass.onmousemove = edMoved;
     glass.onmouseup = edLetGo;
-    glass.onlosecapture = edLetGo;
+    glass.onlosecapture = function () { edLetGo(); edLetTheMenuGo(); };
     glass.ondblclick = edPressedTwice;
 
     tools = document.createElement("div");
@@ -264,7 +275,9 @@ function startArranging() {
 
     document.onkeydown = edKey;
     document.onmousewheel = edWheel;
-    document.onmousemove = null;
+    document.onmousedown = edPressedAnywhere;
+    document.onmousemove = edDragTheMenu;
+    document.onmouseup = edLetTheMenuGo;
 
     // The menu Try it opened goes when this page goes, and what the menu's
     // own page does as it closes is still done.
@@ -281,11 +294,15 @@ function startArranging() {
 
     edWithWhatIsTheWindows(theDesign());
 
+    kept = edReadTheDeskKept();
+    arranging.windowMade = arranging.windowBefore = theWindowForThisScreen(theDeskKeptIn(kept, []).windowMade, screen.availWidth, screen.availHeight);
     edLookWhichSizesFit();
-    kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);
+    kept = theDeskKeptIn(kept, arranging.sizes);
     arranging.messageShown = kept.message;
     arranging.columnsAt = kept.columnsAt;
+    arranging.menuMoved = kept.menuMoved;
     edPlaceTheDesk(kept.size || arranging.fits);
+    window.onresize = edTheWindowWasResized;
     window.setInterval(edKeepTheDeskFillingItsWindow, 1000);
     edLookWhetherTheDiscMovedOn();
 
@@ -354,6 +371,8 @@ function edTheRoom() {
 function edKeepTheDeskFillingItsWindow() {
     var desk = arranging.desk, inside = document.documentElement;
 
+    edSettleTheWindow();
+
     if (!desk || !(inside.clientWidth > 0) || (edTheRoom() === arranging.room
             && !theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high))) {
         return;
@@ -381,9 +400,12 @@ function edKeepTheDeskFillingItsWindow() {
 // menu is laid out again: every part keeps its own pixels, and only what is
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
-    var desk = theDeskAt(size, screen.availWidth, screen.availHeight), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
+    var desk = edTheDeskAt(size), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
     var zoom;
 
+    // Another screen is looked at in the middle.
+    desk = theDeskWithTheMenuMoved(desk, arranging.preview ? null : arranging.menuMoved);
+    says.className = desk.menuMoved ? "moved" : "";
     arranging.size = size;
     arranging.desk = desk;
     zoom = edTheZoomsHeight();
@@ -400,7 +422,7 @@ function edPlaceTheDesk(size) {
     edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);
     edDrawTheHandlesAt(howBigAHandleIsDrawn(size));
 
-    if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
+    if (arranging.asking || !theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {
         return;
     }
 

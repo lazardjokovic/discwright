@@ -31,7 +31,7 @@ function edPlaceAColumn(which, there) {
 
 // The zoom under the right column, when there is one.
 function edTheZoomsHeight() {
-    return arranging.sizes.length > 1 ? ED_ZOOM_HIGH * arranging.desk.tools : 0;
+    return arranging.sizes.length > 1 || arranging.menuMoved ? ED_ZOOM_HIGH * arranging.desk.tools : 0;
 }
 
 // The titles made with the page, each taking its own presses. A press on
@@ -48,11 +48,11 @@ function edMakeAHead(which) {
     var head = document.createElement("div");
 
     head.id = which === "parts" ? "edPartsHead" : "edToolsHead";
-    head.title = "Drag to move this column. Double click to put it back.";
+    head.title = "Drag to move this column. Double click to put it back, and again for where it was.";
     head.onmousedown = function () { edTakeAColumn(which, head); };
     head.onmousemove = edDragAColumn;
     head.onmouseup = head.onlosecapture = edLetAColumnGo;
-    head.ondblclick = function () { edPutTheColumnBack(which); };
+    head.ondblclick = function () { edPutTheColumnBackOrOut(which); };
     document.body.appendChild(head);
 }
 
@@ -84,7 +84,7 @@ function edDragAColumn() {
     }
 
     held.moved = true;
-    arranging.columnsAt[held.which] = whereAColumnGoes(held.which, held.left + across, held.top + down, arranging.desk);
+    arranging.columnsAt[held.which] = whereAColumnGoes(held.which, held.left + across, held.top + down, arranging.desk, edWhereTheOtherColumnIs(held.which));
     edBringTheColumnForward(held.which);
     edPlaceAColumn(held.which, true);
 }
@@ -102,7 +102,37 @@ function edLetAColumnGo() {
     }
 }
 
+// Where the other one is drawn, as tall as it is drawn, or null when there
+// is only one: for this one to be pulled to.
+function edWhereTheOtherColumnIs(which) {
+    var other = edTheColumn(which === "parts" ? "tools" : "parts"), head, box;
+
+    if (arranging.desk.columns !== 2) {
+        return null;
+    }
+
+    head = other.head.getBoundingClientRect();
+    box = other.box.getBoundingClientRect();
+
+    return { left: head.left, top: head.top, high: box.bottom - head.top };
+}
+
+// Two presses on its title: at its own edge, and from there where it last
+// was. xniwo, discwright#98, 28 December 2026.
+function edPutTheColumnBackOrOut(which) {
+    if (arranging.columnsAt[which] || !arranging.columnsWere[which]) {
+        edPutTheColumnBack(which);
+        return;
+    }
+
+    arranging.columnsAt[which] = arranging.columnsWere[which];
+    edBringTheColumnForward(which);
+    edPlaceAColumn(which, true);
+    edKeepTheDesk();
+}
+
 function edPutTheColumnBack(which) {
+    arranging.columnsWere[which] = arranging.columnsAt[which] || arranging.columnsWere[which];
     arranging.columnsAt[which] = null;
     edPlaceAColumn(which, true);
     edKeepTheDesk();

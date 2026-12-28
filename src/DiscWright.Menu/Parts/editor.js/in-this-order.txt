@@ -33,6 +33,12 @@
 # Rules: where the two columns of tools are, and where one that is dragged goes.
 06d-where-the-columns-are.js
 
+# Rules: how far the menu may be moved about the window, and how that is kept.
+06e-the-menu-moved-about.js
+
+# Rules: a window somebody made smaller, the room there is in it, and how it is kept.
+06f-a-window-made-smaller.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -68,6 +74,12 @@
 12-the-grid-and-the-size-kept.js
 # The two columns drawn where they are, and dragged by their titles.
 12b-the-columns-moved.js
+
+# The menu moved about the window by holding the right button.
+12c-the-menu-moved-about-on-the-page.js
+
+# The window made another size by its edge, and the page laid out again in it.
+12d-the-window-made-smaller-on-the-page.js
 
 # Where on the screen the page's window was, kept so a page DiscWright writes again
 # opens in the same place.

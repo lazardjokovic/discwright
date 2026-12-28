@@ -558,7 +558,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(6, reading.Length);
+        Assert.Equal(8, reading.Length);
 
         foreach (int at in reading)
         {
@@ -571,6 +571,9 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 // How far along a slider the pointer is, both of them the screen's.
                 || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal)
                 // Where a button of the strip or the tools is, neither of them on the menu: the list it opens goes under it, in the screen's pixels.
+                // Where the other column is, for one to be pulled to it.
+                || line.Contains("other.head.getBoundingClientRect();", StringComparison.Ordinal)
+                || line.Contains("other.box.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("at = edTheButtonOfTheGames().getBoundingClientRect();", StringComparison.Ordinal),
                 $"line {at + 1} reads a box off the screen: {line.Trim()}");
         }
@@ -637,7 +640,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         // The window fills the screen at every size, and fitting it again
         // puts it back in the middle.
         string place = Between(Editor, "function edPlaceTheDesk(size) {", "\n}\n");
-        int asked = place.IndexOf("if (!theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {\n        return;", StringComparison.Ordinal);
+        int asked = place.IndexOf("if (arranging.asking || !theWindowWasMadeAnotherSize(inside.clientWidth, inside.clientHeight, desk.wide, desk.high)) {\n        return;", StringComparison.Ordinal);
 
         Assert.True(asked > 0 && asked < place.IndexOf("window.resizeTo(", StringComparison.Ordinal));
     }
@@ -752,13 +755,13 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string keep = Between(Editor, "function edKeepTheDesk() {", "\n}\n");
 
         Assert.EndsWith("edKeepTheDesk();", resize, StringComparison.Ordinal);
-        Assert.Contains("kept = theDeskKeptIn(edReadTheDeskKept(), arranging.sizes);\n    arranging.messageShown = kept.message;", start, StringComparison.Ordinal);
+        Assert.Contains("kept = theDeskKeptIn(kept, arranging.sizes);\n    arranging.messageShown = kept.message;", start, StringComparison.Ordinal);
         Assert.Contains("if (kept.grid > 0) {\n        arranging.gridAs = kept.as;\n        arranging.gridFaint = kept.faint;\n        edGrid(kept.grid);\n    }", start, StringComparison.Ordinal);
-        Assert.True(start.IndexOf("kept = theDeskKeptIn(", StringComparison.Ordinal) > start.IndexOf("arranging.sizes = theSizesThatFit(", StringComparison.Ordinal));
+        Assert.True(start.IndexOf("kept = theDeskKeptIn(kept, arranging.sizes)", StringComparison.Ordinal) > start.IndexOf("arranging.sizes = theSizesThatFit(", StringComparison.Ordinal));
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt));", keep, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was
@@ -861,7 +864,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [Fact]
     public void The_sizes_are_looked_up_when_the_page_opens_and_when_the_screen_changes_and_not_each_time_the_tools_are_drawn()
     {
-        Assert.Equal(3, Editor.Split("edLookWhichSizesFit()").Length - 1);
+        // And when somebody made the window another size.
+        Assert.Equal(4, Editor.Split("edLookWhichSizesFit()").Length - 1);
         Assert.DoesNotContain("screen.", Between(Editor, "function edTheZoom() {", "\n}\n"), StringComparison.Ordinal);
         Assert.Equal(
             "1,1.25,1.5 fits 1.5",
@@ -964,7 +968,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     public void The_arranging_page_looks_once_a_second()
     {
         Assert.Contains(
-            "    edPlaceTheDesk(kept.size || arranging.fits);\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n",
+            "    edPlaceTheDesk(kept.size || arranging.fits);\n    window.onresize = edTheWindowWasResized;\n    window.setInterval(edKeepTheDeskFillingItsWindow, 1000);\n    edLookWhetherTheDiscMovedOn();\n",
             Editor,
             StringComparison.Ordinal);
     }

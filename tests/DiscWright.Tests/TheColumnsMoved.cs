@@ -95,6 +95,34 @@ public sealed class TheColumnsMoved : IDisposable
                 + " return wrong.length || many < 25 ? many + ': ' + wrong.slice(0, 5).join(' | ') : 'all'; }())", EveryDesk));
     }
 
+    // The other column standing in the middle of the biggest desk, 300 tall.
+    private const string BesideAnother =
+        EveryDesk + " function dropped(which, dx, dy) { var d = theDeskAt(1, 3840, 2112), w = wide(d), o = { left: 1500, top: 700, high: 300 }, p = whereAColumnGoes(which, o.left + dx * w, o.top + dy, d, o); return p.beside + (p.left - o.left) / w + ',' + (p.top - o.top); }";
+
+    [Theory]
+    // Beside it, either side, level with its top; over it in one line; under it.
+    [InlineData("-1.01, 9", "-1,0")]
+    [InlineData("0.99, -9", "1,0")]
+    [InlineData("0.02, 291", "0,300")]
+    // Not near: where it was let go.
+    [InlineData("0.5, 100", "0.5,100")]
+    // Its foot pulls only what is under it.
+    [InlineData("1, 291", "1,291")]
+    public void One_near_the_other_goes_up_against_it(string dropped, string goes)
+    {
+        Assert.Equal(goes + " " + goes, Ask($"dropped('parts', {dropped}) + ' ' + dropped('tools', {dropped})", BesideAnother));
+    }
+
+    [Fact]
+    public void One_near_the_far_edge_is_at_it_in_a_window_of_any_size()
+    {
+        Assert.Equal(
+            "all",
+            Ask("(function () { var wrong = [], one = theDeskAt(1, 1920, 1032), parts = whereAColumnGoes('parts', one.toolsLeft - 9, 300, one), tools = whereAColumnGoes('tools', 9, 300, one);"
+                + " eachDesk(function (d, name) { if (whereAColumnIs('parts', parts, d, 40).left !== d.toolsLeft) { wrong.push(name + ' parts'); } if (whereAColumnIs('tools', tools, d, 40).left !== 0) { wrong.push(name + ' tools'); } });"
+                + " return thePlaceIn('parts=' + parts.left + ',300', 'parts').left === parts.left && !wrong.length ? 'all' : wrong.join(', ') || 'not kept'; }())", EveryDesk));
+    }
+
     // ------------------------------------------------- kept for next time
 
     [Theory]
@@ -140,11 +168,21 @@ public sealed class TheColumnsMoved : IDisposable
     // The four boxes there are, and a pointer.
     private const string APage =
         "var things = {}, held = 0, kept = 0, document = { getElementById: function (id) { return things[id]; } }, window = { event: null }, screen = {}, picturesAreOn = '', ARRANGING = true, DISC = { games: [{}], look: {} };"
-        + " (function () { var ids = ['edParts', 'edTools'], at; for (at = 0; at < ids.length; at++) { things[ids[at]] = { style: {}, className: '' }; }"
-        + " document.createElement = function () { return { style: {}, className: '', setCapture: function () { held++; }, releaseCapture: function () { held--; this.onlosecapture(); } }; }; document.body = { appendChild: function (n) { things[n.id] = n; } }; edMakeTheHeads(); }());"
+        + " function aRect() { var top = parseFloat(this.style.top); return { left: parseFloat(this.style.left), top: top, bottom: top + 300 }; }"
+        + " (function () { var ids = ['edParts', 'edTools'], at; for (at = 0; at < ids.length; at++) { things[ids[at]] = { style: {}, className: '', getBoundingClientRect: aRect }; }"
+        + " document.createElement = function () { return { style: {}, className: '', getBoundingClientRect: aRect, setCapture: function () { held++; }, releaseCapture: function () { held--; this.onlosecapture(); } }; }; document.body = { appendChild: function (n) { things[n.id] = n; } }; edMakeTheHeads(); }());"
         + " edKeepTheDesk = function () { kept++; }; arranging.sizes = [1, 1.5]; arranging.desk = theDeskAt(1.5, 1920, 1032);"
         + " function to(does, x, y, on) { window.event = { clientX: x, clientY: y, srcElement: { tagName: on || 'DIV' } }; if (things.edToolsHead[does]) { things.edToolsHead[does](); } }"
         + " function where(id) { var h = things[id + 'Head'], b = things[id]; return (h.style.display === 'block' && b.style.display === 'block' ? '' : h.style.display === 'none' && b.style.display === 'none' ? 'away ' : 'HALF ') + h.style.left + ' ' + h.style.top + (parseFloat(b.style.top) === parseFloat(h.style.top) + 26 * arranging.desk.tools && b.style.left === h.style.left ? '' : ' APART') + (b.style.height === 'auto' ? ' as tall as it is' : ' to the foot') + (/Put back/.test(h.innerHTML) ? ' Put back' : ''); }";
+
+    [Fact]
+    public void Two_presses_on_its_title_put_it_back_and_two_more_where_it_was()
+    {
+        Assert.Equal(
+            "1100px, 1616px, 1100px, 1616px, 1100px | never moved: 1616px",
+            Ask("(function () { var out = [], never; edPlaceTheColumns(); to('ondblclick', 0, 0); never = things.edTools.style.left; to('onmousedown', 1700, 50); to('onmousemove', 1184, 300); to('onmouseup', 1184, 300); out.push(things.edTools.style.left);"
+                + " for (var at = 0; at < 4; at++) { to('ondblclick', 0, 0); out.push(things.edTools.style.left); } return out.join(', ') + ' | never moved: ' + never; }())", APage));
+    }
 
     [Fact]
     public void A_column_is_dragged_by_its_title_and_kept_where_it_is_let_go()
@@ -231,8 +269,8 @@ public sealed class TheColumnsMoved : IDisposable
         // Their titles are made before anything is placed.
         string starts = editor[editor.IndexOf("function startArranging() {", StringComparison.Ordinal)..];
         Assert.InRange(starts.IndexOf("    edMakeTheHeads();\n", StringComparison.Ordinal), 0, starts.IndexOf("    edPlaceTheDesk(", StringComparison.Ordinal));
-        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
-        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt));", editor, StringComparison.Ordinal);
+        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    arranging.menuMoved = kept.menuMoved;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
+        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));", editor, StringComparison.Ordinal);
     }
 
     private string Ask(string expression, string first = "")
