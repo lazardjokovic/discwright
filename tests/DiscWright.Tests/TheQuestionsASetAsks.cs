@@ -38,6 +38,16 @@ public class TheQuestionsASetAsks
     }
 
     [Fact]
+    public void Between_discs_it_says_what_size_the_next_one_needs()
+    {
+        // The last disc of a set may be a CD where the others were DVDs.
+        AQuestion asked = WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(3, 3), "D:", Media.Cd);
+
+        Assert.Contains("put a blank disc in. A CD-R 700 MB or larger will do. The set is not finished", asked.Because, StringComparison.Ordinal);
+        Assert.DoesNotContain("will do", WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(3, 3), "D:").Because, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Coming_back_to_a_set_the_likely_answer_is_to_carry_on()
     {
         AQuestion asked = WhatASetAsks.WhetherToCarryOn(3, 4);

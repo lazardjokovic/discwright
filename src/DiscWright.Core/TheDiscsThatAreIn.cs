@@ -78,7 +78,7 @@ public static class TheDiscsThatAreIn
                 .Where(drive => drive.WhyNot is null && drive.MediaType != 0)
         ];
 
-        if (holding.Length == 0 || holding.Any(drive => TheSizeOf(drive) == chosen))
+        if (holding.Length == 0 || holding.Any(drive => TheSizeOf(drive) is Medium size && chosen.Takes(size)))
         {
             return null;
         }
@@ -182,7 +182,7 @@ public static class TheDiscsThatAreIn
     /// answer, because the figures here are usable bytes and sit under the raw
     /// capacity by design.
     /// </remarks>
-    private static Medium? TheSizeOf(Recorder drive)
+    public static Medium? TheSizeOf(Recorder drive)
     {
         if (drive.WhyNot is not null || !OpticalMedia.CanBeWritten(drive.MediaType))
         {

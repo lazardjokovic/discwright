@@ -18,7 +18,24 @@ namespace DiscWright.Core;
 /// <param name="Capacity">
 /// Usable bytes, which is less than the number on the box. See <see cref="Media"/>.
 /// </param>
-public sealed record Medium(string Key, string Name, long Capacity);
+public record Medium(string Key, string Name, long Capacity)
+{
+    /// <summary>
+    /// The size of that disc of a set, counted from one. Every disc of a set
+    /// is this size, unless it is <see cref="AMixOfSizes"/>.
+    /// </summary>
+    public virtual Medium ForDisc(int number) => this;
+
+    /// <summary>
+    /// What tells one plan's size from another's, for whoever has to notice
+    /// that it changed. The key, but on a set of two sizes, whose key is
+    /// only the large one's.
+    /// </summary>
+    public virtual string AsAPlan => Key;
+
+    /// <summary>Whether a disc of this size is one a set aimed at it uses.</summary>
+    public virtual bool Takes(Medium size) => size == this;
+}
 
 /// <summary>
 /// One row of the list of disc sizes, as the window shows it.

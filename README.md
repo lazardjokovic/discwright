@@ -135,6 +135,8 @@ This is for GOG's current kind of installer and for folders of game files. Any o
 
 Choose the blank you have, and a game that does not fit becomes a **set**: as many discs as it takes, numbered, each with the manual and the extras so whichever disc somebody picks up has them. Tick **Split a file too big for one disc** and a single file larger than a disc is cut across them and put back together on the way in. Burning writes the discs one after another and asks for the next blank in between.
 
+Count the blanks you own under **More options**, and **Choose the smallest that fits** picks out of those the way that wastes least. That can be two sizes in one set: a DVD for most of the game, and a CD for the little that is left.
+
 Put any disc of the set in and press **Install**. The menu asks once where the game goes, asks for each disc in turn, carries on by itself when it arrives, and shows one bar across all of them. A cut file is joined and checked on the way, and the copy it made is removed at the end. **Pause** stops the copying, and **Resume** carries on from there.
 
 A game whose installer has a window of its own is copied together first, into a folder you choose, and then its installer is started.

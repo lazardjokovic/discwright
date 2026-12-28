@@ -42,5 +42,19 @@ public static class Media
             ? null
             : All.FirstOrDefault(medium => string.Equals(medium.Key, key, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// The smallest size an image this big burns to, or nothing when none
+    /// holds it.
+    /// </summary>
+    /// <remarks>
+    /// The figures above are what is planned against, a little under what the
+    /// discs really hold, and an image is its files and a little more. So one
+    /// planned to the last byte comes out a hair over the figure and still
+    /// fits the disc: a hundredth is allowed for that, which is less than
+    /// any real disc goes over. The drive has the last word when it burns.
+    /// </remarks>
+    public static Medium? TheSmallestFor(long imageBytes) =>
+        All.FirstOrDefault(medium => imageBytes <= medium.Capacity + (medium.Capacity / 100));
+
     private static long Gib(double gibibytes) => (long)(gibibytes * 1024 * 1024 * 1024);
 }

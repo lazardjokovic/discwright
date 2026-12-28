@@ -653,8 +653,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// size, and the list would stop saying which size the disc is.
     /// </para>
     /// <para>
-    /// Unticking it keeps the size it had arrived at and counts as somebody
-    /// choosing that size, so the drives do not move it afterwards.
+    /// Unticking it keeps the size the list shows, the large one of two, and
+    /// counts as somebody choosing it, so the drives do not move it afterwards.
     /// </para>
     /// </remarks>
     public bool ChooseTheSizeForMe
@@ -672,6 +672,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             if (!value)
             {
                 _theSizeWasChosen = true;
+                _medium = _medium.ForDisc(1);
             }
 
             Tell(nameof(ChooseTheSizeForMe));
@@ -701,8 +702,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
 
     /// <summary>
     /// Moves the size to the one that suits what is on the window, when that
-    /// was asked for. Never during a run: a set being burned is a set of one
-    /// size, whatever is ticked.
+    /// was asked for. Never during a run: a set being burned stays as it was.
     /// </summary>
     private void FollowWhatIsOnIt()
     {

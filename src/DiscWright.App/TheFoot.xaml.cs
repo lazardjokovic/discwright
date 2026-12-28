@@ -203,7 +203,10 @@ public partial class TheFoot : UserControl
             if (set.Count > 1)
             {
                 await Screen.Burning.BurnTheSet(
-                    set, ChooseADrive, WhichToErase, ShutTheTray, TheNextBlankPlease, CarryOnFromDisc);
+                    set, ChooseADrive, WhichToErase, ShutTheTray,
+                    (number, ofDiscs, drive) => TheNextBlankPlease(
+                        number, ofDiscs, drive, Screen.Burning.TheSmallestSizeFor(set[number - 1])),
+                    CarryOnFromDisc);
             }
             else
             {
@@ -259,8 +262,8 @@ public partial class TheFoot : UserControl
     /// been ejected. Saying which disc is next and how many there are is what
     /// stops somebody losing count halfway through a set of four.
     /// </remarks>
-    private Task<bool> TheNextBlankPlease(int number, int ofDiscs, Recorder drive) =>
-        Task.FromResult(Ask(WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(number, ofDiscs), drive.Drive)));
+    private Task<bool> TheNextBlankPlease(int number, int ofDiscs, Recorder drive, Medium? atLeast) =>
+        Task.FromResult(Ask(WhatASetAsks.ForTheNextBlank(new WhichDisc.OfASet(number, ofDiscs), drive.Drive, atLeast)));
 
     /// <summary>
     /// Which image to burn, asked only when there is more than one.
