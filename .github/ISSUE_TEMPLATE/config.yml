@@ -1,0 +1,12 @@
+# A blank issue stays possible. These are the other places, shown beside it.
+blank_issues_enabled: true
+contact_links:
+  - name: Ask for something
+    url: https://github.com/lazardjokovic/discwright/discussions/categories/ideas
+    about: Something DiscWright should do and does not.
+  - name: Ask a question
+    url: https://github.com/lazardjokovic/discwright/discussions
+    about: How something works, or whether it can do what you need.
+  - name: Write an email instead
+    url: https://discwright.com/contact/
+    about: If it is not for everybody to read.

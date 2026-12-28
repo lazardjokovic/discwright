@@ -235,6 +235,7 @@ Nothing, about the Store copy. The setup and the portable exe are not signed yet
 - **Show off a disc you made**: [Show and tell](../../discussions/categories/show-and-tell)
 - **Ask for something**: [Ideas](../../discussions/categories/ideas)
 - **Report something broken**: [Issues](../../issues), with today's file from **Open the log** if you have it
+- **Write an email instead**, without a GitHub account or about something that is not for everybody to read: [Contact](https://discwright.com/contact/)
 - **What changed**: the notes on each [release](../../releases), and [discwright.com](https://discwright.com) for the app with pictures
 
 ## Building it
