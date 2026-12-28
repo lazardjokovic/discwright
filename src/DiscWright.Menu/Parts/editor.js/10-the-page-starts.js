@@ -200,7 +200,13 @@ function startArranging() {
         // Over the menu it was moved down to, it needs something behind it.
         + "#edSays.moved { background: #23272E; padding: 2px 0; z-index: 59; } #edSays b { color: #FFFFFF; }"
         + ".edOpens { margin-bottom: 4px; white-space: nowrap; } .edOpens label { display: inline-block; margin-right: 7px; } .edOpens .edB { padding: 1px 7px; margin-right: 3px; }"
-        + "#edSays .edLinedUpWith { color: #FF8AE2; }";
+        + "#edSays .edLinedUpWith { color: #FF8AE2; }"
+        // Every key there is, which F1 shows over all of it, two groups beside each other.
+        + "#edKeys { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 14px 18px 10px 18px; overflow: auto; z-index: 90; background: #262A31; color: #D7DCE2;"
+        + " border: 1px solid #8C95A1; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; line-height: 18px; text-transform: none; letter-spacing: 0; }"
+        + "#edKeys h2 { margin: 0 0 6px 0; font-size: 16px; color: #FFFFFF; } #edKeys .edB { float: right; margin: 0; }"
+        + "#edKeys h3 { margin: 6px 0 3px 0; font-size: 12px; color: #C8A951; } #edKeys .edKeysOf { display: inline-block; width: 285px; vertical-align: top; }"
+        + "#edKeys b { display: inline-block; width: 112px; color: #FFFFFF; font-weight: normal; }";
 
     // Behind the menu, in the colour the page had: see edTellTheDeskFromTheMenu.
     tools = document.createElement("div");
@@ -272,6 +278,7 @@ function startArranging() {
     says.id = "edSays";
     document.body.appendChild(says);
     edMakeTheGames();
+    edMakeTheKeys();
 
     document.onkeydown = edKey;
     document.onmousewheel = edWheel;

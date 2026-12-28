@@ -176,7 +176,7 @@ public sealed partial class TheToolsInGroups : IDisposable
         // part read as something still on its way. Nothing the page shows
         // says either any more, and the four parts that are neither in the
         // panel nor out of it say "as shown".
-        string tools = Between(Editor, "function edThePartsTools()", "\n}\n");
+        string tools = Between(Editor, "function edEachPartListed(", "\n}\n");
 
         Assert.DoesNotContain("\"as it comes\"", Editor, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("\"as they come\"", Editor, StringComparison.OrdinalIgnoreCase);
