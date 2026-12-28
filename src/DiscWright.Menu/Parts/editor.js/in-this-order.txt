@@ -48,6 +48,9 @@
 # off or drawn in another order.
 08c-parts-grouped-and-ungrouped.js
 
+# Rules: the whole arrangement on the menu's other side, and which side its list is on.
+08d-the-menu-on-the-other-side.js
+
 # Rules: what sits on what, what runs off the menu, how much is cut away, and the words
 # "Before it goes on a disc" says. The measuring is in part 26.
 09-the-checks-as-rules.js
@@ -158,6 +161,9 @@
 
 # A part that came as a ZIP: DiscWright asked to take it out, and its answer.
 27j-a-part-that-came-zipped.js
+
+# "Put the list on the left", or on the right: the button, and what the page tells the rules.
+27k-the-other-side-on-the-page.js
 
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
