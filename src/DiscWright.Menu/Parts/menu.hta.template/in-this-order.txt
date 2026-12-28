@@ -59,6 +59,10 @@
 # goes, the bar while it is copied, and what is shown when it is over.
 13c-a-folder-of-files-installed.js
 
+# Which of its programs Play starts, when a download is two games: the same page, with
+# a button for each of them.
+13d-which-of-its-programs-play-starts.js
+
 # Opening a game's manual and extras, and the disc's own.
 14-the-manual-and-the-extras.js
 

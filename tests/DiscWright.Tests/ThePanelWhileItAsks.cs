@@ -113,8 +113,8 @@ public sealed class ThePanelWhileItAsks : IDisposable
 
         Assert.Equal(2, text.Split(drawn).Length - 1);
         Assert.Equal(2, text.Split("fitTheWordsOf(document.getElementById(\"whereCancel\"));").Length - 1);
-        // One game's page, a set's, Uninstall's, and Cancel and the way in of every game in one go.
-        Assert.Equal(5, text.Split("\n    putAwayWhatWasAsked();").Length - 1);
+        // One game's page, a set's, Uninstall's, and Cancel and the way in of every game in one go, and the page that asks which program.
+        Assert.Equal(6, text.Split("\n    putAwayWhatWasAsked();").Length - 1);
         Assert.Equal(1, text.Split("getElementById(\"whereScreen\").style.display = \"none\"").Length - 1);
     }
 

@@ -110,10 +110,10 @@ function howFarANameMustRun(wide, room) {
 }
 
 // Whether an element's words are a name that may run: a game's on the
-// list, an add-on's, or the patches' one button. Nothing else on a button
+// list, an add-on's, a program's Play asks about, or the patches' one button. Nothing else on a button
 // is a name, and the words of the big button are fitted another way.
 function isANameThatMayRun(id) {
-    return /^(gameRow\d+|addOn\d+|theUpdate)$/.test(String(id || ""));
+    return /^(gameRow\d+|addOn\d+|program\d+|theUpdate)$/.test(String(id || ""));
 }
 
 // The words that run: the whole name, when the button shows it cut and

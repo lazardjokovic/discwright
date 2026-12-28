@@ -68,6 +68,8 @@ function showWhere() {
 function whatIsAskedIsDrawnAgain() {
     if (allOfThem.asking) {
         showWhereAllOfThemGo();
+    } else if (choosing.asking) {
+        drawWhichProgram();
     } else if (uninstalling.asking) {
         drawTheUninstallPage();
     } else if (quietly.asking) {
@@ -179,6 +181,11 @@ function whereChange() {
 function whereCancel() {
     if (allOfThem.asking) {
         allCancel();
+        return;
+    }
+
+    if (choosing.asking) {
+        hideWhichProgram();
         return;
     }
 
