@@ -40,6 +40,63 @@ public sealed class KeepingAndUsingALook
         Assert.Equal("Wearing the look from stone.dwlook.", keeping.WhatHappened);
     }
 
+    private static readonly ALooksSounds Theirs = new(@"C:\looks\1\tune.mp3", @"C:\looks\1\tick.wav", @"C:\looks\1\press.wav");
+
+    [Fact]
+    public void A_disc_with_none_of_its_own_takes_the_heading_the_music_and_the_sounds_a_look_brings()
+    {
+        // The website's maker gives a menu a heading, and it was lost on the way in.
+        MakeADisc screen = TheScreen();
+        KeepingALook keeping = Keeping(screen, new LooksThatHold(AStonesLook with { Sounds = Theirs }), @"C:\looks");
+
+        keeping.Use(@"C:\a.dwlook");
+
+        Assert.Equal("Somebody else's game", screen.Look.MenuHeading);
+        Assert.Equal(Theirs, new ALooksSounds(screen.MusicAndExtras.Music, screen.MusicAndExtras.MoveSound, screen.MusicAndExtras.PressSound));
+        Assert.Equal("Wearing the look from a.dwlook. Its heading, its music and its sounds came with it.", keeping.WhatHappened);
+    }
+
+    [Fact]
+    public void What_a_disc_has_of_them_stays_and_only_what_it_lacks_is_filled()
+    {
+        MakeADisc screen = TheScreen();
+        screen.Look.MenuHeading = "Emberfall";
+        screen.MusicAndExtras.Music = @"C:\mine\sea.flac";
+        screen.MusicAndExtras.PressSound = @"C:\mine\click.wav";
+        KeepingALook keeping = Keeping(screen, new LooksThatHold(AStonesLook with { Sounds = Theirs }), @"C:\looks");
+
+        keeping.Use(@"C:\a.dwlook");
+
+        Assert.Equal("Emberfall", screen.Look.MenuHeading);
+        Assert.Equal(@"C:\mine\sea.flac", screen.MusicAndExtras.Music);
+        Assert.Equal(Theirs.Moving, screen.MusicAndExtras.MoveSound);
+        Assert.Equal(@"C:\mine\click.wav", screen.MusicAndExtras.PressSound);
+        Assert.Equal("Wearing the look from a.dwlook. Its sounds came with it.", keeping.WhatHappened);
+    }
+
+    [Fact]
+    public void A_look_with_none_of_them_takes_none_of_a_discs_away()
+    {
+        MakeADisc screen = TheScreen();
+        screen.MusicAndExtras.Music = @"C:\mine\sea.flac";
+        KeepingALook keeping = Keeping(screen, new LooksThatHold(new AKeptLook()), @"C:\looks");
+
+        keeping.Use(@"C:\a.dwlook");
+
+        Assert.Equal(@"C:\mine\sea.flac", screen.MusicAndExtras.Music);
+        Assert.Equal("Wearing the look from a.dwlook.", keeping.WhatHappened);
+    }
+
+    [Fact]
+    public void A_discs_own_music_and_sounds_are_not_kept_in_its_look()
+    {
+        // A game's music, and somebody may give the file away.
+        MakeADisc screen = TheScreen();
+        screen.MusicAndExtras.Music = @"C:\mine\sea.flac";
+
+        Assert.Null(Keeping(screen, new LooksThatHold(AStonesLook), @"C:\looks").TheLookNow().Sounds);
+    }
+
     [Fact]
     public void A_look_used_is_unpacked_into_a_folder_of_its_own_each_time()
     {

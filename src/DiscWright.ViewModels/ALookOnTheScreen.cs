@@ -36,7 +36,14 @@ public static class ALookOnTheScreen
         screen.Artwork.TheFraming,
         screen.Artwork.FrameTheBackground,
         screen.Artwork.TheFlip,
-        screen.Artwork.FlipTheBackground);
+        screen.Artwork.FlipTheBackground,
+        () => new ALooksSounds(screen.MusicAndExtras.Music, screen.MusicAndExtras.MoveSound, screen.MusicAndExtras.PressSound),
+        sounds =>
+        {
+            screen.MusicAndExtras.Music = sounds.Music;
+            screen.MusicAndExtras.MoveSound = sounds.Moving;
+            screen.MusicAndExtras.PressSound = sounds.Pressing;
+        });
 
     /// <summary>A design as the arranging page saves one, which is how the screen takes a design.</summary>
     private static string AsText(MenuDesign design)

@@ -24,6 +24,7 @@ namespace DiscWright.Core;
 /// part of a picture lost it on the way to the next disc.
 /// </param>
 /// <param name="Flipped">Which way the background picture is turned over.</param>
+/// <param name="Sounds">The music and the menu's sounds it brings, or nothing for none.</param>
 public sealed record AKeptLook(
     MenuLook? Look = null,
     MenuDesign? Design = null,
@@ -33,7 +34,18 @@ public sealed record AKeptLook(
     string? FontFile = null,
     string? InstalledFont = null,
     KeptPart? Kept = null,
-    BackgroundFlip Flipped = BackgroundFlip.None);
+    BackgroundFlip Flipped = BackgroundFlip.None,
+    ALooksSounds? Sounds = null);
+
+/// <summary>
+/// What a look's file brings to be heard: music for behind the menu, and the
+/// sounds of moving to a button and of pressing one, each a file or nothing.
+/// </summary>
+public sealed record ALooksSounds(string? Music = null, string? Moving = null, string? Pressing = null)
+{
+    /// <summary>The ones there are.</summary>
+    public IEnumerable<string> Files => new[] { Music, Moving, Pressing }.Where(each => each is not null).Select(each => each!);
+}
 
 /// <summary>
 /// The text at the heart of a look kept as a file (a <c>.dwlook</c>), and the
@@ -47,10 +59,17 @@ public sealed record AKeptLook(
 /// stranger's look may name are proved without one.
 /// </para>
 /// <para>
-/// What travels is decided once, 10 December 2026: the look, the arrangement,
-/// the background and a font file of somebody's own. Music and sounds stay
-/// out, because they are a game's and not a look's, though how loud they play
-/// is part of the look and travels. An installed font travels by name only.
+/// What travels from a disc is decided once, 10 December 2026: the look, the
+/// arrangement, the background and a font file of somebody's own. Its music
+/// and sounds stay out, because they are a game's and not a look's, though how
+/// loud they play is part of the look and travels. An installed font travels
+/// by name only.
+/// </para>
+/// <para>
+/// A file somebody made as a menu of its own, as the website's maker makes
+/// one, may bring a heading, music and sounds, and lost them without a word
+/// until 28 December 2026. They are read here, and what is done with them is
+/// <c>KeepingALook</c>'s: they fill what a disc has none of.
 /// </para>
 /// </remarks>
 public static class ALookFile
@@ -87,6 +106,20 @@ public static class ALookFile
 
     /// <summary>The most a font file may weigh inside a look.</summary>
     public const long MostAFontWeighs = 30L * 1024 * 1024;
+
+    /// <summary>The most music may weigh inside a look: an album's longest track with nothing left out of it.</summary>
+    public const long MostMusicWeighs = 200L * 1024 * 1024;
+
+    /// <summary>The most a sound of a button may weigh inside a look.</summary>
+    public const long MostASoundWeighs = 20L * 1024 * 1024;
+
+    /// <summary>
+    /// The kinds of sound a look may bring. The menu plays one more, Windows
+    /// Media's own, which somebody may choose on their own machine: such a
+    /// file can hold addresses the player opens by itself, so a stranger's
+    /// look may not bring one.
+    /// </summary>
+    public static readonly IReadOnlyList<string> SoundEndings = [".mp3", ".flac", ".wav", ".m4a"];
 
     /// <summary>
     /// The text of a look and the files to put beside it, each from where it
@@ -164,6 +197,14 @@ public static class ALookFile
             else if (!string.IsNullOrWhiteSpace(kept.InstalledFont))
             {
                 writing.WriteString("installedFont", kept.InstalledFont);
+            }
+
+            foreach ((string called, string? sound) in new[] { ("music", kept.Sounds?.Music), ("moveSound", kept.Sounds?.Moving), ("pressSound", kept.Sounds?.Pressing) })
+            {
+                if (sound is not null)
+                {
+                    writing.WriteString(called, Beside(sound));
+                }
             }
 
             if (kept.Design is MenuDesign design)
@@ -288,6 +329,28 @@ public static class ALookFile
                 font = Path.Combine(folder, fontFile);
             }
 
+            string?[] sounds = new string?[3];
+
+            foreach ((int which, string called, long most) in new[] { (0, "music", MostMusicWeighs), (1, "moveSound", MostASoundWeighs), (2, "pressSound", MostASoundWeighs) })
+            {
+                if (Text(root, called) is not string sound)
+                {
+                    continue;
+                }
+
+                if (!IsABareName(sound) || !SoundEndings.Contains(Path.GetExtension(sound).ToLowerInvariant()))
+                {
+                    return NamesWhatItMayNot(sound);
+                }
+
+                if (TooBigOrGone(folder, sound, most, sizeOf) is Refusal refused)
+                {
+                    return refused;
+                }
+
+                sounds[which] = Path.Combine(folder, sound);
+            }
+
             string? installed = font is null && Text(root, "installedFont") is string name
                 && name.Length is > 0 and <= 120 && name.IndexOfAny(['\\', '/', ':', '"', '<', '>', '\r', '\n']) < 0
                     ? name.Trim()
@@ -302,7 +365,8 @@ public static class ALookFile
                 font,
                 installed,
                 background is null ? null : TheBackgroundWhole.FramedIn(root),
-                background is null ? BackgroundFlip.None : FlipsInWords.Read(Text(root, "backgroundFlip")));
+                background is null ? BackgroundFlip.None : FlipsInWords.Read(Text(root, "backgroundFlip")),
+                sounds.Any(each => each is not null) ? new ALooksSounds(sounds[0], sounds[1], sounds[2]) : null);
         }
     }
 
