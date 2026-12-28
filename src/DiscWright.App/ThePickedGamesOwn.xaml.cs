@@ -54,7 +54,7 @@ public partial class ThePickedGamesOwn : UserControl
         Microsoft.Win32.OpenFileDialog asking = new()
         {
             Title = "An add-on of " + screen.ThePickedGame + ": a DLC, a patch, a mod",
-            Filter = "Something that installs|*.exe|Anything|*.*",
+            Filter = "Something that installs|*.exe;*.msi|Anything|*.*",
             Multiselect = true
         };
 

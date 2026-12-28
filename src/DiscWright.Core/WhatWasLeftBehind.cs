@@ -370,7 +370,7 @@ public static class WhatWasLeftBehind
     /// else is something to read or look at.
     /// </remarks>
     private static LeftBehindKind KindOf(ListedFile file) =>
-        file.RelativePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+        file.Extension is ".exe" or ".msi"
             ? LeftBehindKind.LooksLikeAnAddOn
             : LeftBehindKind.LooksLikeSomethingToKeep;
 
