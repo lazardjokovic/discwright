@@ -266,7 +266,7 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     public void The_installer_closes_and_Play_starts_what_it_put_there_now_and_the_next_time()
     {
         string[] went = OnThePage(
-            "showGame(0); out.push(now()); doTheThing(); tick(); out.push(now());\n"
+            "showGame(0); out.push(now()); doTheThing(); out.push(now()); doTheThing(); out.push('started ' + started.length); tick(); tick(); out.push(now());\n"
             + "itIsInstalled('" + Road + "'); running = false; tick(); out.push(now());\n"
             + "out.push('waiting ' + window.timers.length);\n"
             + "elsewhere.was = null; showGame(1); out.push(buttonIs()); showGame(0); out.push(buttonIs());\n"
@@ -275,6 +275,10 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
         Assert.Equal(
             [
                 "Install |",
+                // Said before the start, which can hold the page for a minute,
+                // and a press meanwhile starts nothing.
+                "Starting... | Starting the installer. Windows checks a file this size before it runs it, which can take a minute.",
+                "started 0",
                 "Installing... | Installing " + Road + ". This menu waits for the installer and says when it is done.",
                 "Play | " + Road + " is installed in <HDD>\\Road. Play starts it.",
                 "waiting 0",
@@ -287,10 +291,20 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     }
 
     [Fact]
+    public void One_that_will_not_start_gives_the_button_back()
+    {
+        string[] went = OnThePage(
+            "startIt = function () { return 'That would not start.'; };\n"
+            + "showGame(0); doTheThing(); tick(); out.push(buttonIs() + ' ' + el('doIt').parentNode.className + ' | ' + alerts.join() + ' | waiting ' + window.timers.length + ', busy ' + restoring.busy);\n");
+
+        Assert.Equal(["Install btn next | That would not start. | waiting 0, busy false"], went);
+    }
+
+    [Fact]
     public void Closed_with_nothing_installed_it_says_so_and_finds_one_that_comes_a_moment_later()
     {
         string[] went = OnThePage(
-            "showGame(0); doTheThing(); running = false; ticks(6); out.push(now()); out.push('waiting ' + window.timers.length);\n"
+            "showGame(0); doTheThing(); tick(); running = false; ticks(6); out.push(now()); out.push('waiting ' + window.timers.length);\n"
             + "ticks(3); out.push(buttonIs());\n"
             + "itIsInstalled('" + Road + "'); tick(); out.push(now()); out.push('waiting ' + window.timers.length);\n");
 
@@ -309,10 +323,10 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     public void It_stops_looking_after_ten_minutes_or_when_another_installer_starts()
     {
         string[] went = OnThePage(
-            "showGame(0); doTheThing(); running = false; ticks(6);\n"
+            "showGame(0); doTheThing(); tick(); running = false; ticks(6);\n"
             + "ticks(130); out.push('waiting ' + window.timers.length);\n"
-            + "doTheThing(); running = false; ticks(6); out.push('waiting ' + window.timers.length);\n"
-            + "showGame(1); doTheThing(); running = false; ticks(6); out.push('waiting ' + window.timers.length);\n");
+            + "doTheThing(); tick(); running = false; ticks(6); out.push('waiting ' + window.timers.length);\n"
+            + "showGame(1); doTheThing(); tick(); running = false; ticks(6); out.push('waiting ' + window.timers.length);\n");
 
         Assert.Equal(["waiting 0", "waiting 1", "waiting 1"], went);
     }
@@ -321,7 +335,7 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     public void Uninstall_runs_its_own_uninstaller_waits_for_it_and_leaves_the_folder_alone()
     {
         string[] went = OnThePage(
-            "showGame(0); doTheThing(); itIsInstalled('" + Road + "'); running = false; ticks(6);\n"
+            "showGame(0); doTheThing(); tick(); itIsInstalled('" + Road + "'); running = false; ticks(6);\n"
             + "uninstallIt(); out.push(tag(el('whereSays').innerText)); running = true; whereGo(); out.push(now()); ticks(9); out.push(now()); out.push(jobs.join(' + '));\n"
             // Gone from Windows' list, with a save left in the folder.
             + "new ActiveXObject('WScript.Shell').RegDelete(ID + BACKSLASH); running = false; ticks(7); out.push(now());\n"
@@ -345,7 +359,7 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     public void An_uninstaller_closed_without_uninstalling_leaves_Play()
     {
         string[] went = OnThePage(
-            "showGame(0); doTheThing(); itIsInstalled('" + Road + "'); running = false; ticks(6);\n"
+            "showGame(0); doTheThing(); tick(); itIsInstalled('" + Road + "'); running = false; ticks(6);\n"
             + "uninstallIt(); whereGo(); ticks(9); out.push(now());\n");
 
         Assert.Equal(

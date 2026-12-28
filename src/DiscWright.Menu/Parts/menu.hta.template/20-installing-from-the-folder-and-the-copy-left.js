@@ -45,22 +45,41 @@ function installFromTheFolder() {
         return;
     }
 
-    // Said first, and drawn, before the start that can hold the window: see
-    // startingTheInstallerSays in menu.js.
+    startTheInstaller(game, run, dir, dir);
+}
+
+// An installer that opens its own window, started and watched. saidFrom is
+// the folder the line names, or nothing for one on the disc.
+//
+// Said first, and drawn, before the start that can hold the window: see
+// startingTheInstallerSays in menu.js. The page still takes a press while
+// Windows checks the file, so the button is dead from here on: a second
+// press would start a second installer.
+function startTheInstaller(game, run, from, saidFrom) {
     restoring.busy = true;
     holdBack();
     sayOnTheBigButton("Starting\u2026");
     document.getElementById("doIt").parentNode.className = "btn next dead";
     document.getElementById("restoreBar").style.display = "none";
-    sayUnderneath(startingTheInstallerSays(dir));
+    sayUnderneath(startingTheInstallerSays(saidFrom));
 
     window.setTimeout(function () {
+        var wrong;
+
         anInstallerIsAboutToStart();
-        wrong = startIt(run, dir);
+        wrong = startIt(run, from);
 
         if (wrong) {
             theSetStops();
-            showTheSet(game);
+
+            if (SET) {
+                showTheSet(game);
+            } else {
+                sayOnTheBigButton(whatTheBigButtonSays(game));
+                document.getElementById("doIt").parentNode.className = "btn next";
+                sayUnderneath(null);
+            }
+
             sayWhatIsWrong(wrong);
             return;
         }
