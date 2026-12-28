@@ -588,7 +588,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
         string[] said = Page(discs, 1,
             // Harbour Tales's installer came and went, and it said so.
-            "showGame(0); doTheThing(); runningNow = true; tick(); runningNow = false; tick();\n"
+            "showGame(0); doTheThing(); tick(); runningNow = true; tick(); runningNow = false; tick();\n"
             + "out.push('on its own screen: ' + lineIs());\n"
             + "goBack(); out.push('on the list: ' + lineIs());\n"
             + "sayUnderneath('said on the list'); showGame(2); showGame(0);\n"
@@ -600,7 +600,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             + "sayTheCheck(null); sayUnderneath('a game said this'); goBack(); out.push('after the check is cleared: ' + lineIs());\n"
 
             // While an installer runs the line is still true, and stays.
-            + "showGame(0); doTheThing(); out.push('installing: ' + lineIs());\n"
+            + "showGame(0); doTheThing(); tick(); out.push('installing: ' + lineIs());\n"
             + "showChooser(); out.push('installing, list forced: ' + lineIs());\n");
 
         Same(
@@ -767,7 +767,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] discs = await TheThreeGames();
 
         string[] said = Page(discs, 1,
-            "showGame(0); doTheThing();\n"
+            "showGame(0); doTheThing(); tick();\n"
             + "out.push('pressed: ' + state());\n"
             + "out.push('started: ' + started.join(' + ') + ' | page=' + shown('whereScreen') + ' ejected=' + ejected);\n"
             + "doTheThing(); goBack();\n"

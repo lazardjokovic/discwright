@@ -88,8 +88,11 @@ function doTheThing() {
         return;
     }
 
-    if (doing.act === "install") {
-        anInstallerIsAboutToStart();
+    // Any other is started in its own window and watched, and the menu
+    // stays to say what it left. A preview starts nothing and says so.
+    if (doing.act === "install" && !whyNothingRuns()) {
+        startTheInstaller(game, doing.run, doing.from, "");
+        return;
     }
 
     // One download can be two games: which of them, asked first.
@@ -104,14 +107,8 @@ function doTheThing() {
         return;
     }
 
-    // An installer is watched, and the menu stays to say what it left.
     // Playing hands over to the game, and the menu has no further part in
     // it: it gets out of the way rather than sitting on top of what started.
-    if (doing.act === "install") {
-        watchTheInstaller(game, doing.run);
-        return;
-    }
-
     window.close();
 }
 

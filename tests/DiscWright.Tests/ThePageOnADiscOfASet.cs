@@ -1058,7 +1058,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             + "whereTheGameIs = function () { return null; };\n"
             + "watchTheInstaller = function () {};\n"
             + "showing = 1; restoring.busy = true; doTheThing(); out.push('busy=' + started);\n"
-            + "restoring.busy = false; doTheThing(); out.push('free=' + started);\n"
+            + "restoring.busy = false; doTheThing(); drain(); out.push('free=' + started);\n"
             + "WScript.Echo(out.join(','));\n");
 
         Assert.Equal("busy=0,free=1", went);
@@ -1360,7 +1360,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             test:
                 "SET = loadTheSet();\n"
                 + "startIt = function (what, from) { out.push('start ' + what + ' in ' + from); return null; };\n"
-                + "doTheThing();\n"
+                + "doTheThing(); window.timers.shift()();\n"
                 + "out.push('while=' + document.getElementById('doIt').innerText.replace(String.fromCharCode(8230), '...') + ' ' + document.getElementById('doIt').parentNode.className);\n"
                 + "drain();\n"
                 + "out.push('after=' + document.getElementById('doIt').innerText + ' ' + document.getElementById('doIt').parentNode.className);\n"

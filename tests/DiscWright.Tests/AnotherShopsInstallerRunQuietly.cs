@@ -141,7 +141,7 @@ public sealed class AnotherShopsInstallerRunQuietly : IDisposable
     public void Its_own_installer_opens_its_window_and_the_next_Install_asks_again()
     {
         string[] went = OnThePage(
-            "showGame(0); doTheThing(); openItsOwnInstaller(); out.push(started.join() + ' | jobs ' + jobs.length + ' | ' + el('whereScreen').style.display + ' | ' + own());\n"
+            "showGame(0); doTheThing(); openItsOwnInstaller(); tick(); out.push(started.join() + ' | jobs ' + jobs.length + ' | ' + el('whereScreen').style.display + ' | ' + own());\n"
             + "opened = false; for (var i = 0; i < 6; i++) { tick(); }\n"
             + "doTheThing(); out.push('asks ' + el('whereScreen').style.display + ', windows ' + started.length);\n"
             + "whereCancel(); out.push(own());\n");

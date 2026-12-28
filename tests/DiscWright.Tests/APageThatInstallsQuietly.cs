@@ -219,7 +219,7 @@ public sealed class APageThatInstallsQuietly : IDisposable
     {
         string[] went = OnThePage(
             ADisc(quietly: null),
-            "showGame(0); doTheThing();\n"
+            "showGame(0); doTheThing(); tick();\n"
             + "out.push(screenIs() + ' | started ' + jobs.length + ' | windows ' + windows.join(','));\n");
 
         Assert.Equal(["game | started 0 | windows setup_hollow_knight.exe"], went);
@@ -458,7 +458,7 @@ public sealed class APageThatInstallsQuietly : IDisposable
             "showGame(0); doTheThing(); whereGo(); look(1, 0);\n"
             + "over = true; code = 2; tick();\n"
             + "out.push(now());\n"
-            + "over = false; doTheThing(); out.push(screenIs() + ' | windows ' + windows.length);\n");
+            + "over = false; doTheThing(); tick(); out.push(screenIs() + ' | windows ' + windows.length);\n");
 
         Assert.Equal(
             [
@@ -476,7 +476,7 @@ public sealed class APageThatInstallsQuietly : IDisposable
             "showGame(0); doTheThing(); whereGo(); look(2, 500000000);\n"
             + "over = true; code = 3; tick();\n"
             + "out.push(now());\n"
-            + "over = false; doTheThing(); out.push(screenIs() + ' | started ' + jobs.length + ' | windows ' + windows.join(','));\n");
+            + "over = false; doTheThing(); tick(); out.push(screenIs() + ' | started ' + jobs.length + ' | windows ' + windows.join(','));\n");
 
         Assert.Equal(
             [
@@ -528,7 +528,7 @@ public sealed class APageThatInstallsQuietly : IDisposable
             + "over = true; code = 5; tick();\n"
             + "out.push(tail(now()));\n"
             + "out.push('its folder ' + holds() + ', the folder of games there ' + fso.FolderExists(kept[0]));\n"
-            + "over = false; doTheThing(); out.push(screenIs() + ' | windows ' + windows.join(','));\n");
+            + "over = false; doTheThing(); tick(); out.push(screenIs() + ' | windows ' + windows.join(','));\n");
 
         Assert.Equal(
             [
@@ -598,7 +598,7 @@ public sealed class APageThatInstallsQuietly : IDisposable
             + "over = true; code = 5; tick();\n"
             + "out.push(tail(now()));\n"
             + "out.push('its folder ' + holds());\n"
-            + "over = false; doTheThing(); out.push(screenIs() + ' | windows ' + windows.length);\n");
+            + "over = false; doTheThing(); tick(); out.push(screenIs() + ' | windows ' + windows.length);\n");
 
         Assert.Equal(
             [
