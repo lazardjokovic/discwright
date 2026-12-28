@@ -16,6 +16,13 @@ Keep the whole look as one file, with a still or a moving background, and put it
 
 ![Two looks, The Witcher and Hollow Knight, each with a still and a moving background](docs/four-looks.gif)
 
+### Or start in your browser
+
+Nothing to install first, and nothing you choose is sent anywhere.
+
+- **[Make a disc menu](https://discwright.com/menu-maker/)** is the page the app arranges a menu on. It saves a `.dwlook`, and DiscWright 2.4.0 or newer puts that on a disc with **Use a look...**
+- **[Make a cover](https://discwright.com/cover-maker/)** is for the cover of the case and the picture on the disc, at the size they are printed.
+
 ## Download
 
 <a href="https://apps.microsoft.com/detail/9NS2FK1N3KKC"><picture><source media="(prefers-color-scheme: dark)" srcset="https://get.microsoft.com/images/en-us%20light.svg"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="161" height="44" alt="Download from the Microsoft Store"></picture></a>
@@ -26,6 +33,8 @@ Keep the whole look as one file, with a still or a moving background, and put it
 
 - **`DiscWright-2.4.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
 - **`DiscWright-2.4.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
+
+**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, and two sizes of disc in one set.
 
 Windows 10 or 11, 64-bit. Everything the app needs is inside it; there is nothing else to install.
 
@@ -63,31 +72,37 @@ Anything else in that folder is explained, not just listed. GOG patches are read
 
 **Undo**, over the list, takes back whatever you did to it last, and Ctrl+Z does the same.
 
-![The Hollow Knight folder goes on, and its three patches are explained as already covered by the installer](docs/add-a-game.gif)
+![The Hollow Knight folder goes on, and its three patches are explained as already covered by the installer](docs/add-a-game.webp)
 
 ### 2. Choose how it looks
 
 An icon (a `.ico`, or any PNG or JPG and DiscWright makes the icon), a background picture or a plain colour behind the menu, music, a manual and an Extras folder, and a cover and a disc face to go on the disc with it.
 
-![What else goes on it: the game's icon is chosen, a kept look is put on in one go, and music is chosen](docs/artwork.gif)
+![In What else goes on it, the game's icon is chosen, a kept look is put on in one go, and music is chosen](docs/artwork.webp)
+
+![Dead Space's menu in a frame of steel plates lit in teal, the lamp flickering, Install lighting up under the pointer](docs/menu-dead-space.webp)
 
 **The menu is yours to arrange.** The list of buttons sits on the left or the right, so it stays clear of a logo in your picture. Choose the font, or bring a font file of your own, or one installed on your PC, and the colour of the text. Give the main menu a heading of its own, or none, and take the window's frame off if the picture should stand alone. The manual and the extras can be rows in the list or small buttons in the corner, and the music and the menu's own sounds each have a loudness of their own.
 
 Until the game is installed the menu's button says **Install**. On a PC that already has the game, the same disc says **Play** and offers **Uninstall**.
 
+![Alan Wake's menu in a thin silver frame, mist moving in the light behind him, with Play and Uninstall](docs/menu-alan-wake.webp)
+
 A background can be filled, fitted, stretched or tiled. When it is cropped, drag and zoom to choose the part that is kept.
 
-![One background shown filled, fitted, stretched and tiled](docs/background-fill-fit-stretch-tile.gif)
+![A Hollow Knight picture is zoomed in and dragged behind the menu until the knight stands beside the list](docs/fitting-the-background.webp)
 
 ### 3. See what it will look like
 
 The menu opens exactly as the disc will show it, before anything is built.
 
-![The menu opens in the shape of its frame, before anything is built](docs/preview.gif)
+![The menu opens in the shape of its frame, before anything is built](docs/preview.webp)
 
 ### 4. Arrange it, if you like
 
 **Arrange the menu...** opens the menu in a page that fills the screen, where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. One press puts the whole arrangement on the menu's other side, for a picture with its logo where the list was. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
+
+![The Witcher's list of buttons is dragged from in front of Geralt to the free side of the picture](docs/moving-the-list.webp)
 
 A picture can be turned by the round handle above it, flipped, made see-through and hung off the menu's edge, and an animated GIF goes on moving. Scanlines, with a slider for how strong, draw the fine dark lines of an old screen across the background and the pictures, and never over the words. The two columns of tools can be dragged by their titles, up against the menu or anywhere else, and stay where they were put. The bar of a long list is a part of its own, to drag anywhere, widen, round and colour, and so is what the disc says, which rests in the bottom corner away from the buttons until you put it somewhere else.
 
@@ -115,7 +130,7 @@ Every picture is written again by DiscWright before it is shown or put on a disc
 
 DiscWright writes the disc as a folder and as an ISO and checks every file it wrote. Then burn it, or test it first: right-click the ISO and choose **Mount**, and Windows gives you a drive with the real icon, the real name and the real menu, at no cost in discs.
 
-![Build it: the disc is built step by step, saying how far it has got, and is ready to burn](docs/build.gif)
+![Build it: the disc is built step by step, saying how far it has got, and is ready to burn](docs/build.webp)
 
 Every build writes a `discproject.json` beside the ISO. **Open one you built** loads it back, months later, to change one thing and build again. **Save it for later** writes the same file without building.
 
@@ -141,29 +156,25 @@ Put any disc of the set in and press **Install**. The menu asks once where the g
 
 A game whose installer has a window of its own is copied together first, into a folder you choose, and then its installer is started.
 
-![Install disc 1 of 2, and the page that asks where the installer goes](docs/set-install-page.gif)
-
 ## More than one game, and not only GOG
 
 Add several and they go on one disc when they fit, with a chooser in the menu leading to each game's own screen. DLC, expansions, patches and mods go on the game they belong to, and stay greyed until that game is installed, because GOG's installer refuses a patch for a game that is not there several clicks into it. A game's patches fold into one **Update to 1.5.12620** button that runs them in order. An add-on kept in another folder can be attached to its game by hand. For a game that is a folder of files, **Add a patch** takes a patch that is only files to copy over it: the disc puts each in a folder of its own in the order of their versions, and one button copies them over the installed game in that order.
 
 **When they do not fit, they share one set.** The games fill the discs in the order of your list, so three games that come to two and a half discs take three, and the window says which game lands on which disc before anything is built. Drag a game to another place and the line follows. To give each game a disc of its own, tick **Give each game a disc of its own**.
 
-![Three games that no longer fit one disc: the window says which game lands on which disc, and follows a drag](docs/several-games-share-a-set.gif)
+![A fourth game no longer fits one disc: the window says which game lands on which of the two, and follows a drag](docs/several-games-share-a-set.webp)
 
 Every disc's menu lists every game. A game on the disc in the drive installs straight from it. For a game on another disc the button says **Install from disc 2**, asks for that disc and carries on by itself once it is in.
 
-![The menu of a set: a game on this disc, a game on disc 2, and carrying on when disc 2 goes in](docs/every-menu-lists-every-game.gif)
+![A menu of four games: Hollow Knight is on disc 2, the menu asks for it, installs it once it is in, and Install turns into Play](docs/every-menu-lists-every-game.webp)
 
 **Each game keeps its own manual and extras.** Adding a game asks about everything beside its installer: the game's manual, one of its extras, an add-on, or a file copied beside the installer with no button. It suggests the likely answer, and games added together can be answered once for all of them. On the disc, each game's screen opens its own Manual and Extras, and the list of games keeps any the disc carries for all of them.
-
-![Two games on one disc: each game's Manual and Extras open that game's own](docs/each-game-its-own-menu.gif)
 
 **Some GOG downloads hold more than one game to start,** a first release beside its expansion, say. Play asks which one, by the names GOG gave them, and starts the one that is pressed. A game with one program starts straight away, as always.
 
 **A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it. DiscWright asks when a program looks like an installer. An installer that adds neither an entry to Windows' list of apps nor a shortcut leaves nothing to find the game by, so that one is started from Windows as usual.
 
-![A game with an installer that is not GOG's: Install opens it, the menu waits, and Play starts the game](docs/a-game-from-another-shop.gif)
+![Widelands, a free game with an installer of its own: Install opens it, the menu waits, and Install turns into Play](docs/a-game-from-another-shop.webp)
 
 ## Burned and checked
 
@@ -248,4 +259,4 @@ DiscWright is an independent hobby project. It is **not affiliated with, endorse
 
 It works with GOG offline installers because those installers are DRM-free by design. That is GOG's whole proposition, and the only reason a tool like this can exist. DiscWright circumvents nothing. Use it with games you own, to make copies for yourself.
 
-Game names, logos and artwork shown here are the property of their respective owners, and appear only to demonstrate what the tool does. The recordings show *Hollow Knight*, made by Team Cherry, and *The Witcher: Enhanced Edition*, made by CD PROJEKT RED, whose names, artwork and music belong to them. DiscWright is not affiliated with, endorsed by or sponsored by either, and contains none of their games or artwork.
+Game names, logos and artwork shown here are the property of their respective owners, and appear only to demonstrate what the tool does. The recordings show *Hollow Knight*, made by Team Cherry, *The Witcher: Enhanced Edition*, made by CD PROJEKT RED, *Dead Space*, published by Electronic Arts, and *Alan Wake*, made by Remedy Entertainment, whose names, artwork and music belong to them, and *Widelands*, a free game by its own developers. DiscWright is not affiliated with, endorsed by or sponsored by any of them, and contains none of their games or artwork.
