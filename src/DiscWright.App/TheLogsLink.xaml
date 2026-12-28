@@ -1,5 +1,5 @@
 <!--
-    The link under the name that opens the log.
+    The link under the name that opens the log, and beside it the one for help.
 
     A control of its own rather than more of MainWindow.xaml, which only gets
     smaller.
@@ -16,5 +16,16 @@
                 Click="OpenTheLog"
                 ToolTip="What DiscWright did and what the drives said, one file a day. It stays on this PC."
                 AutomationProperties.AutomationId="OpenTheLog" />
+
+        <TextBlock Text="·" Style="{StaticResource Aside}" Margin="7,0" VerticalAlignment="Center" />
+
+        <!-- The site's page, and no address of ours in here: a page can be
+             changed, and a program somebody already has cannot. Beside the log,
+             which is what that page asks for. -->
+        <Button Content="Get help"
+                Style="{StaticResource Quietly}"
+                Click="GetHelp"
+                ToolTip="Opens discwright.com in your browser: where to ask, and what to send. Nothing is sent by itself."
+                AutomationProperties.AutomationId="GetHelp" />
     </StackPanel>
 </UserControl>
