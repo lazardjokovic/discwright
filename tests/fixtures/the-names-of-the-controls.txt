@@ -42,7 +42,6 @@ MainWindow.xaml: NoDriveChosen
 MainWindow.xaml: NothingYet
 MainWindow.xaml: OnlyTheImage
 MainWindow.xaml: OpenADisc
-MainWindow.xaml: OpenTheLog
 MainWindow.xaml: OpenWhatElseGoesOnIt
 MainWindow.xaml: OutputFolder
 MainWindow.xaml: PreviewTheMenu
@@ -122,6 +121,7 @@ TheFoot.xaml: WhyNot
 TheFoot.xaml: WhyNotFigures
 TheFoot.xaml: Worry
 TheFoot.xaml: WorryFigures
+TheLogsLink.xaml: OpenTheLog
 ThePickedGamesOwn.xaml: AddAManual
 ThePickedGamesOwn.xaml: AddExtras
 ThePickedGamesOwn.xaml: AddAPatch

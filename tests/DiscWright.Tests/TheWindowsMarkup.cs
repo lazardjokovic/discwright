@@ -396,11 +396,11 @@ public class TheWindowsMarkup
 
         Assert.Equal(
             ["CheckForANewVersion", "WhatsNew", "Appearance", "OpenTheLog"],
-            links.Elements(Xaml + "Button").Select(IdOf));
+            links.Descendants(Xaml + "Button").Select(IdOf));
 
         // A dot between each, as the totals bar under the list has.
         Assert.Equal(
-            ["Button", "TextBlock", "Button", "TextBlock", "Button", "TextBlock", "Button"],
+            ["Button", "TextBlock", "Button", "TextBlock", "Button", "TextBlock", "TheLogsLink"],
             links.Elements().Select(each => each.Name.LocalName));
         Assert.All(links.Elements(Xaml + "TextBlock"), dot => Assert.Equal("·", (string?)dot.Attribute("Text")));
 
@@ -583,6 +583,7 @@ public class TheWindowsMarkup
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("TheFoot.xaml")]
+    [InlineData("TheLogsLink.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]

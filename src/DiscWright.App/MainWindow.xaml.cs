@@ -1206,11 +1206,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The log the app keeps, for the link that opens it.</summary>
-    internal TheLogOnDisk? TheLog { get; init; }
+    internal TheLogOnDisk? TheLog { init => TheLogsLink.Log = value; }
 
-    /// <summary>
-    /// Opens today's log, or the folder when today has nothing in it yet.
-    /// </summary>
     /// <summary>
     /// Hides an amber line until it says something else, so a warning somebody
     /// has read and decided about stops taking a line of the window.
@@ -1220,32 +1217,6 @@ public partial class MainWindow : Window
         if (sender is FrameworkElement { Tag: string which })
         {
             _screen.Notices.PutAside(which);
-        }
-    }
-
-    private void OpenTheLog(object sender, RoutedEventArgs e)
-    {
-        if (TheLog is not TheLogOnDisk log)
-        {
-            return;
-        }
-
-        string target = File.Exists(log.Today) ? log.Today : log.Folder;
-
-        try
-        {
-            Directory.CreateDirectory(log.Folder);
-            Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
-        }
-        catch (Exception wrong) when (wrong is System.ComponentModel.Win32Exception or InvalidOperationException
-            or IOException or UnauthorizedAccessException)
-        {
-            MessageBox.Show(
-                this,
-                "Nothing would open the log. It is in:" + Environment.NewLine + Environment.NewLine + log.Folder,
-                "DiscWright",
-                MessageBoxButton.OK,
-                MessageBoxImage.Information);
         }
     }
 
