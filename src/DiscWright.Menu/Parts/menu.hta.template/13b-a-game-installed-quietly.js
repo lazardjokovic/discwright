@@ -45,9 +45,10 @@ function askWhereAGameGoes(game, run) {
 function showWhereAGameGoes() {
     var is = whatTheDriveOfAFolderIs(quietly.folder);
 
-    drawWhereAGameGoes(quietly.game, aQuietInstallPageSays(
+    showItsOwnInstaller(quietly.game);
+    drawWhereAGameGoes(quietly.game, thePageOfAnotherShops(aQuietInstallPageSays(
         quietly.game.name, quietly.folder, Number(quietly.game.needs) || 0, Number(quietly.game.bytes) || 0, is.free,
-        whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready)));
+        whyAGameCannotGoThere(is.drive, is.exists, is.kind, is.ready)), quietly.game));
 }
 
 // Draws the page that asks where a game goes, for a game installed quietly
@@ -78,6 +79,7 @@ function drawWhereAGameGoes(game, page) {
 // Back to the game's own screen, as it was.
 function hideWhereAGameGoes() {
     quietly.asking = false;
+    showItsOwnInstaller(null);
     putAwayWhatWasAsked();
     document.getElementById("gameScreen").style.display = "block";
     document.getElementById("stillWanted").style.display = "block";
@@ -133,6 +135,10 @@ function installItQuietly() {
     // Seen before anything is started, so that an install that breaks can
     // be told what in the folder is its own.
     quietly.wasThere = new ActiveXObject("Scripting.FileSystemObject").FolderExists(quietly.folder);
+
+    if (isFromAnotherShop(quietly.game)) {
+        anInstallerIsAboutToStart();
+    }
 
     quietly.exe = quietly.run.split(BACKSLASH).pop();
     quietly.job = startAJob(theQuietCommand(quietly.run, quietly.folder));
@@ -257,14 +263,15 @@ function lookAtTheQuietInstall() {
 }
 
 function theQuietInstallIsOver(code) {
-    var game = quietly.game;
+    var game = quietly.game, went = "";
     // Under another name than the disc's, or not in GOG's list at all: asked
     // by the folder it was told to go in. The installer's number is not
     // asked: Stronghold Crusader HD's says it failed when the game is whole.
     var installed = isInstalled(game)
         || (!aQuietInstallNeverBegan(code, quietly.read)
             && anUninstallerIsIn(new ActiveXObject("Scripting.FileSystemObject"), quietly.folder)
-            && aGameIsFoundByItsFolder(game, quietly.folder));
+            && aGameIsFoundByItsFolder(game, quietly.folder))
+        || (went = whereAnotherShopsWentQuietly(game)) !== "";
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var discOut = !installed && thereIsNo(quietly.run, false);
     var left = whatAQuietInstallLeft(
@@ -294,7 +301,7 @@ function theQuietInstallIsOver(code) {
     // Somebody may have gone to another game while this one installed: the
     // buttons on screen are that game's, and only the line is about this one.
     showAddOnsOf(now);
-    sayUnderneath(left.says);
+    sayUnderneath(went || saidOfAnotherShops(left.says, game));
     fitTheAddOns();
 
     // On a set, what was copied off the discs to install it from is removed

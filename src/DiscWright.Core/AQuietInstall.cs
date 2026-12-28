@@ -14,8 +14,8 @@ namespace DiscWright.Core;
 /// </para>
 /// <para>
 /// A game with none of these is installed the way it always was, in GOG's own
-/// window. That is every installer this program cannot tell is GOG's: the
-/// switches that silence GOG's mean whatever another setup takes them to mean.
+/// window. That is every installer this program cannot tell the kind of: the
+/// switches that silence one mean whatever another setup takes them to mean.
 /// </para>
 /// </remarks>
 /// <param name="InstallerBytes">
@@ -44,7 +44,11 @@ namespace DiscWright.Core;
 /// nothing of how far it is. What it writes into its log does: see
 /// <see cref="TheStepsAGogPatchTakes"/>.
 /// </param>
-public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0, int Parts = 0, int Steps = 0)
+/// <param name="FromAnotherShop">
+/// Not GOG's: see <see cref="AnInnoSetupInstaller"/>. The menu then offers
+/// the installer's own window as well, and looks for where the game went.
+/// </param>
+public sealed record AQuietInstall(long InstallerBytes, int ReadsInHundredths, long InstalledBytes = 0, int Parts = 0, int Steps = 0, bool FromAnotherShop = false)
 {
     /// <summary>
     /// What GOG's current kind of installer reads, all in one file. Measured

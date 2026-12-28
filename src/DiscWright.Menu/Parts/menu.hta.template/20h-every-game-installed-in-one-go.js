@@ -90,7 +90,7 @@ function showWhereAllOfThemGo() {
         if (isAFolderOfFiles(game)) {
             goesIn(whereFolderGamesGo(quietly.picked, whereTheLastFolderGameWent(), aGameCanGoOnTheDriveOf, thePersonsOwnFolder()),
                 SET ? setBytesNeeded(theShare(allOfThem.order[at]).rows, theShare(allOfThem.order[at]).joins) : 0);
-        } else if (installsQuietly(game)) {
+        } else if (SET ? aSetsGameInstallsQuietly(game, false) : installsQuietly(game)) {
             asks = true;
             goesIn(whereGamesGo(quietly.picked, theFoldersGogKeeps(), aGameCanGoOnTheDriveOf), Number(game.needs) || 0);
         } else {

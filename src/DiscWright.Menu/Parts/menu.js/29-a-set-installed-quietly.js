@@ -19,9 +19,10 @@
 // under the same name.
 
 // Whether the game on a set is installed this way. Not while it is an
-// add-on that is being fetched off the discs, which has a page of its own.
+// add-on that is being fetched off the discs, which has a page of its own,
+// and not one from another shop.
 function aSetsGameInstallsQuietly(game, fetchingAnAddOn) {
-    return !fetchingAnAddOn && installsQuietly(game);
+    return !fetchingAnAddOn && installsQuietly(game) && !isFromAnotherShop(game);
 }
 
 // Where a set's installer is put back together when the game goes in

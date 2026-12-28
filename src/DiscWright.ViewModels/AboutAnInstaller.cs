@@ -55,7 +55,7 @@ public static class AboutAnInstaller
 
         return new AQuestion(
             $"Does {program} install the game?",
-            $"If it does, the menu's Install button opens {program} in its own window, and when it is done the menu "
+            $"If it does, the menu's Install button runs {program}, and when it is done the menu "
                 + "looks for where the game went, so that Play starts it. If it is the game itself, Install copies the "
                 + "folder to the PC and Play starts it from there.",
             looksLikeOne ? Installs : Starts,

@@ -288,16 +288,17 @@ public sealed class WriteTheMenuStep(
     /// </remarks>
     /// <summary>
     /// What the menu is told to install this game without GOG's window, or
-    /// nothing: see <see cref="AGogInstallersKind"/>.
+    /// nothing: see <see cref="AGogInstallersKind"/>, and for one from another
+    /// shop <see cref="AnInnoSetupInstaller"/>.
     /// </summary>
     /// <remarks>
     /// Nothing too when the installer's file cannot be read here. That is a
-    /// game whose Install opens GOG's own window, as every game's did, and
+    /// game whose Install opens the installer's own window, as every game's did, and
     /// not a disc that cannot be made.
     /// </remarks>
     private AQuietInstall? HowItInstallsQuietly(GameFolder game)
     {
-        if (theFrontOfAFile is null || game.Kind != GameKind.GogInstaller || game.Installer is null)
+        if (theFrontOfAFile is null || game.Installer is null || game.Kind is not (GameKind.GogInstaller or GameKind.AnotherInstaller))
         {
             return null;
         }
@@ -307,7 +308,9 @@ public sealed class WriteTheMenuStep(
             string installer = System.IO.Path.Combine(game.Path, game.Installer.RelativePath);
             byte[] front = theFrontOfAFile(installer, AGogInstallersKind.HowMuchOfTheFrontToRead);
 
-            return WithWhatItTakes(AGogInstallersKind.HowItInstallsQuietly(game, front), installer, front);
+            return game.Kind == GameKind.AnotherInstaller
+                ? AnInnoSetupInstaller.HowItInstallsQuietly(game, front)
+                : WithWhatItTakes(AGogInstallersKind.HowItInstallsQuietly(game, front), installer, front);
         }
         catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException)
         {

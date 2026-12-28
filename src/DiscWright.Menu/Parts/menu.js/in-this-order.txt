@@ -170,3 +170,7 @@
 # A game GOG registered under another name than the disc's, or did not register: found by
 # the folder the menu told its installer to use, and written down.
 43-a-game-found-by-the-folder-it-went-in.js
+
+# An installer from another shop that takes the same switches as GOG's, installed the same
+# quiet way: what is different about it, and in what words.
+44-another-shops-installer-run-quietly.js
