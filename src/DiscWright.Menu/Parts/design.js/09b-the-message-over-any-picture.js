@@ -68,7 +68,9 @@ function theRulesOfTheMessage(design, ink, sits) {
     }
 
     apart = theLineSitsApart(design);
-    wears = whatTheMessageWears(design, ink, !apart || (!!sits && isWhollyOnThePanel(design.line, sits)));
+    
+    // A panel that fades is no backing: the words may stand where it is gone.
+    wears = whatTheMessageWears(design, ink, !thePanelFades(design) && (!apart || (!!sits && isWhollyOnThePanel(design.line, sits))));
     through = theSameColourThrough(wears.colour, wears.share);
 
     return (apart ? "#underAll { margin: -8px; padding: 8px; }\n" : "")

@@ -281,11 +281,11 @@ function edPut(part, box, stretched) {
 
     if (part === "panel") {
         was = design.panel || {};
-        design.panel = {
+        design.panel = howThePanelFades({
             left: box.left, top: box.top, width: box.width, height: box.height,
             colour: was.colour || "#060E11",
             opacity: was.opacity === undefined ? 58 : was.opacity
-        };
+        }, was);
     } else if (part === "corner") {
         // The row is placed by its first button, and the box moved is the
         // box around all of them.

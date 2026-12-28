@@ -23,7 +23,7 @@ function edThePartsTools() {
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
     html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
     html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");
-    html += edPartRow("corner", "The small buttons", design.corner ? "" : "as shown");
+    html += edPartRow("corner", "The small buttons", design.corner || design.smallButtons ? "" : "as shown");
 
     if (noFrame) {
         html += edPartRow("windowButtons", "Close and minimise", design.windowButtons ? "" : "as shown");

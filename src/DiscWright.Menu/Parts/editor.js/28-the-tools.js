@@ -140,8 +140,21 @@ function edTheBarsOwn(design) {
         + "<div class=\"edRow\">" + edB("A place and colours of its own", "edDo(function (d) { edBarOf(d); })") + "</div>";
 }
 
+// Which side the panel fades to, and how much of it does.
+function edThePanelsFade(design) {
+    var fades = design.panel ? design.panel.fadeTo || "" : "", each = [["None", ""], ["Left", "left"], ["Right", "right"], ["Up", "top"], ["Down", "bottom"]], html = "", at;
+
+    for (at = 0; at < each.length; at++) {
+        html += edB(each[at][0], "edFadeThePanelTo('" + each[at][1] + "')", fades === each[at][1]);
+    }
+
+    return "<div class=\"edRow edSizes\"><label>Fades to</label>" + html + "</div>"
+        + (fades ? edStepRow("How far", "panel.fadeOver", design.panel.fadeOver, 10, "%")
+            + "<div class=\"edNote\">How much of the panel the fade takes. Words that stand where it is gone are straight on the picture.</div>" : "");
+}
+
 function edThePanelsOwn(design) {
-    return "<div class=\"edRow\"><label>Screens</label>" + edB("At once", "edDo(function (d) { d.fade = false; })", design.fade !== true)
+    return edThePanelsFade(design) + "<div class=\"edRow\"><label>Screens</label>" + edB("At once", "edDo(function (d) { d.fade = false; })", design.fade !== true)
         + edB("Fade", "edDo(function (d) { d.fade = true; })", design.fade === true) + "</div>"
         + "<div class=\"edNote\">How the main menu and a game's screen give way to each other. Press Try it to see it.</div>"
         + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.panel = null; })", false, !design.panel) + "</div>"
@@ -270,18 +283,21 @@ function edTheListsOwn(design) {
         + " How its buttons look is chosen under The buttons.</div>";
 }
 
+var ED_SMALL_COLOURS_SAY = "<div class=\"edNote\">The colours are for every small button, Minimise and Close with them. One with a picture shows its picture.</div>";
+
 function edTheSmallButtonsOwn(design) {
     return "<div class=\"edRow\"><label>Runs</label>" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>"
         + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>"
         + edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true))
         + "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>"
+        + ED_SMALL_COLOURS_SAY
         + edTheFadedSaid()
         + edEachIcon(false);
 }
 
 function edTheWindowsButtonsOwn(design) {
-    return "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>" + edEachIcon(true);
+    return "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.windowButtons = null; })", false, !design.windowButtons) + "</div>" + ED_SMALL_COLOURS_SAY + edEachIcon(true);
 }
 
 function edAPicturesOwn(design, at) {
@@ -365,7 +381,7 @@ function edEachIcon(ofTheWindow) {
     }
 
     html += "<div class=\"edNote\">Press one on the menu again to choose it alone. Drag it and it leaves the others for a place of its own.</div>";
-    html += "<div class=\"edRow\">" + edB("Keep the icons as a file...", "edKeepAsAFile('icons')", false, !theIconsAsAFileHoldsThem(tidy.icons, true, false)) + "</div>";
+    html += "<div class=\"edRow\">" + edB("Keep the icons as a file...", "edKeepAsAFile('icons')", false, !theIconsAsAFileHoldsThem(tidy.icons, true, false) && !tidy.smallButtons) + "</div>";
 
     return html;
 }

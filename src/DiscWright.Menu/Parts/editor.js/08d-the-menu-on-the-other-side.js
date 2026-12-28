@@ -168,6 +168,11 @@ function theRowOnTheOtherSide(places, as, side) {
     places.corner = !row.column && row.left === comes.left && row.top === comes.top ? null : row;
 }
 
+// A panel that fades to the right fades to the left on the other side.
+function theSideAFadeGoesTo(side) {
+    return side === "left" ? "right" : side === "right" ? "left" : side;
+}
+
 // The design with everything on the other side, both screens when each has
 // places of its own. The pictures are the whole menu's and go by the screen
 // in sight.
@@ -192,6 +197,8 @@ function theMenuOnTheOtherSide(design, as) {
             panel.opacity = 58;
             places.panel = panel;
         }
+
+        places.panel.fadeTo = theSideAFadeGoesTo(places.panel.fadeTo);
 
         // A row standing where it comes beside a list on this side was put
         // there by this button, and is one nobody has touched.

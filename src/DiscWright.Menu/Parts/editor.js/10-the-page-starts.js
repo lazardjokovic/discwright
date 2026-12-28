@@ -172,7 +172,7 @@ function startArranging() {
         // A row the part chosen has no use for: grey, and where it always is.
         + ".edNone label, .edNone .edOf { color: #5D6571; } .edRow.edNone input { border-color: #40464F; background: #2E333B; } .edNone .edSw { opacity: 0.25; }"
         + ".edRow input.n { width: 44px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: inherit; font-size: 12px; padding: 1px 3px; }"
-        + ".edRow input.c { width: 64px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: Consolas, monospace; font-size: 12px; padding: 1px 3px; }"
+        + ".edRow input.c { width: 54px; height: 18px; border: 1px solid #555C68; background: #1F2329; color: #FFFFFF; font-family: Consolas, monospace; font-size: 12px; padding: 1px 3px; }"
         + ".edB { display: inline-block; padding: 2px 9px; margin: 0 4px 4px 0; border: 1px solid #5B6370; background: #3A404A; color: #FFFFFF; text-decoration: none; cursor: default; line-height: 18px; }"
         + ".edB:hover { background: #4A515D; }"
         + ".edB.on { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"

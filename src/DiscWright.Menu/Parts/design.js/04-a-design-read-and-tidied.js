@@ -134,7 +134,7 @@ function theDesignOf(disc, anywhere) {
     if (panel) {
         panel.colour = aColourOrNothing(given.panel.colour) || "#060E11";
         panel.opacity = aNumberWithin(given.panel.opacity, 0, 100, 58);
-        design.panel = panel;
+        design.panel = howThePanelFades(panel, given.panel);
     }
 
     if (given.buttons && typeof given.buttons === "object") {
@@ -164,6 +164,10 @@ function theDesignOf(disc, anywhere) {
             // even for buttons".
             pushed: buttons.pushed === true
         };
+    }
+
+    if (theSmallButtonsOwn(given.smallButtons)) {
+        design.smallButtons = theSmallButtonsOwn(given.smallButtons);
     }
 
     if (given.corner && typeof given.corner === "object") {

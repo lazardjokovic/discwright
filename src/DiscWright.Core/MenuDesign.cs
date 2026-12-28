@@ -19,9 +19,21 @@ public enum DesignAlign
 
 /// <summary>Where the menu's panel was put, how big, and what is behind its words.</summary>
 /// <param name="Opacity">How much of the colour, in parts of a hundred.</param>
+/// <param name="FadeTo">The side it fades out to, one of <see cref="SidesItFadesTo"/>, or nothing for one colour from edge to edge.</param>
+/// <param name="FadeOver">How much of the panel the fade takes, in parts of a hundred.</param>
 public sealed record DesignPanel(
-    int Left, int Top, int Width, int Height, string Colour = DesignPanel.TheColourItComesIn, int Opacity = 58)
+    int Left, int Top, int Width, int Height, string Colour = DesignPanel.TheColourItComesIn, int Opacity = 58,
+    string? FadeTo = null, int FadeOver = DesignPanel.FadesOver)
 {
+    /// <summary>The page's SIDES_A_PANEL_FADES_TO.</summary>
+    public static IReadOnlyList<string> SidesItFadesTo { get; } = ["left", "right", "top", "bottom"];
+
+    /// <summary>How much of it a fade takes until somebody says: the page's A_PANEL_FADES_OVER.</summary>
+    public const int FadesOver = 50;
+
+    /// <summary>And the least it takes: under ten it is an edge again.</summary>
+    public const int FadesOverAtLeast = 10;
+
     /// <summary>The panel's own colour, which a design keeps until it is given another.</summary>
     // In small letters, which is how tidying leaves a colour: in capitals, a
     // panel nobody recoloured was a different panel after one save.
@@ -58,6 +70,27 @@ public sealed record DesignButtons(
 {
     /// <summary>The thickest ring a lit button wears, as the page's LIT_WIDEST.</summary>
     public const int LitWidest = 4;
+}
+
+/// <summary>
+/// Colours for the small buttons alone, each only when somebody chose it.
+/// What is not said is as it was: from the list's buttons, or as the menu
+/// comes. xniwo, discwright#98, 28 December 2026.
+/// </summary>
+/// <param name="Colour">What fills their boxes.</param>
+/// <param name="Opacity">How much of it, in parts of a hundred.</param>
+/// <param name="Edge">The line round each.</param>
+/// <param name="Words">The sign inside.</param>
+public sealed record DesignSmallButtons(string? Colour = null, int? Opacity = null, string? Edge = null, string? Words = null)
+{
+    /// <summary>With colours of six figures, or nothing when nothing is said: design.js, theSmallButtonsOwn.</summary>
+    public DesignSmallButtons? Tidied()
+    {
+        DesignSmallButtons tidy = new(
+            SolidColour.Tidied(Colour), Opacity is int share ? Math.Clamp(share, 0, 100) : null, SolidColour.Tidied(Edge), SolidColour.Tidied(Words));
+
+        return tidy == new DesignSmallButtons() ? null : tidy;
+    }
 }
 
 /// <summary>Where the first of the small buttons was put, and which way the rest run from it.</summary>
@@ -350,6 +383,7 @@ public sealed record DesignPicture(
 /// pictures are, 0 to 100, none for 0. xniwo, discwright#98, 25 December
 /// 2026: "A slider option for scanline strength". The page's scanlines.
 /// </param>
+/// <param name="SmallButtons">Colours for the small buttons alone, or nothing. The page's smallButtons.</param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -376,7 +410,8 @@ public sealed record MenuDesign(
     MenuDesign? OnAGame = null,
     IReadOnlyList<string>? Groups = null,
     int OpensAt = 0,
-    int Scanlines = 0)
+    int Scanlines = 0,
+    DesignSmallButtons? SmallButtons = null)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -412,7 +447,7 @@ public sealed record MenuDesign(
     public const int HeadingLargest = 64;
 
     /// <summary>The newest way of writing a design this app knows.</summary>
-    public const int TheNewestFormat = 4;
+    public const int TheNewestFormat = 5;
 
     /// <summary>
     /// Which way of writing this design needs: 1 when everything in it was
@@ -447,13 +482,17 @@ public sealed record MenuDesign(
     /// nor how big it opens, which an older menu takes from the screen.
     /// </para>
     /// <para>
-    /// What came after 2.3.0, which reads 3: the lines across the pictures, and a picture for one game. Anything new to a design goes here until the next release,
+    /// What came after 2.3.0, which reads 3: the lines across the pictures, and a picture for one game.
+    /// </para>
+    /// <para>
+    /// What came after 2.4.0, which reads 4: colours for the small buttons, and a panel that fades to one side. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        Scanlines > 0 || PicturesOrNone.Any(picture => picture.GameTidied is not null) ? TheNewestFormat
+        SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? TheNewestFormat
+        : Scanlines > 0 || PicturesOrNone.Any(picture => picture.GameTidied is not null) ? 4
         : CameAfter220 ? 3
         : Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? 2
         : 1;
@@ -518,6 +557,7 @@ public sealed record MenuDesign(
         && Fade == other.Fade
         && OpensAt == other.OpensAt
         && Scanlines == other.Scanlines
+        && SmallButtons == other.SmallButtons
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -662,7 +702,9 @@ public sealed record MenuDesign(
             panel = new DesignPanel(
                 left, top, width, height,
                 SolidColour.Tidied(Panel.Colour) ?? DesignPanel.TheColourItComesIn,
-                Math.Clamp(Panel.Opacity, 0, 100));
+                Math.Clamp(Panel.Opacity, 0, 100),
+                DesignPanel.SidesItFadesTo.Contains(Panel.FadeTo) ? Panel.FadeTo : null,
+                DesignPanel.SidesItFadesTo.Contains(Panel.FadeTo) ? Math.Clamp(Panel.FadeOver, DesignPanel.FadesOverAtLeast, 100) : DesignPanel.FadesOver);
         }
 
         DesignButtons? buttons = Buttons is null
@@ -759,7 +801,8 @@ public sealed record MenuDesign(
             OnAGame?.OnlyItsPlaces(),
             TidiedGroups(became),
             SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0,
-            Math.Clamp(Scanlines, 0, 100));
+            Math.Clamp(Scanlines, 0, 100),
+            SmallButtons?.Tidied());
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -993,7 +1036,9 @@ public sealed record MenuDesign(
             ? new DesignPanel(
                 Whole(p, "left", 0), Whole(p, "top", 0), Whole(p, "width", 240), Whole(p, "height", StageHeight),
                 Text(p, "colour") ?? DesignPanel.TheColourItComesIn,
-                Whole(p, "opacity", 58))
+                Whole(p, "opacity", 58),
+                Text(p, "fadeTo"),
+                Whole(p, "fadeOver", DesignPanel.FadesOver))
             : null;
 
         DesignButtons? buttons = Part(root, "buttons") is JsonElement b
@@ -1090,7 +1135,11 @@ public sealed record MenuDesign(
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
                 : null,
             Whole(root, "opensAt", 0),
-            Whole(root, "scanlines", 0));
+            Whole(root, "scanlines", 0),
+            Part(root, "smallButtons") is JsonElement small
+                ? new DesignSmallButtons(
+                    Text(small, "colour"), IsANumber(small, "opacity") ? Whole(small, "opacity", 0) : null, Text(small, "edge"), Text(small, "words"))
+                : null);
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1173,6 +1222,13 @@ public sealed record MenuDesign(
             writing.WriteNumber("height", Panel.Height);
             writing.WriteString("colour", Panel.Colour);
             writing.WriteNumber("opacity", Panel.Opacity);
+
+            if (Panel.FadeTo is not null)
+            {
+                writing.WriteString("fadeTo", Panel.FadeTo);
+                writing.WriteNumber("fadeOver", Panel.FadeOver);
+            }
+
             writing.WriteEndObject();
         }
 
@@ -1231,6 +1287,26 @@ public sealed record MenuDesign(
             if (Buttons.Pushed)
             {
                 writing.WriteBoolean("pushed", true);
+            }
+
+            writing.WriteEndObject();
+        }
+
+        if (SmallButtons is not null)
+        {
+            writing.WriteStartObject("smallButtons");
+
+            foreach ((string name, string? colour) in new[] { ("colour", SmallButtons.Colour), ("edge", SmallButtons.Edge), ("words", SmallButtons.Words) })
+            {
+                if (colour is not null)
+                {
+                    writing.WriteString(name, colour);
+                }
+            }
+
+            if (SmallButtons.Opacity is int share)
+            {
+                writing.WriteNumber("opacity", share);
             }
 
             writing.WriteEndObject();

@@ -49,6 +49,9 @@ function theRowsAPartHas(part, design) {
         rows.ends = "bar";
     } else if (part === "corner" || part === "windowButtons") {
         rows.place = true;
+        rows.colours = [oneOfARow("Fill", "smallButtons.colour", "As shown"), oneOfARow("Edge", "smallButtons.edge", "As shown"),
+            oneOfARow("Sign", "smallButtons.words", "As shown")];
+        rows.solid = "smallButtons.opacity";
     } else if (part.indexOf("icon.") === 0) {
         rows.place = true;
         rows.pictures = [oneOfARow("Usual", part + ".picture"), oneOfARow("Lit", part + ".pictureLit")];

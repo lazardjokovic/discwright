@@ -51,7 +51,7 @@ function takeTheDesignSavedBesideThePage() {
 
 // A colour and how much of it, on an element: solid for an engine with no
 // rgba, and the same let through for one that has it.
-function wearAColour(element, colour, opacity) {
+function wearAColour(element, colour, opacity, fades) {
     var through = theSameColourThrough(colour, opacity);
 
     element.style.background = through.solid;
@@ -61,6 +61,12 @@ function wearAColour(element, colour, opacity) {
             element.style.background = through.clear;
         } catch (noSuchColourHere) {
         }
+    }
+
+    // Not on an engine older than the pictures it is drawn as.
+    if (fades && !(document.documentMode < 9)) {
+        element.style.background = aPanelsFadeAsAPicture(fades) + " no-repeat 0 0";
+        element.style.backgroundSize = "100% 100%";
     }
 }
 
@@ -114,7 +120,7 @@ function wearTheDesign() {
     panel.style.height = sits.height + "px";
 
     if (DESIGN && DESIGN.panel) {
-        wearAColour(panel, DESIGN.panel.colour, DESIGN.panel.opacity);
+        wearAColour(panel, DESIGN.panel.colour, DESIGN.panel.opacity, thePanelFades(DESIGN) ? DESIGN.panel : null);
 
         // Wherever it was put, it is not under the window's own cross.
         panel.style.paddingTop = "28px";
@@ -216,7 +222,7 @@ function wearTheDesign() {
             rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN);
             rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
-                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
+                + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheSmallButtonsWear(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
                 + theRulesTheInstallBarWears(DESIGN) + theRulesOfTheMessage(DESIGN, theHeadingsInk(), sits);
         }
     } catch (cannotWriteRules) {

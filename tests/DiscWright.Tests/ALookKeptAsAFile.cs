@@ -138,8 +138,8 @@ public sealed class ALookKeptAsAFile
     [Fact]
     public void One_written_by_a_newer_DiscWright_is_left_to_it()
     {
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 5, "kind": "look"}""").Headline);
-        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 4.5, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 6, "kind": "look"}""").Headline);
+        Assert.Equal("That look was made by a newer DiscWright", Refused("""{"format": 5.5, "kind": "look"}""").Headline);
     }
 
     // ------------------------------------------- a look says when it is newer
@@ -261,7 +261,7 @@ public sealed class ALookKeptAsAFile
         Assert.Equal(design.Line, back.Design?.Line);
         Assert.Equal(design.ListOfAGame, back.Design?.ListOfAGame);
         Assert.Equal(design.Bar, back.Design?.Bar);
-        Assert.Equal(4, ALookFile.Format);
+        Assert.Equal(5, ALookFile.Format);
     }
 
     public static TheoryData<string> NamesThatGoSomewhere =>
