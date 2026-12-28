@@ -305,7 +305,7 @@ public sealed class AMenusSizeChosen : IDisposable
     [Fact]
     public void The_keys_and_the_wheel_ask_first_whether_it_was_the_size()
     {
-        Assert.Contains("return !aKeyChangedTheSize(window.event) && !aKeyWasPressed(window.event.keyCode, window.event.repeat);", Page, StringComparison.Ordinal);
+        Assert.Contains("return !aKeyWouldLoadThePageAgain(window.event.keyCode) && !aKeyChangedTheSize(window.event) && !aKeyWasPressed(window.event.keyCode, window.event.repeat);", Page, StringComparison.Ordinal);
         Assert.Contains("return !theWheelChangedTheSize(window.event) && !theWheelTurnedAList(window.event);", Page, StringComparison.Ordinal);
     }
 

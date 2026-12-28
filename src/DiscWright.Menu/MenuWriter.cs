@@ -354,7 +354,7 @@ public static class MenuWriter
             .Replace(
                 "%%BACKDROP%%",
                 facts.BackdropFile is string picture
-                    ? "background-image: url(\"" + picture + "\"); background-repeat: no-repeat;"
+                    ? "background-image: url(\"" + picture + "\"); background-repeat: no-repeat;" + TheSharperOneOver(picture, facts.SharpBackdropFile)
                     : SolidColour.Tidied(facts.BackdropColour) is string colour
                         ? "background: " + colour + ";"
                         : string.Empty,
@@ -747,6 +747,20 @@ public static class MenuWriter
     private static AMenuTextSize TheSize(MenuFacts facts) =>
         MenuTextSizes.ForTheLetters(facts.Look ?? MenuLook.Plain, facts.HasAFontOfItsOwn ? facts.OwnFontsCapHeight : null);
 
+    /// <summary>
+    /// The sharper background drawn over the small one, or nothing without
+    /// one: see <see cref="TheBackgroundSharp"/>.
+    /// </summary>
+    /// <remarks>
+    /// A second rule naming both pictures, so an engine too old to size a
+    /// picture, which takes neither line, keeps the first rule and the small
+    /// one; and every other engine shows the small one until this has loaded.
+    /// </remarks>
+    private static string TheSharperOneOver(string small, string? sharp) =>
+        sharp is null
+            ? string.Empty
+            : " background-image: url(\"" + sharp + "\"), url(\"" + small + "\"); background-size: 760px 480px;";
+
     private static string Pixels(int how) => how.ToString(System.Globalization.CultureInfo.InvariantCulture) + "px";
 
     private static string Markup(string value)
@@ -877,6 +891,10 @@ public static class MenuWriter
 /// Where the menu's parts sit when somebody arranged them, with every file
 /// named as the page will ask for it, or nothing for the menu as it comes.
 /// </param>
+/// <param name="SharpBackdropFile">
+/// The background with more of the picture in it, for a menu drawn bigger, or
+/// nothing when there is no more: see <see cref="TheBackgroundSharp"/>.
+/// </param>
 /// <param name="Arranging">
 /// Whether this page is the one a preview is arranged in. Never on a disc.
 /// </param>
@@ -913,7 +931,8 @@ public sealed record MenuFacts(
     MenuDesign? Design = null,
     bool Arranging = false,
     TheBackgroundWhole? WholeBackdrop = null,
-    KeptPart? BackdropKept = null)
+    KeptPart? BackdropKept = null,
+    string? SharpBackdropFile = null)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

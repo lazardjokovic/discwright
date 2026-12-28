@@ -87,6 +87,22 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                 asAWhole is null ? artwork.Kept : null,
                 artwork.Flipped);
 
+            // And a sharper one beside it, for a menu drawn bigger, when the
+            // picture has that much in it: see TheBackgroundSharp.
+            if (asAWhole is null && TheBackgroundSharp.SizeFor(images, artwork, MenuWidth, MenuHeight) is (int wide, int high))
+            {
+                ct.ThrowIfCancellationRequested();
+
+                images.WriteBackground(
+                    artwork.BackgroundPath,
+                    context.On(MenuFolder + Separator + TheBackgroundSharp.FileName),
+                    wide,
+                    high,
+                    artwork.HowItFits,
+                    artwork.Kept,
+                    artwork.Flipped);
+            }
+
             // And when it moves, each of its kept pictures beside it, fitted
             // the same way. The still one stays: it is what the menu is drawn
             // on until they have all loaded. See MovingBackground.

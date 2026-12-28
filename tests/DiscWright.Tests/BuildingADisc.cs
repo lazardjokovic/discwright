@@ -825,7 +825,7 @@ public sealed class BuildingADisc : IDisposable
         {
             Artwork = artwork,
             Options = new DiscOptions()
-        })).Discs);
+        }, WithRoomForABackground)).Discs);
 
         // The cover and the disc face are there to be PRINTED, and they are
         // carried on the disc as well, always. There used to be a setting for
@@ -892,10 +892,11 @@ public sealed class BuildingADisc : IDisposable
         DiscArtwork artwork = new(IconPath: APicture("icon", 256, 256), BackgroundPath: APicture("bg", 1920, 1080),
             CoverPath: APicture("cover", 1200, 1700));
 
-        BuiltDisc disc = Assert.Single((await Build(Project(game) with { Artwork = artwork })).Discs);
+        BuiltDisc disc = Assert.Single((await Build(Project(game) with { Artwork = artwork }, WithRoomForABackground)).Discs);
 
         Assert.True(File.Exists(On(disc, "HOLLOWKNIGHT.ico")));
         Assert.True(File.Exists(On(disc, @"AUTORUN\background.png")));
+        Assert.True(File.Exists(On(disc, @"AUTORUN\background-large.png")));
         Assert.True(File.Exists(On(disc, @"ARTWORK\cover.png")));
         Assert.True(File.Exists(On(disc, @"ARTWORK\READ ME.txt")));
     }
@@ -975,6 +976,9 @@ public sealed class BuildingADisc : IDisposable
 
     private static DiscProject Project(GameFolder game, bool cut) =>
         new("HOLLOW KNIGHT", [game], new DiscOptions(CutFiles: cut));
+
+    // A disc of these tests, and what every plan sets aside for a sharper background.
+    private const long WithRoomForABackground = Overhead + 1_000_000 + TheBackgroundSharp.MostBytes;
 
     private async Task<BuiltDiscs> Build(
         DiscProject project,

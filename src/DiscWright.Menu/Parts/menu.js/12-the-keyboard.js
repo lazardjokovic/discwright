@@ -33,6 +33,14 @@ function whatAKeyDoes(keyCode) {
     }
 }
 
+// Whether a key would have the engine load the page again: F5, by itself or
+// with Ctrl. A menu that did forgot what it was in the middle of, an install
+// among them, and the arranging page everything that could be undone. xniwo,
+// discwright#98, 28 December 2026.
+function aKeyWouldLoadThePageAgain(keyCode) {
+    return keyCode === 116;
+}
+
 // The small buttons the keys can go to, in the order they visit them, after
 // the list's: the music, the check, the disc's manual and extras, opening
 // the disc, and the window's own minimise and close.

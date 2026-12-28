@@ -109,6 +109,9 @@ function edSave() {
 function edKey() {
     var e = window.event, key = e.keyCode, step = e.shiftKey ? 10 : 1, from = e.srcElement, box, part = arranging.part, size = whatAKeyDoesToTheSize(key, e.ctrlKey, e.altKey);
 
+    // Not even from a box: it would lose what could be undone.
+    if (aKeyWouldLoadThePageAgain(key)) { return false; }
+
     // Typing in a box is typing.
     if (from && from.tagName === "INPUT") {
         if (key === 13) { from.blur(); return false; }
@@ -164,6 +167,6 @@ function edKey() {
     }
 
     // Nothing else reaches the menu's own keys: Enter must not press Install.
-    return key === 116 ? true : false;
+    return false;
 }
 

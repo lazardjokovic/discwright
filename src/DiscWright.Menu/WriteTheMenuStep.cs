@@ -105,6 +105,14 @@ public sealed class WriteTheMenuStep(
             facts = facts with { WholeBackdrop = whole, BackdropKept = context.Project.Artwork!.WhatIsKept };
         }
 
+        // The sharper background beside the small one, when the artwork step
+        // wrote it: never when it wrote the whole picture instead.
+        if (facts.WholeBackdrop is null && pictures is not null
+            && TheBackgroundSharp.SizeFor(pictures, context.Project.Artwork, CopyTheArtworkStep.MenuWidth, CopyTheArtworkStep.MenuHeight) is not null)
+        {
+            facts = facts with { SharpBackdropFile = TheBackgroundSharp.FileName };
+        }
+
         context.Writer.WriteText(
             context.On(Folder + @"\menu.hta"),
             MenuWriter.MenuPage(mayBeArranged ? facts with { Design = facts.Design ?? new MenuDesign() } : facts));
