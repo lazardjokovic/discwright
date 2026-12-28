@@ -129,7 +129,7 @@ Put the disc in and press **Install**. The menu asks where the game goes, says h
 
 ![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
 
-This is for GOG's current kind of installer and for folders of game files. Any other installer opens its own window, as it would from a folder. When it closes, the menu looks for where the game went, and **Play** starts it from there. **Uninstall** opens the game's own uninstaller.
+This is for GOG's current kind of installer and for folders of game files. Any other installer, an `.msi` too, opens its own window, as it would from a folder. When it closes, the menu looks for where the game went, and **Play** starts it from there. **Uninstall** opens the game's own uninstaller.
 
 ## Bigger than one disc
 

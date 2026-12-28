@@ -64,11 +64,28 @@ function ejectTheDisc(discRoot) {
 // the installer it started is still going. By name rather than by the
 // process it started, because a GOG installer asks for elevation and the
 // elevated process is not the one the menu was handed.
+//
+// An .msi is no program: Windows' own msiexec runs it, and goes on running
+// for minutes after as a service of its own. The one that counts was told the
+// file's name when it was started.
 function installerIsRunning(exeName) {
-    var wmi, found;
+    var wmi, found, name = String(exeName).toLowerCase();
 
     try {
         wmi = wmiFor("cimv2");
+
+        if (/[.]msi$/.test(name)) {
+            found = new Enumerator(wmi.ExecQuery("SELECT CommandLine FROM Win32_Process WHERE Name = 'msiexec.exe'"));
+
+            for (; !found.atEnd(); found.moveNext()) {
+                if (String(found.item().CommandLine || "").toLowerCase().indexOf(name) >= 0) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         found = wmi.ExecQuery("SELECT ProcessId FROM Win32_Process WHERE Name = '" + String(exeName).replace(/'/g, "''") + "'");
 
         return found.Count > 0;

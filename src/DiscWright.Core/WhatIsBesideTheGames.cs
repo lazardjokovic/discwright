@@ -158,8 +158,7 @@ public sealed record WhatIsBesideTheGames(IReadOnlyList<string> WithAProgram, IR
     /// a copy, in a folder that is emptied when the disc is built again.
     /// </summary>
     private static bool CouldBeAGame(ListedFile file, string path) =>
-        file.Extension == ".exe"
-            && GameFilesRecogniser.IsPlausiblyTheGame(file)
+        (file.Extension == ".exe" && GameFilesRecogniser.IsPlausiblyTheGame(file) || AnInstallerFromAnotherShop.IsAWindowsInstaller(file))
             && !AddOn.LooksLikeOne(file.Name)
             && !path.Split('\\')[..^1].Any(GogDownloadRecogniser.IsAFolderDiscsAreBuiltIn);
 

@@ -41,6 +41,8 @@ public sealed class NothingInAFolderIsLeftOutSilently
     [InlineData(Two + @"Paper\paper.exe; Paper\unins000.exe; Quake\quake.exe; Abe\abe.exe", "Abe, Paper, Quake | ")]
     // Another shop's installer: whether it is one is asked when it goes on.
     [InlineData(Two + @"Zork\Setup.exe", "Zork | ")]
+    [InlineData(Two + @"Zork\Zork.msi", "Zork | ")]
+    [InlineData(Two + @"Redist\PhysX_9.msi", " | Redist")]
     // No program, or only ones that are never a game.
     [InlineData(Two + @"Soundtrack\1.mp3; Soundtrack\2.mp3; Covers\duke.png", " | Covers, Soundtrack")]
     [InlineData(Two + @"Redist\vcredist_x64.exe; Redist\dxsetup.exe; Old\unins000.exe", " | Old, Redist")]

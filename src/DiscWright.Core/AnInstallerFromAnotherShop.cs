@@ -24,6 +24,19 @@ public static partial class AnInstallerFromAnotherShop
     public static bool IsCalledOne(string fileName) =>
         NamedAsOne().IsMatch(System.IO.Path.GetFileNameWithoutExtension(fileName));
 
+    /// <summary>
+    /// Whether a file is a Windows Installer package that could be a game's.
+    /// </summary>
+    /// <remarks>
+    /// There is nothing to suspect or to ask about one of these: an
+    /// <c>.msi</c> installs, and does nothing else. Such a game used to be
+    /// taken for a folder with no program in it, so its disc copied the
+    /// package to the PC and called that installed. What games bring with
+    /// them comes the same way, and is never the game.
+    /// </remarks>
+    public static bool IsAWindowsInstaller(ListedFile file) =>
+        file.Extension == ".msi" && !BroughtAlong().IsMatch(file.NameWithoutExtension);
+
     /// <summary>Whether any of what a program says about itself says it installs something.</summary>
     public static bool IsSaidToInstall(IEnumerable<string?> whatItSays) =>
         whatItSays.Any(says => says is not null && SaysSo().IsMatch(says));
@@ -54,6 +67,9 @@ public static partial class AnInstallerFromAnotherShop
     // "reinstalled" are neither.
     [GeneratedRegex("(^|[^a-z])(setup|install|installer)([^a-z]|$)|(setup|installer)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex NamedAsOne();
+
+    [GeneratedRegex("redist|^vc_|directx|dotnet|physx|^xna|openal|oalinst|gfwlive|webview|prereq", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex BroughtAlong();
 
     [GeneratedRegex(@"\b(setup|installer|installation|installshield|nsis|nullsoft)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SaysSo();

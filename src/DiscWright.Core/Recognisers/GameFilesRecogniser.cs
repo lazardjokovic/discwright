@@ -69,9 +69,23 @@ public sealed class GameFilesRecogniser : IGameFolderRecogniser
                 .Take(MostToOffer)
         ];
 
+        // No program at all, but a package that installs one. Only then: a
+        // setup.exe beside an .msi is what starts it, and a game beside its
+        // redistributables is the game.
+        if (candidates.Count == 0)
+        {
+            candidates =
+            [
+                .. folder.AtTheTop
+                    .Where(AnInstallerFromAnotherShop.IsAWindowsInstaller)
+                    .OrderByDescending(file => file.Bytes)
+                    .Take(MostToOffer)
+            ];
+        }
+
         string name = NameOf(folder);
 
-        return new GameFolder(
+        GameFolder game = new(
             folder.Path,
             candidates.Count > 0 ? GameKind.FilesWithLauncher : GameKind.FilesOnly,
             name,
@@ -80,6 +94,9 @@ public sealed class GameFilesRecogniser : IGameFolderRecogniser
             folder.Files,
             candidates,
             null);
+
+        // One of them, and nobody has to say what it does.
+        return candidates is [{ Extension: ".msi" } only] ? game.InstalledBy(only) : game;
     }
 
     /// <summary>Whether a program is not one of those that are never the game.</summary>

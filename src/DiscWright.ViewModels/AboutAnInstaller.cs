@@ -17,7 +17,19 @@ public static class AboutAnInstaller
 {
     public static GameFolder Asked(GameFolder game, IFileFacts? facts, Func<AQuestion, bool>? ask)
     {
-        if (ask is null || game.Installer is not null || game.LauncherCandidates is not [ListedFile program])
+        if (game.Installer is not null || game.LauncherCandidates is not [ListedFile program])
+        {
+            return game;
+        }
+
+        // Picked out of several, a 32 bit one and a 64 bit one as a rule. It
+        // installs, and is never the game.
+        if (AnInstallerFromAnotherShop.IsAWindowsInstaller(program))
+        {
+            return game.InstalledBy(program);
+        }
+
+        if (ask is null)
         {
             return game;
         }
