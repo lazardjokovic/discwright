@@ -6,7 +6,7 @@ namespace DiscWright.ViewModels;
 /// What takes each save of the page a menu is arranged in: the design to the
 /// menu's look, how the background was framed to the artwork, which keeps
 /// the one framing both windows show, the heading typed there to the box it is
-/// typed in here, and letters put back to light to the look.
+/// typed in here, and letters put back to light and the window's frame to the look.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -40,6 +40,11 @@ public sealed class WhatThePageSays
 
     private string? _ink;
 
+    // And whether the menu's window has no frame, the same two ways.
+    private bool _hadNoFrame;
+
+    private bool _hasNoFrame;
+
     /// <summary>What takes the saves of a page opened about now.</summary>
     public WhatThePageSays(MakeADisc screen)
     {
@@ -54,6 +59,8 @@ public sealed class WhatThePageSays
         _framed = _screen.Artwork.TheFraming().Tidied();
         _inkItOpenedWith = _screen.Look.MenuInk;
         _ink = _inkItOpenedWith;
+        _hadNoFrame = _screen.Look.MenuWithoutAFrame;
+        _hasNoFrame = _hadNoFrame;
     }
 
     /// <summary>
@@ -64,10 +71,12 @@ public sealed class WhatThePageSays
     /// A colour the page itself put back is counted as the one it was opened
     /// with, or Start again would make the page say the disc had moved on.
     /// Any other colour was chosen in the window, which the page cannot show.
+    /// The frame the same: one the page itself changed is counted as it was.
     /// </remarks>
     public string WhatItIsWrittenFrom() =>
         _screen.Preview.WhatAPageWouldBeWrittenFrom(
-            _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk);
+            _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk,
+            _screen.Look.MenuWithoutAFrame == _hasNoFrame ? _hadNoFrame : _screen.Look.MenuWithoutAFrame);
 
     /// <summary>Takes one save of the page.</summary>
     public void Take(string saved)
@@ -101,6 +110,12 @@ public sealed class WhatThePageSays
             {
                 _screen.Look.MenuInkText = said;
             }
+        }
+
+        if (TheFrameSaidOnThePage.IsLeftOutIn(saved) is bool none && none != _hasNoFrame)
+        {
+            _hasNoFrame = none;
+            _screen.Look.MenuWithoutAFrame = none;
         }
     }
 

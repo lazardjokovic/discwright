@@ -1080,7 +1080,23 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edWithWhatIsTheWindows(theDesign());\n", editor, StringComparison.Ordinal);
 
         // A template put on leaves both as they are.
-        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.menuFrame = design.menuFrame;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_menu_with_its_frame_the_other_way_is_written_beside_the_page_that_arranges_and_nowhere_else()
+    {
+        string arranged = APreviewWith(null, toArrange: true);
+        string asChosen = File.ReadAllText(Path.Combine(arranged, "menu.hta")), other = File.ReadAllText(Path.Combine(arranged, MenuWriter.TheMenuFramedTheOtherWay));
+
+        // The project here has no frame, so the other has one.
+        Assert.Contains("caption=\"no\"", asChosen, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("caption=\"yes\"", other, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("frame: \"none\"", asChosen, StringComparison.Ordinal);
+        Assert.Contains("frame: \"window\"", other, StringComparison.Ordinal);
+        Assert.Contains("\"" + MenuWriter.TheMenuFramedTheOtherWay + "\"", File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")), StringComparison.Ordinal);
+
+        Assert.False(File.Exists(Path.Combine(APreviewWith(null, toArrange: false), MenuWriter.TheMenuFramedTheOtherWay)));
     }
 
     [Theory]

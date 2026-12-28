@@ -302,7 +302,7 @@ function edTryIt() {
     edShutWhatWasTried();
 
     try {
-        arranging.tried = edAShell().Exec("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/menu.hta") + "\"");
+        arranging.tried = edAShell().Exec("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/" + edTheMenuToTry()) + "\"");
     } catch (cannotOpen) {
         alert("The menu would not open: " + cannotOpen.message);
     }

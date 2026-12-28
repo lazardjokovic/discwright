@@ -115,14 +115,14 @@ function edTheBordersOwn(design) {
             ? "Whatever is see-through from the border's edge inwards is cut out of the window, as an old installer's menu was."
             : noFrame
                 ? "The hatched part is cut away. Press Try it to see the real window."
-                : "Only a menu with no window frame can take a shape. Choose \"No window frame\" for the menu and it will.") + "</div>";
+                : "Only a menu with no window frame can take a shape. Press No frame and it will.") + "</div>";
     }
 
     if (!(design.border && design.shaped === true)) {
         html += edTheCorners(design, noFrame);
     }
 
-    return html + edKeepRow("border", !design.border)
+    return html + edTheFramesRow() + edKeepRow("border", !design.border)
         + "<div class=\"edNote\">A picture the size of the menu, 760 by 480, see-through where the background should show. It goes over the background and under the buttons.</div>";
 }
 
@@ -463,7 +463,7 @@ function edTheCorners(design, noFrame) {
         ? "The window's corners cut round, for a menu with no window frame."
         : noFrame
             ? "The hatched corners are cut away. Press Try it to see the real window."
-            : "Only a menu with no window frame has its corners cut. Choose \"No window frame\" for the menu and it will. With a frame, Windows rounds them itself.") + "</div>";
+            : "Only a menu with no window frame has its corners cut. Press No frame and it will. With a frame, Windows rounds them itself.") + "</div>";
 
     return html;
 }

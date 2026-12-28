@@ -165,6 +165,9 @@
 # "Put the list on the left", or on the right: the button, and what the page tells the rules.
 27k-the-other-side-on-the-page.js
 
+# "No window frame", chosen here: the button, and the page and Try it doing as it says.
+27l-the-window-frame-on-the-page.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 
