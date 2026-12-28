@@ -10,7 +10,7 @@ The way PC games came in a box.
 
 Move every part of the disc's menu with the mouse, give it a border it takes its shape from, and rename its buttons where they stand. A check looks at every screen before anything goes on a disc. [More below](#4-arrange-it-if-you-like).
 
-![The Witcher's menu arranged: the heading renamed and made bigger, the background zoomed towards the castle, and Install renamed Begin the hunt](docs/arranging-the-menu.gif)
+![The Witcher's menu arranged: the heading renamed and made bigger, the background zoomed towards the castle, and Install renamed Begin the hunt](docs/arranging-the-menu.webp)
 
 Keep the whole look as one file, with a still or a moving background, and put it on the next disc in one go.
 
@@ -98,7 +98,7 @@ The menu opens exactly as the disc will show it, before anything is built.
 
 A picture can be turned by the round handle above it, flipped, made see-through and hung off the menu's edge, and an animated GIF goes on moving. Scanlines, with a slider for how strong, draw the fine dark lines of an old screen across the background and the pictures, and never over the words. The two columns of tools can be dragged by their titles, up against the menu or anywhere else, and stay where they were put. The bar of a long list is a part of its own, to drag anywhere, widen, round and colour, and so is what the disc says, which rests in the bottom corner away from the buttons until you put it somewhere else.
 
-![A picture turned by the round handle above it, then the list's bar dragged off the list, rounded and given its own colours](docs/more-to-arrange.gif)
+![A picture turned by the round handle above it, then the list's bar dragged off the list, rounded and given its own colours](docs/more-to-arrange.webp)
 
 Hold Ctrl and press several parts, or drag a box round them, and they move together. **Preview on...** shows the menu on a screen from 1366 by 768 up to 4K, at the size it would really have there. Under it you can choose how big the menu opens, from 100% to 400%, where it otherwise suits the screen by itself. Whoever has the disc can change that for themselves: Ctrl with + and -, or with the wheel, makes a finished menu bigger and smaller, and Ctrl and 0 puts it back.
 
@@ -108,7 +108,7 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 
 ![A picture kept to one game with Shown on, then the list of games: each game's screen has its own picture](docs/a-picture-for-one-game.gif)
 
-![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.gif)
+![Exit is moved over the heading, the check says so and Show goes there, and Exit is put back](docs/the-check.webp)
 
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels. **Use a part or a template...** takes one as a ZIP too, with nothing to unpack first.
 
