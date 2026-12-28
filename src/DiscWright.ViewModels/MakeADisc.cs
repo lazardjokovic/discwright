@@ -515,10 +515,10 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// Something true and worth saying that does not stop anything.
     /// </summary>
     /// <remarks>
-    /// Today that is only the disc's name: AutoRun has no Unicode at all, so a
+    /// That is the disc's name first: AutoRun has no Unicode at all, so a
     /// name it cannot carry arrives in This PC as question marks. The disc
     /// still works, still installs, and somebody may genuinely not mind. What
-    /// they must not do is find out afterwards.
+    /// they must not do is find out afterwards. Then a great many discs.
     /// </remarks>
     public Refusal? Worry { get; private set; }
 
@@ -528,8 +528,6 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// yet has done nothing wrong. The button still has to be dead: saying
     /// nothing is not the same as being ready, and this told them it was ready
     /// until a real window was driven with nothing on the list.
-    /// </remarks>
-    /// <remarks>
     /// Nothing here about somewhere to put it, because with nowhere to put it
     /// WhyNot already says so, in words somebody can read and with the remedy
     /// attached. The games are still counted: an empty window has no refusal
@@ -1778,6 +1776,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
                 // nowhere to put it" are both true and both worth reading.
                 WhyNot = OutputFolder.Length == 0 ? Refusals.ThereIsNowhereToPutIt() : null;
                 Plan.Planned(planned, Options.CutFiles, OnIt.Games.Count > 1);
+                Worry ??= ChoosingASize.AGreatManyDiscs(AsAProject(), Medium, planned.Discs, _machine.HowBigIs);
                 break;
 
             case Outcome<PlannedBuild>.No refused:

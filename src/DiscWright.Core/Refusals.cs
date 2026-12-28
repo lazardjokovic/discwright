@@ -89,6 +89,24 @@ public static class Refusals
             [],
             new Remedy("Choose something else", RemedyKind.PickFolder));
 
+    /// <summary>
+    /// More discs than anybody means to burn, when a larger size takes fewer.
+    /// </summary>
+    /// <remarks>
+    /// A worry and never a refusal: somebody with a spindle of CDs may want
+    /// exactly this. It stops nobody and names the size that spares them.
+    /// </remarks>
+    /// <param name="discs">How many it takes now.</param>
+    /// <param name="medium">The size aimed at.</param>
+    /// <param name="larger">A larger size that takes fewer.</param>
+    /// <param name="onThat">How many of those.</param>
+    public static Refusal ThatIsAGreatManyDiscs(int discs, Medium medium, Medium larger, int onThat) =>
+        new($"That is {discs} discs to burn and to swap",
+            $"Every one of them has to be burned, and put in again to install the game. "
+                + $"On a {larger.Name} it takes {onThat}.",
+            [new Figure($"on {medium.Key}", $"{discs}"), new Figure($"on {larger.Key}", $"{onThat}")],
+            null);
+
     /// <summary>A disc with no name at all.</summary>
     public static Refusal ADiscNeedsAName() =>
         new("The disc needs a name",
