@@ -120,6 +120,10 @@ function edKey() {
         return true;
     }
 
+    // Nor while the pointer has hold of something: Page Up or an Undo then
+    // put another part under it.
+    if (arranging.held || arranging.column || arranging.menuHeld) { return false; }
+
     // So is choosing from the list of games.
     if (arranging.picking !== null) { edKeyOnTheGames(key); return false; }
 

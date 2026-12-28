@@ -6,9 +6,9 @@
 // inside of the window, and is kept with the grid for the next page.
 
 // The smallest it may be made: the menu a little smaller than it is with one
-// column beside it, which is what a small screen is given.
+// column beside it, which is what half a screen has room for.
 function theSmallestWindow(toolsAt) {
-    var desk = theDeskAt(ED_ON_A_SMALL_SCREEN, 0, 0, toolsAt);
+    var desk = theDeskAt(ED_IN_HALF_A_SCREEN, 0, 0, toolsAt);
 
     return { wide: desk.wide, high: desk.high };
 }

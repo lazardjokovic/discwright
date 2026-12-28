@@ -59,7 +59,7 @@ function edMakeAHead(which) {
 function edTakeAColumn(which, head) {
     var at = whereAColumnIs(which, arranging.columnsAt[which], arranging.desk, edTheZoomsHeight());
 
-    if (window.event.srcElement.tagName === "A") {
+    if (arranging.keysShown || window.event.srcElement.tagName === "A") {
         return;
     }
 

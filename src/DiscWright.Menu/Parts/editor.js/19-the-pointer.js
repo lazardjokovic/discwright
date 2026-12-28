@@ -18,6 +18,11 @@ function edPoint() {
 function edPressed() {
     var at = edPoint(), from = window.event.srcElement, part, handle = "", its;
 
+    // Beside the keys F1 shows, a press only puts them away.
+    if (arranging.keysShown) {
+        return false;
+    }
+
     // A press anywhere on the menu while words are being typed keeps them,
     // as Enter would. The menu cannot take the focus from the box, so the
     // box would otherwise stay open under everything that is done next.

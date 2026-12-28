@@ -32,7 +32,13 @@ function edReset(ids) {
         var each = ids.split(" "), at;
 
         for (at = 0; at < each.length; at++) {
-            edSetEach(design, each[at], edAsItComes(each[at]));
+            // How solid the small buttons come is the look's to say, so
+            // nothing said of it is what puts them back.
+            if (each[at] === "smallButtons.opacity") {
+                delete edSmallButtonsOf(design).opacity;
+            } else {
+                edSetEach(design, each[at], edAsItComes(each[at]));
+            }
         }
 
         DISC.design = theDesignOf(DISC, true);

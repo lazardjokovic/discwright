@@ -1799,6 +1799,20 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " if (rows[n].indexOf('>+</a>') >= 0 && rows[n].indexOf('>Reset</a>') < 0) { out.push(parts[at] + ': ' + /<label>([^<]*)</.exec(rows[n])[1]); } } } return out.join(', ');"));
     }
 
+    // It wrote how solid they come as a choice of its own, so a menu put back
+    // still said it was arranged, and one that says so needs a newer app.
+    [Fact]
+    public void The_small_buttons_put_back_say_nothing_of_themselves()
+    {
+        Assert.Equal(
+            "back to 85 | nothing | #112233 only | nothing, no corner, grey",
+            AskOfAMenuStoodInFor("chooser", 28, "{}",
+                ARowOfTheTools + " var out = [], shown = /edDo\\(function \\(d\\) \\{ d\\.corner = null;[^\"]*\\}\\)/; function own() { var s = theDesign().smallButtons; return !s ? 'nothing' : s.colour + (s.opacity === undefined ? ' only' : ' ' + s.opacity); }"
+                + " edChoose('corner'); edDrawTools(); pressed('How solid', '&#8211;'); out.push(reset('How solid')); pressed('How solid', 'Reset'); out.push(own());"
+                + " DISC.design.smallButtons = { colour: '#112233' }; edDrawTools(); pressed('How solid', '&#8211;'); pressed('How solid', 'Reset'); out.push(own());"
+                + " eval(shown.exec(theTools())[0]); edDrawTools(); out.push(own() + ', ' + (theDesign().corner ? 'A CORNER' : 'no corner') + ', ' + (shown.test(theTools()) ? 'NOT GREY' : 'grey')); return out.join(' | ');"));
+    }
+
     [Fact]
     public void Reset_with_several_parts_chosen_puts_each_back_to_its_own()
     {

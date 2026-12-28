@@ -10,7 +10,7 @@
 // default window first, and that is the outer size: the title bar comes out
 // of it, and the bottom of the stage was under the frame by about 38 pixels
 // on a real disc. The arithmetic is in menu.js, where cscript can check it.
-function fitTheWindow() {
+function fitTheWindow(whereItIs) {
     try {
         // The document's client size, not the body's. Everything on this page
         // is positioned absolutely, so the body has no height of its own in
@@ -24,7 +24,7 @@ function fitTheWindow() {
         window.resizeTo(fit.width, fit.height);
 
         // Not while it waits off the screen for its shape.
-        if (!SHAPED) {
+        if (!SHAPED && whereItIs !== true) {
             window.moveTo(
                 Math.max(0, Math.floor((screen.availWidth - fit.width) / 2)),
                 Math.max(0, Math.floor((screen.availHeight - fit.height) / 2)));

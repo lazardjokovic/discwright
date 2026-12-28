@@ -385,6 +385,11 @@ function edKeepTheDeskFillingItsWindow() {
         return;
     }
 
+    // On another screen, a size made by hand is kept only where it has room.
+    if (edTheRoom() !== arranging.room) {
+        arranging.windowMade = arranging.windowBefore = theWindowForThisScreen(arranging.windowMade, screen.availWidth, screen.availHeight);
+    }
+
     edLookWhichSizesFit();
 
     if (arranging.preview) {
@@ -408,7 +413,7 @@ function edKeepTheDeskFillingItsWindow() {
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
     var desk = edTheDeskAt(size), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
-    var zoom;
+    var zoom, stays = arranging.windowMade !== null && arranging.desk !== null && arranging.room === edTheRoom();
 
     // Another screen is looked at in the middle.
     desk = theDeskWithTheMenuMoved(desk, arranging.preview ? null : arranging.menuMoved);
@@ -444,7 +449,9 @@ function edPlaceTheDesk(size) {
     } catch (cannotResize) {
     }
 
-    fitTheWindow();
+    // One somebody put where it is stays there, made a little bigger. In the
+    // middle again it left the half of the screen, or the screen, it was on.
+    fitTheWindow(stays);
 }
 
 // A column, the strip or the words put where the screen wants them, drawn

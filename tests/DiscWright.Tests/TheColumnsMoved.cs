@@ -73,9 +73,9 @@ public sealed class TheColumnsMoved : IDisposable
             "all",
             Ask("(function () { var wrong = [], many = 0; eachDesk(function (d, name) { var x, y, place, is, near = 14 * d.tools + 0.5, home = '" + which + "' === 'parts' ? 0 : d.wide - wide(d), inX, inY;"
                 + " for (x = -200; x <= d.wide + 200; x += 37) { for (y = -100; y <= d.high + 100; y += 41) { many++; place = whereAColumnGoes('" + which + "', x, y, d); is = whereAColumnIs('" + which + "', place, d, 40);"
-                + " inX = Math.max(0, Math.min(x, d.wide - wide(d))); inY = Math.max(d.toolsTop, Math.min(y, d.high - 150 * d.tools));"
+                + " inX = Math.max(0, Math.min(x, d.wide - wide(d))); inY = Math.max(d.toolsTop, Math.min(y, d.high - 150 * d.tools - (is.left + wide(d) > d.toolsLeft ? 40 : 0)));"
                 + " if (Math.abs(is.left - inX) > near || Math.abs(is.top - inY) > near) { wrong.push(name + ' ' + x + ',' + y + ' went to ' + is.left + ',' + is.top); }"
-                + " if (is.left < 0 || is.left + wide(d) > d.wide + 0.01 || is.top < d.toolsTop || is.high < 149 * d.tools || is.top + is.high > d.high) { wrong.push(name + ' ' + x + ',' + y + ' out of the window'); }"
+                + " if (is.left < 0 || is.left + wide(d) > d.wide + 0.01 || is.top < d.toolsTop || is.high < 149 * d.tools || is.top + is.high > d.high - (is.left + wide(d) > d.toolsLeft ? 40 : 0) + 0.01) { wrong.push(name + ' ' + x + ',' + y + ' out of the window'); }"
                 + " if ((place === null) !== (Math.abs(inX - home) <= near - 0.5 && inY - d.toolsTop <= near - 0.5)) { wrong.push(name + ' ' + x + ',' + y + (place ? ' not home' : ' home')); }"
                 + " if (place && !place.beside && (place.left !== Math.round(place.left) || place.top !== Math.round(place.top))) { wrong.push('half a pixel'); } } } });"
                 + " return wrong.length || many < 20000 ? many + ': ' + wrong.slice(0, 5).join(' | ') : 'all'; }())", EveryDesk));

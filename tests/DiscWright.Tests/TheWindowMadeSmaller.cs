@@ -92,16 +92,51 @@ public sealed class TheWindowMadeSmaller : IDisposable
     // A size somebody chose stays while there is room for it.
     [InlineData("edPlaceTheDesk(1); pulled(1800, 900); out.push(is());", "1800x900 at 1")]
     // Smaller than it can be: drawn at the least, and put right once let go.
-    [InlineData("pulled(400, 300); out.push(is(), asked); wait(1000); out.push(is(), asked);", "985x552 at 0.875, 0, 985x552 at 0.875, 1")]
+    [InlineData("pulled(400, 300); out.push(is(), asked); wait(1000); out.push(is(), asked);", "928x516 at 0.8, 0, 928x516 at 0.8, 1")]
+    // Half of a screen of 1920, as Windows itself makes it: left as it is.
+    [InlineData("pulled(944, 993); wait(1000); out.push(is(), asked, kept);", "944x993 at 0.8, 0, 1")]
     // Not kept while the edge is still moving.
     [InlineData("pulled(1200, 700); wait(400); out.push(kept);", "0")]
     // The screen changed: Windows did it, and the page fills the new one.
     [InlineData("pulled(1200, 700); screen.availWidth = 1366; screen.availHeight = 720; wait(400); out.push(is(), kept);", "1342x660 at 1, 0")]
+    // Made by hand and then on a smaller screen: with room for it, as it was,
+    // and otherwise the whole of that one.
+    [InlineData("pulled(1200, 600); wait(1000); screen.availWidth = 1366; screen.availHeight = 720; wait(1000); out.push(is());", "1200x600 at 0.875")]
+    [InlineData("pulled(1700, 900); wait(1000); screen.availWidth = 1366; screen.availHeight = 720; wait(1000); out.push(is(), String(arranging.windowMade));", "1342x660 at 1, null")]
     // Minimised is not a size.
     [InlineData("pulled(0, 0); out.push(is());", "1896x972 at 1.5")]
     public void A_hand_on_its_edge_lays_the_page_out_again(string done, string expected)
     {
         Assert.Equal(expected, Ask("(function () { var out = []; " + done + " return out.join(', '); }())", ThePage));
+    }
+
+    // The page's own way of asking: a size nobody chose is put in the middle,
+    // and one somebody put on half a screen, or on another screen, stays.
+    [Theory]
+    [InlineData("arranging.windowMade = null; arranging.desk = null; edPlaceTheDesk(1);", "1896x972 middle")]
+    [InlineData("arranging.windowMade = { wide: 1200, high: 700 }; arranging.desk = null; edPlaceTheDesk(1);", "1200x700 middle")]
+    [InlineData("edPlaceTheDesk(1); fits.length = 0; arranging.windowMade = { wide: 1200, high: 700 }; edPlaceTheDesk(1);", "1200x700 where it is")]
+    [InlineData("arranging.windowMade = { wide: 1200, high: 700 }; edPlaceTheDesk(1); fits.length = 0; screen.availWidth = 1600; inside.clientWidth = 5; edPlaceTheDesk(1);", "1200x700 middle")]
+    public void One_put_somewhere_by_hand_stays_where_it_is(string done, string expected)
+    {
+        Assert.Equal(
+            expected,
+            Ask("(function () { " + done + " return fits.join(', '); }())",
+                "var fits = [], inside = { clientWidth: 300, clientHeight: 300 }, document = { documentElement: inside }, screen = { availWidth: 1920, availHeight: 1032 }, window = { resizeTo: function (w, h) { inside.clientWidth = w; inside.clientHeight = h; } };"
+                    + " el = function () { return { style: {} }; }; theLinesFollow = edPutATool = edPlaceTheColumns = edDrawTheHandlesAt = function () {}; arranging.sizes = [1];"
+                    + " function fitTheWindow(whereItIs) { fits.push(inside.clientWidth + 'x' + inside.clientHeight + (whereItIs === true ? ' where it is' : ' middle')); }"));
+        Assert.Contains("if (!SHAPED && whereItIs !== true) {", MenuWriter.MenuPage(new("Game", "app", 1, 1, "Install", ["Install", "Exit"], false)), StringComparison.Ordinal);
+    }
+
+    // Closed while another screen was looked at, the next page opened at the
+    // size that one was shown at.
+    [Fact]
+    public void What_is_kept_is_the_size_to_go_back_to_and_not_the_one_looked_at()
+    {
+        Assert.Equal(
+            "1.5 1.25",
+            Ask("(function () { var out = []; arranging.size = 1.25; arranging.preview = { size: 1.5 }; edKeepTheDesk(); out.push(wrote.split(' ')[0]); arranging.preview = null; edKeepTheDesk(); out.push(wrote.split(' ')[0]); return out.join(' '); }())",
+                "var wrote = ''; edWhereTheDeskIsKept = function () { return 'x'; }; ActiveXObject = function () { return { GetParentFolderName: function () { return 'y'; }, FolderExists: function () { return true; }, CreateTextFile: function () { return { Write: function (text) { wrote = text; }, Close: function () {} }; } }; };"));
     }
 
     [Fact]

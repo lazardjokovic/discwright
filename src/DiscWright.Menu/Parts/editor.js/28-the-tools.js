@@ -288,7 +288,7 @@ var ED_SMALL_COLOURS_SAY = "<div class=\"edNote\">The colours are for every smal
 function edTheSmallButtonsOwn(design) {
     return "<div class=\"edRow\"><label>Runs</label>" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>"
-        + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; })", false, !design.corner) + "</div>"
+        + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; d.smallButtons = null; })", false, !design.corner && !design.smallButtons) + "</div>"
         + edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true))
         + "<div class=\"edNote\">Those the disc shows sit in this order from where the first is put, with no gap where one is missing.</div>"
         + ED_SMALL_COLOURS_SAY
