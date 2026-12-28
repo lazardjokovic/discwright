@@ -258,7 +258,13 @@ function lookAtTheQuietInstall() {
 
 function theQuietInstallIsOver(code) {
     var game = quietly.game;
-    var installed = isInstalled(game);
+    // Under another name than the disc's, or not in GOG's list at all: asked
+    // by the folder it was told to go in. The installer's number is not
+    // asked: Stronghold Crusader HD's says it failed when the game is whole.
+    var installed = isInstalled(game)
+        || (!aQuietInstallNeverBegan(code, quietly.read)
+            && anUninstallerIsIn(new ActiveXObject("Scripting.FileSystemObject"), quietly.folder)
+            && aGameIsFoundByItsFolder(game, quietly.folder));
     var broke = !installed && !aQuietInstallNeverBegan(code, quietly.read);
     var discOut = !installed && thereIsNo(quietly.run, false);
     var left = whatAQuietInstallLeft(

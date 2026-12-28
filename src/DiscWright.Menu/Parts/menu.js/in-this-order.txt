@@ -166,3 +166,7 @@
 # Which of its programs Play starts, when a download is two games: what GOG's own file
 # in the game's folder says can be started, and which of that is asked about.
 42-which-of-its-programs-play-starts.js
+
+# A game GOG registered under another name than the disc's, or did not register: found by
+# the folder the menu told its installer to use, and written down.
+43-a-game-found-by-the-folder-it-went-in.js
