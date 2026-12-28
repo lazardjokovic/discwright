@@ -54,6 +54,14 @@ public static class TheLooksThatComeWithIt
         new("Terminal", "Green on black in a thin frame, two corners cut."),
         new("Ember", "Dark red glow in a rounded bronze frame with a crest."),
         new("Slate", "Pale grey in a thin frame with wide round corners."),
+        new("Sunset", "A low sun over a neon grid, in a thin pink frame."),
+        new("Castle", "A castle at dusk with its windows lit, in a thin gold frame."),
+        new("Orbit", "A ringed planet in deep space, in a thin blue frame."),
+        new("Pixels", "A little world of big pixels, in a yellow pixel frame."),
+        new("Peaks", "Snowy mountains on a clear day, in a thin white frame."),
+        new("Pines", "A pine forest in the morning mist, in a thin pale frame."),
+        new("Deep", "Light falling through deep water, in a thin sea green frame."),
+        new("Blueprint", "A disc drawn on blue paper, in a thin white frame."),
     ];
 
     /// <summary>The one of that name, or nothing.</summary>

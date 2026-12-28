@@ -11,7 +11,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="DiscWright"
         SizeToContent="Height"
-        Width="720"
+        Width="1136"
+        MaxWidth="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}"
+        MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -19,67 +21,19 @@
         FontFamily="{StaticResource Face}"
         AutomationProperties.AutomationId="LooksThatComeWithIt">
 
-    <StackPanel Margin="24,20,24,18">
-        <TextBlock Style="{StaticResource Title}"
+    <DockPanel Margin="24,20,24,18">
+        <TextBlock DockPanel.Dock="Top"
+                   Style="{StaticResource Title}"
                    FontSize="17"
                    Text="Looks that come with DiscWright"
                    AutomationProperties.AutomationId="Headline" />
 
-        <TextBlock Margin="0,8,0,0"
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,8,0,0"
                    TextWrapping="Wrap"
                    Text="Each has a border of its own, and the menu's window takes the border's shape. The heading, the music and the sounds stay as they are." />
 
-        <Border Margin="0,16,0,0"
-                Background="{DynamicResource Panel}"
-                BorderBrush="{DynamicResource Edge}"
-                BorderThickness="1"
-                CornerRadius="4">
-            <!-- Nothing chooses itself: see PickOne.xaml for why
-                 IsSynchronizedWithCurrentItem is said here. -->
-            <ListBox x:Name="TheList"
-                     ItemsSource="{Binding Looks}"
-                     SelectionChanged="SomethingWasChosen"
-                     IsSynchronizedWithCurrentItem="False"
-                     BorderThickness="0"
-                     Background="Transparent"
-                     Padding="4"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     MouseDoubleClick="UseAllOfIt"
-                     AutomationProperties.AutomationId="Choices">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
-                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <!-- Side by side, three to a row, so all of them are seen at
-                     once. As a list one under another, the fourth and fifth
-                     were under the fold: seen on the test machine. -->
-                <ListBox.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel />
-                    </ItemsPanelTemplate>
-                </ListBox.ItemsPanel>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <StackPanel Width="190" Margin="6,7">
-                            <Image Source="{Binding Picture}"
-                                   Width="190"
-                                   Height="120"
-                                   Stretch="Uniform"
-                                   RenderOptions.BitmapScalingMode="HighQuality"
-                                   AutomationProperties.Name="{Binding Name}" />
-                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" />
-                            <TextBlock Style="{StaticResource Aside}"
-                                       Margin="0,3,0,0"
-                                       TextWrapping="Wrap"
-                                       Text="{Binding InWords}" />
-                        </StackPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </Border>
-
-        <Grid Margin="0,16,0,0">
+        <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -111,5 +65,57 @@
                     x:Name="TheButton"
                     AutomationProperties.AutomationId="UseThisLook" />
         </Grid>
-    </StackPanel>
+
+        <Border Margin="0,16,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <!-- Nothing chooses itself: see PickOne.xaml for why
+                 IsSynchronizedWithCurrentItem is said here. -->
+            <ListBox x:Name="TheList"
+                     ItemsSource="{Binding Looks}"
+                     SelectionChanged="SomethingWasChosen"
+                     IsSynchronizedWithCurrentItem="False"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     Padding="4"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     MouseDoubleClick="UseAllOfIt"
+                     AutomationProperties.AutomationId="Choices">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <!-- Side by side, five to a row, so all of them are seen at
+                     once. As a list one under another, the fourth and fifth
+                     were under the fold: seen on the test machine. On a screen
+                     too narrow for five there are four, and on one too
+                     short for three rows the list scrolls. -->
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Width="190" Margin="6,7">
+                            <Image Source="{Binding Picture}"
+                                   Width="190"
+                                   Height="120"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   AutomationProperties.Name="{Binding Name}" />
+                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock Style="{StaticResource Aside}"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding InWords}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
 </Window>
