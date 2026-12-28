@@ -71,7 +71,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
 
                         string carried = Path.Combine(scratch, inside);
 
-                        if (IsAFont(inside) || (MayMove(inside, IsTheBackground(inside)) && pictures.MotionOf(from) is not null))
+                        if (IsAFont(inside) || IsASound(inside) || (MayMove(inside, IsTheBackground(inside)) && pictures.MotionOf(from) is not null))
                         {
                             File.Copy(from, carried);
                         }
@@ -175,7 +175,12 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
                     return Refused(into, new Refusal("Part of that look is not what it says", entry.Name + " is bigger inside than it says it is."));
                 }
 
-                if (IsAFont(path) || (MayMove(path, path == look.Background) && pictures.MotionOf(unpacked) is not null))
+                if (IsASound(path) && !IsTheSoundItSays(unpacked))
+                {
+                    return Refused(into, new Refusal("A sound of that look is not one", entry.Name + " is not the kind of sound its name says, so nothing of the look was used."));
+                }
+
+                if (IsAFont(path) || IsASound(path) || (MayMove(path, path == look.Background) && pictures.MotionOf(unpacked) is not null))
                 {
                     File.Move(unpacked, path);
                 }
@@ -204,10 +209,37 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
     /// <summary>Every file a look uses, each once.</summary>
     private static IEnumerable<string> TheFilesOf(AKeptLook look) =>
         new[] { look.Background, look.FontFile }
+            .Concat(look.Sounds?.Files ?? [])
             .Concat(look.Design?.Files ?? [])
             .Where(path => path is not null)
             .Select(path => path!)
             .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    private static bool IsASound(string name) =>
+        ALookFile.SoundEndings.Contains(Path.GetExtension(name).ToLowerInvariant());
+
+    /// <summary>
+    /// Whether a sound begins as one of the kinds a look may bring. The menu's
+    /// player goes by what a file holds and not by its name, so a Windows
+    /// Media file called .mp3, which may hold addresses it opens by itself,
+    /// would be played as what it is.
+    /// </summary>
+    private static bool IsTheSoundItSays(string path)
+    {
+        Span<byte> head = stackalloc byte[12];
+        head.Clear();
+
+        using (FileStream held = File.OpenRead(path))
+        {
+            held.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        }
+
+        return head.StartsWith("ID3"u8)
+            || head.StartsWith("fLaC"u8)
+            || (head.StartsWith("RIFF"u8) && head[8..].SequenceEqual("WAVE"u8))
+            || head[4..].StartsWith("ftyp"u8)
+            || (head[0] == 0xFF && (head[1] & 0xE0) == 0xE0);
+    }
 
     private static bool IsAFont(string name) =>
         name.EndsWith(".ttf", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".otf", StringComparison.OrdinalIgnoreCase);

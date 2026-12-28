@@ -44,7 +44,9 @@ public sealed record WhatALookTouches(
     Func<KeptPart?>? Framing = null,
     Action<KeptPart?>? SetFraming = null,
     Func<BackgroundFlip>? Flipped = null,
-    Action<BackgroundFlip>? SetFlipped = null);
+    Action<BackgroundFlip>? SetFlipped = null,
+    Func<ALooksSounds>? Sounds = null,
+    Action<ALooksSounds>? SetSounds = null);
 
 /// <summary>
 /// A menu's whole look kept as a file of its own, and a kept look put on this
@@ -248,8 +250,12 @@ public sealed class KeepingALook : INotifyPropertyChanged
     // Everything a look covers put on the disc, and what is said of it.
     private void Wear(AKeptLook look, string said)
     {
-        // The heading this disc has stays its own.
-        MenuLook worn = (look.Look ?? MenuLook.Plain) with { Heading = _disc.Look()?.Heading };
+        // The heading this disc has stays its own, and so do its music and
+        // its sounds. What it has none of, a file that brings one fills:
+        // a menu made on the website lost its heading on the way in.
+        string? heading = _disc.Look()?.Heading;
+        MenuLook worn = (look.Look ?? MenuLook.Plain) with { Heading = heading ?? look.Look?.Heading };
+        List<string> came = heading is null && worn.Heading is not null ? ["its heading"] : [];
 
         _disc.WearLook(worn);
         _disc.TakeDesign(look.Design);
@@ -281,7 +287,26 @@ public sealed class KeepingALook : INotifyPropertyChanged
             _disc.SetFontFile(null);
         }
 
+        if (look.Sounds is ALooksSounds theirs && _disc.Sounds?.Invoke() is ALooksSounds mine)
+        {
+            _disc.SetSounds?.Invoke(new ALooksSounds(mine.Music ?? theirs.Music, mine.Moving ?? theirs.Moving, mine.Pressing ?? theirs.Pressing));
+
+            if (mine.Music is null && theirs.Music is not null)
+            {
+                came.Add("its music");
+            }
+
+            if ((mine.Moving is null && theirs.Moving is not null) || (mine.Pressing is null && theirs.Pressing is not null))
+            {
+                came.Add("its sounds");
+            }
+        }
+
         WhatHappened = said
+            + (came.Count == 0
+                ? string.Empty
+                : " " + char.ToUpperInvariant(came[0][0]) + came[0][1..]
+                    + (came.Count == 3 ? ", " + came[1] : string.Empty) + (came.Count > 1 ? " and " + came[^1] : string.Empty) + " came with it.")
             + (missing is null
                 ? string.Empty
                 : " It wants the font " + missing + ", which this computer does not have, so the menu wears "

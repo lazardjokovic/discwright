@@ -112,7 +112,7 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels. **Use a part or a template...** takes one as a ZIP too, with nothing to unpack first.
 
-**Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games, or double-clicking it. The heading, the music and the sounds stay that disc's own.
+**Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games, or double-clicking it. A disc keeps the heading, the music and the sounds it has. Where it has none, it takes the ones the file brings.
 
 **Looks that come with it...** shows thirteen looks that are in the app already, among them a castle at dusk, a planet in deep space, a little world of pixels and snowy mountains. Each has a border of its own, and the menu's window takes the border's shape. Use one whole, or take only its border and keep your own background, colours and font.
 
@@ -201,6 +201,8 @@ E:\
 A disc of a set adds `Disc set.txt`, which lists every file of the whole set with its disc number, size and SHA-256.
 
 **`Start Here.hta` is there because AutoPlay often is not.** Windows has switched it off on a great many machines, and there a disc looks like a folder of installers with no way in. It can be left off under **More options**.
+
+**A USB stick works too.** Copy everything on the disc onto an empty stick. Put the stick in again and This PC shows the disc's own name and icon. Windows never opens a menu from a stick by itself, so open **Start Here** on it. Tried with a stick in FAT32, in exFAT and in NTFS.
 
 ## What Windows is going to say
 

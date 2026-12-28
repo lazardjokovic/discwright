@@ -68,6 +68,74 @@ public sealed class ALookFileOnDisk : IDisposable
         Assert.Equal(["background.jpg", "font.ttf", "stone-border.png"], Directory.GetFiles(into).Select(Path.GetFileName).Order());
     }
 
+    public static TheoryData<string, byte[]> TheKindsOfSoundALookMayBring => new()
+    {
+        { "tune.mp3", [.. "ID3"u8, 3, 0, 0, 0, 0, 0, 9, 9, 9] },
+        { "bare.MP3", [0xFF, 0xFB, 0x90, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
+        { "tune.flac", [.. "fLaC"u8, 0, 0, 0, 34, 1, 2, 3, 4] },
+        { "tune.wav", [.. "RIFF"u8, 36, 0, 0, 0, .. "WAVEfmt "u8] },
+        { "tune.m4a", [0, 0, 0, 32, .. "ftypM4A "u8] },
+    };
+
+    [Theory]
+    [MemberData(nameof(TheKindsOfSoundALookMayBring))]
+    public void Its_music_and_its_sounds_go_and_come_back_byte_for_byte(string name, byte[] held)
+    {
+        string sound = Path.Combine(_folder, name);
+        File.WriteAllBytes(sound, held);
+        string file = Path.Combine(_folder, "heard" + ALookFile.Ending);
+
+        Assert.Null(_looks.Keep(new AKeptLook(Sounds: new ALooksSounds(sound, null, sound)), file));
+        ALooksSounds back = Used(file, Path.Combine(_folder, "used")).Sounds!;
+
+        Assert.Equal(held, File.ReadAllBytes(back.Music!));
+        Assert.Null(back.Moving);
+        Assert.Equal(back.Music, back.Pressing);
+    }
+
+    [Theory]
+    // How a Windows Media file begins, whatever it is called.
+    [InlineData(new byte[] { 0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA })]
+    [InlineData(new byte[] { 0x4D, 0x5A, 0x90, 0x00 })]
+    [InlineData(new byte[0])]
+    public void A_strangers_sound_that_is_not_what_its_name_says_is_refused_and_nothing_stays(byte[] held)
+    {
+        string file = AZip((ALookFile.TextName, Encoding.UTF8.GetBytes("""{ "kind": "look", "music": "tune.mp3" }""")), ("tune.mp3", held));
+        string into = Path.Combine(_folder, "used");
+
+        Assert.Equal("A sound of that look is not one", Refused(file, into).Headline);
+        Assert.False(Directory.Exists(into));
+    }
+
+    [Theory]
+    [InlineData("tune.wma")]
+    [InlineData("tune.exe")]
+    [InlineData("..\\tune.mp3")]
+    [InlineData("https://example.test/tune.mp3")]
+    public void A_sound_a_look_may_not_name_is_refused(string name)
+    {
+        foreach (string called in new[] { "music", "moveSound", "pressSound" })
+        {
+            string file = AZipOfText((ALookFile.TextName, $$"""{ "kind": "look", "{{called}}": "{{name.Replace("\\", "\\\\", StringComparison.Ordinal)}}" }"""), ("tune.wma", "x"), ("tune.exe", "x"));
+
+            Assert.Equal("That look names a file it may not", Refused(file, Path.Combine(_folder, "used")).Headline);
+            File.Delete(file);
+        }
+    }
+
+    [Theory]
+    [InlineData("music", ALookFile.MostMusicWeighs)]
+    [InlineData("moveSound", ALookFile.MostASoundWeighs)]
+    [InlineData("pressSound", ALookFile.MostASoundWeighs)]
+    public void A_sound_too_big_or_not_there_is_refused(string called, long most)
+    {
+        string text = $$"""{ "kind": "look", "{{called}}": "a.mp3" }""";
+
+        Assert.IsType<Outcome<AKeptLook>.Ok>(ALookFile.Read(text, _folder, _ => most));
+        Assert.Equal("Part of that look is too big", Assert.IsType<Outcome<AKeptLook>.No>(ALookFile.Read(text, _folder, _ => most + 1)).Refusal.Headline);
+        Assert.Equal("Part of that look is not there", Assert.IsType<Outcome<AKeptLook>.No>(ALookFile.Read(text, _folder, _ => null)).Refusal.Headline);
+    }
+
     [Fact]
     public void A_moving_background_goes_and_comes_back_as_it_was()
     {
