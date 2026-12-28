@@ -333,6 +333,10 @@ public class TheMenusFont
             page.ReplaceLineEndings("\n"),
             StringComparison.Ordinal);
 
+        // A shadow is drawn round a box of no height too: seen on the test
+        // machine, a pale strip across a menu with nothing to say.
+        Assert.Contains("#stillWanted:empty { background: transparent; box-shadow: none; }", page, StringComparison.Ordinal);
+
         // Room for the patch's soft edge, cut off at the edge of what holds it.
         Assert.Contains("#underAll { overflow-x: hidden; overflow-y: auto; margin: 0 -8px; padding: 0 8px;", page, StringComparison.Ordinal);
         Assert.DoesNotContain("%%MESSAGEINK%%", page, StringComparison.Ordinal);

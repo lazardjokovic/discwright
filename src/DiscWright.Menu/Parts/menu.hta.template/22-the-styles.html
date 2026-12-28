@@ -54,6 +54,10 @@ h1 { margin: 0 0 22px 0; font-size: %%HEADSIZE%%; font-weight: bold; letter-spac
    to be. An arranged menu says the same for its own panel, in design.js. */
 #stillWanted { margin-top: 18px; font-size: 11px; line-height: 16px; %%MESSAGEINK%%
                background: #060E11; background: rgba(6, 14, 17, 0.66); box-shadow: 0 0 6px 5px rgba(6, 14, 17, 0.66); }
+/* And no patch while it says nothing: a shadow is drawn round a box of no
+   height too, a pale strip across the picture of an idle menu. Whatever a
+   design says of the patch, this wins over it. */
+#stillWanted:empty { background: transparent; box-shadow: none; }
 /* How far a set has copied. Only on screen while a file is copying, because a
    bar that sits at nought under an idle menu reads as something stuck. */
 #restoreBar { margin-top: 18px; height: 4px; background: #1A2429; }
