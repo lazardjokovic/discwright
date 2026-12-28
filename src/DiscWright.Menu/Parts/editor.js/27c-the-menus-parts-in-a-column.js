@@ -3,10 +3,29 @@
 // The menu's parts, the checks and what is done with the whole of it: the
 // column that is the same whatever is chosen.
 function edThePartsTools() {
-    var design = theDesign(), html = "", at;
-    var noFrame = theWindowHasNoFrame(DISC.look);
+    var html = "";
 
     html += "<h3>Its parts</h3>";
+    html += edEachPartListed(theDesign());
+    html += "<div class=\"edRow\">" + edB("Add a picture...", "edAddPicture()") + "</div>";
+    html += edWhatTheStripLeaves();
+    html += edChecks();
+    html += "<h3>The whole menu</h3>";
+    html += edTheOtherSidesRow();
+    html += edTheFramesRow();
+    html += "<div class=\"edRow\">" + edB("Use a part or a template...", "edUseAFile()") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Artwork, music and extras...", "edOpenTheArtwork()") + "</div>";
+    html += "<div class=\"edNote\">The background picture, the font, the music and the sounds are chosen there, in DiscWright's own window.</div>";
+    html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + edB("Keys (F1)", "edShowTheKeys()") + "</div>";
+
+    return html;
+}
+
+// A row for each part, in the order they are listed.
+function edEachPartListed(design) {
+    var html = "", at, noFrame = theWindowHasNoFrame(DISC.look);
+
     if (edHasABackground()) {
         html += edPartRow("background", "The background", edBackgroundNote());
     }
@@ -32,18 +51,6 @@ function edThePartsTools() {
     for (at = 0; at < design.pictures.length; at++) {
         html += edPartRow("picture" + at, "Picture: " + edFileName(design.pictures[at].file), edWhereAPictureIsSaid(design.pictures[at]));
     }
-
-    html += "<div class=\"edRow\">" + edB("Add a picture...", "edAddPicture()") + "</div>";
-    html += edWhatTheStripLeaves();
-    html += edChecks();
-    html += "<h3>The whole menu</h3>";
-    html += edTheOtherSidesRow();
-    html += edTheFramesRow();
-    html += "<div class=\"edRow\">" + edB("Use a part or a template...", "edUseAFile()") + "</div>";
-    html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
-    html += "<div class=\"edRow\">" + edB("Artwork, music and extras...", "edOpenTheArtwork()") + "</div>";
-    html += "<div class=\"edNote\">The background picture, the font, the music and the sounds are chosen there, in DiscWright's own window.</div>";
-    html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + "</div>";
 
     return html;
 }

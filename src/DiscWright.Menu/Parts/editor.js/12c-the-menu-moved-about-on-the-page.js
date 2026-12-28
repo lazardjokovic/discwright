@@ -4,8 +4,14 @@
 // Two quick presses of it, or Fit beside the zoom, put it in the middle.
 
 // Any press on the page: the list of games shut by one elsewhere, and the
-// menu taken hold of by the right button.
+// menu taken hold of by the right button. With the keys shown over it all, a
+// press beside them only puts them away.
 function edPressedAnywhere() {
+    if (arranging.keysShown) {
+        edShutTheKeysIfElsewhere(window.event.srcElement);
+        return;
+    }
+
     edShutTheGamesIfElsewhere(window.event.srcElement);
     edTakeTheMenu();
 }

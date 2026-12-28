@@ -112,6 +112,8 @@ function edKey() {
     // Not even from a box: it would lose what could be undone.
     if (aKeyWouldLoadThePageAgain(key)) { return false; }
 
+    if (edAKeyWhileTheyAreShown()) { return false; }
+
     // Typing in a box is typing.
     if (from && from.tagName === "INPUT") {
         if (key === 13) { from.blur(); return false; }
@@ -136,6 +138,7 @@ function edKey() {
     if (e.ctrlKey && key === 89) { edRedo(); return false; }
     if (e.ctrlKey && key === 71) { if (e.shiftKey) { edUngroupTheChosen(); } else { edGroupTheChosen(); } return false; }
     if (key === 27) { edChoose(""); return false; }
+    if (edDidWhatAKeyIsFor(key, e.ctrlKey, e.altKey, e.shiftKey)) { return false; }
 
     if (key === 46 && part === "several") {
         edTakeOffThePicturesChosen();

@@ -39,6 +39,9 @@
 # Rules: a window somebody made smaller, the room there is in it, and how it is kept.
 06f-a-window-made-smaller.js
 
+# Rules: what each key of the page is for, the list F1 shows, and the part Tab goes to.
+06g-what-each-key-does.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -127,6 +130,10 @@
 # After every change: saved beside the page and kept to go back to. Undo, Redo, and the
 # keys the page answers.
 22-changing-undoing-and-the-keys.js
+
+# The other keys on the page: the screens, the parts one after another, the grid, the
+# message, a picture forward, back and flipped, and F1.
+22b-the-other-keys-on-the-page.js
 
 # A picture from the machine is never shown as given: the page asks DiscWright for a
 # checked copy and waits for it.
