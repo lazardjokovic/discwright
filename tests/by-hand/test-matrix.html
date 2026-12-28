@@ -511,11 +511,15 @@
         <span class="look"><span class="live">Never grey.</span> Cycles following Windows, light, dark; the window
         and every open dialog's title bar change at once; the choice survives closing the program; following
         Windows tracks a live theme flip in Settings.</span></label>
-      <label class="case"><input type="checkbox" id="c1c" data-controls="OpenTheLog"><span class="id">C1c</span>
-        <span class="what">Open the log, last of the three links under the name</span>
+      <label class="case"><input type="checkbox" id="c1g" data-controls="OpenTheLog"><span class="id">C1g</span>
+        <span class="what">Open the log, beside Appearance</span>
         <span class="look"><span class="live">Never grey.</span> Opens today's file in whatever opens text,
         or the log folder when nothing has been written today. After a burn the file names the drives, what they
         held, every question and its answer, and the files a read back failed on.</span></label>
+      <label class="case"><input type="checkbox" id="c1h" data-controls="GetHelp"><span class="id">C1h</span>
+        <span class="what">Get help, last of the links under the name</span>
+        <span class="look"><span class="live">Never grey.</span> Opens discwright.com/contact/ in the browser. With
+        no browser to open it, a message says the address.</span></label>
       <label class="case"><input type="checkbox" id="c1d" data-controls="PutAsideWhatTheDownloadsSay PutAsideAPatchWithNothingToPatch PutAsideWhoWearsTheSameName PutAsideWhatDidNotComeBack PutAsideWhyThatMatters PutAsideAboutTheDiscInTheDrive PutAsideWorry"><span class="id">C1d</span>
         <span class="what">The small cross at the end of each amber line</span>
         <span class="look"><span class="live">Shown whenever its line is.</span> Hides that line, and only that one.
@@ -830,7 +834,7 @@
         Stopped while the images are being written, after the folders are done: the folders and every image begun are gone, and <code>discproject.json</code> stays.
         Build it again straight after: it builds, and is not stopped by the press before.
         With the disc folder open in Explorer when Stop is pressed, the line names what could not be deleted.</span></label>
-      <label class="case"><input type="checkbox" id="c23b"><span class="id">C23b</span>
+      <label class="case"><input type="checkbox" id="c23c"><span class="id">C23c</span>
         <span class="what">Build it, into a folder that already holds this disc</span>
         <span class="look">Build a disc, then press Build again without changing the folder: a question says the folder already holds a disc folder and its image and that building deletes them. <b>Build over it</b> wears the accent and answers to Enter.
         Cancel: nothing is built and the earlier disc folder and image are untouched, by their dates.
@@ -925,7 +929,7 @@
         <span class="look">Always live, the swatch of every colour after the row. It opens Windows' own colour dialog over this one, with the spectrum showing and starting at the colour in the box.
         Click in the spectrum, OK: the box has that colour in six hex figures and the small picture's words are in it. Open it again: it starts there.
         Cancel: the box keeps what it had. A colour added to the dialog's own row is there again the next time, for the backdrop too, until the app is closed.</span></label>
-      <label class="case"><input type="checkbox" id="c27f" data-controls="MenuWithoutAFrame"><span class="id">C27f</span>
+      <label class="case"><input type="checkbox" id="c27l" data-controls="MenuWithoutAFrame"><span class="id">C27l</span>
         <span class="what">The menu's layout: No window frame around the menu</span>
         <span class="look">Always live, off as it comes. Hovering says what replaces the frame.
         Ticked, Preview: the menu has <b>no title bar and no edge</b>, it is 760 by 480 with nothing cut off its bottom, and it is in the taskbar under the disc's name.
@@ -1268,7 +1272,7 @@
       <p><b>The second one is on the window too.</b> An unfinished download
       (<i>INCOMPLETE: installer part(s) -3 are missing</i>) and a folder holding several installers were both
       worked out from the first day and shown to nobody. They are beside the list now, in amber, for as long as
-      the game is on it, rather than in a box that is dismissed an hour before the burn. E10a and E10b.</p>
+      the game is on it, rather than in a box that is dismissed an hour before the burn. E10b and E10c.</p>
     </div>
 
     <div class="panel" data-cases>
@@ -1315,11 +1319,11 @@
         <span class="what">A GOG folder whose own installer looks like an add-on</span>
         <span class="look"><i>That looks like an add-on, not a game.</i> Both answers: leave it for now, and put
         it on anyway. On a disc of its own it becomes a game in the menu and running it does nothing.</span></label>
-      <label class="case"><input type="checkbox" id="e10b"><span class="id">E10a</span>
+      <label class="case"><input type="checkbox" id="e10b"><span class="id">E10b</span>
         <span class="what">A GOG download with a gap in its numbered parts</span>
         <span class="look">Delete <code>…-3.bin</code> from a folder that has 1 to 5. <span class="amber">In
         amber beside the list</span>, and it stays there for as long as the game is on it.</span></label>
-      <label class="case"><input type="checkbox" id="e10c"><span class="id">E10b</span>
+      <label class="case"><input type="checkbox" id="e10c"><span class="id">E10c</span>
         <span class="what">A GOG folder holding two or more <code>setup_*.exe</code> files</span>
         <span class="look">Normal, a base game beside its DLC. It takes the largest and says so in amber, so
         which one it took is visible before the disc is burned.</span></label>
@@ -1369,7 +1373,7 @@
         Nukem 2, or beside an installed Duke Nukem: Manhattan Project or Duke Nukem Forever.</span></label>
 
       <div class="sub">A folder that holds games rather than being one</div>
-      <label class="case"><input type="checkbox" id="e20a"><span class="id">E20</span>
+      <label class="case"><input type="checkbox" id="e20a"><span class="id">E20a</span>
         <span class="what">Point at a folder holding two game folders, add them separately</span>
         <span class="look"><i>That folder holds 2 games.</i> Each gets its own entry on the disc and its
         menu.</span></label>

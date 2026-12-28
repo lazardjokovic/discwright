@@ -121,6 +121,7 @@ TheFoot.xaml: WhyNot
 TheFoot.xaml: WhyNotFigures
 TheFoot.xaml: Worry
 TheFoot.xaml: WorryFigures
+TheLogsLink.xaml: GetHelp
 TheLogsLink.xaml: OpenTheLog
 ThePickedGamesOwn.xaml: AddAManual
 ThePickedGamesOwn.xaml: AddExtras

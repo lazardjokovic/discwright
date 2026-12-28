@@ -34,7 +34,7 @@ Nothing to install first, and nothing you choose is sent anywhere.
 - **`DiscWright-2.4.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
 - **`DiscWright-2.4.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
-**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, and two sizes of disc in one set.
+**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, two sizes of disc in one set, and **Get help** beside the log.
 
 Windows warns about the setup and the portable exe the first time, because they are not signed yet: press **More info**, then **Run anyway**. [Why, and what to do if it will not start at all](#what-windows-is-going-to-say).
 
@@ -180,7 +180,7 @@ sha256sum -c checksums.sha256
 
 The menu's **✓** button runs the same check from the disc itself.
 
-**Open the log** keeps a plain text record of each day: what the drives said, every question and its answer, and every file a disc failed to read back. It stays on your PC.
+**Open the log** keeps a plain text record of each day: what the drives said, every question and its answer, and every file a disc failed to read back. It stays on your PC. **Get help**, beside it, opens the [Contact page](https://discwright.com/contact/).
 
 ## What ends up on the disc
 

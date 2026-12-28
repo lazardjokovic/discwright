@@ -108,6 +108,35 @@ public class TheTestMatrix
     }
 
     [Fact]
+    public void Gives_no_two_cases_the_same_number()
+    {
+        // The page keeps each tick by its case's number, so of two with one
+        // number, ticking either ticked both the next time it was opened.
+        // Four pairs had come to share one by 28 December 2026.
+        string matrix = File.ReadAllText(Repository.File("tests", "by-hand", "test-matrix.html"));
+
+        string[] numbers =
+        [
+            .. System.Text.RegularExpressions.Regex
+                .Matches(matrix, "class=\"case\"><input type=\"checkbox\" id=\"([^\"]+)\"")
+                .Select(found => found.Groups[1].Value)
+        ];
+
+        Assert.True(numbers.Length > 200, $"Only {numbers.Length} cases were found to look at.");
+
+        // And what a person reads is what the page keeps it by.
+        string[] said =
+        [
+            .. System.Text.RegularExpressions.Regex
+                .Matches(matrix, "class=\"case\"><input type=\"checkbox\" id=\"[^\"]+\"[^>]*><span class=\"id\">([^<]+)<")
+                .Select(found => found.Groups[1].Value)
+        ];
+
+        Assert.Equal(numbers, said.Select(each => each.ToLowerInvariant()));
+        Assert.Empty(numbers.GroupBy(each => each, StringComparer.OrdinalIgnoreCase).Where(same => same.Count() > 1).Select(same => same.Key));
+    }
+
+    [Fact]
     public void Names_no_control_that_is_not_there_any_more()
     {
         // The other way round, because a row about a button somebody deleted

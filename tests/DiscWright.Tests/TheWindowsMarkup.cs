@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Xml.Linq;
+using DiscWright.Core;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;
 
@@ -395,7 +396,7 @@ public class TheWindowsMarkup
         XElement links = block.Elements().ElementAt(1);
 
         Assert.Equal(
-            ["CheckForANewVersion", "WhatsNew", "Appearance", "OpenTheLog"],
+            ["CheckForANewVersion", "WhatsNew", "Appearance", "OpenTheLog", "GetHelp"],
             links.Descendants(Xaml + "Button").Select(IdOf));
 
         // A dot between each, as the totals bar under the list has.
@@ -465,6 +466,27 @@ public class TheWindowsMarkup
         Assert.Equal("Open the log", (string?)link.Attribute("Content"));
         Assert.Null(link.Attribute("Visibility"));
         Assert.Null(link.Attribute("IsEnabled"));
+    }
+
+    [Fact]
+    public void Help_is_beside_the_log_opens_the_sites_page_and_is_never_hidden()
+    {
+        XElement link = Window()
+            .Descendants(Xaml + "Button")
+            .Single(each => IdOf(each) == "GetHelp");
+
+        Assert.Equal("GetHelp", (string?)link.Attribute("Click"));
+        Assert.Equal("Get help", (string?)link.Attribute("Content"));
+        Assert.Null(link.Attribute("Visibility"));
+        Assert.Null(link.Attribute("IsEnabled"));
+
+        // The page, over https, and never an address to write to: that one
+        // could not be changed in the copies people already have.
+        Assert.Equal("https://discwright.com/contact/", WhereHelpIs.Page);
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheLogsLink.xaml.cs"));
+        Assert.Contains("new ProcessStartInfo(WhereHelpIs.Page) { UseShellExecute = true }", code, StringComparison.Ordinal);
+        Assert.DoesNotContain("mailto:", code);
+        Assert.DoesNotContain("@discwright.com", code);
     }
 
     [Fact]
