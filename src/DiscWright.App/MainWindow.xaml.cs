@@ -61,8 +61,8 @@ public partial class MainWindow : Window
         // The foot takes a way out to a box that is not on it, and shuts the
         // tray between the discs of a set.
         TheFoot.Tray = tray;
-        TheFoot.WantsAFolder += (_, _) => ChooseWhereItGoes(this, new RoutedEventArgs());
-        TheFoot.WantsAName += (_, _) => PutTheCursorOnTheName();
+        TheFoot.WantsAFolder += (_, _) => TheDiscItself.ChooseWhereItGoes(this, new RoutedEventArgs());
+        TheFoot.WantsAName += (_, _) => TheDiscItself.PutTheCursorOnTheName();
     }
 
     private void ChooseTheNextLook(object sender, RoutedEventArgs e) => _look.Next();
@@ -760,9 +760,6 @@ public partial class MainWindow : Window
     /// <summary>
     /// Opens the window for everything that is not a game.
     /// </summary>
-    private void WhatElseGoesOnIt(object sender, RoutedEventArgs e) =>
-        new WhatElseGoesOnIt(_screen) { Owner = this }.ShowDialog();
-
     /// <summary>
     /// Everything that is not a game.
     /// </summary>
@@ -842,26 +839,6 @@ public partial class MainWindow : Window
         if (asking.ShowDialog(this) == true)
         {
             keep(asking.FileName);
-        }
-    }
-
-    /// <summary>
-    /// Puts the cursor in the name and selects what is there, so that typing
-    /// replaces it. FocusField is what every remedy about a name asks for.
-    /// </summary>
-    private void PutTheCursorOnTheName()
-    {
-        TheName.Focus();
-        TheName.SelectAll();
-    }
-
-    private void ChooseWhereItGoes(object sender, RoutedEventArgs e)
-    {
-        OpenFolderDialog asking = new() { Title = "Where should the discs go?" };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            _screen.OutputFolder = asking.FolderName;
         }
     }
 
@@ -976,7 +953,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        Arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatThePageSays(_screen), () => WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));
+        Arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatThePageSays(_screen), () => TheDiscItself.WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));
         Arranged.Follow(Path.Combine(Path.GetDirectoryName(page)!, DiscWright.Core.MenuDesign.FileName));
 
         int thisTime = ++_timesArranged;

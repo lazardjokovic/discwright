@@ -339,7 +339,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
     {
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement tick = Assert.Single(
-            System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml"))
+            System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", "TheDiscItself.xaml"))
                 .Root!.Descendants(xaml + "CheckBox"),
             each => (string?)each.Attribute("AutomationProperties.AutomationId") == "OnlyTheImage");
 

@@ -52,8 +52,8 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The menu's look: list side, font, text size, column, frame, small buttons, loudness | `Areas/TheMenusLook` | `WhatElseGoesOnIt`, the menu's part | `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
 | Artwork: icon, background, cover, disc face, the menu's font file | `Areas/TheArtwork` | `WhatElseGoesOnIt` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
 | Music, sounds, the manual and extras | `Areas/TheMusicAndExtras` | `WhatElseGoesOnIt` | `TheMenusSounds`, `TheMusicThePickerOffers`, `TheManualsThePickerOffers`, `TheExtras`, `EachGameHasItsOwn` |
-| The blanks somebody owns, and the line under the size | `Areas/TheBlanksOwned` | `MainWindow`, More options and the size | `TheBlanksSomebodyHas` |
-| The drives as the window sees them: which writer, what is in it, the trays | `Areas/TheDrives` | `MainWindow`, Which drive and the line under the size | `TheDiscThatIsActuallyIn`, `WhatTheDrivesMeanToTheWindow`, `TheMainWindowWithoutAWindow` |
+| The blanks somebody owns, and the line under the size | `Areas/TheBlanksOwned` | `TheDiscItself`, More options and the size | `TheBlanksSomebodyHas` |
+| The drives as the window sees them: which writer, what is in it, the trays | `Areas/TheDrives` | `TheDiscItself`, Which drive and the line under the size | `TheDiscThatIsActuallyIn`, `WhatTheDrivesMeanToTheWindow`, `TheMainWindowWithoutAWindow` |
 | Erasing a disc on its own | `Areas/ErasingADisc` | `TheFoot`, Erase a disc | `ErasingADiscOnItsOwn` |
 | Burning one disc or a set | `Areas/BurningADisc`, with `SettlingOnADrive` handed to it and to erasing | `TheFoot` | `SettlingOnADriveToWriteTo`, `BurningOneDiscAndWatchingIt`, `WalkingThroughASet` |
 | Building and stopping a build | `Areas/BuildingTheDisc` | `TheFoot` | `BuildingADisc`, `StoppingFromTheWindow`, `KeepingOnlyTheImage`, `AskingBeforeBuildingOver` |

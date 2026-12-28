@@ -58,7 +58,7 @@ public class SeveralGamesOnTheWindow
         Assert.Equal("A list of what every file should be", With(5000).Plan.TheListsTick);
 
         // And the hint says the same, where the tick is.
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheDiscItself.xaml"));
 
         Assert.Contains("A set of discs has the list all the same: its discs know each other by it.", window, StringComparison.Ordinal);
     }
@@ -290,7 +290,7 @@ public class SeveralGamesOnTheWindow
         // Read off the markup, as the other guards of the window are: the
         // line is there only when it has something to say, and the box only
         // while it has something to decide, and neither during a run.
-        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheDiscItself.xaml"));
 
         int line = markup.IndexOf("AutomationProperties.AutomationId=\"WhereEachGameGoes\"", StringComparison.Ordinal);
         int box = markup.IndexOf("AutomationProperties.AutomationId=\"ADiscForEachGame\"", StringComparison.Ordinal);
