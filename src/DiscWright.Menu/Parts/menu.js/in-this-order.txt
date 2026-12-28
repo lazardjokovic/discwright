@@ -158,3 +158,7 @@
 # Every game on a disc installed in one go: which are not on the machine, in what
 # order, what the one page says, and what is said when it is over. The deciding only.
 40-every-game-installed-in-one-go.js
+
+# A file of names and values read a character at a time, without JSON, which this engine
+# does not have, and without running a word of it. Within limits. A design is read by it.
+41-a-file-read-without-running-it.js
