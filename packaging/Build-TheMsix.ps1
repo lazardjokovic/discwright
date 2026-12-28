@@ -153,6 +153,16 @@ $manifest = @"
           BackgroundColor="transparent"
           Square150x150Logo="Assets\Square150x150Logo.png"
           Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="discwrightlook">
+            <uap:DisplayName>DiscWright menu look</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.dwlook</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
     </Application>
   </Applications>
 

@@ -68,6 +68,10 @@ VersionInfoVersion={#AppVersion}
 ; simply the friendlier of two paths that both work.
 PrivilegesRequired=lowest
 
+; Tells Explorer that a kind of file changed hands, or a look goes on wearing
+; a blank page until Windows is started again.
+ChangesAssociations=yes
+
 ; The same folder v1 installs to, because this replaces it there. On an
 ; upgrade Inno keeps whatever folder v1 was put in, and [InstallDelete] below
 ; clears v1's scripts out of it.
@@ -113,6 +117,17 @@ Source: "..\README.md";                        DestDir: "{app}"; Flags: ignoreve
 ; upgrade leaves the C# app alone in it rather than beside a dead script. Its
 ; README.md is replaced by this one's, and nothing of the person's lives here:
 ; v1 wrote every project into the output folder that was chosen.
+; A menu's look, a .dwlook file, opens in DiscWright when it is double
+; clicked. The app has always taken one it is started with; nothing told
+; Windows so, and it asked which program should open it. Per person, as the
+; rest of the install is, and gone with it. The command quotes the path, or a
+; look in "My Looks" would arrive as two files that are not there.
+[Registry]
+Root: HKA; Subkey: "Software\Classes\.dwlook"; ValueType: string; ValueName: ""; ValueData: "DiscWright.Look"; Flags: uninsdeletevalue uninsdeletekeyifempty
+Root: HKA; Subkey: "Software\Classes\DiscWright.Look"; ValueType: string; ValueName: ""; ValueData: "DiscWright menu look"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\DiscWright.Look\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\DiscWright.App.exe,0"
+Root: HKA; Subkey: "Software\Classes\DiscWright.Look\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\DiscWright.App.exe"" ""%1"""
+
 [InstallDelete]
 Type: files;           Name: "{app}\DiscWright.ps1"
 Type: files;           Name: "{app}\DiscWright.vbs"

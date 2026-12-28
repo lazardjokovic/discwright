@@ -105,7 +105,7 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels. **Use a part or a template...** takes one as a ZIP too, with nothing to unpack first.
 
-**Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games. The heading, the music and the sounds stay that disc's own.
+**Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games, or double-clicking it. The heading, the music and the sounds stay that disc's own.
 
 **Looks that come with it...** shows five looks that are in the app already: Midnight, Parchment, Terminal, Ember and Slate. Each has a border of its own, and the menu's window takes the border's shape. Use one whole, or take only its border and keep your own background, colours and font.
 

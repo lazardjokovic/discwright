@@ -107,6 +107,34 @@ public class AnInstallerThatTakesOver
         Assert.True(File.Exists(Repository.File("LICENSE")), "The installer names a LICENSE the repository does not have.");
     }
 
+    [Fact]
+    public void A_look_double_clicked_opens_in_DiscWright_and_nothing_of_that_outlives_it()
+    {
+        string registry = Section("Registry");
+
+        Assert.Equal("yes", Setting("ChangesAssociations"));
+        Assert.Matches("""Subkey: "Software\\Classes\\\.dwlook".*ValueData: "DiscWright\.Look".*uninsdeletevalue""", registry);
+        Assert.Matches("""Subkey: "Software\\Classes\\DiscWright\.Look".*uninsdeletekey\s""", registry);
+
+        // Quoted, both of them: C:\Users\Some Body\My Looks\Iron City.dwlook.
+        Assert.Contains(@"DiscWright.Look\shell\open\command""; ValueType: string; ValueName: """"; ValueData: """"""{app}\DiscWright.App.exe"""" """"%1""""""", registry, StringComparison.Ordinal);
+
+        // For the person installing it, as everything else is: HKLM would want
+        // rights this installer never asks for.
+        Assert.All(
+            registry.Split('\n').Where(line => line.StartsWith("Root:", StringComparison.Ordinal)),
+            line => Assert.StartsWith("Root: HKA;", line, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_Store_package_says_the_same_of_a_look()
+    {
+        string manifest = File.ReadAllText(Repository.File("packaging/Build-TheMsix.ps1"));
+
+        Assert.Matches(
+            """(?s)<Application\s.*Category="windows\.fileTypeAssociation".*<uap:FileType>\.dwlook</uap:FileType>.*</Application>""", manifest);
+    }
+
     /// <summary>One [Section] of the script, up to the next.</summary>
     private static string Section(string name)
     {
