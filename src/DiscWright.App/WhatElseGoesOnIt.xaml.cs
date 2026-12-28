@@ -63,14 +63,20 @@ public partial class WhatElseGoesOnIt : Window
     /// </summary>
     internal static void WearingTheLookFrom(string file, Window window, MakeADisc screen)
     {
-        WhatElseGoesOnIt shown = new(screen) { Owner = window };
+        // Given its owner only when it is to be shown. The main window counts
+        // what it owns to know whether something is open over it, and one
+        // that was made and never shown was counted for good: after Leave the
+        // menu alone, two buttons of the arranging page did nothing more.
+        WhatElseGoesOnIt shown = new(screen);
 
         if (shown._keeping.WouldReplaceSomething
             && !WorthAsking.Ask(window, WhatTheWindowAsks.ToWearAnotherLook(System.IO.Path.GetFileName(file))))
         {
+            shown.Close();
             return;
         }
 
+        shown.Owner = window;
         shown._keeping.Use(file);
         shown.ShowDialog();
     }

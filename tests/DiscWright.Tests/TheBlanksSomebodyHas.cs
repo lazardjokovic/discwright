@@ -325,10 +325,28 @@ public class TheBlanksSomebodyHas
     [InlineData(737_280_000, "CD")]
     [InlineData(738_000_000, "DVD5")]
     [InlineData(4_706_074_624, "DVD5")]
+    // More than a DVD holds, though within a hundredth of what is planned for one.
+    [InlineData(4_720_000_000, "DVD9")]
+    [InlineData(8_536_247_500, "DVD9")]
+    [InlineData(8_600_000_000, "BD25")]
+    [InlineData(25_018_184_499, "BD25")]
+    [InlineData(25_100_000_000, "BD50")]
     [InlineData(4_740_000_000, "DVD9")]
     [InlineData(200_000_000_000, null)]
     public void The_smallest_size_an_image_burns_to(long bytes, string? size) =>
         Assert.Equal(size, Media.TheSmallestFor(bytes)?.Key);
+
+    [Fact]
+    public void How_big_a_file_is_is_asked_every_time_and_only_a_folder_is_remembered()
+    {
+        // A set built again under the same name kept the size its images had
+        // before, and burning it said that a CD-R would do for one of 8 GB.
+        string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
+        string asks = app[app.IndexOf("Func<string, long> HowBigIs(", StringComparison.Ordinal)..];
+        int file = asks.IndexOf("return new FileInfo(path).Length;", StringComparison.Ordinal);
+
+        Assert.InRange(file, 0, asks.IndexOf("known[path] = bytes;", StringComparison.Ordinal));
+    }
 
     [Theory]
     // Either size of the two is right to have in the drive.

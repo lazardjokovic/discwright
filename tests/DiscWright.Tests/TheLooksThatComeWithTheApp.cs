@@ -28,6 +28,22 @@ public sealed class TheLooksThatComeWithTheApp : IDisposable
     public static TheoryData<string> EveryOne => [.. TheLooksThatComeWithIt.All.Select(each => each.Name)];
 
     [Fact]
+    public void One_another_program_holds_open_is_refused_in_words()
+    {
+        // A double click opens a look now, and this ended in the box that
+        // says DiscWright stopped.
+        Directory.CreateDirectory(_folder);
+        string file = Path.Combine(_folder, "held.dwlook");
+
+        using FileStream held = new(file, FileMode.Create, FileAccess.ReadWrite, FileShare.None);
+
+        Refusal refused = Assert.IsType<Outcome<AKeptLook>.No>(
+            new LooksAsFiles(new WindowsImages()).Use(file, Path.Combine(_folder, "unpacked"))).Refusal;
+
+        Assert.Equal("That look could not be opened", refused.Headline);
+    }
+
+    [Fact]
     public void There_are_thirteen_each_with_a_name_of_its_own_and_a_line_about_it()
     {
         Assert.Equal(

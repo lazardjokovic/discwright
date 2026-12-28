@@ -66,6 +66,16 @@ public class WhatADropMeans
         string shown = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml.cs"));
         Assert.Contains("if (shown._keeping.WouldReplaceSomething", shown, StringComparison.Ordinal);
         Assert.Contains("&& !WorthAsking.Ask(window, WhatTheWindowAsks.ToWearAnotherLook(", shown, StringComparison.Ordinal);
+
+        // Answered No, nothing is left behind that the main window owns: it
+        // counts those to know whether something is open over it, and the
+        // arranging page's buttons did nothing more until the app was started
+        // again.
+        string wearing = shown[shown.IndexOf("void WearingTheLookFrom(", StringComparison.Ordinal)..];
+        wearing = wearing[..wearing.IndexOf("ShowDialog", StringComparison.Ordinal)];
+        Assert.Contains("WhatElseGoesOnIt shown = new(screen);", wearing, StringComparison.Ordinal);
+        Assert.Contains("shown.Close();", wearing, StringComparison.Ordinal);
+        Assert.True(wearing.IndexOf("return;", StringComparison.Ordinal) < wearing.IndexOf("shown.Owner = window;", StringComparison.Ordinal));
     }
 
     [Fact]
