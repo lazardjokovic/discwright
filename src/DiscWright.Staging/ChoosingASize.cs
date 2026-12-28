@@ -72,6 +72,47 @@ public static class ChoosingASize
             .ThenBy(each => each!.Discs)
             .FirstOrDefault();
 
+    /// <summary>The most discs nobody is asked about. Ten is a long evening of swapping already.</summary>
+    public const int ManyDiscs = 10;
+
+    /// <summary>
+    /// What to say when a size takes a great many discs, or nothing: it does
+    /// not, or no larger size takes fewer. The smallest larger size that
+    /// brings it down to a few is named, and when none does the one that
+    /// takes the fewest.
+    /// </summary>
+    /// <remarks>
+    /// A game of 60 GB on CDs is 88 discs, and the window said so in the same
+    /// small words it says two in.
+    /// </remarks>
+    public static Refusal? AGreatManyDiscs(DiscProject project, Medium medium, int discs, Func<string, long> sizeOf)
+    {
+        if (discs <= ManyDiscs)
+        {
+            return null;
+        }
+
+        (Medium Size, int Discs)? fewest = null;
+
+        foreach (Medium size in Media.All.Where(each => each.Capacity > medium.Capacity))
+        {
+            if (WhatWouldBeMade.For(project, size, sizeOf) is not Outcome<PlannedBuild>.Ok(PlannedBuild planned)
+                || planned.Discs >= (fewest?.Discs ?? discs))
+            {
+                continue;
+            }
+
+            fewest = (size, planned.Discs);
+
+            if (planned.Discs <= ManyDiscs)
+            {
+                break;
+            }
+        }
+
+        return fewest is { } it ? Refusals.ThatIsAGreatManyDiscs(discs, medium, it.Size, it.Discs) : null;
+    }
+
     public static Medium For(DiscProject project, Func<string, long> sizeOf) =>
         TheSmallestThatHoldsItOnOneDisc(project, sizeOf) ?? Media.All[^1];
 }
