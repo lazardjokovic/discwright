@@ -125,7 +125,7 @@ A game whose folder has moved since stays under the list in red, with **Find it.
 
 ## Installed from its own menu
 
-Put the disc in and press **Install**. The menu asks where the game goes, says how much room it needs, and installs it itself with one bar and the time left, until the button says **Play**. Windows asks once whether the installer may make changes. Add-ons and updates install the same way, and **Uninstall** takes the game off again.
+Put the disc in and press **Install**. The menu asks where the game goes, says how much room it needs, and installs it itself with one bar and the time left, until the button says **Play**. Windows asks once whether the installer may make changes. Add-ons and updates install the same way, and **Uninstall** takes the game off again. On a disc of several games **Install all**, under the last of them, installs every one that is not on the PC yet, one after the other, and a set asks for its discs as they are needed.
 
 ![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
 

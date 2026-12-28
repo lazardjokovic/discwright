@@ -26,7 +26,7 @@ function askWhereAFolderGoes(game, fromFolder) {
     try {
         files = new ActiveXObject("Scripting.FileSystemObject");
     } catch (noFiles) {
-        alert("This machine will not let the menu copy anything.");
+        sayWhatIsWrong("This machine will not let the menu copy anything.");
         return;
     }
 
@@ -34,7 +34,7 @@ function askWhereAFolderGoes(game, fromFolder) {
 
     // Said before anybody is asked where it goes, and nothing is begun.
     if (items.length === 0) {
-        alert(game.name + " cannot be installed from this disc. None of its files are on it.");
+        sayWhatIsWrong(game.name + " cannot be installed from this disc. None of its files are on it.");
         return;
     }
 
@@ -111,7 +111,7 @@ function installTheFolder() {
             makeTheWholePath(files, putting.folder);
         }
     } catch (cannotMake) {
-        alert("That folder could not be made: " + putting.folder);
+        sayWhatIsWrong("That folder could not be made: " + putting.folder);
         return;
     }
 

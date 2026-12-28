@@ -47,7 +47,8 @@ function edWordsAt(x, y) {
 
     for (at = 0; at < rows.length; at++) {
         if (under(rows[at])) {
-            return { what: "a game", says: rows[at].innerText };
+            // Install all, at the end of the list, is no game to name.
+            return rows[at].id === "installAllRow" ? null : { what: "a game", says: rows[at].innerText };
         }
     }
 

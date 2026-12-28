@@ -78,8 +78,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 39 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 37 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 40 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 38 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 18 |
 | `editor.js` | The arranging page. Never on a disc. | 49 |
 
@@ -106,6 +106,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A game on several discs, installed as one thing: one bar, one word | 31 | 20d | | |
 | Uninstalling a game from the menu | 32 | 20e | | |
 | Another shop's installer: finding where the game went, and its own uninstaller | 37 | 20g | | |
+| Every game on a disc installed in one go | 40 | 11, 20h | | |
 | An install paused and carried on | 33 | 20f | | |
 | The panel given room while the menu asks something | 36 | 18b | | |
 | The menu drawn bigger on a big screen, and again when the screen changes under it; as big as it was told to open; made bigger by the keys | 35 | 01, 02, 02b, 03, 04, 06, 09 | | 10, 31 |

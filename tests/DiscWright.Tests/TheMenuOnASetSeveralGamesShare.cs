@@ -486,7 +486,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
 
             // And the two buttons whose words change are the two that are
             // fitted, whenever the screen is.
-            + "var which = []; fitTheWordsOf = function (it) { which.push(it === el('removeTheCopy') ? 'remove the copy' : (it === el('doIt').parentNode ? 'the big button' : 'something else')); };\n"
+            + "var which = []; fitTheWordsOf = function (it) { which.push(it === el('removeTheCopy') ? 'remove the copy' : (it === el('doIt').parentNode ? 'the big button' : (it === el('installAll').parentNode ? 'Install all' : 'something else'))); };\n"
             + "fitTheAddOns(); out.push('fitted: ' + which.join(', '));\n");
 
         Same(
@@ -551,14 +551,14 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] discs = await TheThreeGames();
 
         string[] said = Page(discs, 1,
-            "var which = []; fitTheWordsOf = function (it) { for (var k = 0; k < 3; k++) { if (it === el('gameRow' + k).parentNode) { which.push('game ' + k); return; } } for (var a = 0; a < 3; a++) { if (it === el('addOn' + a).parentNode) { which.push('add-on ' + a); return; } } which.push(it === el('theUpdate').parentNode ? 'the update' : (it === el('removeTheCopy') ? 'remove the copy' : (it === el('doIt').parentNode ? 'the big button' : 'something else'))); };\n"
+            "var which = []; fitTheWordsOf = function (it) { for (var k = 0; k < 3; k++) { if (it === el('gameRow' + k).parentNode) { which.push('game ' + k); return; } } for (var a = 0; a < 3; a++) { if (it === el('addOn' + a).parentNode) { which.push('add-on ' + a); return; } } which.push(it === el('theUpdate').parentNode ? 'the update' : (it === el('removeTheCopy') ? 'remove the copy' : (it === el('doIt').parentNode ? 'the big button' : (it === el('installAll').parentNode ? 'Install all' : 'something else')))); };\n"
             + "showChooser(); out.push('the list: ' + which.join(', '));\n"
             + "which = []; addOnButtons = ['theUpdate', 'addOn0', 'addOn1']; fitTheAddOns(); out.push('a game: ' + which.join(', '));\n"
             + "which = []; addOnButtons = []; fitTheAddOns(); out.push('a game with none: ' + which.join(', '));\n");
 
         Same(
             [
-                "the list: game 0, game 1, game 2",
+                "the list: game 0, game 1, game 2, Install all",
                 "a game: the big button, remove the copy, the update, add-on 0, add-on 1",
                 "a game with none: the big button, remove the copy",
             ],

@@ -193,7 +193,7 @@ function sayTheSet(scan) {
     }
 
     theLineIsTheChecks = false;
-    line.innerText = words;
+    line.innerText = saidOfAllOfThem(words);
     line.style.display = words ? "block" : "none";
 
     // Stop, under the big button, while a disc of the set is copying: see
@@ -306,7 +306,7 @@ function theSetOnlyWaits() {
 // Back drawn dead, where the set goes to work without the whole screen being
 // drawn again: an installer being started, and one running.
 function holdBack() {
-    if (SET) {
+    if (SET || allOfThem.on) {
         document.getElementById("back").className = "btn dead";
     }
 }
@@ -321,6 +321,15 @@ function goBack() {
         }
 
         theSetStops();
+    }
+
+    // Out of a wait for a disc, while all the games are installed: that ends it.
+    if (allOfThem.on) {
+        if (SET) {
+            allOfThemAreDone(true);
+        }
+
+        return;
     }
 
     showChooser();

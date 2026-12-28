@@ -30,7 +30,7 @@ function askWhereAGameGoes(game, run) {
 
     // Said before anybody is asked where it goes, and nothing is begun.
     if (wrong) {
-        alert(wrong);
+        sayWhatIsWrong(wrong);
         return;
     }
 
@@ -126,7 +126,7 @@ function installItQuietly() {
     var wrong = whyItCannotStartQuietly();
 
     if (wrong) {
-        alert(wrong);
+        sayWhatIsWrong(wrong);
         return;
     }
 
