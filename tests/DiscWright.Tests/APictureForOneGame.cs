@@ -391,7 +391,7 @@ public sealed class APictureForOneGame : IDisposable
         el = function (id) { return /^edGame\d+$/.test(id) ? { offsetTop: 40, offsetHeight: 27 } : things[id]; };
         function kept(at) { var p = DISC.design.pictures[at]; return p.shownOn + ' ' + p.game; }
         function is() { return things.edGames.style.display === 'none' ? 'shut' : 'open for ' + arranging.pickingFor + ' on ' + arranging.picking + (/ on$/.test(things.edPicturesGame.a.className) ? ' lit' : ''); }
-        function press(what) { window.event = { srcElement: what }; document.onmousedown(); }
+        function press(what) { window.event = { srcElement: what }; window.event.button = 1; edPressedAnywhere(); }
         arranging.desk = theDeskAt(1, 1920, 1152);
         edMakeTheGames();
         """;

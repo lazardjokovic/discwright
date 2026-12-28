@@ -51,10 +51,12 @@ var ED_FRAME_HIGH = 60;
 //
 // The tools are drawn bigger on a big screen by the rule a menu is, see
 // howBigTheMenuIsDrawn: on 3840 by 2160 at 100% scaling the menu filled the
-// screen between two columns of words too small to read.
-function theDeskAt(size, roomWide, roomHigh) {
+// screen between two columns of words too small to read. In a window made
+// smaller than the screen they stay the size the screen gives them, which is
+// then said: see theRoomThereIs.
+function theDeskAt(size, roomWide, roomHigh, toolsAt) {
     var stageWide = Math.round(STAGE_WIDE * size), stageHigh = Math.round(STAGE_HIGH * size);
-    var tools = howBigTheMenuIsDrawn(roomWide || 0, roomHigh || 0, STAGE_WIDE, STAGE_HIGH);
+    var tools = toolsAt || howBigTheMenuIsDrawn(roomWide || 0, roomHigh || 0, STAGE_WIDE, STAGE_HIGH);
     var column = ED_TOOLS_WIDE * tools, strip = ED_STRIP_HIGH * tools, says = ED_SAYS_HIGH * tools;
     var withOne = ED_AROUND + stageWide + ED_AROUND + column;
     var wide = Math.max(withOne, (roomWide || 0) - ED_FRAME_WIDE);
@@ -80,8 +82,8 @@ function theDeskAt(size, roomWide, roomHigh) {
 }
 
 // Whether the screen has room for the window with the menu at this size.
-function itFitsAt(size, roomWide, roomHigh) {
-    var desk = theDeskAt(size, roomWide, roomHigh);
+function itFitsAt(size, roomWide, roomHigh, toolsAt) {
+    var desk = theDeskAt(size, roomWide, roomHigh, toolsAt);
 
     return desk.wide + ED_FRAME_WIDE <= roomWide && desk.high + ED_FRAME_HIGH <= roomHigh;
 }
@@ -89,26 +91,26 @@ function itFitsAt(size, roomWide, roomHigh) {
 // The sizes whose window the screen has room for, smallest first. On a
 // screen without room for the menu as it is, the one a little smaller when
 // that fits, and otherwise the menu as it is, on however small a screen.
-function theSizesThatFit(roomWide, roomHigh) {
+function theSizesThatFit(roomWide, roomHigh, toolsAt) {
     var fit = [], at;
 
     for (at = 0; at < ED_SIZES.length; at++) {
-        if (itFitsAt(ED_SIZES[at], roomWide, roomHigh)) {
+        if (itFitsAt(ED_SIZES[at], roomWide, roomHigh, toolsAt)) {
             fit.push(ED_SIZES[at]);
         }
     }
 
-    return fit.length ? fit : [itFitsAt(ED_ON_A_SMALL_SCREEN, roomWide, roomHigh) ? ED_ON_A_SMALL_SCREEN : ED_SIZES[0]];
+    return fit.length ? fit : [itFitsAt(ED_ON_A_SMALL_SCREEN, roomWide, roomHigh, toolsAt) ? ED_ON_A_SMALL_SCREEN : ED_SIZES[0]];
 }
 
 // The size the menu is arranged at until somebody chooses another: the
 // biggest that leaves room for both columns, and on a screen with room for
 // one column at any size, the biggest there is room for.
-function theSizeToArrangeAt(roomWide, roomHigh) {
-    var fit = theSizesThatFit(roomWide, roomHigh), at;
+function theSizeToArrangeAt(roomWide, roomHigh, toolsAt) {
+    var fit = theSizesThatFit(roomWide, roomHigh, toolsAt), at;
 
     for (at = fit.length - 1; at >= 0; at--) {
-        if (theDeskAt(fit[at], roomWide, roomHigh).columns === 2) {
+        if (theDeskAt(fit[at], roomWide, roomHigh, toolsAt).columns === 2) {
             return fit[at];
         }
     }

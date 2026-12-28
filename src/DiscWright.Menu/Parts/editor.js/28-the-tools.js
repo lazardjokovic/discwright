@@ -433,7 +433,7 @@ function edSay(box, lines, others) {
         words = "<b>The background</b> &nbsp; " + edBackgroundSaid()
             + (DISC.backgroundWhole ? " &nbsp; &nbsp; Ctrl and the wheel zoom it where the pointer is. Drag where no other part is to move it." : "");
     } else if (!part) {
-        words = "Click a part of the menu to choose it, or hold Ctrl and click several. Drag to move, drag a yellow square to stretch, and the arrow keys move a pixel at a time.";
+        words = "Click a part of the menu to choose it, or hold Ctrl and click several. Drag to move, drag a yellow square to stretch, and the arrow keys move a pixel at a time. Hold the right button and drag to move the whole view.";
     } else if (!at) {
         words = "<b>" + edNameOf(part) + "</b>";
     } else {

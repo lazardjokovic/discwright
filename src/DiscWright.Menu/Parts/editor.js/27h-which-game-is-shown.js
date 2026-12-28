@@ -43,13 +43,14 @@ function edMakeTheGames() {
     list.id = "edGames";
     list.style.display = "none";
     document.body.appendChild(list);
+}
 
-    // A press anywhere else shuts it, and is still the press it was.
-    document.onmousedown = function () {
-        if (!edIsOnTheGames(window.event.srcElement)) {
-            edShutTheGames();
-        }
-    };
+// A press anywhere else shuts it, and is still the press it was. The page has
+// one word for a press, edPressedAnywhere, which asks this first.
+function edShutTheGamesIfElsewhere(on) {
+    if (!edIsOnTheGames(on)) {
+        edShutTheGames();
+    }
 }
 
 function edIsOnTheGames(on) {

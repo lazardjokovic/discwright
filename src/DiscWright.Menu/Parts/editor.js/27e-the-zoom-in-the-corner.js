@@ -13,7 +13,7 @@ function edTheZoom() {
     return "<div class=\"edRow\"><label title=\"How big the menu is drawn while you arrange it. The disc's menu is not changed by it.\">Zoom</label>"
         + edB("&#8211;", "edZoomBy(-1)", false, at <= 0) + "<b>" + aSizeInWords(arranging.size) + "</b>"
         + edB("+", "edZoomBy(1)", false, at >= sizes.length - 1)
-        + edB("Fit", "edResize(arranging.fits)", false, arranging.size === arranging.fits) + "</div>";
+        + edB("Fit", "edFitTheMenu()", false, arranging.size === arranging.fits && !arranging.menuMoved) + "</div>";
 }
 
 // Which of the sizes it is drawn at, counted from the smallest.
@@ -39,22 +39,24 @@ function edZoomBy(steps) {
 function edZoomByAKey(what) {
     if (what !== "back") {
         edZoomBy(what === "bigger" ? 1 : -1);
-    } else if (arranging.size !== arranging.fits) {
-        edResize(arranging.fits);
+    } else if (arranging.size !== arranging.fits || arranging.menuMoved) {
+        edFitTheMenu();
     }
 }
 
-// The sizes this screen has room for, and the one that fits it best, looked
+// The sizes this window has room for, and the one that fits it best, looked
 // up again when the screen changes.
 function edLookWhichSizesFit() {
-    arranging.sizes = theSizesThatFit(screen.availWidth, screen.availHeight);
-    arranging.fits = theSizeToArrangeAt(screen.availWidth, screen.availHeight);
+    var room = edRoomNow();
+
+    arranging.sizes = theSizesThatFit(room.wide, room.high, room.tools);
+    arranging.fits = theSizeToArrangeAt(room.wide, room.high, room.tools);
 }
 
 // There only with a size to choose, and not while a screen is looked at,
 // where nothing is zoomed.
 function edIsTheZoomThere() {
-    return arranging.sizes.length > 1 && !arranging.preview;
+    return (arranging.sizes.length > 1 || !!arranging.menuMoved) && !arranging.preview;
 }
 
 function edDrawTheZoom() {

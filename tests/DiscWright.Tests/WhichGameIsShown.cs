@@ -58,7 +58,7 @@ public sealed class WhichGameIsShown : IDisposable
         el = function (id) { var n = /^edGame(\d+)$/.exec(id); return n ? { offsetTop: 40 + 27 * Number(n[1]), offsetHeight: 27 } : things[id]; };
         function games(many) { var at; DISC.games = []; for (at = 0; at < many; at++) { DISC.games.push({ name: 'Game ' + at }); } }
         function is() { return things.edGames.style.display === 'none' ? 'shut' : 'open on ' + arranging.picking; }
-        function press(what) { window.event = { srcElement: what }; document.onmousedown(); }
+        function press(what) { window.event = { srcElement: what }; window.event.button = 1; edPressedAnywhere(); }
         arranging.desk = theDeskAt(1, 1920, 1152);
         edMakeTheGames();
         """;

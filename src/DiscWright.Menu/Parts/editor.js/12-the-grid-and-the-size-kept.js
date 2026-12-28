@@ -117,7 +117,7 @@ function edResize(size) {
 // they were, is points as they always were and the message while chosen.
 function theDeskKeptIn(text, sizes) {
     var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
-    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null } };
+    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null }, menuMoved: null, windowMade: null };
 
     for (at = 2; at < said.length; at++) {
         if (said[at] === "squares") {
@@ -129,6 +129,8 @@ function theDeskKeptIn(text, sizes) {
         } else {
             kept.columnsAt.parts = thePlaceIn(said[at], "parts") || kept.columnsAt.parts;
             kept.columnsAt.tools = thePlaceIn(said[at], "tools") || kept.columnsAt.tools;
+            kept.menuMoved = theMenuMovedIn(said[at]) || kept.menuMoved;
+            kept.windowMade = theWindowMadeIn(said[at]) || kept.windowMade;
         }
     }
 
@@ -147,9 +149,9 @@ function theDeskKeptIn(text, sizes) {
 
 // What the file says, as written by edKeepTheDesk: the grid's look only
 // when it is not as it comes, so a file a page before it wrote reads alike.
-function theDeskAsWritten(size, grid, as, faint, message, columnsAt) {
+function theDeskAsWritten(size, grid, as, faint, message, columnsAt, menuMoved, windowMade) {
     return String(size) + " " + String(grid > 0 ? grid : 0) + (as === "squares" ? " squares" : "") + (faint === true ? " faint" : "")
-        + (message === true ? " message" : "") + (columnsAt ? aPlaceInWords("parts", columnsAt.parts) + aPlaceInWords("tools", columnsAt.tools) : "");
+        + (message === true ? " message" : "") + (columnsAt ? aPlaceInWords("parts", columnsAt.parts) + aPlaceInWords("tools", columnsAt.tools) : "") + theMenuMovedInWords(menuMoved) + theWindowMadeInWords(windowMade);
 }
 
 // Where it is kept: DiscWright's own folder for this person.
@@ -197,7 +199,7 @@ function edKeepTheDesk() {
         }
 
         file = files.CreateTextFile(where, true);
-        file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt));
+        file.Write(theDeskAsWritten(arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));
         file.Close();
     } catch (cannotWrite) {
     }
