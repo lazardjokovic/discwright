@@ -36,6 +36,8 @@ Nothing to install first, and nothing you choose is sent anywhere.
 
 **This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, and two sizes of disc in one set.
 
+Windows warns about the setup and the portable exe the first time, because they are not signed yet: press **More info**, then **Run anyway**. [Why, and what to do if it will not start at all](#what-windows-is-going-to-say).
+
 Windows 10 or 11, 64-bit. Everything the app needs is inside it; there is nothing else to install.
 
 The Store copy and the setup are separate installs. Both can be on one PC, each with its own Start menu entry, so pick one.
@@ -45,16 +47,6 @@ The Store copy and the setup are separate installs. Both can be on one PC, each 
 **Already using the PowerShell DiscWright?** The 2.0 setup upgrades it in place, in the same Start menu entry and the same folder. Discs made with it work exactly as they did.
 
 **Looking for the PowerShell version?** It is still maintained, on the [`powershell` branch](../../tree/powershell), and its releases are the [`v0.11.x` tags](../../releases). It installs beside this one and neither touches the other.
-
-### What Windows is going to say
-
-Nothing, about the Store copy. The setup and the portable exe are not signed yet, so Windows treats them like any new program from the internet.
-
-**"Windows protected your PC."** That is SmartScreen, on the first run of a program from the internet that is not code signed. DiscWright is not signed yet. **More info, then Run anyway.**
-
-![Windows' SmartScreen warning in two steps: first press the More info link, then press Run anyway](docs/smartscreen-steps.png)
-
-**On some new Windows 11 machines it will not start at all.** Smart App Control, on by default after a clean install of Windows 11 22H2 or later, refuses unsigned programs outright: "An Application Control policy has blocked this file". The Store copy runs there, because Microsoft signs it. For the setup and the portable exe, signing is what fixes that properly, and it is planned. Until then the setting lives under **Windows Security, App and browser control, Smart App Control**, and [Microsoft's page](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview) explains what turning it off means.
 
 ## Why
 
@@ -209,6 +201,16 @@ E:\
 A disc of a set adds `Disc set.txt`, which lists every file of the whole set with its disc number, size and SHA-256.
 
 **`Start Here.hta` is there because AutoPlay often is not.** Windows has switched it off on a great many machines, and there a disc looks like a folder of installers with no way in. It can be left off under **More options**.
+
+## What Windows is going to say
+
+Nothing, about the Store copy. The setup and the portable exe are not signed yet, so Windows treats them like any new program from the internet.
+
+**"Windows protected your PC."** That is SmartScreen, on the first run of a program from the internet that is not code signed. DiscWright is not signed yet. **More info, then Run anyway.**
+
+![Windows' SmartScreen warning in two steps: first press the More info link, then press Run anyway](docs/smartscreen-steps.png)
+
+**On some new Windows 11 machines it will not start at all.** Smart App Control, on by default after a clean install of Windows 11 22H2 or later, refuses unsigned programs outright: "An Application Control policy has blocked this file". The Store copy runs there, because Microsoft signs it. For the setup and the portable exe, signing is what fixes that properly, and it is planned. Until then the setting lives under **Windows Security, App and browser control, Smart App Control**, and [Microsoft's page](https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/overview) explains what turning it off means.
 
 ## Known limitations
 
