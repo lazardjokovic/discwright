@@ -20,7 +20,8 @@ function edAsItComes(id) {
     // A picture is all there until it is made see-through, and has no other
     // number that is stepped.
     return key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
-        : id.indexOf("picture") === 0 ? 100
+        : id.indexOf("picture") === 0 || id === "smallButtons.opacity" ? edHowSolidItComes(id)
+        : key === "fadeOver" ? A_PANEL_FADES_OVER
         : key === "scanlines" ? 0
         : edWhatHolds({ pictures: [] }, id, false)[key];
 }

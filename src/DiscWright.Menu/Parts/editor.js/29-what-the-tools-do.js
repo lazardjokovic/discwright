@@ -51,12 +51,13 @@ function edTypedANumber(design, ids, value) {
     }
 }
 
-// The words and the ring may be emptied, which is as the look has them, and
+// The words, the ring and the small buttons' own may be emptied, which is as
+// they come, and
 // anything else that is no colour is left as it was.
 function edTypedAColour(design, ids, value) {
     var colour = aColourOrNothing(value), key = edKeyOf(ids);
 
-    if (colour || ((key === "words" || key === "lit") && ids.indexOf(" ") < 0)) {
+    if (colour || ((key === "words" || key === "lit" || ids.indexOf("smallButtons.") === 0) && ids.indexOf(" ") < 0)) {
         edSetEach(design, ids, colour);
     }
 }
@@ -186,11 +187,21 @@ function edStep(ids, by) {
         // A small button nobody sized starts from the size it comes in, and a
         // picture nobody made see-through from all of it.
         if (key === "size" && !its) { its = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true); }
-        if (key === "opacity" && its === undefined) { its = 100; }
+        if (key === "opacity" && its === undefined) { its = edHowSolidItComes(first); }
         if (key === "scanlines" && !its) { its = 0; }
 
         edSetEach(design, ids, Number(its) + by);
         DISC.design = theDesignOf(DISC, true);
+    });
+}
+
+// The panel made to fade to a side, or to none.
+function edFadeThePanelTo(side) {
+    edDo(function (design) {
+        var panel = edPanelOf(design);
+
+        panel.fadeTo = side;
+        design.panel = howThePanelFades({ left: panel.left, top: panel.top, width: panel.width, height: panel.height, colour: panel.colour, opacity: panel.opacity }, panel);
     });
 }
 

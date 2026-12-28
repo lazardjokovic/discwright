@@ -475,12 +475,19 @@ public static class MenuWriter
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(
+            [
                 ("left", JScript.Number(panel.Left)),
                 ("top", JScript.Number(panel.Top)),
                 ("width", JScript.Number(panel.Width)),
                 ("height", JScript.Number(panel.Height)),
                 ("colour", JScript.Literal(panel.Colour)),
-                ("opacity", JScript.Number(panel.Opacity)))));
+                ("opacity", JScript.Number(panel.Opacity)),
+
+                // Only of a panel that fades, so any other is written as it was.
+                .. panel.FadeTo is string side
+                    ? [("fadeTo", JScript.Literal(side)), ("fadeOver", JScript.Number(panel.FadeOver))]
+                    : Array.Empty<(string, string)>(),
+            ])));
         }
 
         if (design.HeadingAlign != DesignAlign.Left)
@@ -538,6 +545,17 @@ public static class MenuWriter
             }
 
             parts.Add(("buttons", JScript.Fields([.. fields])));
+        }
+
+        if (design.SmallButtons is DesignSmallButtons small)
+        {
+            parts.Add(("smallButtons", JScript.Fields(
+            [
+                .. new[] { ("colour", small.Colour), ("edge", small.Edge), ("words", small.Words) }
+                    .Where(each => each.Item2 is not null)
+                    .Select(each => (each.Item1, JScript.Literal(each.Item2!))),
+                .. small.Opacity is int share ? [("opacity", JScript.Number(share))] : Array.Empty<(string, string)>(),
+            ])));
         }
 
         if (design.Corner is DesignCorner corner)

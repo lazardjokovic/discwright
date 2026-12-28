@@ -20,6 +20,9 @@
 # button, and the styles the buttons and the small buttons wear.
 05-colours-the-panel-and-what-the-buttons-wear.js
 
+# Rules: a panel that fades out to one side, and the picture that draws it.
+05b-a-panel-that-fades.js
+
 # Rules: the buttons under the list, Exit, the message and the list given boxes of
 # their own, and the styles of whatever sits apart.
 06-what-sits-apart-from-the-panel.js
@@ -39,6 +42,9 @@
 # Rules: letters too dark for the menu's own panel, and put back to light by
 # Start again. Said only by the page that arranges.
 07b-letters-put-back-to-light.js
+
+# Rules: colours for the small buttons alone, over those they take from the list's.
+07c-the-small-buttons-own-colours.js
 
 # The list's bar as a part of the menu's own: where it stands, its colours, its
 # slider, and a press or a drag on it.

@@ -193,7 +193,8 @@ public sealed partial class TheToolsInGroups : IDisposable
 
         Assert.Contains("edPartRow(\"panel\", \"The menu's panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"buttons\", \"The buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
-        Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        // Given colours of their own they have been touched, wherever they stand.
+        Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner || design.smallButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"windowButtons\", \"Close and minimise\", design.windowButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
     }
 

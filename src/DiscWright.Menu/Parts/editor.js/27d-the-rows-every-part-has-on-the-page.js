@@ -10,6 +10,7 @@ function edWhatHolds(design, id, make) {
     if (name === "panel") { return make ? edPanelOf(design) : design.panel || { colour: "#060E11", opacity: 58 }; }
     if (name === "bar") { return make ? edBarOf(design) : design.bar || theColoursABarComesIn(design); }
     if (name === "progress") { return make ? edInstallBarOf(design) : design.progress || theInstallBarOf({}); }
+    if (name === "smallButtons") { return make ? edSmallButtonsOf(design) : design.smallButtons || {}; }
     if (name === "background") { return design; }
     if (name === "icon") { return edIconOf(design, edIconNamed(arranging.part).name); }
     if (name.indexOf("picture") === 0) { return design.pictures[Number(name.substring(7))]; }
@@ -21,6 +22,12 @@ function edKeyOf(id) {
     return id.substring(id.lastIndexOf(".") + 1);
 }
 
+// How solid something is that says nothing of it: a picture is all there, and
+// a small button's box as much as the look draws.
+function edHowSolidItComes(id) {
+    return id.indexOf("smallButtons.") === 0 ? howMuchOfASmallButtonIsDrawn() : 100;
+}
+
 // What a setting is now, for every part it stands for, or nothing when they
 // differ. A picture nobody made see-through has no number of its own.
 function edValueOfEach(ids) {
@@ -28,7 +35,7 @@ function edValueOfEach(ids) {
 
     for (at = 0; at < each.length; at++) {
         its = edWhatHolds(design, each[at], false)[edKeyOf(each[at])];
-        its = its === undefined && edKeyOf(each[at]) === "opacity" ? 100 : its;
+        its = its === undefined && edKeyOf(each[at]) === "opacity" ? edHowSolidItComes(each[at]) : its;
 
         if (at === 0) {
             first = its;

@@ -185,6 +185,16 @@ function edButtonsOf(design) {
     return design.buttons;
 }
 
+// The small buttons' own colours, to be given one. Nothing is said of them
+// until then, so choosing an edge leaves the box as it was.
+function edSmallButtonsOf(design) {
+    if (!design.smallButtons) {
+        design.smallButtons = {};
+    }
+
+    return design.smallButtons;
+}
+
 function edPanelOf(design) {
     var box;
 

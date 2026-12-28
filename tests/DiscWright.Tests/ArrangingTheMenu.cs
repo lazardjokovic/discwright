@@ -490,7 +490,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string menu = File.ReadAllText(TheMenusFiles.AsBuilt("menu.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)\n", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheSmallButtonsWear(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)\n", script, StringComparison.Ordinal);
         Assert.Contains("    placeTheWindowsButtons();\n    theBarIsThere();", script, StringComparison.Ordinal);
         Assert.Contains("design.bar = theBarOf(given.bar);", script, StringComparison.Ordinal);
 
@@ -1726,8 +1726,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("exit", "", "place wide")]
     [InlineData("line", "", "place wide Bar Behind progress")]
     [InlineData("bar", "", "place wide high Slider Behind bar")]
-    [InlineData("corner", "", "place")]
-    [InlineData("windowButtons", "", "place")]
+    [InlineData("corner", "", "place Fill Edge Sign solid")]
+    [InlineData("windowButtons", "", "place Fill Edge Sign solid")]
     [InlineData("icon.check", "", "place [Usual Lit]")]
     [InlineData("icon.sound", "", "place [Usual Lit Off]")]
     [InlineData("picture0", "", "place wide high solid [Itself]")]
@@ -1849,7 +1849,7 @@ public sealed class ArrangingTheMenu : IDisposable
             exit: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
             line: Place, Size, Colour, , -, How solid grey, Words grey, Ends, Picture grey
             bar: Place grey, Size grey, Colour, , -, How solid grey, Words grey, Ends, Picture grey
-            corner: Place, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            corner: Place, Size grey, Colour, , -, How solid, Words grey, Ends grey, Picture grey
             icon.sound: Place, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture
             picture0: Place, Size, Colour grey,  grey, - grey, How solid, Words grey, Ends grey, Picture
             """.Replace("\r\n", "\n", StringComparison.Ordinal),

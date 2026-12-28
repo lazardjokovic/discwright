@@ -64,7 +64,8 @@ function written(value, indent) {
 }
 
 // Which way of writing a design needs: 1 when everything in it was known to
-// 2.1.0, 2 when something came with 2.2.0, 3 with 2.3.0, and 4 when something came after. A reader takes what it knows and
+// 2.1.0, 2 when something came with 2.2.0, 3 with 2.3.0, 4 with 2.4.0, and 5
+// when something came after. A reader takes what it knows and
 // leaves the rest, so 2.1.0 opened a template made here without a word and
 // drew it without its moved bar, with its turned picture upright. It refuses
 // a format above its own by name, so the file only has to say 2, and says it
@@ -76,10 +77,11 @@ function written(value, indent) {
 // after 2.2.0, which reads 2: the games' screens placed on their own, a
 // window's corners cut round, the screens faded, the buttons' letters, ring and push, and a picture on top or kept
 // to a screen. After 2.3.0, which reads 3: the lines
-// across the pictures, and a picture for one game. Not the install bar's look: an older menu has no bar to wear it.
+// across the pictures, and a picture for one game. After 2.4.0, which reads
+// 4: colours for the small buttons, and a panel that fades to one side. Not the install bar's look: an older menu has no bar to wear it.
 // Nor the groups: nothing is drawn by them. Nor how big the menu opens, which
 // an older one takes from the screen.
-var THE_NEWEST_FORMAT = 4;
+var THE_NEWEST_FORMAT = 5;
 
 // Whether a design holds something 2.2.0 would drop without a word.
 function aDesignHoldsWhatCameAfter220(says) {
@@ -111,10 +113,15 @@ function aPictureIsForOneGame(pictures) {
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
+    // Colours for the small buttons, and a panel that fades to one side.
+    if (says && (theSmallButtonsOwn(says.smallButtons) || thePanelFades(says) || thePanelFades(says.onAGame))) {
+        return THE_NEWEST_FORMAT;
+    }
+
     // The lines across the pictures, which 2.3.0 would leave out, and a
     // picture for one game, which it would draw on every screen.
     if (says && (says.scanlines > 0 || aPictureIsForOneGame(pictures))) {
-        return THE_NEWEST_FORMAT;
+        return 4;
     }
 
     if (says && aDesignHoldsWhatCameAfter220(says)) {
@@ -159,6 +166,7 @@ function theDesignWritten(design) {
     if (typeof tidy.menuHeading === "string") { kept.menuHeading = tidy.menuHeading; }
     if (typeof tidy.menuInk === "string") { kept.menuInk = tidy.menuInk; }
     if (tidy.menuFrame) { kept.menuFrame = tidy.menuFrame; }
+    if (theSmallButtonsOwn(tidy.smallButtons)) { kept.smallButtons = theSmallButtonsOwn(tidy.smallButtons); }
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
     if (tidy.pictures && tidy.pictures.length > 0) { kept.pictures = tidy.pictures; }

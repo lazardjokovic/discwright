@@ -80,7 +80,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 |---|---|---|
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 44 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 40 |
-| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 18 |
+| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 20 |
 | `editor.js` | The arranging page. Never on a disc. | 56 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
@@ -117,6 +117,8 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
 | What the disc says, readable over any picture | | 22 | 09b | |
 | Start again puts letters too dark for the menu's own panel back to light | | | 07b | 10, 29 |
+| A panel that fades out to one side | | | 04, 05b, 09b, 11 | 05, 08d, 21, 28, 29 |
+| The small buttons in colours of their own | | | 04, 07c, 11 | 05, 06c, 07, 24, 27d, 28 |
 | The install bar as a part of a design: its colours, thickness and ends | | | 08b | 17b |
 | The keyboard and the pointer over a button | 12 | 09 | | |
 | Sounds, music, and a background that moves | 13 | 07, 08, 21 | | |
