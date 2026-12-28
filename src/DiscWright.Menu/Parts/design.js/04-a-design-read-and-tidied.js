@@ -44,6 +44,12 @@ function theDesignOf(disc, anywhere) {
         design.menuInk = aColourOrNothing(given.menuInk);
     }
 
+    // Whether the menu's window has a frame, the window's as well, and only
+    // from the page that arranges: see edTheFrameFollows.
+    if (given.menuFrame === "none" || given.menuFrame === "window") {
+        design.menuFrame = given.menuFrame;
+    }
+
     // How the background is framed, only where it was said: see
     // theBackgroundKeptOf.
     if (given.backgroundKept) {

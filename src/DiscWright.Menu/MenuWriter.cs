@@ -82,6 +82,13 @@ public static class MenuWriter
     public const string ThePageThatArranges = "arrange.hta";
 
     /// <summary>
+    /// The menu with its window's frame the other way, beside the page that
+    /// arranges: the frame can be changed there, and the tag that takes it
+    /// off is read before any script runs, so Try it opens this one.
+    /// </summary>
+    public const string TheMenuFramedTheOtherWay = "menu-other-frame.hta";
+
+    /// <summary>
     /// The launcher that sits at the top of the disc, for when AutoRun is off.
     /// </summary>
     /// <remarks>

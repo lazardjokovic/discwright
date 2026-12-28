@@ -135,6 +135,13 @@ public sealed class WriteTheMenuStep(
 
             context.Writer.WriteText(context.On(Folder + @"\editor.js"), MenuWriter.TheScriptThatArranges());
 
+            // And the menu with its frame the other way, for Try it once
+            // that was changed on the page.
+            MenuLook look = facts.Look ?? MenuLook.Plain;
+            context.Writer.WriteText(
+                context.On(Folder + @"\" + MenuWriter.TheMenuFramedTheOtherWay),
+                MenuWriter.MenuPage(facts with { Design = facts.Design ?? new MenuDesign(), Look = look with { NoFrame = !look.NoFrame } }));
+
             // And what shapes the window whether or not the design asks yet:
             // somebody may ask in a moment, and press Try it.
             context.Writer.WriteBytes(context.On(Folder + @"\shape.exe"), MenuWriter.WhatShapesTheWindow());

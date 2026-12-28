@@ -15,6 +15,7 @@ function edChanged(before) {
         }
     }
 
+    edTheFrameFollows();
     wearTheDesign();
 
     // A button another width than the names on a game's screen were cut

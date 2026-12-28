@@ -296,12 +296,13 @@ public sealed class ThePreview : INotifyPropertyChanged
     /// </remarks>
     public string WhatAPageWouldBeWrittenFrom() => DiscWright.Core.WhatAPageIsWrittenFrom.Of(_asAProject(), _medium().AsAPlan);
 
-    /// <summary>The same, with the letters in the colour given and not the one on the window.</summary>
+    /// <summary>The same, with the letters in the colour given and the frame as given, and not as on the window.</summary>
     /// <param name="ink">The colour to count, or nothing for the letters' own.</param>
-    public string WhatAPageWouldBeWrittenFrom(string? ink)
+    /// <param name="noFrame">Whether to count the menu's window as having no frame.</param>
+    public string WhatAPageWouldBeWrittenFrom(string? ink, bool noFrame)
     {
         DiscProject project = _asAProject();
-        MenuLook look = (project.Options.Look ?? MenuLook.Plain) with { Ink = ink };
+        MenuLook look = (project.Options.Look ?? MenuLook.Plain) with { Ink = ink, NoFrame = noFrame };
 
         return DiscWright.Core.WhatAPageIsWrittenFrom.Of(
             project with { Options = project.Options with { Look = look.OrNothingWhenPlain() } },

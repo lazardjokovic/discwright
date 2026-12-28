@@ -34,7 +34,7 @@ Nothing to install first, and nothing you choose is sent anywhere.
 - **`DiscWright-2.4.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
 - **`DiscWright-2.4.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
-**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, two sizes of disc in one set, and **Get help** beside the log.
+**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, the window's frame taken off where the menu is arranged, **Install all**, installers of other shops run by the menu itself, a choice of program for a download that holds several, two sizes of disc in one set, and **Get help** beside the log.
 
 Windows warns about the setup and the portable exe the first time, because they are not signed yet: press **More info**, then **Run anyway**. [Why, and what to do if it will not start at all](#what-windows-is-going-to-say).
 
@@ -92,7 +92,7 @@ The menu opens exactly as the disc will show it, before anything is built.
 
 ### 4. Arrange it, if you like
 
-**Arrange the menu...** opens the menu in a page that fills the screen, where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. One press puts the whole arrangement on the menu's other side, for a picture with its logo where the list was. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
+**Arrange the menu...** opens the menu in a page that fills the screen, where its parts are moved with the mouse: the panel, the heading, the list, the buttons, Exit and the small buttons. A part being moved lines up with the others, and there is a grid it can land on. One press puts the whole arrangement on the menu's other side, for a picture with its logo where the list was, and another takes the window's frame off. Give the menu a border it takes its shape from, pictures for its buttons, and pictures of your own anywhere on it. Ctrl and the wheel zoom the background, or make the heading bigger or smaller, and a double click on a button or the heading renames it where it is.
 
 ![The Witcher's list of buttons is dragged from in front of Geralt to the free side of the picture](docs/moving-the-list.webp)
 
