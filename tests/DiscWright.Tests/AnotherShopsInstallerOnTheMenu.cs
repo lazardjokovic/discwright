@@ -87,6 +87,36 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
         Assert.Equal(which, Ask($"(function (it) {{ return it ? it.id : 'none'; }}(whichOfTheListIsTheGame('Lantern Road', {Before}, {now})))"));
     }
 
+    // An .msi for one person keeps its pictures in that person's folder and not
+    // in Windows' own, and looks as much like a program there.
+    [Theory]
+    [InlineData(@"C:\\Windows\\Installer\\{8DE6D5AE-9225-4897-99C9-5DAB4784EA2B}\\Icon.exe", "nothing")]
+    [InlineData(@"C:\\Users\\dw\\AppData\\Roaming\\Microsoft\\Installer\\{8DE6D5AE-9225-4897-99C9-5DAB4784EA2B}\\Icon.exe", "nothing")]
+    [InlineData(@"C:\\Games\\Microsoft\\Installer\\road.exe", @"C:\Games\Microsoft\Installer\road.exe")]
+    public void A_picture_of_an_icon_is_never_the_game(string target, string exe)
+    {
+        Assert.Equal(
+            exe,
+            Ask("(function (it) { return it ? it.exe : 'nothing'; }(whereAnotherShopsGameWent('Lantern Road', { before: {}, listed: [], theRest: function (e) { return e; }, shortcuts: [{ id: 'new', name: 'Lantern Road', target: '"
+                + target + "' }], hadShortcuts: {}, windows: 'C:\\\\Windows' }, function () { return true; }, function () { return []; })))"));
+    }
+
+    // Tried with a real one on the test machine, 28 December 2026: with one
+    // piece in the part, Windows leaves the piece out of the shortcut.
+    [Theory]
+    [InlineData("'{PIECE}'", "C:/Game/road.exe of {PIECE}")]
+    [InlineData("''", "C:/Game/road.exe of {ONLY}")]
+    [InlineData("undefined", "C:/Game/road.exe of {ONLY}")]
+    public void What_an_msis_shortcut_starts_is_asked_of_windows(string piece, string starts)
+    {
+        Assert.Equal(
+            starts,
+            Ask("(function () { ActiveXObject = function () { function row(a) { return { StringData: function (n) { return a[n - 1]; } }; } return { ShortcutTarget: function () { return row(['{P}', 'All', " + piece + "]); },"
+                + " ProductInfo: function (p, what) { return p + what; }, ComponentPath: function (p, c) { return p === '{P}' ? 'C:/Game/road.exe of ' + c : 'WRONG PRODUCT'; },"
+                + " OpenDatabase: function (path, how) { if (path !== '{P}LocalPackage' || how !== 0) { throw new Error('not the package, to be read'); } return { OpenView: function (sql) { return { Execute: function () {}, Fetch: function () { return / = 'All'$/.test(sql) ? row(['{ONLY}']) : null; } }; } }; } }; };"
+                + " return whatAnMsisShortcutStarts('x.lnk'); }())"));
+    }
+
     [Theory]
     [InlineData(@"{ folder: 'C:\\Games\\Road\\' }", @"C:\Games\Road")]
     [InlineData(@"{ folder: '""C:\\Games\\Road""' }", @"C:\Games\Road")]
@@ -96,6 +126,7 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     [InlineData(@"{ folder: null, uninstaller: 'MsiExec.exe /I{1}', icon: 'C:\\Games\\Road\\road.exe,0' }", @"C:\Games\Road")]
     // Never one of Windows' own, and never a drive.
     [InlineData(@"{ folder: null, uninstaller: 'MsiExec.exe /I{1}', icon: 'C:\\Windows\\Installer\\{1}\\icon.exe' }", "")]
+    [InlineData(@"{ folder: null, uninstaller: 'MsiExec.exe /I{1}', icon: 'C:\\Users\\dw\\AppData\\Roaming\\Microsoft\\Installer\\{8DE6D5AE-9225-4897-99C9-5DAB4784EA2B}\\icon.exe' }", "")]
     [InlineData(@"{ folder: 'D:\\' }", "")]
     [InlineData("{ }", "")]
     public void The_folder_is_the_one_said_or_the_uninstallers_or_the_icons(string entry, string folder)
@@ -153,6 +184,9 @@ public sealed class AnotherShopsInstallerOnTheMenu : IDisposable
     // And one that was there before says nothing.
     [InlineData("null", @"[{ id: 'was', name: 'Lantern Road', target: 'C:\\G\\Road\\road.exe' }]", "[]", "nothing")]
     [InlineData("null", @"[{ id: 'a', name: 'One', target: 'C:\\G\\One\\1.exe' }, { id: 'b', name: 'Two', target: 'C:\\G\\Two\\2.exe' }]", "[]", "nothing")]
+    // What an .msi keeps in Windows' own folder is an icon, not the game.
+    [InlineData("null", @"[{ id: 's', name: 'Lantern Road', target: 'C:\\Windows\\Installer\\{A-1}\\Road.exe' }]", "[]", "nothing")]
+    [InlineData("null", @"[{ id: 'i', name: 'Lantern Road', target: 'C:\\Windows\\Installer\\{A-1}\\Road.exe' }, { id: 's', name: 'Play', target: 'C:\\G\\Road\\road.exe' }]", "[]", @"C:\G\Road|C:\G\Road\road.exe||")]
     public void Play_starts_what_the_shops_own_shortcut_starts_or_the_next_best(string entry, string shortcuts, string inTheFolder, string went)
     {
         Assert.Equal(

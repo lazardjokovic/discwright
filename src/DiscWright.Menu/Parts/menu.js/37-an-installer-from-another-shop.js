@@ -104,6 +104,14 @@ function isInsideAFolder(path, folder) {
     return around.length > 3 && String(path || "").toLowerCase().indexOf(around + BACKSLASH) === 0;
 }
 
+// Whether this is where Windows Installer keeps what is its own: its folder,
+// or for a game installed for one person that person's. What an .msi leaves
+// there is a picture of the game's icon, which looks like a program and starts
+// nothing. Seen on the test machine, 28 December 2026: Play named it.
+function isWindowsOwnPlace(path, windows) {
+    return isInsideAFolder(path, windows) || /\\Microsoft\\Installer\\\{[0-9a-f-]+\}(\\|$)/i.test(String(path || ""));
+}
+
 // A name in Windows' list without the version many installers end it with:
 // "Lantern Road version 1.2" and "Lantern Road 1.2.3 (64-bit)" are Lantern
 // Road. A number alone is left where it is, because it may be the sequel's.
@@ -161,7 +169,7 @@ function theFolderItIsIn(entry, windows) {
     var at;
 
     for (at = 0; at < says.length; at++) {
-        if (/^[a-z]:\\[^\\]/i.test(says[at]) && !isInsideAFolder(says[at] + BACKSLASH, windows)) {
+        if (/^[a-z]:\\[^\\]/i.test(says[at]) && !isWindowsOwnPlace(says[at] + BACKSLASH, windows)) {
             return says[at];
         }
     }
@@ -222,6 +230,10 @@ function whereAnotherShopsGameWent(match, what, exists, programsIn) {
     var around = [], at, start, icon, all, could = [];
 
     for (at = 0; at < what.shortcuts.length; at++) {
+        if (isWindowsOwnPlace(what.shortcuts[at].target, what.windows)) {
+            continue;
+        }
+
         // In the game's folder, whenever it was made; and with no folder to
         // go by, only one that was not there before.
         if (folder ? isInsideAFolder(what.shortcuts[at].target, folder) : !what.hadShortcuts[what.shortcuts[at].id]) {
@@ -418,6 +430,35 @@ function theShortcutsThereAre() {
     return found;
 }
 
+// The program behind a shortcut an .msi made the way most of them do, or
+// nothing for any other shortcut. Such a one names the product and a part of
+// it, and Windows works out the file when it is opened. Asked where it goes
+// it answers with the icon it keeps in its own folder.
+function whatAnMsisShortcutStarts(path) {
+    var windows, says;
+
+    try {
+        windows = new ActiveXObject("WindowsInstaller.Installer");
+        says = windows.ShortcutTarget(path);
+
+        return says ? String(windows.ComponentPath(says.StringData(1), says.StringData(3) || theOnlyPieceOf(windows, says.StringData(1), says.StringData(2))) || "") : "";
+    } catch (notOne) {
+        return "";
+    }
+}
+
+// The piece of the game a shortcut means when it says only which part of the
+// product: with one piece in the part, Windows leaves out which. The package
+// Windows keeps of everything it installed says it.
+function theOnlyPieceOf(windows, product, part) {
+    var asked = windows.OpenDatabase(windows.ProductInfo(product, "LocalPackage"), 0).OpenView(
+        "SELECT `Component`.`ComponentId` FROM `FeatureComponents`, `Component` WHERE `FeatureComponents`.`Component_` = `Component`.`Component` AND `FeatureComponents`.`Feature_` = '" + part + "'");
+
+    asked.Execute();
+
+    return String(asked.Fetch().StringData(1));
+}
+
 function whatAShortcutStarts(path) {
     try {
         var shortcut = new ActiveXObject("WScript.Shell").CreateShortcut(path);
@@ -425,7 +466,7 @@ function whatAShortcutStarts(path) {
         return {
             id: path,
             name: path.split(BACKSLASH).pop().replace(/[.]lnk$/i, ""),
-            target: String(shortcut.TargetPath),
+            target: whatAnMsisShortcutStarts(path) || String(shortcut.TargetPath),
             args: String(shortcut.Arguments),
             from: String(shortcut.WorkingDirectory)
         };

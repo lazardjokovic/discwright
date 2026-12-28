@@ -90,7 +90,8 @@ function showWhereAllOfThemGo() {
         if (isAFolderOfFiles(game)) {
             goesIn(whereFolderGamesGo(quietly.picked, whereTheLastFolderGameWent(), aGameCanGoOnTheDriveOf, thePersonsOwnFolder()),
                 SET ? setBytesNeeded(theShare(allOfThem.order[at]).rows, theShare(allOfThem.order[at]).joins) : 0);
-        } else if (SET ? aSetsGameInstallsQuietly(game, false) : installsQuietly(game)) {
+        // One that is whole on a disc of a set goes in as from any disc.
+        } else if (SET && theShare(allOfThem.order[at]).discs.length > 1 ? aSetsGameInstallsQuietly(game, false) : installsQuietly(game)) {
             asks = true;
             goesIn(whereGamesGo(quietly.picked, theFoldersGogKeeps(), aGameCanGoOnTheDriveOf), Number(game.needs) || 0);
         } else {
@@ -108,9 +109,18 @@ function allGo() {
         return;
     }
 
+    var at;
+
     allOfThem.asking = false;
     putAwayWhatWasAsked();
     document.getElementById("stillWanted").style.display = "block";
+
+    // A game begun earlier and paused was answered then, and went on to the
+    // folder of that day whatever this page had just said. Asked again, and
+    // what is copied already stays where it is.
+    for (at = 0; SET && at < allOfThem.order.length; at++) {
+        theShare(allOfThem.order[at]).asked = false;
+    }
 
     allOfThem.on = true;
     allOfThem.at = 0;

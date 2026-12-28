@@ -334,6 +334,51 @@ public sealed class EveryGameInstalledInOneGo : IDisposable
             went);
     }
 
+    [Fact]
+    public void One_that_goes_in_quietly_is_not_taken_for_the_one_cancelled_before_it()
+    {
+        // The menu goes on looking for a game whose installer closed, for ten
+        // minutes. The next game was the only new thing on the machine, and
+        // was written down as being the one that was cancelled.
+        string[] went = OnThePage(
+            ADisc(Three, One),
+            "works.three = 'fails'; var listed = [], wrote = []; whatWindowsLists = function () { return listed; }; theShortcutsThereAre = function () { return []; };\n"
+            + "lookForWhereItWent = function (match) { return listed.length ? { name: listed[0].name } : null; };\n"
+            + "writeAnotherShopsGameDown = function (match, went) { wrote.push(match + ' is ' + went.name); return true; };\n"
+            + "installAll(); whereGo(); ticks(200); listed = [{ id: 'new', name: 'One' }]; for (var n = 0; n < 5; n++) { tick(); }\n"
+            + "out.push(jobs.join() + ' ' + windows.join() + ' [' + wrote.join() + ']');\n");
+
+        Assert.Equal(["one Three Setup.exe []"], went);
+    }
+
+    [Fact]
+    public void On_a_set_one_whole_on_a_disc_is_said_to_go_where_it_goes()
+    {
+        MenuGame another = One with { Name = "Another", Quietly = Quietly(1073741824) with { FromAnotherShop = true } };
+
+        string[] went = OnThePage(
+            ADisc(another, Two),
+            "SET = { discIn: 1, of: 2, shares: [] }; var discs = [1]; theShare = function (at) { return { discs: at === 0 ? discs : [1], rows: [], joins: [] }; };\n"
+            + "installAll(); out.push(el('whereSays').innerText); allCancel = null;\n"
+            + "discs = [1, 2]; showWhereAllOfThemGo(); out.push(el('whereSays').innerText);\n");
+
+        Assert.DoesNotContain("its own installer", went[0], StringComparison.Ordinal);
+        Assert.Contains("One opens its own installer.", went[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void On_a_set_one_begun_earlier_goes_where_the_page_says_now()
+    {
+        string[] went = OnThePage(
+            ADisc(One, Two),
+            "var shares = [{ discs: [1, 2], rows: [], joins: [], asked: true, goes: 'C:' }, { discs: [1], rows: [], joins: [], asked: true }];\n"
+            + "SET = { discIn: 1, of: 2, shares: shares }; theShare = function (at) { return shares[at]; }; theNextOfThem = function () { out.push(shares[0].asked + ' ' + shares[1].asked); };\n"
+            + "installAll(); allOfThem.order = [0]; allGo();\n");
+
+        // The one that is not to be installed keeps its answer.
+        Assert.Equal(["false true"], went);
+    }
+
     private string[] OnThePage(MenuFacts disc, string test)
     {
         string went = ThePageOnADiscOfASet.RunIn(
