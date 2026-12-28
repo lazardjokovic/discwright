@@ -5889,12 +5889,12 @@ public class TheMainWindowWithoutAWindow
         Assert.True(worry >= 0, "The window no longer does anything about a worry.");
         Assert.Contains("WantsAName?.Invoke(", code[worry..], StringComparison.Ordinal);
 
-        // The folder and the name are boxes of the window's own, so the foot
+        // The folder and the name are boxes on the window's right side, so the foot
         // asks for them, and the window has to be listening.
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        Assert.Contains("TheFoot.WantsAFolder += (_, _) => ChooseWhereItGoes(", window, StringComparison.Ordinal);
-        Assert.Contains("TheFoot.WantsAName += (_, _) => PutTheCursorOnTheName(", window, StringComparison.Ordinal);
+        Assert.Contains("TheFoot.WantsAFolder += (_, _) => TheDiscItself.ChooseWhereItGoes(", window, StringComparison.Ordinal);
+        Assert.Contains("TheFoot.WantsAName += (_, _) => TheDiscItself.PutTheCursorOnTheName(", window, StringComparison.Ordinal);
         Assert.Contains("TheFoot.Tray = tray;", window, StringComparison.Ordinal);
     }
 
@@ -6012,7 +6012,7 @@ public class TheMainWindowWithoutAWindow
         //
         // Read off disk, like the markup guards, because nothing in this
         // project can reference the window's code behind.
-        foreach (string file in new[] { "MainWindow.xaml.cs", "TheFoot.xaml.cs" })
+        foreach (string file in new[] { "MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheFoot.xaml.cs" })
         {
             string code = System.IO.File.ReadAllText(Repository.File("src", "DiscWright.App", file));
 

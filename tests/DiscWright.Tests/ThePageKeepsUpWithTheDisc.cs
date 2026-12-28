@@ -114,7 +114,7 @@ public sealed class ThePageKeepsUpWithTheDisc
             "Arranged ??= AnsweringThePage.For(this, _screen, _previews, new WhatThePageSays(_screen), ",
             window,
             StringComparison.Ordinal);
-        Assert.Contains("() => WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));", window, StringComparison.Ordinal);
+        Assert.Contains("() => TheDiscItself.WhatElseGoesOnIt(this, e), () => ArrangeTheMenu(this, e));", window, StringComparison.Ordinal);
 
         // As a page is opened, what it starts by saying is noted.
         Assert.Contains("following.Opened = says.Opened;", answering, StringComparison.Ordinal);

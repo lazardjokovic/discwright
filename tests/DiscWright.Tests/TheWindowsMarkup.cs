@@ -604,6 +604,7 @@ public class TheWindowsMarkup
     [InlineData("MainWindow.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
+    [InlineData("TheDiscItself.xaml")]
     [InlineData("TheFoot.xaml")]
     [InlineData("TheLogsLink.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
@@ -1255,7 +1256,7 @@ public class TheWindowsMarkup
     {
         // A label that wraps makes a row twice as tall as the box in it, and
         // the artwork window is already seven rows of the same shape.
-        foreach (string window in new[] { "MainWindow.xaml", "WhatElseGoesOnIt.xaml" })
+        foreach (string window in new[] { "MainWindow.xaml", "TheDiscItself.xaml", "WhatElseGoesOnIt.xaml" })
         {
             foreach (XElement box in Markup(window).Descendants(Xaml + "CheckBox"))
             {

@@ -3171,7 +3171,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         // A reason that names a box the app does not have sends somebody
         // looking for nothing.
-        string main = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string main = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheDiscItself.xaml"));
         string more = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml"));
 
         Assert.Contains("Content=\"{Binding Plan.TheListsTick}\"", main);
