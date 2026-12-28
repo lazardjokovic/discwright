@@ -157,6 +157,8 @@ Every disc's menu lists every game. A game on the disc in the drive installs str
 
 ![Two games on one disc: each game's Manual and Extras open that game's own](docs/each-game-its-own-menu.gif)
 
+**Some GOG downloads hold more than one game to start,** a first release beside its expansion, say. Play asks which one, by the names GOG gave them, and starts the one that is pressed. A game with one program starts straight away, as always.
+
 **A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it. DiscWright asks when a program looks like an installer. An installer that adds neither an entry to Windows' list of apps nor a shortcut leaves nothing to find the game by, so that one is started from Windows as usual.
 
 ![A game with an installer that is not GOG's: Install opens it, the menu waits, and Play starts the game](docs/a-game-from-another-shop.gif)

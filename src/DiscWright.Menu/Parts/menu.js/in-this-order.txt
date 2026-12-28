@@ -162,3 +162,7 @@
 # A file of names and values read a character at a time, without JSON, which this engine
 # does not have, and without running a word of it. Within limits. A design is read by it.
 41-a-file-read-without-running-it.js
+
+# Which of its programs Play starts, when a download is two games: what GOG's own file
+# in the game's folder says can be started, and which of that is asked about.
+42-which-of-its-programs-play-starts.js

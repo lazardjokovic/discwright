@@ -92,6 +92,11 @@ function doTheThing() {
         anInstallerIsAboutToStart();
     }
 
+    // One download can be two games: which of them, asked first.
+    if (doing.act === "play" && playAsksWhichProgram(game, where, doing)) {
+        return;
+    }
+
     wrong = startIt(doing.run, doing.from, doing.args);
 
     if (wrong) {
