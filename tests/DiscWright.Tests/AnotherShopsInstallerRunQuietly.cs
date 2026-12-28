@@ -160,6 +160,39 @@ public sealed class AnotherShopsInstallerRunQuietly : IDisposable
         Assert.DoesNotContain("GOG", went[0], StringComparison.Ordinal);
     }
 
+    // No entry in Windows' list, no uninstaller and no shortcut: allowed, and
+    // the game was taken for a broken one and deleted.
+    [Fact]
+    public void One_that_ended_well_is_never_taken_away_because_it_was_not_found()
+    {
+        string[] went = OnThePage(
+            "function inside() { var files = new ActiveXObject('Scripting.FileSystemObject'), at = HDD + BACKSLASH + ROAD; return files.FolderExists(at) ? files.GetFolder(at).Files.Count + ' files' : 'gone'; }\n"
+            + "function copies() { var files = new ActiveXObject('Scripting.FileSystemObject'); files.CreateFolder(HDD + BACKSLASH + ROAD); files.CreateTextFile(HDD + BACKSLASH + ROAD + BACKSLASH + 'road.exe', true).Close(); }\n"
+            + "showGame(0); doTheThing(); whereGo(); copies(); ends(0); out.push(now()); out.push(inside());\n"
+
+            // The same, and it says that it failed: half a game, taken away.
+            + "new ActiveXObject('Scripting.FileSystemObject').DeleteFolder(HDD + BACKSLASH + ROAD); DISC.games[0].quietFailed = false; done = false;\n"
+            + "doTheThing(); whereGo(); copies(); ends(4); out.push(inside());\n");
+
+        Assert.Equal(
+            [
+                "Install | " + Road + " is in <games>\\" + Road + ", but the menu cannot find it among the games on this PC. Start it from that folder.",
+                "1 files",
+                "gone",
+            ],
+            went);
+    }
+
+    [Fact]
+    public void One_that_ended_well_and_is_nowhere_is_not_said_to_have_stopped()
+    {
+        string[] went = OnThePage("showGame(0); doTheThing(); whereGo(); ends(0); out.push(now());\n");
+
+        Assert.Equal(
+            ["Install | " + Road + "'s installer finished, and the menu cannot find where it put the game. Install opens the game's own installer, which says where."],
+            went);
+    }
+
     [Fact]
     public void A_GOG_game_has_no_such_button_and_keeps_its_words()
     {
