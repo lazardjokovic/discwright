@@ -5539,6 +5539,9 @@ public sealed class ArrangingTheMenu : IDisposable
     private const string AMenuStoodInFor = """
         var things = {}, held = {}, isShowing = "", LINE = %LINE%;
 
+        // Measured by wearTheDesign on the real page, before there are any tools.
+        PANEL_AS_IT_COMES = { width: 268 };
+
         function node(id, parent, left, top, wide, high, screen, kind) {
             things[id] = {
                 id: id, parentNode: parent, className: kind || "", screen: screen || "", wide: wide,
