@@ -69,7 +69,7 @@ function openTheFolder(where) {
         new ActiveXObject("WScript.Shell").Run('explorer.exe "' + where + '"', 1, false);
         return null;
     } catch (wrong) {
-        return "That folder would not open: " + where + " (" + wrong.message + ")";
+        return "That folder would not open: " + where + inWindowsOwnWords(wrong);
     }
 }
 

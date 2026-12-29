@@ -116,7 +116,7 @@ function startTheCommand(line) {
         shell.Run(String(line), 0, false);
         return null;
     } catch (wrong) {
-        return "That would not start: " + line + " (" + wrong.message + ")";
+        return whyItWouldNotStart(line, wrong);
     }
 }
 

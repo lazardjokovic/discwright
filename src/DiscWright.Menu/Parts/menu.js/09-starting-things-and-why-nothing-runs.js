@@ -102,7 +102,7 @@ function startIt(what, from, args) {
         shell.Run('"' + what + '"' + (args && String(args).length > 0 ? " " + args : ""), 1, false);
         return null;
     } catch (wrong) {
-        return "That would not start: " + what + " (" + wrong.message + ")";
+        return whyItWouldNotStart(what, wrong);
     } finally {
         if (was.length > 0) {
             try {
@@ -111,6 +111,52 @@ function startIt(what, from, args) {
             }
         }
     }
+}
+
+// What to say when Windows would not start something, from the error it left.
+//
+// It leaves a number and, starting a program this way, no words at all. On a
+// Windows with Smart App Control on, 29 December 2026, Install on an installer
+// nobody had signed said "That would not start: setup.exe ()", which reads as
+// a broken disc. The numbers are Windows' own and the same in every language.
+function whyItWouldNotStart(what, wrong) {
+    // The last sixteen bits: 0x800711C7 is Windows' error 4551.
+    var number = wrong && typeof wrong.number === "number" ? wrong.number & 0xFFFF : 0;
+
+    // 4551 is Smart App Control or a rule of whoever looks after the machine,
+    // 1260 an older kind of rule, and 225 the antivirus.
+    if (number === 4551 || number === 1260) {
+        return "Windows blocked that program, so it was not started: " + what
+            + ". Smart App Control, or another rule on this PC, did not let it run. Nothing is wrong with the disc.";
+    }
+
+    if (number === 225) {
+        return "The antivirus on this PC blocked that program, so it was not started: " + what;
+    }
+
+    // No, to Windows' question whether to let it make changes.
+    if (number === 1223) {
+        return "That was not started, because Windows was told not to: " + what;
+    }
+
+    // Not a program Windows can read (193), damaged (1392), or a place on the
+    // disc that cannot be read (23 and 1117).
+    if (number === 193 || number === 1392 || number === 23 || number === 1117) {
+        return "That file is damaged or cannot be read: " + what;
+    }
+
+    return "That would not start: " + what + inWindowsOwnWords(wrong);
+}
+
+// What Windows itself said of an error, in brackets after a space: its words,
+// or its number when it left none, or nothing when it left neither. Never a
+// pair of brackets with nothing in them.
+function inWindowsOwnWords(wrong) {
+    if (wrong && wrong.message) {
+        return " (" + wrong.message + ")";
+    }
+
+    return wrong && wrong.number ? " (Windows' error 0x" + (wrong.number >>> 0).toString(16).toUpperCase() + ")" : "";
 }
 
 // Whether a file, or a folder when folder is true, is certainly missing.
