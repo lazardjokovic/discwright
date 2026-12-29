@@ -172,6 +172,9 @@ public sealed class AddingAndTakingOff
             known with { Files = [.. known.Files, .. missing.Files] },
             missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeSomethingToKeep));
 
+        // On the disc again, so not left off any more: its row arrives ticked.
+        _onIt.AsFound[at] = _onIt.AsFound[at] with { LeftOff = [] };
+
         foreach (LeftBehind each in missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeAnAddOn))
         {
             // Under the name its installer gives it, unless an add-on of

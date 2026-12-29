@@ -51,6 +51,13 @@ public sealed record GameFolder(
     string? Warning,
     IReadOnlyList<GameExtra>? Own = null)
 {
+    /// <summary>
+    /// What its folder holds and the disc does not, because somebody unticked
+    /// it or took it off, by the path inside the folder. The project file
+    /// keeps the names, so that opening it does not put them on again.
+    /// </summary>
+    public IReadOnlyList<string> LeftOff { get; init; } = [];
+
     /// <summary>Its own manual and extras, or none.</summary>
     public IReadOnlyList<GameExtra> OwnOrNone => Own ?? [];
 
@@ -91,6 +98,7 @@ public sealed record GameFolder(
         return this with
         {
             Files = [.. Files.Where(file => !going.Contains(file.RelativePath))],
+            LeftOff = [.. LeftOff.Where(path => !going.Contains(path)), .. Files.Select(file => file.RelativePath).Where(going.Contains)],
             Own = own.Length > 0 ? own : null
         };
     }

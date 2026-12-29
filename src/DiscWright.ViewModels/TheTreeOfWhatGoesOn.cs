@@ -191,6 +191,15 @@ public static class TheTreeOfWhatGoesOn
             }
         }
 
+        // What a project file says was left off. Every way of building the
+        // branch again that has rows to remember goes by those instead.
+        HashSet<string> off = new(game.LeftOff, StringComparer.OrdinalIgnoreCase);
+
+        foreach (AThingOnTheDisc row in root.EveryRow().Where(row => !row.HasThingsInside && off.Contains(row.ItsPath)))
+        {
+            row.SetQuietly(false);
+        }
+
         return root;
     }
 
@@ -319,6 +328,8 @@ public static class TheTreeOfWhatGoesOn
                 : on.Contains(file.RelativePath))
         ];
 
+        HashSet<string> found = new(game.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
+
         // The game's own too: a manual unticked stays on the list and off
         // the disc, like any file.
         GameExtra[] own = [.. game.OwnOrNone.Where(each => on.Contains(each.Path))];
@@ -327,6 +338,13 @@ public static class TheTreeOfWhatGoesOn
         {
             Files = kept,
             Installer = theInstallerStayed ? game.Installer : null,
+
+            // Those unticked, and those taken off the list altogether.
+            LeftOff =
+            [
+                .. game.Files.Except(kept).Select(file => file.RelativePath),
+                .. game.LeftOff.Where(path => !found.Contains(path))
+            ],
             Own = own.Length > 0 ? own : null,
 
             // The file that starts a game of files, only while it is going

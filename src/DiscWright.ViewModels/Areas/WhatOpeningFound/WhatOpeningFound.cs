@@ -652,6 +652,9 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             _takeTheTicksAgain = true;
         }
 
+        // Nor does what its project said was left off go on the disc.
+        _takeTheTicksAgain |= found.Game.LeftOff.Count > 0;
+
         _onIt.Tree.Insert(at, row);
         NotFound.Remove(missing);
         _stillGone.AddRange(found.StillGone);

@@ -60,7 +60,9 @@ public static class ReopenAProject
                 continue;
             }
 
-            switch (reader.Read(files.List(entry.Folder)))
+            FolderListing listing = files.List(entry.Folder);
+
+            switch (reader.Read(listing))
             {
                 case Outcome<GameFolder>.Ok(GameFolder found):
                     whichGame[at] = games.Count;
@@ -105,6 +107,8 @@ public static class ReopenAProject
                     {
                         found = found.InstalledBy(installs);
                     }
+
+                    found = WithWhatWasOnAndOff(found, entry, listing, gone, stillNamed);
 
                     games.Add(entry.Name is string named && named.Length > 0
                         ? found with { Name = named }
@@ -327,6 +331,47 @@ public static class ReopenAProject
 
         return new Outcome<AGameFoundAgain>.Ok(
             new AGameFoundAgain(back.Project.Games[0], back.Project.AddOnsOrNone, back.Gone) { Kept = back.Kept });
+    }
+
+    /// <summary>
+    /// The game with what was kept beside its installer on it again, and with
+    /// the names of what was left off, for its rows to arrive unticked.
+    /// </summary>
+    /// <remarks>
+    /// Only names the folder still holds count as left off. One that is not
+    /// there cannot go on the disc, and one kept beside that is not there is
+    /// named as gone, like a manual that moved.
+    /// </remarks>
+    private static GameFolder WithWhatWasOnAndOff(GameFolder found, ProjectEntry entry, FolderListing listing, List<string> gone, List<KeptThoughGone> stillNamed)
+    {
+        if (entry.BesideOrNone.Count == 0 && entry.LeftOffOrNone.Count == 0)
+        {
+            return found;
+        }
+
+        // Sets, because a game of files can be tens of thousands of them.
+        HashSet<string> has = new(found.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> off = new(entry.LeftOffOrNone, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> asked = new(entry.BesideOrNone, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> there = new(listing.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
+
+        KeptThoughGone[] away = [.. asked.Where(name => !there.Contains(name)).Select(name => new KeptThoughGone(found.Path, Beside: name))];
+
+        gone.AddRange(away.Select(each => each.Path));
+        stillNamed.AddRange(away);
+
+        return found with
+        {
+            // One left off that sat beside the installer comes too, so that
+            // its row is there to be ticked again.
+            Files =
+            [
+                .. found.Files,
+                .. listing.Files.Where(file =>
+                    !has.Contains(file.RelativePath) && (asked.Contains(file.RelativePath) || off.Contains(file.RelativePath)))
+            ],
+            LeftOff = [.. off.Where(there.Contains)]
+        };
     }
 
     private static bool Carries(AddOn addOn, string path) =>
