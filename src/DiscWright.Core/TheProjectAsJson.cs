@@ -144,6 +144,7 @@ public static class TheProjectAsJson
 
                 writing.WriteEndArray();
                 WriteWhatIsOnAndOff(writing, WhatIsBesideTheInstallerOf(game, project.Kept), game.LeftOff);
+                WriteWhatStartsIt(writing, game.WhatStartsIt);
                 writing.WriteEndObject();
             }
 
@@ -361,6 +362,7 @@ public static class TheProjectAsJson
 
             writing.WriteEndArray();
             WriteWhatIsOnAndOff(writing, entry.BesideOrNone, entry.LeftOffOrNone);
+            WriteWhatStartsIt(writing, entry.StartedBy);
         }
 
         writing.WriteEndObject();
@@ -390,6 +392,19 @@ public static class TheProjectAsJson
             }
 
             writing.WriteEndArray();
+        }
+    }
+
+    /// <summary>
+    /// The program that starts a game of files, since 2.5.0. Somebody was
+    /// asked when there were several, and a file without the answer opened as
+    /// a game nobody had said that of: its disc lost Play.
+    /// </summary>
+    private static void WriteWhatStartsIt(Utf8JsonWriter writing, string? program)
+    {
+        if (program is not null)
+        {
+            writing.WriteString("StartedBy", program);
         }
     }
 

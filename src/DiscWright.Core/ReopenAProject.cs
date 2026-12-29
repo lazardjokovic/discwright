@@ -110,6 +110,15 @@ public static class ReopenAProject
 
                     found = WithWhatWasOnAndOff(found, entry, listing, gone, stillNamed);
 
+                    // Only one that could still start it. Without it the
+                    // window says nobody has said which, as it does for a new
+                    // game.
+                    if (found.LauncherCandidates.FirstOrDefault(file => string.Equals(
+                            file.RelativePath, entry.StartedBy, StringComparison.OrdinalIgnoreCase)) is ListedFile starts)
+                    {
+                        found = found with { LauncherCandidates = [starts] };
+                    }
+
                     games.Add(entry.Name is string named && named.Length > 0
                         ? found with { Name = named }
                         : found);

@@ -420,9 +420,7 @@ public sealed class WriteTheMenuStep(
 
             // Only when there is exactly one. Several is a question nobody
             // has answered yet, and the menu does not get to guess.
-            string plays = game.LauncherCandidates.Count == 1
-                ? WithForwardSlashes(game.LauncherCandidates[0].RelativePath)
-                : string.Empty;
+            string plays = game.WhatStartsIt is string starts ? WithForwardSlashes(starts) : string.Empty;
 
             // The game's own manual and extras, from where the build put
             // them. One manual opens itself; several open the folder holding

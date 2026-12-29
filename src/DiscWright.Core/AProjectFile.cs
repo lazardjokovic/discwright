@@ -232,7 +232,8 @@ public static class AProjectFile
                     // 2.5.0. Older files have neither: every file reading the
                     // folder comes to, which is what they always opened as.
                     Beside: [.. Strings(game, "Beside")],
-                    LeftOff: [.. Strings(game, "LeftOff")]);
+                    LeftOff: [.. Strings(game, "LeftOff")],
+                    StartedBy: Text(game, "StartedBy"));
             }
 
             yield break;

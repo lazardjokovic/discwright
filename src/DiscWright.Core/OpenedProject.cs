@@ -86,6 +86,7 @@ public sealed record OpenedProject(
 /// </param>
 /// <param name="Beside">Files kept beside its installer, by the path inside the folder. Since 2.5.0.</param>
 /// <param name="LeftOff">Files of its folder left off the disc, the same way. Since 2.5.0.</param>
+/// <param name="StartedBy">The program that starts it, the same way, for a game of files. Since 2.5.0.</param>
 public sealed record ProjectEntry(
     string Folder,
     string? Name,
@@ -96,7 +97,8 @@ public sealed record ProjectEntry(
     bool WasAGogDownload,
     IReadOnlyList<GameExtra>? Own = null,
     IReadOnlyList<string>? Beside = null,
-    IReadOnlyList<string>? LeftOff = null)
+    IReadOnlyList<string>? LeftOff = null,
+    string? StartedBy = null)
 {
     /// <summary>Its own manual and extras, or none.</summary>
     public IReadOnlyList<GameExtra> OwnOrNone => Own ?? [];
