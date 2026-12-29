@@ -460,7 +460,7 @@ public class TheOrderOfTheGames
         // picked game's links, it made the corner messy.
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement window = System.Xml.Linq.XDocument
-            .Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!;
+            .Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml")).Root!;
 
         string? Id(System.Xml.Linq.XElement each) => (string?)each.Attribute("AutomationProperties.AutomationId");
 
@@ -1358,7 +1358,7 @@ public class TheOrderOfTheGames
     {
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement window = System.Xml.Linq.XDocument
-            .Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!;
+            .Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml")).Root!;
 
         System.Xml.Linq.XElement Named(string id) => Assert.Single(
             window.Descendants(xaml + "Button"),
@@ -1445,28 +1445,28 @@ public class TheOrderOfTheGames
     [Fact]
     public void The_window_asks_before_a_sort_loses_an_order_and_empties_the_lists_choice_after()
     {
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
         string handler = window[window.IndexOf("private void SortTheGames(", StringComparison.Ordinal)..];
         handler = handler[..handler.IndexOf("// ------------------------------------------------ dragging a game about", StringComparison.Ordinal)];
 
         // Sorted when there is nothing to lose, or when the answer is yes.
         Assert.Contains(
-            "if (_screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))",
+            "if (Screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))",
             handler,
             StringComparison.Ordinal);
-        Assert.Contains("KeepPicked(_screen.Order.SortTheGames(way.How));", handler, StringComparison.Ordinal);
+        Assert.Contains("KeepPicked(Screen.Order.SortTheGames(way.How));", handler, StringComparison.Ordinal);
 
         // Emptied either way, after, so the same way can be chosen again.
         Assert.True(
             handler.IndexOf("WaysToSort.SelectedItem = null;", StringComparison.Ordinal)
-                > handler.IndexOf("KeepPicked(_screen.Order.SortTheGames(way.How));", StringComparison.Ordinal));
+                > handler.IndexOf("KeepPicked(Screen.Order.SortTheGames(way.How));", StringComparison.Ordinal));
     }
 
     [Fact]
     public void The_window_lets_a_game_be_dragged_by_its_row_and_not_by_a_tick_a_cross_or_a_name_being_typed()
     {
         // No test can drag in a tree. This reads what the handlers do.
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         Assert.Contains("IsInside<System.Windows.Controls.Primitives.ButtonBase>(pressed)", window, StringComparison.Ordinal);
         Assert.Contains("IsInside<System.Windows.Controls.TextBox>(pressed)", window, StringComparison.Ordinal);
@@ -1478,17 +1478,17 @@ public class TheOrderOfTheGames
 
         // Let go, it takes the place of whatever it was let go over, and
         // which row that is is all the window says: no halves.
-        Assert.Contains("KeepPicked(_screen.Order.LetGoOver(carried, TheRowAt(over)));", window, StringComparison.Ordinal);
+        Assert.Contains("KeepPicked(Screen.Order.LetGoOver(carried, TheRowAt(over)));", window, StringComparison.Ordinal);
         Assert.DoesNotContain("ActualHeight / 2", window, StringComparison.Ordinal);
 
         // The four-way arrow while it is carried, and never during a run.
         Assert.Contains("System.Windows.Input.Mouse.SetCursor(System.Windows.Input.Cursors.SizeAll);", window, StringComparison.Ordinal);
-        Assert.Contains("e.Effects = !_screen.NothingIsRunning ? DragDropEffects.None", window, StringComparison.Ordinal);
+        Assert.Contains("e.Effects = !Screen.NothingIsRunning ? DragDropEffects.None", window, StringComparison.Ordinal);
 
         // No-entry wherever it may not go, asked of the screen while the
         // drag is in the air. Wherever it may, letting go moves it.
         Assert.Contains(
-            "? (_screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
+            "? (Screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
             window, StringComparison.Ordinal);
 
         // And only Move wears the arrow, so None is Windows' own no-entry.
@@ -1496,7 +1496,7 @@ public class TheOrderOfTheGames
 
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement tree = Assert.Single(
-            System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml"))
+            System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml"))
                 .Root!.Descendants(xaml + "TreeView"));
 
         Assert.Equal("AGameMayBeTakenHoldOf", (string?)tree.Attribute("PreviewMouseLeftButtonDown"));
@@ -1510,16 +1510,16 @@ public class TheOrderOfTheGames
         // The tree lets go of a row whose place is given to another, so a
         // game moved once had nothing picked and could not be moved again.
         // No test can see the tree; this reads what the handlers do.
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
-        Assert.Contains("=> KeepPicked(_screen.Order.MoveThePicked(-1));", window, StringComparison.Ordinal);
-        Assert.Contains("=> KeepPicked(_screen.Order.MoveThePicked(1));", window, StringComparison.Ordinal);
+        Assert.Contains("=> KeepPicked(Screen.Order.MoveThePicked(-1));", window, StringComparison.Ordinal);
+        Assert.Contains("=> KeepPicked(Screen.Order.MoveThePicked(1));", window, StringComparison.Ordinal);
         Assert.Contains("drawn.IsSelected = true;", window, StringComparison.Ordinal);
 
         // However deep the row is: an add-on is two folders down.
         Assert.Contains("if (TheDrawnRowOf(Games, row) is System.Windows.Controls.TreeViewItem drawn)", window, StringComparison.Ordinal);
         Assert.Contains(
-            "KeepPicked(_screen.Order.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));",
+            "KeepPicked(Screen.Order.MoveThePicked(e.SystemKey == System.Windows.Input.Key.Up ? -1 : 1));",
             window,
             StringComparison.Ordinal);
     }

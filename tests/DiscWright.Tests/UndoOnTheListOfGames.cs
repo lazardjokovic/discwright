@@ -923,7 +923,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
 
         // Over the list, on the line that says what the list is.
         XElement there = Assert.Single(
-            XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Descendants(XNamespace.Get("clr-namespace:DiscWright.App") + "UndoAndRedo"));
+            XDocument.Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml")).Descendants(XNamespace.Get("clr-namespace:DiscWright.App") + "UndoAndRedo"));
         Assert.Equal("WHAT GOES ON IT", (string?)Assert.Single(there.Parent!.Elements(Xaml + "TextBlock")).Attribute("Text"));
         Assert.Equal("Right", (string?)there.Attribute("HorizontalAlignment"));
     }
@@ -936,13 +936,13 @@ public sealed class UndoOnTheListOfGames : IDisposable
         Assert.Contains("if (Keyboard.Modifiers != ModifierKeys.Control || e.OriginalSource is TextBoxBase || ", code, StringComparison.Ordinal);
         Assert.Matches(@"e\.Key == Key\.Z\)\s*\{\s*LookAt\(screen\.Undo\.Undo\(\)\);\s*e\.Handled = true;", code);
         Assert.Matches(@"e\.Key == Key\.Y\)\s*\{\s*LookAt\(screen\.Undo\.Redo\(\)\);\s*e\.Handled = true;", code);
-        Assert.Contains("(_window as MainWindow)?.KeepPicked(row)", code, StringComparison.Ordinal);
+        Assert.Contains("(_window as MainWindow)?.TheListOfGames.KeepPicked(row)", code, StringComparison.Ordinal);
 
         // Held over the whole of adding, the questions between included.
-        string window = Code("MainWindow.xaml.cs");
+        string window = Code("TheListOfGames.xaml.cs");
         string adding = window[window.IndexOf("private void Add(IEnumerable<string> folders)", StringComparison.Ordinal)..];
         Assert.InRange(
-            adding.IndexOf("using IDisposable one = _screen.Undo.OneStep();", StringComparison.Ordinal),
+            adding.IndexOf("using IDisposable one = Screen.Undo.OneStep();", StringComparison.Ordinal),
             0,
             adding.IndexOf("foreach (TakingFoldersOn.WhatToDo step in ", StringComparison.Ordinal));
     }

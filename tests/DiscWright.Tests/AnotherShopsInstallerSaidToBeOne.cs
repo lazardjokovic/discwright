@@ -175,7 +175,7 @@ public sealed class AnotherShopsInstallerSaidToBeOne : IDisposable
     [Fact]
     public void The_window_hands_over_its_own_way_of_asking()
     {
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         Assert.Matches(@"WhicheverStartsIt,\s+Ask\);", code);
     }

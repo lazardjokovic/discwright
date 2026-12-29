@@ -5909,7 +5909,7 @@ public class TheMainWindowWithoutAWindow
         //
         // Read off disk, because nothing in this project can reference the
         // code behind.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         Type[] kinds = [.. typeof(TakingFoldersOn.WhatToDo).GetNestedTypes()
             .Where(each => each.IsSubclassOf(typeof(TakingFoldersOn.WhatToDo)))];
@@ -5934,7 +5934,7 @@ public class TheMainWindowWithoutAWindow
         // Nothing asked at all, and the menu ran a game only when a folder
         // happened to hold exactly one plausible executable. Nothing in this
         // project can reference the code behind, so it is read off disk.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         int from = code.IndexOf("GameFolder WhicheverStartsIt", StringComparison.Ordinal);
         Assert.True(from >= 0, "Nothing asks which file starts a folder of game files.");
@@ -6012,7 +6012,7 @@ public class TheMainWindowWithoutAWindow
         //
         // Read off disk, like the markup guards, because nothing in this
         // project can reference the window's code behind.
-        foreach (string file in new[] { "MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheFoot.xaml.cs" })
+        foreach (string file in new[] { "MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheFoot.xaml.cs", "TheListOfGames.xaml.cs" })
         {
             string code = System.IO.File.ReadAllText(Repository.File("src", "DiscWright.App", file));
 

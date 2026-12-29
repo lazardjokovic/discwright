@@ -316,12 +316,12 @@ public class RenamingAGameOnTheList
         System.Xml.Linq.XDocument.Load(Repository.File("src", "DiscWright.App", file));
 
     private static string TheWindowsCode =>
-        File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs")).Replace("\r\n", "\n", StringComparison.Ordinal);
+        File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
     [Fact]
     public void A_right_click_on_a_games_row_offers_Rename_with_its_key()
     {
-        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("TheListOfGames.xaml").Descendants(Wpf + "TreeView"));
         System.Xml.Linq.XElement menu = Assert.Single(tree.Elements(Wpf + "TreeView.Resources").Elements(Wpf + "ContextMenu"));
 
         Assert.Equal("WhatAGameOffers", (string?)menu.Attribute(X + "Key"));
@@ -344,7 +344,7 @@ public class RenamingAGameOnTheList
         // On the row's content, and not on the tree's row: the tree's row
         // holds the rows under it, and a right click looks upward for a
         // menu, so a file would have found its game's.
-        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("TheListOfGames.xaml").Descendants(Wpf + "TreeView"));
         System.Xml.Linq.XElement row = tree.Descendants(Wpf + "HierarchicalDataTemplate").Single().Elements(Wpf + "StackPanel").Single();
 
         System.Xml.Linq.XElement trigger = Assert.Single(row.Elements(Wpf + "StackPanel.Style").Descendants(Wpf + "DataTrigger"));
@@ -357,7 +357,7 @@ public class RenamingAGameOnTheList
 
         // And the menu is put nowhere else.
         Assert.Single(
-            Markup("MainWindow.xaml").Descendants(),
+            Markup("TheListOfGames.xaml").Descendants(),
             each => each.Attributes().Any(a => a.Value.Contains("WhatAGameOffers", StringComparison.Ordinal))
                 && each.Name != Wpf + "ContextMenu");
         Assert.DoesNotContain(
@@ -369,7 +369,7 @@ public class RenamingAGameOnTheList
     [Fact]
     public void The_name_on_the_row_says_the_hover_and_a_reader_hears_it()
     {
-        System.Xml.Linq.XElement name = Markup("MainWindow.xaml")
+        System.Xml.Linq.XElement name = Markup("TheListOfGames.xaml")
             .Descendants(Wpf + "HierarchicalDataTemplate").Single()
             .Descendants(Wpf + "TextBlock")
             .First(each => (string?)each.Attribute("Text") == "{Binding Name}");
@@ -393,7 +393,7 @@ public class RenamingAGameOnTheList
         // Picked first, so the line under the list names the game being
         // renamed, as a double click's first press would have.
         int picked = body.IndexOf("KeepPicked(row);", StringComparison.Ordinal);
-        int opened = body.IndexOf("_screen.Renaming.BeginRenaming(row);", StringComparison.Ordinal);
+        int opened = body.IndexOf("Screen.Renaming.BeginRenaming(row);", StringComparison.Ordinal);
         Assert.True(picked > body.IndexOf("InvokeAsync", StringComparison.Ordinal) && opened > picked);
     }
 
@@ -405,9 +405,9 @@ public class RenamingAGameOnTheList
         Assert.Contains(
             "        if (e.Key == System.Windows.Input.Key.F2\n"
             + "            && e.OriginalSource is not System.Windows.Controls.TextBox\n"
-            + "            && _screen.Renaming.CanRename(_screen.WhatIsSelected))\n"
+            + "            && Screen.Renaming.CanRename(Screen.WhatIsSelected))\n"
             + "        {\n"
-            + "            _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);\n"
+            + "            Screen.Renaming.BeginRenaming(Screen.WhatIsSelected);\n"
             + "            e.Handled = true;\n"
             + "            return;\n"
             + "        }",
@@ -430,7 +430,7 @@ public class RenamingAGameOnTheList
 
         Assert.Contains(
             "    private void RenameWhatIsPicked(object sender, System.Windows.Input.MouseButtonEventArgs e) =>\n"
-            + "        _screen.Renaming.BeginRenaming(_screen.WhatIsSelected);\n",
+            + "        Screen.Renaming.BeginRenaming(Screen.WhatIsSelected);\n",
             code,
             StringComparison.Ordinal);
 
@@ -441,18 +441,18 @@ public class RenamingAGameOnTheList
         Assert.Contains(
             "        if (e.Key == System.Windows.Input.Key.Enter)\n"
             + "        {\n"
-            + "            _screen.Renaming.FinishRenaming(row, box.Text);\n",
+            + "            Screen.Renaming.FinishRenaming(row, box.Text);\n",
             keys,
             StringComparison.Ordinal);
         Assert.Contains(
             "        else if (e.Key == System.Windows.Input.Key.Escape)\n"
             + "        {\n"
-            + "            _screen.Renaming.CancelRenaming(row);\n",
+            + "            Screen.Renaming.CancelRenaming(row);\n",
             keys,
             StringComparison.Ordinal);
 
         // And the window really hands them those gestures.
-        string xaml = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string xaml = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml"));
         Assert.Contains("MouseDoubleClick=\"RenameWhatIsPicked\"", xaml, StringComparison.Ordinal);
         Assert.Contains("KeyDown=\"TheRenameKeys\"", xaml, StringComparison.Ordinal);
     }
@@ -506,7 +506,7 @@ public class RenamingAGameOnTheList
         string down = code[keys..code.IndexOf("private void TakeOffWhatIsLeftOff(", StringComparison.Ordinal)];
         Assert.DoesNotContain("Key.Apps", down, StringComparison.Ordinal);
 
-        System.Xml.Linq.XElement tree = Assert.Single(Markup("MainWindow.xaml").Descendants(Wpf + "TreeView"));
+        System.Xml.Linq.XElement tree = Assert.Single(Markup("TheListOfGames.xaml").Descendants(Wpf + "TreeView"));
         Assert.Equal("TheListKeysLetGo", (string?)tree.Attribute("KeyUp"));
         Assert.Equal("TheListKeys", (string?)tree.Attribute("KeyDown"));
     }

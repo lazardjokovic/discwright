@@ -319,8 +319,8 @@ public sealed class LookingThroughWhatWasAdded : IDisposable
     public void The_main_window_looks_through_what_was_added_before_it_takes_any_of_it_on()
     {
         Assert.Contains(
-            "in LookingThrough.Through(this, _disk, [.. folders]) is IFileSystem looked ? new TakingFoldersOn(looked, _reader).From(folders, asking, _screen.Adding.IsOnAlready) : [])",
-            Behind("MainWindow.xaml.cs"),
+            "in LookingThrough.Through(TheWindow, Disk, [.. folders]) is IFileSystem looked ? new TakingFoldersOn(looked, Reader).From(folders, asking, Screen.Adding.IsOnAlready) : [])",
+            Behind("TheListOfGames.xaml.cs"),
             StringComparison.Ordinal);
     }
 

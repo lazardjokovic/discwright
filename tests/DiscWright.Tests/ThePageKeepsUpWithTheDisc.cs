@@ -105,6 +105,28 @@ public sealed class ThePageKeepsUpWithTheDisc
     }
 
     [Fact]
+    public void The_list_hands_the_window_the_two_presses_that_open_a_menu_and_is_handed_what_reads_a_folder()
+    {
+        // The list is a file of its own and the page a menu opens in is
+        // followed by the window. Nothing here can press a button in it, and
+        // one that is joined to nothing does nothing and says nothing.
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string list = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
+
+        Assert.Contains("TheListOfGames.WantsToSeeTheMenu += PreviewTheMenu;", window, StringComparison.Ordinal);
+        Assert.Contains("TheListOfGames.WantsToArrangeTheMenu += ArrangeTheMenu;", window, StringComparison.Ordinal);
+        Assert.Contains("void PreviewTheMenu(object sender, RoutedEventArgs e) => WantsToSeeTheMenu?.Invoke(this, e);", list, StringComparison.Ordinal);
+        Assert.Contains("void ArrangeTheMenu(object sender, RoutedEventArgs e) => WantsToArrangeTheMenu?.Invoke(this, e);", list, StringComparison.Ordinal);
+
+        Assert.Contains("TheListOfGames.Reader = reader;", window, StringComparison.Ordinal);
+        Assert.Contains("TheListOfGames.Disk = disk;", window, StringComparison.Ordinal);
+
+        // And what DiscWright is started with reaches it, the first time and every time after.
+        Assert.Contains("window.TheListOfGames.AddWhatWeWereOpenedWith(e.Args)", File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs")), StringComparison.Ordinal);
+        Assert.Contains("window.TheListOfGames.AddWhatWeWereOpenedWith)", File.ReadAllText(Repository.File("src", "DiscWright.App", "WhenItIsOpenedAgain.cs")), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_window_has_what_follows_the_page_answer_it_and_hands_somebody_back()
     {
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));

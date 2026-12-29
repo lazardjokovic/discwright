@@ -317,7 +317,7 @@ public class SeveralGamesOnTheWindow
     public void The_empty_list_says_each_game_needs_a_folder_and_that_their_parent_brings_them_all()
     {
         System.Xml.Linq.XElement nothingYet = System.Xml.Linq.XDocument
-            .Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml"))
+            .Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml"))
             .Descendants()
             .Single(each => (string?)each.Attribute("AutomationProperties.AutomationId") == "NothingYet");
 

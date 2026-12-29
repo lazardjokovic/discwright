@@ -175,7 +175,7 @@ public partial class App : Application
         // Queued rather than called, because this is still OnStartup: the
         // message loop has not begun, and anything that wants to put a window
         // in front of somebody has nowhere to put it yet.
-        window.Dispatcher.BeginInvoke(() => window.AddWhatWeWereOpenedWith(e.Args));
+        window.Dispatcher.BeginInvoke(() => window.TheListOfGames.AddWhatWeWereOpenedWith(e.Args));
         WhenItIsOpenedAgain.Watch(window, screen, _only);
     }
 
