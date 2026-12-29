@@ -156,7 +156,7 @@ Add several and they go on one disc when they fit, with a chooser in the menu le
 
 ![A fourth game no longer fits one disc: the window says which game lands on which of the two, and follows a drag](docs/several-games-share-a-set.webp)
 
-Every disc's menu lists every game. A game on the disc in the drive installs straight from it. For a game on another disc the button says **Install from disc 2**, asks for that disc and carries on by itself once it is in.
+Every disc's menu lists every game. A game on the disc in the drive installs straight from it. For a game on another disc the menu says which one it is on, and **Install** asks for that disc and carries on by itself once it is in.
 
 ![A menu of four games: Hollow Knight is on disc 2, the menu asks for it, installs it once it is in, and Install turns into Play](docs/every-menu-lists-every-game.webp)
 
