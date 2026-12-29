@@ -633,19 +633,19 @@ public sealed class UpdatingFromTheApp : IDisposable
         // No test can press the real link, so the handler is read: once an
         // update is on offer the press goes to the screen, which decides
         // everything, before the window would open a page or ask again.
-        string window = File.ReadAllText(Repository.File("src/DiscWright.App/MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src/DiscWright.App/TheTopLine.xaml.cs"));
         Match handler = Regex.Match(window, @"(?s)private async void CheckForANewVersion\(.*?\r?\n    }\r?\n");
-        Assert.True(handler.Success, "MainWindow.xaml.cs has no CheckForANewVersion handler.");
+        Assert.True(handler.Success, "TheTopLine.xaml.cs has no CheckForANewVersion handler.");
 
-        int offer = handler.Value.IndexOf("if (_screen.Updating.TheUpdateOnOffer)", StringComparison.Ordinal);
-        int update = handler.Value.IndexOf("await _screen.Updating.UpdateThisCopy();", StringComparison.Ordinal);
-        int ask = handler.Value.IndexOf("await _screen.Updating.CheckForANewVersion();", StringComparison.Ordinal);
+        int offer = handler.Value.IndexOf("if (Screen.Updating.TheUpdateOnOffer)", StringComparison.Ordinal);
+        int update = handler.Value.IndexOf("await Screen.Updating.UpdateThisCopy();", StringComparison.Ordinal);
+        int ask = handler.Value.IndexOf("await Screen.Updating.CheckForANewVersion();", StringComparison.Ordinal);
 
         Assert.True(offer >= 0 && update > offer && ask > update, handler.Value);
 
         Match whatsNew = Regex.Match(window, @"(?s)private void OpenWhatsNew\(.*?\r?\n    }\r?\n");
-        Assert.True(whatsNew.Success, "MainWindow.xaml.cs has no OpenWhatsNew handler.");
-        Assert.Contains("_screen.Updating.TheVersionPage", whatsNew.Value, StringComparison.Ordinal);
+        Assert.True(whatsNew.Success, "TheTopLine.xaml.cs has no OpenWhatsNew handler.");
+        Assert.Contains("Screen.Updating.TheVersionPage", whatsNew.Value, StringComparison.Ordinal);
 
         // And the real program can update itself: without this the screen is
         // handed no updater and every copy behaves as a portable one.

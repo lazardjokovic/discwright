@@ -125,7 +125,7 @@ public class WaitingForADiscToComeBack
         // thread, where a slow drive froze it.
         Assert.DoesNotContain("Directory.EnumerateFileSystemEntries", code, StringComparison.Ordinal);
         Assert.All(
-            ["MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheListOfGames.xaml.cs"],
+            ["MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheListOfGames.xaml.cs", "TheTopLine.xaml.cs"],
             (string file) => Assert.DoesNotContain(
                 "Directory.EnumerateFileSystemEntries",
                 File.ReadAllText(Repository.File("src", "DiscWright.App", file)),

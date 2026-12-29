@@ -121,6 +121,12 @@ public sealed class ThePageKeepsUpWithTheDisc
         Assert.Contains("TheListOfGames.Reader = reader;", window, StringComparison.Ordinal);
         Assert.Contains("TheListOfGames.Disk = disk;", window, StringComparison.Ordinal);
 
+        // The top line opens a project, so it is handed the same two, and its look and its log.
+        Assert.Contains("TheTopLine.Reader = reader;", window, StringComparison.Ordinal);
+        Assert.Contains("TheTopLine.Disk = disk;", window, StringComparison.Ordinal);
+        Assert.Contains("TheTopLine.Look = look;", window, StringComparison.Ordinal);
+        Assert.Contains("init => TheTopLine.Log = value;", window, StringComparison.Ordinal);
+
         // And what DiscWright is started with reaches it, the first time and every time after.
         Assert.Contains("window.TheListOfGames.AddWhatWeWereOpenedWith(e.Args)", File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs")), StringComparison.Ordinal);
         Assert.Contains("window.TheListOfGames.AddWhatWeWereOpenedWith)", File.ReadAllText(Repository.File("src", "DiscWright.App", "WhenItIsOpenedAgain.cs")), StringComparison.Ordinal);

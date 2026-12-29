@@ -205,11 +205,11 @@ public class SavingItForLater
         // into its own area: the press could do nothing and the line could
         // read a property the screen no longer has, which WPF shows as an
         // empty line rather than an error, with every test passing.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
-        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
+        string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml"));
 
         Assert.Contains(
-            "private void SaveItForLater(object sender, RoutedEventArgs e) => _screen.Saving.SaveItForLater();",
+            "private void SaveItForLater(object sender, RoutedEventArgs e) => Screen.Saving.SaveItForLater();",
             code,
             StringComparison.Ordinal);
         Assert.Contains("Text=\"{Binding Saving.HowTheSaveWent}\"", markup, StringComparison.Ordinal);
@@ -360,12 +360,17 @@ public class SavingItForLater
         // disc was on the window by then.
         string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
 
-        int opening = window.IndexOf("_screen.OpenThis(back);", StringComparison.Ordinal);
-        int starting = window.IndexOf("_screen.StartAgain();", StringComparison.Ordinal);
+        string top = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
+
+        // The top line says so and the window, which follows the page, lets go.
+        Assert.Contains("TheTopLine.AnotherDiscIsComing += (_, _) => LetGoOfThePageBeingArranged();", window, StringComparison.Ordinal);
+
+        int opening = top.IndexOf("Screen.OpenThis(back);", StringComparison.Ordinal);
+        int starting = top.IndexOf("Screen.StartAgain();", StringComparison.Ordinal);
         Assert.True(opening > 0 && starting > 0);
 
-        Assert.Contains("LetGoOfThePageBeingArranged();", window[(opening - 900)..opening], StringComparison.Ordinal);
-        Assert.Contains("LetGoOfThePageBeingArranged();", window[(starting - 300)..starting], StringComparison.Ordinal);
+        Assert.Contains("AnotherDiscIsComing?.Invoke(this, EventArgs.Empty);", top[(opening - 900)..opening], StringComparison.Ordinal);
+        Assert.Contains("AnotherDiscIsComing?.Invoke(this, EventArgs.Empty);", top[(starting - 300)..starting], StringComparison.Ordinal);
 
         // And only a page that is being followed is closed.
         int letting = window.IndexOf("private void LetGoOfThePageBeingArranged()", StringComparison.Ordinal);

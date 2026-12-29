@@ -609,6 +609,7 @@ public class TheWindowsMarkup
     [InlineData("TheListOfGames.xaml")]
     [InlineData("TheLogsLink.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
+    [InlineData("TheTopLine.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
@@ -1076,9 +1077,11 @@ public class TheWindowsMarkup
         // window with text at one end and buttons at the other. The rule is
         // what makes the space between them read as a header bar rather than
         // as somewhere a thing used to be.
-        XElement band = Window()
-            .Descendants(Xaml + "Border")
-            .Single(each => (string?)each.Attribute("Grid.Row") == "0");
+        XElement band = Assert.Single(Markup("TheTopLine.xaml").Elements(Xaml + "Border"));
+
+        // And it is what the window has at its top.
+        Assert.Equal("0", (string?)Assert.Single(
+            Markup("MainWindow.xaml").Descendants(XNamespace.Get("clr-namespace:DiscWright.App") + "TheTopLine")).Attribute("Grid.Row"));
 
         Assert.Equal("0,0,0,1", (string?)band.Attribute("BorderThickness"));
         Assert.Equal("{DynamicResource Edge}", (string?)band.Attribute("BorderBrush"));
@@ -1257,7 +1260,7 @@ public class TheWindowsMarkup
     {
         // A label that wraps makes a row twice as tall as the box in it, and
         // the artwork window is already seven rows of the same shape.
-        foreach (string window in new[] { "MainWindow.xaml", "TheDiscItself.xaml", "TheListOfGames.xaml", "WhatElseGoesOnIt.xaml" })
+        foreach (string window in new[] { "MainWindow.xaml", "TheDiscItself.xaml", "TheListOfGames.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml" })
         {
             foreach (XElement box in Markup(window).Descendants(Xaml + "CheckBox"))
             {

@@ -49,7 +49,7 @@ public class TheWindowStaysJoinedUp
     /// <remarks>
     /// And the controls the main window places, which read its context.
     /// </remarks>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "ThePickedGamesOwn.xaml", "WhatElseGoesOnIt.xaml"];
+    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -58,7 +58,7 @@ public class TheWindowStaysJoinedUp
     /// </summary>
     private static readonly Dictionary<string, Type> SetInCode = new(StringComparer.Ordinal)
     {
-        // MainWindow.xaml.cs: HowItDresses.DataContext = look.
+        // TheTopLine.xaml.cs: HowItDresses.DataContext = value.
         ["HowItDresses"] = typeof(ChoosingTheLook),
 
         // WhatElseGoesOnIt.xaml.cs: WhatBecameOfTheLook.DataContext = _keeping.
@@ -94,8 +94,9 @@ public class TheWindowStaysJoinedUp
 
         Assert.Equal(written, followed);
 
-        // A control is small on purpose, and its floor is what it has.
-        int floor = window switch { "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "MainWindow.xaml" => 10, _ => 50 };
+        // A control is small on purpose, and its floor is what it has. The
+        // window has none: it only says where its panels go.
+        int floor = window switch { "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
         Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
     }
 

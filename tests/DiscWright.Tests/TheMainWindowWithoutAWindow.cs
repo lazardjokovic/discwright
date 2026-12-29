@@ -731,7 +731,7 @@ public class TheMainWindowWithoutAWindow
         // question used to come first, so somebody said yes to replacing an
         // afternoon's work and only then met the refusal, with nothing opened
         // and that answer spent.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
 
         int read = code.IndexOf("Outcome<OpenedProject> read = AProjectFile.Read(", StringComparison.Ordinal);
         int asked = code.IndexOf("WhatTheWindowAsks.ToReplaceWhatIsHere()", StringComparison.Ordinal);
@@ -1506,7 +1506,7 @@ public class TheMainWindowWithoutAWindow
         // the window shows it as a line that stays, the same manners as the
         // burn verdict above. The handler is read off disk for the same
         // reason, and must put up no box of its own about it.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
 
         int from = code.IndexOf("void OpenADisc(", StringComparison.Ordinal);
         Assert.True(from >= 0, "The window no longer has an Open handler.");
@@ -3433,15 +3433,15 @@ public class TheMainWindowWithoutAWindow
         // and a manual attached are an afternoon too, and this asked only
         // once a game was on the list. Read off disk, like the other guards
         // over the code behind.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
 
         int from = code.IndexOf("void OpenADisc", StringComparison.Ordinal);
         Assert.True(from >= 0, "The window no longer opens a disc.");
 
         string handler = code[from..];
-        handler = handler[..handler.IndexOf("_screen.OpenThis(", StringComparison.Ordinal)];
+        handler = handler[..handler.IndexOf("Screen.OpenThis(", StringComparison.Ordinal)];
 
-        Assert.Contains("_screen.HasAnythingOnIt && !Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())", handler, StringComparison.Ordinal);
+        Assert.Contains("Screen.HasAnythingOnIt && !Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())", handler, StringComparison.Ordinal);
         Assert.DoesNotContain("Games.Count > 0 &&", handler, StringComparison.Ordinal);
     }
 
@@ -6012,7 +6012,7 @@ public class TheMainWindowWithoutAWindow
         //
         // Read off disk, like the markup guards, because nothing in this
         // project can reference the window's code behind.
-        foreach (string file in new[] { "MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheFoot.xaml.cs", "TheListOfGames.xaml.cs" })
+        foreach (string file in new[] { "MainWindow.xaml.cs", "TheDiscItself.xaml.cs", "TheFoot.xaml.cs", "TheListOfGames.xaml.cs", "TheTopLine.xaml.cs" })
         {
             string code = System.IO.File.ReadAllText(Repository.File("src", "DiscWright.App", file));
 
