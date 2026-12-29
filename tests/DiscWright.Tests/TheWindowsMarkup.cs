@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using DiscWright.Core;
 using DiscWright.ViewModels;
@@ -1068,6 +1069,37 @@ public class TheWindowsMarkup
         Assert.Contains("nameof(TickingThemAllSays)", code, StringComparison.Ordinal);
         Assert.Contains("each.Wanted = ticks;", code, StringComparison.Ordinal);
         Assert.Contains("bool ticks = WhatWasLeftBehind.TickingThemAllTicks(Files.Select(one => one.Wanted));", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Nothing_is_left_behind_a_window_that_nothing_calls()
+    {
+        // Seven handlers stayed behind the main window for weeks after their
+        // buttons had moved to the artwork window: a second place to choose a
+        // tune or a manual, kept right by tests and reached by nobody.
+        string[] behind = Directory.GetFiles(Repository.File("src", "DiscWright.App"), "*.xaml.cs");
+        List<string> unused = [];
+        int looked = 0;
+
+        foreach (string file in behind)
+        {
+            string code = File.ReadAllText(file);
+            string markup = File.ReadAllText(file[..^".cs".Length]);
+
+            foreach (Match method in Regex.Matches(code, @"^    private (?:static |async )*(?!const |readonly |sealed |record |class |event )[\w<>?\[\]., ]+? (\w+)\(", RegexOptions.Multiline))
+            {
+                string name = method.Groups[1].Value;
+                looked++;
+
+                if (Regex.Count(code, $@"\b{name}\b") + Regex.Count(markup, $@"\b{name}\b") < 2)
+                {
+                    unused.Add($"{Path.GetFileName(file)}: {name}");
+                }
+            }
+        }
+
+        Assert.True(looked > 150, $"Only {looked} methods were found, so this no longer reads the code.");
+        Assert.Empty(unused);
     }
 
     [Fact]
