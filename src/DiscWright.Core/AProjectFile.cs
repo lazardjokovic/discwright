@@ -126,6 +126,10 @@ public static class AProjectFile
                 // menu was.
                 MoveSoundPath: Text(root, "MoveSoundFile"),
                 PressSoundPath: Text(root, "PressSoundFile"),
+
+                // Since 2.5.0, and only for a set on discs of two sizes.
+                ThenMediaKey: Text(root, "ThenMediaKey"),
+                DiscsOfTheFirstSize: Number(root, "DiscsOfTheFirstSize") ?? 0,
                 Artwork: new ProjectArtwork(
                     IconPath: Text(root, "IconPath"),
                     IconIsAlreadyAnIcon: Yes(root, "IconIsIco"),

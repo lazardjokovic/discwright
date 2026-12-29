@@ -676,6 +676,21 @@ public sealed class BuildingADisc : IDisposable
     }
 
     [Fact]
+    public void Writes_both_sizes_of_a_set_on_two()
+    {
+        AMixOfSizes two = new(Media.Dvd5, 1, Media.Cd);
+        DiscBuilder builder = new(
+            new WindowsFileSystem(), new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(),
+            "2.5.0", () => DateTimeOffset.UnixEpoch);
+
+        builder.SaveTheRecipe(Project(AGogDownload("Hollow Knight", 400)), two, _out);
+
+        OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(
+            AProjectFile.Read(File.ReadAllText(Path.Combine(_out, TheProjectAsJson.FileName)))).Value;
+        Assert.Equal(two, back.Medium);
+    }
+
+    [Fact]
     public async Task Says_in_the_project_file_which_build_wrote_it_and_when()
     {
         DiscBuilder builder = new(
