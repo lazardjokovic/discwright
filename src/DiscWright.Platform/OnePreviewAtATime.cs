@@ -22,14 +22,19 @@ namespace DiscWright.Platform;
 /// from Start Here on a disc or a disc folder, is theirs and is never touched.
 /// </para>
 /// </remarks>
-public sealed class OnePreviewAtATime(Func<string, Process?> open)
+/// <param name="open">Opens a menu's window.</param>
+/// <param name="openToArrange">Opens the page a menu is arranged in, when that takes more than opening it.</param>
+public sealed class OnePreviewAtATime(Func<string, Process?> open, Func<string, Process?>? openToArrange = null)
 {
     private readonly List<Process> _shown = [];
 
     /// <summary>The preview windows this program opened, through mshta as the disc does.</summary>
     public static OnePreviewAtATime WithMshta() =>
-        new OnePreviewAtATime(menu => Process.Start(new ProcessStartInfo("mshta.exe", $"\"{menu}\"") { UseShellExecute = false }))
+        new OnePreviewAtATime(ThroughMshta, page => TheArrangingPagesWindow.Opened(page, ThroughMshta))
             .GoingWhenTheProgramDoes(go => AppDomain.CurrentDomain.ProcessExit += (_, _) => go());
+
+    private static Process? ThroughMshta(string menu) =>
+        Process.Start(new ProcessStartInfo("mshta.exe", $"\"{menu}\"") { UseShellExecute = false });
 
     /// <summary>The same, with its windows closed when the program goes.</summary>
     /// <param name="whenTheProgramGoes">Handed what closes them, to call as the program ends.</param>
@@ -134,7 +139,7 @@ public sealed class OnePreviewAtATime(Func<string, Process?> open)
     /// </remarks>
     public void Open(string page, Action whenItHasGone)
     {
-        if (open(page) is not Process started)
+        if ((openToArrange ?? open)(page) is not Process started)
         {
             return;
         }
