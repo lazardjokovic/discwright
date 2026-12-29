@@ -268,6 +268,27 @@ public sealed partial class TheToolsInGroups : IDisposable
     }
 
     [Fact]
+    public void The_box_of_the_parts_stands_out_and_no_other_does()
+    {
+        // xniwo, discwright#98, 28 December 2026: the parts are what a menu is
+        // arranged by, and their box looked like every other.
+        Assert.Equal("<div class=\"edGroup edOfParts\"><h3>Its parts</h3><div>1</div></div>" + Open + "<h3>The whole menu</h3><div>Its parts</div></div>",
+            Grouped("<h3>Its parts</h3><div>1</div><h3>The whole menu</h3><div>Its parts</div>"));
+        Assert.Equal(1, Count(Editor, "\"<h3>Its parts</h3>\""));
+
+        // A part chosen is the bright yellow, and the bar is not, so neither
+        // is taken for the other. Written after what every box has, or that
+        // would win.
+        string chosen = Regex.Match(Editor, @"\.edOfParts \.edPart\.on \{ background: (#[0-9A-F]{6});").Groups[1].Value;
+        string bar = Regex.Match(Editor, @"\.edOfParts h3 \{ display: block;[^}]*background: (#[0-9A-F]{6});").Groups[1].Value;
+
+        Assert.Equal("#FFD24A", chosen);
+        Assert.Equal("#C8A951", bar);
+        AssertInOrder(Editor, ".edGroup h3 {", ".edOfParts h3 {");
+        AssertInOrder(Editor, ".edGroup {", ".edOfParts {");
+    }
+
+    [Fact]
     public void Nothing_about_groups_is_written_into_the_menu_or_its_design()
     {
         foreach (string each in new[] { "menu.js", "design.js", "menu.hta.template" })
