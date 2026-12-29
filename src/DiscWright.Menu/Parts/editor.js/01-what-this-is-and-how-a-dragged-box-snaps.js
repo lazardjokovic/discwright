@@ -38,7 +38,7 @@ function inGroups(html) {
     var parts = String(html).split("<h3>"), out = parts[0], at;
 
     for (at = 1; at < parts.length; at++) {
-        out += "<div class=\"edGroup\"><h3>" + parts[at] + "</div>";
+        out += "<div class=\"edGroup" + (parts[at].indexOf("Its parts</h3>") === 0 ? " edOfParts" : "") + "\"><h3>" + parts[at] + "</div>";
     }
 
     return out;

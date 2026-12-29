@@ -159,11 +159,16 @@ function startArranging() {
         // would not let the negative margin pull the first row up to it.
         + ".edGroup h3 { display: table; position: relative; top: -9px; margin: 0 0 -6px 8px; padding: 0 6px; background: #2E333B;"
         + " font-size: 12px; line-height: 16px; font-weight: bold; color: #FFFFFF; }"
+        // The parts are what a menu is arranged by, and their box looked like
+        // the rest: xniwo, discwright#98, 28 December 2026. Its name is a bar
+        // in the darker gold, so it is not taken for a part that is chosen.
+        + ".edOfParts { border-color: #C8A951; background: #363C46; } .edOfParts .edPart { color: #FFFFFF; } .edOfParts .edPart span { color: #A9B1BC; }"
+        + " .edOfParts h3 { display: block; top: 0; margin: 0 0 4px 0; padding: 5px 8px; background: #C8A951; color: #1B1D21; font-size: 14px; }"
         + ".edPart { display: block; padding: 5px 14px; color: #D7DCE2; text-decoration: none; cursor: default; }"
         + ".edPart:hover { background: #3A404A; }"
-        + ".edPart.on { background: #FFD24A; color: #1B1D21; }"
+        + ".edPart.on, .edOfParts .edPart.on { background: #FFD24A; color: #1B1D21; }"
         + ".edPart span { float: right; color: #8C95A1; }"
-        + ".edPart.on span { color: #5A4A10; }"
+        + ".edPart.on span, .edOfParts .edPart.on span { color: #5A4A10; }"
         + ".edRow { margin: 5px 14px; line-height: 22px; }"
         + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; width: 56px; color: #AEB6C1; }"
         + ".edRow .edOf { margin-right: 4px; color: #8C95A1; }"
