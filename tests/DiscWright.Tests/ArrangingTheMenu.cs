@@ -7131,6 +7131,19 @@ public sealed class ArrangingTheMenu : IDisposable
                 "press(210, 100); move(10, 10); out.push((things.edEach.innerHTML.match(/class=\"edEach\"/g) || []).length + ' ' + said().substring(0, 7));"));
     }
 
+    // Found on 29 December 2026 by a random walk over the website's menu
+    // maker, which is this same page: with a part chosen that is not on the
+    // screen, a box begun with Ctrl stopped at its first border.
+    [Fact]
+    public void A_box_begun_with_a_part_chosen_that_is_not_on_the_screen_is_drawn_and_takes_in_the_others()
+    {
+        Assert.Equal(
+            "nothing there | 3 2 parts | picture0+picture1",
+            AskOfThreePictures(
+                "theNextShownButton = function () { return null; }; edChoose('bar'); out.push(edBoxOfPart('bar') ? 'there' : 'nothing there'); arranging.part = 'bar'; press(210, 100, C); move(10, 10, C);"
+                    + " out.push((things.edEach.innerHTML.match(/class=\"edEach\"/g) || []).length + ' ' + said().substring(0, 7)); letGo(); out.push(chosen());"));
+    }
+
     [Fact]
     public void Each_part_chosen_is_bordered_and_the_box_is_round_them_all()
     {
