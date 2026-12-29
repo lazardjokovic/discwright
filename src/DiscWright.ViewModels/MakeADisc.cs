@@ -1703,7 +1703,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Reopening.TakeTheNewsOf(back);
 
         Undo.Forget();
-        Reconsider();
+        TakeTheTicksAsTheAnswer();
     }
 
     /// <summary>

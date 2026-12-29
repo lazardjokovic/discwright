@@ -143,6 +143,7 @@ public static class TheProjectAsJson
                 }
 
                 writing.WriteEndArray();
+                WriteWhatIsOnAndOff(writing, WhatIsBesideTheInstallerOf(game, project.Kept), game.LeftOff);
                 writing.WriteEndObject();
             }
 
@@ -359,10 +360,52 @@ public static class TheProjectAsJson
             }
 
             writing.WriteEndArray();
+            WriteWhatIsOnAndOff(writing, entry.BesideOrNone, entry.LeftOffOrNone);
         }
 
         writing.WriteEndObject();
     }
+
+    /// <summary>
+    /// The files of a game that reading its folder again would not come to by
+    /// itself, since 2.5.0: those kept beside the installer, which a folder
+    /// with an installer in it leaves out, and those left off, which it puts
+    /// on. Each only when there are any, so any other game is written as it
+    /// always was. An older version passes over both.
+    /// </summary>
+    private static void WriteWhatIsOnAndOff(Utf8JsonWriter writing, IReadOnlyList<string> beside, IReadOnlyList<string> leftOff)
+    {
+        foreach ((string name, IReadOnlyList<string> files) in new[] { ("Beside", beside), ("LeftOff", leftOff) })
+        {
+            if (files.Count == 0)
+            {
+                continue;
+            }
+
+            writing.WriteStartArray(name);
+
+            foreach (string file in files)
+            {
+                writing.WriteStringValue(file);
+            }
+
+            writing.WriteEndArray();
+        }
+    }
+
+    /// <summary>
+    /// Everything on the disc with a GOG installer that is neither it nor one
+    /// of its parts. Of any other game, reading the folder finds every file.
+    /// After them the ones opening did not find, so a save does not lose them.
+    /// </summary>
+    internal static IReadOnlyList<string> WhatIsBesideTheInstallerOf(GameFolder game, IEnumerable<KeptThoughGone> kept) =>
+        game.Kind != GameKind.GogInstaller
+            ? []
+            :
+            [
+                .. game.Files.Except([.. game.ThePartsOfItsInstaller, game.Installer!]).Select(file => file.RelativePath)
+                    .Union(kept.Where(each => each.Beside is not null && each.IsOf(game.Path)).Select(each => each.Beside!), StringComparer.OrdinalIgnoreCase)
+            ];
 
     private static void WriteOrNull(Utf8JsonWriter writing, string name, string? value)
     {

@@ -26,10 +26,11 @@
 /// <param name="OfTheGameIn">The folder of the game it belongs to.</param>
 /// <param name="Own">The game's own manual or extra, as the file had it; or none.</param>
 /// <param name="AddOn">The add-on's entry, as the file had it; or none.</param>
-public sealed record KeptThoughGone(string OfTheGameIn, GameExtra? Own = null, ProjectEntry? AddOn = null)
+/// <param name="Beside">A file kept beside the game's installer, by its path inside the folder; or none.</param>
+public sealed record KeptThoughGone(string OfTheGameIn, GameExtra? Own = null, ProjectEntry? AddOn = null, string? Beside = null)
 {
     /// <summary>Where the project left it.</summary>
-    public string Path => Own?.Path ?? AddOn?.Installer ?? string.Empty;
+    public string Path => Own?.Path ?? AddOn?.Installer ?? (Beside is null ? string.Empty : System.IO.Path.Combine(OfTheGameIn, Beside));
 
     /// <summary>Whether it belongs to the game in this folder.</summary>
     public bool IsOf(string folder) =>

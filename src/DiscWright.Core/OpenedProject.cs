@@ -84,6 +84,8 @@ public sealed record OpenedProject(
 /// The game's own manual and extras, as the file names them. None in a file
 /// older than 2.0.4.
 /// </param>
+/// <param name="Beside">Files kept beside its installer, by the path inside the folder. Since 2.5.0.</param>
+/// <param name="LeftOff">Files of its folder left off the disc, the same way. Since 2.5.0.</param>
 public sealed record ProjectEntry(
     string Folder,
     string? Name,
@@ -92,10 +94,18 @@ public sealed record ProjectEntry(
     bool IsAnAddOn,
     int BelongsTo,
     bool WasAGogDownload,
-    IReadOnlyList<GameExtra>? Own = null)
+    IReadOnlyList<GameExtra>? Own = null,
+    IReadOnlyList<string>? Beside = null,
+    IReadOnlyList<string>? LeftOff = null)
 {
     /// <summary>Its own manual and extras, or none.</summary>
     public IReadOnlyList<GameExtra> OwnOrNone => Own ?? [];
+
+    /// <summary>What was kept beside its installer, or nothing.</summary>
+    public IReadOnlyList<string> BesideOrNone => Beside ?? [];
+
+    /// <summary>What was left off it, or nothing.</summary>
+    public IReadOnlyList<string> LeftOffOrNone => LeftOff ?? [];
 }
 
 /// <summary>The pictures a project pointed at.</summary>
