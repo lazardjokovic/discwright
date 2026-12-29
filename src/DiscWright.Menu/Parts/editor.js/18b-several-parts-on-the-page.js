@@ -144,11 +144,14 @@ function edPressedForOneMore(part, at) {
 }
 
 // A box begun on an empty place of the menu, to choose what it takes in.
+// What was chosen before it goes along when it is on the screen in sight:
+// Manual, Extras and Back are none of them on a main menu whose Exit stands
+// by itself, and a border round nothing stopped the box being drawn.
 function edBeginABox(at, had) {
     var kept = [], each;
 
     for (each = 0; each < had.length; each++) {
-        if (edMoves(had[each])) {
+        if (edMoves(had[each]) && edBoxOfPart(had[each])) {
             kept.push(had[each]);
         }
     }
