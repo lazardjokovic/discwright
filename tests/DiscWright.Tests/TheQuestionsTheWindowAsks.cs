@@ -168,15 +168,16 @@ public class TheQuestionsTheWindowAsks
     {
         // So whatever a question has to say about how it is asked, every
         // question says it, and the dialog hears it in one place.
-        // The foot of the window and its list are panels of their own, each
+        // The top line, the list and the foot are panels of their own, each
         // with an Ask of its own that is the same one line.
         Dictionary<string, string[]> asked = new(StringComparer.Ordinal)
         {
-            ["MainWindow.xaml.cs"] =
+            ["TheTopLine.xaml.cs"] =
             [
                 "Ask(WhatTheWindowAsks.ToReplaceWhatIsHere())",
                 "Ask(WhatTheWindowAsks.ToStartANewDisc())"
             ],
+            ["MainWindow.xaml.cs"] = ["Ask(crowd)"],
             ["TheListOfGames.xaml.cs"] =
             [
                 "Ask(WhatTheWindowAsks.AboutAnAddOnOnItsOwn(game.Installer?.Name))",

@@ -261,7 +261,7 @@ public class AskingIfThereIsANewerOne
         //
         // Read off disk, like the markup guards, because nothing in this
         // project can reference the window's code behind.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheTopLine.xaml.cs"));
 
         // Not InWords, which every refusal in the window also has.
         Assert.DoesNotContain("HowThisBuildCompares", code, StringComparison.Ordinal);
