@@ -45,13 +45,12 @@ public class TheMusicThePickerOffers
             MusicForTheMenu.ForThePicker.Split('|'));
     }
 
-    [Theory]
-    [InlineData("MainWindow.xaml.cs")]
-    [InlineData("WhatElseGoesOnIt.xaml.cs")]
-    public void Both_places_a_tune_is_chosen_ask_the_one_list(string window)
+    [Fact]
+    public void The_place_a_tune_is_chosen_asks_the_one_list()
     {
         // There were two copies of the filter, one in each window, and a
         // kind added to one would have been offered in half the program.
+        const string window = "WhatElseGoesOnIt.xaml.cs";
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", window));
 
         int chooses = code.IndexOf("private void ChooseTheMusic(", StringComparison.Ordinal);

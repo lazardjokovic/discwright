@@ -2,4 +2,4 @@
 # Lowered in the same change that moves code out; never raised.
 src/DiscWright.ViewModels/MakeADisc.cs	1985
 src/DiscWright.App/MainWindow.xaml	71
-src/DiscWright.App/MainWindow.xaml.cs	445
+src/DiscWright.App/MainWindow.xaml.cs	354

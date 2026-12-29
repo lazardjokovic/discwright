@@ -1,18 +1,12 @@
-﻿using System.Globalization;
-using System.Diagnostics;
-using System.IO;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Interop;
-
-using System.Threading.Tasks;
 
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
-
-using Microsoft.Win32;
 
 namespace DiscWright.App;
 
@@ -69,91 +63,6 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Opens the window for everything that is not a game.
-    /// </summary>
-    /// <summary>
-    /// Everything that is not a game.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// A picture is looked at the moment it is picked rather than at build
-    /// time. The icon used to be checked when it was chosen and the background
-    /// never was, so a file Windows cannot decode sailed through the whole
-    /// window and failed at the end as "A generic error occurred in GDI+",
-    /// which tells somebody nothing about which file is at fault.
-    /// </para>
-    /// <para>
-    /// Cancelling leaves what was there. Choosing the same file again is how
-    /// somebody confirms it, and there is a Clear beside nothing because the
-    /// picker itself can be pointed at the thing they want instead.
-    /// </para>
-    /// </remarks>
-    private void ChooseTheDiscIcon(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The icon the disc wears", path => _screen.Artwork.DiscIcon = path);
-
-    private void ChooseTheBackground(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture the menu is drawn on", path => _screen.Artwork.Background = path);
-
-    private void ChooseTheCover(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed cover", path => _screen.Artwork.Cover = path);
-
-    private void ChooseTheDiscFace(object sender, RoutedEventArgs e) =>
-        TakeAPicture("The picture for the printed disc face", path => _screen.Artwork.DiscFace = path);
-
-    private void ChooseTheMusic(object sender, RoutedEventArgs e) =>
-        TakeAFile(
-            "What plays behind the menu",
-            MusicForTheMenu.ForThePicker,
-            path => _screen.MusicAndExtras.Music = path);
-
-    private void ChooseTheManual(object sender, RoutedEventArgs e) =>
-        TakeAFile(
-            "The manual",
-            AManual.ForThePicker,
-            path => _screen.MusicAndExtras.Manual = path);
-
-    private void ChooseTheExtras(object sender, RoutedEventArgs e)
-    {
-        OpenFolderDialog asking = new() { Title = "A folder of extras to put on the disc" };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            _screen.MusicAndExtras.ExtrasFolder = asking.FolderName;
-        }
-    }
-
-    private void TakeAPicture(string title, Action<string> keep)
-    {
-        TakeAFile(
-            title,
-            "Pictures|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.tif;*.tiff;*.webp|Anything|*.*",
-            path =>
-            {
-                // Said now, with the file named, rather than at the end of a
-                // build in somebody else's words.
-                if (_screen.Artwork.ThatPictureIsUsable(path))
-                {
-                    keep(path);
-                }
-            });
-    }
-
-    private void TakeAFile(string title, string kinds, Action<string> keep)
-    {
-        OpenFileDialog asking = new()
-        {
-            Title = title,
-            Filter = kinds,
-            CheckFileExists = true
-        };
-
-        if (asking.ShowDialog(this) == true)
-        {
-            keep(asking.FileName);
-        }
-    }
-
-    /// <summary>
     /// What Windows sends when a drive gains or loses a disc.
     /// </summary>
     private const int ADeviceChanged = 0x0219;
@@ -195,30 +104,6 @@ public partial class MainWindow : Window
         return IntPtr.Zero;
     }
 
-    /// <summary>
-    /// Writes the menu this disc would get and opens it.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// Somewhere temporary, and one folder per project rather than one per
-    /// press. A preview left in somebody's output folder is a file they
-    /// have to wonder about later, and a folder stamped with the time is a
-    /// new one every press that nothing ever removes: twenty eight of them
-    /// had collected in three days before this was changed.
-    /// </para>
-    /// <para>
-    /// The objection to reusing one was that a preview which refuses to plan
-    /// would leave the last one sitting there looking like an answer. That is
-    /// why the folder is emptied before the plan is attempted rather than
-    /// after it succeeds, so a refusal leaves nothing behind to be mistaken
-    /// for this one.
-    /// </para>
-    /// <para>
-    /// Opened with mshta, which is what the disc itself uses, so what is on
-    /// screen is the thing that would be on the disc rather than an
-    /// approximation of it in a browser.
-    /// </para>
-    /// </remarks>
     /// <summary>
     /// Opens the menu this project would get in the page it is arranged in,
     /// and takes what was arranged into the project when that page closes.
@@ -348,6 +233,30 @@ public partial class MainWindow : Window
         _previews.CloseTheLast();
     }
 
+    /// <summary>
+    /// Writes the menu this disc would get and opens it.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Somewhere temporary, and one folder per project rather than one per
+    /// press. A preview left in somebody's output folder is a file they
+    /// have to wonder about later, and a folder stamped with the time is a
+    /// new one every press that nothing ever removes: twenty eight of them
+    /// had collected in three days before this was changed.
+    /// </para>
+    /// <para>
+    /// The objection to reusing one was that a preview which refuses to plan
+    /// would leave the last one sitting there looking like an answer. That is
+    /// why the folder is emptied before the plan is attempted rather than
+    /// after it succeeds, so a refusal leaves nothing behind to be mistaken
+    /// for this one.
+    /// </para>
+    /// <para>
+    /// Opened with mshta, which is what the disc itself uses, so what is on
+    /// screen is the thing that would be on the disc rather than an
+    /// approximation of it in a browser.
+    /// </para>
+    /// </remarks>
     private void PreviewTheMenu(object sender, RoutedEventArgs e)
     {
         string into = Path.Combine(
