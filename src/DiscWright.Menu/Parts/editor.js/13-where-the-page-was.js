@@ -7,8 +7,16 @@
 // it is, beside the note of its size, and the next page to open goes there.
 // The note is used once and is good for an hour: a page opened tomorrow by
 // hand opens in the middle, as a page always has.
+//
+// The page knows how big the main screen is and nothing of any other, so a
+// place beside the main screen is believed only when DiscWright, which can
+// ask Windows, has added to the note that a screen is there. Without that a
+// page on a second screen came back on the first: seen on 29 December 2026.
 
 var A_PAGES_PLACE_IS_GOOD_FOR = 60 * 60 * 1000;
+
+// What DiscWright adds to the note when a screen is where it says.
+var A_SCREEN_IS_THERE = "seen";
 
 // What the note says: where the inside of the window is, and when.
 function whereThePageIsAsWritten(left, top, now) {
@@ -18,12 +26,13 @@ function whereThePageIsAsWritten(left, top, now) {
 // Where the note sends a page, or null for the middle: a note that is not
 // three whole numbers, one older than an hour or from a clock ahead of this
 // one, and a place that would leave the window off this screen or with its
-// top out of reach are all no place at all.
+// top out of reach are all no place at all. One DiscWright has seen a screen
+// under is a place wherever it is.
 function whereThePageGoes(text, now, screenWide, screenHigh) {
     var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
     var left = Number(said[0]), top = Number(said[1]), when = Number(said[2]);
 
-    if (said.length !== 3 || !/^-?\d+$/.test(said[0]) || !/^-?\d+$/.test(said[1]) || !/^\d+$/.test(said[2])) {
+    if ((said.length !== 3 && !(said.length === 4 && said[3] === A_SCREEN_IS_THERE)) || !/^-?\d+$/.test(said[0]) || !/^-?\d+$/.test(said[1]) || !/^\d+$/.test(said[2])) {
         return null;
     }
 
@@ -31,7 +40,7 @@ function whereThePageGoes(text, now, screenWide, screenHigh) {
         return null;
     }
 
-    if (left < 0 || top < 0 || left > screenWide - 200 || top > screenHigh - 100) {
+    if (said.length === 3 && (left < 0 || top < 0 || left > screenWide - 200 || top > screenHigh - 100)) {
         return null;
     }
 

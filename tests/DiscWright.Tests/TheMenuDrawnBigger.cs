@@ -781,6 +781,14 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [InlineData("'1721 120 1000000', 1000500", "none")]
     [InlineData("'300 1100 1000000', 1000500", "300 1100")]
     [InlineData("'300 1101 1000000', 1000500", "none")]
+    // On another screen, which DiscWright has seen is there. Any other word is not its.
+    [InlineData("'-1802 285 1000000 seen', 1000500", "-1802 285")]
+    [InlineData("'2038 71 1000000 seen', 1000500", "2038 71")]
+    [InlineData("'300 -900 1000000 seen', 1000500", "300 -900")]
+    [InlineData("'-1802 285 1000000', 1000500", "none")]
+    [InlineData("'-1802 285 1000000 Seen', 1000500", "none")]
+    [InlineData("'-1802 285 1000000 seen seen', 1000500", "none")]
+    [InlineData("'-1802 285 1000000 seen', 4600001", "none")]
     // Not a note.
     [InlineData("'', 1000500", "none")]
     [InlineData("null, 1000500", "none")]

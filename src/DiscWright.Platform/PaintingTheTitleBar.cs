@@ -25,6 +25,8 @@ public static class PaintingTheTitleBar
 
     private const int UseImmersiveDarkModeBefore20H1 = 19;
 
+    private const int CaptionColour = 35;
+
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int bytes);
 
@@ -41,5 +43,23 @@ public static class PaintingTheTitleBar
         {
             _ = DwmSetWindowAttribute(window, UseImmersiveDarkModeBefore20H1, ref wanted, sizeof(int));
         }
+    }
+
+    /// <summary>
+    /// Dark, and in a colour of its own where Windows can: 11 and later. An
+    /// older one refuses the colour and keeps the dark. The colour is written
+    /// as Windows wants it, blue first.
+    /// </summary>
+    public static void OfWindow(nint window, byte red, byte green, byte blue)
+    {
+        if (window == 0)
+        {
+            return;
+        }
+
+        OfWindow(window, dark: true);
+
+        int colour = red | (green << 8) | (blue << 16);
+        _ = DwmSetWindowAttribute(window, CaptionColour, ref colour, sizeof(int));
     }
 }
