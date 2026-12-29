@@ -119,6 +119,40 @@ public class AddingTheSameFolderAgain
         Assert.Equal(["read me.txt"], missing.WhatIsMissing);
     }
 
+    [Fact]
+    public void Its_own_manual_and_extras_are_on_the_disc_and_so_not_missing()
+    {
+        MakeADisc window = TheMainWindowWithoutAWindow.New();
+        window.Adding.Add(AGame() with
+        {
+            Own =
+            [
+                new GameExtra(Folder + @"\manual.pdf", GameExtraKind.Manual, 20, 1),
+                new GameExtra(Folder + @"\Artbook", GameExtraKind.Extra, 40, 2)
+            ]
+        });
+
+        TheSameFolderAgain missing = Assert.IsType<TheSameFolderAgain>(window.Adding.WhatIsMissingFrom(
+            AGame(),
+            [AThingToKeep("manual.pdf"), AThingToKeep(@"Artbook\1.png"), AThingToKeep(@"Artbook\2.png"), AThingToKeep("Artbook 2.pdf")]));
+
+        // The last one only begins with the name of the folder.
+        Assert.Equal(["Artbook 2.pdf"], missing.WhatIsMissing);
+    }
+
+    [Fact]
+    public void One_of_its_own_that_was_taken_off_is_missing()
+    {
+        MakeADisc window = TheMainWindowWithoutAWindow.New();
+        window.Adding.Add(AGame() with { Own = [new GameExtra(Folder + @"\manual.pdf", GameExtraKind.Manual, 20, 1)] });
+        window.Adding.TakeOff(window.WhatGoesOnIt[0].EveryRow().Single(row => row.ItsPath == Folder + @"\manual.pdf"));
+
+        TheSameFolderAgain missing = Assert.IsType<TheSameFolderAgain>(
+            window.Adding.WhatIsMissingFrom(AGame(), [AThingToKeep("manual.pdf")]));
+
+        Assert.Equal(["manual.pdf"], missing.WhatIsMissing);
+    }
+
     // ------------------------------------------------------ the question
 
     [Fact]

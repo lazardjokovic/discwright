@@ -135,6 +135,7 @@ public sealed class AddingAndTakingOff
         [
             .. left.Where(each =>
                 !known.Holds(each.File.RelativePath)
+                && !IsItsOwn(known, System.IO.Path.Combine(known.Path, each.File.RelativePath))
                 && !_onIt.AddOnsAsFound.Any(addOn =>
                     addOn.BelongsTo == at
                     && string.Equals(
@@ -145,6 +146,20 @@ public sealed class AddingAndTakingOff
 
         return new TheSameFolderAgain(at, known.Name, files, beside);
     }
+
+    /// <summary>
+    /// Whether a file is on the disc as the game's own manual or extra, or is
+    /// inside a folder that is.
+    /// </summary>
+    /// <remarks>
+    /// A soundtrack taken on as an extra is none of the game's files and no
+    /// add-on, so adding the folder again said it was left off, and Put it
+    /// back put it on a second time. Found on 29 December 2026.
+    /// </remarks>
+    private static bool IsItsOwn(GameFolder game, string path) =>
+        game.OwnOrNone.Any(own =>
+            string.Equals(own.Path, path, StringComparison.OrdinalIgnoreCase)
+            || path.StartsWith(own.Path.TrimEnd('/', (char)92) + (char)92, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Puts back what a folder holds that the disc does not: the game's own
