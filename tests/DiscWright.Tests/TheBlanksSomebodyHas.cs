@@ -293,6 +293,26 @@ public class TheBlanksSomebodyHas
     }
 
     [Fact]
+    public void A_set_of_two_sizes_opened_again_is_the_same_set()
+    {
+        // Until 2.5.0 the file named the large size alone. A set for a DVD
+        // and two CDs opened as two DVDs, and Build it made those.
+        MakeADisc screen = TheScreen(new Paper("CD=2;DVD9=1"));
+
+        screen.OpenThis(new Reopened(
+            new DiscProject("OPENED", [NineGigabytes], new DiscOptions(), Artwork: null, Extras: null, AddOns: []),
+            new AMixOfSizes(Media.Dvd9, 1, Media.Cd),
+            null,
+            [],
+            []));
+
+        Assert.False(screen.ChooseTheSizeForMe);
+        Assert.Equal("DVD9", screen.TheSizeChosen?.Medium.Key);
+        Assert.Equal("You have 1 blank DVD9 and 2 blank CD.", screen.Blanks.WhatThereIsOfThatSize);
+        Assert.Equal("Needs 3 discs: 1 DVD9, then 2 CD. Every file fits on one, so each disc gets whole files and nothing is cut.", screen.Plan.WhatSplittingWouldDo);
+    }
+
+    [Fact]
     public void The_window_says_how_many_of_each_and_unticking_leaves_the_large_size()
     {
         MakeADisc screen = TheScreen(new Paper("CD=10;DVD9=5"));

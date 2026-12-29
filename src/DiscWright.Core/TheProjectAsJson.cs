@@ -50,12 +50,18 @@ public static class TheProjectAsJson
     /// </param>
     /// <param name="outputFolder">Where the discs were built.</param>
     /// <param name="savedUtc">When, so that a file says when it was written.</param>
+    /// <param name="two">
+    /// The two sizes, for a set on discs of two. <paramref name="mediaKey"/>
+    /// names the large one alone, and a file with nothing more in it opened
+    /// as a set of large discs only, so building it again made another set.
+    /// </param>
     public static string Of(
         DiscProject project,
         string madeBy,
         string mediaKey,
         string outputFolder,
-        DateTimeOffset savedUtc)
+        DateTimeOffset savedUtc,
+        AMixOfSizes? two = null)
     {
         ArgumentNullException.ThrowIfNull(project);
 
@@ -259,6 +265,14 @@ public static class TheProjectAsJson
             // keep the folder, which is what they always did.
             writing.WriteBoolean("IsoOnly", project.Options.OnlyTheImage);
             writing.WriteBoolean("ADiscForEachGame", project.Options.ADiscForEachGame);
+
+            // Only for a set on discs of two sizes, since 2.5.0. An older
+            // version passes over both and aims at the large size alone.
+            if (two is not null)
+            {
+                writing.WriteString("ThenMediaKey", two.Small.Key);
+                writing.WriteNumber("DiscsOfTheFirstSize", two.HowMany);
+            }
 
             // Only when somebody arranged the menu. Every picture is named
             // where it is on this machine, as the background and the font are.

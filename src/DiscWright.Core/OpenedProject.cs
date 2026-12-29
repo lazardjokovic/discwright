@@ -20,6 +20,8 @@ namespace DiscWright.Core;
 /// <param name="MusicPath">The tune the menu plays, when one was chosen.</param>
 /// <param name="MoveSoundPath">The menu's sound for moving to a button, when one was chosen.</param>
 /// <param name="PressSoundPath">The menu's sound for pressing a button, when one was chosen.</param>
+/// <param name="ThenMediaKey">The smaller size, for a set on discs of two sizes.</param>
+/// <param name="DiscsOfTheFirstSize">How many discs of <paramref name="MediaKey"/> come before those.</param>
 public sealed record OpenedProject(
     int Version,
     string? MadeBy,
@@ -34,7 +36,9 @@ public sealed record OpenedProject(
     string? MusicPath,
     ProjectArtwork Artwork,
     string? MoveSoundPath = null,
-    string? PressSoundPath = null)
+    string? PressSoundPath = null,
+    string? ThenMediaKey = null,
+    int DiscsOfTheFirstSize = 0)
 {
     /// <summary>The games, without the things that install onto them.</summary>
     public IEnumerable<ProjectEntry> Games => Entries.Where(entry => !entry.IsAnAddOn);
@@ -46,7 +50,21 @@ public sealed record OpenedProject(
     /// <summary>
     /// The size of disc it was built for, or none when it was left automatic.
     /// </summary>
-    public Medium? Medium => MediaKey.Length == 0 ? null : Media.ByKey(MediaKey);
+    /// <remarks>
+    /// Two sizes only when the file makes sense of them: both known, the
+    /// second one smaller, and at least one disc of the first. Anything else
+    /// is a file somebody edited, and opens at the size it names first.
+    /// </remarks>
+    public Medium? Medium =>
+        MediaKey.Length == 0
+            ? null
+            : Media.ByKey(MediaKey) is Medium large
+                && ThenMediaKey is string then
+                && Media.ByKey(then) is Medium small
+                && small.Capacity < large.Capacity
+                && DiscsOfTheFirstSize > 0
+                    ? new AMixOfSizes(large, DiscsOfTheFirstSize, small)
+                    : Media.ByKey(MediaKey);
 }
 
 /// <summary>One thing that was on the disc, as the file describes it.</summary>

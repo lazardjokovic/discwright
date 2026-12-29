@@ -298,7 +298,7 @@ public sealed class DiscBuilder(
 
         writer.WriteText(
             System.IO.Path.Combine(outputFolder, TheProjectAsJson.FileName),
-            TheProjectAsJson.Of(project, madeBy, medium.Key, outputFolder, Now()));
+            TheProjectAsJson.Of(project, madeBy, medium.Key, outputFolder, Now(), medium as AMixOfSizes));
     }
 
     private async Task<Outcome<BuiltDiscs>> Make(

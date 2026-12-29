@@ -201,6 +201,39 @@ public class TheProjectFileComesBack
 
     // ------------------------------------------------------------------ helpers
 
+    [Fact]
+    public void A_set_on_two_sizes_of_disc_comes_back_as_both_and_an_older_version_reads_the_large_one()
+    {
+        AMixOfSizes two = new(Media.Dvd5, 1, Media.Cd);
+        string json = TheProjectAsJson.Of(AProject(), "2.5.0", two.Key, @"F:\out", DateTimeOffset.UnixEpoch, two);
+
+        OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value;
+
+        Assert.Equal(two, back.Medium);
+        Assert.Equal("DVD5", back.MediaKey);
+
+        // And a set on one size writes neither, so its file is the one it always was.
+        string plain = TheProjectAsJson.Of(AProject(), "2.5.0", "DVD5", @"F:\out", DateTimeOffset.UnixEpoch);
+
+        Assert.DoesNotContain("ThenMediaKey", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("DiscsOfTheFirstSize", plain, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("CD", 0)]
+    [InlineData("CD", -3)]
+    [InlineData("DVD5", 1)]
+    [InlineData("BD25", 1)]
+    [InlineData("A size nobody makes", 1)]
+    [InlineData("", 1)]
+    [InlineData(null, 1)]
+    public void Two_sizes_that_make_no_sense_open_at_the_first_one(string? then, int howMany)
+    {
+        OpenedProject back = Written(AProject()) with { MediaKey = "DVD5", ThenMediaKey = then, DiscsOfTheFirstSize = howMany };
+
+        Assert.Equal(Media.Dvd5, back.Medium);
+    }
+
     private static OpenedProject Written(DiscProject project)
     {
         string json = TheProjectAsJson.Of(project, "2.0.0", "CD", @"F:\out", DateTimeOffset.UnixEpoch);
