@@ -1480,6 +1480,45 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal("That file is not where the menu expected it: " + missing, said);
     }
 
+    [Theory]
+    [InlineData("-2147020345", "Windows blocked that program, so it was not started: X. Smart App Control, or another rule on this PC, did not let it run. Nothing is wrong with the disc.")]
+    [InlineData("-2147023636", "Windows blocked that program, so it was not started: X. Smart App Control, or another rule on this PC, did not let it run. Nothing is wrong with the disc.")]
+    [InlineData("-2147024671", "The antivirus on this PC blocked that program, so it was not started: X")]
+    [InlineData("-2147023673", "That was not started, because Windows was told not to: X")]
+    [InlineData("-2147024703", "That file is damaged or cannot be read: X")]
+    [InlineData("-2147023504", "That file is damaged or cannot be read: X")]
+    [InlineData("-2147024873", "That file is damaged or cannot be read: X")]
+    [InlineData("-2147023779", "That file is damaged or cannot be read: X")]
+    [InlineData("-2147024891", "That would not start: X (Windows' error 0x80070005)")]
+    public void Says_why_Windows_would_not_start_it_from_the_number_it_left(string number, string says)
+    {
+        // The first number and its empty words are what WScript.Shell left on
+        // a Windows with Smart App Control on, 29 December 2026, where the
+        // menu said "That would not start: ... ()".
+        Assert.Equal(says, Ask("whyItWouldNotStart('X', { number: " + number + ", message: '' })"));
+    }
+
+    [Theory]
+    [InlineData("{ number: -2147024891, message: 'Access is denied.' }", "That would not start: X (Access is denied.)")]
+    [InlineData("{ number: 0, message: '' }", "That would not start: X")]
+    [InlineData("{}", "That would not start: X")]
+    [InlineData("null", "That would not start: X")]
+    public void Never_shows_brackets_with_nothing_in_them(string wrong, string says)
+    {
+        Assert.Equal(says, Ask("whyItWouldNotStart('X', " + wrong + ")"));
+    }
+
+    [Fact]
+    public void A_file_that_is_no_program_is_said_to_be_damaged()
+    {
+        // Windows' own answer, for a real file, and not one made up here.
+        string broken = Path.Combine(_folder, "setup broken.exe");
+        File.WriteAllBytes(broken, new byte[5000]);
+
+        string says = "That file is damaged or cannot be read: ";
+        Assert.Equal(says + broken, Ask("String(startIt(" + AsJScript(broken) + ", ''))"));
+    }
+
     [Fact]
     public void Says_a_folder_is_missing_rather_than_opening_somebodys_documents()
     {
