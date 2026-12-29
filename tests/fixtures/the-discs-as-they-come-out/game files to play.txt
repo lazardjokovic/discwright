@@ -8,7 +8,7 @@ disc\autorun.inf	169	6cfcd4e070ceda5cd7cf29a302c39b5bb52adabfd5541edc4208c0062c2
 disc\checksums.sha256	1040	00d44a3f980c1e367a7281929bd2cf1fbb189c127710b3fd183d95b217567ad5
 disc\data\harbour.pak	30000	71a733c5a79546da44cf6ff7f760840e92ca29ab84d5374f1210c7fd0e369617
 disc\harbour.exe	12000	1b9994f1262d5e62c360f8752c41006ccd4ddc9c558c08aace06050b8267f3fb
-discproject.json	1521	67eee5eba486ae67f84f2e694276cb3624cb324ef06bac3b4bb2d739dd42e9bb
+discproject.json	1556	56aaac9ede62b4b4318785b0382db3f445e8eb1d20bdd92d1d0c293ce9f72464
 image asked for: disc as HARBOUR.iso, labelled HARBOUR, disc 1 of 1, older file systems off
 --- disc\autorun.inf, in full:
 [autorun]
@@ -40,7 +40,8 @@ VideoFiles=false
       "Manual": null,
       "Extras": null,
       "OwnManuals": [],
-      "OwnExtras": []
+      "OwnExtras": [],
+      "StartedBy": "harbour.exe"
     }
   ],
   "Label": "HARBOUR",

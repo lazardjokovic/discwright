@@ -58,6 +58,12 @@ public sealed record GameFolder(
     /// </summary>
     public IReadOnlyList<string> LeftOff { get; init; } = [];
 
+    /// <summary>
+    /// The program that starts a game of files, by its path inside the
+    /// folder, or nothing while there is none or nobody has said which.
+    /// </summary>
+    public string? WhatStartsIt => LauncherCandidates.Count == 1 ? LauncherCandidates[0].RelativePath : null;
+
     /// <summary>Its own manual and extras, or none.</summary>
     public IReadOnlyList<GameExtra> OwnOrNone => Own ?? [];
 

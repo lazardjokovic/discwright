@@ -67,7 +67,8 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
                 WasAGogDownload: game.Kind == GameKind.GogInstaller,
                 Own: [.. game.OwnOrNone, .. kept.Where(each => each.Own is not null).Select(each => each.Own!)],
                 Beside: TheProjectAsJson.WhatIsBesideTheInstallerOf(game, kept),
-                LeftOff: game.LeftOff),
+                LeftOff: game.LeftOff,
+                StartedBy: game.WhatStartsIt),
             [
                 .. itsAddOns.Select(addOn => new ProjectEntry(
                     System.IO.Path.GetDirectoryName(addOn.Path) ?? addOn.Path, addOn.Name, addOn.Name, addOn.Path,

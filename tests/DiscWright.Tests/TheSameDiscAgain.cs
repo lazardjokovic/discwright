@@ -222,6 +222,60 @@ public class TheSameDiscAgain : IDisposable
         Assert.Equal(OnTheDisc(WithTheGame(Path.Combine(_root, "Gothic"))), OnTheDisc(after));
     }
 
+    [Fact]
+    public void The_program_chosen_out_of_several_still_starts_it()
+    {
+        string folder = AFolderWithTwoPrograms();
+        GameFolder read = Read(folder);
+        Assert.Equal(2, read.LauncherCandidates.Count);
+        MakeADisc before = TheMainWindowWithoutAWindow.New();
+        before.Adding.Add(read with { LauncherCandidates = [read.LauncherCandidates[1]] });
+        string? was = before.AsAProject().Games[0].WhatStartsIt;
+        Assert.NotNull(was);
+
+        MakeADisc after = SavedAndOpened(before);
+
+        Assert.Equal(was, after.AsAProject().Games[0].WhatStartsIt);
+    }
+
+    [Fact]
+    public void Nobody_said_which_and_one_that_has_gone_are_still_a_question()
+    {
+        string folder = AFolderWithTwoPrograms();
+        MakeADisc asked = TheMainWindowWithoutAWindow.New();
+        asked.Adding.Add(Read(folder));
+        string saved = Saved(asked);
+
+        Assert.DoesNotContain("StartedBy", saved, StringComparison.Ordinal);
+        Assert.Null(Opened(saved).AsAProject().Games[0].WhatStartsIt);
+
+        GameFolder read = Read(folder);
+        MakeADisc chosen = TheMainWindowWithoutAWindow.New();
+        chosen.Adding.Add(read with { LauncherCandidates = [read.LauncherCandidates[1]] });
+        saved = Saved(chosen);
+        File.Move(Path.Combine(folder, read.LauncherCandidates[1].RelativePath), Path.Combine(folder, "called_something_else.exe"));
+
+        Assert.Null(Opened(saved).AsAProject().Games[0].WhatStartsIt);
+    }
+
+    [Fact]
+    public void A_game_that_is_away_keeps_the_program_that_starts_it()
+    {
+        string folder = AFolderWithTwoPrograms();
+        GameFolder read = Read(folder);
+        GameFolder game = read with { LauncherCandidates = [read.LauncherCandidates[1]] };
+
+        Assert.Equal(game.WhatStartsIt, AGameNotFound.Of(game, [], []).Game.StartedBy);
+
+        MakeADisc before = TheMainWindowWithoutAWindow.New();
+        before.Adding.Add(game);
+        string saved = Saved(before);
+        Directory.Move(folder, folder + " moved");
+        Reopened without = Reopen(saved);
+
+        Assert.Contains("StartedBy", Written(without.Project with { NotFound = without.NotFound }), StringComparison.Ordinal);
+    }
+
     // ---------------------------------------------------------- helpers
 
     private static GameFolderReader Reader => GameFolderReader.InTheUsualOrder(new NoFacts());
@@ -275,6 +329,15 @@ public class TheSameDiscAgain : IDisposable
         Write(folder, "gothic.exe", 900);
         Write(folder, @"voices\english.pak", 300);
         Write(folder, @"voices\german.pak", 300);
+        return folder;
+    }
+
+    private string AFolderWithTwoPrograms()
+    {
+        string folder = Path.Combine(_root, "Arcanum");
+        Write(folder, "arcanum.exe", 900);
+        Write(folder, "editor.exe", 700);
+        Write(folder, @"data\world.dat", 3000);
         return folder;
     }
 
