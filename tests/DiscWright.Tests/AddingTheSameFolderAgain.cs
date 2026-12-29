@@ -297,7 +297,7 @@ public class AddingTheSameFolderAgain
     // ------------------------------------------------- what the window does
 
     [Fact]
-    public void The_window_hands_every_folder_add_and_take_off_to_the_screen_as_it_is()
+    public void The_window_hands_every_folder_add_and_take_off_to_theScreen_as_it_is()
     {
         // Found by planted faults on 10 December 2026, when adding and
         // taking off moved into their own area: the window could add a game
@@ -306,19 +306,19 @@ public class AddingTheSameFolderAgain
         // the clear-out link doing nothing, with every test passing. The test
         // machine's list job drives Delete, the clear-out and the same folder
         // again for real; this reads what the handlers hand over.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"))
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"))
             .Replace("\r\n", "\n", StringComparison.Ordinal);
 
         foreach (string handed in new[]
                  {
-                     ".From(folders, asking, _screen.Adding.IsOnAlready) : [])",
-                     "_screen.Adding.Add(game, asAddOns);",
-                     "_screen.Adding.AlsoOnTheDisc(paths);",
-                     "if (_screen.Adding.WhatIsMissingFrom(game, left) is not TheSameFolderAgain missing)",
-                     "        else if (Ask(missing.Question))\n        {\n            _screen.Adding.PutBack(missing);",
-                     "pressed.DataContext is AThingOnTheDisc row)\n        {\n            _screen.Adding.TakeOff(row);",
-                     "            && _screen.CanTakeSomethingOff)\n        {\n            _screen.Adding.TakeOff(_screen.WhatIsSelected);",
-                     "    private void TakeOffWhatIsLeftOff(object sender, RoutedEventArgs e) =>\n        _screen.Adding.TakeOffWhatIsLeftOff();",
+                     ".From(folders, asking, Screen.Adding.IsOnAlready) : [])",
+                     "Screen.Adding.Add(game, asAddOns);",
+                     "Screen.Adding.AlsoOnTheDisc(paths);",
+                     "if (Screen.Adding.WhatIsMissingFrom(game, left) is not TheSameFolderAgain missing)",
+                     "        else if (Ask(missing.Question))\n        {\n            Screen.Adding.PutBack(missing);",
+                     "pressed.DataContext is AThingOnTheDisc row)\n        {\n            Screen.Adding.TakeOff(row);",
+                     "            && Screen.CanTakeSomethingOff)\n        {\n            Screen.Adding.TakeOff(Screen.WhatIsSelected);",
+                     "    private void TakeOffWhatIsLeftOff(object sender, RoutedEventArgs e) =>\n        Screen.Adding.TakeOffWhatIsLeftOff();",
                  })
         {
             Assert.Contains(handed, code, StringComparison.Ordinal);

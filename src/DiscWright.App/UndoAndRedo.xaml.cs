@@ -72,5 +72,5 @@ public partial class UndoAndRedo : UserControl
         }
     }
 
-    private void LookAt(AThingOnTheDisc? row) => (_window as MainWindow)?.KeepPicked(row);
+    private void LookAt(AThingOnTheDisc? row) => (_window as MainWindow)?.TheListOfGames.KeepPicked(row);
 }

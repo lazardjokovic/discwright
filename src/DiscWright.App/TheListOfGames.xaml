@@ -1,0 +1,646 @@
+﻿<!--
+    The left side of the window: the games and what else goes on the disc,
+    with what is said about them and the buttons that act on them.
+
+    A control of its own rather than more of MainWindow.xaml, which only gets
+    smaller. It shows what the screen it sits on knows, and what
+    Areas/AddingAndTakingOff, TheOrder, Renaming and ThePreview know through it.
+-->
+<UserControl x:Class="DiscWright.App.TheListOfGames"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DiscWright.App">
+    <DockPanel>
+        <!-- Undo and Redo are links and no taller than the words, so
+             the list keeps the height a button here would take. -->
+        <Grid DockPanel.Dock="Top">
+            <TextBlock Style="{StaticResource Step}" Text="WHAT GOES ON IT" />
+            <app:UndoAndRedo HorizontalAlignment="Right" VerticalAlignment="Top" />
+        </Grid>
+
+        <!-- Said under the tree rather than beside a row, because
+             it is about the disc and not about one file. Leaving the
+             installer off is allowed, so the one thing that cannot be
+             left to be discovered is a disc that will not install
+             anything. -->
+        <!-- Two pieces of text rather than one sentence, because a
+             TextBlock has one colour and these are two different
+             kinds of statement.
+
+             Leaving a file off is not a mistake. It is the thing
+             somebody just deliberately did, so it is said in ordinary
+             ink. A window where everything is amber is a window where
+             amber means nothing, including on the tray line. -->
+        <!-- What the recogniser noticed about the folder a game came
+             out of. An unfinished download is the one that matters:
+             it builds an ISO that looks perfect and fails when the
+             installer is run off the burned disc.
+
+             Here rather than in a box when the game is added, because
+             a box is dismissed and the burn is an hour later. -->
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   Visibility="{Binding Notices[WhatTheDownloadsSay], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource PutAside}"
+                    Tag="WhatTheDownloadsSay"
+                    Click="PutTheNoticeAside"
+                    ToolTip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhatTheDownloadsSay" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhatTheDownloadsSay}"
+                       AutomationProperties.AutomationId="WhatTheDownloadsSay" />
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   Visibility="{Binding Notices[APatchWithNothingToPatch], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource PutAside}"
+                    Tag="APatchWithNothingToPatch"
+                    Click="PutTheNoticeAside"
+                    ToolTip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideAPatchWithNothingToPatch" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding APatchWithNothingToPatch}"
+                       AutomationProperties.AutomationId="APatchWithNothingToPatch" />
+        </DockPanel>
+
+        <!-- Two rows reading alike here are two menu buttons reading
+             alike on the burned disc. A notice and never a refusal:
+             two editions of one game are an ordinary thing to burn,
+             and what was asked for (discwright#98) was being told,
+             not being stopped. -->
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   Visibility="{Binding Notices[WhoWearsTheSameName], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource PutAside}"
+                    Tag="WhoWearsTheSameName"
+                    Click="PutTheNoticeAside"
+                    ToolTip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhoWearsTheSameName" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhoWearsTheSameName}"
+                       AutomationProperties.AutomationId="WhoWearsTheSameName" />
+        </DockPanel>
+
+        <!-- What the opened project named that is no longer where it
+             left it, discwright#98: its own control, beside the area
+             that says it. -->
+        <app:NotWhereItWasLeft DockPanel.Dock="Bottom" />
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   Visibility="{Binding Notices[WhyThatMatters], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Style="{StaticResource PutAside}"
+                    Tag="WhyThatMatters"
+                    Click="PutTheNoticeAside"
+                    ToolTip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhyThatMatters" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhyThatMatters}"
+                       AutomationProperties.AutomationId="WhyThatMatters" />
+        </DockPanel>
+
+        <!-- A disc that copies a folder rather than starting it is a
+             thing somebody may well mean to make, so this is ordinary
+             ink beside the amber. What it is not is something to find
+             out by burning the disc and pressing the button. -->
+        <TextBlock DockPanel.Dock="Bottom"
+                   Style="{StaticResource Aside}"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding WhatWillNotStartItself}"
+                   Visibility="{Binding WhatWillNotStartItself, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhatWillNotStartItself" />
+
+        <!-- Above the list, not under it. These act on the list, so
+             they stay inside this panel's column rather than joining
+             the project pair top right, but under the list they were
+             the last thing in reading order and the first thing a
+             new window needs: on an empty window the one thing to do
+             sat below a large blank box. A toolbar above its list is
+             also where every file window on this system puts one.
+             Above the panel rather than inside it, because a button
+             inside is covered by the tree and cannot be clicked,
+             which is recorded on the empty-list words below. -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Two buttons, and the row can never crowd again. There
+                 were four at the worst, two kinds of Remove among
+                 them, and the preview was pushed off the edge and
+                 then stepped down a line, patched rather than
+                 designed, the owner's words on 2026-11-09. Removing
+                 is a gesture on the row itself now, the cross at its
+                 right edge, and clearing out the unticked rows is a
+                 link on the sentence under the list that counts
+                 them. -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button Content="Add a game"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        Style="{StaticResource Ordinary}"
+                        Click="AddAGame"
+                        AutomationProperties.AutomationId="AddAGame" />
+            </StackPanel>
+
+            <!-- A real button, not something that looks like a link.
+                 Pressing it opens a window, which is what a button
+                 does. It lived on the header row above and made that
+                 row button-tall; on the toolbar it is level with what
+                 is done to the list. Every disc has a menu since
+                 2.0.7, so there is always one to see. -->
+            <!-- It says it opens one window per disc, because a set
+                 opens several and the second can land exactly behind
+                 the first. Somebody looked at disc 1 of 2, took it for
+                 the whole answer, and had no way of knowing the other
+                 window was there; later the same windows, opened
+                 with no warning, read as a bug. A set asks first
+                 now, and this hover says so. -->
+            <Button Grid.Column="1"
+                    Content="See what it will look like"
+                    Style="{StaticResource Ordinary}"
+                    HorizontalAlignment="Right"
+                    Margin="8,0,0,0"
+                    IsEnabled="{Binding Preview.CanPreview}"
+                    Click="PreviewTheMenu"
+                    ToolTip="A set asks first: one window, or one per disc. Every disc carries the manual and the extras."
+                    AutomationProperties.AutomationId="PreviewTheMenu" />
+
+            <!-- The prototype of December 2026: the preview as an
+                 editor. Opens the menu this project would get in a
+                 page where its parts are dragged about, and the
+                 project follows what is arranged there as it is
+                 arranged. In a column of its own, on the same row as
+                 the preview it is the other half of. -->
+            <Button Grid.Column="2"
+                    Content="Arrange the menu..."
+                    Style="{StaticResource Ordinary}"
+                    Margin="8,0,0,0"
+                    IsEnabled="{Binding Preview.CanPreview}"
+                    Click="ArrangeTheMenu"
+                    ToolTip="Move the menu's parts with the mouse, give it a border, dress its buttons. Everything you arrange is kept as you arrange it."
+                    AutomationProperties.AutomationId="ArrangeTheMenu" />
+        </Grid>
+
+        <!-- A drop target as well as a panel, discwright#98: the
+             folder, or the setup exe pulled straight out of a
+             Downloads window, lands on the same road the Add a game
+             button takes. The tree declares the same three
+             attributes below, because AllowDrop is per element and
+             a tree that covers the panel without it would refuse
+             the drop over exactly the place that looks like the
+             list. -->
+        <Border Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4"
+                AllowDrop="True"
+                DragOver="SayWhetherADropWouldLand"
+                Drop="SomethingWasDropped">
+            <Grid>
+                <!-- The list, and a line under it that adds the list
+                     up. Two rows rather than one, so the total sits
+                     inside the panel it is about rather than floating
+                     under it among the lines about what was left off. -->
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Said once, on an empty list, and gone the moment
+                     there is anything to show.
+
+                     The words and nothing else. A second Add a game
+                     button sat beside them for a day, on the argument
+                     that the one thing there is to do should not be
+                     under a large empty box, and it could not be
+                     pressed: the tree is drawn over this cell, so a
+                     mouse reached the tree and never the button.
+                     Automation could invoke it perfectly well, which
+                     is exactly the shape of a thing that looks tested
+                     and is not. The button under the list is the only
+                     one, and it was always the one that worked. -->
+                <!-- And what a folder is to this program, said where
+                     somebody starts. Asked for in discwright#98:
+                     "a message upon first run to remind a user that
+                     they should have all the games they wish to add
+                     in individual folders". Not a box to dismiss:
+                     it is here until the first game is, and gone
+                     after. The wording is the owner's. -->
+                <TextBlock Style="{StaticResource Aside}"
+                           VerticalAlignment="Top"
+                           Margin="16,16,16,0"
+                           TextWrapping="Wrap"
+                           Visibility="{Binding Games.Count, Converter={StaticResource WhenNone}}"
+                           AutomationProperties.AutomationId="NothingYet"
+                           Text="Nothing yet. Add the folder a game was downloaded into, or the folder it is installed in. Dropping one here works too, the installer's own exe included.&#x0a;&#x0a;Each game needs a folder of its own. If those folders sit in a parent folder, add the parent and every game in it comes in at once." />
+
+                <!-- A tree, because a game is not one thing.
+                     It is an installer, its parts, whatever folders
+                     came with it and the patches that were taken on
+                     beside it, and the only way to leave one of those
+                     off used to be to not add the game at all.
+
+                     Every row carries a tick. Everything under a row
+                     follows it, and a row follows what is under it, so
+                     a folder with some of its files left out shows
+                     neither on nor off rather than lying about what
+                     will be written. -->
+                <TreeView x:Name="Games"
+                          SelectedItemChanged="WhatIsPickedChanged"
+                          MouseDoubleClick="RenameWhatIsPicked"
+                          KeyDown="TheListKeys"
+                          KeyUp="TheListKeysLetGo"
+                          ItemsSource="{Binding WhatGoesOnIt}"
+                          BorderThickness="0"
+                          Background="Transparent"
+                          Padding="4"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AllowDrop="True"
+                          DragOver="SayWhetherADropWouldLand"
+                          Drop="SomethingWasDropped"
+                          PreviewMouseLeftButtonDown="AGameMayBeTakenHoldOf"
+                          PreviewMouseMove="AGameIsDragged"
+                          GiveFeedback="WearTheMovingPointer"
+                          AutomationProperties.AutomationId="Games">
+                    <!-- What a game's row offers on a right click.
+                         Its own for each row, so one row's menu is
+                         never another's still open. -->
+                    <TreeView.Resources>
+                        <ContextMenu x:Key="WhatAGameOffers"
+                                     x:Shared="False"
+                                     AutomationProperties.AutomationId="WhatAGameOffers">
+                            <MenuItem Header="_Rename"
+                                      InputGestureText="F2"
+                                      Click="RenameThisGame"
+                                      AutomationProperties.AutomationId="RenameThisGame" />
+                        </ContextMenu>
+                    </TreeView.Resources>
+                    <!-- Without this a row answers to whatever the
+                         thing in it prints as, which here is the whole
+                         record: every file, every size. A reader would
+                         say all of it aloud, and a window test would
+                         see it instead of a name. -->
+                    <TreeView.ItemContainerStyle>
+                        <!-- On top of the row's own look, not instead
+                             of it: a container style with no BasedOn
+                             replaces the implicit style wholesale, and
+                             the rows would go back to the system's
+                             brushes while every other control wears
+                             the palette. -->
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+
+                            <!-- A game is open and the folders inside
+                                 it are shut, which is the row's own
+                                 IsOpened default. The state lives on
+                                 the row rather than here, because
+                                 taking a row off rebuilds its branch,
+                                 and open state the window kept alone
+                                 died with the old rows: the folder
+                                 the cross was pressed in snapped
+                                 shut under the mouse. Two way, so
+                                 what somebody opens by hand reaches
+                                 the row and survives the rebuild. -->
+                            <Setter Property="IsExpanded" Value="{Binding IsOpened, Mode=TwoWay}" />
+                        </Style>
+                    </TreeView.ItemContainerStyle>
+
+                    <TreeView.ItemTemplate>
+                        <HierarchicalDataTemplate ItemsSource="{Binding WhatOpensUnderIt}">
+                            <!-- Laid out left to right with the
+                                 name given a width, rather than a
+                                 grid with a column pushed to the
+                                 right.
+
+                                 A TreeViewItem's header sits in an
+                                 Auto column of its own template, so it
+                                 is only ever as wide as what is in it
+                                 and HorizontalContentAlignment has
+                                 nothing to stretch into. A row with a
+                                 long file name in it simply grew past
+                                 the panel and everything after the
+                                 name was clipped, with no scrollbar
+                                 and nothing else to say so. Tried,
+                                 photographed, and still wrong.
+
+                                 Bounding the name fixes it for good:
+                                 the row cannot outgrow the panel
+                                 whatever is in it. -->
+                            <StackPanel Orientation="Horizontal" Margin="0,3">
+                                <!-- The right click on a game's own
+                                     row, and on no other: on the row's
+                                     content and not the tree's row,
+                                     which holds the rows under it, so
+                                     a file's right click does not find
+                                     its game's menu above it. -->
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsAWholeGame}" Value="True">
+                                                <Setter Property="ContextMenu" Value="{StaticResource WhatAGameOffers}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <!-- No tick on a row that is only there
+                                     to be looked at, a part of an
+                                     installer: leaving one off would
+                                     break the installer, and its one
+                                     tick is the installer's. Hidden,
+                                     not collapsed, so the name starts
+                                     where every other name does. -->
+                                <app:ABoxThatGoesOnOrOff VerticalAlignment="Center"
+                                          Margin="0,0,7,0"
+                                          IsThreeState="{Binding HasThingsInside}"
+                                          IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                          AutomationProperties.Name="{Binding Name}">
+                                    <app:ABoxThatGoesOnOrOff.Style>
+                                        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsOnlyToLookAt}" Value="True">
+                                                    <Setter Property="Visibility" Value="Hidden" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </app:ABoxThatGoesOnOrOff.Style>
+                                </app:ABoxThatGoesOnOrOff>
+
+                                <!-- Narrowed by however far the tree has
+                                     already pushed this row in, which
+                                     is what puts every size in one
+                                     column. Worked out by the row
+                                     rather than here, because nothing
+                                     may reference this project and a
+                                     number in this file is a number
+                                     no test can ask about. -->
+                                <TextBlock Width="{Binding HowWideTheNameIs}"
+                                           VerticalAlignment="Center"
+                                           Text="{Binding Name}"
+                                           TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding IsBeingRenamed, Converter={StaticResource WhenNot}}"
+                                           AutomationProperties.HelpText="{Binding OnHover}"
+                                           ToolTip="{Binding OnHover}" />
+
+                                <!-- The name again, open for typing,
+                                     only while the row is being
+                                     renamed. Its text is set as it
+                                     appears and read as it closes,
+                                     in the code behind, so a rename
+                                     abandoned with Escape leaves no
+                                     stale text for next time. Its
+                                     width too: it stands in for the
+                                     name and only ever instead of
+                                     it, and the row width guard sums
+                                     every width declared here, so a
+                                     second declaration would count a
+                                     column that is never shown
+                                     twice. -->
+                                <TextBox VerticalAlignment="Center"
+                                         Visibility="{Binding IsBeingRenamed, Converter={StaticResource WhenSo}}"
+                                         IsVisibleChanged="AwakenTheRenameBox"
+                                         KeyDown="TheRenameKeys"
+                                         LostFocus="TheRenameBoxLostItsFocus"
+                                         AutomationProperties.AutomationId="RenameBox" />
+
+                                <!-- The installer and a patch are
+                                     worth naming. An ordinary file is
+                                     not, and this is empty for one. -->
+                                <!-- One of the game's own says what
+                                     it is as a link, and a click
+                                     makes the manual an extra or the
+                                     extra the manual, so one put in
+                                     the wrong place is one click from
+                                     the right one. -->
+                                <Grid Width="70" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Aside}"
+                                               Text="{Binding What}"
+                                               Visibility="{Binding CanBeEither, Converter={StaticResource WhenNot}}" />
+                                    <Button Style="{StaticResource AsALink}"
+                                            HorizontalAlignment="Left"
+                                            Content="{Binding What}"
+                                            ToolTip="{Binding WhatItCouldBe}"
+                                            AutomationProperties.HelpText="{Binding WhatItCouldBe}"
+                                            Visibility="{Binding CanBeEither, Converter={StaticResource WhenSo}}"
+                                            Click="SwapWhatItIs"
+                                            AutomationProperties.AutomationId="SwapWhatItIs" />
+                                </Grid>
+
+                                <!-- Up against its own right edge, so
+                                     the figures end under each other
+                                     and the column can be read down.
+                                     Left aligned, "4.37 GB" and
+                                     "817 bytes" start together and end
+                                     nowhere near each other, and
+                                     comparing two rows meant reading
+                                     both of them in full. -->
+                                <TextBlock Style="{StaticResource Aside}"
+                                           Width="76"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,2,0"
+                                           Text="{Binding HowBig}" />
+
+                                <!-- The row's own way off the list,
+                                     shown while the row is under the
+                                     mouse and hidden rather than
+                                     collapsed otherwise, so the
+                                     columns stand still. Removing
+                                     used to be select it, then walk
+                                     up to a Remove button, a
+                                     two-step the owner called
+                                     strange twice in one session.
+                                     The tick stays what it always
+                                     was, on this disc or off it; the
+                                     cross is off the list. -->
+                                <!-- In a panel of its own that is not
+                                     there at all for a part of an
+                                     installer, which has no way off
+                                     the list but its installer's. The
+                                     button's own style decides when it
+                                     shows, and is left to. -->
+                                <Grid Visibility="{Binding IsOnlyToLookAt, Converter={StaticResource WhenNot}}">
+                                <Button Margin="4,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource OffTheRow}"
+                                        Click="TakeOffThisRow"
+                                        ToolTip="Take it off the list"
+                                        AutomationProperties.Name="Take it off the list"
+                                        AutomationProperties.AutomationId="TakeOffThisRow" />
+                                </Grid>
+                            </StackPanel>
+                        </HierarchicalDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+
+                <!-- What the whole list comes to.
+                     Every row shows its own size and a game shows the
+                     sum of what is under it, and there was nowhere at
+                     all that said what the lot came to: with four
+                     games on the window somebody had to add them up
+                     by eye to know whether it would fit.
+
+                     It follows the ticks, because what is going on
+                     the disc is what is ticked, and a total that
+                     counted rows somebody had just turned off would
+                     be worse than no total. -->
+                <!-- The sentence that counts what is unticked lives
+                     here too, with its link, since 2026-11-09: in
+                     its own corner under the panel it was quiet
+                     enough that the owner called it not that
+                     visible, and the eye that checks the size is
+                     already on this bar. Wrapped, because the three
+                     pieces together can outgrow the panel's width
+                     and a bar that clips is worse than one that
+                     takes a second line. -->
+                <Border Grid.Row="1"
+                        BorderBrush="{DynamicResource Edge}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,6"
+                        Visibility="{Binding Games.Count, Converter={StaticResource WhenSome}}">
+                    <StackPanel>
+                    <!-- The total on the left and the list of ways
+                         to sort on the right of the same line, with
+                         two games or more. The list had a line of
+                         its own under the total, between it and the
+                         picked game's links, and the owner said on
+                         20 November 2026 that it made the corner
+                         messy: three lines of small things where
+                         two will do. Choosing a way sorts and the
+                         list goes back to saying what it is for,
+                         because it is a thing to do and not a
+                         setting that stays. -->
+                    <DockPanel>
+                    <Grid DockPanel.Dock="Right"
+                          Margin="10,0,0,0"
+                          VerticalAlignment="Top"
+                          Visibility="{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}">
+                        <ComboBox x:Name="WaysToSort"
+                                  MinWidth="170"
+                                  ItemsSource="{Binding Order.TheWaysToSort}"
+                                  DisplayMemberPath="InWords"
+                                  SelectionChanged="SortTheGames"
+                                  ToolTip="The menu lists the games in the order they are in here. A game can also be dragged to where it should be."
+                                  AutomationProperties.Name="Sort the games"
+                                  AutomationProperties.AutomationId="SortTheGames">
+                            <ComboBox.ItemContainerStyle>
+                                <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </Style>
+                            </ComboBox.ItemContainerStyle>
+                        </ComboBox>
+                        <TextBlock Style="{StaticResource Aside}"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Text="Sort the games"
+                                   Visibility="{Binding SelectedItem, ElementName=WaysToSort, Converter={StaticResource WhenNothing}}" />
+                    </Grid>
+                    <!-- One place up, one place down, for whatever
+                         is picked: a game among the games, an add-on
+                         among its game's add-ons. The list is the
+                         order the menu shows them in, discwright#98.
+                         Alt and an arrow does the same from the
+                         list, and so does dragging, which needs a
+                         mouse and has to be guessed at: these are
+                         the way that can be seen. Grey at the end,
+                         not gone, so nothing jumps about as a row
+                         is walked up. Docked after the list of
+                         ways, so they sit at its left. -->
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Top"
+                                Margin="10,0,0,0"
+                                Visibility="{Binding Order.ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}">
+                        <Button Content="↑"
+                                Style="{StaticResource AnArrow}"
+                                IsEnabled="{Binding Order.CanMoveThePickedUp}"
+                                ToolTip="Moves what is picked one place up: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the up arrow does the same, and so does dragging it."
+                                Click="MoveTheGameUp"
+                                AutomationProperties.Name="Move up"
+                                AutomationProperties.AutomationId="MoveTheGameUp" />
+                        <Button Content="↓"
+                                Style="{StaticResource AnArrow}"
+                                Margin="4,0,0,0"
+                                IsEnabled="{Binding Order.CanMoveThePickedDown}"
+                                ToolTip="Moves what is picked one place down: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the down arrow does the same, and so does dragging it."
+                                Click="MoveTheGameDown"
+                                AutomationProperties.Name="Move down"
+                                AutomationProperties.AutomationId="MoveTheGameDown" />
+                    </StackPanel>
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Aside}"
+                                   Text="{Binding WhatIsOnIt}"
+                                   AutomationProperties.AutomationId="WhatIsOnIt" />
+
+                        <!-- Only between the two sentences, never
+                             leading the line: with everything
+                             unticked the total says nothing at all,
+                             and a separator with nothing on its
+                             left is a smudge. -->
+                        <TextBlock Text="·" Margin="6,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding WhatIsOnIt, Converter={StaticResource WhenAnything}}" Value="Visible" />
+                                                <Condition Binding="{Binding WhatIsLeftOff, Converter={StaticResource WhenAnything}}" Value="Visible" />
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+
+                        <TextBlock Style="{StaticResource Aside}"
+                                   Text="{Binding WhatIsLeftOff}"
+                                   Visibility="{Binding WhatIsLeftOff, Converter={StaticResource WhenAnything}}"
+                                   AutomationProperties.AutomationId="WhatIsLeftOff" />
+
+                        <!-- The sentence's own remedy, the way every
+                             remedy here goes since discwright#123,
+                             and in link ink rather than Quietly's
+                             grey because grey in this corner is
+                             what was being missed. It carries no
+                             count of its own, the count is an inch
+                             to the left. -->
+                        <Button Content="{Binding WhatTakingTheLeftOffOnesSays}"
+                                Style="{StaticResource AsALink}"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="{Binding NothingIsRunning}"
+                                Visibility="{Binding WhatTakingTheLeftOffOnesSays, Converter={StaticResource WhenAnything}}"
+                                Click="TakeOffWhatIsLeftOff"
+                                AutomationProperties.AutomationId="TakeOffWhatIsLeftOff" />
+
+                    </WrapPanel>
+                    </DockPanel>
+
+                    <app:ThePickedGamesOwn />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

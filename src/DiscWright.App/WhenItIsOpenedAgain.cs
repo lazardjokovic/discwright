@@ -26,7 +26,7 @@ internal static class WhenItIsOpenedAgain
         nint handle = new WindowInteropHelper(window).Handle;
         OpenedAgain again = new(
             () => screen.NothingIsRunning && ComingToTheFront.TakesClicks(handle),
-            window.AddWhatWeWereOpenedWith);
+            window.TheListOfGames.AddWhatWeWereOpenedWith);
 
         DispatcherTimer looking = new(NowAndThen, DispatcherPriority.Background, (sender, _) =>
         {

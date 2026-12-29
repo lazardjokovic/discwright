@@ -62,7 +62,7 @@ public class ClickingARowsBox
         // The box is the window's, which nothing here can reference, so what
         // is asked of it is that the list uses it, and that it asks the rule.
         XNamespace app = "clr-namespace:DiscWright.App";
-        XDocument window = XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml"));
+        XDocument window = XDocument.Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml"));
 
         XElement box = Assert.Single(window.Descendants(app + "ABoxThatGoesOnOrOff"));
         Assert.Equal("{Binding IsOn, Mode=TwoWay}", (string?)box.Attribute("IsChecked"));

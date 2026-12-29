@@ -55,11 +55,11 @@ public class WhatADropMeans
     [Fact]
     public void Both_ways_in_hand_a_look_over_and_it_is_put_on_after_the_drop()
     {
-        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string window = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
         string handed = File.ReadAllText(Repository.File("src", "DiscWright.App", "ALookHandedOver.cs"));
 
-        Assert.Contains("ALookHandedOver.TakeApart(this, _screen, dropped,", window, StringComparison.Ordinal);
-        Assert.Contains("ALookHandedOver.TakeApart(this, _screen, arguments,", window, StringComparison.Ordinal);
+        Assert.Contains("ALookHandedOver.TakeApart(TheWindow, Screen, dropped,", window, StringComparison.Ordinal);
+        Assert.Contains("ALookHandedOver.TakeApart(TheWindow, Screen, arguments,", window, StringComparison.Ordinal);
         Assert.Contains("window.Dispatcher.BeginInvoke(() => WhatElseGoesOnIt.WearingTheLookFrom(look, window, screen));", handed, StringComparison.Ordinal);
 
         // And never over a look somebody made without asking.

@@ -413,7 +413,7 @@ public class TheInstallerIsOneRow
     {
         System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
         System.Xml.Linq.XElement row = Assert.Single(System.Xml.Linq.XDocument
-            .Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!
+            .Load(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml")).Root!
             .Descendants(xaml + "HierarchicalDataTemplate"));
 
         // What opens under a row is what the row says, which for an

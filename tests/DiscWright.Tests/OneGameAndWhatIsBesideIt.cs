@@ -107,7 +107,7 @@ public class OneGameAndWhatIsBesideIt
     [Fact]
     public void The_window_asks_in_those_words()
     {
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         Assert.Contains("Ask(TakingFoldersOn.AboutTheGamesInside(folder, inside, loose, noGames))", code, StringComparison.Ordinal);
     }

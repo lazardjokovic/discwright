@@ -606,6 +606,7 @@ public class TheWindowsMarkup
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("TheDiscItself.xaml")]
     [InlineData("TheFoot.xaml")]
+    [InlineData("TheListOfGames.xaml")]
     [InlineData("TheLogsLink.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("PickOne.xaml")]
@@ -1256,7 +1257,7 @@ public class TheWindowsMarkup
     {
         // A label that wraps makes a row twice as tall as the box in it, and
         // the artwork window is already seven rows of the same shape.
-        foreach (string window in new[] { "MainWindow.xaml", "TheDiscItself.xaml", "WhatElseGoesOnIt.xaml" })
+        foreach (string window in new[] { "MainWindow.xaml", "TheDiscItself.xaml", "TheListOfGames.xaml", "WhatElseGoesOnIt.xaml" })
         {
             foreach (XElement box in Markup(window).Descendants(Xaml + "CheckBox"))
             {
@@ -1541,7 +1542,7 @@ public class TheWindowsMarkup
         // selection, so there is no way to press one row's cross and lose a
         // different row.
         string handlers = File.ReadAllText(
-            Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+            Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
         Assert.Contains(
             "pressed.DataContext is AThingOnTheDisc row", handlers, StringComparison.Ordinal);
 
@@ -1698,12 +1699,12 @@ public class TheWindowsMarkup
         Assert.Equal("TheListKeys", (string?)tree.Attribute("KeyDown"));
 
         string handlers = File.ReadAllText(
-            Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+            Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         // The rule the Remove button used to wear is the key's rule now, and
         // the rename box keeps Delete for itself.
         Assert.Contains("Key.Delete", handlers, StringComparison.Ordinal);
-        Assert.Contains("_screen.CanTakeSomethingOff", handlers, StringComparison.Ordinal);
+        Assert.Contains("Screen.CanTakeSomethingOff", handlers, StringComparison.Ordinal);
         Assert.Contains(
             "e.OriginalSource is not System.Windows.Controls.TextBox",
             handlers,
@@ -1921,7 +1922,7 @@ public class TheWindowsMarkup
         // discwright#98. Handled before anything else, so not even a drop
         // that is refused carries on up to the panel to be judged again.
         string code = File.ReadAllText(
-            Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+            Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         int start = code.IndexOf("private void SomethingWasDropped(object sender, DragEventArgs e)", StringComparison.Ordinal);
         Assert.True(start >= 0, "SomethingWasDropped is not where it was");
@@ -1973,8 +1974,8 @@ public class TheWindowsMarkup
         Assert.DoesNotContain("Multiselect", extrasPicker, StringComparison.Ordinal);
         Assert.Contains("one folder at a time", extrasPicker, StringComparison.Ordinal);
         Assert.Contains(
-            "_screen.Attaching.SwapWhatItIs(row);",
-            File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs")),
+            "Screen.Attaching.SwapWhatItIs(row);",
+            File.ReadAllText(Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs")),
             StringComparison.Ordinal);
     }
 
@@ -2045,13 +2046,13 @@ public class TheWindowsMarkup
         // adding area's (TakingADrop). The rest is the shared Add, questions
         // and all, and a running window takes no drops at all.
         string code = File.ReadAllText(
-            Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
+            Repository.File("src", "DiscWright.App", "TheListOfGames.xaml.cs"));
 
         Assert.Contains(
-            "_screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, _disk.FolderExists), Add)",
+            "Screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, Disk.FolderExists), Add)",
             code, StringComparison.Ordinal);
         Assert.Contains(
-            "!_screen.NothingIsRunning || e.Data.GetData(DataFormats.FileDrop)",
+            "!Screen.NothingIsRunning || e.Data.GetData(DataFormats.FileDrop)",
             code, StringComparison.Ordinal);
     }
 
