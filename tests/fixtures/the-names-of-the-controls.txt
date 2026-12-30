@@ -122,6 +122,9 @@ ThePickedGamesOwn.xaml: AddAPatch
 ThePickedGamesOwn.xaml: AddExtras
 ThePickedGamesOwn.xaml: AttachAnAddOn
 ThePickedGamesOwn.xaml: ThePickedGame
+TheStickLine.xaml: CopyToAStick
+TheStickLine.xaml: HowTheCopyWent
+TheStickLine.xaml: StopTheCopy
 TheTopLine.xaml: Appearance
 TheTopLine.xaml: CheckForANewVersion
 TheTopLine.xaml: HowTheSaveWent

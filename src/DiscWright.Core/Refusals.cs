@@ -609,4 +609,59 @@ public static class Refusals
         new($"{name} is already on the disc",
             "Everything in that folder is on it, so there is nothing to add. Adding it again would put the "
                 + "same game on twice.");
+
+    public static Refusal ThereIsNoStick() =>
+        new("No USB stick was found",
+            "Put a USB stick or a memory card in and press it again. One that was just put in can take a few "
+                + "seconds to appear.");
+
+    /// <remarks>
+    /// Refused and not offered, because whatever is there may be the only
+    /// copy of it. Nothing in this program ever writes over it.
+    /// </remarks>
+    public static Refusal TheStickHasThatAlready(string drive, IReadOnlyList<string> names) =>
+        new($"There is something on {drive} already",
+            $"{InOneLine(names)} {(names.Count == 1 ? "is" : "are")} on it, and the disc has "
+                + $"{(names.Count == 1 ? "one" : "some")} of the same name. Nothing was copied and nothing on it was "
+                + "changed. Move that away first, or use another stick. A stick holds one disc.");
+
+    public static Refusal AFileIsTooBigForFat(string drive, string file, long bytes) =>
+        new($"{file} is too big for {drive} as it is formatted",
+            $"It is {ByteSize.Describe(bytes)}, and a stick in FAT32 holds no file of 4 GB or more. Nothing was "
+                + "copied. Another stick in exFAT or NTFS takes it, and so does this one once Windows has formatted it "
+                + "as one of those, which erases everything on it.");
+
+    public static Refusal TheStickIsTooFull(string drive, long needs, long has) =>
+        new($"There is not enough room on {drive}",
+            $"The disc takes {ByteSize.Describe(needs)} there and {ByteSize.Describe(has)} is free. Nothing was copied.",
+            [
+                new Figure("the disc", ByteSize.Describe(needs)),
+                new Figure("free", ByteSize.Describe(has))
+            ],
+            null);
+
+    public static Refusal TheImageWouldNotOpen(string image, string windowsSaid) =>
+        new($"{image} could not be opened",
+            "It is read to copy what is on it, and Windows would not open it. Building the disc again makes a new "
+                + "one. Windows said: " + windowsSaid);
+
+    /// <param name="drive">The stick.</param>
+    /// <param name="windowsSaid">What went wrong, in Windows' words.</param>
+    /// <param name="tidied">Whether what had been copied could be taken off again.</param>
+    public static Refusal TheCopyDidNotFinish(string drive, string windowsSaid, bool tidied) =>
+        new($"The copy to {drive} did not finish",
+            (tidied
+                ? "What had been copied is off the stick again, and everything else on it is as it was. "
+                : "Some of what had been copied is still on the stick, because it could not be taken off again. ")
+                + "Windows said: " + windowsSaid);
+
+    /// <summary>Names in a sentence, and no more than three of them.</summary>
+    private static string InOneLine(IReadOnlyList<string> names) =>
+        names.Count switch
+        {
+            1 => names[0],
+            2 => $"{names[0]} and {names[1]}",
+            3 => $"{names[0]}, {names[1]} and {names[2]}",
+            _ => $"{names[0]}, {names[1]} and {names.Count - 2} more"
+        };
 }

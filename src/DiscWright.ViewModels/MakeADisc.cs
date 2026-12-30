@@ -1497,7 +1497,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
     }
 
     /// <summary>One line about what is happening, and how far through it is.</summary>
-    private void Say(string doing, double far)
+    internal void Say(string doing, double far)
     {
         bool worth;
 
@@ -1839,7 +1839,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Reconsider();
     }
 
-    private void Started()
+    internal void Started()
     {
         Erasing.TellCanErase();
         Burning.LookForImages();

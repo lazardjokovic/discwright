@@ -12,7 +12,8 @@
 -->
 <UserControl x:Class="DiscWright.App.TheFoot"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:DiscWright.App">
     <Border Padding="18,14"
             Background="{DynamicResource Panel}"
             BorderBrush="{DynamicResource Edge}"
@@ -132,6 +133,10 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
+
+                <!-- The same disc onto a USB stick, for somebody with no
+                     disc drive: see Areas/CopyingToAStick. -->
+                <app:TheStickLine x:Name="TheStickLine" />
 
                 <!-- Collapsed when there is nothing to say. An empty line
                      still takes the height of a line, and two of them were
