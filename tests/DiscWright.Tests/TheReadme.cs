@@ -47,6 +47,11 @@ public class TheReadme
     /// <summary>Both files that go public, the one for people using the app and the one for people working on it.</summary>
     public static TheoryData<string> WhatGoesPublic => new() { "README.md", "DEVELOPING.md" };
 
+    /// <summary>"MIT" near the end was the only word on the price, and most people do not know what it means.</summary>
+    [Fact]
+    public void Says_it_is_free_before_its_first_picture() =>
+        Assert.Contains("completely free", File.ReadAllText(Repository.File("README.md")).Split("![")[0], StringComparison.Ordinal);
+
     [Fact]
     public void Says_how_many_tests_there_are()
     {
