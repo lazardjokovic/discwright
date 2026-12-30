@@ -30,7 +30,7 @@
                 <TextBlock TextWrapping="Wrap"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource RefusalInk}"
-                           Text="Not where they were. The disc is made once each one is found or left off." />
+                           Text="Not found, or not readable. The disc is made once each one is found or left off." />
                 <!-- With one there is nothing to find with it, and Find it...
                      looks for the others in the same folder anyway. This says
                      so to somebody with thirty of them. -->
@@ -77,6 +77,11 @@
                                                TextTrimming="CharacterEllipsis"
                                                Text="{Binding Folder}"
                                                ToolTip="{Binding Folder}" />
+                                    <TextBlock Style="{StaticResource Aside}"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding WhyNot}"
+                                               Visibility="{Binding WhyNot, Converter={StaticResource WhenAnything}}"
+                                               AutomationProperties.AutomationId="NotFoundWhy" />
                                 </StackPanel>
                             </DockPanel>
                         </DataTemplate>

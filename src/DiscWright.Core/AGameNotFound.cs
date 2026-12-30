@@ -31,6 +31,17 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
     public string Folder => Game.Folder;
 
     /// <summary>
+    /// Why its folder is not a game any more, when the folder itself is where
+    /// it was: emptied, or one Windows will not open. Null when it is gone.
+    /// </summary>
+    public Refusal? CannotBeRead { get; init; }
+
+    /// <summary>What its row says of that, or null.</summary>
+    public string? WhyNot => CannotBeRead is null
+        ? null
+        : $"The folder is there, but it could not be read as a game: {CannotBeRead.Headline}.";
+
+    /// <summary>
     /// Where the games before it on the list were, so that it goes back in
     /// its own place when it is found. Nothing when nobody knows, and then it
     /// goes at the end.

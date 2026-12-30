@@ -325,6 +325,18 @@ public static class Refusals
                 + (names.Count == 1 ? "it." : "that one."));
 
     /// <remarks>
+    /// The same stop, when one of them is where it was and could not be read
+    /// there. Telling somebody it moved would send them looking for it.
+    /// </remarks>
+    public static Refusal TheseGamesDidNotComeBack(IReadOnlyList<string> names) =>
+        new(names.Count == 1
+                ? $"{names[0]} could not be read"
+                : $"{names.Count} games are not found or could not be read",
+            (names.Count == 1 ? "Its folder is there. " : string.Join(", ", names) + ". ")
+                + "Under the list, Find it... reads its folder again, or another one, and Leave it off makes the disc without "
+                + (names.Count == 1 ? "it." : "that one."));
+
+    /// <remarks>
     /// Find it... pointed at a folder that is on the list already. Taking it
     /// would put the same game on the disc twice, which nobody wants.
     /// </remarks>

@@ -36,7 +36,7 @@ public static class ReopenAProject
 
         // The games whose folders were not there, by the entry they were,
         // kept whole with their add-ons so a save can write them back.
-        SortedDictionary<int, (ProjectEntry Game, List<ProjectEntry> AddOns)> notFound = [];
+        SortedDictionary<int, (ProjectEntry Game, List<ProjectEntry> AddOns, Refusal? CannotBeRead)> notFound = [];
 
         // Which game each entry became, so that an add-on can be pointed back
         // at it. The file counts entries, including the add-ons themselves;
@@ -56,7 +56,7 @@ public static class ReopenAProject
             if (!files.FolderExists(entry.Folder))
             {
                 gone.Add(entry.Folder);
-                notFound[at] = (entry, []);
+                notFound[at] = (entry, [], null);
                 continue;
             }
 
@@ -124,8 +124,13 @@ public static class ReopenAProject
                         : found);
                     break;
 
+                // Kept as one that is not there is, and for the same reason:
+                // counted in a sentence alone, it was gone from the project
+                // at the next save, over a folder that may only have been
+                // emptied for a moment or be one Windows will not open.
                 case Outcome<GameFolder>.No refused:
                     trouble.Add(refused.Refusal);
+                    notFound[at] = (entry, [], refused.Refusal);
                     break;
             }
         }
@@ -249,6 +254,7 @@ public static class ReopenAProject
             [
                 .. notFound.Select(each => new AGameNotFound(each.Value.Game, each.Value.AddOns)
                 {
+                    CannotBeRead = each.Value.CannotBeRead,
                     After = [.. opened.Entries.Take(each.Key).Where(entry => !entry.IsAnAddOn).Select(entry => entry.Folder)]
                 })
             ],

@@ -270,7 +270,9 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     /// save writes them back.
     /// </remarks>
     public Refusal? AGameIsNotFound() =>
-        NotFound.Count == 0 ? null : Refusals.TheseGamesAreNotFound([.. NotFound.Select(each => each.Name)]);
+        NotFound.Count == 0 ? null
+            : NotFound.Any(each => each.CannotBeRead is not null) ? Refusals.TheseGamesDidNotComeBack([.. NotFound.Select(each => each.Name)])
+            : Refusals.TheseGamesAreNotFound([.. NotFound.Select(each => each.Name)]);
 
     /// <summary>
     /// Looks whether every game on the list is still where it was added
@@ -780,7 +782,10 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         // a folder that could not be read has no game on the list to go with.
         int saved = gone.Count(each => kept.Any(one => string.Equals(one.Path, each, StringComparison.OrdinalIgnoreCase)));
 
-        if (gone.Length == 0 && back.Trouble.Count == 0)
+        // A game that could not be read is a red row too, and says why there.
+        Refusal[] trouble = [.. back.Trouble.Where(each => !back.NotFound.Any(red => ReferenceEquals(red.CannotBeRead, each)))];
+
+        if (gone.Length == 0 && trouble.Length == 0)
         {
             return null;
         }
@@ -798,18 +803,18 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
                 : $"{gone.Length} things this project points at are not where it left them: {named}.");
         }
 
-        if (back.Trouble.Count > 0)
+        if (trouble.Length > 0)
         {
-            said.Add(back.Trouble.Count == 1
-                ? $"1 folder is still there but could not be read as a game: {back.Trouble[0].Headline}."
-                : $"{back.Trouble.Count} folders are still there but could not be read as games: "
-                    + string.Join("; ", back.Trouble.Select(each => each.Headline)) + ".");
+            said.Add(trouble.Length == 1
+                ? $"1 folder is still there but could not be read as a game: {trouble[0].Headline}."
+                : $"{trouble.Length} folders are still there but could not be read as games: "
+                    + string.Join("; ", trouble.Select(each => each.Headline)) + ".");
         }
 
         // What a save does with them, said of each kind as it is. The line
         // said "Saving before then leaves it out of the file" of all of it
         // until 14 December 2026, and it was true, which was the trouble.
-        if (saved > 0 && saved == gone.Length && back.Trouble.Count == 0)
+        if (saved > 0 && saved == gone.Length && trouble.Length == 0)
         {
             said.Add(saved == 1
                 ? "Saving keeps it in the project, and opening the project again once it is back brings it back."
