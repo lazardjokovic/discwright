@@ -496,7 +496,7 @@
     except the one place noted in D.</p>
     <div class="panel" data-cases>
 
-      <div class="sub">The main window · 42 controls</div>
+      <div class="sub">The main window · 43 controls</div>
       <label class="case"><input type="checkbox" id="c1" data-controls="CheckForANewVersion"><span class="id">C1</span>
         <span class="what">Check for new version, first of the links under the name</span>
         <span class="look"><span class="live">Never grey.</span> It is the only way to ask, and one that
@@ -506,6 +506,11 @@
         <span class="look"><span class="live">Hidden until then, never grey.</span> Only on an installed copy, once
         the version link has become Update to x. It opens the release page, so the page is never lost to the
         button. A portable copy keeps Get it, which opens the page itself.</span></label>
+      <label class="case"><input type="checkbox" id="c82" data-controls="TellMeOfANewVersion"><span class="id">C82</span>
+        <span class="what">Tell me when there's a new version, under the answer to Check for new version</span>
+        <span class="look"><span class="live">Hidden until there is an answer, never grey.</span> Off until ticked.
+        Ticked, close the program and open it: with nothing newer, or with no internet, nothing is said. A copy
+        from the Store never shows it.</span></label>
       <label class="case"><input type="checkbox" id="c1b" data-controls="Appearance"><span class="id">C1b</span>
         <span class="what">Appearance, beside Check for new version</span>
         <span class="look"><span class="live">Never grey.</span> Cycles following Windows, light, dark; the window

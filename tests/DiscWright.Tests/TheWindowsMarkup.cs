@@ -392,7 +392,7 @@ public class TheWindowsMarkup
         // links made this corner four rows beside two rows of buttons, and
         // the owner saw the empty space it left on 2026-11-10.
         Assert.Equal(
-            ["StackPanel", "WrapPanel", "TextBlock", "TheNewsLine"],
+            ["StackPanel", "WrapPanel", "TextBlock", "TheVersionTick", "TheNewsLine"],
             block.Elements().Select(each => each.Name.LocalName));
 
         XElement links = block.Elements().ElementAt(1);
@@ -613,6 +613,7 @@ public class TheWindowsMarkup
     [InlineData("TheNewsLine.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("TheTopLine.xaml")]
+    [InlineData("TheVersionTick.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]

@@ -54,6 +54,9 @@ public partial class TheTopLine : UserControl
     /// <summary>What is new in this version, for the line that says it once.</summary>
     internal TheNewsSaidOnce News { set => TheNewsLine.Say(value); }
 
+    /// <summary>The tick under the version's answer.</summary>
+    internal ToldOfANewVersion Told { set => TheVersionTick.Offer(value); }
+
     /// <summary>Raised just before another disc takes the window: one opened, or an empty one.</summary>
     internal event EventHandler? AnotherDiscIsComing;
 

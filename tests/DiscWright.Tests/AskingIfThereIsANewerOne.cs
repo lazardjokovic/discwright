@@ -269,6 +269,78 @@ public class AskingIfThereIsANewerOne
         Assert.DoesNotContain("AboutTheVersion", code, StringComparison.Ordinal);
     }
 
+    // --------------------------------------- looking by itself as it opens
+
+    [Fact]
+    public async Task The_look_as_it_opens_says_so_when_there_is_a_newer_one()
+    {
+        MakeADisc window = TheScreen(new ARecordingAsker(new WhatWasReleased("v2.1.0", "https://example.invalid/x")));
+
+        await window.Updating.LookForOneAsItOpens();
+
+        Assert.Equal("There is a newer DiscWright: 2.1.0. This one is 2.0.0.", window.Updating.WhatTheVersionSays);
+        Assert.Equal("Get it", window.Updating.WhatTheVersionLinkSays);
+    }
+
+    [Theory]
+    [InlineData("v2.0.0", null)]
+    [InlineData("v1.9.0", null)]
+    [InlineData(null, "There is no way out to the internet from here.")]
+    [InlineData("the summer release", null)]
+    public async Task The_look_as_it_opens_says_nothing_otherwise_and_the_link_is_as_it_was(string? tag, string? whyNot)
+    {
+        ARecordingAsker asker = new(new WhatWasReleased(tag, "https://example.invalid/x", whyNot));
+        MakeADisc window = TheScreen(asker);
+
+        await window.Updating.LookForOneAsItOpens();
+
+        Assert.Equal(1, asker.Asked);
+        Assert.Equal(string.Empty, window.Updating.WhatTheVersionSays);
+        Assert.Equal("Check for new version", window.Updating.WhatTheVersionLinkSays);
+
+        // And pressing it afterwards answers in full.
+        await window.Updating.CheckForANewVersion();
+        Assert.NotEqual(string.Empty, window.Updating.WhatTheVersionSays);
+    }
+
+    [Fact]
+    public async Task The_look_as_it_opens_says_nothing_when_the_asking_throws()
+    {
+        MakeADisc window = TheScreen(new AnAskerThatThrows());
+
+        await window.Updating.LookForOneAsItOpens();
+
+        Assert.Equal(string.Empty, window.Updating.WhatTheVersionSays);
+    }
+
+    [Fact]
+    public async Task Pressed_while_the_look_is_on_its_way_it_answers_in_full()
+    {
+        AnAskerThatWaits asker = new();
+        MakeADisc window = TheScreen(asker);
+
+        Task looking = window.Updating.LookForOneAsItOpens();
+        await asker.Started.Task;
+        await window.Updating.CheckForANewVersion();
+        asker.Answer.SetResult(new WhatWasReleased("v2.0.0", "https://example.invalid/x"));
+        await looking;
+
+        Assert.Equal("This is the newest one, 2.0.0.", window.Updating.WhatTheVersionSays);
+    }
+
+    [Fact]
+    public async Task The_look_as_it_opens_leaves_an_answer_already_given_alone()
+    {
+        ARecordingAsker asker = new(new WhatWasReleased("v2.0.0", "https://example.invalid/x"));
+        MakeADisc window = TheScreen(asker);
+        await window.Updating.CheckForANewVersion();
+
+        await window.Updating.LookForOneAsItOpens();
+
+        Assert.Equal(1, asker.Asked);
+        Assert.Equal("This is the newest one, 2.0.0.", window.Updating.WhatTheVersionSays);
+    }
+
     // ------------------------------------------------- the real thing
 
     /// <summary>
@@ -319,6 +391,7 @@ public class AskingIfThereIsANewerOne
         Assert.Equal(TheStorePage, window.Updating.TheVersionPage);
 
         await window.Updating.CheckForANewVersion();
+        await window.Updating.LookForOneAsItOpens();
 
         Assert.Equal(0, asker.Asked);
         Assert.Equal(0, updater.Asked);

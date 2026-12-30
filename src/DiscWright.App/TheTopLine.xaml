@@ -106,6 +106,8 @@
                            Visibility="{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatTheVersionSays" />
 
+                <app:TheVersionTick x:Name="TheVersionTick" />
+
                 <!-- What is new, once, after an update: see
                      Areas/TheNewsSaidOnce. -->
                 <app:TheNewsLine x:Name="TheNewsLine" />

@@ -135,6 +135,7 @@ TheTopLine.xaml: StartANewDisc
 TheTopLine.xaml: ThisBuild
 TheTopLine.xaml: WhatTheVersionSays
 TheTopLine.xaml: WhatsNew
+TheVersionTick.xaml: TellMeOfANewVersion
 UndoAndRedo.xaml: RedoOnTheList
 UndoAndRedo.xaml: UndoOnTheList
 WhatElseGoesOnIt.xaml: AnInstalledFont

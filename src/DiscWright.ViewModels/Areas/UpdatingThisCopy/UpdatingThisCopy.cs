@@ -33,7 +33,7 @@ namespace DiscWright.ViewModels.Areas;
 /// </para>
 /// <para>
 /// <strong>What it never does.</strong> It never asks the network unless
-/// somebody pressed the link, never runs a download that does not match its
+/// somebody pressed the link, or ticked to be told as it opens, never runs a download that does not match its
 /// checksum, never closes the program while something is running, and never
 /// touches the disc being made, the games, the drives or another area.
 /// </para>
@@ -52,6 +52,7 @@ public sealed class UpdatingThisCopy : INotifyPropertyChanged
     private readonly Func<bool> _somethingRuns;
 
     private bool _asking;
+    private bool _onlyIfThereIsOne;
     private TheUpdate? _update;
     private Updating _updating;
     private long _downloaded;
@@ -162,7 +163,8 @@ public sealed class UpdatingThisCopy : INotifyPropertyChanged
     /// <para>
     /// <strong>Only when somebody asks.</strong> Checking on every start is a
     /// network call nobody made, from a program whose whole point is putting
-    /// things on a disc so they keep working with no network at all.
+    /// things on a disc so they keep working with no network at all. Somebody
+    /// who ticked to be told has asked: <see cref="LookForOneAsItOpens"/>.
     /// </para>
     /// <para>
     /// It never acts on the answer. Saying a newer one exists is the whole of
@@ -170,7 +172,36 @@ public sealed class UpdatingThisCopy : INotifyPropertyChanged
     /// for a second press, <see cref="UpdateThisCopy"/>.
     /// </para>
     /// </remarks>
-    public async Task CheckForANewVersion(CancellationToken ct = default)
+    public Task CheckForANewVersion(CancellationToken ct = default)
+    {
+        // Pressed while the look at the start is still on its way, it is that
+        // answer they are waiting for, whatever it turns out to be.
+        _onlyIfThereIsOne = false;
+
+        return Ask(ct);
+    }
+
+    /// <summary>
+    /// The same question as the program opens, for somebody who ticked to be
+    /// told, which says something only when there is a newer one.
+    /// </summary>
+    /// <remarks>
+    /// "This is the newest one" at every start would be a line nobody asked
+    /// for, and "could not ask" would greet everybody who starts it offline.
+    /// </remarks>
+    public Task LookForOneAsItOpens(CancellationToken ct = default)
+    {
+        if (_asking || AboutTheVersion is not null)
+        {
+            return Task.CompletedTask;
+        }
+
+        _onlyIfThereIsOne = true;
+
+        return Ask(ct);
+    }
+
+    private async Task Ask(CancellationToken ct)
     {
         // A copy from the Store is updated by the Store, and asking GitHub
         // about it would be a network call that could only ever say
@@ -206,6 +237,11 @@ public sealed class UpdatingThisCopy : INotifyPropertyChanged
         finally
         {
             _asking = false;
+        }
+
+        if (_onlyIfThereIsOne && AboutTheVersion is not { WorthGetting: true })
+        {
+            AboutTheVersion = null;
         }
 
         _updateWentWrong = null;
