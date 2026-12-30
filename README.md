@@ -22,7 +22,7 @@ Keep the whole look as one file, with a still or a moving background, and put it
 
 Nothing to install first, and nothing you choose is sent anywhere.
 
-- **[Make a disc menu](https://discwright.com/menu-maker/)** is the page the app arranges a menu on. It saves a `.dwlook`, and DiscWright 2.4.0 or newer puts that on a disc with **Use a look...**
+- **[Make a disc menu](https://discwright.com/menu-maker/)** is the page the app arranges a menu on. It saves a `.dwlook`, and DiscWright 2.5.0 or newer puts that on a disc with **Use a look...**
 - **[Make a cover](https://discwright.com/cover-maker/)** is for the cover of the case and the picture on the disc, at the size they are printed.
 
 ## Download
@@ -31,12 +31,10 @@ Nothing to install first, and nothing you choose is sent anywhere.
 
 **From the [Microsoft Store](https://apps.microsoft.com/detail/9NS2FK1N3KKC).** Microsoft signs the Store copy, so Windows opens it without a warning, and the Store keeps it up to date.
 
-**Or from GitHub, [DiscWright 2.4.0 for Windows](../../releases/latest):**
+**Or from GitHub, [DiscWright 2.5.0 for Windows](../../releases/latest):**
 
-- **`DiscWright-2.4.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
-- **`DiscWright-2.4.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
-
-**This page is a little ahead of 2.4.0.** These are finished and come with the next version: eight of the thirteen looks, a look put on by dropping its file on the list or double-clicking it, a part or a template taken as a ZIP, the whole arrangement put on the menu's other side in one press, the window's frame taken off where the menu is arranged, a menu file that brings its music, its sounds and its heading, **Install all**, installers of other shops run by the menu itself, games that come as an `.msi`, a choice of program for a download that holds several, a menu that says which discs of a set a game is on and why Windows would not start something, two sizes of disc in one set, the arranging page in a smaller window, its columns of tools put side by side and the whole view dragged about with the right button, colours for the small buttons alone, a panel that fades out to one side, a title bar in the colour of the page where a menu is arranged, more keys there, with F1 to show them all, and **Get help** beside the log.
+- **`DiscWright-2.5.0-setup.exe`** installs it for your user only, with no administrator prompt, and adds it to the Start menu.
+- **`DiscWright-2.5.0-portable.exe`** is the same app as one file. Put it anywhere and double-click it. Nothing is installed; like the installed app, it keeps its log in `%LOCALAPPDATA%\DiscWright`.
 
 Windows warns about the setup and the portable exe the first time, because they are not signed yet: press **More info**, then **Run anyway**. [Why, and what to do if it will not start at all](#what-windows-is-going-to-say).
 
@@ -114,11 +112,13 @@ While you arrange, a box called **Before it goes on a disc** checks every screen
 
 Every picture is written again by DiscWright before it is shown or put on a disc, so a part or a template from somebody else cannot bring anything with it but its pixels. **Use a part or a template...** takes one as a ZIP too, with nothing to unpack first.
 
+![The arranging page: the column of parts snapped beside the tools, put back by a double click, and the list put on the left in one press](docs/the-columns-snap.gif)
+
 **Keep this look...** in What else goes on it keeps the whole look as one `.dwlook` file: the background, still or moving, the arrangement, the font, every colour and size. **Use a look...** puts it on another disc, and so does dropping the file on the list of games, or double-clicking it. A disc keeps the heading, the music and the sounds it has. Where it has none, it takes the ones the file brings.
 
 **Looks that come with it...** shows thirteen looks that are in the app already, among them a castle at dusk, a planet in deep space, a little world of pixels and snowy mountains. Each has a border of its own, and the menu's window takes the border's shape. Use one whole, or take only its border and keep your own background, colours and font.
 
-![The window of looks with Midnight, Parchment, Terminal, Ember and Slate side by side, Ember chosen, and Hollow Knight's menu wearing it](docs/looks-that-come-with-it.gif)
+![The window of looks with all thirteen side by side, Castle chosen, and Hollow Knight's menu wearing it](docs/looks-that-come-with-it.gif)
 
 ### 5. Build it then burn it
 
@@ -135,6 +135,8 @@ A game whose folder has moved since stays under the list in red, with **Find it.
 ## Installed from its own menu
 
 Put the disc in and press **Install**. The menu asks where the game goes, says how much room it needs, and installs it itself with one bar and the time left, until the button says **Play**. Windows asks once whether the installer may make changes. Add-ons and updates install the same way, and **Uninstall** takes the game off again. On a disc of several games **Install all**, under the last of them, installs every one that is not on the PC yet, one after the other, and a set asks for its discs as they are needed.
+
+![Install all pressed on a disc of three games: one bar for all of them, one after the other, until each one is installed](docs/install-all.gif)
 
 ![Hollow Knight installed from two discs: Install, where it goes, one bar, disc 2 asked for and put in, and Play](docs/a-set-installs-from-the-menu.gif)
 
@@ -168,7 +170,7 @@ Every disc's menu lists every game. A game on the disc in the drive installs str
 
 **A game does not have to come from GOG.** Point DiscWright at any folder of game files and it goes on the disc as it stands, subfolders and all. Say which executable installs it, or which one starts it, and the menu gets that button; with neither, the menu copies the folder to your machine and opens it. DiscWright asks when a program looks like an installer. An installer that adds neither an entry to Windows' list of apps nor a shortcut leaves nothing to find the game by, so that one is started from Windows as usual.
 
-![Widelands, a free game with an installer of its own: Install opens it, the menu waits, and Install turns into Play](docs/a-game-from-another-shop.webp)
+![Widelands, a free game that is not from GOG: Install says where it goes, the menu installs it, and Install turns into Play](docs/a-game-from-another-shop.webp)
 
 ## Burned and checked
 
@@ -204,7 +206,7 @@ A disc of a set adds `Disc set.txt`, which lists every file of the whole set wit
 
 **`Start Here.hta` is there because AutoPlay often is not.** Windows has switched it off on a great many machines, and there a disc looks like a folder of installers with no way in. It can be left off under **More options**.
 
-**A USB stick works too.** Copy everything on the disc onto an empty stick. Put the stick in again and This PC shows the disc's own name and icon. Windows never opens a menu from a stick by itself, so open **Start Here** on it. Tried with a stick in FAT32, in exFAT and in NTFS.
+**A USB stick works too.** Copy everything on the disc onto an empty stick. Put the stick in again and This PC shows the disc's own name and icon. Windows never opens a menu from a stick by itself, so open **Start Here** on it. Tried with a stick in FAT32, in exFAT and in NTFS. Build it as one disc and not as a set: choose a size that holds everything, because the menu looks for disc 2 only in the drive it was opened from.
 
 ## What Windows is going to say
 

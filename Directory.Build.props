@@ -52,8 +52,12 @@
 
       2.4.0 on 2026-12-26: games and patches that are not from GOG, Undo for
       the list, moved games found all at once, and pictures for one game.
+
+      2.5.0, rehearsed on 2026-12-29: every game on a disc installed in one go,
+      installers of other shops run by the menu, eight more looks, and an
+      arranging page with columns that snap, a view that moves and keys.
     -->
-    <Version>2.4.0</Version>
+    <Version>2.5.0</Version>
 
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
