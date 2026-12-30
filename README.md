@@ -4,6 +4,8 @@ Turn a GOG offline installer into a real game disc. It shows the game's own icon
 
 The way PC games came in a box.
 
+**DiscWright is completely free and open source.** No paid version, no ads and no account.
+
 ![A burned Hollow Knight disc in This PC with the game's own icon and name, and a double-click opening its menu in the shape of its frame](docs/the-disc.gif)
 
 ## Make the menu yours
