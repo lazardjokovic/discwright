@@ -68,6 +68,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `TheTopLine`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |
 | DiscWright opened while it is open: only one window, and the folders it was opened with | `Areas/OpenedAgain` keeps the folders until they can be added; whether one is open is `OnlyOneOpen`, asked first thing in `App` | nothing of its own, `WhenItIsOpenedAgain` joins it to `MainWindow` | `OnlyOneAtATime` |
 | What is new, said once after an update | `Areas/TheNewsSaidOnce`, which holds the words for one version; which version was opened last is `ANoteOfTheVersion`, read first thing in `App` | `TheNewsLine`, placed by `TheTopLine` | `WhatIsNewIsSaidOnce` |
+| The tick to be told of a new version as it opens | `Areas/ToldOfANewVersion`, handed the look itself by `App`; kept by `ANoteOfBeingTold` | `TheVersionTick`, placed by `TheTopLine` | `BeingToldOfANewVersion` |
 | Updating the app | `Areas/UpdatingThisCopy` | `TheTopLine`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |
 
 One thing is shared and is not an area: **the work**, `TheWork`, beside `MakeADisc`. It holds whether something is running, what it says it is doing, how far it has got and what went wrong, because the window shows one run at a time in one bar and one line. The window binds to it as `Work.Doing`, and the parts that run things are handed it. Its tests are `TheWorkIsShared`.

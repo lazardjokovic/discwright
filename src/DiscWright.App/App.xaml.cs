@@ -171,6 +171,10 @@ public partial class App : Application
 
         window.TheTopLine.News = new TheNewsSaidOnce(WhatThisBuildIs(), opened.Recalled(), wasHereBefore, opened.Keep);
 
+        ANoteOfBeingTold toldNote = ANoteOfBeingTold.ForThisUser();
+        ToldOfANewVersion told = new(toldNote.Recalled(), toldNote.Keep, () => screen.Updating.LookForOneAsItOpens());
+        window.TheTopLine.Told = told;
+
         window.TheFoot.Stick = AStickOnTheScreen.Of(screen, new WindowsSticks(), new WindowsImageOpener());
 
         // Closed with a disc on it that is kept nowhere as it stands, it
@@ -184,6 +188,7 @@ public partial class App : Application
         // message loop has not begun, and anything that wants to put a window
         // in front of somebody has nowhere to put it yet.
         window.Dispatcher.BeginInvoke(() => window.TheListOfGames.AddWhatWeWereOpenedWith(e.Args));
+        window.Dispatcher.BeginInvoke(() => told.LookAsItOpens());
         WhenItIsOpenedAgain.Watch(window, screen, _only);
     }
 

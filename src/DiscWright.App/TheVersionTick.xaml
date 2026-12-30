@@ -1,0 +1,21 @@
+<!--
+    Tell me when there's a new version, under the answer to Check for new
+    version and only while there is one: that is where somebody is thinking
+    about it, and it keeps a thing set once off the window the rest of the
+    time. A copy from the Store never has an answer there, so it never has
+    this either, and the Store tells its own.
+
+    A control of its own. It shows what Areas/ToldOfANewVersion knows, which
+    the program hands it as it starts.
+-->
+<UserControl x:Class="DiscWright.App.TheVersionTick"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}">
+    <CheckBox x:Name="TheTick"
+              Margin="0,6,0,0"
+              Content="Tell me when there's a new version"
+              IsChecked="{Binding IsOn}"
+              ToolTip="DiscWright asks GitHub each time it opens, and says so here only when there is a newer one. Nothing is downloaded until you press Update."
+              AutomationProperties.AutomationId="TellMeOfANewVersion" />
+</UserControl>
