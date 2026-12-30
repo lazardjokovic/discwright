@@ -93,13 +93,21 @@ public static class TheDiscAgainstItsOwnList
         int done = 0;
         int matched = 0;
 
+        // Counted in bytes, as the check against the built folder is. A set
+        // opened again and burned is checked this way, and the owner saw the
+        // bar stand still at "2 of 28" on a 4 GB piece on 2026-12-30.
+        long bytesInAll = wanted.Sum(HowBig);
+        long bytesBefore = 0;
+
         foreach (ReadEntry entry in wanted)
         {
             ct.ThrowIfCancellationRequested();
 
             string where = Tidied(entry.RelativePath);
             int number = ++done;
-            progress?.Report(new CheckProgress(number, wanted.Count, entry.RelativePath));
+            long before = bytesBefore;
+            bytesBefore += HowBig(entry);
+            progress?.Report(new CheckProgress(number, wanted.Count, entry.RelativePath, before, bytesInAll));
 
             if (!onTheDisc.TryGetValue(where, out ListedFile? found))
             {
@@ -109,20 +117,26 @@ public static class TheDiscAgainstItsOwnList
 
             try
             {
-                // Counted in files here, so the bytes only end the wait: see
-                // TheWaitForAFile for the 103 seconds a big program on a new
-                // disc can take before Windows lets it be opened.
+                // See TheWaitForAFile for the 103 seconds a big program on a
+                // new disc can take before Windows lets it be opened.
                 string got;
 
                 using (TheWaitForAFile? wait = progress is null ? null : new TheWaitForAFile(
                     progress,
-                    seconds => new CheckProgress(number, wanted.Count, entry.RelativePath, Waited: seconds),
+                    seconds => new CheckProgress(number, wanted.Count, entry.RelativePath, before, bytesInAll, seconds),
                     sayAWaitAfter,
                     TheWaitForAFile.SaidEvery))
                 {
                     got = hasher.Sha256(
                         System.IO.Path.Combine(discRoot, found.RelativePath),
-                        wait is null ? null : new AsItReads(_ => wait.Arrived()),
+                        progress is null
+                            ? null
+                            : new AsItReads(read =>
+                            {
+                                wait?.Arrived();
+                                progress.Report(new CheckProgress(
+                                    number, wanted.Count, entry.RelativePath, before + read, bytesInAll));
+                            }),
                         ct);
                 }
 
@@ -156,6 +170,10 @@ public static class TheDiscAgainstItsOwnList
         ];
 
         return new DiscCheck(matched, unreadable, missing, unexpected, wrong, null);
+
+        // As it is on the disc: the list has no sizes. A file that is not there is read in no time.
+        long HowBig(ReadEntry entry) =>
+            onTheDisc.TryGetValue(Tidied(entry.RelativePath), out ListedFile? there) ? there.Bytes : 0;
     }
 
     /// <summary>The file count out of the list's own header, if it says one.</summary>

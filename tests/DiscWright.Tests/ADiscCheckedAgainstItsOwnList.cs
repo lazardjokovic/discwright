@@ -150,9 +150,27 @@ public sealed class ADiscCheckedAgainstItsOwnList
 
         // Heard on the thread they were said on, so there is nothing to wait
         // for. This used to give Progress<T> a second to deliver the last one.
-        Assert.Equal(3, said.Heard.Count);
-        Assert.Equal(3, said.Heard[^1].Done);
+        // Each file is named as it starts, and again as its bytes come off.
+        Assert.Equal([1, 1, 2, 2, 3, 3], said.Heard.Select(each => each.Done));
         Assert.Equal(1, said.Heard[^1].HowFar);
+    }
+
+    [Fact]
+    public async Task Moves_inside_one_big_file_by_the_bytes_it_has_read()
+    {
+        // "2 of 28" on a real DVD on 30 December 2026: the 4 GB piece of
+        // BioShock was most of the disc, and the bar stood still all through it.
+        ADisc disc = new(("small.txt", "aaa"), ("piece.bin", "bbb"), ("gone.bin", "ccc"), ("last.txt", "ddd")) { ReadsInSteps = 5 };
+        disc.LeaveOff.Add("gone.bin");
+        EverythingItSaid<CheckProgress> said = new();
+
+        DiscCheck check = await TheDiscAgainstItsOwnList.Check(@"E:\", disc, disc, said, default);
+
+        // Three files of ten bytes are there. One that is missing has nothing to read, and does not hold the bar back.
+        Assert.Equal("gone.bin", Assert.Single(check.Missing));
+        Assert.Equal([0, 2, 4, 6, 8, 10, 10, 12, 14, 16, 18, 20, 20, 20, 22, 24, 26, 28, 30], said.Heard.Select(each => each.BytesDone));
+        Assert.All(said.Heard, each => Assert.Equal(30, each.BytesInAll));
+        Assert.Contains("checking the disc, 53%, file 2 of 4: piece.bin", said.Heard.Select(each => each.ToString()));
     }
 
     /// <summary>A disc that carries a list, and can be made to misbehave.</summary>
@@ -173,6 +191,19 @@ public sealed class ADiscCheckedAgainstItsOwnList
         internal bool HasAList { get; init; } = true;
 
         internal int? ListSaysItHas { get; init; }
+
+        /// <summary>In how many equal reads each file of ten bytes comes off the disc.</summary>
+        internal int ReadsInSteps { get; init; } = 1;
+
+        public string Sha256(string path, IProgress<long>? progress, CancellationToken ct)
+        {
+            for (int step = 1; step <= ReadsInSteps; step++)
+            {
+                progress?.Report(10L * step / ReadsInSteps);
+            }
+
+            return Sha256(path, ct);
+        }
 
         public bool FolderExists(string path) => true;
 
