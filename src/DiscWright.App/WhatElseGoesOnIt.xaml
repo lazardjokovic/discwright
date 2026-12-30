@@ -11,6 +11,7 @@
 <Window x:Class="DiscWright.App.WhatElseGoesOnIt"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:DiscWright.App"
         xmlns:core="clr-namespace:DiscWright.Core;assembly=DiscWright.Core"
         Title="What else goes on it"
         PreviewMouseWheel="TheWheelScrollsTheWindow"
@@ -1120,6 +1121,8 @@
                            Margin="0,2,0,6"
                            TextWrapping="NoWrap"
                            Text="Choosing them is not printing them. They go on the disc in an ARTWORK folder to print later." />
+
+                <app:MakeACoverLink />
 
                 <Grid>
                     <Grid.ColumnDefinitions>

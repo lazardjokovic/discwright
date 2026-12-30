@@ -26,6 +26,7 @@ LooksThatComeWithIt.xaml: NoneOfThem
 LooksThatComeWithIt.xaml: UseOnlyItsBorder
 LooksThatComeWithIt.xaml: UseThisLook
 MainWindow.xaml: TheWindow
+MakeACoverLink.xaml: MakeACover
 NotWhereItWasLeft.xaml: FindIt
 NotWhereItWasLeft.xaml: FindThemAll
 NotWhereItWasLeft.xaml: GamesNotFound
