@@ -305,6 +305,16 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
             {
                 came = _sticks.ReadBack(root + each.File.RelativePath, bar.Read, ct);
             }
+            catch (IOException) when (!_sticks.IsThere(root))
+            {
+                // The stick is gone, which says nothing about whether it is
+                // any good. Blamed as failing, a good one was thrown away.
+                Went(
+                    $"{onto.Drive} was pulled out while it was being read back, so what is on it is not checked. "
+                        + "To be sure of it, delete the copy and make it again.",
+                    badly: true);
+                return;
+            }
             catch (IOException)
             {
                 // It will not read, which is what this was asking.
