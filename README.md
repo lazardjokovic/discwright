@@ -50,7 +50,7 @@ The Store copy and the setup are separate installs. Both can be on one PC, each 
 
 ## Why
 
-GOG sells DRM-free installers. You own them outright, you can back them up, and they never need the internet to install. But they sit in a folder called `setup_alan_wake_1.1_music_lang_fix_(80728).exe`, and that is not quite the same as a shelf.
+GOG sells DRM-free installers that you can keep, back up and use offline. But they sit in a folder called `setup_alan_wake_1.1_music_lang_fix_(80728).exe`, and that is not quite the same as a shelf.
 
 Burn one with any normal ISO tool and Windows shows you `DVD RW Drive (E:)`. Burn one with DiscWright and Windows shows you the game.
 

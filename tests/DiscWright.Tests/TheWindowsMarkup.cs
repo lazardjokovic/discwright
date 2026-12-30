@@ -492,6 +492,29 @@ public class TheWindowsMarkup
     }
 
     [Fact]
+    public void The_cover_maker_is_a_link_away_where_a_cover_is_chosen()
+    {
+        XElement artwork = XDocument.Load(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml")).Root!;
+        XElement[] all = [.. artwork.Descendants()];
+        int step = Array.FindIndex(all, each => (string?)each.Attribute("Text") == "FOR PRINTING");
+        int link = Array.FindIndex(all, each => each.Name.LocalName == "MakeACoverLink");
+        int cover = Array.FindIndex(all, each => IdOf(each) == "TheCoverPicture");
+        Assert.True(step > 0 && step < link && link < cover);
+
+        XElement button = XDocument.Load(Repository.File("src", "DiscWright.App", "MakeACoverLink.xaml"))
+            .Descendants(Xaml + "Button").Single();
+        Assert.Equal("MakeACover", (string?)button.Attribute("Click"));
+
+        // The button there that saves what can be chosen here: the other one
+        // saves a PDF, which the picker does not take.
+        Assert.Contains("Press Save the picture there", (string?)button.Attribute("ToolTip"), StringComparison.Ordinal);
+
+        Assert.Equal("https://discwright.com/cover-maker/", WhereCoversAreMade.Page);
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "MakeACoverLink.xaml.cs"));
+        Assert.Contains("new ProcessStartInfo(WhereCoversAreMade.Page) { UseShellExecute = true }", code, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_version_line_is_worded_by_the_screen_and_not_by_the_window()
     {
         // Four states and one control. Spelling any of them here would put
@@ -604,6 +627,7 @@ public class TheWindowsMarkup
     [Theory]
     [InlineData("LookingThrough.xaml")]
     [InlineData("MainWindow.xaml")]
+    [InlineData("MakeACoverLink.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("TheDiscItself.xaml")]
