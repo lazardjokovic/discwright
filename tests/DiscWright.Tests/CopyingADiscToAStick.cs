@@ -311,6 +311,32 @@ public sealed class CopyingADiscToAStick : IDisposable
     }
 
     [Fact]
+    public async Task A_stick_pulled_out_while_it_reads_back_is_not_called_a_bad_one()
+    {
+        // Found on a virtual drive on 30 December 2026: "The stick may be
+        // failing. Try another one", over a copy that was right.
+        AStickInMemory stick = new();
+        stick.BeforeReading = path =>
+        {
+            stick.PulledOut = stick.ReadBackFiles.Count == 1;
+
+            if (stick.PulledOut)
+            {
+                throw new DirectoryNotFoundException("Could not find a part of the path.");
+            }
+        };
+        CopyingToAStick copying = Copying(stick, ASet(), out TheWork work);
+
+        await copying.CopyIt(["1.iso", "2.iso"], TheFirst);
+
+        Assert.True(copying.TheCopyWentBadly);
+        Assert.StartsWith("E: was pulled out while it was being read back", copying.HowTheCopyWent, StringComparison.Ordinal);
+        Assert.DoesNotContain("failing", copying.HowTheCopyWent, StringComparison.Ordinal);
+        Assert.Null(work.ItWentWrong);
+        Assert.True(copying.CanCopy);
+    }
+
+    [Fact]
     public async Task Something_nobody_expected_is_an_answer_and_the_button_comes_back()
     {
         AStickInMemory stick = new() { BeforeCopying = _ => throw new InvalidOperationException("odd") };
@@ -451,9 +477,12 @@ public sealed class CopyingADiscToAStick : IDisposable
 
         public bool CannotBeTidied { get; init; }
 
+        public bool PulledOut { get; set; }
+
         public IReadOnlyList<Stick> All() => In;
 
-        public bool IsThere(string path) =>
+        // Its root is there as long as it is in, as Windows has it.
+        public bool IsThere(string path) => path == "E:\\" ? !PulledOut :
             Held.Keys.Any(held => held == path || held.StartsWith(path + "\\", StringComparison.OrdinalIgnoreCase));
 
         public string Copy(string from, string onto, Action<long> read, CancellationToken ct)
