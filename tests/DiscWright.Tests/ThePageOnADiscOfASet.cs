@@ -116,7 +116,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 Games: [new MenuGame("Big Game", "setup_big.exe", string.Empty)])),
             menuUrl: new Uri(Path.Combine(disc1, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
-                "SET = loadTheSet();\n"
+                "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "theShare().dir = " + AsJScript(dest) + ";\n"
                 + "var game = gameAt(DISC.games, 0);\n"
                 + "showTheSet(game);\n"
@@ -245,7 +245,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 Games: [new MenuGame("Big Game", "setup_big.exe", string.Empty)])),
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
-                "SET = loadTheSet();\n"
+                "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "theShare().dir = " + AsJScript(dest) + ";\n"
                 + "startIt = function (what, from) { out.push('start ' + what); return null; };\n"
                 + "var installedNow = false; isInstalled = function () { return installedNow; };\n"
@@ -1318,7 +1318,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 Games: [new MenuGame("Cafe", installer, string.Empty)])),
             menuUrl: new Uri(Path.Combine(disc1, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
-                "SET = loadTheSet();\n"
+                "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "theShare().dir = " + AsJScript(dest) + ";\n"
                 + "showTheSet(gameAt(DISC.games, 0));\n"
                 + "var started = 0; startIt = function () { started++; return null; };\n"
@@ -1358,7 +1358,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 Games: [new MenuGame("Small Game", "setup_small.exe", string.Empty)])),
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
-                "SET = loadTheSet();\n"
+                "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "startIt = function (what, from) { out.push('start ' + what + ' in ' + from); return null; };\n"
                 + "doTheThing(); window.timers.shift()();\n"
                 + "out.push('while=' + document.getElementById('doIt').innerText.replace(String.fromCharCode(8230), '...') + ' ' + document.getElementById('doIt').parentNode.className);\n"
@@ -1409,7 +1409,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
             menuUrl: new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
                 "thisIsAPreview();\n"
-                + "SET = loadTheSet();\n"
+                + "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "theShare().dir = " + AsJScript(Path.Combine(_folder, "never made")) + ";\n"
                 + "doTheThing();\n"
                 + "WScript.Echo(alerts.join('|') + '|timers=' + window.timers.length);\n");
@@ -2281,7 +2281,7 @@ public sealed class ThePageOnADiscOfASet : IDisposable
                 Games: [new MenuGame("Big Game", "setup_big.exe", string.Empty)])),
             menuUrl: new Uri(Path.Combine(disc1, "AUTORUN", "menu.hta")).AbsoluteUri,
             test:
-                "SET = loadTheSet();\n"
+                "otherPlacesToLook = function () { return []; }; SET = loadTheSet();\n"
                 + "theShare().dir = " + AsJScript(suggested) + ";\n"
                 + "showTheSet(gameAt(DISC.games, 0));\n"
                 + test);

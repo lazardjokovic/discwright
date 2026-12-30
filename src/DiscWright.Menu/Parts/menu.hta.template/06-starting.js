@@ -36,11 +36,11 @@ function start() {
         putTheLineInItsCorner();
     }
 
-    document.title = discTitle(DISC.game, DISC.discNumber, DISC.discsInSet);
-
     // Read once, before anything is drawn. A disc of a set draws its button
-    // and its line from it.
+    // and its line from it. Before the title too, which names a disc of a
+    // set and not a whole set that sits on one stick.
     SET = loadTheSet();
+    document.title = discTitle(DISC.game, DISC.discNumber, SET ? DISC.discsInSet : 1);
 
     if (whichScreenToOpenOn(DISC.games) === "chooser") {
         showChooser();

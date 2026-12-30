@@ -194,6 +194,7 @@ public sealed class AnInstallPaused : IDisposable
         + "startIt = function (what) { started.push(tail(what)); return ''; };\n"
         + "openTheFolder = function () { return ''; };\n"
         + "pickAFolder = function () { return null; };\n"
+        + "otherPlacesToLook = function () { return []; };\n"
         + "ejectTheDisc = function () { return false; };\n"
         + "function tail(text) { return String(text).split(TEMP).join('<temp>'); }\n"
         + "function dots(text) { return String(text).split(String.fromCharCode(8230)).join('...'); }\n"

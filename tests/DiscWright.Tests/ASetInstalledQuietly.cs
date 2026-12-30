@@ -202,6 +202,7 @@ public sealed class ASetInstalledQuietly : IDisposable
         + "whatAQuietInstallerIsDoing = function () { return doing; };\n"
         + "theFoldersGogKeeps = function () { return []; };\n"
         + "pickAFolder = function (title) { pickerSaid.push(title); return picks.length ? picks.shift() : null; };\n"
+        + "otherPlacesToLook = function () { return []; };\n"
         + "ejectTheDisc = function () { return false; };\n"
         + "quietly.picked = " + ThePageOnADiscOfASet.AsJScript(_games) + ";\n"
         + "function tail(text) { return String(text).split(TEMP).join('<temp>'); }\n"

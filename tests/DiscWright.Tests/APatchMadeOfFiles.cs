@@ -757,6 +757,7 @@ public sealed class APatchMadeOfFiles : IDisposable
         string[] went = OnThePage(
             discs[0].Folder,
             "var urls = " + urls + ", swaps = [];\n"
+            + "otherPlacesToLook = function () { return []; };\n"
             + "ejectTheDisc = function () { return false; };\n"
             + "function discIn(n) { document.URL = urls[n - 1]; WHERE = null; }\n"
             + "SET = loadTheSet(); showGame(0); showTheSet(gameAt(DISC.games, 0));\n"

@@ -3601,7 +3601,7 @@ public sealed class TheMenuScript : IDisposable
         Assert.True(start >= 0, "checkForTheNextDisc is not in the template");
         string body = page[start..page.IndexOf("\nfunction ", start + 10, StringComparison.Ordinal)];
 
-        Assert.Contains("lookAtTheDisc(theDisc())", body, StringComparison.Ordinal);
+        Assert.Contains("lookAtTheDisc(theSetsHome())", body, StringComparison.Ordinal);
         Assert.Contains("jobIsDone(restoring.looking.job)", body, StringComparison.Ordinal);
         Assert.Contains("whatTheLookFound(restoring.looking)", body, StringComparison.Ordinal);
         Assert.DoesNotContain("readTheSetFile", body, StringComparison.Ordinal);

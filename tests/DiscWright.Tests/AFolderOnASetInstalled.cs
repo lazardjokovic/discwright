@@ -144,6 +144,7 @@ public sealed class AFolderOnASetInstalled : IDisposable
         + "startIt = function (what) { started.push(tail(what)); return ''; };\n"
         + "openTheFolder = function (where) { opened.push(tail(where)); return ''; };\n"
         + "pickAFolder = function (title) { pickerSaid.push(title); return picks.length ? picks.shift() : null; };\n"
+        + "otherPlacesToLook = function () { return []; };\n"
         + "ejectTheDisc = function () { return false; };\n"
         + "function tail(text) { return String(text).split(TEMP).join('<temp>'); }\n"
         + "function pageIs() { return el('whereScreen').style.display === 'block' ? tail(el('whereHeadline').innerText + ' | ' + el('whereSays').innerText.replace(/that drive has [0-9.]+ [MG]B free/, 'that drive has room') + ' | ' + el('whereGo').innerText + ' | note=' + el('whereNote').innerText) : 'no page'; }\n"

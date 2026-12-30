@@ -79,8 +79,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 44 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 40 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 45 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 41 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 20 |
 | `editor.js` | The arranging page. Never on a disc. | 58 |
 
@@ -108,6 +108,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A set installed quietly, asked once where the game goes | 29 | 20b | | |
 | A folder of game files on a set, installed like a game | 30 | 20c | | |
 | A game on several discs, installed as one thing: one bar, one word | 31 | 20d | | |
+| A set found wherever its discs are: all on one USB stick, a folder each, or the next one in another drive | 21b | 19b | | |
 | Uninstalling a game from the menu | 32 | 20e | | |
 | Another shop's installer: finding where the game went, and its own uninstaller | 37 | 20g | | |
 | Every game on a disc installed in one go | 40 | 11, 20h | | |
