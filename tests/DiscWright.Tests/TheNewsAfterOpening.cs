@@ -193,6 +193,91 @@ public class TheNewsAfterOpening : IDisposable
         Assert.Equal(1, patch.BelongsTo);
     }
 
+    // ------------------------------ there, and not a game any more, 30 December
+
+    [Fact]
+    public void A_game_whose_folder_was_emptied_is_a_red_row_that_says_why_and_not_a_line()
+    {
+        Directory.CreateDirectory(Moved);
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+
+        screen.OpenThis(AProjectWithAGameThatMoved());
+
+        AGameNotFound emptied = Assert.Single(screen.Reopening.NotFound);
+        Assert.Equal("Moved Game", emptied.Name);
+        Assert.StartsWith("The folder is there, but it could not be read as a game: ", emptied.WhyNot, StringComparison.Ordinal);
+        Assert.Single(emptied.AddOns);
+        Assert.Null(screen.Reopening.WhatDidNotComeBack);
+        Assert.Equal("Moved Game could not be read", screen.Reopening.AGameIsNotFound()?.Headline);
+    }
+
+    [Fact]
+    public void A_save_keeps_a_game_that_could_not_be_read_and_it_comes_back_when_it_can()
+    {
+        // Lost for good until 30 December 2026: counted in a sentence when
+        // the project was opened, and left out of the file by the next save.
+        Directory.CreateDirectory(Moved);
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        screen.Saving.SaveItForLater();
+        string json = AsSaved(builder, screen);
+        AGameFolder(Moved, "setup_moved_game.exe");
+        File.WriteAllText(Path.Combine(Moved, "patch_moved_game_1_to_2.exe"), "a patch");
+        File.WriteAllText(Path.Combine(Moved, "manual.pdf"), "a manual");
+
+        Reopened later = ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(json)).Value, Reader, Disk, SizeOf);
+
+        Assert.True(later.WholeAgain);
+        Assert.Equal(["Still Here", "Moved Game"], later.Project.Games.Select(game => game.Name));
+        Assert.Equal(1, Assert.Single(later.Project.AddOnsOrNone).BelongsTo);
+        Assert.Single(later.Project.Games[1].OwnOrNone);
+    }
+
+    [Fact]
+    public async Task Find_it_reads_the_same_folder_again_once_the_game_is_back_in_it()
+    {
+        Directory.CreateDirectory(Moved);
+        (MakeADisc screen, ABuilderThatDoesNothing builder) = TheScreenOnThisDisk();
+        screen.OpenThis(AProjectWithAGameThatMoved());
+        screen.OutputFolder = Path.Combine(_root, "out");
+
+        await screen.Building.MakeIt();
+        Assert.Equal(0, builder.Builds);
+
+        Assert.NotNull(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Moved));
+        Assert.Single(screen.Reopening.NotFound);
+
+        AGameFolder(Moved, "setup_moved_game.exe");
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Moved));
+
+        Assert.Empty(screen.Reopening.NotFound);
+        Assert.Null(screen.Work.ItWentWrong);
+        Assert.Equal(2, screen.WhatGoesOnIt.Count);
+        await screen.Building.MakeIt();
+        Assert.Equal(1, builder.Builds);
+    }
+
+    [Fact]
+    public void One_gone_and_one_unreadable_are_both_named_in_the_refusal()
+    {
+        string emptied = Path.Combine(_root, "Emptied");
+        Directory.CreateDirectory(emptied);
+        (MakeADisc screen, _) = TheScreenOnThisDisk();
+        screen.OpenThis(ReopenAProject.From(
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(
+                $$"""{ "Label": "TWO", "Games": [ { "Folder": {{Json(emptied)}} }, { "Folder": {{Json(Moved)}} } ] }""")).Value,
+            Reader, Disk, SizeOf));
+
+        Refusal why = Assert.IsType<Refusal>(screen.Reopening.AGameIsNotFound());
+
+        Assert.Equal("2 games are not found or could not be read", why.Headline);
+        Assert.StartsWith("Emptied, Moved. ", why.Because, StringComparison.Ordinal);
+        Assert.Equal([true, false], screen.Reopening.NotFound.Select(each => each.WhyNot is not null));
+    }
+
     [Fact]
     public async Task The_disc_is_not_made_while_a_game_is_not_found_and_says_which()
     {
