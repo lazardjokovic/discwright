@@ -83,6 +83,10 @@
 # button and line say, and the commands that copy and join.
 21-a-set-several-games-share.js
 
+# A set whose discs are not all fed through one drive: every disc copied onto one USB
+# stick, each in a folder of its own, or the next one in another drive.
+21b-a-set-found-where-else-it-is.js
+
 # Reading a list off the disc as UTF-8, and running a command and waiting for it
 # without freezing the page.
 22-reading-a-list-and-running-a-command.js

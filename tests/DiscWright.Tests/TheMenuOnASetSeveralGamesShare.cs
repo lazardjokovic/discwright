@@ -29,7 +29,7 @@ namespace DiscWright.Tests;
 /// real games on it.
 /// </para>
 /// </remarks>
-public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
+public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 {
     private const long Overhead = 2L * 1024 * 1024;
 
@@ -2477,6 +2477,7 @@ public sealed class TheMenuOnASetSeveralGamesShare : IDisposable
             + "startTheCommand = function (line) { started.push(tag(line)); return null; };\n"
             + "openTheFolder = function (where) { var why = whyNothingRuns(); if (why) { return why; } opened.push('open ' + tag(where)); return null; };\n"
             + "installerIsRunning = function () { return runningNow; };\n"
+            + "var reallyElsewhere = otherPlacesToLook; otherPlacesToLook = function () { return []; };\n"
             + "ejectTheDisc = function () { ejected++; return true; };\n"
             + "var reallyLook = lookAtTheDisc; lookAtTheDisc = function (root) { looks++; return reallyLook(root); };\n"
             + "restoreFolderFor = function (home, name) { return HDD + BACKSLASH + installerFolderName(name); };\n"

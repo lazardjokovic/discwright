@@ -17,7 +17,7 @@ function openTheManual() {
     var elsewhere = whyItIsNotOnThisDisc(manual, "The manual of " + game.name, false);
 
     if (elsewhere) {
-        alert(elsewhere);
+        findItOrSay(elsewhere, whichDiscsHold(SET.rows, manual), openTheManual);
         return;
     }
 
@@ -66,7 +66,7 @@ function openTheExtras() {
     var elsewhere = whyItIsNotOnThisDisc(extras, "The extras of " + game.name, true);
 
     if (elsewhere) {
-        alert(elsewhere);
+        findItOrSay(elsewhere, whichDiscsHold(SET.rows, extras), openTheExtras);
         return;
     }
 
@@ -81,7 +81,7 @@ function openTheExtras() {
     // is open, and the line says the rest is on another.
     var discs = SET && DISC.games.length > 1 ? whichDiscsHold(SET.rows, extras) : [];
 
-    if (discs.length > 1) {
+    if (discs.length > 1 && !theyAreAllAtHome(discs)) {
         sayUnderneath(someOfItIsElsewhereSays("The extras of " + game.name, discs));
     }
 }

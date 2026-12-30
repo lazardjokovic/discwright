@@ -48,7 +48,7 @@ function loadTheSet() {
 
     // all is every file the set lists, the disc's own among them: a game's
     // add-ons are looked for there when its own share does not have them.
-    return {
+    var set = whatIsHereOfTheSet({
         all: all,
         rows: theGamesPartOf(all, DISC.oursNotTheGame),
         joins: setJoinsFrom(text),
@@ -56,7 +56,13 @@ function loadTheSet() {
         discIn: whichDiscTheSetFileSays(text) || DISC.discNumber,
         of: DISC.discsInSet,
         shares: []
-    };
+    });
+
+    // Every disc copied onto one stick, with nothing cut between them, is a
+    // disc that stands alone, and installs like one.
+    return aSetIsOneBigDisc(
+        set.rows, set.joins, set.alsoHere, set.discIn,
+        sizeOfManyUnder(new ActiveXObject("Scripting.FileSystemObject"), theSetsHome(), set.rows)) ? null : set;
 }
 
 // One game's share of the set, the one on screen unless another is asked
@@ -78,7 +84,10 @@ function theShare(index) {
 // Where the share of the game on screen is: here, elsewhere or gathered,
 // which are whereAShareIs's words in menu.js.
 function whereItIs() {
-    return whereAShareIs(theShare(), SET.discIn, DISC.games.length);
+    var sits = whereAShareIs(theShare(), SET.discIn, DISC.games.length);
+
+    // On another disc of the set, whose files are here beside this one's.
+    return sits === "elsewhere" && theyAreAllAtHome(theShare().discs) ? "here" : sits;
 }
 
 // What is being copied off the discs: the game on screen, or one of its
@@ -165,6 +174,10 @@ function sayTheSet(scan) {
         // thing".
         if (!restoring.busy && sits === "gathered" && aSetsGameGoesAsOne()) {
             words = whatASetSaysBeforeAsOne(scan, SET.of, DISC.games.length > 1 ? theShare().discs : null);
+        }
+
+        if (!restoring.busy && noDiscWillBeAskedFor(scan.need)) {
+            words = everyDiscIsHereSays(scan);
         }
     } else if (restoring.wanting) {
         // Its disc is being waited for, which is the one thing to say.
@@ -383,16 +396,29 @@ function whichDiscCameIn(found) {
 // Asks the drive which disc of the set is in it and hands then() its
 // number, or 0 when there is no disc of a set in it. A look like the
 // wait's, which is a job and never a read from the page: see lookAtTheDisc.
-function seeWhichDiscIsIn(then) {
-    var look = lookAtTheDisc(theDisc());
+//
+// wanted is the discs it is hoped to be. When none of them is there the
+// other places are given a moment, and the page is turned to one found.
+function seeWhichDiscIsIn(then, wanted) {
+    var look = lookAtTheDisc(theSetsHome());
+    var own = -1;
+
+    lookElsewhereToo();
 
     function ask() {
-        if (!jobIsDone(look.job)) {
+        if (own < 0 && !jobIsDone(look.job)) {
             window.setTimeout(ask, 300);
             return;
         }
 
-        then(whichDiscCameIn(whatTheLookFound(look)));
+        own = own < 0 ? whichDiscCameIn(whatTheLookFound(look)) : own;
+
+        if (!isOneOf(wanted, turnToTheDisc(own, wanted)) && !theOtherPlacesHaveHadTheirTime()) {
+            window.setTimeout(ask, 300);
+            return;
+        }
+
+        then(turnToTheDisc(own, wanted));
     }
 
     window.setTimeout(ask, 50);

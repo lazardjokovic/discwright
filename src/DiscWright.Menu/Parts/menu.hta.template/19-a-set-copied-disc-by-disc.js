@@ -71,7 +71,7 @@ function aDiscWouldNotCopy(bad) {
         showTheSet(gameAt(DISC.games, showing));
         sayWhatIsWrong(bad + " of the files on this disc would not copy.\n\nIt may be scratched. Press Install to try again, "
             + "or copy them in Explorer into " + theRestoreFolder() + ".");
-    });
+    }, [SET.discIn]);
 }
 
 // Stop, while a disc of a set copies. Since 2.0.6, the owner's request: a
@@ -123,10 +123,22 @@ function putThePiecesBack(files) {
                 // to an open tray and read to the owner, on
                 // 2026-11-10, as nothing having happened. Not a timer
                 // that pretends to work, a pause that says it did.
-                restoring.copied = discCopiedSays(SET.discIn, restoring.all, scan.need[0]);
+                //
+                // With the next disc here already, on the same stick or in
+                // another drive, that is said, and no tray opens.
+                var next = theDiscAtHand(scan.need);
+
+                restoring.copied = next
+                    ? theNextDiscIsHereSays(SET.discIn, restoring.all, next)
+                    : discCopiedSays(SET.discIn, restoring.all, scan.need[0]);
                 sayTheSet(scan);
 
                 window.setTimeout(function () {
+                    if (next) {
+                        goOnToTheDiscAtHand(scan);
+                        return;
+                    }
+
                     restoring.copied = null;
 
                     // This disc is done with, so out it comes, and
@@ -137,6 +149,23 @@ function putThePiecesBack(files) {
             }
         }
     });
+}
+
+// The next disc is here, by the last look. Looked at once more, because a
+// stick can be pulled out, and asked for like any other when it has been.
+function goOnToTheDiscAtHand(scan) {
+    seeWhichDiscIsIn(function (inTheDrive) {
+        restoring.copied = null;
+
+        if (!isOneOf(scan.need, inTheDrive)) {
+            waitForTheNextDisc(scan);
+            return;
+        }
+
+        theDiscInIs(inTheDrive);
+        showTheSet(gameAt(DISC.games, showing));
+        copyThisDisc();
+    }, scan.need);
 }
 
 // This disc is done and the set is not. Ask for the next one, then watch the
@@ -189,13 +218,14 @@ function checkForTheNextDisc() {
     }
 
     if (found === null) {
-        restoring.looking = lookAtTheDisc(theDisc());
+        restoring.looking = lookAtTheDisc(theSetsHome());
+        lookElsewhereToo();
         lookForTheDiscIn(500);
         return;
     }
 
     var saidOfAnother = restoring.anotherSets;
-    var inTheDrive = whichDiscCameIn(found);
+    var inTheDrive = turnToTheDisc(whichDiscCameIn(found), scan ? scan.need : [restoring.wanting]);
     var wanted = restoring.whole && inTheDrive === restoring.wanting;
 
     for (var i = 0; scan && i < scan.need.length; i++) {
@@ -233,8 +263,9 @@ function checkForTheNextDisc() {
     }
 
     // Looked at, and not the one: out it comes, the once, so "put disc 3
-    // in" arrives with the tray open.
-    if (restoring.openTheTray) {
+    // in" arrives with the tray open. Not before the other places have been
+    // looked in, where the wanted one may be.
+    if (restoring.openTheTray && theOtherPlacesHaveHadTheirTime()) {
         restoring.openTheTray = false;
         ejectTheDisc(theDisc());
     }

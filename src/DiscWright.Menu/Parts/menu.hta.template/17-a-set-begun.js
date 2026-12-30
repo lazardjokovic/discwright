@@ -99,7 +99,7 @@ function restoreGo() {
         }
 
         copyThisDisc();
-    });
+    }, scan.need);
 }
 
 // Every file of what was being copied is in the folder. For a game, its

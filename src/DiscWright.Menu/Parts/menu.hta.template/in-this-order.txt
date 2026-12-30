@@ -108,6 +108,10 @@
 # wait for the next disc.
 19-a-set-copied-disc-by-disc.js
 
+# A disc of the set found somewhere other than the drive the menu was opened from: the
+# looks kept going, and the page turned to the disc that is found.
+19b-a-set-found-where-else-it-is.js
+
 # The installer run from the folder the set was copied to, watched, and the offer to
 # remove the copy afterwards.
 20-installing-from-the-folder-and-the-copy-left.js

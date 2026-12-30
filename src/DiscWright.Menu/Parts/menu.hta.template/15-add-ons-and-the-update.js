@@ -190,7 +190,7 @@ function whereTheyRunFrom(addOns, name, again) {
     }
 
     if (!found.cut && found.discs.length === 1) {
-        alert(itIsOnAnotherDiscSays(name, found.discs, false));
+        findItOrSay(itIsOnAnotherDiscSays(name, found.discs, false), found.discs, again);
         return null;
     }
 
