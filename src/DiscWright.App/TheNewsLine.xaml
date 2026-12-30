@@ -1,0 +1,35 @@
+<!--
+    What is new in this version, one line under the program's links, once.
+
+    A control of its own. It shows what Areas/TheNewsSaidOnce says, which the
+    program hands it as it starts. Until then, and with nothing to say, it
+    takes no room.
+-->
+<UserControl x:Class="DiscWright.App.TheNewsLine"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel x:Name="TheNews"
+               Margin="0,6,0,0"
+               Visibility="Collapsed">
+        <Button DockPanel.Dock="Right"
+                Style="{StaticResource PutAside}"
+                Click="PutTheNewsAside"
+                ToolTip="Hide this"
+                AutomationProperties.Name="Hide what is new"
+                AutomationProperties.AutomationId="PutAsideTheNews" />
+
+        <StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding Line}"
+                       AutomationProperties.AutomationId="TheNews" />
+
+            <Button Content="See everything new"
+                    Style="{StaticResource Quietly}"
+                    HorizontalAlignment="Left"
+                    Margin="0,2,0,0"
+                    Click="SeeEverythingNew"
+                    ToolTip="Opens this version's page in your browser."
+                    AutomationProperties.AutomationId="SeeEverythingNew" />
+        </StackPanel>
+    </DockPanel>
+</UserControl>

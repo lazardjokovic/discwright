@@ -114,6 +114,9 @@ TheListOfGames.xaml: WhoWearsTheSameName
 TheListOfGames.xaml: WhyThatMatters
 TheLogsLink.xaml: GetHelp
 TheLogsLink.xaml: OpenTheLog
+TheNewsLine.xaml: PutAsideTheNews
+TheNewsLine.xaml: SeeEverythingNew
+TheNewsLine.xaml: TheNews
 ThePickedGamesOwn.xaml: AddAManual
 ThePickedGamesOwn.xaml: AddAPatch
 ThePickedGamesOwn.xaml: AddExtras

@@ -7,6 +7,7 @@ using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Platform;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 using Microsoft.Win32;
 
@@ -49,6 +50,9 @@ public partial class TheTopLine : UserControl
 
     /// <summary>The log the app keeps, for the link that opens it.</summary>
     internal TheLogOnDisk? Log { set => TheLogsLink.Log = value; }
+
+    /// <summary>What is new in this version, for the line that says it once.</summary>
+    internal TheNewsSaidOnce News { set => TheNewsLine.Say(value); }
 
     /// <summary>Raised just before another disc takes the window: one opened, or an empty one.</summary>
     internal event EventHandler? AnotherDiscIsComing;

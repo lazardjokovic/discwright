@@ -62,6 +62,10 @@ public partial class App : Application
 
         TheLogOnDisk log = new(TheLogOnDisk.ForThisUser(package));
 
+        // Before the first line is written, which would make the folder.
+        ANoteOfTheVersion opened = ANoteOfTheVersion.ForThisUser();
+        bool wasHereBefore = opened.AnythingWasHere(log.Folder);
+
         // Only one is open at a time. Before anything is made or looked for,
         // so that a second one is gone again before anybody sees it.
         _only = OnlyOneOpen.OrHandOver(
@@ -164,6 +168,8 @@ public partial class App : Application
         TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
         MainWindow window = new(screen, reader, disk, burner, look) { TheLog = log };
+
+        window.TheTopLine.News = new TheNewsSaidOnce(WhatThisBuildIs(), opened.Recalled(), wasHereBefore, opened.Keep);
 
         // Closed with a disc on it that is kept nowhere as it stands, it
         // asks first.
