@@ -49,7 +49,7 @@ public class TheWindowStaysJoinedUp
     /// <remarks>
     /// And the controls the main window places, which read its context.
     /// </remarks>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml"];
+    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "TheNewsLine.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -60,6 +60,9 @@ public class TheWindowStaysJoinedUp
     {
         // TheTopLine.xaml.cs: HowItDresses.DataContext = value.
         ["HowItDresses"] = typeof(ChoosingTheLook),
+
+        // TheNewsLine.xaml.cs: TheNews.DataContext = news.
+        ["TheNews"] = typeof(DiscWright.ViewModels.Areas.TheNewsSaidOnce),
 
         // WhatElseGoesOnIt.xaml.cs: WhatBecameOfTheLook.DataContext = _keeping.
         ["WhatBecameOfTheLook"] = typeof(DiscWright.ViewModels.Areas.KeepingALook),
@@ -96,7 +99,7 @@ public class TheWindowStaysJoinedUp
 
         // A control is small on purpose, and its floor is what it has. The
         // window has none: it only says where its panels go.
-        int floor = window switch { "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
+        int floor = window switch { "TheNewsLine.xaml" => 0, "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
         Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
     }
 

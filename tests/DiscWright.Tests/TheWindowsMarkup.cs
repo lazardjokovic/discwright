@@ -387,11 +387,12 @@ public class TheWindowsMarkup
             .Parent!;
 
         // Three rows at most: the name, the program's own links on ONE line,
-        // and the answer to the update link when there is one. Stacked, the
+        // and the answer to the update link when there is one. After an
+        // update, once, the line that says what is new. Stacked, the
         // links made this corner four rows beside two rows of buttons, and
         // the owner saw the empty space it left on 2026-11-10.
         Assert.Equal(
-            ["StackPanel", "WrapPanel", "TextBlock"],
+            ["StackPanel", "WrapPanel", "TextBlock", "TheNewsLine"],
             block.Elements().Select(each => each.Name.LocalName));
 
         XElement links = block.Elements().ElementAt(1);
@@ -609,6 +610,7 @@ public class TheWindowsMarkup
     [InlineData("TheFoot.xaml")]
     [InlineData("TheListOfGames.xaml")]
     [InlineData("TheLogsLink.xaml")]
+    [InlineData("TheNewsLine.xaml")]
     [InlineData("ThePickedGamesOwn.xaml")]
     [InlineData("TheTopLine.xaml")]
     [InlineData("PickOne.xaml")]

@@ -105,6 +105,10 @@
                            Text="{Binding Updating.WhatTheVersionSays}"
                            Visibility="{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}"
                            AutomationProperties.AutomationId="WhatTheVersionSays" />
+
+                <!-- What is new, once, after an update: see
+                     Areas/TheNewsSaidOnce. -->
+                <app:TheNewsLine x:Name="TheNewsLine" />
             </StackPanel>
 
             <!-- About the whole window rather than about one more game, which
