@@ -1,0 +1,55 @@
+<!--
+    Copying the disc to a USB stick: the button, the one that stops it, and
+    how the last copy came out.
+
+    A control of its own. It shows what Areas/CopyingToAStick knows, which the
+    program hands it as it starts.
+-->
+<UserControl x:Class="DiscWright.App.TheStickLine"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel x:Name="TheStick" Visibility="Collapsed">
+        <!-- A link, because it sits under a line of plain words in the
+             same ink, and live it looked like one more of them. -->
+        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+            <TextBlock Style="{StaticResource Aside}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,5,0"
+                       Text="No disc drive?" />
+
+            <Button Content="Copy it to a USB stick"
+                    Style="{StaticResource AsALink}"
+                    VerticalAlignment="Center"
+                    IsEnabled="{Binding CanCopy}"
+                    Click="CopyIt"
+                    ToolTip="Copies the discs you built onto a USB stick or a memory card and reads them back. What is on it stays."
+                    ToolTipService.ShowOnDisabled="True"
+                    AutomationProperties.AutomationId="CopyToAStick" />
+        </StackPanel>
+
+        <Button Content="Stop copying"
+                Style="{StaticResource Quietly}"
+                HorizontalAlignment="Left"
+                Margin="0,4,0,0"
+                Visibility="{Binding CanStopTheCopy, Converter={StaticResource WhenSo}}"
+                Click="StopTheCopy"
+                ToolTip="Stops, and takes what was copied off the stick again."
+                AutomationProperties.AutomationId="StopTheCopy" />
+
+        <TextBlock Margin="0,6,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding HowTheCopyWent}"
+                   Visibility="{Binding HowTheCopyWent, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="HowTheCopyWent">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding TheCopyWentBadly}" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </StackPanel>
+</UserControl>

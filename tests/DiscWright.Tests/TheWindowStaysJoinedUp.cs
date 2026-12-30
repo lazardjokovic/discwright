@@ -49,7 +49,7 @@ public class TheWindowStaysJoinedUp
     /// <remarks>
     /// And the controls the main window places, which read its context.
     /// </remarks>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "TheNewsLine.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml"];
+    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "TheNewsLine.xaml", "TheStickLine.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -63,6 +63,9 @@ public class TheWindowStaysJoinedUp
 
         // TheNewsLine.xaml.cs: TheNews.DataContext = news.
         ["TheNews"] = typeof(DiscWright.ViewModels.Areas.TheNewsSaidOnce),
+
+        // TheStickLine.xaml.cs: TheStick.DataContext = copying.
+        ["TheStick"] = typeof(DiscWright.ViewModels.Areas.CopyingToAStick),
 
         // WhatElseGoesOnIt.xaml.cs: WhatBecameOfTheLook.DataContext = _keeping.
         ["WhatBecameOfTheLook"] = typeof(DiscWright.ViewModels.Areas.KeepingALook),
@@ -99,8 +102,27 @@ public class TheWindowStaysJoinedUp
 
         // A control is small on purpose, and its floor is what it has. The
         // window has none: it only says where its panels go.
-        int floor = window switch { "TheNewsLine.xaml" => 0, "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
+        int floor = window switch { "TheNewsLine.xaml" => 0, "TheStickLine.xaml" => 4, "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
         Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
+    }
+
+    /// <summary>
+    /// A quiet button draws its content as text and nothing else, so one with
+    /// a control inside it was drawn with no words at all. It was live, it
+    /// could be pressed, and nobody could see it.
+    /// </summary>
+    [Fact]
+    public void Every_quiet_button_has_its_words_as_plain_text()
+    {
+        string[] quiet = ["{StaticResource Quietly}", "{StaticResource AsALink}"];
+        string[] all = Directory.GetFiles(Path.GetDirectoryName(Repository.File("src", "DiscWright.App", "TheFoot.xaml"))!, "*.xaml");
+        XElement[] buttons = [.. all.SelectMany(file => XDocument.Load(file).Descendants())
+            .Where(each => each.Name.LocalName == "Button" && quiet.Contains((string?)each.Attribute("Style")))];
+
+        Assert.True(buttons.Length > 10, $"Only {buttons.Length} quiet buttons were found.");
+        Assert.All(buttons, each => Assert.False(
+            string.IsNullOrWhiteSpace((string?)each.Attribute("Content")),
+            "This one would be drawn with no words: " + each));
     }
 
     [Theory]

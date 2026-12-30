@@ -7,6 +7,7 @@ using DiscWright.Core;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.App;
 
@@ -45,6 +46,9 @@ public partial class TheFoot : UserControl
 
     /// <summary>What shuts a drive's tray, handed over by the window as it is made.</summary>
     internal IWorkTheTray? Tray { get; set; }
+
+    /// <summary>Copying to a USB stick, for the line that offers it.</summary>
+    internal CopyingToAStick Stick { set => TheStickLine.Offer(value); }
 
     private MakeADisc Screen => (MakeADisc)DataContext;
 
