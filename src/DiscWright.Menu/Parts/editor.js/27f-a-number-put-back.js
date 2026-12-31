@@ -20,9 +20,9 @@ function edAsItComes(id) {
     // A picture is all there until it is made see-through, and has no other
     // number that is stepped.
     return key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
-        : id.indexOf("picture") === 0 || id === "smallButtons.opacity" ? edHowSolidItComes(id)
+        : id.indexOf("picture") === 0 || id === "smallButtons.opacity" || id === "gamesButtons.opacity" ? edHowSolidItComes(id)
         : key === "fadeOver" ? A_PANEL_FADES_OVER
-        : key === "scanlines" ? 0
+        : key === "scanlines" || key === "wordShadow" || key === "shadow" ? 0
         : edWhatHolds({ pictures: [] }, id, false)[key];
 }
 
@@ -36,6 +36,8 @@ function edReset(ids) {
             // nothing said of it is what puts them back.
             if (each[at] === "smallButtons.opacity") {
                 delete edSmallButtonsOf(design).opacity;
+            } else if (each[at] === "gamesButtons.opacity") {
+                delete edGamesButtonsOf(design).opacity;
             } else {
                 edSetEach(design, each[at], edAsItComes(each[at]));
             }

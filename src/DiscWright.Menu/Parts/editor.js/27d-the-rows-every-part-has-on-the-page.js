@@ -11,7 +11,8 @@ function edWhatHolds(design, id, make) {
     if (name === "bar") { return make ? edBarOf(design) : design.bar || theColoursABarComesIn(design); }
     if (name === "progress") { return make ? edInstallBarOf(design) : design.progress || theInstallBarOf({}); }
     if (name === "smallButtons") { return make ? edSmallButtonsOf(design) : design.smallButtons || {}; }
-    if (name === "background") { return design; }
+    if (name === "gamesButtons") { return make ? edGamesButtonsOf(design) : design.gamesButtons || {}; }
+    if (name === "background" || name === "menu") { return design; }
     if (name === "icon") { return edIconOf(design, edIconNamed(arranging.part).name); }
     if (name.indexOf("picture") === 0) { return design.pictures[Number(name.substring(7))]; }
 
@@ -23,9 +24,11 @@ function edKeyOf(id) {
 }
 
 // How solid something is that says nothing of it: a picture is all there, and
-// a small button's box as much as the look draws.
+// a small button's box as much as the look draws, and a game's button as
+// much as every button.
 function edHowSolidItComes(id) {
-    return id.indexOf("smallButtons.") === 0 ? howMuchOfASmallButtonIsDrawn() : 100;
+    return id.indexOf("smallButtons.") === 0 ? howMuchOfASmallButtonIsDrawn()
+        : id.indexOf("gamesButtons.") === 0 ? (theDesign().buttons || edButtonsOf({})).opacity : 100;
 }
 
 // What a setting is now, for every part it stands for, or nothing when they

@@ -230,7 +230,7 @@ public sealed class TheLinesAcrossThePictures : IDisposable
 
         // Only where design.js came: a disc nobody arranged has none of this.
         Assert.Contains("    if (DESIGNED) {\n        theLinesFollow(DRAWN_AT);\n    }\n", page, StringComparison.Ordinal);
-        Assert.Contains("    theBarIsThere();\n    drawTheLines();\n", design, StringComparison.Ordinal);
+        Assert.Contains("    theBarIsThere();\n    theWordsCastTheirShadows();\n    drawTheLines();\n", design, StringComparison.Ordinal);
 
         // Every line of the arranging page that draws the stage at a size has
         // it on the next.

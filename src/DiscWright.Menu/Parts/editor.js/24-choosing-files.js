@@ -214,6 +214,15 @@ function edSmallButtonsOf(design) {
     return design.smallButtons;
 }
 
+// The games' buttons' own colours, the same.
+function edGamesButtonsOf(design) {
+    if (!design.gamesButtons) {
+        design.gamesButtons = {};
+    }
+
+    return design.gamesButtons;
+}
+
 function edPanelOf(design) {
     var box;
 

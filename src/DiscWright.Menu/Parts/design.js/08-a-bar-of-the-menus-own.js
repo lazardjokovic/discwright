@@ -39,7 +39,7 @@ function theBarOf(given) {
     wide = aNumberWithin(given.width, BAR_NARROWEST, BAR_WIDEST, BAR_COMES);
     high = aNumberWithin(given.height, BAR_SHORTEST, STAGE_HIGH, 200);
 
-    return {
+    return withEveryRow(theRowsOfTheBar(), {
         left: aNumberWithin(given.left, 0, STAGE_WIDE - wide, 0),
         top: aNumberWithin(given.top, 0, STAGE_HIGH - high, 0),
         height: high,
@@ -47,7 +47,7 @@ function theBarOf(given) {
         track: aColourOrNothing(given.track) || "#060E11",
         face: aColourOrNothing(given.face) || "#1B2A30",
         round: given.round === true
-    };
+    }, given);
 }
 
 // The two colours a bar starts in when it is first given a place of its own:
@@ -112,6 +112,14 @@ function howManyButtonsAPressOnTheBarTurns(pressedAt, sliderTop, sliderHigh, sho
     return pressedAt < sliderTop ? -page : pressedAt >= sliderTop + sliderHigh ? page : 0;
 }
 
+// The bar or its slider filled with its colour, or with only a line of it
+// round the edge. The line is drawn inside, so nothing changes size, and what
+// is left is not quite clear: this engine lets a press fall through a box
+// with nothing in it, and the slider could not be taken hold of.
+function howABarIsFilled(colour, hollow) {
+    return hollow ? "background: rgba(255, 255, 255, 0.01); box-shadow: inset 0 0 0 1px " + colour : "background: " + colour;
+}
+
 // The rules a bar of the menu's own is drawn by, and the one that takes
 // Windows' bar off every list, as the text of a style sheet, or nothing.
 function theRulesTheBarWears(design) {
@@ -126,11 +134,11 @@ function theRulesTheBarWears(design) {
     // Over what the page itself says of each list as it fits the screen.
     return "#gameList, #addOns, #underAll { overflow-y: hidden !important; }\n"
         + "#bar { position: absolute; left: " + bar.left + "px; top: " + bar.top + "px; width: " + bar.width + "px; height: " + bar.height
-        + "px; background: " + bar.track + "; z-index: 6; display: none; font-size: 1px; overflow: hidden;" + round + " }\n"
+        + "px; " + howABarIsFilled(bar.track, bar.hollow) + "; z-index: 6; display: none; font-size: 1px; overflow: hidden;" + round + " }\n"
         + "#barSlider { position: absolute; left: 0; top: 0; width: " + bar.width + "px; height: " + A_SLIDER_IS_AT_LEAST
-        + "px; background: " + bar.face + "; font-size: 1px; cursor: default;" + round + " }\n"
-        + "#barSlider:hover, #barSlider.held { background: "
-        + aColourTowards(bar.face, howLightAColourIs(bar.face) >= 128 ? "#000000" : "#FFFFFF", 18) + "; }\n";
+        + "px; " + howABarIsFilled(bar.face, bar.hollow) + "; font-size: 1px; cursor: default;" + round + " }\n"
+        + "#barSlider:hover, #barSlider.held { "
+        + howABarIsFilled(aColourTowards(bar.face, howLightAColourIs(bar.face) >= 128 ? "#000000" : "#FFFFFF", 18), bar.hollow) + "; }\n";
 }
 
 // The list the bar moves: the first that is showing and holds more than it

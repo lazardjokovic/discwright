@@ -169,6 +169,10 @@ function theDesignOf(disc, anywhere) {
         design.smallButtons = theSmallButtonsOwn(given.smallButtons);
     }
 
+    if (theSmallButtonsOwn(given.gamesButtons)) {
+        design.gamesButtons = theSmallButtonsOwn(given.gamesButtons);
+    }
+
     if (given.corner && typeof given.corner === "object") {
         design.corner = {
             left: aNumberWithin(given.corner.left, 0, STAGE_WIDE - 30, 16),
@@ -235,7 +239,7 @@ function aDesignArrangesNothing(design) {
     return !design.border && !design.panel && !design.buttons && !design.corner && !design.windowButtons
         && design.pictures.length === 0 && design.headingAlign === "left" && !(design.headingSize > 0)
         && !design.words && !design.icons && !design.heading && !design.actions && !design.exit && !design.line
-        && !design.list && !design.bar && !design.onAGame;
+        && !design.list && !design.bar && !design.onAGame && !design.gamesButtons && !(design.wordShadow > 0);
 }
 
 // A design with its line where it goes: the corner worked out from where

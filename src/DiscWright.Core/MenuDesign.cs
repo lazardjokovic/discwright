@@ -48,8 +48,9 @@ public sealed record DesignPanel(
 /// <param name="Lit">The colour of the ring a lit button wears, or nothing for the heading's.</param>
 /// <param name="LitWidth">How thick that ring is, inside the edge, from one pixel to <see cref="DesignButtons.LitWidest"/>.</param>
 /// <param name="Pushed">Whether a button looks pushed in while it is pressed.</param>
+/// <param name="Shadow">How strong the shadow under each button is, 0 to 100, none for 0.</param>
 /// <remarks>
-/// The last three are xniwo's, discwright#98, 20 December 2026: the games'
+/// Words, the ring and its width are xniwo's, discwright#98, 20 December 2026: the games'
 /// words in a colour apart from their box, a colour for the highlighted one,
 /// and how thick its border is. Pushed is theirs too: "There could be a
 /// separate visual effect option even for buttons".
@@ -66,7 +67,8 @@ public sealed record DesignButtons(
     string? Words = null,
     string? Lit = null,
     int LitWidth = 1,
-    bool Pushed = false)
+    bool Pushed = false,
+    int Shadow = 0)
 {
     /// <summary>The thickest ring a lit button wears, as the page's LIT_WIDEST.</summary>
     public const int LitWidest = 4;
@@ -181,8 +183,9 @@ public sealed record DesignList(int Left, int Top, int Width, int Height);
 /// <param name="Track">The colour of what the slider runs in.</param>
 /// <param name="Face">The colour of the slider.</param>
 /// <param name="Round">Whether its ends are round.</param>
+/// <param name="Hollow">Whether both are a line round the edge and nothing inside.</param>
 public sealed record DesignBar(
-    int Left, int Top, int Height, int Width = DesignBar.AsWideAsItComes, string Track = "#060e11", string Face = "#1b2a30", bool Round = false)
+    int Left, int Top, int Height, int Width = DesignBar.AsWideAsItComes, string Track = "#060e11", string Face = "#1b2a30", bool Round = false, bool Hollow = false)
 {
     /// <summary>How wide a bar is when nobody said. The page's BAR_COMES.</summary>
     public const int AsWideAsItComes = 12;
@@ -394,6 +397,14 @@ public sealed record DesignPicture(
 /// Whether the list of games ends without Install all. xniwo, discwright#98,
 /// 30 December 2026, looked for a way to have it off. The page's noInstallAll.
 /// </param>
+/// <param name="WordShadow">
+/// How strong the shadow under the heading and the buttons' words is, 0 to
+/// 100, none for 0. The page's wordShadow.
+/// </param>
+/// <param name="GamesButtons">
+/// Colours for the games' buttons alone, over those of every button, or
+/// nothing. The same four the small buttons may have. The page's gamesButtons.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -423,7 +434,9 @@ public sealed record MenuDesign(
     int Scanlines = 0,
     DesignSmallButtons? SmallButtons = null,
     bool ExitOnMainOnly = false,
-    bool NoInstallAll = false)
+    bool NoInstallAll = false,
+    int WordShadow = 0,
+    DesignSmallButtons? GamesButtons = null)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -512,7 +525,9 @@ public sealed record MenuDesign(
 
     // What is more than a row: a part there or not, and a place of its own.
     private int TheFormatItsPartsNeed =>
-        SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
+        GamesButtons?.Tidied() is not null || (Bar is not null && DesignRows.OfTheBar.FormatOf(Bar) > 5)
+            || (OnAGame?.Bar is DesignBar theirs && DesignRows.OfTheBar.FormatOf(theirs) > 5) ? TheNewestFormat
+        : SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
         : OnAGame is not null ? 3
         : Line is not null || ListOfAGame is not null || Bar is not null ? 2
         : 1;
@@ -574,6 +589,7 @@ public sealed record MenuDesign(
         && HeadingSize == other.HeadingSize
         && DesignRows.OfTheMenu.All(row => object.Equals(row.Of(this), row.Of(other)))
         && SmallButtons == other.SmallButtons
+        && GamesButtons == other.GamesButtons
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -737,7 +753,8 @@ public sealed record MenuDesign(
                 Buttons.Words,
                 Buttons.Lit,
                 Buttons.LitWidth,
-                Buttons.Pushed));
+                Buttons.Pushed,
+                Buttons.Shadow));
 
         List<DesignPicture> pictures = [];
 
@@ -817,7 +834,9 @@ public sealed record MenuDesign(
             Scanlines,
             SmallButtons?.Tidied(),
             ExitOnMainOnly,
-            NoInstallAll));
+            NoInstallAll,
+            WordShadow,
+            GamesButtons?.Tidied()));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -899,7 +918,8 @@ public sealed record MenuDesign(
             wide,
             SolidColour.Tidied(Bar.Track) ?? "#060e11",
             SolidColour.Tidied(Bar.Face) ?? "#1b2a30",
-            Bar.Round);
+            Bar.Round,
+            Bar.Hollow);
     }
 
     /// <summary>How big a small button is drawn when it wears a picture and nobody said.</summary>
@@ -1129,9 +1149,9 @@ public sealed record MenuDesign(
                 ? new DesignList(Whole(g, "left", 0), Whole(g, "top", 0), Whole(g, "width", 196), Whole(g, "height", 200))
                 : null,
             Part(root, "bar") is JsonElement r
-                ? new DesignBar(
+                ? DesignRows.OfTheBar.ReadInto(new DesignBar(
                     Whole(r, "left", 0), Whole(r, "top", 0), Whole(r, "height", 200), Whole(r, "width", DesignBar.AsWideAsItComes),
-                    Text(r, "track") ?? "#060e11", Text(r, "face") ?? "#1b2a30", Yes(r, "round"))
+                    Text(r, "track") ?? "#060e11", Text(r, "face") ?? "#1b2a30", Yes(r, "round")), r)
                 : null,
             Text(root, "lineIn"),
             Part(root, "progress") is JsonElement fills
@@ -1143,11 +1163,40 @@ public sealed record MenuDesign(
             Groups: root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
                 : null,
-            SmallButtons: Part(root, "smallButtons") is JsonElement small
-                ? new DesignSmallButtons(
-                    Text(small, "colour"), IsANumber(small, "opacity") ? Whole(small, "opacity", 0) : null, Text(small, "edge"), Text(small, "words"))
-                : null), root);
+            SmallButtons: ColoursOfItsOwn(root, "smallButtons"),
+            GamesButtons: ColoursOfItsOwn(root, "gamesButtons")), root);
     }
+
+    private static void WriteColoursOfItsOwn(Utf8JsonWriter writing, string name, DesignSmallButtons? own)
+    {
+        if (own is null)
+        {
+            return;
+        }
+
+        writing.WriteStartObject(name);
+
+        foreach ((string which, string? colour) in new[] { ("colour", own.Colour), ("edge", own.Edge), ("words", own.Words) })
+        {
+            if (colour is not null)
+            {
+                writing.WriteString(which, colour);
+            }
+        }
+
+        if (own.Opacity is int share)
+        {
+            writing.WriteNumber("opacity", share);
+        }
+
+        writing.WriteEndObject();
+    }
+
+    private static DesignSmallButtons? ColoursOfItsOwn(JsonElement root, string name) =>
+        Part(root, name) is JsonElement own
+            ? new DesignSmallButtons(
+                Text(own, "colour"), IsANumber(own, "opacity") ? Whole(own, "opacity", 0) : null, Text(own, "edge"), Text(own, "words"))
+            : null;
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
     private static DesignIcon? AnIcon(JsonElement icons, string name) =>
@@ -1269,25 +1318,8 @@ public sealed record MenuDesign(
             writing.WriteEndObject();
         }
 
-        if (SmallButtons is not null)
-        {
-            writing.WriteStartObject("smallButtons");
-
-            foreach ((string name, string? colour) in new[] { ("colour", SmallButtons.Colour), ("edge", SmallButtons.Edge), ("words", SmallButtons.Words) })
-            {
-                if (colour is not null)
-                {
-                    writing.WriteString(name, colour);
-                }
-            }
-
-            if (SmallButtons.Opacity is int share)
-            {
-                writing.WriteNumber("opacity", share);
-            }
-
-            writing.WriteEndObject();
-        }
+        WriteColoursOfItsOwn(writing, "smallButtons", SmallButtons);
+        WriteColoursOfItsOwn(writing, "gamesButtons", GamesButtons);
 
         if (Corner is not null)
         {
@@ -1447,6 +1479,11 @@ public sealed record MenuDesign(
             if (Bar.Round)
             {
                 writing.WriteBoolean("round", true);
+            }
+
+            foreach (DesignRow<DesignBar> row in DesignRows.OfTheBar)
+            {
+                row.Write(writing, Bar);
             }
 
             writing.WriteEndObject();

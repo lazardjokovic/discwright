@@ -54,6 +54,12 @@
 # the page that arranges.
 07d-a-font-chosen-on-the-page.js
 
+# A shadow under the menu's words, and one under its buttons.
+07e-shadows-under-the-words-and-the-buttons.js
+
+# Rules: colours for the games' buttons alone, over those of every button.
+07f-the-games-buttons-own-colours.js
+
 # The list's bar as a part of the menu's own: where it stands, its colours, its
 # slider, and a press or a drag on it.
 08-a-bar-of-the-menus-own.js

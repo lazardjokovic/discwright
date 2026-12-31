@@ -28,11 +28,19 @@ function theRowsAPartHas(part, design) {
         // A picture is the whole button, so none of these would be seen.
         if (!dressed) {
             rows.colours = [oneOfARow("Fill", "buttons.colour"), oneOfARow("Edge", "buttons.edge", "No line"),
-                oneOfARow("Letters", "buttons.words", "As the look"), oneOfARow("Ring", "buttons.lit", "As the heading")];
+                oneOfARow("Letters", "buttons.words", "As the look"), oneOfARow("Ring", "buttons.lit", "As heading")];
             rows.solid = "buttons.opacity";
         }
     } else if (part === "list") {
         rows.place = rows.wide = rows.high = true;
+
+        // The games' buttons alone, over what every button has.
+        rows.colours = [oneOfARow("Letters", "gamesButtons.words", "As buttons")];
+
+        if (!dressed) {
+            rows.colours = [oneOfARow("Fill", "gamesButtons.colour", "As buttons"), oneOfARow("Edge", "gamesButtons.edge", "As buttons"), rows.colours[0]];
+            rows.solid = "gamesButtons.opacity";
+        }
     } else if (part === "heading") {
         rows.place = rows.wide = true;
         rows.words = "heading";
