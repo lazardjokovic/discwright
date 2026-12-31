@@ -314,9 +314,38 @@ function edTryIt() {
 
     try {
         arranging.tried = edAShell().Exec("mshta.exe \"" + onTheDisc(theDisc(), "AUTORUN/" + edTheMenuToTry()) + "\"");
+        edBringWhatIsTriedForward(arranging.tried, 0);
     } catch (cannotOpen) {
         alert("The menu would not open: " + cannotOpen.message);
     }
+}
+
+// The menu just opened brought in front of this page, for as long as the page
+// has not once let go of the keys: a menu that opened in front took them, and
+// one pressed away from since is not brought back. xniwo, discwright#98, 30
+// December 2026, had it open underneath now and then.
+function edBringWhatIsTriedForward(tried, looks) {
+    window.setTimeout(function () {
+        if (!edIsStillUnderneath(tried === arranging.tried, tried && tried.Status === 0, document.hasFocus(), looks)) {
+            return;
+        }
+
+        try {
+            edAShell().AppActivate(tried.ProcessID);
+        } catch (cannotBeBrought) {
+        }
+
+        edBringWhatIsTriedForward(tried, looks + 1);
+    }, ED_LOOKS_EVERY);
+}
+
+var ED_LOOKS_EVERY = 250;
+var ED_LOOKS_AT_MOST = 24;
+
+// Whether to go on: the same menu, still open, this page still in front, and
+// no longer than six seconds.
+function edIsStillUnderneath(theSame, open, thisPageIsInFront, looks) {
+    return theSame && !!open && thisPageIsInFront && looks < ED_LOOKS_AT_MOST;
 }
 
 // What the menu Try it opens wears: the design just saved, with every

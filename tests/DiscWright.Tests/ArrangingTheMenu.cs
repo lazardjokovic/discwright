@@ -5960,6 +5960,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         string asked = Ask(
             "(function () { var log = [], opened = 0;"
+            + " edBringWhatIsTriedForward = function () { };"
             + " edSave = function () { log.push('kept'); };"
             + " theDisc = function () { return 'X:'; }; onTheDisc = function (disc, file) { return disc + '/' + file; };"
             + " edAShell = function () { return { Exec: function (line) { var mine = ++opened; log.push('opened ' + mine + ' ' + line);"
@@ -5980,6 +5981,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             "opened | opened",
             Ask("(function () { var log = [];"
+                + " edBringWhatIsTriedForward = function () { };"
                 + " edSave = function () { }; theDisc = function () { return 'X:'; }; onTheDisc = function (disc, file) { return disc + '/' + file; };"
                 + " edAShell = function () { return { Exec: function () { log.push('opened'); return { Status: 0, Terminate: function () { throw new Error('no'); } }; } }; };"
                 + " edTryIt(); edTryIt(); return log.join(' | '); }())"));
@@ -5988,6 +5990,33 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // As the page closes, with what the menu's own page does then kept.
         Assert.Contains("window.onunload = function () {\n        edShutWhatWasTried();\n        theCopyGoesWithTheMenu();\n    };", editor, StringComparison.Ordinal);
+    }
+
+    // xniwo, 30 December 2026: "it doesn't always open on top of the editor".
+    // Brought forward until the page has let go of the keys once, and never
+    // again after: somebody who went back to the page meant to.
+    [Theory]
+    [InlineData("[true, true, false, true]", 0, 2)]
+    [InlineData("[false]", 0, 0)]
+    [InlineData("[true, true, true]", 1, 0)]
+    [InlineData("[]", 0, 24)]
+    public void The_menu_Try_it_opens_is_brought_in_front_of_the_page(string inFront, int status, int brought)
+    {
+        Assert.Equal(
+            brought.ToString(System.Globalization.CultureInfo.InvariantCulture) + " 7",
+            Ask("(function () { var told = 0, whom = 7, front = " + inFront + ", at = 0, waiting = [];"
+                + " window = { setTimeout: function (then) { waiting.push(then); } };"
+                + " document = { hasFocus: function () { return at < front.length ? front[at++] : true; } };"
+                + " edAShell = function () { return { AppActivate: function (id) { told++; whom = id; return false; } }; };"
+                + " arranging.tried = { Status: " + status + ", ProcessID: 7 }; edBringWhatIsTriedForward(arranging.tried, 0);"
+                + " while (waiting.length > 0) { waiting.shift()(); } return told + ' ' + whom; }())"));
+    }
+
+    // Another Try it since then is brought forward by itself.
+    [Fact]
+    public void Only_the_menu_opened_last_is_brought_in_front()
+    {
+        Assert.Equal("true false false false false", Ask("[edIsStillUnderneath(true, true, true, 0), edIsStillUnderneath(false, true, true, 0), edIsStillUnderneath(true, false, true, 0), edIsStillUnderneath(true, true, false, 0), edIsStillUnderneath(true, true, true, 24)].join(' ')"));
     }
 
     // The other half of xniwo's report of 20 December 2026: "The artwork

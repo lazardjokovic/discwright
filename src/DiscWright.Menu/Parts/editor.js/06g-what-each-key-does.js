@@ -15,7 +15,9 @@ function whatAKeyIsFor(key, ctrl, alt, shift) {
         return "";
     }
 
-    if (key === 9) {
+    // N as well as Tab: in a browser Tab is the browser's own, so on the
+    // website it left the page's parts. xniwo, discwright#98, 30 December 2026.
+    if (key === 9 || key === 78) {
         return shift ? "the part before" : "the next part";
     }
 
@@ -35,9 +37,9 @@ function whatAKeyIsFor(key, ctrl, alt, shift) {
 // Every key there is, as F1 shows them: what is under each heading, the key
 // and what it does.
 var ED_THE_KEYS = [
-    ["What is in sight", [["1", "The main menu"], ["2", "A game's screen"], ["G", "The grid: points, squares, off"], ["M", "Keep the message shown"],
+    ["What is in sight", [["1", "The main menu"], ["2", "A game's screen"], ["G", "The grid: points, squares, each fainter, off"], ["M", "Keep the message shown"],
         ["Ctrl and + or -", "The zoom"], ["Ctrl and 0", "The size that fits"], ["Right button held", "Move the whole view"]]],
-    ["A part", [["Tab", "The next part"], ["Shift and Tab", "The part before"], ["Arrow keys", "Move it a pixel, ten with Shift"], ["Ctrl and a press", "Choose one more"],
+    ["A part", [["N, or Tab", "The next part"], ["Shift and N", "The part before"], ["Arrow keys", "Move it a pixel, ten with Shift"], ["Ctrl and a press", "Choose one more"],
         ["Ctrl and G", "Group them"], ["Ctrl, Shift and G", "Ungroup them"], ["Esc", "Choose nothing"]]],
     ["A picture", [["Page Up", "Forward, over the next one"], ["Page Down", "Back, under the one before"], ["H", "Flip it across"], ["V", "Flip it down"], ["Delete", "Take it off"]]],
     ["Anywhere", [["Ctrl and Z", "Undo"], ["Ctrl and Y", "Redo"], ["F1", "These keys, and away again"]]]
@@ -73,7 +75,13 @@ function theNextPart(parts, part, back) {
     return now < 0 ? parts[back ? parts.length - 1 : 0] : parts[(now + (back ? parts.length - 1 : 1)) % parts.length];
 }
 
-// The grid the key turns it to: points, then squares, then none.
-function theNextGrid(every, as) {
-    return !(every > 0) ? "points" : as === "squares" ? "" : "squares";
+// The grid the key turns it to: points, then fainter, squares, then fainter,
+// then none. xniwo, discwright#98, 30 December 2026: fainter was a button
+// only, and the key went past it.
+function theNextGrid(every, as, faint) {
+    if (!(every > 0)) {
+        return { as: "points", faint: false };
+    }
+
+    return !faint ? { as: as === "squares" ? "squares" : "points", faint: true } : { as: as === "squares" ? "" : "squares", faint: false };
 }
