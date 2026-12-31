@@ -280,7 +280,7 @@ function edTheListsOwn(design) {
 
         // A game's screen may have the list somewhere else, and another
         // size: offered there, where it is seen.
-        if (edTheListIsAGames() && !design.onAGame) {
+        if (edTheListIsAGames() && !thisScreenHasItsOwn(design)) {
             html += "<div class=\"edRow\">" + (design.listOfAGame
                 ? edB("As on the main menu", "edListOfAGameOnItsOwn(false)")
                 : edB("Its own place here", "edListOfAGameOnItsOwn(true)")) + "</div>";
@@ -297,7 +297,7 @@ function edTheListsOwn(design) {
                 ? (edTheListIsAGames()
                     ? "and on a game's screen it has a place of its own. What is changed here leaves the main menu's list where it is."
                     : "and a game's screen has a place of its own for it: look at A game's screen to change that one.")
-                : design.onAGame ? "on this screen only."
+                : thisScreenHasItsOwn(design) ? "on this screen only."
                 : "in the one box on the main menu and on a game's screen.")
             + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
     } else {

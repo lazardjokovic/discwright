@@ -18,6 +18,10 @@ function edTheStrip() {
         bits.push(edTheMessagesTools());
     }
 
+    if (theStripHoldsTheLayout(edTheStripsWidth(), DISC.games.length)) {
+        bits.push(edWhoTheLayoutIsFor());
+    }
+
     return edBitsInARow(edUndoRedoAndTryIt() + edB("Preview on...", "edPreviewOnAScreen()"), bits);
 }
 
@@ -70,7 +74,8 @@ function edHowThePlacesAreSaid(apart) {
         ? "The main menu and a game's screen share their places: a part moved on one moves on the other."
         : "The panel, the heading, the list and its bar, the buttons under it, the small buttons and the disc's message are moved here for "
             + (theScreenShowing() === "chooserScreen" ? "the main menu only." : "the games' screens only.")
-            + " The border, the pictures and how the buttons look are the same on both. Together again keeps the places of the screen in sight.";
+            + " The border, the pictures and how the buttons look are the same on both. Together again keeps the places of the screen in sight."
+            + (theDesign().oneGameInFront ? " This game has a layout of its own, and keeps it." : "");
 }
 
 // The grid, which says under the menu what it does when it is turned on.
@@ -94,14 +99,21 @@ function edTheMessagesTools() {
 // What a strip too short for all of it leaves, with the menu's parts, each
 // on a line of its own.
 function edWhatTheStripLeaves() {
-    var bits, html = "", at;
+    var bits = [], html = "", at;
 
-    if (theStripHoldsAll(edTheStripsWidth(), DISC.games.length)) {
+    if (!theStripHoldsAll(edTheStripsWidth(), DISC.games.length)) {
+        bits = [edHowTheScreensArePlaced(), edTheGridsTools(), edTheMessagesTools()];
+    }
+
+    if (!theStripHoldsTheLayout(edTheStripsWidth(), DISC.games.length)) {
+        bits.push(edWhoTheLayoutIsFor());
+    }
+
+    if (bits.join("") === "") {
         return "";
     }
 
     html += "<h3>While arranging</h3>";
-    bits = [edHowTheScreensArePlaced(), edTheGridsTools(), edTheMessagesTools()];
 
     for (at = 0; at < bits.length; at++) {
         html += bits[at] ? "<div class=\"edRow edSizes\">" + bits[at] + "</div>" : "";

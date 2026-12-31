@@ -63,6 +63,9 @@ public sealed class ADesignKeepsToItself : IDisposable
         // written by.
         @"DiscWright.Core\DesignRow.cs",
 
+        // One game's screen laid out for that game alone, which is part of one.
+        @"DiscWright.Core\DesignOfAGame.cs",
+
         // Its pictures are copied onto the disc, and take room there.
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",

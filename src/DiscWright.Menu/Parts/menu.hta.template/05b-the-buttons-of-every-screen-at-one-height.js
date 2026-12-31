@@ -56,11 +56,20 @@ function whereEachScreensButtonsStart(heading, main) {
         return all;
     }
 
+    // A game laid out on its own stands level with nobody.
+    if (DESIGNED && DESIGN && DESIGN.oneGameInFront) {
+        return all;
+    }
+
     if (withTheMain) {
         all.push({ says: says, as: howAHeadingIsWritten(DISC.look, false), under: theRoomPickAGameTakes(heading) });
     }
 
     for (at = 0; at < DISC.games.length; at++) {
+        if (DESIGNED && DESIGN && DESIGN.ofGames && theOwnPlacesAt(DESIGN, theNameAGameIsKnownBy(DISC.games[at])) >= 0) {
+            continue;
+        }
+
         all.push({ says: aGamesNameAsWritten(DISC.look, DISC.games[at].name), as: howAGamesNameIsWritten(DISC.look), under: 0 });
     }
 

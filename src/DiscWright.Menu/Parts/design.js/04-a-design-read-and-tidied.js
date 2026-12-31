@@ -223,6 +223,17 @@ function theDesignOf(disc, anywhere) {
         }
     }
 
+    // And each game's that was laid out on its own.
+    groups = theOwnPlacesOfGames(given.ofGames, given.oneGameInFront);
+
+    if (groups.length > 0) {
+        design.ofGames = groups;
+
+        if (theOwnPlacesAt(design, given.oneGameInFront) >= 0) {
+            design.oneGameInFront = given.oneGameInFront;
+        }
+    }
+
     design.bar = theBarOf(given.bar);
     design.progress = theInstallBarOf(given.progress);
 
@@ -244,7 +255,7 @@ function aDesignArrangesNothing(design) {
     return !design.border && !design.panel && !design.buttons && !design.corner && !design.windowButtons
         && design.pictures.length === 0 && design.headingAlign === "left" && !(design.headingSize > 0)
         && !design.words && !design.icons && !design.heading && !design.actions && !design.exit && !design.line
-        && !design.list && !design.bar && !design.onAGame && !design.gamesButtons && !(design.wordShadow > 0) && !(design.headingTurned > 0);
+        && !design.list && !design.bar && !design.onAGame && !design.ofGames && !design.gamesButtons && !(design.wordShadow > 0) && !(design.headingTurned > 0);
 }
 
 // A design with its line where it goes: the corner worked out from where

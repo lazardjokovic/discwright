@@ -52,7 +52,7 @@ function aGameGivenABackground(design, game, file, box) {
 }
 
 function edTheGameInSight() {
-    return theNameAGameIsKnownBy(DISC.games[edTheGameShown()]);
+    return !DISC.games ? "" : theNameAGameIsKnownBy(DISC.games[edTheGameShown()]);
 }
 
 // The row under the menu's own background. A disc of one game has one

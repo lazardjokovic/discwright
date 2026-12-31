@@ -212,6 +212,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
 
             // The games' screens too, when they are placed on their own.
             OnAGame = mine.OnAGame is MenuDesign games ? RoomInTheBorder(games, theirs) : null,
+            OfGames = mine.OfGames is { } own ? [.. own.Select(one => one with { Places = RoomInTheBorder(one.Places, theirs) })] : null,
         });
 
         WhatHappened = "Wearing the border of " + called + ". The rest of the menu is as it was.";
