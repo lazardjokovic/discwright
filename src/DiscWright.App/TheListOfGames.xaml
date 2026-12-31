@@ -637,8 +637,34 @@
                                 Click="TakeOffWhatIsLeftOff"
                                 AutomationProperties.AutomationId="TakeOffWhatIsLeftOff" />
 
+                        <!-- Whether every file is still where it was,
+                             asked by whoever wants to know before a long
+                             build. discwright#98. -->
+                        <app:CheckTheFiles x:Name="TheFilesChecked" />
+
                     </WrapPanel>
                     </DockPanel>
+
+                    <!-- What Check the files found, across the whole
+                         list: beside the ways to sort it was four short
+                         lines in a corner. -->
+                    <StackPanel x:Name="WhatTheCheckSays">
+                        <TextBlock Margin="0,4,0,0"
+                                   Text="{Binding Said}"
+                                   Visibility="{Binding Said, Converter={StaticResource WhenAnything}}"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="WhatTheCheckFound">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Aside}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsAWorry}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
 
                     <app:ThePickedGamesOwn />
                     </StackPanel>

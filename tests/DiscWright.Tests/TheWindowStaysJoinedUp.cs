@@ -49,7 +49,7 @@ public class TheWindowStaysJoinedUp
     /// <remarks>
     /// And the controls the main window places, which read its context.
     /// </remarks>
-    public static TheoryData<string> TheScreensWindows() => ["MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "TheNewsLine.xaml", "TheStickLine.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "TheVersionTick.xaml", "WhatElseGoesOnIt.xaml"];
+    public static TheoryData<string> TheScreensWindows() => ["CheckTheFiles.xaml", "MainWindow.xaml", "NotWhereItWasLeft.xaml", "TheDiscItself.xaml", "TheFoot.xaml", "TheListOfGames.xaml", "TheNewsLine.xaml", "TheStickLine.xaml", "ThePickedGamesOwn.xaml", "TheTopLine.xaml", "TheVersionTick.xaml", "WhatElseGoesOnIt.xaml"];
 
     /// <summary>
     /// The panels the code-behind gives a <c>DataContext</c> of their own, by
@@ -58,6 +58,12 @@ public class TheWindowStaysJoinedUp
     /// </summary>
     private static readonly Dictionary<string, Type> SetInCode = new(StringComparer.Ordinal)
     {
+        // CheckTheFiles.xaml.cs: TheCheck.DataContext = checking.
+        ["TheCheck"] = typeof(DiscWright.ViewModels.Areas.CheckingTheFiles),
+
+        // TheListOfGames.xaml.cs: WhatTheCheckSays.DataContext = checking.
+        ["WhatTheCheckSays"] = typeof(DiscWright.ViewModels.Areas.CheckingTheFiles),
+
         // TheTopLine.xaml.cs: HowItDresses.DataContext = value.
         ["HowItDresses"] = typeof(ChoosingTheLook),
 
@@ -105,8 +111,34 @@ public class TheWindowStaysJoinedUp
 
         // A control is small on purpose, and its floor is what it has. The
         // window has none: it only says where its panels go.
-        int floor = window switch { "TheNewsLine.xaml" => 0, "TheStickLine.xaml" => 4, "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" or "TheVersionTick.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
+        int floor = window switch { "TheNewsLine.xaml" => 0, "TheStickLine.xaml" => 4, "CheckTheFiles.xaml" => 1, "NotWhereItWasLeft.xaml" or "ThePickedGamesOwn.xaml" or "TheVersionTick.xaml" => 1, "TheFoot.xaml" or "TheDiscItself.xaml" => 40, "TheTopLine.xaml" => 10, "MainWindow.xaml" => -1, _ => 50 };
         Assert.True(written > floor, string.Create(CultureInfo.InvariantCulture, $"Only {written} bindings were found in {window}, which is not the window it was."));
+    }
+
+    /// <summary>
+    /// A control placed on a window answers to its x:Name when nothing else is
+    /// said, so one called as a button inside it hides that button from every
+    /// script and every screen reader. Found on the test machine: Check the
+    /// files could be seen and could not be pressed by name.
+    /// </summary>
+    [Fact]
+    public void No_part_of_the_window_answers_to_the_name_of_a_control_inside_it()
+    {
+        string[] files = Directory.GetFiles(Path.GetDirectoryName(Repository.File("src", "DiscWright.App", "App.xaml"))!, "*.xaml");
+        System.Xml.Linq.XDocument[] all = [.. files.Select(System.Xml.Linq.XDocument.Load)];
+        System.Xml.Linq.XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+
+        HashSet<string> ids = [.. all.SelectMany(each => each.Descendants()).Attributes("AutomationProperties.AutomationId").Select(each => each.Value)];
+        string[] parts =
+        [
+            .. all.SelectMany(each => each.Descendants())
+                .Where(each => each.Name.NamespaceName.StartsWith("clr-namespace:DiscWright.App", StringComparison.Ordinal)
+                    && each.Attribute("AutomationProperties.AutomationId") is null)
+                .Attributes(x + "Name").Select(each => each.Value)
+        ];
+
+        Assert.Contains("TheListOfGames", parts);
+        Assert.Empty(parts.Intersect(ids));
     }
 
     /// <summary>

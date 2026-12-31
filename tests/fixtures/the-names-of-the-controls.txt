@@ -15,6 +15,7 @@ BeforeItCloses.xaml: CloseWithoutSaving
 BeforeItCloses.xaml: Headline
 BeforeItCloses.xaml: SaveAndClose
 BeforeItCloses.xaml: Stay
+CheckTheFiles.xaml: CheckTheFiles
 LookingThrough.xaml: Headline
 LookingThrough.xaml: HowFar
 LookingThrough.xaml: LookingThrough
@@ -118,6 +119,7 @@ TheListOfGames.xaml: WhatAGameOffers
 TheListOfGames.xaml: WhatIsLeftOff
 TheListOfGames.xaml: WhatIsOnIt
 TheListOfGames.xaml: WhatTheDownloadsSay
+TheListOfGames.xaml: WhatTheCheckFound
 TheListOfGames.xaml: WhatWillNotStartItself
 TheListOfGames.xaml: WhoWearsTheSameName
 TheListOfGames.xaml: WhyThatMatters

@@ -67,6 +67,9 @@ public sealed class ADesignKeepsToItself : IDisposable
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",
 
+        // Asked whether every file is still there, its pictures are looked for.
+        @"DiscWright.Core\WhatIsStillThere.cs",
+
         // The two lists of steps a disc and a preview are made by.
         @"DiscWright.Staging\DiscBuilder.cs",
         @"DiscWright.Staging\APreviewOfTheMenu.cs",

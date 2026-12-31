@@ -641,6 +641,7 @@ public class TheWindowsMarkup
     [InlineData("TheVersionTick.xaml")]
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]
+    [InlineData("CheckTheFiles.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]
     [InlineData("WorthAsking.xaml")]
