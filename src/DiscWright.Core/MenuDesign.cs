@@ -506,22 +506,25 @@ public sealed record MenuDesign(
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        ExitOnMainOnly || NoInstallAll ? TheNewestFormat
-        : SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
-        : Scanlines > 0 || PicturesOrNone.Any(picture => picture.GameTidied is not null) ? 4
-        : CameAfter220 ? 3
-        : Line is not null || ListOfAGame is not null || Bar is not null || (Pictures ?? []).Any(CameAfterTheFirst) ? 2
+        Math.Max(
+            Math.Max(DesignRows.OfTheMenu.FormatOf(this), Buttons is null ? 1 : DesignRows.OfTheButtons.FormatOf(Buttons)),
+            Math.Max(TheFormatItsPartsNeed, PicturesOrNone.Select(TheFormatAPictureNeeds).DefaultIfEmpty(1).Max()));
+
+    // What is more than a row: a part there or not, and a place of its own.
+    private int TheFormatItsPartsNeed =>
+        SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
+        : OnAGame is not null ? 3
+        : Line is not null || ListOfAGame is not null || Bar is not null ? 2
         : 1;
 
-    private bool CameAfter220 =>
-        Rounded > 0 || Fade || OnAGame is not null
-            || Buttons is { Pushed: true } or { Words: not null } or { Lit: not null } or { LitWidth: not 1 }
-            || (Pictures ?? []).Any(picture => picture.OnTop || picture.ShownOnTidied is not null);
-
-    private static bool CameAfterTheFirst(DesignPicture picture) =>
-        picture.Opacity != 100 || picture.Turned != 0 || picture.FlipAcross || picture.FlipDown
-            || picture.Left < 0 || picture.Top < 0
-            || picture.Left + picture.Width > StageWidth || picture.Top + picture.Height > StageHeight;
+    private static int TheFormatAPictureNeeds(DesignPicture picture) =>
+        Math.Max(
+            DesignRows.OfAPicture.FormatOf(picture),
+            picture.GameTidied is not null ? 4
+            : picture.ShownOnTidied is not null ? 3
+            : picture.Left < 0 || picture.Top < 0
+                || picture.Left + picture.Width > StageWidth || picture.Top + picture.Height > StageHeight ? 2
+            : 1);
 
     /// <summary>How wide the menu is, which every number of a design is inside.</summary>
     public const int StageWidth = 760;
@@ -569,13 +572,8 @@ public sealed record MenuDesign(
         && Progress == other.Progress
         && List == other.List
         && HeadingSize == other.HeadingSize
-        && Rounded == other.Rounded
-        && Fade == other.Fade
-        && OpensAt == other.OpensAt
-        && Scanlines == other.Scanlines
+        && DesignRows.OfTheMenu.All(row => object.Equals(row.Of(this), row.Of(other)))
         && SmallButtons == other.SmallButtons
-        && ExitOnMainOnly == other.ExitOnMainOnly
-        && NoInstallAll == other.NoInstallAll
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -727,7 +725,7 @@ public sealed record MenuDesign(
 
         DesignButtons? buttons = Buttons is null
             ? null
-            : new DesignButtons(
+            : DesignRows.OfTheButtons.Tidied(new DesignButtons(
                 Math.Clamp(Buttons.Height, 24, 64),
                 Math.Clamp(Buttons.Gap, 0, 30),
                 Buttons.Align,
@@ -736,10 +734,10 @@ public sealed record MenuDesign(
                 SolidColour.Tidied(Buttons.Colour) ?? "#122026",
                 Math.Clamp(Buttons.Opacity, 0, 100),
                 Buttons.Edge is null ? null : SolidColour.Tidied(Buttons.Edge) ?? "#27353b",
-                SolidColour.Tidied(Buttons.Words),
-                SolidColour.Tidied(Buttons.Lit),
-                Math.Clamp(Buttons.LitWidth, 1, DesignButtons.LitWidest),
-                Buttons.Pushed);
+                Buttons.Words,
+                Buttons.Lit,
+                Buttons.LitWidth,
+                Buttons.Pushed));
 
         List<DesignPicture> pictures = [];
 
@@ -767,21 +765,18 @@ public sealed record MenuDesign(
 
                 // Never quite nothing, and turned by less than once round:
                 // wearingWhatAPictureWore in design.js, to the number.
-                pictures.Add(new DesignPicture(
-                    file, left, top, width, height,
-                    Math.Clamp(picture.Opacity, 5, 100),
-                    ((Math.Clamp(picture.Turned, -36000, 36000) % 360) + 360) % 360,
-                    picture.FlipAcross,
-                    picture.FlipDown,
-                    picture.OnTop,
-                    picture.ShownOnTidied,
-                    picture.GameTidied));
+                pictures.Add(DesignRows.OfAPicture.Tidied(picture with
+                {
+                    File = file, Left = left, Top = top, Width = width, Height = height,
+                    ShownOn = picture.ShownOnTidied,
+                    Game = picture.GameTidied,
+                }));
             }
         }
 
         string? border = AFile(Border);
 
-        return new MenuDesign(
+        return DesignRows.OfTheMenu.Tidied(new MenuDesign(
             border,
             Shaped && border is not null,
             panel,
@@ -814,15 +809,15 @@ public sealed record MenuDesign(
             TidiedProgress(),
 
             // Square for a window cut to its border, which has its corners from it.
-            Shaped && border is not null ? 0 : Math.Clamp(Rounded, 0, RoundedMost),
+            Shaped && border is not null ? 0 : Rounded,
             Fade,
             OnAGame?.OnlyItsPlaces(),
             TidiedGroups(became),
-            SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0,
-            Math.Clamp(Scanlines, 0, 100),
+            OpensAt,
+            Scanlines,
             SmallButtons?.Tidied(),
             ExitOnMainOnly,
-            NoInstallAll);
+            NoInstallAll));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -1062,7 +1057,7 @@ public sealed record MenuDesign(
             : null;
 
         DesignButtons? buttons = Part(root, "buttons") is JsonElement b
-            ? new DesignButtons(
+            ? DesignRows.OfTheButtons.ReadInto(new DesignButtons(
                 Whole(b, "height", 38),
                 Whole(b, "gap", 9),
                 Align(Text(b, "align")),
@@ -1073,11 +1068,7 @@ public sealed record MenuDesign(
 
                 // No word about the edge is the edge the buttons come with;
                 // "none", or anything that is not a colour's text, is no edge.
-                !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null,
-                Text(b, "words"),
-                Text(b, "lit"),
-                Whole(b, "litWidth", 1),
-                Yes(b, "pushed"))
+                !b.TryGetProperty("edge", out _) ? "#27353b" : Text(b, "edge") is string edge && edge != "none" ? edge : null), b)
             : null;
 
         DesignCorner? corner = Part(root, "corner") is JsonElement c
@@ -1096,14 +1087,14 @@ public sealed record MenuDesign(
             {
                 if (each.ValueKind == JsonValueKind.Object && Text(each, "file") is string file)
                 {
-                    pictures.Add(new DesignPicture(
+                    pictures.Add(DesignRows.OfAPicture.ReadInto(new DesignPicture(
                         file, Whole(each, "left", 0), Whole(each, "top", 0), Whole(each, "width", 100), Whole(each, "height", 100),
-                        Whole(each, "opacity", 100), Whole(each, "turned", 0), Yes(each, "flipAcross"), Yes(each, "flipDown"), Yes(each, "onTop"), Text(each, "shownOn"), Text(each, "game")));
+                        ShownOn: Text(each, "shownOn"), Game: Text(each, "game")), each));
                 }
             }
         }
 
-        return new MenuDesign(
+        return DesignRows.OfTheMenu.ReadInto(new MenuDesign(
             Text(root, "border"),
             Yes(root, "shaped"),
             panel,
@@ -1148,20 +1139,14 @@ public sealed record MenuDesign(
                     Text(fills, "fill") ?? DesignProgress.FillsIn, Text(fills, "track") ?? DesignProgress.RunsIn,
                     Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
                 : null,
-            Whole(root, "rounded", 0),
-            Yes(root, "fade"),
-            Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null,
-            root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
+            OnAGame: Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null,
+            Groups: root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
                 : null,
-            Whole(root, "opensAt", 0),
-            Whole(root, "scanlines", 0),
-            Part(root, "smallButtons") is JsonElement small
+            SmallButtons: Part(root, "smallButtons") is JsonElement small
                 ? new DesignSmallButtons(
                     Text(small, "colour"), IsANumber(small, "opacity") ? Whole(small, "opacity", 0) : null, Text(small, "edge"), Text(small, "words"))
-                : null,
-            Yes(root, "exitOnMainOnly"),
-            Yes(root, "noInstallAll"));
+                : null), root);
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1215,34 +1200,9 @@ public sealed record MenuDesign(
             writing.WriteBoolean("shaped", true);
         }
 
-        if (Rounded > 0)
+        foreach (DesignRow<MenuDesign> row in DesignRows.OfTheMenu)
         {
-            writing.WriteNumber("rounded", Rounded);
-        }
-
-        if (Fade)
-        {
-            writing.WriteBoolean("fade", true);
-        }
-
-        if (OpensAt > 0)
-        {
-            writing.WriteNumber("opensAt", OpensAt);
-        }
-
-        if (Scanlines > 0)
-        {
-            writing.WriteNumber("scanlines", Scanlines);
-        }
-
-        if (ExitOnMainOnly)
-        {
-            writing.WriteBoolean("exitOnMainOnly", true);
-        }
-
-        if (NoInstallAll)
-        {
-            writing.WriteBoolean("noInstallAll", true);
+            row.Write(writing, this);
         }
 
         if (Panel is not null)
@@ -1301,24 +1261,9 @@ public sealed record MenuDesign(
 
             // Only when said, so a design that never had them is written as
             // it always was.
-            if (Buttons.Words is not null)
+            foreach (DesignRow<DesignButtons> row in DesignRows.OfTheButtons)
             {
-                writing.WriteString("words", Buttons.Words);
-            }
-
-            if (Buttons.Lit is not null)
-            {
-                writing.WriteString("lit", Buttons.Lit);
-            }
-
-            if (Buttons.LitWidth != 1)
-            {
-                writing.WriteNumber("litWidth", Buttons.LitWidth);
-            }
-
-            if (Buttons.Pushed)
-            {
-                writing.WriteBoolean("pushed", true);
+                row.Write(writing, Buttons);
             }
 
             writing.WriteEndObject();
@@ -1374,29 +1319,9 @@ public sealed record MenuDesign(
                 writing.WriteNumber("width", picture.Width);
                 writing.WriteNumber("height", picture.Height);
 
-                if (picture.Opacity != 100)
+                foreach (DesignRow<DesignPicture> row in DesignRows.OfAPicture)
                 {
-                    writing.WriteNumber("opacity", picture.Opacity);
-                }
-
-                if (picture.Turned != 0)
-                {
-                    writing.WriteNumber("turned", picture.Turned);
-                }
-
-                if (picture.FlipAcross)
-                {
-                    writing.WriteBoolean("flipAcross", true);
-                }
-
-                if (picture.FlipDown)
-                {
-                    writing.WriteBoolean("flipDown", true);
-                }
-
-                if (picture.OnTop)
-                {
-                    writing.WriteBoolean("onTop", true);
+                    row.Write(writing, picture);
                 }
 
                 if (picture.ShownOnTidied is string shownOn)
@@ -1634,16 +1559,16 @@ public sealed record MenuDesign(
     private static JsonElement? Part(JsonElement of, string name) =>
         of.TryGetProperty(name, out JsonElement part) && part.ValueKind == JsonValueKind.Object ? part : null;
 
-    private static string? Text(JsonElement of, string name) =>
+    internal static string? Text(JsonElement of, string name) =>
         of.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text
             ? text
             : null;
 
-    private static bool Yes(JsonElement of, string name) =>
+    internal static bool Yes(JsonElement of, string name) =>
         of.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
 
     /// <summary>A whole number, rounded when the file has a fraction, or what it is otherwise.</summary>
-    private static int Whole(JsonElement of, string name, int otherwise) =>
+    internal static int Whole(JsonElement of, string name, int otherwise) =>
         of.TryGetProperty(name, out JsonElement value)
         && value.ValueKind == JsonValueKind.Number
         && value.TryGetDouble(out double number)

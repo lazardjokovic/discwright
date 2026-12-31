@@ -28,14 +28,8 @@ function aPicturesBox(given) {
 // made see-through, and the owner for all three at once. Never quite
 // nothing: a picture nobody can see cannot be found again to be chosen.
 function wearingWhatAPictureWore(onto, from) {
-    var opacity = aNumberWithin(from.opacity, 5, 100, 100);
-    var turned = ((aNumberWithin(from.turned, -36000, 36000, 0) % 360) + 360) % 360;
+    withTheRowsThatSay(theRowsOfAPicture(), onto, from);
 
-    if (opacity !== 100) { onto.opacity = opacity; }
-    if (turned !== 0) { onto.turned = turned; }
-    if (from.flipAcross === true) { onto.flipAcross = true; }
-    if (from.flipDown === true) { onto.flipDown = true; }
-    if (from.onTop === true) { onto.onTop = true; }
     if (from.shownOn === "list" || from.shownOn === "games") { onto.shownOn = from.shownOn; }
     if (theGameAPictureIsFor(from) !== "") { onto.shownOn = "game"; onto.game = from.game; }
 

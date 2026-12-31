@@ -59,6 +59,10 @@ public sealed class ADesignKeepsToItself : IDisposable
         // The look greys the layout choices that arranging took over.
         @"DiscWright.ViewModels\Areas\TheMenusLook\TheMenusLook.cs",
 
+        // The settings of one row each, which the design is tidied, read and
+        // written by.
+        @"DiscWright.Core\DesignRow.cs",
+
         // Its pictures are copied onto the disc, and take room there.
         @"DiscWright.Core\Staging\CopyTheDesignStep.cs",
         @"DiscWright.Core\DiscOverhead.cs",

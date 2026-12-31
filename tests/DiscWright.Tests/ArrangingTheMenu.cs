@@ -4832,9 +4832,9 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal("null", Ask("shown(theDesignOf({}, false))"));
 
         Assert.Equal(
-            "{border:design/1.png,shaped:true,rounded:0,fade:false,opensAt:0,scanlines:0,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
+            "{border:design/1.png,shaped:true,panel:{left:0,top:0,width:150,height:480,colour:#060E11,opacity:100},"
             + "headingAlign:left,headingSize:0,words:null,buttons:null,corner:null,windowButtons:null,icons:null,heading:null,actions:null,exit:null,list:null,"
-            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],bar:null,progress:null,lineIn:panel}",
+            + "pictures:[{left:610,top:2,width:300,height:40,file:design/2.png}],rounded:0,fade:false,opensAt:0,scanlines:0,bar:null,progress:null,lineIn:panel}",
             Ask("shown(theDesignOf(" + wild + ", false))"));
 
         // The same file is taken while arranging, where pictures are still

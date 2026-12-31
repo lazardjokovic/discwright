@@ -471,35 +471,7 @@ public static class MenuWriter
             parts.Add(("shaped", "true"));
         }
 
-        if (design.Rounded > 0)
-        {
-            parts.Add(("rounded", JScript.Number(design.Rounded)));
-        }
-
-        if (design.Fade)
-        {
-            parts.Add(("fade", "true"));
-        }
-
-        if (design.OpensAt > 0)
-        {
-            parts.Add(("opensAt", JScript.Number(design.OpensAt)));
-        }
-
-        if (design.Scanlines > 0)
-        {
-            parts.Add(("scanlines", JScript.Number(design.Scanlines)));
-        }
-
-        if (design.ExitOnMainOnly)
-        {
-            parts.Add(("exitOnMainOnly", "true"));
-        }
-
-        if (design.NoInstallAll)
-        {
-            parts.Add(("noInstallAll", "true"));
-        }
+        parts.AddRange(TheRows(DesignRows.OfTheMenu, design));
 
         if (design.Panel is DesignPanel panel)
         {
@@ -553,25 +525,7 @@ public static class MenuWriter
             // The games' letters, the lit ring and how thick it is, only when
             // a design said, so a disc that never did is written as it was.
             // #485 kept them in the design and left them off every disc.
-            if (buttons.Words is string words)
-            {
-                fields.Add(("words", JScript.Literal(words)));
-            }
-
-            if (buttons.Lit is string lit)
-            {
-                fields.Add(("lit", JScript.Literal(lit)));
-            }
-
-            if (buttons.LitWidth != 1)
-            {
-                fields.Add(("litWidth", JScript.Number(buttons.LitWidth)));
-            }
-
-            if (buttons.Pushed)
-            {
-                fields.Add(("pushed", "true"));
-            }
+            fields.AddRange(TheRows(DesignRows.OfTheButtons, buttons));
 
             parts.Add(("buttons", JScript.Fields([.. fields])));
         }
@@ -718,14 +672,19 @@ public static class MenuWriter
             ("top", JScript.Number(picture.Top)),
             ("width", JScript.Number(picture.Width)),
             ("height", JScript.Number(picture.Height)),
-            .. picture.Opacity != 100 ? [("opacity", JScript.Number(picture.Opacity))] : Array.Empty<(string, string)>(),
-            .. picture.Turned != 0 ? [("turned", JScript.Number(picture.Turned))] : Array.Empty<(string, string)>(),
-            .. picture.FlipAcross ? [("flipAcross", "true")] : Array.Empty<(string, string)>(),
-            .. picture.FlipDown ? [("flipDown", "true")] : Array.Empty<(string, string)>(),
-            .. picture.OnTop ? [("onTop", "true")] : Array.Empty<(string, string)>(),
+            .. TheRows(DesignRows.OfAPicture, picture),
             .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
             .. picture.GameTidied is string game ? [("game", JScript.Literal(game))] : Array.Empty<(string, string)>(),
         ])));
+
+    /// <summary>The settings that are one row, each only when it says something, so any other disc is written as it was.</summary>
+    private static IEnumerable<(string Name, string Value)> TheRows<T>(IEnumerable<DesignRow<T>> rows, T of) =>
+        rows.Where(row => row.Says(of)).Select(row => (row.Name, row.Of(of) switch
+        {
+            int number => JScript.Number(number),
+            string colour => JScript.Literal(colour),
+            _ => "true",
+        }));
 
     /// <summary>One small button as the page carries it: a place only when it has one of its own.</summary>
     private static string AnIcon(DesignIcon icon)
