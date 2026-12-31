@@ -45,6 +45,9 @@
 # Rules: a column folded to its title, and all of them by one press.
 06h-a-column-folded.js
 
+# The symbols: a small drawing for each part and each tool, and which goes where.
+06i-the-symbols.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -196,6 +199,9 @@
 
 # Brightness, saturation and blur: the rows a picture and the background have.
 27m-brighter-paler-and-softer.js
+
+# What can be done with a part, offered beside the pointer by a right click.
+27n-what-a-right-click-offers.js
 
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js

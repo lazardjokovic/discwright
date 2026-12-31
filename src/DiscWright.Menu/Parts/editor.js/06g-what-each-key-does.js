@@ -41,7 +41,7 @@ var ED_THE_KEYS = [
     ["What is in sight", [["1", "The main menu"], ["2", "A game's screen"], ["G", "The grid: points, squares, each fainter, off"], ["M", "Keep the message shown"], ["C", "Fold the columns, or open them"],
         ["Ctrl and + or -", "The zoom"], ["Ctrl and 0", "The size that fits"], ["Right button held", "Move the whole view"]]],
     ["A part", [["N, or Tab", "The next part"], ["Shift and N", "The part before"], ["Arrow keys", "Move it a pixel, ten with Shift"], ["Ctrl and a press", "Choose one more"],
-        ["Ctrl and G", "Group them"], ["Ctrl, Shift and G", "Ungroup them"], ["Esc", "Choose nothing"]]],
+        ["Ctrl and G", "Group them"], ["Ctrl, Shift and G", "Ungroup them"], ["Right click", "What can be done with it"], ["Esc", "Choose nothing"]]],
     ["A picture", [["Page Up", "Forward, over the next one"], ["Page Down", "Back, under the one before"], ["H", "Flip it across"], ["V", "Flip it down"], ["Delete", "Take it off"]]],
     ["Anywhere", [["Ctrl and Z", "Undo"], ["Ctrl and Y", "Redo"], ["F1", "These keys, and away again"]]]
 ];

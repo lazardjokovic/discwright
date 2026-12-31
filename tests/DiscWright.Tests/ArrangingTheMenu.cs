@@ -599,7 +599,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("comes = edWhereTheListsBarComes() ||", editor, StringComparison.Ordinal);
 
         // Among the parts, with tools of its own, checked with the rest, and lined up with by the others.
-        Assert.Contains("edPartRow(\"bar\", \"The list's bar\", design.bar ? \"on its own\" : \"beside the list\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"bar\", \"List's bar\", design.bar ? \"on its own\" : \"beside the list\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back beside the list\", \"edDo(function (d) { d.bar = null; })\")", editor, StringComparison.Ordinal);
         Assert.Contains("if (theDesign().bar) {\n        parts.push({ name: \"bar\", box: edTheBar() });\n    }", editor, StringComparison.Ordinal);
         Assert.Contains("if (design.bar) { there(\"bar\", edTheBar()); }", editor, StringComparison.Ordinal);
@@ -980,8 +980,8 @@ public sealed class ArrangingTheMenu : IDisposable
         // Dragged, stretched, and one more or fewer: each the box in sight.
         Assert.Contains("design[edWhichListIsInSight(design)] = aListsBoxClearOfItsBar({ left: box.left, top: box.top, width: box.width, height: box.height }, \"\");", editor, StringComparison.Ordinal);
         Assert.Contains("design[edWhichListIsInSight(design)].height = aListsBoxOfWholeButtons(", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"The same place as on the main menu\", \"edListOfAGameOnItsOwn(false)\")", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"A place of its own on a game's screen\", \"edListOfAGameOnItsOwn(true)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"As on the main menu\", \"edListOfAGameOnItsOwn(false)\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Its own place here\", \"edListOfAGameOnItsOwn(true)\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; d.listOfAGame = null; })\")", editor, StringComparison.Ordinal);
 
         // And it goes with a panel or a whole template kept as a file.
@@ -1768,9 +1768,9 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("buttons", "Height", "&#8211;", "DISC.design.buttons.height", "grey at 38 | 36, back to 38 | 38, grey at 38")]
     [InlineData("buttons", "Gap", "+", "DISC.design.buttons.gap", "grey at 9 | 10, back to 9 | 9, grey at 9")]
     [InlineData("buttons", "Ring", "+", "DISC.design.buttons.litWidth", "grey at 1 | 2, back to 1 | 1, grey at 1")]
-    [InlineData("buttons", "How solid", "+", "DISC.design.buttons.opacity", "grey at 22 | 32, back to 22 | 22, grey at 22")]
-    [InlineData("panel", "How solid", "&#8211;", "DISC.design.panel.opacity", "grey at 58 | 48, back to 58 | 58, grey at 58")]
-    [InlineData("picture0", "How solid", "&#8211;", "edValueOfEach('picture0.opacity')", "grey at 100 | 90, back to 100 | 100, grey at 100")]
+    [InlineData("buttons", "Solid", "+", "DISC.design.buttons.opacity", "grey at 22 | 32, back to 22 | 22, grey at 22")]
+    [InlineData("panel", "Solid", "&#8211;", "DISC.design.panel.opacity", "grey at 58 | 48, back to 58 | 58, grey at 58")]
+    [InlineData("picture0", "Solid", "&#8211;", "edValueOfEach('picture0.opacity')", "grey at 100 | 90, back to 100 | 100, grey at 100")]
     [InlineData("heading", "Letters", "+", "edHeadingSize()", "grey at 17, as the look says | 18, back to 17, as the look says | 17, grey at 17, as the look says")]
     [InlineData("line", "Thick", "+", "DISC.design.progress.height", "grey at 4 | 5, back to 4 | 4, grey at 4")]
     [InlineData("icon.sound", "Size", "+", "edIconOf(DISC.design, 'sound').size || 30", "grey at 30 | 32, back to 30 | 30, grey at 30")]
@@ -1808,8 +1808,8 @@ public sealed class ArrangingTheMenu : IDisposable
             "back to 85 | nothing | #112233 only | nothing, no corner, grey",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 ARowOfTheTools + " var out = [], shown = /edDo\\(function \\(d\\) \\{ d\\.corner = null;[^\"]*\\}\\)/; function own() { var s = theDesign().smallButtons; return !s ? 'nothing' : s.colour + (s.opacity === undefined ? ' only' : ' ' + s.opacity); }"
-                + " edChoose('corner'); edDrawTools(); pressed('How solid', '&#8211;'); out.push(reset('How solid')); pressed('How solid', 'Reset'); out.push(own());"
-                + " DISC.design.smallButtons = { colour: '#112233' }; edDrawTools(); pressed('How solid', '&#8211;'); pressed('How solid', 'Reset'); out.push(own());"
+                + " edChoose('corner'); edDrawTools(); pressed('Solid', '&#8211;'); out.push(reset('Solid')); pressed('Solid', 'Reset'); out.push(own());"
+                + " DISC.design.smallButtons = { colour: '#112233' }; edDrawTools(); pressed('Solid', '&#8211;'); pressed('Solid', 'Reset'); out.push(own());"
                 + " eval(shown.exec(theTools())[0]); edDrawTools(); out.push(own() + ', ' + (theDesign().corner ? 'A CORNER' : 'no corner') + ', ' + (shown.test(theTools()) ? 'NOT GREY' : 'grey')); return out.join(' | ');"));
     }
 
@@ -1820,8 +1820,8 @@ public sealed class ArrangingTheMenu : IDisposable
             "grey at 58 and 22 | 68 68, back to 58 and 22 | 58 22, grey at 58 and 22 | 70 22, back to 58 and 22 | 58 30, back to 58 and 22",
             AskOfAMenuStoodInFor("chooser", 28, "{}",
                 ARowOfTheTools + " var out = []; function both() { return DISC.design.panel.opacity + ' ' + DISC.design.buttons.opacity; } arranging.several = ['panel', 'buttons']; edChoose('several'); edDrawTools();"
-                + " out.push(reset('How solid')); pressed('How solid', '+'); out.push(both() + ', ' + reset('How solid')); pressed('How solid', 'Reset'); out.push(both() + ', ' + reset('How solid'));"
-                + " DISC.design.panel.opacity = 70; edDrawTools(); out.push(both() + ', ' + reset('How solid')); DISC.design.panel.opacity = 58; DISC.design.buttons.opacity = 30; edDrawTools(); out.push(both() + ', ' + reset('How solid')); return out.join(' | ');"));
+                + " out.push(reset('Solid')); pressed('Solid', '+'); out.push(both() + ', ' + reset('Solid')); pressed('Solid', 'Reset'); out.push(both() + ', ' + reset('Solid'));"
+                + " DISC.design.panel.opacity = 70; edDrawTools(); out.push(both() + ', ' + reset('Solid')); DISC.design.panel.opacity = 58; DISC.design.buttons.opacity = 30; edDrawTools(); out.push(both() + ', ' + reset('Solid')); return out.join(' | ');"));
     }
 
     // The background's looks at the same place when it is no longer zoomed,
@@ -1853,19 +1853,19 @@ public sealed class ArrangingTheMenu : IDisposable
 
         Assert.Equal(
             """
-            background: Place grey, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
-            border: Place grey, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Corners, Picture
-            panel: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
-            buttons: Place grey, Size grey, Colour, , -, How solid, Words, Ends grey, Picture
-            list: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
-            heading: Place, Size, Colour, , -, How solid grey, Words, Ends grey, Picture grey
-            actions: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
-            exit: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
-            line: Place, Size, Colour, , -, How solid grey, Words grey, Ends, Picture grey
-            bar: Place grey, Size grey, Colour, , -, How solid grey, Words grey, Ends, Picture grey
-            corner: Place, Size grey, Colour, , -, How solid, Words grey, Ends grey, Picture grey
-            icon.sound: Place, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture
-            picture0: Place, Size, Colour grey,  grey, - grey, How solid, Words grey, Ends grey, Picture
+            background: Place grey, Size grey, Colour grey,  grey, - grey, Solid grey, Words grey, Ends grey, Picture grey
+            border: Place grey, Size grey, Colour grey,  grey, - grey, Solid grey, Words grey, Corners, Picture
+            panel: Place, Size, Colour, , -, Solid, Words grey, Ends grey, Picture grey
+            buttons: Place grey, Size grey, Colour, , -, Solid, Words, Ends grey, Picture
+            list: Place, Size, Colour, , -, Solid, Words grey, Ends grey, Picture grey
+            heading: Place, Size, Colour, , -, Solid grey, Words, Ends grey, Picture grey
+            actions: Place, Size, Colour grey,  grey, - grey, Solid grey, Words grey, Ends grey, Picture grey
+            exit: Place, Size, Colour grey,  grey, - grey, Solid grey, Words grey, Ends grey, Picture grey
+            line: Place, Size, Colour, , -, Solid grey, Words grey, Ends, Picture grey
+            bar: Place grey, Size grey, Colour, , -, Solid grey, Words grey, Ends, Picture grey
+            corner: Place, Size grey, Colour, , -, Solid, Words grey, Ends grey, Picture grey
+            icon.sound: Place, Size grey, Colour grey,  grey, - grey, Solid grey, Words grey, Ends grey, Picture
+            picture0: Place, Size, Colour grey,  grey, - grey, Solid, Words grey, Ends grey, Picture
             """.Replace("\r\n", "\n", StringComparison.Ordinal),
             said.Replace("\r\n", "\n", StringComparison.Ordinal));
     }
@@ -2169,7 +2169,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Equal(
             expected,
             AskOfAMenuStoodInFor("chooser", 28, "{}",
-                "var words = { screens: 'The main menu</a>', placed: '>Placed<', grid: '>Grid<', message: '>Message<' }; arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); edChoose('');"
+                "var words = { screens: 'The main menu</a>', placed: '>Placed<', grid: '>Grid<', message: '>When chosen<' }; arranging.desk = theDeskAt(1, " + roomWide + ", " + roomHigh + "); edChoose('');"
                 + " function holds(t) { var said = '', w; for (w in words) { if (t.indexOf(words[w]) >= 0) { said += ' ' + w; } } return said; }"
                 + " return 'strip:' + holds(things.edAlways.innerHTML) + '; parts:' + holds(arranging.desk.columns === 2 ? things.edParts.innerHTML : things.edTools.innerHTML);"));
     }
@@ -2536,7 +2536,7 @@ public sealed class ArrangingTheMenu : IDisposable
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("design.line = { left: box.left, top: box.top, width: design.line && !stretched ? design.line.width : box.width };", editor, StringComparison.Ordinal);
-        Assert.Contains("html += edPartRow(\"line\", \"The disc's message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
+        Assert.Contains("html += edPartRow(\"line\", \"Message\", design.line ? \"on its own\" : design.lineIn === \"corner\" ? \"in its corner\" : \"in the panel\");", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Under the buttons\", \"edDo(function (d) { d.line = null; d.lineIn = 'panel'; })\", !design.line && !corner)", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"In its corner\", \"edDo(function (d) { d.line = null; d.lineIn = 'corner'; })\", corner)", editor, StringComparison.Ordinal);
 
@@ -4067,7 +4067,7 @@ public sealed class ArrangingTheMenu : IDisposable
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{}",
                 "var out = []; arranging.part = 'list'; edDrawTools(); out.push(theRowOfTheList() + ',');"
-                + " out.push(pressTheButton('Give it a box of its own')); out.push(theList()); out.push(theRowOfTheList() + ',');"
+                + " out.push(pressTheButton('Its own box')); out.push(theList()); out.push(theRowOfTheList() + ',');"
                 + " out.push(pressTheButton('Back in the panel')); out.push(theList()); out.push(theRowOfTheList()); return out.join(' ');"));
     }
 
@@ -4105,7 +4105,7 @@ public sealed class ArrangingTheMenu : IDisposable
             "pressed 252 pressed 205",
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
-                // How solid the games' buttons are is a row above, with the same two.
+                // Solid the games' buttons are is a row above, with the same two.
                 "var out = []; edTheSharedRows = function () { return ''; }; arranging.part = 'list'; edDrawTools(); out.push(pressTheButton('+')); out.push(DISC.design.list.height);"
                 + " out.push(pressTheButton('&#8211;')); out.push(DISC.design.list.height); return out.join(' ');"));
     }
@@ -4292,9 +4292,9 @@ public sealed class ArrangingTheMenu : IDisposable
         // In the tools: a row of its own, how many it shows, the way out of
         // the panel and the way back. Its four numbers are in the rows every
         // part has.
-        Assert.Contains("html += edPartRow(\"list\", \"The list\", design.list ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
+        Assert.Contains("html += edPartRow(\"list\", \"List\", design.list ? \"on its own\" : \"in the panel\");", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"&#8211;\", \"edListShows(-1)\", false, edHowManyTheListShows() <= 1)", editor, StringComparison.Ordinal);
-        Assert.Contains("edB(\"Give it a box of its own\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Its own box\", \"edListOnItsOwn()\")", editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"Back in the panel\", \"edDo(function (d) { d.list = null; d.listOfAGame = null; })\")", editor, StringComparison.Ordinal);
 
         // What is said of it in hand counts its buttons.
@@ -5545,6 +5545,95 @@ public sealed class ArrangingTheMenu : IDisposable
     /// <param name="line">How tall the line about a game's add-ons is, or less than nothing for a page without one.</param>
     /// <param name="design">The design the disc came with, as the page is handed it.</param>
     /// <param name="then">What is done, as the body of a function that returns what to say of it.</param>
+    // ------------------------------------------------------ a right click
+
+    /// <summary>A right click on a part offers what is done to it most, and nothing it cannot do.</summary>
+    [Theory]
+    [InlineData("picture0", "Turn right, Turn left, Flip across, Flip down | On top of everything, Forward, Back (grey), Fill the menu | Solid, Brightness, Saturation, Blur | Another..., Take it off")]
+    [InlineData("picture1", "Turn right, Turn left, Flip across, Flip down (lit) | On top of everything (lit), Forward (grey), Back, Fill the menu | Solid, Brightness, Saturation, Blur | Another..., Take it off")]
+    [InlineData("background", "Brightness, Saturation, Blur | Another..., Take it off")]
+    [InlineData("panel", "Solid | As shown")]
+    [InlineData("list", "Its own box")]
+    [InlineData("corner", "Back where they come")]
+    [InlineData("exit", "")]
+    [InlineData("icon.sound", "A picture for it... | Back with the others")]
+    public void A_right_click_offers_what_a_part_can_have_done(string part, string expected) => Assert.Equal(
+        expected,
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "node('edOffers', null, 0, 0, 0, 0); edChoose('" + part + "'); return offered(theOffersFor('" + part + "', theDesignOf(DISC, true), false));" + WhatIsOffered));
+
+    /// <summary>Every part's tools drawn, and the names with no symbol before them: none, so a new tool is given one.</summary>
+    [Fact]
+    public void Every_name_in_the_tools_has_a_symbol_before_it() => Assert.Equal(
+        "",
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "theNextShownButton = function () { return null; }; var parts = ['', 'background', 'border', 'panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner', 'windowButtons', 'icon.sound', 'picture0'], bad = [], seen = 0, p, found, all;"
+                + " for (p = 0; p < parts.length; p++) { edChoose(parts[p]); all = /(<\\/svg>|<span class=\"edSign\"><\\/span>)<label>([^<]+)<\\/label>/g; while ((found = all.exec(theTools())) !== null) { seen++; if (found[1] !== '</svg>') { bad.push(parts[p] + ' ' + found[2]); } } }"
+                + " return seen < 100 ? 'only ' + seen + ' names' : bad.join(', ');"));
+
+    /// <summary>Everything offered calls something that is there: a name misspelt would be found by a person.</summary>
+    [Fact]
+    public void Everything_a_right_click_offers_can_be_done() => Assert.Equal(
+        "",
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "var parts = ['background', 'border', 'panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner', 'windowButtons', 'icon.sound', 'picture0', 'picture1', 'several'], bad = [], p, g, e, all, its, called;"
+                + " DISC.backgroundWhole = 'a.png'; for (p = 0; p < parts.length; p++) { all = theOffersFor(parts[p], theDesignOf(DISC, true), true); for (g = 0; g < all.length; g++) { for (e = 0; e < all[g].length; e++) { its = all[g][e];"
+                + " if (edSign(its.sign).indexOf('<svg') !== 0) { bad.push(parts[p] + ' ' + its.words + ' has no symbol'); }"
+                + " if (its.does) { called = /^(\\w+)\\(/.exec(its.does); if (!called || eval('typeof ' + called[1]) !== 'function') { bad.push(parts[p] + ' ' + its.words); } } } } } return bad.join(', ');"));
+
+    /// <summary>Each choice pressed as it is written, and what the design says after.</summary>
+    [Theory]
+    [InlineData("picture0", "Turn right", "theDesign().pictures[0].turned", "90")]
+    [InlineData("picture0", "Turn left", "theDesign().pictures[0].turned", "270")]
+    [InlineData("picture0", "Flip across", "theDesign().pictures[0].flipAcross", "true")]
+    [InlineData("picture0", "On top of everything", "theDesign().pictures[0].onTop", "true")]
+    [InlineData("picture0", "Forward", "theDesign().pictures[1].file", "C:/a.png")]
+    [InlineData("picture0", "Take it off", "theDesign().pictures.length", "1")]
+    [InlineData("panel", "As shown", "theDesign().panel", "null")]
+    [InlineData("corner", "Back where they come", "theDesign().corner", "null")]
+    public void What_is_pressed_there_is_done_and_the_list_goes_away(string part, string words, string value, string expected) => Assert.Equal(
+        expected + ", shut",
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "node('edOffers', null, 0, 0, 0, 0); edChoose('" + part + "'); arranging.offered = { at: { x: 5, y: 5 }, point: null }; edDrawTheOffers(); pressed('" + words + "'); return String(" + value + ") + ', ' + (arranging.offered ? 'open' : 'shut');" + WhatIsOffered));
+
+    /// <summary>A number changed there leaves the list open for the next press, and says where it is now.</summary>
+    [Fact]
+    public void A_number_pressed_there_leaves_the_list_open() => Assert.Equal(
+        "10, 20, open, +20%",
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "node('edOffers', null, 0, 0, 0, 0); var out = []; edChoose('picture0'); arranging.offered = { at: { x: 5, y: 5 }, point: null }; edDrawTheOffers(); plus('Brightness'); out.push(theDesign().pictures[0].light); plus('Brightness'); out.push(theDesign().pictures[0].light);"
+                + " out.push(arranging.offered ? 'open' : 'shut'); out.push(/Brightness<\\/label>.*?<b>([^<]*)</.exec(things.edOffers.innerHTML)[1]); return out.join(', ');" + WhatIsOffered));
+
+    /// <summary>Beside the pointer, and wholly in the window however near its edge the press was.</summary>
+    [Theory]
+    [InlineData(100, 50, "102 52")]
+    [InlineData(1900, 1140, "1702 848")]
+    public void The_list_is_wholly_in_the_window(int x, int y, string expected) => Assert.Equal(
+        expected,
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "node('edOffers', null, 0, 0, 0, 0); arranging.desk = theDeskAt(1, 1920, 1152); arranging.desk.wide = 1920; arranging.desk.high = 1152; arranging.desk.tools = 1; things.edOffers.offsetHeight = 300; edChoose('picture0');"
+                + " arranging.offered = { at: { x: " + x + ", y: " + y + " }, point: null }; edDrawTheOffers(); return parseInt(things.edOffers.style.left, 10) + ' ' + parseInt(things.edOffers.style.top, 10);"));
+
+    /// <summary>Esc shuts it and leaves the part chosen, a press elsewhere shuts it, and one on it does not.</summary>
+    [Fact]
+    public void The_list_goes_away_by_Esc_and_by_a_press_elsewhere() => Assert.Equal(
+        "shut picture0 | open | shut | shut",
+        AskOfAMenuStoodInFor("chooser", 28, AMenuToClickOn,
+            "node('edOffers', null, 0, 0, 0, 0); var out = []; function open() { arranging.offered = { at: { x: 5, y: 5 }, point: null }; edDrawTheOffers(); } function is() { return arranging.offered ? 'open' : 'shut'; } edChoose('picture0');"
+                + " open(); window.event = { keyCode: 27, srcElement: null }; edKey(); out.push(is() + ' ' + arranging.part);"
+                + " open(); edShutTheOffersIfElsewhere(things.edOffers, 0); out.push(is()); edShutTheOffersIfElsewhere(things.edOffers, 2); out.push(is());"
+                + " open(); edShutTheOffersIfElsewhere(things.stage, 0); out.push(is()); return out.join(' | ');"));
+
+    private const string AMenuToClickOn =
+        "{ panel: { left: 300, top: 40, width: 300, height: 380, opacity: 60 }, corner: { left: 16, top: 16 }, icons: { sound: { left: 60, top: 16 } },"
+        + " pictures: [{ file: 'C:/a.png', left: 40, top: 40, width: 60, height: 40 }, { file: 'C:/b.png', left: 140, top: 44, width: 60, height: 40, flipDown: true, onTop: true }] }";
+
+    // Function declarations, so they stand after what is asked and are there before it.
+    private const string WhatIsOffered =
+        " function offered(all) { var g, e, out = [], one; for (g = 0; g < all.length; g++) { one = []; for (e = 0; e < all[g].length; e++) { one.push(all[g][e].words + (all[g][e].on ? ' (lit)' : '') + (all[g][e].off ? ' (grey)' : '')); } out.push(one.join(', ')); } return out.join(' | '); }"
+        + " function pressed(words) { var rows = things.edOffers.innerHTML.split('<a class='), at; for (at = 1; at < rows.length; at++) { if (rows[at].indexOf('</svg>' + words + '</a>') > 0) { (new Function(/onclick=\"([^\"]*)\"/.exec(rows[at])[1]))(); return; } } throw new Error('not offered: ' + words); }"
+        + " function plus(words) { var its = things.edOffers.innerHTML, all; its = its.substring(its.indexOf(words + '</label>')); its = its.substring(its.indexOf('<b>')); all = /onclick=\"([^\"]*)\"/.exec(its); (new Function(all[1]))(); }";
+
     private string AskOfAMenuStoodInFor(string screen, int line, string design, string then)
     {
         File.WriteAllText(
@@ -5732,7 +5821,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // What the row for the list says of it in the tools.
         function theRowOfTheList() {
-            var found = /<span>([^<]*)<\/span>The list<\/a>/.exec(theTools());
+            var found = /<span>([^<]*)<\/span>(?:<svg(?:(?!<\/svg>).)*<\/svg>)?List<\/a>/.exec(theTools());
 
             return found ? found[1] : "no row";
         }
@@ -5929,7 +6018,7 @@ public sealed class ArrangingTheMenu : IDisposable
 
         // The row in the list of parts, before it is even chosen.
         Assert.Contains(
-            "html += edPartRow(\"heading\", \"The heading\", edTheHeadingIsNotDrawn() !== \"\" ? \"hidden here\" : design.heading ? \"on its own\" : \"in the panel\");",
+            "html += edPartRow(\"heading\", \"Heading\", edTheHeadingIsNotDrawn() !== \"\" ? \"hidden here\" : design.heading ? \"on its own\" : \"in the panel\");",
             editor,
             StringComparison.Ordinal);
 
@@ -7047,7 +7136,7 @@ public sealed class ArrangingTheMenu : IDisposable
                 "game", 28, "{ list: { left: 50, top: 60, width: 200, height: 100 }, pictures: [] }",
                 "var out = []; function offers(w) { return theTools().indexOf(w) >= 0; } arranging.part = 'list'; thePicturesAreOn('games');"
                 + " edDrawTools(); out.push('two ' + offers('Each its own way')); DISC.games = [{}]; edDrawTools(); out.push('one ' + offers('Each its own way')); DISC.games = [{}, {}];"
-                + " edDrawTools(); out.push('together ' + offers('A place of its own on a game')); pressTheButton('Each its own way'); edDrawTools(); out.push('apart ' + offers('A place of its own on a game')); return out.join(' | ');"));
+                + " edDrawTools(); out.push('together ' + offers('Its own place here')); pressTheButton('Each its own way'); edDrawTools(); out.push('apart ' + offers('Its own place here')); return out.join(' | ');"));
     }
 
     /// <summary>Three pictures on a menu that is being arranged, the first two side by side, and what they come to.</summary>

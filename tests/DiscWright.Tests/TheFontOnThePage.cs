@@ -210,7 +210,7 @@ public sealed class TheFontOnThePage : IDisposable
         Assert.Contains("    edShutTheFontsIfElsewhere(window.event.srcElement);\n", editor, StringComparison.Ordinal);
         Assert.Contains("    if (arranging.fonting !== null) { edKeyOnTheFonts(key); return false; }\n", editor, StringComparison.Ordinal);
         Assert.Contains("edTheFileChosen(\".ttf,.otf,.woff\")", editor, StringComparison.Ordinal);
-        Assert.Contains(".edBehindIt label { width: 70px; }", editor, StringComparison.Ordinal);
+        Assert.Contains(".edBehindIt label { min-width: 67px; }", editor, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------------------ the window
@@ -292,7 +292,7 @@ public sealed class TheFontOnThePage : IDisposable
 
     [Theory]
     [InlineData("null", "Background[Choose a picture...]")]
-    [InlineData("{ width: 1520, height: 960 }", "Background[Another picture...][Take it off]")]
+    [InlineData("{ width: 1520, height: 960 }", "Background[Another...][Take it off]")]
     public void The_row_says_whether_there_is_one(string whole, string says)
     {
         Assert.Equal(says, Ask("(function () { DISC.backgroundWhole = " + whole + "; return edTheBackgroundsRow().replace(/<[^>]*>/g, ''); }())"));

@@ -35,7 +35,7 @@ var SNAP_WITHIN = 6;
 // chose that the tools write out is a file's name, see edFileName, which
 // turns its brackets into words, and Windows refuses them in a name anyway.
 function inGroups(html) {
-    var parts = String(html).split("<h3>"), out = parts[0], at;
+    var parts = withTheirSigns(html).split("<h3>"), out = parts[0], at;
 
     for (at = 1; at < parts.length; at++) {
         out += "<div class=\"edGroup" + (parts[at].indexOf("Its parts</h3>") === 0 ? " edOfParts" : "") + "\"><h3>" + parts[at] + "</div>";

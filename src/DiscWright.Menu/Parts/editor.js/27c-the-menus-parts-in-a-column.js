@@ -29,31 +29,31 @@ function edEachPartListed(design) {
     var html = "", at, noFrame = theWindowHasNoFrame(DISC.look);
 
     if (edHasABackground()) {
-        html += edPartRow("background", "The background", edBackgroundNote());
+        html += edPartRow("background", "Background", edBackgroundNote());
     }
 
     // "as shown", where until 2.1.0 these said a part was as it comes: xniwo,
     // 12 December 2026, read that as something still to arrive. A part nobody
     // has touched is simply as the menu shows it.
-    html += edPartRow("border", "The border", design.border ? "" : "none");
-    html += edPartRow("panel", "The menu's panel", design.panel ? "" : "as shown");
-    html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as shown");
-    html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
-    html += edPartRow("heading", "The heading", edTheHeadingIsNotDrawn() !== "" ? "hidden here" : design.heading ? "on its own" : "in the panel");
+    html += edPartRow("border", "Border", design.border ? "" : "none");
+    html += edPartRow("panel", "Panel", design.panel ? "" : "as shown");
+    html += edPartRow("buttons", "Buttons", design.buttons ? "" : "as shown");
+    html += edPartRow("list", "List", design.list ? "on its own" : "in the panel");
+    html += edPartRow("heading", "Heading", edTheHeadingIsNotDrawn() !== "" ? "hidden here" : design.heading ? "on its own" : "in the panel");
     // Not Exit, which is the row under it. xniwo, discwright#98, 30 December
     // 2026: it was named in both.
     html += edPartRow("actions", "Manual, Extras, Back", design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
-    html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
-    html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");
-    html += edPartRow("corner", "The small buttons", design.corner || design.smallButtons ? "" : "as shown");
+    html += edPartRow("line", "Message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
+    html += edPartRow("bar", "List's bar", design.bar ? "on its own" : "beside the list");
+    html += edPartRow("corner", "Small buttons", design.corner || design.smallButtons ? "" : "as shown");
 
     if (noFrame) {
         html += edPartRow("windowButtons", "Close and minimise", design.windowButtons ? "" : "as shown");
     }
 
     for (at = 0; at < design.pictures.length; at++) {
-        html += edPartRow("picture" + at, "Picture: " + edFileName(design.pictures[at].file), edWhereAPictureIsSaid(design.pictures[at]));
+        html += edPartRow("picture" + at, edFileName(design.pictures[at].file), edWhereAPictureIsSaid(design.pictures[at]));
     }
 
     return html;

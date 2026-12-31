@@ -142,8 +142,8 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         // xniwo, discwright#98, 20 December 2026: "Show the ones this disc has
         // not" could say what it shows. Not "missing", which reads as a fault.
-        Assert.Contains("edB(\"Show buttons this disc does not have\", \"edShowTheOthers(\" + !on + \")\", on)", Editor, StringComparison.Ordinal);
-        Assert.Contains("tick Show buttons this disc does not have, under The small buttons", Editor, StringComparison.Ordinal);
+        Assert.Contains("edB(\"Show the unused ones\", \"edShowTheOthers(\" + !on + \")\", on)", Editor, StringComparison.Ordinal);
+        Assert.Contains("tick Show the unused ones, under The small buttons", Editor, StringComparison.Ordinal);
         Assert.DoesNotContain("Show the ones this disc has not", Editor, StringComparison.Ordinal);
     }
 
@@ -193,10 +193,10 @@ public sealed partial class TheToolsInGroups : IDisposable
         Assert.Contains("edB(\"As shown\", \"edDo(function (d) { d.windowButtons = null; })\", false, !design.windowButtons)", Editor, StringComparison.Ordinal);
         Assert.Contains("edB(\"As shown\", \"edIconAsItComes('\" + name + \"')\"", Editor, StringComparison.Ordinal);
 
-        Assert.Contains("edPartRow(\"panel\", \"The menu's panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
-        Assert.Contains("edPartRow(\"buttons\", \"The buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"panel\", \"Panel\", design.panel ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"buttons\", \"Buttons\", design.buttons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         // Given colours of their own they have been touched, wherever they stand.
-        Assert.Contains("edPartRow(\"corner\", \"The small buttons\", design.corner || design.smallButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
+        Assert.Contains("edPartRow(\"corner\", \"Small buttons\", design.corner || design.smallButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
         Assert.Contains("edPartRow(\"windowButtons\", \"Close and minimise\", design.windowButtons ? \"\" : \"as shown\");", tools, StringComparison.Ordinal);
     }
 
