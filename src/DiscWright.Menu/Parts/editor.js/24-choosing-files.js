@@ -101,11 +101,9 @@ function edAddPicture() {
     }
 
     edAskForACheckedPicture(function (file) {
-        // Its own size, which only loading it says. Placed in the middle.
-        var probe = new Image();
-
-        probe.onload = function () {
-            var fit = aPictureBroughtToFit(probe.width || 100, probe.height || 100);
+        // Placed in the middle.
+        edWithItsOwnSize(file, function (wide, high) {
+            var fit = aPictureBroughtToFit(wide, high);
 
             if (edThereIsNoRoomForAPicture()) {
                 return;
@@ -122,16 +120,18 @@ function edAddPicture() {
             });
 
             edChoose("picture" + (theDesign().pictures.length - 1));
-        };
-
-        probe.onerror = function () {
-            alert("That picture would not open.");
-        };
-
-        // Measured on the copy DiscWright wrote, like everything else this
-        // page shows.
-        probe.src = asThePageAsksForAFile(file);
+        });
     });
+}
+
+// How wide and high a picture is, which only loading it says. Measured on
+// the copy DiscWright wrote, like everything else this page shows.
+function edWithItsOwnSize(file, then) {
+    var probe = new Image();
+
+    probe.onload = function () { then(probe.width || 100, probe.height || 100); };
+    probe.onerror = function () { alert("That picture would not open."); };
+    probe.src = asThePageAsksForAFile(file);
 }
 
 function edTakeOffPicture(at) {

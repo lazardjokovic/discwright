@@ -872,12 +872,12 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
     }
 
     // The other way the editor "would add no more pictures until it was
-    // started again". The twenty first went on the list of parts, was left
+    // started again". The one too many, twenty first then, went on the list of parts, was left
     // off the menu and off the disc, and nothing was said.
     [Theory]
-    [InlineData(19, "asked for a file, placed 20, told ")]
-    [InlineData(20, "asked for nothing, placed 20, told This menu has twenty pictures already, which is as many as one holds. Take one off to add another.")]
-    public void The_twenty_first_picture_is_refused_in_words_before_a_file_is_chosen(int already, string expected)
+    [InlineData(59, "asked for a file, placed 60, told ")]
+    [InlineData(60, "asked for nothing, placed 60, told This menu has sixty pictures already, which is as many as one holds. Take one off to add another.")]
+    public void The_sixty_first_picture_is_refused_in_words_before_a_file_is_chosen(int already, string expected)
     {
         File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
         string logo = APicture("logo.png");
@@ -893,13 +893,13 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
     }
 
     [Fact]
-    public void One_more_added_while_a_picture_was_being_checked_does_not_make_twenty_one()
+    public void One_more_added_while_a_picture_was_being_checked_does_not_make_sixty_one()
     {
         File.WriteAllText(Path.Combine(_folder, "standin.js"), AStandInPage, new UTF8Encoding(false));
         string logo = APicture("logo.png");
 
         string said = Ask(
-            HoldingSoMany(19, logo)
+            HoldingSoMany(59, logo)
                 + "edAskForAPicture = function () { return " + Js(logo) + "; };\n"
                 + "edAddPicture(); due(); copyReady(" + Js(logo) + ", pictureChecks.asked); due();\n"
                 + "DISC.design.pictures.push({ file: " + Js(logo) + ", left: 1, top: 2, width: 30, height: 40 });\n"
@@ -907,14 +907,14 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             "DISC.design.pictures.length + ' ' + told.join(' | ')",
             "standin.js");
 
-        Assert.Equal("20 This menu has twenty pictures already, which is as many as one holds. Take one off to add another.", said);
+        Assert.Equal("60 This menu has sixty pictures already, which is as many as one holds. Take one off to add another.", said);
     }
 
     [Fact]
     public void The_page_and_the_app_agree_on_how_many_pictures_a_menu_holds()
     {
         string said = Ask(
-            "var many = [], at; for (at = 0; at < 25; at++) { many.push({ file: 'a.png', left: at, top: 2, width: 30, height: 40 }); }\n",
+            "var many = [], at; for (at = 0; at < 65; at++) { many.push({ file: 'a.png', left: at, top: 2, width: 30, height: 40 }); }\n",
             "MOST_PICTURES + ' ' + theDesignOf({ design: { pictures: many } }, true).pictures.length");
 
         Assert.Equal(MenuDesign.MostPictures + " " + MenuDesign.MostPictures, said);

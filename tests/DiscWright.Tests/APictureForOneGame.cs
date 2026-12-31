@@ -186,7 +186,7 @@ public sealed class APictureForOneGame : IDisposable
         // Bigfell's, Harbour's, the games', the main menu's and everyone's.
         Assert.Equal(
             "main ...LE | Bigfell B.G.E | Harbour .HG.E | Lantern ..G.E | main ...LE",
-            Ask("(function () { var els = [{ style: {} }, { style: {} }, { style: {} }, { style: {} }, { style: {} }], out = [], at;"
+            Ask("(function () { function anImg() { return { style: {}, worn: {}, getAttribute: function (n) { return this.worn[n] || null; }, setAttribute: function (n, v) { this.worn[n] = v; }, removeAttribute: function (n) { delete this[n]; } }; } var els = [anImg(), anImg(), anImg(), anImg(), anImg()], out = [], at;"
                 + " document = { getElementById: function (id) { return els[Number(id.replace('picture', ''))] || null; } };"
                 + " DISC.design = DESIGN = { pictures: [{ shownOn: 'game', game: 'Bigfell' }, { shownOn: 'game', game: 'Harbour' }, { shownOn: 'games' }, { shownOn: 'list' }, {}] };"
                 + " putThePlacesInFront = function () { return false; };"

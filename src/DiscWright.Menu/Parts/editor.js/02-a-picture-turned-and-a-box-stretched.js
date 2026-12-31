@@ -71,7 +71,8 @@ function isInTurned(box, turned, x, y) {
 //
 // mayHang is a picture, which may hang off the menu: only the edges the
 // handle pulls are stopped at the stage's, so one hanging off the left is
-// not jumped back onto the menu by a pull at its right.
+// not jumped back onto the menu by a pull at its right. One bigger than the
+// menu has its edges past the menu's already, and they stop where they were.
 function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, others, grid, mayHang) {
     var left = box.left, top = box.top, right = box.left + box.width, bottom = box.top + box.height;
     var shape = box.width / box.height, wide, high;
@@ -88,10 +89,10 @@ function aBoxStretched(box, handle, dx, dy, leastWide, leastHigh, keepShape, oth
         if (handle.indexOf("s") >= 0) { bottom = anEdgePulled(bottom, STAGE_HIGH, theirSides(others, false), grid); }
     }
 
-    if (left < 0 && !(mayHang && handle.indexOf("w") < 0)) { left = 0; }
-    if (top < 0 && !(mayHang && handle.indexOf("n") < 0)) { top = 0; }
-    if (right > STAGE_WIDE && !(mayHang && handle.indexOf("e") < 0)) { right = STAGE_WIDE; }
-    if (bottom > STAGE_HIGH && !(mayHang && handle.indexOf("s") < 0)) { bottom = STAGE_HIGH; }
+    if (left < 0 && !(mayHang && handle.indexOf("w") < 0)) { left = box.width > STAGE_WIDE ? Math.max(left, Math.min(0, box.left)) : 0; }
+    if (top < 0 && !(mayHang && handle.indexOf("n") < 0)) { top = box.height > STAGE_HIGH ? Math.max(top, Math.min(0, box.top)) : 0; }
+    if (right > STAGE_WIDE && !(mayHang && handle.indexOf("e") < 0)) { right = box.width > STAGE_WIDE ? Math.min(right, Math.max(STAGE_WIDE, box.left + box.width)) : STAGE_WIDE; }
+    if (bottom > STAGE_HIGH && !(mayHang && handle.indexOf("s") < 0)) { bottom = box.height > STAGE_HIGH ? Math.min(bottom, Math.max(STAGE_HIGH, box.top + box.height)) : STAGE_HIGH; }
 
     if (right - left < leastWide) {
         if (handle.indexOf("w") >= 0) { left = right - leastWide; } else { right = left + leastWide; }

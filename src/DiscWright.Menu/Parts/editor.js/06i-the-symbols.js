@@ -69,7 +69,7 @@ function edSign(name) {
 var ED_SIGN_OF = {
     "Place": "place", "Size": "size", "Colour": "colour", "Solid": "solid", "Words": "words", "Ends": "round", "Corners": "round", "Picture": "picture",
     "Turned": "turned", "Flip": "flip", "Drawn": "layers", "Brightness": "bright", "Saturation": "vivid", "Blur": "blur", "Shown on": "screens",
-    "Zoom %": "nearer", "Across %": "place", "Fits": "fits", "Scanlines": "lines", "Background": "background", "Letters": "letters", "Text size": "letters", "Font": "letters",
+    "Zoom %": "nearer", "Across %": "place", "Fits": "fits", "Scanlines": "lines", "Background": "background", "This game's": "background", "Letters": "letters", "Text size": "letters", "Font": "letters",
     "Height": "tall", "Gap": "gap", "Pressed": "pressed", "Ring": "ring", "Shadow": "shadow", "Words' shadow": "shadow", "Fades to": "fades", "How far": "fades",
     "Screens": "screens", "Runs": "runs", "Install all": "install", "On games": "screens", "Main menu": "screens", "Shows": "list", "Thick": "tall", "Window": "border", "Names": "words", "Shape": "round"
 };
