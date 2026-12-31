@@ -120,6 +120,9 @@ public static class DesignRows
         new("noInstallAll", 6, DesignRowKind.Yes, of => of.NoInstallAll, (of, said) => of with { NoInstallAll = (bool)said! }),
         new("wordShadow", 6, DesignRowKind.Number, of => of.WordShadow, (of, said) => of with { WordShadow = (int)said! }, 0, 100),
         new("headingTurned", 6, DesignRowKind.Number, of => of.HeadingTurned, (of, said) => of with { HeadingTurned = (int)said! }, -36000, 36000) { GoesRound = true },
+        new("backgroundLight", 6, DesignRowKind.Number, of => of.BackgroundLight, (of, said) => of with { BackgroundLight = (int)said! }, -100, 100),
+        new("backgroundVivid", 6, DesignRowKind.Number, of => of.BackgroundVivid, (of, said) => of with { BackgroundVivid = (int)said! }, 0, 200, 100),
+        new("backgroundBlur", 6, DesignRowKind.Number, of => of.BackgroundBlur, (of, said) => of with { BackgroundBlur = (int)said! }, 0, PictureChange.SoftestBlur),
     ];
 
     /// <summary>The buttons'.</summary>
@@ -146,6 +149,9 @@ public static class DesignRows
         new("flipAcross", 2, DesignRowKind.Yes, of => of.FlipAcross, (of, said) => of with { FlipAcross = (bool)said! }),
         new("flipDown", 2, DesignRowKind.Yes, of => of.FlipDown, (of, said) => of with { FlipDown = (bool)said! }),
         new("onTop", 3, DesignRowKind.Yes, of => of.OnTop, (of, said) => of with { OnTop = (bool)said! }),
+        new("light", 6, DesignRowKind.Number, of => of.Light, (of, said) => of with { Light = (int)said! }, -100, 100),
+        new("vivid", 6, DesignRowKind.Number, of => of.Vivid, (of, said) => of with { Vivid = (int)said! }, 0, 200, 100),
+        new("blur", 6, DesignRowKind.Number, of => of.Blur, (of, said) => of with { Blur = (int)said! }, 0, PictureChange.SoftestBlur),
     ];
 
     /// <summary>The same thing with every row kept within what it may be.</summary>

@@ -32,7 +32,12 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     /// </summary>
     public const int MostAPictureOfADesignMeasures = 4096;
 
-    public bool WriteAgain(string source, string destination)
+    public bool WriteAgain(string source, string destination) => WriteAgain(source, destination, null, 0, 0);
+
+    bool IImages.WriteAgain(string source, string destination, PictureChange change, double shownWide, double shownHigh) =>
+        WriteAgain(source, destination, change, shownWide, shownHigh);
+
+    private static bool WriteAgain(string source, string destination, PictureChange? change, double shownWide, double shownHigh)
     {
         try
         {
@@ -44,7 +49,8 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             // An animated GIF, every picture of it: GDI+ below writes the
             // first and no more, and one added to a menu stood still.
             if (string.Equals(Path.GetExtension(destination), ".gif", StringComparison.OrdinalIgnoreCase)
-                && MovingPictures.WriteAGifAgain(source, destination, MostAPictureOfADesignMeasures, MostAPictureOfADesignWeighs))
+                && MovingPictures.WriteAGifAgain(source, destination, MostAPictureOfADesignMeasures, MostAPictureOfADesignWeighs,
+                    change is null ? null : (each, wide, high) => change.Change(each, wide, high, shownWide, shownHigh)))
             {
                 return true;
             }
@@ -64,6 +70,11 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             // else the file held. Not drawn onto a canvas: drawing rounds a
             // half-clear pixel, and a border's edge is made of those.
             using Bitmap pixels = read.Clone(new Rectangle(0, 0, read.Width, read.Height), PixelFormat.Format32bppArgb);
+
+            if (change is not null)
+            {
+                Changed(pixels, change, shownWide, shownHigh);
+            }
 
             switch (Path.GetExtension(destination).ToLowerInvariant())
             {
@@ -251,7 +262,11 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         WriteBackground(source, destination, width, height, how, kept, BackgroundFlip.None);
 
     public void WriteBackground(
-        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped)
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped) =>
+        WriteBackground(source, destination, width, height, how, kept, flipped, null);
+
+    public void WriteBackground(
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped, PictureChange? change)
     {
         using Image original = Opened(source);
         using Bitmap drawn = Drawn(original, width, height, how, kept, flipped);
@@ -269,6 +284,10 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             solid.DrawImage(drawn, new Rectangle(0, 0, width, height));
         }
 
+        if (change is not null)
+        {
+            Changed(canvas, change, TheMenuIsWide, TheMenuIsHigh);
+        }
 
         canvas.Save(destination, ImageFormat.Png);
     }
@@ -339,7 +358,19 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         int height,
         BackgroundFit how,
         KeptPart? kept,
-        BackgroundFlip flipped)
+        BackgroundFlip flipped) =>
+        WriteMovingBackground(source, pictures, named, width, height, how, kept, flipped, null);
+
+    public void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept,
+        BackgroundFlip flipped,
+        PictureChange? change)
     {
         // Each picture drawn as the still one is and then flattened onto the
         // menu's own dark, which is what a see-through part shows on the
@@ -363,6 +394,11 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
                     drawing.DrawImageUnscaled(drawn, 0, 0);
                 }
 
+                if (change is not null)
+                {
+                    Changed(flat, change, TheMenuIsWide, TheMenuIsHigh);
+                }
+
                 using MemoryStream jpeg = new();
                 using EncoderParameters asked = new(1);
                 asked.Param[0] = new EncoderParameter(Encoder.Quality, quality);
@@ -381,6 +417,27 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
 
                 return;
             }
+        }
+    }
+
+    /// <summary>The menu's own size, which a background's blur is measured in however big it is written.</summary>
+    private const double TheMenuIsWide = 760, TheMenuIsHigh = 480;
+
+    /// <summary>A picture's pixels made brighter, paler or softer, where they are.</summary>
+    private static void Changed(Bitmap picture, PictureChange change, double shownWide, double shownHigh)
+    {
+        BitmapData held = picture.LockBits(new Rectangle(0, 0, picture.Width, picture.Height), ImageLockMode.ReadWrite, PixelFormat.Format32bppArgb);
+
+        try
+        {
+            int[] pixels = new int[picture.Width * picture.Height];
+            Marshal.Copy(held.Scan0, pixels, 0, pixels.Length);
+            change.Change(pixels, picture.Width, picture.Height, shownWide, shownHigh);
+            Marshal.Copy(pixels, 0, held.Scan0, pixels.Length);
+        }
+        finally
+        {
+            picture.UnlockBits(held);
         }
     }
 

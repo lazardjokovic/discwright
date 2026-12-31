@@ -199,6 +199,7 @@ function edStep(ids, by) {
         // A small button nobody sized starts from the size it comes in, and a
         // picture nobody made see-through from all of it.
         if (key === "size" && !its) { its = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true); }
+        if (edIsOfAChange(key) && its === undefined) { its = edAsItComes(first); }
         if (key === "opacity" && its === undefined) { its = edHowSolidItComes(first); }
         if ((key === "scanlines" || key === "wordShadow" || key === "shadow") && !its) { its = 0; }
 

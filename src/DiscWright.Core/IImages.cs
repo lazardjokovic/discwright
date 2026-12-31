@@ -84,6 +84,22 @@ public interface IImages
     }
 
     /// <summary>
+    /// Writes a picture again as above, brighter, paler or softer than it is.
+    /// </summary>
+    /// <param name="shownWide">How wide it is on the menu, which is what a blur is measured in.</param>
+    /// <param name="shownHigh">And how high.</param>
+    /// <remarks>As it is by default, for anything that has not been taught to change one.</remarks>
+    bool WriteAgain(string source, string destination, PictureChange change, double shownWide, double shownHigh) =>
+        WriteAgain(source, destination);
+
+    /// <summary>
+    /// Writes the background as above, brighter, paler or softer than it is.
+    /// </summary>
+    void WriteBackground(
+        string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept, BackgroundFlip flipped, PictureChange? change) =>
+        WriteBackground(source, destination, width, height, how, kept, flipped);
+
+    /// <summary>
     /// How a picture moves, or nothing when it is still: an animated GIF or
     /// WebP. See <see cref="MovingBackground"/>.
     /// </summary>
@@ -124,6 +140,21 @@ public interface IImages
         KeptPart? kept,
         BackgroundFlip flipped) =>
         WriteMovingBackground(source, pictures, named, width, height, how, kept);
+
+    /// <summary>
+    /// And each brighter, paler or softer than it is. As they are by default.
+    /// </summary>
+    void WriteMovingBackground(
+        string source,
+        IReadOnlyList<KeptPicture> pictures,
+        Func<int, string> named,
+        int width,
+        int height,
+        BackgroundFit how,
+        KeptPart? kept,
+        BackgroundFlip flipped,
+        PictureChange? change) =>
+        WriteMovingBackground(source, pictures, named, width, height, how, kept, flipped);
 }
 
 /// <summary>How a picture moves.</summary>

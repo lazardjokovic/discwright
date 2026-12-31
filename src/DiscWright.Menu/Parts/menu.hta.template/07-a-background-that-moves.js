@@ -122,7 +122,48 @@ function loadTheNextBackdropPicture() {
     picture.src = names[backdrop.pictures.length - 1];
 }
 
+function theStageIsToWear(picture) {
+    document.getElementById("stage").style.backgroundImage = picture === "" ? "" : "url(\"" + picture + "\")";
+    theSheetWearsWhatTheStageDoes();
+}
+
+// A picture of the background as it is to be worn: itself, or while a menu is
+// arranged and in Try it, itself made brighter, paler or softer. "" while that
+// is being made, and then() when it is. A disc's are made so already.
+function howThisPictureIsWorn(address, then) {
+    return DESIGNED ? whatTheBackgroundWears(address, then) : address;
+}
+
+// The background worn as the design says, whenever a design is worn again,
+// and its own picture back when nothing is asked of it any more.
+var theBackgroundIsWornChanged = false;
+
+function wearTheBackgroundAsItIsChanged(changed) {
+    var stage = document.getElementById("stage"), turns = backdrop.due > 0, worn = stage ? stage.style.backgroundImage : "", address, wears;
+
+    if (!stage || (!changed && !theBackgroundIsWornChanged)) {
+        return;
+    }
+
+    if (turns) {
+        address = DISC.backdropPictures[backdrop.at];
+    } else {
+        // Its own is what the page's styles give it.
+        stage.style.backgroundImage = "";
+        address = DESIGNED ? theAddressInAStyle(stage.currentStyle.backgroundImage) : "";
+        stage.style.backgroundImage = worn;
+    }
+
+    wears = howThisPictureIsWorn(address, wearTheDesign);
+
+    if (wears) {
+        theBackgroundIsWornChanged = changed;
+        theStageIsToWear(changed || turns ? wears : "");
+    }
+}
+
 function showTheBackdropPicture(at) {
+    var wears = howThisPictureIsWorn(DISC.backdropPictures[at], function () { howThisPictureIsWorn(DISC.backdropPictures[at], function () {}); });
     var next = theNextPictureIsDue(new Date().getTime(), backdrop.due, DISC.backdropTimes[at]);
 
     backdrop.at = at;
@@ -130,9 +171,10 @@ function showTheBackdropPicture(at) {
 
     // Not drawn while the window is minimised, which Windows does by moving it
     // to -32000: the time goes on, so it comes back where it would have been.
-    if (window.screenLeft > -30000) {
-        document.getElementById("stage").style.backgroundImage = "url(\"" + DISC.backdropPictures[at] + "\")";
-        theSheetWearsWhatTheStageDoes();
+    // Nor one still being made brighter or softer, while that is chosen: the
+    // one before it stays, the first time round.
+    if (window.screenLeft > -30000 && wears) {
+        theStageIsToWear(wears);
     }
 
     window.setTimeout(function () {

@@ -174,7 +174,7 @@ function startArranging() {
         + ".edPart span { float: right; color: #8C95A1; }"
         + ".edPart.on span, .edOfParts .edPart.on span { color: #5A4A10; }"
         + ".edRow { margin: 5px 14px; line-height: 22px; }"
-        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; min-width: 56px; padding-right: 4px; box-sizing: border-box; color: #AEB6C1; }"
+        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; min-width: 60px; padding-right: 4px; box-sizing: border-box; color: #AEB6C1; }"
         + ".edRow .edOf { margin-right: 4px; color: #8C95A1; }"
         + ".edSlide { display: inline-block; position: relative; width: 100%; height: 16px; cursor: pointer; } .edSlide .edAll, .edSlide .edSoFar { position: absolute; left: 0; top: 6px; height: 4px; background: #555C68; font-size: 1px; }"
         + ".edSlide .edAll { width: 100%; } .edSlide .edSoFar { background: #FFD24A; } .edSlide .edKnob { position: absolute; top: 1px; width: 8px; height: 14px; margin-left: -4px; background: #FFD24A; font-size: 1px; }"

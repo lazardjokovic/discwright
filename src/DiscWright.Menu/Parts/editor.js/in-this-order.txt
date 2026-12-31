@@ -194,6 +194,9 @@
 # "No window frame", chosen here: the button, and the page and Try it doing as it says.
 27l-the-window-frame-on-the-page.js
 
+# Brightness, saturation and blur: the rows a picture and the background have.
+27m-brighter-paler-and-softer.js
+
 # The tools drawn in their columns, and what is shown for the part that is chosen.
 28-the-tools.js
 

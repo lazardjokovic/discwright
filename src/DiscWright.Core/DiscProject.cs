@@ -50,6 +50,9 @@ public sealed record DiscProject(
     /// </summary>
     public MenuDesign? DesignOnTheDisc => Options.Design?.Tidied().ForTheGames(Games.Select(game => game.MatchName));
 
+    /// <summary>What the menu asks of its background's pixels, for the step that writes it, or nothing.</summary>
+    public PictureChange? BackgroundChange => DesignOnTheDisc?.BackgroundChange;
+
     /// <summary>The add-ons, or none.</summary>
     public IReadOnlyList<AddOn> AddOnsOrNone => AddOns ?? [];
 

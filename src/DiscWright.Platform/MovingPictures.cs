@@ -151,7 +151,7 @@ internal static class MovingPictures
     /// either way or in bytes, than any picture of a design may be; one that
     /// is goes on as its first picture, as every GIF did until 2.1.0.
     /// </remarks>
-    internal static bool WriteAGifAgain(string source, string destination, int mostEitherWay, long mostBytes)
+    internal static bool WriteAGifAgain(string source, string destination, int mostEitherWay, long mostBytes, Action<int[], int, int>? change = null)
     {
         using FileStream file = File.OpenRead(source);
         WicDecoder decoder;
@@ -173,7 +173,7 @@ internal static class MovingPictures
 
         if (!IsAGif(decoder))
         {
-            return WriteAWebPAsAGif(decoder, destination, mostEitherWay, mostBytes);
+            return WriteAWebPAsAGif(decoder, destination, mostEitherWay, mostBytes, change);
         }
 
         (int wholeWide, int wholeHigh) = TheSizeOfAGif(decoder);
@@ -200,7 +200,9 @@ internal static class MovingPictures
 
             if (shows.TryGetValue(at, out int milliseconds))
             {
-                pictures.Add(new AGifWritten.APicture((int[])canvas.Clone(), milliseconds / 10));
+                int[] pixels = (int[])canvas.Clone();
+                change?.Invoke(pixels, wide, high);
+                pictures.Add(new AGifWritten.APicture(pixels, milliseconds / 10));
             }
         });
 
@@ -231,7 +233,7 @@ internal static class MovingPictures
     /// pictures come out of WIC whole, so each is taken as it is, spread
     /// through it and timed as a GIF's are.
     /// </remarks>
-    private static bool WriteAWebPAsAGif(WicDecoder decoder, string destination, int mostEitherWay, long mostBytes)
+    private static bool WriteAWebPAsAGif(WicDecoder decoder, string destination, int mostEitherWay, long mostBytes, Action<int[], int, int>? change)
     {
         List<int> milliseconds = [];
 
@@ -267,6 +269,7 @@ internal static class MovingPictures
             System.Windows.Media.Imaging.FormatConvertedBitmap converted = new(frame, WicFormats.Bgra32, null, 0);
             int[] pixels = new int[width * height];
             converted.CopyPixels(pixels, width * 4, 0);
+            change?.Invoke(pixels, width, height);
             pictures.Add(new AGifWritten.APicture(pixels, kept.Milliseconds / 10));
         }
 

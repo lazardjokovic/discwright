@@ -12,6 +12,10 @@
 # Rules: an added picture's box, and how it is turned and flipped.
 02-a-picture-placed-turned-and-flipped.js
 
+# Rules: a picture made brighter or darker, paler or stronger, or softer, pixel by
+# pixel, with the same sums as the app.
+02b-a-picture-brighter-and-softer.js
+
 # Rules: the small corner buttons in a design: how big one comes, and which sit apart
 # from their row.
 03-the-small-buttons-of-a-design.js
@@ -82,6 +86,10 @@
 # From here on it touches the page: taking the design saved beside it, wearing the
 # design, and placing the window's buttons and the small buttons that sit apart.
 11-on-the-page.js
+
+# Pictures and the background worn changed on the page that arranges and in Try it.
+# On a disc they are changed already.
+11b-pictures-changed-on-the-page.js
 
 # A menu kept off the screen until its pictures have arrived, so it comes on drawn.
 12-on-to-the-screen-drawn.js

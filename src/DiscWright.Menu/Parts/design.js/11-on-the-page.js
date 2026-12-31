@@ -187,7 +187,7 @@ function wearTheDesign() {
             (DESIGN.pictures[at].onTop === true ? heldOnTop : held).appendChild(picture);
         }
 
-        shown = asThePageAsksForAFile(DESIGN.pictures[at].file);
+        shown = whatAPictureWears(DESIGN.pictures[at], asThePageAsksForAFile(DESIGN.pictures[at].file), picture.getAttribute("data-wears"));
 
         if (shown !== "" && picture.getAttribute("data-wears") !== shown) {
             picture.src = shown;
@@ -256,6 +256,12 @@ function wearTheDesign() {
     // frameTheBackground, beside the rest of what the stage wears.
     if (DISC.backgroundWhole && DISC.backgroundWhole.width > 0 && DISC.backgroundWhole.height > 0) {
         frameTheBackground(whereTheBackgroundSits(DISC.backgroundWhole, DESIGN && DESIGN.backgroundKept ? DESIGN.backgroundKept : DISC.backgroundWhole));
+    }
+
+    // Brighter, paler or softer, on a page that arranges and in Try it: which
+    // picture the stage wears is the page's own to say.
+    if (typeof wearTheBackgroundAsItIsChanged === "function") {
+        wearTheBackgroundAsItIsChanged(howTheBackgroundIsChanged() !== null);
     }
 }
 

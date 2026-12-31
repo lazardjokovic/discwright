@@ -27,7 +27,10 @@ function theRowsOfADesign() {
         { name: "exitOnMainOnly", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
         { name: "noInstallAll", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
         { name: "wordShadow", since: 6, least: 0, most: 100, usual: 0, part: "panel", quiet: true, withIt: true },
-        { name: "headingTurned", since: 6, least: -36000, most: 36000, usual: 0, goesRound: true, part: "panel", quiet: true, withIt: true }
+        { name: "headingTurned", since: 6, least: -36000, most: 36000, usual: 0, goesRound: true, part: "panel", quiet: true, withIt: true },
+        { name: "backgroundLight", since: 6, least: -100, most: 100, usual: 0, part: "", quiet: true },
+        { name: "backgroundVivid", since: 6, least: 0, most: 200, usual: 100, part: "", quiet: true },
+        { name: "backgroundBlur", since: 6, least: 0, most: 20, usual: 0, part: "", quiet: true }
     ];
 }
 
@@ -54,7 +57,10 @@ function theRowsOfAPicture() {
         { name: "turned", since: 2, least: -36000, most: 36000, usual: 0, goesRound: true },
         { name: "flipAcross", since: 2, yes: true },
         { name: "flipDown", since: 2, yes: true },
-        { name: "onTop", since: 3, yes: true }
+        { name: "onTop", since: 3, yes: true },
+        { name: "light", since: 6, least: -100, most: 100, usual: 0 },
+        { name: "vivid", since: 6, least: 0, most: 200, usual: 100 },
+        { name: "blur", since: 6, least: 0, most: 20, usual: 0 }
     ];
 }
 
