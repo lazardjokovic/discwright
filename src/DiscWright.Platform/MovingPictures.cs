@@ -148,8 +148,9 @@ internal static class MovingPictures
     /// No more pictures than fit in the memory an animation may take at its
     /// size, spread through it as a moving background's are: see
     /// <see cref="MovingBackground.MostPicturesOf"/>. And no bigger,
-    /// either way or in bytes, than any picture of a design may be; one that
-    /// is goes on as its first picture, as every GIF did until 2.1.0.
+    /// either way or in bytes, than any picture of a design may be: one that
+    /// is, or would be, is made smaller until it is not, and goes on moving.
+    /// Until 2.6.0 it went on as its first picture and stood still.
     /// </remarks>
     internal static bool WriteAGifAgain(string source, string destination, int mostEitherWay, long mostBytes, Action<int[], int, int>? change = null)
     {
@@ -180,46 +181,98 @@ internal static class MovingPictures
 
         // Before anything is drawn, and not after: a size nobody can use is
         // refused by its numbers, without the memory to draw it in.
-        if (wholeWide > mostEitherWay || wholeHigh > mostEitherWay)
+        if (IsBeyondDrawing((wholeWide, wholeHigh)))
         {
             return false;
         }
 
-        IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(
-            [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)],
-            MovingBackground.MostPicturesOf(wholeWide, wholeHigh));
-        Dictionary<int, int> shows = kept.ToDictionary(picture => picture.From, picture => picture.Milliseconds);
-        List<AGifWritten.APicture> pictures = [];
-        int width = 0;
-        int height = 0;
+        int[] milliseconds = [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)];
 
-        TheGifsCanvases(decoder, (at, canvas, wide, high) =>
-        {
-            width = wide;
-            height = high;
-
-            if (shows.TryGetValue(at, out int milliseconds))
+        return WriteToFit(destination, wholeWide, wholeHigh, mostEitherWay, mostBytes, milliseconds, LoopsOfAGif(decoder), change, (wanted, use) =>
+            TheGifsCanvases(decoder, (at, canvas, _, _) =>
             {
-                int[] pixels = (int[])canvas.Clone();
-                change?.Invoke(pixels, wide, high);
-                pictures.Add(new AGifWritten.APicture(pixels, milliseconds / 10));
+                if (wanted.Contains(at))
+                {
+                    use(at, canvas);
+                }
+            }));
+    }
+
+    /// <summary>
+    /// An animation written at the most of its own size that a menu may have,
+    /// or false when it has not two pictures.
+    /// </summary>
+    /// <param name="each">Hands over the pixels of each picture asked for, in turn, lent for the call only.</param>
+    private static bool WriteToFit(
+        string destination,
+        int wide,
+        int high,
+        int mostEitherWay,
+        long mostBytes,
+        IReadOnlyList<int> milliseconds,
+        int loops,
+        Action<int[], int, int>? change,
+        Action<IReadOnlySet<int>, Action<int, int[]>> each)
+    {
+        double by = APictureMadeToFit.ByItsSides(wide, high, mostEitherWay, moves: true);
+
+        while (true)
+        {
+            int toWide = APictureMadeToFit.Side(wide, by);
+            int toHigh = APictureMadeToFit.Side(high, by);
+            IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(milliseconds, MovingBackground.MostPicturesOf(toWide, toHigh));
+            Dictionary<int, int> shows = kept.ToDictionary(picture => picture.From, picture => picture.Milliseconds);
+
+            // A few of them first, spread through it, which say what all of
+            // them will weigh: a long one is not written whole to be thrown away.
+            const int AFew = 6;
+            HashSet<int> few = [.. Enumerable.Range(0, Math.Min(AFew, kept.Count)).Select(n => kept[n * kept.Count / Math.Min(AFew, kept.Count)].From)];
+
+            if (kept.Count > AFew * 2)
+            {
+                long some = Written(few).LongLength;
+                double less = APictureMadeToFit.ByItsWeight(some * kept.Count / few.Count, mostBytes);
+
+                if (less < 1)
+                {
+                    by = Smaller(by * less);
+                    continue;
+                }
             }
-        });
 
-        if (pictures.Count < 2)
-        {
-            return false;
+            byte[] written = Written(shows.Keys.ToHashSet());
+
+            if (written.Length == 0)
+            {
+                return false;
+            }
+
+            if (written.LongLength > mostBytes)
+            {
+                by = Smaller(by * APictureMadeToFit.ByItsWeight(written.LongLength, mostBytes));
+                continue;
+            }
+
+            File.WriteAllBytes(destination, written);
+            return true;
+
+            // Made smaller at all, it is also made to what an old engine can hold.
+            double Smaller(double to) => Math.Min(to, Math.Sqrt(APictureMadeToFit.MostOfAMovingOne / ((double)wide * high)));
+
+            byte[] Written(HashSet<int> wanted)
+            {
+                List<AGifWritten.APicture> pictures = [];
+
+                each(wanted, (at, lent) =>
+                {
+                    int[] pixels = toWide == wide && toHigh == high ? (int[])lent.Clone() : APictureMadeToFit.Averaged(lent, wide, high, toWide, toHigh);
+                    change?.Invoke(pixels, toWide, toHigh);
+                    pictures.Add(new AGifWritten.APicture(pixels, shows[at] / 10));
+                });
+
+                return pictures.Count < 2 ? [] : AGifWritten.Of(toWide, toHigh, pictures, loops);
+            }
         }
-
-        byte[] written = AGifWritten.Of(width, height, pictures, LoopsOfAGif(decoder));
-
-        if (written.LongLength > mostBytes)
-        {
-            return false;
-        }
-
-        File.WriteAllBytes(destination, written);
-        return true;
     }
 
     /// <summary>
@@ -250,44 +303,23 @@ internal static class MovingPictures
         int width = decoder.Frames[0].PixelWidth;
         int height = decoder.Frames[0].PixelHeight;
 
-        if (width > mostEitherWay || height > mostEitherWay)
-        {
-            return false;
-        }
-
-        List<AGifWritten.APicture> pictures = [];
-
-        foreach (KeptPicture kept in MovingBackground.Keeping(milliseconds, MovingBackground.MostPicturesOf(width, height)))
-        {
-            WicFrame frame = decoder.Frames[kept.From];
-
-            if (frame.PixelWidth != width || frame.PixelHeight != height)
-            {
-                return false;
-            }
-
-            System.Windows.Media.Imaging.FormatConvertedBitmap converted = new(frame, WicFormats.Bgra32, null, 0);
-            int[] pixels = new int[width * height];
-            converted.CopyPixels(pixels, width * 4, 0);
-            change?.Invoke(pixels, width, height);
-            pictures.Add(new AGifWritten.APicture(pixels, kept.Milliseconds / 10));
-        }
-
-        if (pictures.Count < 2)
+        if (IsBeyondDrawing((width, height)) || decoder.Frames.Any(frame => frame.PixelWidth != width || frame.PixelHeight != height))
         {
             return false;
         }
 
         int loops = decoder.Metadata is WicMetadata whole && Number(whole, "/ANIM/LoopCount") is int said ? said : 0;
-        byte[] written = AGifWritten.Of(width, height, pictures, loops);
+        int[] pixels = new int[width * height];
 
-        if (written.LongLength > mostBytes)
+        return WriteToFit(destination, width, height, mostEitherWay, mostBytes, milliseconds, loops, change, (wanted, use) =>
         {
-            return false;
-        }
-
-        File.WriteAllBytes(destination, written);
-        return true;
+            foreach (int at in wanted.Order())
+            {
+                System.Windows.Media.Imaging.FormatConvertedBitmap converted = new(decoder.Frames[at], WicFormats.Bgra32, null, 0);
+                converted.CopyPixels(pixels, width * 4, 0);
+                use(at, pixels);
+            }
+        });
     }
 
     private static WicDecoder Decoded(Stream file) =>

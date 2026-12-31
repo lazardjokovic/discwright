@@ -82,7 +82,7 @@ public sealed class APartOfAMenuInAZip : IDisposable
     {
         string zip = AZipOf(("border.json", Encoding.UTF8.GetBytes(ABorder)), ("stone.png", new byte[ATemplateFile.MostAPictureWeighs + 1]));
 
-        Assert.Equal(new Refusal("A picture in that ZIP is too big for a menu", "stone.png weighs more than 20 MB."), APartInAZip.Unpack(zip, Into) is Outcome<string>.No no ? no.Refusal : null);
+        Assert.Equal(new Refusal("A picture in that ZIP is too big for a menu", "stone.png weighs more than 200 MB."), APartInAZip.Unpack(zip, Into) is Outcome<string>.No no ? no.Refusal : null);
         Assert.False(Directory.Exists(Into));
     }
 
@@ -90,9 +90,9 @@ public sealed class APartOfAMenuInAZip : IDisposable
     public void All_of_its_pictures_together_may_weigh_only_so_much()
     {
         byte[] picture = new byte[ATemplateFile.MostAPictureWeighs];
-        (string, byte[])[] eleven = [.. Enumerable.Range(0, 11).Select(each => (each + ".png", picture))];
+        (string, byte[])[] three = [.. Enumerable.Range(0, 3).Select(each => (each + ".png", picture))];
 
-        Assert.Equal("That ZIP holds far more than a part of a menu does", Refused(AZipOf([("border.json", Encoding.UTF8.GetBytes(ABorder)), .. eleven])));
+        Assert.Equal("That ZIP holds far more than a part of a menu does", Refused(AZipOf([("border.json", Encoding.UTF8.GetBytes(ABorder)), .. three])));
     }
 
     // A ZIP says how big each file is, and a stranger's may lie about it to

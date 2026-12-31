@@ -43,7 +43,7 @@ public static class ATemplateFile
     public const int Format = MenuDesign.TheNewestFormat;
 
     /// <summary>The most a template's picture may weigh, as the page's MOST_A_PARTS_PICTURE_WEIGHS.</summary>
-    public const long MostAPictureWeighs = 20L * 1024 * 1024;
+    public const long MostAPictureWeighs = ALookFile.MostABackgroundWeighs;
 
     /// <summary>The page's own rule for a picture's name beside a part (aPictureBesideAPart in editor.js), word for word.</summary>
     private static readonly Regex APictureBeside = new(

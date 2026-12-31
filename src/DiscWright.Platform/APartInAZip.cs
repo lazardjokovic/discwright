@@ -39,7 +39,7 @@ public static class APartInAZip
     private const long MostTheTextWeighs = 1024 * 1024;
 
     /// <summary>The most all of a part's pictures may weigh together.</summary>
-    private const long MostItWeighs = 200L * 1024 * 1024;
+    private const long MostItWeighs = 400L * 1024 * 1024;
 
     /// <summary>The part's own file, taken out beside the looks that were, or why it was not.</summary>
     public static Outcome<string> Unpacked(string zip) =>
@@ -98,7 +98,7 @@ public static class APartInAZip
 
         if (pictures.FirstOrDefault(each => each.Length > ATemplateFile.MostAPictureWeighs) is ZipArchiveEntry big)
         {
-            return new Refusal("A picture in that ZIP is too big for a menu", big.Name + " weighs more than 20 MB.");
+            return new Refusal("A picture in that ZIP is too big for a menu", big.Name + " weighs more than 200 MB.");
         }
 
         Directory.CreateDirectory(into);

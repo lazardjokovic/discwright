@@ -135,8 +135,8 @@ function edUseThePartIn(file, from) {
                 return;
             }
 
-            // A picture this size is not a part of a 760 by 480 menu, and
-            // every one of them is read off a disc before the menu shows.
+            // As big as any picture somebody can choose. What the menu wears
+            // is made smaller when it has to be.
             if (files.GetFile(got.files[at]).Size > MOST_A_PARTS_PICTURE_WEIGHS) {
                 edTell("A picture of that part is too big for a menu: " + theNameAlone(got.files[at]), true);
                 return;
