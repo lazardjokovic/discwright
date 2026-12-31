@@ -20,6 +20,7 @@ public class TheMusicThePickerOffers
     [InlineData(".wav")]
     [InlineData(".wma")]
     [InlineData(".m4a")]
+    [InlineData(".ogg")]
     public void A_kind_the_menus_player_plays_is_shown_without_asking_for_anything(string kind)
     {
         Assert.Contains(kind, MusicForTheMenu.Kinds);
@@ -31,17 +32,11 @@ public class TheMusicThePickerOffers
     }
 
     [Fact]
-    public void A_kind_the_player_was_measured_not_to_play_is_not_offered()
-    {
-        Assert.DoesNotContain(".ogg", MusicForTheMenu.Kinds);
-    }
-
-    [Fact]
     public void The_filter_is_a_name_and_its_kinds_and_then_anything_at_all()
     {
         // The shape a Windows picker wants: name, patterns, name, patterns.
         Assert.Equal(
-            ["Music", "*.mp3;*.flac;*.wav;*.wma;*.m4a", "Anything", "*.*"],
+            ["Music", "*.mp3;*.flac;*.wav;*.wma;*.m4a;*.ogg", "Anything", "*.*"],
             MusicForTheMenu.ForThePicker.Split('|'));
     }
 

@@ -652,6 +652,11 @@ public static class Refusals
             ],
             null);
 
+    public static Refusal ThatOggCannotBeRead(string file, string why) =>
+        new($"{file} cannot be played by the menu",
+            "Windows cannot play an OGG, so DiscWright writes it as a WAV for the disc, and this one could not be "
+                + "read. " + why + " Choose another file, or an MP3 of the same music.");
+
     public static Refusal TheImageWouldNotOpen(string image, string windowsSaid) =>
         new($"{image} could not be opened",
             "It is read to copy what is on it, and Windows would not open it. Building the disc again makes a new "

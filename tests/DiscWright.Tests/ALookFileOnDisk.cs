@@ -74,6 +74,7 @@ public sealed class ALookFileOnDisk : IDisposable
         { "bare.MP3", [0xFF, 0xFB, 0x90, 0, 1, 2, 3, 4, 5, 6, 7, 8] },
         { "tune.flac", [.. "fLaC"u8, 0, 0, 0, 34, 1, 2, 3, 4] },
         { "tune.wav", [.. "RIFF"u8, 36, 0, 0, 0, .. "WAVEfmt "u8] },
+        { "tune.ogg", [.. "OggS"u8, 0, 2, .. new byte[20], 1, 30, .. "\u0001vorbis"u8, 0, 0] },
         { "tune.m4a", [0, 0, 0, 32, .. "ftypM4A "u8] },
     };
 
@@ -97,6 +98,8 @@ public sealed class ALookFileOnDisk : IDisposable
     // How a Windows Media file begins, whatever it is called.
     [InlineData(new byte[] { 0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11, 0xA6, 0xD9, 0x00, 0xAA })]
     [InlineData(new byte[] { 0x4D, 0x5A, 0x90, 0x00 })]
+    // An OGG with something else in it than the kind DiscWright reads.
+    [InlineData(new byte[] { 0x4F, 0x67, 0x67, 0x53, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 19, 0x4F, 0x70, 0x75, 0x73, 0x48, 0x65, 0x61, 0x64 })]
     [InlineData(new byte[0])]
     public void A_strangers_sound_that_is_not_what_its_name_says_is_refused_and_nothing_stays(byte[] held)
     {

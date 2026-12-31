@@ -34,21 +34,22 @@ public static class DiscOverhead
 
         // Music is overhead rather than payload: it belongs to the menu, and
         // every disc of a set has a menu of its own to play it, so every disc
-        // carries a copy.
+        // carries a copy. An OGG goes on as a WAV, many times its size, and
+        // is asked about as that.
         if (project.Extras?.MusicPath is not null)
         {
-            bytes += sizeOf(project.Extras.MusicPath);
+            bytes += sizeOf(OggAsAWave.AskedAsAWave(project.Extras.MusicPath));
         }
 
         // The menu's sounds, on every disc for the same reason.
         if (project.Extras?.MoveSoundPath is string move)
         {
-            bytes += sizeOf(move);
+            bytes += sizeOf(OggAsAWave.AskedAsAWave(move));
         }
 
         if (project.Extras?.PressSoundPath is string press)
         {
-            bytes += sizeOf(press);
+            bytes += sizeOf(OggAsAWave.AskedAsAWave(press));
         }
 
         // A design's pictures, written again onto every disc.

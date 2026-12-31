@@ -118,7 +118,8 @@ public sealed class CopyTheMusicStep : IBuildStep
     /// </summary>
     /// <remarks>
     /// <para>
-    /// Renamed to "music", keeping its extension. The menu then names one file
+    /// Renamed to "music", keeping its extension, or as a WAV when it was an
+    /// OGG. The menu then names one file
     /// whatever somebody's download was called, and a name with a quote or a
     /// bracket in it never reaches the menu's script at all.
     /// </para>
@@ -131,7 +132,7 @@ public sealed class CopyTheMusicStep : IBuildStep
     /// </remarks>
     public static string? NameOnTheDisc(DiscProject project) =>
         project.Extras?.MusicPath is string music
-            ? "music" + System.IO.Path.GetExtension(music).ToLowerInvariant()
+            ? "music" + OggAsAWave.EndingOnTheDisc(music)
             : null;
 
     public Task Run(BuildContext context, CancellationToken ct)
@@ -142,11 +143,24 @@ public sealed class CopyTheMusicStep : IBuildStep
 
         context.Writer.MakeFolder(context.On(MenuFolder));
 
-        context.Writer.Copy(
-            music,
-            context.On(MenuFolder + (char)92 + NameOnTheDisc(context.Project)!));
+        Put(context, music, NameOnTheDisc(context.Project)!);
 
         return Task.CompletedTask;
+    }
+
+    /// <summary>Puts one sound beside the menu, as it is, or an OGG as the WAV the menu can play.</summary>
+    internal static void Put(BuildContext context, string sound, string called)
+    {
+        string landing = context.On(MenuFolder + (char)92 + called);
+
+        if (OggAsAWave.IsOne(sound))
+        {
+            context.Writer.WriteAsAWave(sound, landing);
+        }
+        else
+        {
+            context.Writer.Copy(sound, landing);
+        }
     }
 }
 
@@ -171,13 +185,13 @@ public sealed class CopyTheMenusSoundsStep : IBuildStep
     /// <summary>What the moving sound is called on the disc, or null when there is none.</summary>
     public static string? MoveNameOnTheDisc(DiscProject project) =>
         project.Extras?.MoveSoundPath is string move
-            ? "move" + System.IO.Path.GetExtension(move).ToLowerInvariant()
+            ? "move" + OggAsAWave.EndingOnTheDisc(move)
             : null;
 
     /// <summary>What the pressing sound is called on the disc, or null when there is none.</summary>
     public static string? PressNameOnTheDisc(DiscProject project) =>
         project.Extras?.PressSoundPath is string press
-            ? "press" + System.IO.Path.GetExtension(press).ToLowerInvariant()
+            ? "press" + OggAsAWave.EndingOnTheDisc(press)
             : null;
 
     public Task Run(BuildContext context, CancellationToken ct)
@@ -188,14 +202,12 @@ public sealed class CopyTheMenusSoundsStep : IBuildStep
 
         if (context.Project.Extras?.MoveSoundPath is string move)
         {
-            context.Writer.Copy(
-                move, context.On(CopyTheMusicStep.MenuFolder + (char)92 + MoveNameOnTheDisc(context.Project)!));
+            CopyTheMusicStep.Put(context, move, MoveNameOnTheDisc(context.Project)!);
         }
 
         if (context.Project.Extras?.PressSoundPath is string press)
         {
-            context.Writer.Copy(
-                press, context.On(CopyTheMusicStep.MenuFolder + (char)92 + PressNameOnTheDisc(context.Project)!));
+            CopyTheMusicStep.Put(context, press, PressNameOnTheDisc(context.Project)!);
         }
 
         return Task.CompletedTask;

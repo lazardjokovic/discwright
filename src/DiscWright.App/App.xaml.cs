@@ -280,6 +280,11 @@ public partial class App : Application
 
             try
             {
+                if (OggAsAWave.AskedAbout(path) is string ogg)
+                {
+                    return SoundsOnDisk.HowBigAsAWave(ogg);
+                }
+
                 if (!disk.FolderExists(path))
                 {
                     return new FileInfo(path).Length;

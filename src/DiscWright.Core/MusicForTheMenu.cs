@@ -20,8 +20,9 @@ namespace DiscWright.Core;
 /// that cannot play the tune it was given.
 /// </para>
 /// <para>
-/// <strong>Not OGG.</strong> Measured the same day: the control puts up a
-/// box of its own about the file and plays nothing.
+/// <strong>OGG since 2.6.0</strong>, which the control does not play: it
+/// puts up a box of its own about the file. It is written as a WAV on its way
+/// to the disc, <see cref="OggAsAWave"/>.
 /// </para>
 /// <para>
 /// The picker also offers Anything, so this narrows what is shown first
@@ -31,7 +32,7 @@ namespace DiscWright.Core;
 public static class MusicForTheMenu
 {
     /// <summary>The extensions offered, the commonest first.</summary>
-    public static IReadOnlyList<string> Kinds { get; } = [".mp3", ".flac", ".wav", ".wma", ".m4a"];
+    public static IReadOnlyList<string> Kinds { get; } = [".mp3", ".flac", ".wav", ".wma", ".m4a", OggAsAWave.Ending];
 
     /// <summary>The picker's filter: those kinds, and then anything at all.</summary>
     public static string ForThePicker { get; } =

@@ -586,10 +586,10 @@ public class PuttingTheMenuOnTheDisc
             .Split("music: \"", StringSplitOptions.None)[1]
             .Split('"', StringSplitOptions.None)[0];
 
-        Assert.Equal(@"AUTORUN/music.ogg", named);
+        Assert.Equal(@"AUTORUN/music.wav", named);
         Assert.Contains(
             @"C:\stage\" + named.Replace('/', (char)92),
-            wrote.Copies.Select(copy => copy.To));
+            wrote.Waves.Select(wave => wave.Destination));
     }
 
     private static string TheMenu(RecordingWriter wrote) =>

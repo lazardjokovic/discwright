@@ -65,6 +65,11 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
         // call that removes anything.
         writer.EmptyTheFolder(into);
 
+        if (SoundsOnDisk.WhatIsWrong(project) is Refusal silent)
+        {
+            return silent;
+        }
+
         // Planned the way building plans, because which games land on which
         // disc is part of what somebody is previewing. Asked once: planning
         // walks every file in the project, and a refusal is an answer rather

@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using DiscWright.Platform;
+using DiscWright.Staging;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;
 using Microsoft.Win32;
@@ -368,7 +369,8 @@ public partial class WhatElseGoesOnIt : Window
         TakeAFile(
             "What plays behind the menu",
             MusicForTheMenu.ForThePicker,
-            path => _screen.MusicAndExtras.Music = path);
+            path => _screen.MusicAndExtras.Music = path,
+            SoundsOnDisk.WhatIsWrongWith);
 
     private void ClearTheMusic(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.Music = null;
 
@@ -376,7 +378,8 @@ public partial class WhatElseGoesOnIt : Window
         TakeAFile(
             "The sound of moving to another button",
             SoundsForTheMenu.ForThePicker,
-            path => _screen.MusicAndExtras.MoveSound = path);
+            path => _screen.MusicAndExtras.MoveSound = path,
+            SoundsOnDisk.WhatIsWrongWith);
 
     private void ClearTheMoveSound(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.MoveSound = null;
 
@@ -384,7 +387,8 @@ public partial class WhatElseGoesOnIt : Window
         TakeAFile(
             "The sound of pressing a button",
             SoundsForTheMenu.ForThePicker,
-            path => _screen.MusicAndExtras.PressSound = path);
+            path => _screen.MusicAndExtras.PressSound = path,
+            SoundsOnDisk.WhatIsWrongWith);
 
     private void ClearThePressSound(object sender, RoutedEventArgs e) => _screen.MusicAndExtras.PressSound = null;
 
@@ -459,7 +463,7 @@ public partial class WhatElseGoesOnIt : Window
         }
     }
 
-    private void TakeAFile(string title, string kinds, Action<string> keep)
+    private void TakeAFile(string title, string kinds, Action<string> keep, Func<string, Refusal?>? wrong = null)
     {
         OpenFileDialog asking = new()
         {
@@ -468,9 +472,17 @@ public partial class WhatElseGoesOnIt : Window
             CheckFileExists = true
         };
 
-        if (asking.ShowDialog(this) == true)
+        if (asking.ShowDialog(this) != true)
         {
-            keep(asking.FileName);
+            return;
         }
+
+        if (wrong?.Invoke(asking.FileName) is Refusal refused)
+        {
+            ABoxThatSaysWhyNot.Show(this, refused);
+            return;
+        }
+
+        keep(asking.FileName);
     }
 }
