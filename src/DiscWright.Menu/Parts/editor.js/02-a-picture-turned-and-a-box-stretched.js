@@ -43,6 +43,22 @@ function whereTheTurningHandleIs(box, turned, stageWide, stageHigh) {
     return { x: Math.max(6, Math.min(stageWide - 6, x)), y: Math.max(6, Math.min(stageHigh - 6, y)) };
 }
 
+// Whether a point is in a box that is turned about its middle: the point
+// turned back, in the box as it was.
+function isInTurned(box, turned, x, y) {
+    var back = -(Number(turned) || 0) * Math.PI / 180, across, down;
+
+    if (!box) {
+        return false;
+    }
+
+    across = x - (box.left + box.width / 2);
+    down = y - (box.top + box.height / 2);
+
+    return Math.abs(across * Math.cos(back) - down * Math.sin(back)) <= box.width / 2
+        && Math.abs(across * Math.sin(back) + down * Math.cos(back)) <= box.height / 2;
+}
+
 // A box stretched by one of its eight handles, named by the compass: "nw",
 // "n", "ne", "e", "se", "s", "sw", "w". Never smaller than it may be and
 // never past the stage's edge. keepShape holds the box to the shape it had,

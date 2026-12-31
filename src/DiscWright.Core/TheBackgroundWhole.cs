@@ -133,7 +133,8 @@ public sealed record TheBackgroundWhole(int Width, int Height, double SoftPast)
         return new KeptPart(
             Number(framed, "across", 0.5),
             Number(framed, "down", 0.5),
-            Number(framed, "zoom", 1.0)).Tidied();
+            Number(framed, "zoom", 1.0),
+            TheTurn(framed, "turned")).Tidied();
     }
 
     /// <summary>A framing written where a writer is, as the page writes it.</summary>
@@ -145,6 +146,13 @@ public sealed record TheBackgroundWhole(int Width, int Height, double SoftPast)
         writing.WriteNumber("across", Math.Round(tidy.Across, 4));
         writing.WriteNumber("down", Math.Round(tidy.Down, 4));
         writing.WriteNumber("zoom", Math.Round(tidy.Zoom, 4));
+
+        // Only of one that is turned, so any other is written as it was.
+        if (tidy.Turned != 0)
+        {
+            writing.WriteNumber("turned", tidy.Turned);
+        }
+
         writing.WriteEndObject();
     }
 
@@ -158,7 +166,15 @@ public sealed record TheBackgroundWhole(int Width, int Height, double SoftPast)
 
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{{ \"across\": {tidy.Across:0.####}, \"down\": {tidy.Down:0.####}, \"zoom\": {tidy.Zoom:0.####} }}");
+            $"{{ \"across\": {tidy.Across:0.####}, \"down\": {tidy.Down:0.####}, \"zoom\": {tidy.Zoom:0.####}{(tidy.Turned == 0 ? string.Empty : ", \"turned\": " + tidy.Turned.ToString(CultureInfo.InvariantCulture))} }}");
+    }
+
+    /// <summary>The whole degrees a file says, or none for anything that is no whole number of them.</summary>
+    public static int TheTurn(JsonElement from, string name)
+    {
+        double said = Number(from, name, 0);
+
+        return double.IsFinite(said) && Math.Abs(said) <= 36000 ? (int)Math.Round(said) : 0;
     }
 
     private static double Number(JsonElement from, string name, double otherwise) =>

@@ -242,5 +242,6 @@ public sealed class WhatThePageSays
     private static bool IsTheSame(KeptPart one, KeptPart other) =>
         Math.Abs(one.Across - other.Across) < ASaysSo
             && Math.Abs(one.Down - other.Down) < ASaysSo
-            && Math.Abs(one.Zoom - other.Zoom) < ASaysSo;
+            && Math.Abs(one.Zoom - other.Zoom) < ASaysSo
+            && one.Turned == other.Turned;
 }

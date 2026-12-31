@@ -126,6 +126,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Start again puts letters too dark for the menu's own panel back to light | | | 07b | 10, 29 |
 | A panel that fades out to one side | | | 04, 05b, 09b, 11 | 05, 08d, 21, 28, 29 |
 | Shadows under the words and the buttons; the games' buttons in colours of their own | | 09, 11, 12 | 04, 07e, 07f, 11 | 05, 06c, 07, 24, 27d, 27f, 28, 29 |
+| The heading and the background turned | | 07 | 01b, 04, 05, 06b, 13 | 02, 05, 10, 14, 16, 18, 21, 28, 29, 30 |
 | The small buttons in colours of their own | | | 04, 07c, 11 | 05, 06c, 07, 24, 27d, 28 |
 | The install bar as a part of a design: its colours, thickness and ends | | | 08b | 17b |
 | The keyboard and the pointer over a button | 12 | 09 | | |

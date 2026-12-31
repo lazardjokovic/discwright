@@ -26,7 +26,8 @@ function theRowsOfADesign() {
         { name: "scanlines", since: 4, least: 0, most: 100, usual: 0, part: "" },
         { name: "exitOnMainOnly", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
         { name: "noInstallAll", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
-        { name: "wordShadow", since: 6, least: 0, most: 100, usual: 0, part: "panel", quiet: true, withIt: true }
+        { name: "wordShadow", since: 6, least: 0, most: 100, usual: 0, part: "panel", quiet: true, withIt: true },
+        { name: "headingTurned", since: 6, least: -36000, most: 36000, usual: 0, goesRound: true, part: "panel", quiet: true, withIt: true }
     ];
 }
 

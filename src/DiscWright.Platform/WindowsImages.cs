@@ -464,7 +464,26 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
                 // Filled, and cropped where somebody said: the part of the
                 // picture they framed, drawn over the whole of the menu. It
                 // is the menu's shape already, so nothing is pulled.
+                // Turned, it is the room the menu takes up in the picture,
+                // drawn about the middle of the menu and turned there.
                 Kept part = kept.In(original.Width, original.Height, width, height);
+                int turned = kept.Tidied().Turned;
+
+                if (turned != 0)
+                {
+                    (double wide, double high) = kept.TheRoomItTakes(width, height);
+                    float left = (float)(-wide / 2), top = (float)(-high / 2);
+
+                    drawing.TranslateTransform(width / 2f, height / 2f);
+                    drawing.RotateTransform(turned);
+                    drawing.DrawImage(
+                        original,
+                        [new PointF(left, top), new PointF(-left, top), new PointF(left, -top)],
+                        new RectangleF((float)part.X, (float)part.Y, (float)part.Width, (float)part.Height),
+                        GraphicsUnit.Pixel,
+                        atTheEdges);
+                    break;
+                }
 
                 drawing.DrawImage(
                     original,

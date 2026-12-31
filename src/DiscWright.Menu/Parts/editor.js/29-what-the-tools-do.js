@@ -19,6 +19,11 @@ function edTyped(id) {
 
         if (id === "headingSize") {
             design.headingSize = theHeadingSizeOf(aNumberTyped(value, edHeadingSize()));
+        } else if (id === "headingTurned") {
+            design.headingTurned = aNumberTyped(value, design.headingTurned || 0);
+        } else if (id === "background.turned") {
+            box = edBackgroundKept();
+            design.backgroundKept = aFraming(box.across, box.down, box.zoom, aNumberTyped(value, box.turned || 0));
         } else if (id.indexOf("background.") === 0) {
             // In hundreds, as the boxes show them.
             box = edBackgroundKept();
@@ -68,6 +73,13 @@ function edTurnPicture(at, by) {
         if (design.pictures[at]) {
             design.pictures[at].turned = (((Number(design.pictures[at].turned) || 0) + by) % 360 + 360) % 360;
         }
+    });
+}
+
+// And the heading.
+function edTurnTheHeading(by) {
+    edDo(function (design) {
+        design.headingTurned = (((design.headingTurned || 0) + by) % 360 + 360) % 360;
     });
 }
 

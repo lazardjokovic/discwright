@@ -18,38 +18,86 @@ var THE_MOST_ZOOM = 4;
 
 // How a background is framed, as a design keeps it, tidied: across and down
 // from 0 to 1, a half being the middle, and a zoom from 1, which just covers
-// the menu, to THE_MOST_ZOOM. Null for nothing said.
+// the menu, to THE_MOST_ZOOM. turned, only of one that is, in whole degrees
+// clockwise. Null for nothing said.
 function theBackgroundKeptOf(given) {
+    var kept, turned;
+
     if (!given || typeof given !== "object") {
         return null;
     }
 
-    return {
+    turned = ((Math.round(aFractionWithin(given.turned, -36000, 36000, 0)) % 360) + 360) % 360;
+
+    kept = {
         across: aFractionWithin(given.across, 0, 1, 0.5),
         down: aFractionWithin(given.down, 0, 1, 0.5),
         zoom: aFractionWithin(given.zoom, 1, THE_MOST_ZOOM, 1)
     };
+
+    if (turned) {
+        kept.turned = turned;
+    }
+
+    return kept;
+}
+
+// The room the menu takes up in a picture turned under it: a box as wide and
+// as tall as the menu's corners reach, the menu itself for one not turned.
+// KeptPart.TheRoomItTakes.
+function theRoomATurnTakes(turned) {
+    var across = Math.abs(Math.cos((turned || 0) * Math.PI / 180)), down = Math.abs(Math.sin((turned || 0) * Math.PI / 180));
+
+    return turned
+        ? { wide: STAGE_WIDE * across + STAGE_HIGH * down, high: STAGE_WIDE * down + STAGE_HIGH * across }
+        : { wide: STAGE_WIDE, high: STAGE_HIGH };
+}
+
+// A step over the menu, as a step over the picture turned under it.
+function aStepUnderTheTurn(turned, dx, dy) {
+    var back = -(turned || 0) * Math.PI / 180;
+
+    return turned
+        ? { x: dx * Math.cos(back) - dy * Math.sin(back), y: dx * Math.sin(back) + dy * Math.cos(back) }
+        : { x: dx, y: dy };
+}
+
+// A point of the menu, as a point of the room it takes in the picture.
+function aPointUnderTheTurn(turned, x, y) {
+    var room = theRoomATurnTakes(turned), step = aStepUnderTheTurn(turned, x - STAGE_WIDE / 2, y - STAGE_HIGH / 2);
+
+    return { x: room.wide / 2 + step.x, y: room.high / 2 + step.y };
 }
 
 // Where the whole of a background sits on the stage, framed: drawn at its
 // covering size times the zoom, and moved by what is left over times how
 // far across and down. The same arithmetic as KeptPart.In, which is what
 // crops it when a disc is built, so the page and the disc agree.
+//
+// Turned, it is in the room the menu takes up in it, and as much bigger as
+// it takes to fill that: see frameTheBackground, which turns the room.
 function whereTheBackgroundSits(whole, kept) {
     var tidy = theBackgroundKeptOf(kept) || { across: 0.5, down: 0.5, zoom: 1 };
-    var width = whole.width * tidy.zoom, height = whole.height * tidy.zoom;
-
-    return {
+    var room = theRoomATurnTakes(tidy.turned), grown = tidy.turned ? Math.max(room.wide / whole.width, room.high / whole.height) : 1;
+    var width = whole.width * grown * tidy.zoom, height = whole.height * grown * tidy.zoom;
+    var sits = {
         width: width,
         height: height,
-        left: -(width - STAGE_WIDE) * tidy.across,
-        top: -(height - STAGE_HIGH) * tidy.down
+        left: -(width - room.wide) * tidy.across,
+        top: -(height - room.high) * tidy.down
     };
+
+    if (tidy.turned) {
+        sits.turned = tidy.turned;
+        sits.room = room;
+    }
+
+    return sits;
 }
 
-// A framing from its three numbers, tidied.
-function aFraming(across, down, zoom) {
-    return theBackgroundKeptOf({ across: across, down: down, zoom: zoom });
+// A framing from its numbers, tidied.
+function aFraming(across, down, zoom, turned) {
+    return theBackgroundKeptOf({ across: across, down: down, zoom: zoom, turned: turned });
 }
 
 // The heading's own size, in pixels, from the smallest a heading may be to

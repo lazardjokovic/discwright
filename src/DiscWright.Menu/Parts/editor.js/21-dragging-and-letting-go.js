@@ -39,7 +39,7 @@ function edMoved() {
     held.moved = true;
 
     if (held.handle === "turn") {
-        edTurnThePictureInHand(held, at);
+        edTurnThePartInHand(held, at);
         return;
     }
 

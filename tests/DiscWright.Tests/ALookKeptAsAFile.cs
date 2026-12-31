@@ -33,6 +33,19 @@ public sealed class ALookKeptAsAFile
             new DesignPicture(@"C:\Users\me\Pictures\Bob's logo.png", 300, 400, 100, 40),
         ]);
 
+    [Theory]
+    [InlineData(0, 1)]
+    [InlineData(90, 6)]
+    public void A_background_turned_is_kept_in_a_look_an_older_DiscWright_refuses(int turned, int format)
+    {
+        AKeptLook kept = new(SomeLook, Background: @"C:\art\back.png", Kept: new KeptPart(0.25, 0.5, 2, turned));
+
+        string text = ALookFile.Write(kept).Text;
+
+        Assert.Equal(format, System.Text.Json.JsonDocument.Parse(text).RootElement.GetProperty("format").GetInt32());
+        Assert.Equal(new KeptPart(0.25, 0.5, 2, turned), Read(text).Kept);
+    }
+
     [Fact]
     public void A_look_kept_and_read_again_is_the_look_that_was_kept()
     {

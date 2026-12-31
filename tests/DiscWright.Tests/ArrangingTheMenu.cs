@@ -673,29 +673,29 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
-    public void The_page_has_a_handle_that_turns_a_picture_and_only_a_picture()
+    public void The_page_has_a_handle_that_turns_a_picture_or_the_heading()
     {
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string place = editor[editor.IndexOf("function edPlaceTheTurningHandle(box) {", StringComparison.Ordinal)..];
         place = place[..place.IndexOf("\n}\n", StringComparison.Ordinal)];
-        string turn = editor[editor.IndexOf("function edTurnThePictureInHand(held, at) {", StringComparison.Ordinal)..];
+        string turn = editor[editor.IndexOf("function edTurnThePartInHand(held, at) {", StringComparison.Ordinal)..];
         turn = turn[..turn.IndexOf("\n}\n", StringComparison.Ordinal)];
 
         // A handle like the rest, so a press on it is taken as theirs is.
         Assert.Contains("<div class=\\\"edHandle\\\" id=\\\"edHturn\\\"", editor, StringComparison.Ordinal);
         Assert.Contains("    edPlaceTheTurningHandle(box);\n}", editor, StringComparison.Ordinal);
 
-        // Hidden for everything that is not a picture.
-        Assert.Contains("if (arranging.part.indexOf(\"picture\") !== 0) {\n        h.style.display = \"none\";\n        return;\n    }", place, StringComparison.Ordinal);
-        Assert.Contains("to = whereTheTurningHandleIs(box, picture ? picture.turned : 0, STAGE_WIDE, STAGE_HIGH);", place, StringComparison.Ordinal);
+        // Hidden for everything that is not turned.
+        Assert.Contains("if (!it) {\n        h.style.display = \"none\";\n        return;\n    }", place, StringComparison.Ordinal);
+        Assert.Contains("to = whereTheTurningHandleIs(box, it.of[it.name], STAGE_WIDE, STAGE_HIGH);", place, StringComparison.Ordinal);
 
         // Dragged, it turns and stretches nothing; Alt turns freely.
-        Assert.Contains("    if (held.handle === \"turn\") {\n        edTurnThePictureInHand(held, at);\n        return;\n    }", editor, StringComparison.Ordinal);
+        Assert.Contains("    if (held.handle === \"turn\") {\n        edTurnThePartInHand(held, at);\n        return;\n    }", editor, StringComparison.Ordinal);
         Assert.Contains("howFarAPictureIsTurnedTo(held.box, at.x, at.y, window.event.altKey)", turn, StringComparison.Ordinal);
         Assert.Contains("if (turned === null) {\n        return;\n    }", turn, StringComparison.Ordinal);
 
         // A picture turned back to upright is written as one never turned.
-        Assert.Contains("if (turned === 0) {\n        delete picture.turned;\n    } else {\n        picture.turned = turned;\n    }", turn, StringComparison.Ordinal);
+        Assert.Contains("if (turned === 0) {\n        delete it.of[it.name];\n    } else {\n        it.of[it.name] = turned;\n    }", turn, StringComparison.Ordinal);
 
         // What was said while it turned is not left on the page.
         Assert.Contains("if (held.handle === \"turn\") {\n            arranging.note = \"\";\n        }", editor, StringComparison.Ordinal);
@@ -5352,7 +5352,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // so they are where it left them every time. Given places of their
         // own they stay behind, and are there to line up with.
         Assert.Contains("mine = part === \"several\" ? edTheChosen() : [part], carried = isAmong(mine, \"panel\");", others, StringComparison.Ordinal);
-        Assert.Contains("if (!carried || design.heading) { there(\"heading\", theBoxAround(edHeadings())); }", others, StringComparison.Ordinal);
+        Assert.Contains("if (!carried || design.heading) { there(\"heading\", edTheHeadingAsPut()); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.list) { there(\"list\", edTheList()); }", others, StringComparison.Ordinal);
         Assert.Contains("if (!carried || design.actions) { there(\"actions\", edActions()); }", others, StringComparison.Ordinal);
 

@@ -22,7 +22,7 @@ function edBackgroundKept() {
     var whole = DISC.backgroundWhole;
 
     return theBackgroundKeptOf(theDesign().backgroundKept)
-        || (whole ? aFraming(whole.across, whole.down, whole.zoom) : null)
+        || (whole ? aFraming(whole.across, whole.down, whole.zoom, whole.turned) : null)
         || aFraming(0.5, 0.5, 1);
 }
 
@@ -42,7 +42,7 @@ function edBackgroundNote() {
     kept = edBackgroundKept();
 
     return Math.abs(kept.zoom - 1) < 0.005 && Math.abs(kept.across - 0.5) < 0.005 && Math.abs(kept.down - 0.5) < 0.005
-        ? "as shown" : inHundreds(kept.zoom) + "%";
+        ? (kept.turned ? "turned" : "as shown") : inHundreds(kept.zoom) + "%";
 }
 
 // The framing in words, under the menu.
@@ -50,7 +50,7 @@ function edBackgroundSaid() {
     var kept = edBackgroundKept();
 
     return DISC.backgroundWhole
-        ? "zoomed " + inHundreds(kept.zoom) + "%, " + inHundreds(kept.across) + "% across, " + inHundreds(kept.down) + "% down"
+        ? "zoomed " + inHundreds(kept.zoom) + "%, " + inHundreds(kept.across) + "% across, " + inHundreds(kept.down) + "% down" + (kept.turned ? ", turned " + kept.turned : "")
         : "fitted some other way than filling the menu";
 }
 
@@ -60,14 +60,15 @@ function edBackgroundSaid() {
 // edge of the picture.
 function theBackgroundZoomedAt(whole, kept, by, x, y) {
     var now = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
-    var u = (x - now.left) / now.width, v = (y - now.top) / now.height;
+    var room = theRoomATurnTakes(tidy.turned), at = aPointUnderTheTurn(tidy.turned, x, y);
+    var u = (at.x - now.left) / now.width, v = (at.y - now.top) / now.height;
     var zoom = aFractionWithin(tidy.zoom * by, 1, THE_MOST_ZOOM, tidy.zoom);
-    var width = whole.width * zoom, height = whole.height * zoom;
+    var width = now.width / tidy.zoom * zoom, height = now.height / tidy.zoom * zoom;
 
     return aFraming(
-        width - STAGE_WIDE > 0.5 ? -(x - u * width) / (width - STAGE_WIDE) : 0.5,
-        height - STAGE_HIGH > 0.5 ? -(y - v * height) / (height - STAGE_HIGH) : 0.5,
-        zoom);
+        width - room.wide > 0.5 ? -(at.x - u * width) / (width - room.wide) : 0.5,
+        height - room.high > 0.5 ? -(at.y - v * height) / (height - room.high) : 0.5,
+        zoom, tidy.turned);
 }
 
 // The background moved by (dx, dy) on the menu, from how it was framed when
@@ -76,10 +77,21 @@ function theBackgroundZoomedAt(whole, kept, by, x, y) {
 function theBackgroundDragged(whole, kept, dx, dy) {
     var was = whereTheBackgroundSits(whole, kept), tidy = theBackgroundKeptOf(kept) || aFraming(0.5, 0.5, 1);
 
+    var room = theRoomATurnTakes(tidy.turned), step = aStepUnderTheTurn(tidy.turned, dx, dy);
+
     return aFraming(
-        was.width - STAGE_WIDE > 0.5 ? -(was.left + dx) / (was.width - STAGE_WIDE) : 0.5,
-        was.height - STAGE_HIGH > 0.5 ? -(was.top + dy) / (was.height - STAGE_HIGH) : 0.5,
-        tidy.zoom);
+        was.width - room.wide > 0.5 ? -(was.left + step.x) / (was.width - room.wide) : 0.5,
+        was.height - room.high > 0.5 ? -(was.top + step.y) / (was.height - room.high) : 0.5,
+        tidy.zoom, tidy.turned);
+}
+
+// The background turned a quarter one way or the other, from wherever it is.
+function edTurnTheBackground(by) {
+    edDo(function (design) {
+        var kept = edBackgroundKept();
+
+        design.backgroundKept = aFraming(kept.across, kept.down, kept.zoom, (kept.turned || 0) + by);
+    });
 }
 
 // Ctrl and the wheel: the background zoomed where the pointer is, and chosen.
@@ -142,7 +154,7 @@ function edWheel() {
 
 // The tools when the background is chosen.
 function edBackgroundTools() {
-    var whole = DISC.backgroundWhole, kept, html = "";
+    var whole = DISC.backgroundWhole, kept, soft, html = "";
 
     if (!whole) {
         return edTheBackgroundsRow() + edTheFitsRow() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu.</div>";
@@ -153,16 +165,21 @@ function edBackgroundTools() {
     html += edTheBackgroundsRow() + edTheFitsRow();
     html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
         + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001)
-        + edResetB("edDo(function (d) { d.backgroundKept = aFraming(edBackgroundKept().across, edBackgroundKept().down, 1); })", kept.zoom === 1, "100%") + "</div>";
+        + edResetB("edDo(function (d) { d.backgroundKept = aFraming(edBackgroundKept().across, edBackgroundKept().down, 1, edBackgroundKept().turned); })", kept.zoom === 1, "100%") + "</div>";
     html += "<div class=\"edRow\">" + edNumber("Across %", "background.across", inHundreds(kept.across))
         + edNumber("Down %", "background.down", inHundreds(kept.down)) + "</div>";
-    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom); })",
+    html += "<div class=\"edRow\">" + edNumber("Turned", "background.turned", kept.turned || 0)
+        + edB("Left", "edTurnTheBackground(-90)") + edB("Right", "edTurnTheBackground(90)") + "</div>";
+    html += "<div class=\"edRow\">" + edB("Centre", "edDo(function (d) { d.backgroundKept = aFraming(0.5, 0.5, edBackgroundKept().zoom, edBackgroundKept().turned); })",
         false, kept.across === 0.5 && kept.down === 0.5) + "</div>";
     html += "<div class=\"edNote\">Ctrl and the wheel zoom it where the pointer is, and dragging where no other part is moves it. 100% just covers the menu."
         + " The same as the background's zoom in Artwork, music and extras: changed here, changed there.</div>";
-    html += "<div class=\"edNote\">" + (kept.zoom > whole.softPast + 0.0001
-        ? "Past " + inHundreds(whole.softPast) + "% the menu is bigger than the picture has pixels for, so it softens."
-        : "Sharp up to " + inHundreds(Math.min(whole.softPast, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
+
+    // Turned it is drawn bigger to reach the corners, so it softens sooner.
+    soft = Math.max(1, whole.softPast * whole.width * kept.zoom / whereTheBackgroundSits(whole, kept).width);
+    html += "<div class=\"edNote\">" + (kept.zoom > soft + 0.0001
+        ? "Past " + inHundreds(soft) + "% the menu is bigger than the picture has pixels for, so it softens."
+        : "Sharp up to " + inHundreds(Math.min(soft, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
 
     html += edTheLinesTools();
 
@@ -251,9 +268,7 @@ function edSizeTheHeading(notches) {
 
 // Whether a point of the menu is on the heading's words.
 function edIsOverTheHeading(at) {
-    var box = edBoxOfPart("heading");
-
-    return !!box && at.x >= box.left && at.x <= box.left + box.width && at.y >= box.top && at.y <= box.top + box.height;
+    return isInTurned(edBoxOfPart("heading"), theDesign().headingTurned, at.x, at.y);
 }
 
 // The zoom a notch in or out from the tools, about the middle of the menu.

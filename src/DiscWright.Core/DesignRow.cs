@@ -119,6 +119,7 @@ public static class DesignRows
         new("exitOnMainOnly", 6, DesignRowKind.Yes, of => of.ExitOnMainOnly, (of, said) => of with { ExitOnMainOnly = (bool)said! }),
         new("noInstallAll", 6, DesignRowKind.Yes, of => of.NoInstallAll, (of, said) => of with { NoInstallAll = (bool)said! }),
         new("wordShadow", 6, DesignRowKind.Number, of => of.WordShadow, (of, said) => of with { WordShadow = (int)said! }, 0, 100),
+        new("headingTurned", 6, DesignRowKind.Number, of => of.HeadingTurned, (of, said) => of with { HeadingTurned = (int)said! }, -36000, 36000) { GoesRound = true },
     ];
 
     /// <summary>The buttons'.</summary>

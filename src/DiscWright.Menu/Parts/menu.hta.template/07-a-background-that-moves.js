@@ -24,8 +24,69 @@ function frameTheBackground(at) {
         return;
     }
 
+    // Turned, a picture cannot be what the stage itself wears: it is on a
+    // sheet under everything on the stage, which is what is turned.
+    turnTheBackground(stage, at);
+
+    if (at.turned) {
+        return;
+    }
+
     stage.style.backgroundSize = Math.round(at.width) + "px " + Math.round(at.height) + "px";
     stage.style.backgroundPosition = Math.round(at.left) + "px " + Math.round(at.top) + "px";
+}
+
+// The sheet a turned background is on, made the first time one is turned and
+// hidden for one that is not. What the stage wears stays there, drawn at no
+// size, so everything that asks the stage for its picture still finds it.
+function turnTheBackground(stage, at) {
+    var sheet = document.getElementById("turnedUnder"), own;
+
+    if (!at.turned) {
+        if (sheet) { sheet.style.display = "none"; }
+        return;
+    }
+
+    if (!sheet) {
+        sheet = document.createElement("div");
+        sheet.id = "turnedUnder";
+        sheet.style.position = "absolute";
+        sheet.style.left = "0px";
+        sheet.style.top = "0px";
+        sheet.style.width = "760px";
+        sheet.style.height = "480px";
+        sheet.style.overflow = "hidden";
+        sheet.appendChild(document.createElement("div"));
+        sheet.firstChild.style.position = "absolute";
+        sheet.firstChild.style.backgroundRepeat = "no-repeat";
+        stage.insertBefore(sheet, stage.firstChild);
+    }
+
+    own = sheet.firstChild.style;
+    own.left = (760 - at.room.wide) / 2 + "px";
+    own.top = (480 - at.room.high) / 2 + "px";
+    own.width = at.room.wide + "px";
+    own.height = at.room.high + "px";
+    own.backgroundSize = at.width + "px " + at.height + "px";
+    own.backgroundPosition = at.left + "px " + at.top + "px";
+    own.msTransform = own.transform = "rotate(" + at.turned + "deg)";
+    sheet.style.display = "block";
+    stage.style.backgroundSize = "0px 0px";
+    theSheetWearsWhatTheStageDoes();
+}
+
+function theSheetWearsWhatTheStageDoes() {
+    var sheet = document.getElementById("turnedUnder"), stage = document.getElementById("stage"), wears;
+
+    if (!sheet || sheet.style.display === "none") {
+        return;
+    }
+
+    wears = stage.currentStyle.backgroundImage;
+
+    if (sheet.firstChild.style.backgroundImage !== wears) {
+        sheet.firstChild.style.backgroundImage = wears;
+    }
 }
 
 function startTheBackground() {
@@ -71,6 +132,7 @@ function showTheBackdropPicture(at) {
     // to -32000: the time goes on, so it comes back where it would have been.
     if (window.screenLeft > -30000) {
         document.getElementById("stage").style.backgroundImage = "url(\"" + DISC.backdropPictures[at] + "\")";
+        theSheetWearsWhatTheStageDoes();
     }
 
     window.setTimeout(function () {

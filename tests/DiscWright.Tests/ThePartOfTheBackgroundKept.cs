@@ -310,7 +310,7 @@ public class ThePartOfTheBackgroundKept
             .Load(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml")).Root!;
 
         System.Xml.Linq.XElement tiles = Assert.Single(
-            dialog.Descendants(xaml + "ImageBrush"), each => each.Attribute("Viewport") is not null);
+            dialog.Descendants(xaml + "ImageBrush"), each => (string?)each.Attribute("ViewportUnits") == "Absolute");
 
         Assert.Equal("Tile", (string?)tiles.Attribute("TileMode"));
         Assert.Equal("{Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}}", (string?)tiles.Attribute("Viewport"));
@@ -376,6 +376,45 @@ public class ThePartOfTheBackgroundKept
 
         // The left quarter of the width, the bottom half of the height.
         Assert.Equal(new Kept(0, 0.5, 0.25, 0.5), screen.Artwork.WhatTheMenuKeeps);
+    }
+
+    [Fact]
+    public void Turned_on_the_page_it_is_turned_in_the_frame_and_the_zoom_here_leaves_it_turned()
+    {
+        MakeADisc screen = TheScreen(1520, 480);
+        screen.Adding.Add(AGame("Hollow Knight"));
+        screen.Artwork.Background = @"C:\art\back.png";
+        screen.Artwork.TakeTheFramingFrom("{ \"backgroundKept\": { \"across\": 0.5, \"down\": 0.5, \"zoom\": 1, \"turned\": 90 } }");
+
+        Assert.Equal(90, screen.Artwork.HowFarTheBackgroundIsTurned);
+        Assert.True(screen.Artwork.TheBackgroundIsFramed);
+
+        // On its side the menu is 480 wide and 760 tall in the picture.
+        Kept lies = screen.Artwork.WhereThatLiesInTheFrame;
+        Assert.Equal(480 / 760.0, lies.Width, 6);
+        Assert.Equal(760 / 480.0, lies.Height, 6);
+        Assert.Equal((1 - lies.Width) / 2, lies.X, 6);
+        Assert.Equal((1 - lies.Height) / 2, lies.Y, 6);
+
+        screen.Artwork.BackgroundZoom = 2;
+        screen.Artwork.DragTheBackground(0.1, 0);
+        Assert.Equal(90, screen.AsAProject().Artwork!.Kept!.Turned);
+        Assert.Contains("\"Turned\": 90", Saved(screen), StringComparison.Ordinal);
+        Assert.Equal(90, Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(Saved(screen))).Value.Artwork.BackgroundKept!.Turned);
+
+        screen.Artwork.KeepTheMiddleOfTheBackground();
+        Assert.Equal(0, screen.Artwork.HowFarTheBackgroundIsTurned);
+    }
+
+    [Fact]
+    public void The_small_frame_turns_its_picture_about_its_own_middle()
+    {
+        System.Xml.Linq.XNamespace xaml = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+        System.Xml.Linq.XElement turn = Assert.Single(System.Xml.Linq.XDocument
+            .Load(Repository.File("src", "DiscWright.App", "WhatElseGoesOnIt.xaml")).Root!.Descendants(xaml + "ImageBrush.Transform")).Elements().Single();
+
+        Assert.Equal("{Binding Artwork.HowFarTheBackgroundIsTurned}", (string?)turn.Attribute("Angle"));
+        Assert.Equal(("95", "60"), ((string?)turn.Attribute("CenterX"), (string?)turn.Attribute("CenterY")));
     }
 
     [Fact]

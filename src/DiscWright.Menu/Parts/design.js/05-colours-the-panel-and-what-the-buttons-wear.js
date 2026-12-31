@@ -108,6 +108,13 @@ function theRulesTheButtonsWear(design, ink) {
         rules += "h1 { font-size: " + design.headingSize + "px; line-height: " + theHeadingLineOf(design.headingSize) + "px; }\n";
     }
 
+    // Turned about its middle, where it stands: the room it has in the
+    // panel stays what it was. Not the screen that asks where to install,
+    // which nobody arranges.
+    if (design && design.headingTurned > 0) {
+        rules += "#discName, #gameName { -ms-transform: rotate(" + design.headingTurned + "deg); transform: rotate(" + design.headingTurned + "deg); }\n";
+    }
+
     if (!buttons) {
         return rules;
     }

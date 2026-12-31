@@ -213,7 +213,16 @@
                                     <ImageBrush ImageSource="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
                                                 Viewbox="{Binding Artwork.WhatTheMenuKeeps, Converter={StaticResource AsARect}}"
                                                 ViewboxUnits="RelativeToBoundingBox"
-                                                Stretch="Fill" />
+                                                Viewport="{Binding Artwork.WhereThatLiesInTheFrame, Converter={StaticResource AsARect}}"
+                                                ViewportUnits="RelativeToBoundingBox"
+                                                Stretch="Fill">
+                                        <!-- Turned on the page that arranges,
+                                             about the middle of the 190 by
+                                             120 this frame is. -->
+                                        <ImageBrush.Transform>
+                                            <RotateTransform Angle="{Binding Artwork.HowFarTheBackgroundIsTurned}" CenterX="95" CenterY="60" />
+                                        </ImageBrush.Transform>
+                                    </ImageBrush>
                                 </Border.Background>
                             </Border>
 

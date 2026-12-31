@@ -93,7 +93,9 @@ public static class ALookFile
     /// such a look without them and without a word.
     /// </summary>
     private static int TheFormatItNeeds(AKeptLook kept) =>
-        (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is not null)
+        kept.Background is not null && kept.Fit == BackgroundFit.Fill && kept.Kept?.Tidied().Turned > 0
+            ? 6
+        : (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is not null)
             || (kept.Look?.Names ?? MenuNames.AsListed) != MenuNames.AsListed
                 ? Math.Max(3, kept.Design?.TheFormatItNeeds ?? 1)
                 : kept.Design?.TheFormatItNeeds ?? 1;

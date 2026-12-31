@@ -28,7 +28,12 @@ namespace DiscWright.Core;
 /// How far in: 1 is the least that covers the frame, and
 /// <see cref="MostZoom"/> the most.
 /// </param>
-public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoom = 1.0)
+/// <param name="Turned">
+/// How far the picture is turned under the frame, in whole degrees
+/// clockwise, 0 to 359. Turned, it is drawn as much bigger as it takes to
+/// reach the frame's corners, so the menu's dark never shows in one.
+/// </param>
+public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoom = 1.0, int Turned = 0)
 {
     /// <summary>
     /// The most it zooms. Past four times, a 760 wide frame is showing fewer
@@ -41,7 +46,7 @@ public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoo
 
     /// <summary>Whether this is the middle at no zoom, as near as a drag can tell.</summary>
     public bool IsTheMiddle =>
-        Math.Abs(Across - 0.5) < Hair && Math.Abs(Down - 0.5) < Hair && Math.Abs(Zoom - 1.0) < Hair;
+        Math.Abs(Across - 0.5) < Hair && Math.Abs(Down - 0.5) < Hair && Math.Abs(Zoom - 1.0) < Hair && RoundAndRound(Turned) == 0;
 
     /// <summary>
     /// This, with every number inside what it can mean. A file somebody
@@ -49,14 +54,35 @@ public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoo
     /// drawn with is a blank menu.
     /// </summary>
     public KeptPart Tidied() =>
-        new(Within(Across, 0, 1, 0.5), Within(Down, 0, 1, 0.5), Within(Zoom, 1, MostZoom, 1));
+        new(Within(Across, 0, 1, 0.5), Within(Down, 0, 1, 0.5), Within(Zoom, 1, MostZoom, 1), RoundAndRound(Turned));
+
+    /// <summary>
+    /// The room a frame takes up in a picture turned under it: a box round
+    /// the frame, as wide and as tall as its corners reach. The frame itself
+    /// for a picture that is not turned. The page's theRoomATurnTakes.
+    /// </summary>
+    public (double Width, double Height) TheRoomItTakes(int frameWidth, int frameHeight)
+    {
+        int turned = RoundAndRound(Turned);
+
+        if (turned == 0)
+        {
+            return (frameWidth, frameHeight);
+        }
+
+        double across = Math.Abs(Math.Cos(turned * Math.PI / 180)), down = Math.Abs(Math.Sin(turned * Math.PI / 180));
+
+        return ((frameWidth * across) + (frameHeight * down), (frameWidth * down) + (frameHeight * across));
+    }
 
     /// <summary>
     /// The rectangle of the picture that is kept, in the picture's own
     /// pixels, for a frame of this shape.
     /// </summary>
     /// <remarks>
-    /// Always the frame's shape, so nothing is ever pulled out of
+    /// Of a picture that is turned, the rectangle is the room the frame takes
+    /// up in it, to be turned about its middle when it is drawn: see
+    /// <see cref="TheRoomItTakes"/>. Otherwise it is the frame's own shape, so nothing is ever pulled out of
     /// proportion, and always inside the picture, so the menu's dark never
     /// shows down one side.
     /// </remarks>
@@ -69,9 +95,11 @@ public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoo
 
         KeptPart tidy = Tidied();
 
-        double scale = Math.Max((double)frameWidth / pictureWidth, (double)frameHeight / pictureHeight) * tidy.Zoom;
-        double width = Math.Min(pictureWidth, frameWidth / scale);
-        double height = Math.Min(pictureHeight, frameHeight / scale);
+        (double wide, double high) = tidy.TheRoomItTakes(frameWidth, frameHeight);
+
+        double scale = Math.Max(wide / pictureWidth, high / pictureHeight) * tidy.Zoom;
+        double width = Math.Min(pictureWidth, wide / scale);
+        double height = Math.Min(pictureHeight, high / scale);
 
         return new Kept(
             (pictureWidth - width) * tidy.Across,
@@ -96,6 +124,17 @@ public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoo
         Kept now = In(pictureWidth, pictureHeight, frameWidth, frameHeight);
         KeptPart tidy = Tidied();
 
+        if (tidy.Turned != 0)
+        {
+            // The hand moves over the frame, and the picture under it is
+            // turned: the same way in the picture's own directions.
+            (double wide, double high) = tidy.TheRoomItTakes(frameWidth, frameHeight);
+            double back = -tidy.Turned * Math.PI / 180, x = across * frameWidth, y = down * frameHeight;
+
+            across = ((x * Math.Cos(back)) - (y * Math.Sin(back))) / wide;
+            down = ((x * Math.Sin(back)) + (y * Math.Cos(back))) / high;
+        }
+
         double slackAcross = pictureWidth - now.Width;
         double slackDown = pictureHeight - now.Height;
 
@@ -111,6 +150,8 @@ public sealed record KeptPart(double Across = 0.5, double Down = 0.5, double Zoo
     }
 
     private const double Hair = 0.0005;
+
+    private static int RoundAndRound(int degrees) => ((degrees % 360) + 360) % 360;
 
     private static double Within(double value, double least, double most, double otherwise) =>
         double.IsFinite(value) ? Math.Clamp(value, least, most) : otherwise;
