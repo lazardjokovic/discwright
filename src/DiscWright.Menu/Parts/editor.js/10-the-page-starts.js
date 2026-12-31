@@ -50,6 +50,11 @@ var arranging = {
     messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
     tried: null,       // the menu Try it opened last, to be shut before the next and with this page: see edTryIt
+    panels: noPanelsOut(), // the groups pulled out of the columns, and which are stuck to which: see whereThePanelsAre
+    panelsHold: {},    // what each of them holds, from when the columns are written to when they are
+    panelsHigh: null,  // how tall each is with all of it in sight
+    panelsDrawn: {},   // and where each was last drawn
+    pulling: null,     // the one being dragged: see edHoldAPanel
     fits: 1,           // the size of those that fits the screen best: see edLookWhichSizesFit
     sizes: [1]         // the sizes the screen has room for, read once when arranging starts
 };
@@ -232,7 +237,8 @@ function startArranging() {
         + " border: 1px solid #8C95A1; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; line-height: 18px; text-transform: none; letter-spacing: 0; }"
         + "#edKeys h2 { margin: 0 0 6px 0; font-size: 16px; color: #FFFFFF; } #edKeys .edB { float: right; margin: 0; }"
         + "#edKeys h3 { margin: 6px 0 3px 0; font-size: 12px; color: #C8A951; } #edKeys .edKeysOf { display: inline-block; width: 285px; vertical-align: top; }"
-        + "#edKeys b { display: inline-block; width: 112px; color: #FFFFFF; font-weight: normal; }";
+        + "#edKeys b { display: inline-block; width: 112px; color: #FFFFFF; font-weight: normal; }"
+        + ED_PANELS_STYLES;
 
     // Behind the menu, in the colour the page had: see edTellTheDeskFromTheMenu.
     tools = document.createElement("div");
@@ -291,6 +297,7 @@ function startArranging() {
     tools.id = "edTools";
     document.body.appendChild(tools);
     edMakeTheHeads();
+    edMakeTheGroupsToPull();
 
     tools = document.createElement("div");
     tools.id = "edZoom";
@@ -334,6 +341,7 @@ function startArranging() {
     edLookWhichSizesFit();
     kept = theDeskKeptIn(kept, arranging.sizes);
     arranging.messageShown = kept.message;
+    arranging.panels = kept.panels;
     arranging.columnsAt = kept.columnsAt;
     arranging.columnsFolded = kept.folded;
     arranging.menuMoved = kept.menuMoved;

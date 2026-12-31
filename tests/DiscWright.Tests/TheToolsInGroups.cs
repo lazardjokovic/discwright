@@ -119,8 +119,8 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
-        Assert.Contains("el(\"edParts\").innerHTML = says + inGroups(edThePartsTools());\n        el(\"edTools\").innerHTML = inGroups(edTheChosensTools());", tools, StringComparison.Ordinal);
-        Assert.Contains("+ inGroups(arranging.tab === \"parts\" ? edThePartsTools() : edTheChosensTools());", tools, StringComparison.Ordinal);
+        Assert.Contains("el(\"edParts\").innerHTML = says + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();\n        el(\"edTools\").innerHTML = inGroups(edTheRestOf(edTheChosensTools()));", tools, StringComparison.Ordinal);
+        Assert.Contains("+ inGroups(edTheRestOf(arranging.tab === \"parts\" ? edThePartsTools() : edTheChosensTools()))", tools, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -129,7 +129,9 @@ public sealed partial class TheToolsInGroups : IDisposable
         // inGroups splits at the heading, so a heading written in the middle
         // of something else would cut that thing in two. Every one is the
         // start of what is added, and its words close in the same line.
-        string code = Editor.Replace(Between(Editor, "function inGroups(", "\n}\n"), "", StringComparison.Ordinal);
+        // The two that split at headings already written write none themselves.
+        string code = Editor.Replace(Between(Editor, "function inGroups(", "\n}\n"), "", StringComparison.Ordinal)
+            .Replace(Between(Editor, "function withoutThoseOut(", "\n}\n"), "", StringComparison.Ordinal);
         int headings = Count(code, "<h3>");
         MatchCollection begun = BegunByAHeading().Matches(code);
 

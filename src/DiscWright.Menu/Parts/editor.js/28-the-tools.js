@@ -44,14 +44,22 @@ function edDrawTools() {
     edDrawTheZoom();
 
     if (arranging.desk && arranging.desk.columns === 2) {
-        el("edParts").innerHTML = says + inGroups(edThePartsTools());
-        el("edTools").innerHTML = inGroups(edTheChosensTools());
+        el("edParts").innerHTML = says + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();
+        el("edTools").innerHTML = inGroups(edTheRestOf(edTheChosensTools()));
+        edDrawThePanels();
         return;
     }
 
     el("edTools").innerHTML = "<div class=\"edTabs\">" + edB("Parts", "edShowTheTab('parts')", arranging.tab === "parts")
         + edB("This part", "edShowTheTab('part')", arranging.tab !== "parts") + "</div>" + says
-        + inGroups(arranging.tab === "parts" ? edThePartsTools() : edTheChosensTools());
+        + inGroups(edTheRestOf(arranging.tab === "parts" ? edThePartsTools() : edTheChosensTools())) + edThePanelsWayBack();
+
+    // Those out of the other one are in sight as well.
+    if (edAnyPanelIsOut()) {
+        edTheRestOf(arranging.tab === "parts" ? edTheChosensTools() : edThePartsTools());
+    }
+
+    edDrawThePanels();
 }
 
 // With one column, which of the two it shows.
