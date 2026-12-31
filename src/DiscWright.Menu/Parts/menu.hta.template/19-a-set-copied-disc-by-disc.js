@@ -224,6 +224,10 @@ function checkForTheNextDisc() {
         return;
     }
 
+    // Asked before where the disc is, never after: an answer that came between
+    // the two was counted as given and not looked at, and the tray was opened
+    // for a disc that was in another drive.
+    var theyHaveAnswered = theOtherPlacesHaveHadTheirTime();
     var saidOfAnother = restoring.anotherSets;
     var inTheDrive = turnToTheDisc(whichDiscCameIn(found), scan ? scan.need : [restoring.wanting]);
     var wanted = restoring.whole && inTheDrive === restoring.wanting;
@@ -265,7 +269,7 @@ function checkForTheNextDisc() {
     // Looked at, and not the one: out it comes, the once, so "put disc 3
     // in" arrives with the tray open. Not before the other places have been
     // looked in, where the wanted one may be.
-    if (restoring.openTheTray && theOtherPlacesHaveHadTheirTime()) {
+    if (restoring.openTheTray && theyHaveAnswered) {
         restoring.openTheTray = false;
         ejectTheDisc(theDisc());
     }
