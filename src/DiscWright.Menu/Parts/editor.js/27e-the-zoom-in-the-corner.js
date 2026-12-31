@@ -14,7 +14,7 @@ function edTheZoom() {
         + edB("&#8211;", "edZoomBy(-1)", false, at <= 0) + "<b>" + aSizeInWords(arranging.size) + "</b>"
         + edB("+", "edZoomBy(1)", false, at >= sizes.length - 1)
         + edB("Fit", "edFitTheMenu()", false, arranging.size === arranging.fits && !arranging.menuMoved)
-        + edB("<span title=\"The columns open and at their edges, and the menu in the middle at the size that fits. Your design is not touched.\">All back</span>",
+        + edB("<span title=\"Every panel back in its column, the columns open and at their edges, and the menu in the middle at the size that fits. Your design is not touched.\">All back</span>",
             "edPutItAllBack()", false, !edIsAnythingMoved() && arranging.size === arranging.fits) + "</div>";
 }
 

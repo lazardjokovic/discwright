@@ -558,7 +558,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(9, reading.Length);
+        Assert.Equal(10, reading.Length);
 
         foreach (int at in reading)
         {
@@ -575,6 +575,8 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 || line.Contains("at = el(\"edWhichFont\").getElementsByTagName(\"a\")[0].getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.head.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.box.getBoundingClientRect();", StringComparison.Ordinal)
+                // Where a group of the tools is as it is pulled out of its column.
+                || line.Contains("box = on.parentNode.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("at = edTheButtonOfTheGames().getBoundingClientRect();", StringComparison.Ordinal),
                 $"line {at + 1} reads a box off the screen: {line.Trim()}");
         }
@@ -763,7 +765,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped));", keep, StringComparison.Ordinal);
+        Assert.Contains("words = theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped) + thePanelsInWords(arranging.panels);\n        file = files.CreateTextFile(where, true);\n        file.Write(words);\n", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was

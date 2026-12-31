@@ -14,6 +14,7 @@ function edTheColumn(which) {
 function edPlaceTheColumns() {
     edPlaceAColumn("parts", arranging.desk.columns === 2 && !arranging.preview);
     edPlaceAColumn("tools", !arranging.preview);
+    edPlaceThePanels();
 }
 
 function edPlaceAColumn(which, there) {

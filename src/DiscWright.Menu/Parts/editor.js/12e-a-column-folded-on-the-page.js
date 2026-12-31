@@ -31,10 +31,10 @@ function edTheColumnsAreOtherwise() {
 function edIsAnythingMoved() {
     var at = arranging.columnsAt, folded = arranging.columnsFolded;
 
-    return !!(at.parts || at.tools || folded.parts || folded.tools || arranging.menuMoved);
+    return !!(at.parts || at.tools || folded.parts || folded.tools || arranging.menuMoved || edAnyPanelIsOut());
 }
 
-// The columns open and at their edges, and the menu in the middle at the size
+// The panels back in the columns, those open and at their edges, and the menu in the middle at the size
 // that fits. Not the design, which Start again is for, nor the size of the
 // window. xniwo, discwright#98, 30 December 2026: each had its own way back,
 // and nothing put back the lot. A double click on a title still finds where
@@ -43,5 +43,6 @@ function edPutItAllBack() {
     arranging.columnsWere = { parts: arranging.columnsAt.parts || arranging.columnsWere.parts, tools: arranging.columnsAt.tools || arranging.columnsWere.tools };
     arranging.columnsAt = { parts: null, tools: null };
     arranging.columnsFolded = { parts: false, tools: false };
+    arranging.panels = noPanelsOut();
     edFitTheMenu();
 }

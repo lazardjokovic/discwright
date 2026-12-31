@@ -113,11 +113,11 @@ function edResize(size) {
 // grid only as a whole number of pixels the tools could have set. Anything
 // else, or nothing, is nothing kept. After them, the words "squares" and
 // "faint" when the grid was drawn that way, and "message" when the disc's
-// message is kept showing, and where a column was moved to and whether it is folded, and "help" while the explanations are shown; a file without them, as every one written before
+// message is kept showing, and where a column was moved to and whether it is folded, and "help" while the explanations are shown, and the panels pulled out; a file without them, as every one written before
 // they were, is points as they always were and the message while chosen.
 function theDeskKeptIn(text, sizes) {
     var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
-    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null }, menuMoved: null, windowMade: null, folded: { parts: false, tools: false }, helped: false };
+    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null }, menuMoved: null, windowMade: null, folded: { parts: false, tools: false }, helped: false, panels: noPanelsOut() };
 
     for (at = 2; at < said.length; at++) {
         if (said[at] === "squares") {
@@ -134,6 +134,7 @@ function theDeskKeptIn(text, sizes) {
             kept.menuMoved = theMenuMovedIn(said[at]) || kept.menuMoved;
             kept.windowMade = theWindowMadeIn(said[at]) || kept.windowMade;
             kept.folded = whatIsFoldedIn(said[at]) || kept.folded;
+            aPanelReadIn(said[at], kept.panels);
         }
     }
 
@@ -188,7 +189,7 @@ function edReadTheDeskKept() {
 // screen is looked at. Not being able to write it costs only
 // the next page opening as it comes.
 function edKeepTheDesk() {
-    var where = edWhereTheDeskIsKept(), files, folder, file;
+    var where = edWhereTheDeskIsKept(), files, folder, file, words;
 
     try {
         files = new ActiveXObject("Scripting.FileSystemObject");
@@ -202,8 +203,11 @@ function edKeepTheDesk() {
             files.CreateFolder(folder);
         }
 
+        // All of it first and then in one go: opening the file empties it, so
+        // whatever went wrong after that would lose what was kept before.
+        words = theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped) + thePanelsInWords(arranging.panels);
         file = files.CreateTextFile(where, true);
-        file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped));
+        file.Write(words);
         file.Close();
     } catch (cannotWrite) {
     }
