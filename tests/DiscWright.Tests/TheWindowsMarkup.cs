@@ -642,6 +642,7 @@ public class TheWindowsMarkup
     [InlineData("PickOne.xaml")]
     [InlineData("UndoAndRedo.xaml")]
     [InlineData("CheckTheFiles.xaml")]
+    [InlineData("BurnWithLink.xaml")]
     [InlineData("WhatElseGoesOnIt.xaml")]
     [InlineData("WhatElseIsInThere.xaml")]
     [InlineData("WorthAsking.xaml")]
@@ -1818,6 +1819,7 @@ public class TheWindowsMarkup
     [Theory]
     [InlineData("EraseADisc", "{Binding Erasing.CanErase}")]
     [InlineData("BurnIt", "{Binding Burning.CanBurn}")]
+    [InlineData("BurnWithAnother", "{Binding Burning.CanBurn}")]
     [InlineData("PreviewTheMenu", "{Binding Preview.CanPreview}")]
     public void A_button_that_touches_a_disc_is_dead_when_it_cannot_be_pressed(string id, string bound)
     {

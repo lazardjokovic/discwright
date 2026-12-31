@@ -1,0 +1,18 @@
+<!--
+    Under Burn to a disc: the same image to a program of somebody's own.
+
+    A control of its own, so that the foot of the window does not grow. It
+    greys with the button above it and by the same rule.
+-->
+<UserControl x:Class="DiscWright.App.BurnWithLink"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button Content="Burn with..."
+            Style="{StaticResource AsALink}"
+            HorizontalAlignment="Center"
+            IsEnabled="{Binding Burning.CanBurn}"
+            Click="BurnWithAnother"
+            ToolTip="Hands the disc image to a burning program of your own. Windows asks which one. DiscWright does not read back a disc another program wrote."
+            ToolTipService.ShowOnDisabled="True"
+            AutomationProperties.AutomationId="BurnWithAnother" />
+</UserControl>

@@ -271,7 +271,19 @@
                 </StackPanel>
             </StackPanel>
 
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+            <!-- Two rows, so the link stands right under its button and the
+                 buttons stay in one line. -->
+            <Grid Grid.Column="1" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
                 <!-- Nothing to do with the disc being made. Somebody
                      with a drawer of used rewritables wants them blank
                      again, and the only way to erase one used to be to be
@@ -283,12 +295,15 @@
                         Click="EraseADisc"
                         AutomationProperties.AutomationId="EraseADisc" />
 
-                <Button Content="Burn to a disc"
+                <Button Grid.Column="1"
+                        Content="Burn to a disc"
                         Style="{StaticResource Ordinary}"
                         Margin="0,0,10,0"
                         IsEnabled="{Binding Burning.CanBurn}"
                         Click="BurnIt"
                         AutomationProperties.AutomationId="BurnIt" />
+
+                <app:BurnWithLink Grid.Row="1" Grid.Column="1" Margin="0,6,10,0" />
 
                 <!-- Stop, beside Build it while a build is running,
                      since that is where the eye already is. Build it
@@ -299,7 +314,8 @@
                      the thing to do next, and stopping is the thing to
                      be able to do. It asks before it stops, because
                      what was built is deleted. -->
-                <Button Content="Stop"
+                <Button Grid.Column="2"
+                        Content="Stop"
                         Style="{StaticResource Ordinary}"
                         Margin="0,0,10,0"
                         Visibility="{Binding Building.CanStopTheBuild, Converter={StaticResource WhenSo}}"
@@ -307,12 +323,13 @@
                         Click="StopTheBuild"
                         AutomationProperties.AutomationId="StopTheBuild" />
 
-                <Button Content="Build it"
+                <Button Grid.Column="3"
+                        Content="Build it"
                         Style="{StaticResource TheButton}"
                         IsEnabled="{Binding CanMakeIt}"
                         Click="MakeTheDisc"
                         AutomationProperties.AutomationId="MakeTheDisc" />
-            </StackPanel>
+            </Grid>
         </Grid>
     </Border>
 </UserControl>
