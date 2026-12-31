@@ -28,7 +28,7 @@ function theRowsAPartHas(part, design) {
         // A picture is the whole button, so none of these would be seen.
         if (!dressed) {
             rows.colours = [oneOfARow("Fill", "buttons.colour"), oneOfARow("Edge", "buttons.edge", "No line"),
-                oneOfARow("Letters", "buttons.words", "As the look"), oneOfARow("Ring", "buttons.lit", "As heading")];
+                oneOfARow("Letters", "buttons.words", "As shown"), oneOfARow("Ring", "buttons.lit", "As shown")];
             rows.solid = "buttons.opacity";
         }
     } else if (part === "list") {

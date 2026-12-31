@@ -385,6 +385,21 @@ public sealed partial class TheToolsInGroups : IDisposable
 
     private static string Js(string text) => "\"" + text.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\"";
 
+    // It stands on one line after the colour's box and Any..., and "As the
+    // look" and "As heading" ran a pixel out of the tools in a browser with
+    // wider letters. These were measured there, so a new one is too.
+    [Fact]
+    public void What_leaving_a_colour_out_is_called_is_short_enough_for_its_line()
+    {
+        string said = Ask(
+            "(function () { var parts = ['panel', 'buttons', 'list', 'heading', 'actions', 'exit', 'line', 'bar', 'corner'], out = [], at, each, rows;"
+                + " for (at = 0; at < parts.length; at++) { rows = theRowsAPartHas(parts[at], { buttons: {}, gamesButtons: {}, smallButtons: {}, line: {}, bar: {}, progress: {} }).colours;"
+                + " for (each = 0; each < rows.length; each++) { if (rows[each].without) { out.push(rows[each].without); } } } return out.join('|'); }())");
+
+        Assert.Contains("As shown", said, StringComparison.Ordinal);
+        Assert.All(said.Split('|'), words => Assert.True(words is "As shown" or "As buttons" or "No line", words + " has not been measured"));
+    }
+
     private string Ask(string expression)
     {
         string job = Path.Combine(_folder, "ask.wsf");
