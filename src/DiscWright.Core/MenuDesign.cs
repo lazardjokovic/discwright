@@ -373,6 +373,10 @@ public sealed record DesignPicture(
 /// discwright#98, 20 December 2026: "Making the Main Menu and Game menu
 /// positioning completely independent". The page's onAGame.
 /// </param>
+/// <param name="OfGames">
+/// Games whose screens are laid out for them alone, each by the name the menu
+/// knows it by, over what the games share. The page's ofGames.
+/// </param>
 /// <param name="Groups">
 /// The parts somebody grouped, to be chosen and moved as one on the page that
 /// arranges: each group its parts' names with a space between, a picture by
@@ -453,7 +457,8 @@ public sealed record MenuDesign(
     int HeadingTurned = 0,
     int BackgroundLight = 0,
     int BackgroundVivid = 100,
-    int BackgroundBlur = 0)
+    int BackgroundBlur = 0,
+    IReadOnlyList<DesignOfAGame>? OfGames = null)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -543,7 +548,7 @@ public sealed record MenuDesign(
     // What is more than a row: a part there or not, and a place of its own.
     private int TheFormatItsPartsNeed =>
         GamesButtons?.Tidied() is not null || PicturesOrNone.Count > MostPicturesBefore || (Bar is not null && DesignRows.OfTheBar.FormatOf(Bar) > 5)
-            || (OnAGame?.Bar is DesignBar theirs && DesignRows.OfTheBar.FormatOf(theirs) > 5) ? TheNewestFormat
+            || OfGames is { Count: > 0 } || (OnAGame?.Bar is DesignBar theirs && DesignRows.OfTheBar.FormatOf(theirs) > 5) ? TheNewestFormat
         : SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
         : OnAGame is not null ? 3
         : Line is not null || ListOfAGame is not null || Bar is not null ? 2
@@ -614,6 +619,7 @@ public sealed record MenuDesign(
         && SmallButtons == other.SmallButtons
         && GamesButtons == other.GamesButtons
         && Equals(OnAGame, other.OnAGame)
+        && (OfGames ?? []).SequenceEqual(other.OfGames ?? [])
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
         && WordsOrNone.All(each => other.WordsOrNone.TryGetValue(each.Key, out string? theirs) && theirs == each.Value)
@@ -685,9 +691,11 @@ public sealed record MenuDesign(
     {
         HashSet<string> there = new(games, StringComparer.Ordinal);
 
+        MenuDesign kept = (OfGames ?? []).All(own => there.Contains(own.Game)) ? this : this with { OfGames = [.. OfGames!.Where(own => there.Contains(own.Game))] };
+
         return PicturesOrNone.All(picture => picture.GameTidied is not string game || there.Contains(game))
-            ? this
-            : this with { Pictures = [.. PicturesOrNone.Where(picture => picture.GameTidied is not string game || there.Contains(game))], Groups = null };
+            ? kept
+            : kept with { Pictures = [.. PicturesOrNone.Where(picture => picture.GameTidied is not string game || there.Contains(game))], Groups = null };
     }
 
     /// <summary>
@@ -902,7 +910,8 @@ public sealed record MenuDesign(
             HeadingTurned,
             BackgroundLight,
             BackgroundVivid,
-            BackgroundBlur));
+            BackgroundBlur,
+            DesignOfAGame.Tidied(OfGames)));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -1226,6 +1235,9 @@ public sealed record MenuDesign(
                     Whole(fills, "height", DesignProgress.AsThickAsItComes), Yes(fills, "round"))
                 : null,
             OnAGame: Part(root, "onAGame") is JsonElement apart ? AsTheFileHasIt(apart).OnlyItsPlaces() : null,
+            OfGames: root.TryGetProperty("ofGames", out JsonElement own) && own.ValueKind == JsonValueKind.Array
+                ? [.. own.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.Object).Select(each => new DesignOfAGame(Text(each, "game") ?? string.Empty, AsTheFileHasIt(each).OnlyItsPlaces()))]
+                : null,
             Groups: root.TryGetProperty("groups", out JsonElement groups) && groups.ValueKind == JsonValueKind.Array
                 ? [.. groups.EnumerateArray().Where(each => each.ValueKind == JsonValueKind.String).Select(each => each.GetString()!)]
                 : null,
@@ -1575,6 +1587,21 @@ public sealed record MenuDesign(
             writing.WriteStartObject("onAGame");
             OnAGame.WritePartsTo(writing);
             writing.WriteEndObject();
+        }
+
+        if (OfGames is { Count: > 0 })
+        {
+            writing.WriteStartArray("ofGames");
+
+            foreach (DesignOfAGame own in OfGames)
+            {
+                writing.WriteStartObject();
+                writing.WriteString("game", own.Game);
+                own.Places.WritePartsTo(writing);
+                writing.WriteEndObject();
+            }
+
+            writing.WriteEndArray();
         }
 
         if (Groups is { Count: > 0 })

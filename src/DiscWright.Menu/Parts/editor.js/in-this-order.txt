@@ -226,3 +226,6 @@
 
 # A background for one game, over the menu's own.
 34-a-background-for-each-game.js
+
+# One game's screen laid out for that game alone, chosen at the top.
+35-a-layout-for-each-game.js

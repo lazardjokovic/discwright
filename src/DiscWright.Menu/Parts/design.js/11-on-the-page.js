@@ -511,9 +511,9 @@ function thePicturesAreOn(on, game) {
         }
     }
 
-    // And everything else, when the two screens have places of their own.
+    // And everything else, when this screen has places of its own.
     // Before the screen is filled, so its names are cut to its own buttons.
-    if (typeof DISC !== "undefined" && putThePlacesInFront(DISC.design, picturesAreOn === "games")) {
+    if (typeof DISC !== "undefined" && putThePlacesInFront(DISC.design, picturesAreOn === "games", picturesAreOnGame)) {
         wearTheDesign();
     }
 }

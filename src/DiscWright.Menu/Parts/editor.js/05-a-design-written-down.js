@@ -103,9 +103,9 @@ function theFormatADesignNeeds(says) {
         return needs;
     }
 
-    // Colours for the games' buttons alone, and more than twenty pictures:
-    // 2.5.0 would leave them out.
-    if (theSmallButtonsOwn(says.gamesButtons) || pictures.length > 20) {
+    // Colours for the games' buttons alone, more than twenty pictures, and a
+    // game laid out on its own: 2.5.0 would leave them out.
+    if (theSmallButtonsOwn(says.gamesButtons) || pictures.length > 20 || says.ofGames) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -180,6 +180,7 @@ function theDesignWritten(design) {
     if (tidy.listOfAGame) { kept.listOfAGame = tidy.listOfAGame; }
     if (tidy.bar) { kept.bar = tidy.bar; }
     if (theScreensArePlacedApart(tidy)) { kept.onAGame = thePlacesAsAFileHoldsThem(tidy.onAGame); }
+    if (tidy.ofGames) { kept.ofGames = theOwnPlacesAsAFileHoldsThem(tidy.ofGames); }
     if (tidy.progress) { kept.progress = tidy.progress; }
     if (tidy.groups) { kept.groups = tidy.groups; }
 
@@ -191,6 +192,26 @@ function theDesignWritten(design) {
     kept.format = theFormatADesignNeeds(kept);
 
     return written(kept, "");
+}
+
+// Each game laid out on its own, as a file holds it.
+function theOwnPlacesAsAFileHoldsThem(all) {
+    var kept = [], at, places, one, name;
+
+    for (at = 0; at < all.length; at++) {
+        places = thePlacesAsAFileHoldsThem(all[at]);
+        one = { game: all[at].game };
+
+        for (name in places) {
+            if (Object.prototype.hasOwnProperty.call(places, name)) {
+                one[name] = places[name];
+            }
+        }
+
+        kept.push(one);
+    }
+
+    return kept;
 }
 
 // The games' screens' own places as a file holds them: only what is there.

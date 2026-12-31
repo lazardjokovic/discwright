@@ -156,6 +156,13 @@ function aPartToKeep(design, kind, at) {
         }
     }
 
+    // And each game's own, which is about that game and so goes with nothing
+    // less than the whole.
+    if (whole && tidy.ofGames) {
+        says.ofGames = theOwnPlacesAsAFileHoldsThem(tidy.ofGames);
+        some = true;
+    }
+
     // The install bar sits over the message, so it goes where that goes.
     if ((whole || says.kind === "panel") && tidy.progress) {
         says.progress = tidy.progress;
@@ -323,6 +330,10 @@ function aDesignWithAPart(design, said, folder) {
         given.progress = said.progress;
     }
 
+    if (whole) {
+        given.ofGames = said.ofGames;
+    }
+
     if ((whole || kind === "buttons") && said.buttons && typeof said.buttons === "object") {
         buttons = said.buttons;
         given.buttons = {
@@ -398,7 +409,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.smallButtons || clean.gamesButtons || theRowsSay(rows, clean));
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.ofGames || clean.smallButtons || clean.gamesButtons || theRowsSay(rows, clean));
         now = clean;
     }
 
@@ -505,6 +516,11 @@ function aDesignWithAPart(design, said, folder) {
     if (kind === "small-buttons" && now.onAGame) {
         now.onAGame.corner = now.corner;
         now.onAGame.icons = theIconPlaces(now.icons);
+    }
+
+    for (at = 0; kind === "small-buttons" && now.ofGames && at < now.ofGames.length; at++) {
+        now.ofGames[at].corner = now.corner;
+        now.ofGames[at].icons = theIconPlaces(now.icons);
     }
 
     // A picture is added to the ones there are, never in place of them.

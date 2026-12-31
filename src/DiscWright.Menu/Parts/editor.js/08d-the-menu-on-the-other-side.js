@@ -173,14 +173,20 @@ function theSideAFadeGoesTo(side) {
     return side === "left" ? "right" : side === "right" ? "left" : side;
 }
 
-// The design with everything on the other side, both screens when each has
+// The design with everything on the other side, every screen that has
 // places of its own. The pictures are the whole menu's and go by the screen
-// in sight.
+// in sight. With one game's own layout in front it is that screen alone, and
+// the pictures stay, being every screen's.
 function theMenuOnTheOtherSide(design, as) {
-    var screens = [design], at, places, panel, side, row, was;
+    var screens = [design], alone = !!design.oneGameInFront, at, places, panel, side, row, was;
 
-    if (theScreensArePlacedApart(design)) {
+    if (!alone && theScreensArePlacedApart(design)) {
         screens.push(design.onAGame);
+    }
+
+    // And every game's laid out on its own.
+    if (!alone) {
+        screens = screens.concat(design.ofGames || []);
     }
 
     for (at = 0; at < screens.length; at++) {
@@ -204,14 +210,14 @@ function theMenuOnTheOtherSide(design, as) {
         // there by this button, and is one nobody has touched.
         was = whereTheRowComes(as.look, side, as.small);
         row = places.corner;
-        as.inARow = at === 0 ? as.inFront : as.behind;
+        as.inARow = at === 0 ? as.inFront : as.below ? as.below(places) : as.behind;
         side = side === "left" ? "right" : "left";
 
         if (row && !row.column && row.left === was.left && row.top === was.top) {
             places.corner = null;
         }
 
-        thisScreenOnTheOtherSide(places, at === 0 ? design.pictures : [], design, as);
+        thisScreenOnTheOtherSide(places, at === 0 && !alone ? design.pictures : [], design, as);
         theRowOnTheOtherSide(places, as, side);
     }
 

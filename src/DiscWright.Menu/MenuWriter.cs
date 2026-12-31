@@ -466,9 +466,15 @@ public static class MenuWriter
     /// A design as the page carries it: numbers, a few words, colours and the
     /// names of files, each written by this program from a design it tidied.
     /// </summary>
-    private static string TheDesign(MenuDesign design)
+    private static string TheDesign(MenuDesign design, string? game = null)
     {
         List<(string Name, string Value)> parts = [];
+
+        // Whose screen it is, for one laid out for a game alone.
+        if (game is not null)
+        {
+            parts.Add(("game", JScript.Literal(game)));
+        }
 
         if (design.Border is string border)
         {
@@ -661,6 +667,11 @@ public static class MenuWriter
         if (design.OnAGame is MenuDesign onAGame)
         {
             parts.Add(("onAGame", TheDesign(onAGame)));
+        }
+
+        if (design.OfGames is { Count: > 0 } ofGames)
+        {
+            parts.Add(("ofGames", JScript.ArrayOf(ofGames.Select(own => TheDesign(own.Places, own.Game)))));
         }
 
         // Only a page that arranges has any: AsADiscCarriesIt leaves them out.

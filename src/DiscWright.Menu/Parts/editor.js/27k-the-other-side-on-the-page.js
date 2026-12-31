@@ -31,6 +31,12 @@ function edAsItIsDrawn(design) {
         small: Math.max(1, many),
         inFront: edHowManyInARow(onAGame ? "gameBelow" : "chooserBelow", design),
         behind: edHowManyInARow(onAGame ? "chooserBelow" : "gameBelow", other),
+
+        // For any other screen's places: the main menu's when those are the
+        // ones waiting, and all the rest are games'.
+        below: function (places) {
+            return edHowManyInARow(design.gameInFront === true && places === design.onAGame ? "chooserBelow" : "gameBelow", places);
+        },
         close: theBoxAround(edWindowButtons())
     };
 }
@@ -53,5 +59,5 @@ function edTheOtherSidesRow() {
 
     return side === "" ? ""
         : "<div class=\"edRow\">" + edB("Put the list on the " + side, "edPutItOnTheOtherSide()") + "</div>"
-            + "<div class=\"edNote\">Everything else changes sides with it.</div>";
+            + "<div class=\"edNote\">" + (theDesign().oneGameInFront ? "On this game's screen alone. Pictures stay where they are." : "Everything else changes sides with it.") + "</div>";
 }

@@ -78,8 +78,8 @@ public sealed class TheButtonsStartAtOneHeight : IDisposable
         var document = { getElementById: function (id) { return things[id]; }, createElement: function () { return { offsetHeight: 12, currentStyle: { marginBottom: "14px" } }; } };
         function howTallItIsDrawn(it) { measured++; return Math.ceil(it.innerText.length / 20) * 20; }
         function theGapUnderAButtonHere() { return 9; }
-        function theListSitsApart(design) { return !!design.list; }
-        function theScreensArePlacedApart(design) { return !!design.onAGame; }
+        function theListSitsApart(design) { return !!design && !!design.list; }
+        function theScreensArePlacedApart(design) { return !!design && !!design.onAGame; }
         var ids = ["discName", "gameName", "gameList", "addOns", "uninstallIt"], i;
         for (i = 0; i < ids.length; i++) { thing(ids[i]); things[ids[i]].parentNode = { appendChild: function () { }, removeChild: function () { } }; things[ids[i]].currentStyle = { marginBottom: "22px" }; }
         function shown(which, holds, taken) {
@@ -123,6 +123,10 @@ public sealed class TheButtonsStartAtOneHeight : IDisposable
     [InlineData("DESIGNED = true; DESIGN = { list: {} };", "as it was", "as it was")]
     // Screens arranged apart: the games' among themselves.
     [InlineData("DESIGNED = true; DESIGN = { onAGame: {} };", "as it was", "62px")]
+    // Arranging began, and nothing is designed yet: a menu like any other.
+    [InlineData("DESIGNED = true; DESIGN = null;", "36px", "62px")]
+    // The game in sight laid out on its own.
+    [InlineData("DESIGNED = true; DESIGN = { ofGames: [{ game: DISC.games[0].name }], oneGameInFront: DISC.games[0].name };", "as it was", "as it was")]
     [InlineData("DISC.games = [DISC.games[0]];", "as it was", "as it was")]
     public void A_screen_that_is_not_to_be_moved_is_not(string first, string main, string game)
     {
