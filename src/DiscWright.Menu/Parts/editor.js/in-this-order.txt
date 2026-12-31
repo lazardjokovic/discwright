@@ -208,3 +208,7 @@
 # The font chosen on the page and worn at once, and another picture asked for behind
 # the menu.
 32-the-font-and-the-background-chosen-on-the-page.js
+
+# The rest of the look under the part each setting belongs to, and how a
+# background fits asked for.
+33-the-look-chosen-on-the-page.js

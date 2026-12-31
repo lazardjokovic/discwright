@@ -1,19 +1,21 @@
 // ------------------------------------------- letters put back to light
 //
 // The colour of the menu's letters is DiscWright's window's to choose, and
-// is written into the page's style. The page that arranges changes it in one
-// place only: Start again takes a pale panel away, and dark letters chosen
+// is written into the page's style. The page that arranges changes it too,
+// under the heading, since 31 December 2026, and Start again does by itself:
+// it takes a pale panel away, and dark letters chosen
 // for it could not be read on the dark one a menu comes with. Found on
 // 27 December 2026 trying the templates, Slate and Parchment.
 //
 // Said beside the design as menuInk, as the heading is: the colour the page
-// was opened with, or the light one. Only there. The window takes it, and a disc is written in whatever the window then has.
+// was opened with, one chosen there, or none for the letters' own. Only there. The window takes it, and a disc is written in whatever the window then has.
 
 // The light colour is the heading's own, and is chosen, not left to each
 // line's own: a menu nobody chose a colour for has the disc's message in a
 // grey made for a dark picture, and over Slate's pale one it was hard to read.
 var LETTERS_LIGHT = "#DFE9EE";
-var LETTERS_LIGHT_DIMMER = "rgba(223, 233, 238, 0.8)";
+var THE_BUTTONS_OWN_LETTERS = "#CBD6DB";
+var THE_NOTES_OWN_LETTERS = "#8FA3AA";
 var THE_PANELS_OWN = "#060E11";
 var LETTERS_CAN_BE_READ_FROM = 4.5;
 
@@ -38,24 +40,33 @@ function areLostOnThePanel(colour) {
         && (theLightOf(colour) + 0.05) / (theLightOf(THE_PANELS_OWN) + 0.05) < LETTERS_CAN_BE_READ_FROM;
 }
 
-// The rules that put the letters in the light colour over the one the page was
-// written in, and none at all unless the design says so. The small lines are a
-// little dimmer, as DiscWright writes them for any colour chosen. A button
-// that cannot be pressed keeps its look under the arrow keys, which the page's
-// own order of rules gave it.
+// The rules that put the letters in the colour chosen over the one the page was
+// written in, and none at all unless the design says one. The small lines are
+// a little dimmer, as DiscWright writes them for any colour chosen, and for
+// none each line goes back to its own: see MenuLook. A button that cannot be
+// pressed keeps its look under the arrow keys, which the page's own order of
+// rules gave it.
 function theRulesOfLettersPutBack(design) {
-    var ring;
+    var ink, letters, ring;
 
-    if (!design || design.menuInk !== LETTERS_LIGHT) {
+    if (!design || typeof design.menuInk !== "string") {
         return "";
     }
 
-    ring = " { border-color: " + LETTERS_LIGHT + "; box-shadow: inset 0 0 0 1px " + LETTERS_LIGHT + "; }\n";
+    ink = aColourOrNothing(design.menuInk);
+    letters = ink || LETTERS_LIGHT;
+    ring = " { border-color: " + letters + "; box-shadow: inset 0 0 0 1px " + letters + "; }\n";
 
-    return "body, .btn, #whereSays { color: " + LETTERS_LIGHT + "; }\n"
-        + ".hint, #addOnNote, #whereNote { color: " + LETTERS_LIGHT + "; color: " + LETTERS_LIGHT_DIMMER + "; }\n"
+    return "body { color: " + letters + "; }\n"
+        + ".btn, #whereSays { color: " + (ink || THE_BUTTONS_OWN_LETTERS) + "; }\n"
+        + ".hint { color: " + letters + "; color: " + theLettersDimmer(letters) + "; }\n"
+        + "#addOnNote, #whereNote { color: " + (ink || THE_NOTES_OWN_LETTERS) + "; " + (ink ? "color: " + theLettersDimmer(ink) + "; " : "") + "}\n"
         + ".btn[data-keys]" + ring
         + ".btn.dead[data-keys] { border-color: #1A2429; box-shadow: none; }\n"
         + "#mute[data-keys], #discManual[data-keys], #discExtras[data-keys], #openDisc[data-keys], #tuck[data-keys], #shut[data-keys]" + ring;
+}
+
+function theLettersDimmer(colour) {
+    return "rgba(" + parseInt(colour.substring(1, 3), 16) + ", " + parseInt(colour.substring(3, 5), 16) + ", " + parseInt(colour.substring(5, 7), 16) + ", 0.8)";
 }
 

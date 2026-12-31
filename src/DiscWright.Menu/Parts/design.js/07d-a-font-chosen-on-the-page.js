@@ -41,21 +41,22 @@ function theFontOf(given) {
         return null;
     }
 
-    if (given.says === "") {
+    // Somebody's own has sizes only from a page that knows them.
+    if (given.says === "" && !(Number(given.heading) > 0)) {
         return { says: "" };
     }
 
-    return howAFontIsAskedFor(given.says) === "" ? null
+    return given.says !== "" && howAFontIsAskedFor(given.says) === "" ? null
         : { says: given.says, heading: aNumberWithin(given.heading, 6, 80, 15), button: aNumberWithin(given.button, 6, 80, 12) };
 }
 
-// The rules that write the menu in the font chosen, over the one the page was
-// written in, and none for the page's own.
+// The rules that write the menu in the font chosen and at its sizes, over what
+// the page was written in. A font of somebody's own is asked for already.
 function theRulesOfTheFont(design) {
     var font = design ? theFontOf(design.menuFont) : null;
 
-    return !font || font.says === "" ? ""
-        : "body { font-family: " + howAFontIsAskedFor(font.says) + "; }\n"
-            + "h1 { font-size: " + font.heading + "px; }\n"
+    return !font || !(font.heading > 0) ? ""
+        : (font.says === "" ? "" : "body { font-family: " + howAFontIsAskedFor(font.says) + "; }\n")
+            + "h1 { font-size: " + font.heading + "px; line-height: " + theHeadingLineOf(font.heading) + "px; }\n"
             + ".btn { font-size: " + font.button + "px; }\n";
 }

@@ -48,6 +48,11 @@ function theDesignOf(disc, anywhere) {
         design.menuFont = theFontOf(given.menuFont);
     }
 
+    // The rest of the look chosen there, the window's as well: see theLookOf.
+    if (theLookOf(given.menuLook)) {
+        design.menuLook = theLookOf(given.menuLook);
+    }
+
     // Whether the menu's window has a frame, the window's as well, and only
     // from the page that arranges: see edTheFrameFollows.
     if (given.menuFrame === "none" || given.menuFrame === "window") {

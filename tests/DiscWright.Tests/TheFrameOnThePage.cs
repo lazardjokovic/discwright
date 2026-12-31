@@ -55,6 +55,7 @@ public sealed class TheFrameOnThePage : IDisposable
         PANEL_AS_IT_COMES = { width: 240, paddingTop: '' };
         DISC = { look: { frame: 'window', listOn: 'right' }, design: { pictures: [] } };
         edWithWhatIsTheWindows(DISC.design);
+        arranging.drawnInTheLook = edTheLookDrawn();
         function said() { return [theDesign().menuFrame, DISC.look.frame, things.shut.style.display, things.tuck.style.display, PANEL_AS_IT_COMES.paddingTop, edTheMenuToTry()].join(' '); }
         function row() { return edTheFramesRow().replace(/<[^>]*>/g, ''); }
         """;

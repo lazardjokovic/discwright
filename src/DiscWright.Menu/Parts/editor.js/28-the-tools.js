@@ -23,7 +23,7 @@ function edStepRow(label, id, value, by, unit) {
 // A shadow's strength, from none to all there is.
 function edShadowRow(label, id, strong) {
     // A label longer than the column of them has the room it needs.
-    return "<div class=\"edRow\"><label" + (label.length > 8 ? " class=\"edLong\"" : "") + ">" + label + "</label>" + edB("&#8211;", "edStep('" + id + "', -10)", false, !(strong > 0))
+    return "<div class=\"edRow\"><label>" + label + "</label>" + edB("&#8211;", "edStep('" + id + "', -10)", false, !(strong > 0))
         + "<b>" + edHowStrongInWords(strong) + "</b> &nbsp;" + edB("+", "edStep('" + id + "', 10)", false, strong >= 100) + edResetEach(id) + "</div>";
 }
 
@@ -180,6 +180,7 @@ function edThePanelsOwn(design) {
 function edTheButtonsOwn(design) {
     var buttons = design.buttons || edButtonsOf({}), html = "";
 
+    html += edTheTextSizesRow();
     html += edStepRow("Height", "buttons.height", buttons.height, 2, "");
     html += edStepRow("Gap", "buttons.gap", buttons.gap, 1, "");
     html += "<div class=\"edRow\"><label>Pressed</label>" + edB("Still", "edDo(function (d) { edButtonsOf(d).pushed = false; })", buttons.pushed !== true)
@@ -200,7 +201,7 @@ function edTheButtonsOwn(design) {
 }
 
 function edTheHeadingsOwn(design) {
-    var html = edTheHiddenHeadingSays();
+    var html = edTheHeadingShownRow() + edTheHiddenHeadingSays();
 
     html += "<div class=\"edRow\">" + edNumber("Letters", "headingSize", edHeadingSize())
         + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
@@ -214,7 +215,7 @@ function edTheHeadingsOwn(design) {
         ? "The heading is on its own: it stays where it is put when the panel moves."
         : "The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.") + "</div>";
 
-    return html + edTheWordsShadowRow(design) + "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
+    return html + edTheWordsShadowRow(design) + "<div class=\"edNote\">The colour is that of all the menu's words. The buttons can have one of their own.</div>";
 }
 
 function edTheMessagesOwn(design) {
@@ -302,7 +303,7 @@ function edTheListsOwn(design) {
         html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
     }
 
-    return html + edInstallAllsRow(design) + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
+    return html + edTheNamesRow() + edInstallAllsRow(design) + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
         + " The colours here are for the games' buttons alone. Everything else about them is chosen under The buttons.</div>";
 }
 
@@ -319,7 +320,7 @@ function edInstallAllsRow(design) {
 var ED_SMALL_COLOURS_SAY = "<div class=\"edNote\">The colours are for every small button, Minimise and Close with them. One with a picture shows its picture.</div>";
 
 function edTheSmallButtonsOwn(design) {
-    return "<div class=\"edRow\"><label>Runs</label>" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
+    return edTheShapeRow() + edTheCornerRow(design) + "<div class=\"edRow\"><label>Runs</label>" + edB("In a row", "edCornerRuns(false)", !(design.corner && design.corner.column))
             + edB("In a column", "edCornerRuns(true)", !!(design.corner && design.corner.column)) + "</div>"
         + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.corner = null; d.smallButtons = null; })", false, !design.corner && !design.smallButtons) + "</div>"
         + edKeepRow("small-buttons", !design.corner && !theIconsAsAFileHoldsThem(theDesignOf(DISC, true).icons, false, true))

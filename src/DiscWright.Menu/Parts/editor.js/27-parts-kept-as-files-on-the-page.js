@@ -154,6 +154,7 @@ function edUseThePartIn(file, from) {
         got.design.menuHeading = design.menuHeading;
         got.design.menuInk = design.menuInk;
         got.design.menuFont = design.menuFont;
+        got.design.menuLook = design.menuLook;
         got.design.menuFrame = design.menuFrame;
         got.design.backgroundKept = design.backgroundKept;
         DISC.design = got.design;

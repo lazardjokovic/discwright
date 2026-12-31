@@ -44,6 +44,7 @@ function theRowsAPartHas(part, design) {
     } else if (part === "heading") {
         rows.place = rows.wide = true;
         rows.words = "heading";
+        rows.colours = [oneOfARow("Letters", "menu.menuInk", "As shown")];
     } else if (part === "actions" || part === "exit") {
         rows.place = rows.wide = true;
     } else if (part === "line") {

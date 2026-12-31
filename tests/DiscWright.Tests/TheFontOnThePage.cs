@@ -47,7 +47,8 @@ public sealed class TheFontOnThePage : IDisposable
         el = function (id) { return null; };
         edB = function (words, does, on) { return '[' + words.replace(/<[^>]*>/g, '') + (on ? '*' : '') + ']'; };
         DISC = { look: { frame: 'window' }, theLooksHeadingSize: 15, font: 'Tahoma', design: { pictures: [] },
-            fonts: [{ says: 'Tahoma', heading: 15, button: 12 }, { says: 'Georgia', heading: 16, button: 13 }] };
+            fonts: [{ says: 'Tahoma', sizes: { AsItIs: [15, 12] } }, { says: 'Georgia', sizes: { AsItIs: [16, 13] } }] };
+        arranging.drawnInTheLook = edTheLookDrawn();
         edWithWhatIsTheWindows(DISC.design);
         function row() { return edTheFontsRow().replace(/<[^>]*>/g, '').replace(' &#9662;', ''); }
         function list() { return edTheFontsDrawn().replace(/<a class="edGame([^"]*)"[^>]*>/g, '[$1 ').replace(/<\/a>/g, ']').replace(/<[^>]*>/g, ''); }
@@ -55,9 +56,16 @@ public sealed class TheFontOnThePage : IDisposable
         function wears() { return theRulesOfTheFont(theDesign()).replace(/\n/g, ' ').replace(/ $/, '') || 'its own'; }
         """;
 
-    private const string InTahoma = "body { font-family: Tahoma, sans-serif; } h1 { font-size: 15px; } .btn { font-size: 12px; }";
+    private static string AtEachSize(MenuLook look, double? capitals) => string.Join(", ", MenuTextSizes.All.Select(step =>
+    {
+        AMenuTextSize size = MenuTextSizes.ForTheLetters(look with { TextSize = step.Which }, capitals);
 
-    private const string InGeorgia = "body { font-family: Georgia, 'Times New Roman', serif; } h1 { font-size: 16px; } .btn { font-size: 13px; }";
+        return $"{step.Which}: [{size.HeadingPixels}, {size.ButtonPixels}]";
+    }));
+
+    private const string InTahoma = "body { font-family: Tahoma, sans-serif; } h1 { font-size: 15px; line-height: 20px; } .btn { font-size: 12px; }";
+
+    private const string InGeorgia = "body { font-family: Georgia, 'Times New Roman', serif; } h1 { font-size: 16px; line-height: 21px; } .btn { font-size: 13px; }";
 
     [Fact]
     public void Pressing_one_wears_it_at_its_own_sizes_and_undo_puts_the_first_back()
@@ -88,7 +96,8 @@ public sealed class TheFontOnThePage : IDisposable
     [InlineData("null", "null")]
     [InlineData("{ says: 'Georgia', heading: 900, button: '1px; }' }", "Georgia 80 12")]
     [InlineData("{ says: 'Georgia' }", "Georgia 15 12")]
-    [InlineData("{ says: '', heading: 3 }", " undefined undefined")]
+    [InlineData("{ says: '' }", " undefined undefined")]
+    [InlineData("{ says: '', heading: 17, button: 13 }", " 17 13")]
     public void Nothing_but_one_of_the_list_reaches_the_pages_style(string given, string kept)
     {
         Assert.Equal("[" + kept + "]", Ask("(function () { var f = theDesignOf({ design: { menuFont: " + given + " } }, true).menuFont; return '[' + (f ? f.says + ' ' + f.heading + ' ' + f.button : 'null') + ']'; }())"));
@@ -99,7 +108,7 @@ public sealed class TheFontOnThePage : IDisposable
     {
         string design = File.ReadAllText(TheMenusFiles.AsBuilt("design.js"));
 
-        Assert.Equal(2, design.Split("cssText = theRulesOfTheFont(DESIGN) + theRulesOfLettersPutBack(DESIGN)").Length - 1);
+        Assert.Equal(2, design.Split("cssText = theRulesOfTheFont(DESIGN) + theRulesOfTheShape(DESIGN) + theRulesOfLettersPutBack(DESIGN)").Length - 1);
     }
 
     [Fact]
@@ -125,11 +134,14 @@ public sealed class TheFontOnThePage : IDisposable
         foreach (AMenuFont each in MenuFonts.All)
         {
             // The very sizes a disc written in it has.
-            AMenuTextSize size = MenuTextSizes.ForTheLetters(MenuLook.Plain with { TextSize = MenuTextSize.Largest, Font = each.Which });
-            Assert.Contains($"says: \"{each.InWords}\", heading: {size.HeadingPixels}, button: {size.ButtonPixels}", page, StringComparison.Ordinal);
+            Assert.Contains($"says: \"{each.InWords}\", sizes: {{{AtEachSize(MenuLook.Plain with { Font = each.Which }, null)}}}", page, StringComparison.Ordinal);
         }
 
-        Assert.Contains("    font: \"\",", MenuWriter.MenuPage(arranging with { HasAFontOfItsOwn = true }), StringComparison.Ordinal);
+        Assert.DoesNotContain("    ownSizes: ", page, StringComparison.Ordinal);
+
+        string own = MenuWriter.MenuPage(arranging with { HasAFontOfItsOwn = true, OwnFontsCapHeight = 0.6 });
+        Assert.Contains("    font: \"\",", own, StringComparison.Ordinal);
+        Assert.Contains($"    ownSizes: {{{AtEachSize(MenuLook.Plain, 0.6)}}},", own, StringComparison.Ordinal);
     }
 
     [Fact]

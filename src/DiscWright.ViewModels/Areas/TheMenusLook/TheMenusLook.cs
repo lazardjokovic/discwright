@@ -215,6 +215,13 @@ public sealed class TheMenusLook : INotifyPropertyChanged
         Tell(string.Empty);
     }
 
+    /// <summary>
+    /// The whole look as the disc would be written with it now. A method and
+    /// not a property: the window binds the settings one by one, and this is
+    /// only for the page that arranges.
+    /// </summary>
+    public MenuLook AllOfIt() => Current;
+
     internal void TheFontFileChanged()
     {
         Tell(nameof(TheSampleFont));
