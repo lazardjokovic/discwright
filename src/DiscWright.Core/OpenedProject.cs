@@ -100,6 +100,12 @@ public sealed record ProjectEntry(
     IReadOnlyList<string>? LeftOff = null,
     string? StartedBy = null)
 {
+    /// <summary>The words of the menu button it shares with other versions, or nothing. Since 2.7.0.</summary>
+    public string? Under { get; init; }
+
+    /// <summary>Whether its installer was chosen out of several of one game in its folder. Since 2.7.0.</summary>
+    public bool InstallerWasChosen { get; init; }
+
     /// <summary>Its own manual and extras, or none.</summary>
     public IReadOnlyList<GameExtra> OwnOrNone => Own ?? [];
 

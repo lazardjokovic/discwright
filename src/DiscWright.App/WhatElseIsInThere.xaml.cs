@@ -219,7 +219,10 @@ public sealed class OneOfThem : INotifyPropertyChanged
         }
     }
 
-    /// <summary>Which of the four answers, by <see cref="WhatBecomesOfIt"/>, in the dropdown's order.</summary>
+    /// <summary>Whether it may be taken as another version of the game, which only an installer may.</summary>
+    public bool CanBeAVersion => What.CanBeAVersion;
+
+    /// <summary>Which of the five answers, by <see cref="WhatBecomesOfIt"/>, in the dropdown's order.</summary>
     public int Treatment
     {
         get => _treatment;

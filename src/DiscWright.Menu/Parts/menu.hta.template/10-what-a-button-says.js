@@ -2,6 +2,11 @@
 function theScreenShowing() {
     var screens = ["chooserScreen", "whereScreen"], at;
 
+    // The versions behind a button are a screen of their own to the keys.
+    if (versionsShown && document.getElementById("chooserScreen").style.display !== "none") {
+        return "versions of " + versionsShown;
+    }
+
     for (at = 0; at < screens.length; at++) {
         if (document.getElementById(screens[at]).style.display !== "none") {
             return screens[at];
@@ -115,7 +120,7 @@ function putTheWordsOn() {
         DISC.look.heading = DESIGN.menuHeading.length > 0 ? DESIGN.menuHeading : null;
 
         if (document.getElementById("chooserScreen").style.display !== "none") {
-            headTheMainMenu("discName", DISC.game);
+            headTheChooser();
         } else if (DISC.games.length < 2 && DISC.games.length > 0) {
             headTheMainMenu("gameName", DISC.games[0].name, true);
         }

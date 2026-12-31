@@ -4021,7 +4021,8 @@ public sealed class TheMenuScript : IDisposable
         Assert.Equal(3, System.Text.RegularExpressions.Regex.Count(page, "text-transform: uppercase"));
 
         // A game on the list, over its own screen, and over a set's install page.
-        Assert.Contains("document.getElementById(\"gameRow\" + j).style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
+        Assert.Contains("        var row = document.getElementById(\"gameRow\" + listed[j].game);", page, StringComparison.Ordinal);
+        Assert.Contains("        row.style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
         Assert.Contains("document.getElementById(\"gameName\").style.textTransform = howAGamesNameIsWritten(DISC.look);", page, StringComparison.Ordinal);
         Assert.Contains("headTheMainMenu(\"gameName\", game.name, true);", page, StringComparison.Ordinal);
         Assert.Contains("headTheMainMenu(\"gameName\", DISC.games[0].name, true);", page, StringComparison.Ordinal);

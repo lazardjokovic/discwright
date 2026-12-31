@@ -59,6 +59,24 @@ public sealed record GameFolder(
     public IReadOnlyList<string> LeftOff { get; init; } = [];
 
     /// <summary>
+    /// The words of the menu button it shares with other versions of the same
+    /// game, or nothing for a game with a button of its own.
+    /// </summary>
+    /// <remarks>
+    /// Several builds of one game, or a remaster beside the original: one
+    /// button on the main menu, and a button for each behind it. ShaMana999,
+    /// 30 December 2026. Each stays a game of its own in every other way.
+    /// </remarks>
+    public string? Under { get; init; }
+
+    /// <summary>
+    /// Whether somebody chose this installer out of several of one game kept
+    /// in the same folder, so that reading the folder again must not go back
+    /// to the heaviest: see <see cref="AVersionOfItsOwn"/>.
+    /// </summary>
+    public bool InstallerWasChosen { get; init; }
+
+    /// <summary>
     /// The program that starts a game of files, by its path inside the
     /// folder, or nothing while there is none or nobody has said which.
     /// </summary>

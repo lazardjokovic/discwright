@@ -168,7 +168,8 @@ public class TwoVersionsInOneFolder
             .ExplainedAgainst(game.Installer.Name);
 
         Assert.Equal(
-            "Another version of the game itself, 1.0.8.39. A disc carries one version, so it starts left off."
+            "Another version of the game itself, 1.0.8.39. It starts left off."
+                + " With it on, the menu has one button for the game and a button behind it for each version."
                 + " Its 17 parts go with it.",
             theOtherGame);
         Assert.Equal(

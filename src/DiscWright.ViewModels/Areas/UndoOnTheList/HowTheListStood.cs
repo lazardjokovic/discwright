@@ -18,6 +18,7 @@ internal sealed record AGameAsItStood(GameFolder Game, AThingOnTheDisc Row, IRea
     private static bool TheSameGame(GameFolder one, GameFolder other) =>
         string.Equals(one.Path, other.Path, StringComparison.OrdinalIgnoreCase)
         && one.Name == other.Name
+        && one.Under == other.Under
         && one.Kind == other.Kind
         && one.Installer == other.Installer
         && one.Files.SequenceEqual(other.Files)

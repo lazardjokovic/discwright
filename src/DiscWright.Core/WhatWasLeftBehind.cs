@@ -60,7 +60,13 @@ public static class WhatWasLeftBehind
                     file,
                     KindOf(file),
                     Parts: partsOf.GetValueOrDefault(file.RelativePath),
-                    ForAnotherVersion: TheOtherVersionItGoesWith(folder, game, file)))
+                    ForAnotherVersion: TheOtherVersionItGoesWith(folder, game, file))
+                {
+                    IsTheGameItself = game.Installer is not null
+                        && AGogInstallerName.Of(game.Installer.Name) is AGogInstallerName theGame
+                        && AGogInstallerName.Of(file.Name) is AGogInstallerName named
+                        && string.Equals(named.Product, theGame.Product, StringComparison.Ordinal)
+                })
         ];
 
         // Each installer told what it would be called as an add-on, when
@@ -322,8 +328,10 @@ public static class WhatWasLeftBehind
 
         foreach ((LeftBehind what, WhatBecomesOfIt becomes) in answers)
         {
-            WhatBecomesOfIt really = becomes == WhatBecomesOfIt.AddOn && what.IsAFolder
-                ? WhatBecomesOfIt.Extra
+            // Neither is a thing it can be: a folder is no add-on, and only
+            // an installer is a version of the game.
+            WhatBecomesOfIt really = becomes == WhatBecomesOfIt.AVersion && !what.CanBeAVersion ? what.Suggested
+                : becomes == WhatBecomesOfIt.AddOn && what.IsAFolder ? WhatBecomesOfIt.Extra
                 : becomes;
 
             switch (really)
@@ -334,6 +342,10 @@ public static class WhatWasLeftBehind
 
                 case WhatBecomesOfIt.AddOn:
                     addOns.Add(what);
+                    break;
+
+                case WhatBecomesOfIt.AVersion:
+                    addOns.Add(what with { AsAVersion = true });
                     break;
 
                 default:
@@ -442,6 +454,23 @@ public sealed record LeftBehind(
             ? [.. parts.Select(part => new AddOnPart(System.IO.Path.Combine(folder, part.RelativePath), part.Bytes))]
             : null);
 
+    /// <summary>
+    /// Whether it is another installer of the game the folder was read as,
+    /// rather than something that goes on it: the same product by its name.
+    /// </summary>
+    public bool IsTheGameItself { get; init; }
+
+    /// <summary>Whether it was taken as a version of the game, with a button beside the game's own.</summary>
+    public bool AsAVersion { get; init; }
+
+    /// <summary>
+    /// Whether it could be a version of the game: a GOG installer beside the
+    /// game's own, and not in a folder under it, where its parts are not
+    /// looked for.
+    /// </summary>
+    public bool CanBeAVersion =>
+        !IsAFolder && Name == File.RelativePath && AGogInstallerName.Of(File.Name) is not null;
+
     /// <summary>Whether this row is a whole folder.</summary>
     public bool IsAFolder => Inside is not null;
 
@@ -455,7 +484,8 @@ public sealed record LeftBehind(
     /// pictures, is one of the game's extras.
     /// </remarks>
     public WhatBecomesOfIt Suggested =>
-        Kind == LeftBehindKind.LooksLikeAnAddOn && !IsAFolder ? WhatBecomesOfIt.AddOn
+        IsTheGameItself && CanBeAVersion ? WhatBecomesOfIt.AVersion
+        : Kind == LeftBehindKind.LooksLikeAnAddOn && !IsAFolder ? WhatBecomesOfIt.AddOn
         : LooksLikeAManual ? WhatBecomesOfIt.Manual
         : WhatBecomesOfIt.Extra;
 
@@ -518,7 +548,7 @@ public sealed record LeftBehind(
                 : "Looks like something to read or look at";
         }
 
-        return (WhyItIsLeftOff(installerFileName) ?? WhatItIs(installerFileName)) + Parts switch
+        return (WhyItIsLeftOff() ?? WhatItIs(installerFileName)) + Parts switch
         {
             null or { Count: 0 } => string.Empty,
             { Count: 1 } => " Its 1 part goes with it.",
@@ -527,23 +557,24 @@ public sealed record LeftBehind(
     }
 
     /// <summary>
-    /// What to say of something built for another version of the game, or
-    /// nothing for anything else.
+    /// What to say of another version of the game, or of something built for
+    /// one, or nothing for anything else.
     /// </summary>
-    private string? WhyItIsLeftOff(string? installerFileName)
+    private string? WhyItIsLeftOff()
     {
+        if (IsTheGameItself)
+        {
+            return "Another version of the game itself"
+                + (ForAnotherVersion is string other ? $", {other}. It starts left off." : ".")
+                + " With it on, the menu has one button for the game and a button behind it for each version.";
+        }
+
         if (ForAnotherVersion is not string which)
         {
             return null;
         }
 
-        bool theGameItself = AGogInstallerName.Of(File.Name) is AGogInstallerName named
-            && AGogInstallerName.Of(installerFileName ?? string.Empty) is AGogInstallerName theGame
-            && string.Equals(named.Product, theGame.Product, StringComparison.Ordinal);
-
-        return theGameItself
-            ? $"Another version of the game itself, {which}. A disc carries one version, so it starts left off."
-            : $"Goes with another version of this game, {which}, whose installer is in this folder too, "
+        return $"Goes with another version of this game, {which}, whose installer is in this folder too, "
                 + "so it starts left off.";
     }
 
@@ -575,7 +606,7 @@ public sealed record LeftBehind(
 }
 
 /// <summary>
-/// The four answers the dialog offers for each row, in the order it lists
+/// The five answers the dialog offers for each row, in the order it lists
 /// them.
 /// </summary>
 public enum WhatBecomesOfIt
@@ -594,7 +625,13 @@ public enum WhatBecomesOfIt
     /// "Copy it onto the disc" before 2.0.4, which xniwo found said nothing
     /// about where it went or that nothing on the menu would show it.
     /// </summary>
-    BesideTheInstaller
+    BesideTheInstaller,
+
+    /// <summary>
+    /// Another installer of the game itself: a game of its own, under one
+    /// button of the menu with this one. See <see cref="AVersionOfItsOwn"/>.
+    /// </summary>
+    AVersion
 }
 
 /// <summary>What a left behind file looks like it is.</summary>

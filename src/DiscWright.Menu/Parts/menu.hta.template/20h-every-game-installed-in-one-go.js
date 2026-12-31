@@ -100,7 +100,7 @@ function showWhereAllOfThemGo() {
     }
 
     document.getElementById("chooserScreen").style.display = "none";
-    drawWhereAGameGoes({ name: DISC.game }, installingAllSays(names, DISC.games.length - names.length, places, windows, asks, discs));
+    drawWhereAGameGoes({ name: DISC.game }, installingAllSays(names, theRowsOfTheMainMenu(DISC.games).length - names.length, places, windows, asks, discs));
 }
 
 // Install all, on the page.

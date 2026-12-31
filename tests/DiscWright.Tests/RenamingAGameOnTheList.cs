@@ -327,7 +327,7 @@ public class RenamingAGameOnTheList
         Assert.Equal("WhatAGameOffers", (string?)menu.Attribute(X + "Key"));
         Assert.Equal("False", (string?)menu.Attribute(X + "Shared"));
 
-        System.Xml.Linq.XElement item = Assert.Single(menu.Elements());
+        System.Xml.Linq.XElement item = Assert.Single(menu.Elements(), each => (string?)each.Attribute("Click") == "RenameThisGame");
         Assert.Equal(Wpf + "MenuItem", item.Name);
         Assert.Equal("_Rename", (string?)item.Attribute("Header"));
         Assert.Equal("F2", (string?)item.Attribute("InputGestureText"));

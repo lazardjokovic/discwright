@@ -79,7 +79,11 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
                 Own: [.. game.OwnOrNone, .. kept.Where(each => each.Own is not null).Select(each => each.Own!)],
                 Beside: TheProjectAsJson.WhatIsBesideTheInstallerOf(game, kept),
                 LeftOff: game.LeftOff,
-                StartedBy: game.WhatStartsIt),
+                StartedBy: game.WhatStartsIt)
+            {
+                Under = game.Under,
+                InstallerWasChosen = game.InstallerWasChosen
+            },
             [
                 .. itsAddOns.Select(addOn => new ProjectEntry(
                     System.IO.Path.GetDirectoryName(addOn.Path) ?? addOn.Path, addOn.Name, addOn.Name, addOn.Path,

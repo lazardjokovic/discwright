@@ -290,6 +290,9 @@
                                       InputGestureText="F2"
                                       Click="RenameThisGame"
                                       AutomationProperties.AutomationId="RenameThisGame" />
+                            <MenuItem Header="Several _versions, one button..."
+                                      Click="AskAboutItsVersions"
+                                      AutomationProperties.AutomationId="AskAboutItsVersions" />
                         </ContextMenu>
                     </TreeView.Resources>
                     <!-- Without this a row answers to whatever the
@@ -432,7 +435,7 @@
                                      the right one. -->
                                 <Grid Width="70" Margin="8,0,0,0" VerticalAlignment="Center">
                                     <TextBlock Style="{StaticResource Aside}"
-                                               Text="{Binding What}"
+                                               Text="{Binding WhatItSays}"
                                                Visibility="{Binding CanBeEither, Converter={StaticResource WhenNot}}" />
                                     <Button Style="{StaticResource AsALink}"
                                             HorizontalAlignment="Left"

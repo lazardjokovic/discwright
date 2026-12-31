@@ -315,7 +315,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             }
 
             int which = at;
-            KeptThoughGone[] keptForIt = [.. _kept.Where(each => each.IsOf(game.Path))];
+            KeptThoughGone[] keptForIt = [.. _kept.Where(each => each.IsOf(game))];
 
             // First of the red rows, since the list is walked from its end:
             // they come out in the order they were on the list.
@@ -323,7 +323,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
                 with { After = [.. _onIt.Games.Take(at).Select(WhereItWas)] };
             NotFound.Insert(0, gone);
             _rowsOfTheGone[gone] = _onIt.Tree[at];
-            _kept.RemoveAll(each => each.IsOf(game.Path));
+            _kept.RemoveAll(each => each.IsOf(game));
 
             // Off the list as taking it off does, so a patch of a game after
             // it stays with its own game.
@@ -436,7 +436,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             return null;
         }
 
-        if (IsOnTheList(folder))
+        if (IsOnTheList(folder, missing))
         {
             return Refusals.ThatFolderIsOnTheListAlready(folder);
         }
@@ -520,8 +520,13 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         IReadOnlyList<string> folders, Func<IFileSystem, IReadOnlyList<string>, IFileSystem?>? looking) =>
         looking is null ? _disk : looking(_disk, folders);
 
-    private bool IsOnTheList(string folder) =>
-        _onIt.Games.Any(game => string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase));
+    // One of several versions kept in one folder is there only when that very
+    // installer is on the list.
+    private bool IsOnTheList(string folder, AGameNotFound wanted) =>
+        _onIt.Games.Any(game =>
+            string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase)
+            && !(wanted.Game.InstallerWasChosen && game.InstallerWasChosen
+                && !string.Equals(game.Installer?.Name, Path.GetFileName(wanted.Game.Installer), StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>Puts back each of these games that is surely in a folder, and says which were.</summary>
     private List<(AGameNotFound Game, string At)> TakeBackFrom(
@@ -536,7 +541,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
             {
                 string at = place.Length == 0 ? listing.Path : Path.Combine(listing.Path, place);
 
-                if (!IsOnTheList(at)
+                if (!IsOnTheList(at, each)
                     && ReadFrom(each, at, looked) is Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found)
                     && WhereTheGamesAreNow.IsIt(each, found.Game))
                 {
@@ -561,7 +566,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         [
             .. NotFound
                 .Select(each => (Game: each, At: WhereTheGamesAreNow.HadItMovedTheSame(found.Folder, now, each.Folder)))
-                .Where(each => each.At is not null && _disk.FolderExists(each.At) && !IsOnTheList(each.At))
+                .Where(each => each.At is not null && _disk.FolderExists(each.At) && !IsOnTheList(each.At, each.Game))
                 .Select(each => (each.Game, each.At!))
         ];
 
@@ -589,6 +594,10 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     {
         switch (ReadFrom(missing, listing.Path, looked))
         {
+            // The folder may hold another version of it, which is not it.
+            case Outcome<AGameFoundAgain>.No when missing.Game.InstallerWasChosen:
+                return Refusals.ThatGameIsNotInThere(missing, listing.Path, []);
+
             case Outcome<AGameFoundAgain>.No refused:
                 return refused.Refusal;
 

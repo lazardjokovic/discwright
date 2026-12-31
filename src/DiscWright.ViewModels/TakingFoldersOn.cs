@@ -377,8 +377,14 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
 
                     // And whether that one starts the game or installs it,
                     // when it could be either. See AboutAnInstaller.
-                    yield return new WhatToDo.PutItOn(
-                        AboutAnInstaller.Asked(toPutOn, reader.Facts, asking.Which), asAddOns);
+                    // Each other installer of the game taken as a version is
+                    // put on after it, as a game of its own.
+                    foreach ((GameFolder version, IReadOnlyList<LeftBehind> itsAddOns) in AVersionOfItsOwn.Apart(
+                        AboutAnInstaller.Asked(toPutOn, reader.Facts, asking.Which), asAddOns, reader.Facts))
+                    {
+                        yield return new WhatToDo.PutItOn(version, itsAddOns);
+                    }
+
                     break;
 
                 // Said about the one folder it is about, rather than kept for

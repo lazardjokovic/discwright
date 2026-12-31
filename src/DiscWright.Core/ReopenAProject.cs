@@ -65,6 +65,21 @@ public static class ReopenAProject
             switch (reader.Read(listing))
             {
                 case Outcome<GameFolder>.Ok(GameFolder found):
+                    // One of several installers in its folder: that one, and
+                    // not the heaviest, which is another version of it. Gone
+                    // from there, the game is, whatever else the folder holds.
+                    if (entry.InstallerWasChosen && entry.Installer is string chosen)
+                    {
+                        if (AVersionOfItsOwn.Remembered(found, listing, chosen, reader.Facts) is not GameFolder remembered)
+                        {
+                            gone.Add(chosen);
+                            notFound[at] = (entry, [], null);
+                            break;
+                        }
+
+                        found = remembered;
+                    }
+
                     whichGame[at] = games.Count;
 
                     // The name the file remembers wins, because somebody may
@@ -95,11 +110,11 @@ public static class ReopenAProject
                         else
                         {
                             gone.Add(each.Path);
-                            stillNamed.Add(new KeptThoughGone(found.Path, Own: each));
+                            stillNamed.Add(new KeptThoughGone(found.Path, Own: each).For(found));
                         }
                     }
 
-                    found = found with { Own = own.Count > 0 ? own : null };
+                    found = found with { Own = own.Count > 0 ? own : null, Under = entry.Under };
 
                     // Reading the folder never finds another shop's installer:
                     // somebody said which file it is, and the file remembers.
@@ -175,7 +190,7 @@ public static class ReopenAProject
             if (!files.FileExists(installer))
             {
                 gone.Add(installer);
-                stillNamed.Add(new KeptThoughGone(games[belongsTo].Path, AddOn: entry));
+                stillNamed.Add(new KeptThoughGone(games[belongsTo].Path, AddOn: entry).For(games[belongsTo]));
                 continue;
             }
 
@@ -370,7 +385,7 @@ public static class ReopenAProject
         HashSet<string> asked = new(entry.BesideOrNone, StringComparer.OrdinalIgnoreCase);
         HashSet<string> there = new(listing.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
 
-        KeptThoughGone[] away = [.. asked.Where(name => !there.Contains(name)).Select(name => new KeptThoughGone(found.Path, Beside: name))];
+        KeptThoughGone[] away = [.. asked.Where(name => !there.Contains(name)).Select(name => new KeptThoughGone(found.Path, Beside: name).For(found))];
 
         gone.AddRange(away.Select(each => each.Path));
         stillNamed.AddRange(away);

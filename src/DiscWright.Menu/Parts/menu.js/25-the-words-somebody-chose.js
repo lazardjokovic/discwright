@@ -10,7 +10,7 @@ var WORDS_A_MENU_SAYS = ["Copy and install", "Copy and play", "Install", "Manual
 
 // The menu's buttons that always say the same, by id, with what they say.
 var THE_BUTTONS_OWN_WORDS = {
-    chooserManual: "Manual", chooserExtras: "Extras", chooserExit: "Exit",
+    chooserManual: "Manual", chooserExtras: "Extras", chooserExit: "Exit", chooserBack: "Back",
     manual: "Manual", extras: "Extras", back: "Back", gameExit: "Exit"
 };
 

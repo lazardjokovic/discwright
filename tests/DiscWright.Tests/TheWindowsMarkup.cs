@@ -629,6 +629,7 @@ public class TheWindowsMarkup
     [InlineData("MainWindow.xaml")]
     [InlineData("MakeACoverLink.xaml")]
     [InlineData("NotWhereItWasLeft.xaml")]
+    [InlineData("OneButtonForSeveralWindow.xaml")]
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("TheDiscItself.xaml")]
     [InlineData("TheFoot.xaml")]
@@ -2009,7 +2010,7 @@ public class TheWindowsMarkup
         Assert.Equal("{Binding WhatItCouldBe}", (string?)swap.Attribute("ToolTip"));
 
         XElement plain = Assert.Single(swap.Parent!.Elements(Xaml + "TextBlock"));
-        Assert.Equal("{Binding What}", (string?)plain.Attribute("Text"));
+        Assert.Equal("{Binding WhatItSays}", (string?)plain.Attribute("Text"));
         Assert.Equal("{Binding CanBeEither, Converter={StaticResource WhenNot}}", (string?)plain.Attribute("Visibility"));
 
         // Under the list on a control of its own, which the window shows once.

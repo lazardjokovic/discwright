@@ -661,9 +661,10 @@ public sealed class ANameTooLongForItsButton : IDisposable
     public void A_game_on_the_list_is_written_whole_so_its_whole_is_what_runs()
     {
         // The button's dots cut it, not the words: there is nothing to remember.
-        Assert.Contains("document.getElementById(\"gameRow\" + j).innerText = aGamesNameAsWritten(DISC.look, DISC.games[j].name);", Page, StringComparison.Ordinal);
+        Assert.Contains("row.innerText = aGamesNameAsWritten(DISC.look, whatARowSays(listed[j], DISC.games));", Page, StringComparison.Ordinal);
         Assert.DoesNotContain("rememberTheWholeName(document.getElementById(\"gameRow\"", Page, StringComparison.Ordinal);
-        Assert.Contains("rows += '<a class=\"btn\" href=\"#\" onclick=\"showGame(' + i + '); return false;\"><span id=\"gameRow' + i + '\"></span></a>';", Page, StringComparison.Ordinal);
+        Assert.DoesNotContain("rememberTheWholeName(row", Page, StringComparison.Ordinal);
+        Assert.Contains("+ '); return false;\"><span id=\"gameRow' + listed[i].game + '\"></span></a>';", Page, StringComparison.Ordinal);
     }
 
     [Fact]

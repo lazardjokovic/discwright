@@ -4236,7 +4236,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // screens, and what sits under a list is outside what holds it.
         // Between them, the empty box that keeps the list's room in the panel
         // when it has a box of its own.
-        Assert.Matches(@"<div id=""chooserOwn"">\s*<p class=""hint"">Pick a game</p>\s*<div id=""gameList""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""chooserRoom""></div>\s*<!--[^>]*-->\s*<div id=""chooserBelow"">", page);
+        Assert.Matches(@"<div id=""chooserOwn"">\s*<p class=""hint"" id=""pickOne"">Pick a game</p>\s*<div id=""gameList""></div>\s*</div>\s*<!--[^>]*-->\s*<div id=""chooserRoom""></div>\s*<!--[^>]*-->\s*<div id=""chooserBelow"">", page);
         Assert.Matches(
             @"<div id=""gameOwn"">\s*<a class=""btn next""[^\n]*id=""doIt""[^\n]*\s*<a class=""btn"" id=""removeTheCopy""[^\n]*\s*<a class=""btn"" id=""stopTheCopy""[^\n]*\s*<!--[^>]*-->\s*<a class=""btn"" id=""stopTheRest""[^\n]*\s*<div id=""addOns""></div>\s*</div>\s*<div id=""gameRoom""></div>\s*<!--[^>]*-->\s*<div id=""gameBelow"">",
             page);

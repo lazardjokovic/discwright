@@ -61,7 +61,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
 
         List<ListedFile> parts = PartsOf(folder, installer);
 
-        string name = NameOf(folder, installer);
+        string name = NameOf(facts, folder.Path, installer);
 
         return new GameFolder(
             folder.Path,
@@ -136,9 +136,9 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
     /// What to call it. The installer's own product name where it has one, and
     /// otherwise the file name tidied up.
     /// </summary>
-    private string NameOf(FolderListing folder, ListedFile installer)
+    internal static string NameOf(IFileFacts? facts, string folder, ListedFile installer)
     {
-        string? reported = facts.ProductNameOf(System.IO.Path.Combine(folder.Path, installer.RelativePath));
+        string? reported = facts?.ProductNameOf(System.IO.Path.Combine(folder, installer.RelativePath));
 
         // Inno pads its version strings with trailing spaces, and untrimmed they
         // leak into folder names: "...Edition                    Disc".
@@ -206,6 +206,17 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
         ListedFile chosen,
         List<ListedFile> parts)
     {
+        // Several installers in one folder is normal, a base game beside its
+        // DLC. Say which was picked, so a wrong guess is visible before a disc
+        // is burned rather than after.
+        return WhatIsMissing(parts) ?? (installers.Count > 1
+            ? $"{installers.Count} installers in this folder, using the largest, {chosen.Name}."
+            : null);
+    }
+
+    /// <summary>What to say of an installer one of whose parts is not there, or nothing.</summary>
+    internal static string? WhatIsMissing(IReadOnlyList<ListedFile> parts)
+    {
         // A download that stopped early leaves a gap in the numbering. Built, it
         // produces a clean looking ISO that fails only when somebody runs the
         // installer off the burned disc, by which time the disc is spent. Games
@@ -232,12 +243,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
             }
         }
 
-        // Several installers in one folder is normal, a base game beside its
-        // DLC. Say which was picked, so a wrong guess is visible before a disc
-        // is burned rather than after.
-        return installers.Count > 1
-            ? $"{installers.Count} installers in this folder, using the largest, {chosen.Name}."
-            : null;
+        return null;
     }
 
     [GeneratedRegex(@"\s*\d.*$")]

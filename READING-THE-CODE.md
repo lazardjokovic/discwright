@@ -48,6 +48,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The order of the games: the arrows, dragging a game or an add-on, sorting | `Areas/TheOrder`, handed the games on it; the screen builds a game's branch again and says what changed | `TheListOfGames`, the list's arrows and Sort | `TheOrderOfTheGames` |
 | Undo and Redo on the games list: whatever changed it last, taken back whole and done again | `Areas/UndoOnTheList`, shown the list by the screen after every change; it compares it with the last time, so nothing has to tell it that something is a step. The red rows and whose order it is are handed to it by their areas as `AsItStood` | `UndoAndRedo`, over the list, and Ctrl+Z and Ctrl+Y | `UndoOnTheListOfGames` |
 | Renaming a game in place: F2, a double click, Rename on its right click | `Areas/Renaming`, handed the games on it; the screen says whether anything is running and works out what a new name changed | `TheListOfGames`, the list | `RenamingAGameOnTheList` |
+| Several versions of a game under one button of the menu, each with a button behind it | `Areas/SeveralVersions`, handed the games on it; the screen reads the list again | `ThePickedGamesOwn` and a game's right click on `TheListOfGames`, both opening `OneButtonForSeveralWindow` | `SeveralVersionsOnTheList` and `SeveralVersionsUnderOneButton` |
 | Attaching to the picked game: its own manuals and extras, add-on installers, a patch made of files, a manual made an extra or back | `Areas/AttachingToAGame`, handed the games on it; the screen builds the game's branch again | `ThePickedGamesOwn`, the links under the list | `TheAddOns`, `AttachingAnAddOnByHand`, `APatchMadeOfFiles` |
 | The menu's look: list side, font, text size, column, frame, small buttons, loudness | `Areas/TheMenusLook` | `WhatElseGoesOnIt`, the menu's part | `TheMenusFont`, `TheMenusTextSize`, `TheMenusColumnWidth`, `TheMenusSmallButtons`, `HowLoudTheMenuIs`, `TheMenusHeading` |
 | Artwork: icon, background, cover, disc face, the menu's font file | `Areas/TheArtwork`; the cover maker is a page on the site, `WhereCoversAreMade` | `WhatElseGoesOnIt`, with `MakeACoverLink` | `PuttingTheArtworkOn`, `AColourBehindTheMenu`, `HowTheBackgroundFits`, `AMovingBackground`, `TheIconNamedAfterTheDisc` |
@@ -81,8 +82,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 46 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 42 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 47 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 43 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 20 |
 | `editor.js` | The arranging page. Never on a disc. | 60 |
 
@@ -114,6 +115,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Uninstalling a game from the menu | 32 | 20e | | |
 | Another shop's installer: finding where the game went, and its own uninstaller | 37 | 20g | | |
 | Every game on a disc installed in one go | 40 | 11, 20h | | |
+| Several versions of a game under one button | 40, 45 | 05b, 09, 10, 11, 11b, 16, 20h | | |
 | An install paused and carried on | 33 | 20f | | |
 | The panel given room while the menu asks something | 36 | 18b | | |
 | The menu drawn bigger on a big screen, and again when the screen changes under it; as big as it was told to open; made bigger by the keys | 35 | 01, 02, 02b, 03, 04, 06, 09 | | 10, 31 |

@@ -19,6 +19,15 @@ public partial class ThePickedGamesOwn : UserControl
 {
     public ThePickedGamesOwn() => InitializeComponent();
 
+    /// <summary>Which other games are versions of the picked one.</summary>
+    private void AskAboutThePickedGamesVersions(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MakeADisc screen && Window.GetWindow(this) is Window owner)
+        {
+            OneButtonForSeveralWindow.Ask(owner, screen, screen.WhatIsSelected);
+        }
+    }
+
     /// <summary>A manual of the picked game's own, from anywhere on the machine.</summary>
     private void AddAManualToThePickedGame(object sender, RoutedEventArgs e)
     {

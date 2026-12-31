@@ -66,6 +66,10 @@ public partial class TheListOfGames : UserControl
     private void RenameWhatIsPicked(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
         Screen.Renaming.BeginRenaming(Screen.WhatIsSelected);
 
+    /// <summary>The versions of a game, on its right click.</summary>
+    private void AskAboutItsVersions(object sender, RoutedEventArgs e) =>
+        OneButtonForSeveralWindow.Ask(TheWindow, Screen, (sender as FrameworkElement)?.DataContext as AThingOnTheDisc);
+
     /// <summary>Rename, on a game's right click.</summary>
     private void RenameThisGame(object sender, RoutedEventArgs e)
     {

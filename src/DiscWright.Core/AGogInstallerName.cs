@@ -35,6 +35,26 @@ namespace DiscWright.Core;
 public sealed partial record AGogInstallerName(string Product, string? Version, string? Build)
 {
     /// <summary>
+    /// What is in an installer's brackets other than the build, as somebody
+    /// would say it: "64-bit", "cs". Nothing when there is nothing.
+    /// </summary>
+    /// <remarks>
+    /// Asked of the file and not kept on the name, because two names are the
+    /// same product, version and build whatever is in the brackets.
+    /// </remarks>
+    public static string? InTheBracketsOf(string fileName)
+    {
+        string bare = System.IO.Path.GetFileNameWithoutExtension(fileName).ToLowerInvariant();
+        string[] inside =
+        [
+            .. InBracketsOf().Matches(TheBuildAtTheEnd().Replace(bare, string.Empty))
+                .Select(each => HowManyBits().Replace(each.Groups[1].Value, "$1-bit"))
+        ];
+
+        return inside.Length > 0 ? string.Join(", ", inside) : null;
+    }
+
+    /// <summary>
     /// What a file's name says, or nothing for a file that is not named as
     /// GOG names an installer.
     /// </summary>
@@ -117,6 +137,12 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
 
     [GeneratedRegex(@"_\(([0-9]+)\)$", RegexOptions.CultureInvariant)]
     private static partial Regex TheBuildAtTheEnd();
+
+    [GeneratedRegex(@"\(([^()]+)\)", RegexOptions.CultureInvariant)]
+    private static partial Regex InBracketsOf();
+
+    [GeneratedRegex(@"^([0-9]+)[ _-]?bit$", RegexOptions.CultureInvariant)]
+    private static partial Regex HowManyBits();
 
     [GeneratedRegex(@"^v?[0-9]", RegexOptions.CultureInvariant)]
     private static partial Regex LooksLikeAVersion();

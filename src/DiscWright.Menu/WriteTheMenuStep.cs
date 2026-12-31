@@ -445,7 +445,7 @@ public sealed class WriteTheMenuStep(
                 ? [.. game.OwnOrNone.Select(own => WithForwardSlashes(own.OnTheDisc(folder)))]
                 : null;
 
-            onTheMenu.Add(new MenuGame(game.Name, runs, folder, addOns, game.MatchName, plays, manual, extras, apart, HowItInstallsQuietly(game)));
+            onTheMenu.Add(new MenuGame(game.Name, runs, folder, addOns, game.MatchName, plays, manual, extras, apart, HowItInstallsQuietly(game)) { Under = game.Under });
         }
 
         return onTheMenu;
