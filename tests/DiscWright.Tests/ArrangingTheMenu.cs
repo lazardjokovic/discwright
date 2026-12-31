@@ -1080,7 +1080,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edWithWhatIsTheWindows(theDesign());\n", editor, StringComparison.Ordinal);
 
         // A template put on leaves both as they are.
-        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.menuFrame = design.menuFrame;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.menuFont = design.menuFont;\n        got.design.menuFrame = design.menuFrame;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
     }
 
     [Fact]

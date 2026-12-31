@@ -298,6 +298,21 @@ public static class MenuWriter
             {
                 data.Append("    ink: ").Append(JScript.Literal(ink)).Append(",\n");
             }
+
+            // The font the page is written in, nothing when it is a file of
+            // somebody's own, and every one it can be changed to, each at
+            // the sizes this disc would be written in it at.
+            MenuLook written = facts.Look ?? MenuLook.Plain;
+            data.Append("    font: ").Append(JScript.Literal(facts.HasAFontOfItsOwn ? string.Empty : MenuFonts.For(written.Font).InWords)).Append(",\n");
+            data.Append("    fonts: ").Append(JScript.ArrayOf(MenuFonts.All.Select(each =>
+            {
+                AMenuTextSize size = MenuTextSizes.ForTheLetters(written with { Font = each.Which });
+
+                return JScript.Fields(
+                    ("says", JScript.Literal(each.InWords)),
+                    ("heading", JScript.Number(size.HeadingPixels)),
+                    ("button", JScript.Number(size.ButtonPixels)));
+            }))).Append(",\n");
         }
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(

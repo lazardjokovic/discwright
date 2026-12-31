@@ -481,6 +481,46 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         Assert.Equal([wanted], asked);
     }
 
+    [Theory]
+    [InlineData("", "The background is being taken off. This page opens again without it.")]
+    [InlineData(@"D:\art\Četka 水.png", "DiscWright is getting the picture ready. This page opens again with it.")]
+    public void A_background_is_asked_for_by_its_path_or_by_none(string path, string says)
+    {
+        (WhatIsBeingArranged following, List<string> asked) = Followed(() => "one");
+        List<string> pictures = [];
+        following.Handed = (what, given) => pictures.Add(what + "=" + given);
+        File.WriteAllText(Path.Combine(_page, WhatIsBeingArranged.TheAppsFile), "0");
+
+        Assert.Equal(says, Ask(string.Empty, "(edHandOverTheBackground(" + Js(path) + "), told.join('|'))"));
+        following.Look();
+        following.Look();
+
+        Assert.Equal([WhatIsBeingArranged.Background + "=" + path], pictures);
+        Assert.Empty(asked);
+    }
+
+    [Fact]
+    public void A_font_file_is_handed_over_and_what_DiscWright_says_of_it_is_said_once()
+    {
+        (WhatIsBeingArranged following, _) = Followed(() => "one");
+        List<string> handed = [];
+        following.Handed = (what, given) => handed.Add(what + "=" + given);
+        File.WriteAllText(Path.Combine(_page, WhatIsBeingArranged.TheAppsFile), "0");
+
+        const string name = @"D:\fonts\Četka.ttf";
+        Ask("edTheFileChosen = function () { return " + Js(name) + "; };\n", "(edChooseAFontFile(), 1)");
+        following.Look();
+        Assert.Equal([WhatIsBeingArranged.Font + "=" + name], handed);
+
+        following.Say("Četka <b> is not a font.");
+        const string look = "edDrawTools = function () {};\n";
+        Assert.Equal("Četka &lt;b&gt; is not a font.", Said(Ask(look, "(edLookWhetherTheDiscMovedOn(), codes(told.join('|')))")));
+        Assert.Equal(string.Empty, Said(Ask(look, "(edLookWhetherTheDiscMovedOn(), codes(told.join('|')))")));
+        Assert.False(File.Exists(Path.Combine(_page, WhatIsBeingArranged.SaidFile)));
+    }
+
+    private static string Said(string codes) => string.Concat(codes.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(each => (char)int.Parse(each, System.Globalization.CultureInfo.InvariantCulture)));
+
     [Fact]
     public void The_page_says_so_when_it_is_told_it_is_behind_and_stops_saying_so_when_it_is_not()
     {
@@ -1169,6 +1209,7 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             Path.Combine(_folder, "asked.js"),
             "function theDisc() { return " + Js(_folder) + "; }\n"
                 + "var told = [];\nfunction edTell(words, bad) { told.push(words); }\n"
+                + "function codes(t) { var o = [], i; for (i = 0; i < t.length; i++) { o.push(t.charCodeAt(i)); } return o.join(','); }\n"
                 + "var redrawn = 0;\nfunction edChanged() { redrawn++; }\n"
                 + "var window = { setTimeout: function () { return 1; } };\n"
                 + before

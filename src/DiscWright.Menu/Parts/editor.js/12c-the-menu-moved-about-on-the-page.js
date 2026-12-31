@@ -13,13 +13,14 @@ function edPressedAnywhere() {
     }
 
     edShutTheGamesIfElsewhere(window.event.srcElement);
+    edShutTheFontsIfElsewhere(window.event.srcElement);
     edTakeTheMenu();
 }
 
 function edTakeTheMenu() {
     var by = arranging.menuMoved, now = new Date().getTime();
 
-    if (window.event.button !== 2 || arranging.held || arranging.column || arranging.preview || arranging.picking !== null) {
+    if (window.event.button !== 2 || arranging.held || arranging.column || arranging.preview || arranging.picking !== null || arranging.fonting !== null) {
         return;
     }
 

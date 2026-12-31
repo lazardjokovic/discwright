@@ -6,7 +6,8 @@ namespace DiscWright.ViewModels;
 /// What takes each save of the page a menu is arranged in: the design to the
 /// menu's look, how the background was framed to the artwork, which keeps
 /// the one framing both windows show, the heading typed there to the box it is
-/// typed in here, and letters put back to light and the window's frame to the look.
+/// typed in here, and letters put back to light, their font and the window's
+/// frame to the look.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -45,6 +46,12 @@ public sealed class WhatThePageSays
 
     private bool _hasNoFrame;
 
+    // And the font, the same two ways: by its name in the list, and by no
+    // name for the file of somebody's own the page was opened in.
+    private TheFontOfAMenu _fontItOpenedWith = new(MenuFont.Tahoma, null);
+
+    private string _font = string.Empty;
+
     /// <summary>What takes the saves of a page opened about now.</summary>
     public WhatThePageSays(MakeADisc screen)
     {
@@ -61,6 +68,8 @@ public sealed class WhatThePageSays
         _ink = _inkItOpenedWith;
         _hadNoFrame = _screen.Look.MenuWithoutAFrame;
         _hasNoFrame = _hadNoFrame;
+        _fontItOpenedWith = TheWindowsFont();
+        _font = _fontItOpenedWith.File is null ? MenuFonts.For(_fontItOpenedWith.Listed).InWords : string.Empty;
     }
 
     /// <summary>
@@ -71,12 +80,13 @@ public sealed class WhatThePageSays
     /// A colour the page itself put back is counted as the one it was opened
     /// with, or Start again would make the page say the disc had moved on.
     /// Any other colour was chosen in the window, which the page cannot show.
-    /// The frame the same: one the page itself changed is counted as it was.
+    /// The frame and the font the same: one the page itself changed is counted as it was.
     /// </remarks>
     public string WhatItIsWrittenFrom() =>
         _screen.Preview.WhatAPageWouldBeWrittenFrom(
             _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk,
-            _screen.Look.MenuWithoutAFrame == _hasNoFrame ? _hadNoFrame : _screen.Look.MenuWithoutAFrame);
+            _screen.Look.MenuWithoutAFrame == _hasNoFrame ? _hadNoFrame : _screen.Look.MenuWithoutAFrame,
+            TheWindowsFont() == TheFontItSays(_font) ? _fontItOpenedWith : TheWindowsFont());
 
     /// <summary>Takes one save of the page.</summary>
     public void Take(string saved)
@@ -112,11 +122,86 @@ public sealed class WhatThePageSays
             }
         }
 
+        if (TheFontSaidOnThePage.In(saved) is string font && font != _font)
+        {
+            // One chosen in the window since is left as it is, like a colour.
+            bool isStillThePages = TheWindowsFont() == TheFontItSays(_font);
+            _font = font;
+
+            if (isStillThePages)
+            {
+                Wear(TheFontItSays(font));
+            }
+        }
+
         if (TheFrameSaidOnThePage.IsLeftOutIn(saved) is bool none && none != _hasNoFrame)
         {
             _hasNoFrame = none;
             _screen.Look.MenuWithoutAFrame = none;
         }
+    }
+
+    private TheFontOfAMenu TheWindowsFont() =>
+        new(_screen.Look.TheMenusFont?.Which ?? MenuFont.Tahoma, _screen.Artwork.MenuFontFile);
+
+    private TheFontOfAMenu TheFontItSays(string name) =>
+        MenuFonts.Named(name) is MenuFont listed ? new(listed, null) : _fontItOpenedWith;
+
+    private void Wear(TheFontOfAMenu font)
+    {
+        _screen.Look.TheMenusFont = MenuFonts.For(font.Listed);
+
+        if (_screen.Artwork.MenuFontFile != font.File)
+        {
+            _screen.Artwork.MenuFontFile = font.File;
+        }
+    }
+
+    /// <summary>
+    /// Puts another picture behind the menu, chosen on the page, or takes the
+    /// one there is off, for no path at all. A file that is not a picture
+    /// changes nothing, and why is handed back to be said there.
+    /// </summary>
+    public string? TakeABackground(string path)
+    {
+        if (path.Length == 0)
+        {
+            _screen.Artwork.Background = null;
+        }
+        else if (_screen.Artwork.ThatPictureIsUsable(path))
+        {
+            _screen.Artwork.Background = path;
+        }
+        else
+        {
+            return _screen.Artwork.WhyNotThatPicture;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Writes the menu in a font file of somebody's own, chosen on the page,
+    /// and hands back what to say of it there: why it cannot be used, or what
+    /// the window says beside it, about its licence and how it is drawn.
+    /// </summary>
+    public string? TakeAFont(string path)
+    {
+        if (!_screen.Artwork.ThatFontIsUsable(path))
+        {
+            string? why = _screen.Artwork.WhyNotThatFont;
+
+            // It is said on the page, and is not still in the window later.
+            _screen.Artwork.NothingIsSaidAboutAFont();
+
+            return why;
+        }
+
+        _screen.Artwork.MenuFontFile = path;
+
+        string toKnow = string.Join(" ", new[] { _screen.Artwork.WhatThatFontsMakerSays, _screen.Artwork.HowTheMenuDrawsThatFont }.Where(each => each is not null));
+
+        return toKnow.Length == 0 ? null : toKnow;
     }
 
     private static bool IsTheSame(KeptPart one, KeptPart other) =>

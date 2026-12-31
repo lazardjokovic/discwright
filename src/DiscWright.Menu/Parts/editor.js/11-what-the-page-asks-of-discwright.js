@@ -29,8 +29,10 @@ function edBringDiscWrightForward() {
 }
 
 // Asks DiscWright for something: "artwork" to open Artwork, music and
-// extras, "again" to write this page again from the disc as it is now.
-function edAskDiscWright(what) {
+// extras, "again" to write this page again from the disc as it is now,
+// "background" to put another picture behind the menu, or none, and "font"
+// to write it in a file of somebody's own, each with its path in the note.
+function edAskDiscWright(what, says) {
     var files, folder, writing;
 
     try {
@@ -43,7 +45,7 @@ function edAskDiscWright(what) {
 
         // Under another name and then given its own, so it is never read half written.
         writing = files.CreateTextFile(folder + BACKSLASH + what + ".tmp", true, true);
-        writing.Write(what);
+        writing.Write(typeof says === "string" ? says : what);
         writing.Close();
 
         if (files.FileExists(folder + BACKSLASH + what + ".txt")) {
@@ -108,10 +110,37 @@ function edTheDiscHasMovedOn() {
     }
 }
 
+// What DiscWright has to say to this page, said once: why a font could not
+// be used, or what to know of one that could.
+function edWhatDiscWrightSaid() {
+    var files, note = onTheDisc(theDisc(), "AUTORUN/said.txt"), reading, said;
+
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (!files.FileExists(note)) {
+            return "";
+        }
+
+        reading = files.OpenTextFile(note, 1, false, -1);
+        said = reading.AtEndOfStream ? "" : reading.ReadAll();
+        reading.Close();
+        files.DeleteFile(note);
+
+        return edPlain(said);
+    } catch (notYet) {
+        return "";
+    }
+}
+
 // Looked for now and then for as long as the page is open. The tools are
 // drawn again only when the answer changes, so nothing being typed is lost.
 function edLookWhetherTheDiscMovedOn() {
-    var moved = edTheDiscHasMovedOn();
+    var moved = edTheDiscHasMovedOn(), said = edWhatDiscWrightSaid();
+
+    if (said !== "") {
+        edTell(said, true);
+    }
 
     if (moved !== arranging.movedOn) {
         arranging.movedOn = moved;

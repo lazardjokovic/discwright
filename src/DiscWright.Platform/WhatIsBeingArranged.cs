@@ -33,6 +33,15 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
     /// <summary>The page asks to be written and opened again, from the project as it is now.</summary>
     public const string Again = "again";
 
+    /// <summary>The page asks for another picture behind the menu: its path is in the note, or nothing to take it off.</summary>
+    public const string Background = "background";
+
+    /// <summary>The page asks for the menu to be written in a font file of somebody's own: its path is in the note.</summary>
+    public const string Font = "font";
+
+    /// <summary>Beside the page: something to say on it, once. The page takes it away.</summary>
+    public const string SaidFile = "said.txt";
+
     /// <summary>Beside the page while the project is no longer what the page was written from, and gone when it is again.</summary>
     public const string MovedOnFile = "moved-on.txt";
 
@@ -65,6 +74,34 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
     /// unanswered, so a page can ask for nothing this program does not offer.
     /// </summary>
     public Action<string>? Asked { get; set; }
+
+    /// <summary>
+    /// What to do with a file the page hands over: <see cref="Background"/>
+    /// or <see cref="Font"/>, and its path, or nothing at all to take the
+    /// background off.
+    /// </summary>
+    public Action<string, string>? Handed { get; set; }
+
+    /// <summary>Has the page being followed say this.</summary>
+    public void Say(string words)
+    {
+        if (Path.GetDirectoryName(_file) is not string folder)
+        {
+            return;
+        }
+
+        try
+        {
+            // Given its name once it is whole, so it is never read half written.
+            string note = Path.Combine(folder, SaidFile);
+
+            File.WriteAllText(note + ".tmp", words, System.Text.Encoding.Unicode);
+            File.Move(note + ".tmp", note, overwrite: true);
+        }
+        catch (Exception busy) when (busy is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
 
     /// <summary>Whether the project is no longer what the page being followed was written from.</summary>
     public bool TheDiscHasMovedOn =>
@@ -200,14 +237,21 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
         }
 
         List<string> asked = [];
+        List<(string What, string Path)> handed = [];
 
         try
         {
             foreach (string ask in Directory.GetFiles(wanted, "*.txt"))
             {
                 string what = Path.GetFileNameWithoutExtension(ask);
+                string says = what is Background or Font ? File.ReadAllText(ask) : string.Empty;
 
                 File.Delete(ask);
+
+                if (what is Background or Font)
+                {
+                    handed.Add((what, says));
+                }
 
                 if (what is Artwork or Again)
                 {
@@ -218,6 +262,11 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
         catch (Exception busy) when (busy is IOException or UnauthorizedAccessException)
         {
             // Still being written: the next look finds it.
+        }
+
+        foreach ((string what, string path) in handed)
+        {
+            Handed?.Invoke(what, path);
         }
 
         foreach (string what in asked)

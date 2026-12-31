@@ -558,7 +558,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(8, reading.Length);
+        Assert.Equal(9, reading.Length);
 
         foreach (int at in reading)
         {
@@ -572,6 +572,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 || line.Contains("box = held.slider.getBoundingClientRect();", StringComparison.Ordinal)
                 // Where a button of the strip or the tools is, neither of them on the menu: the list it opens goes under it, in the screen's pixels.
                 // Where the other column is, for one to be pulled to it.
+                || line.Contains("at = el(\"edWhichFont\").getElementsByTagName(\"a\")[0].getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.head.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.box.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("at = edTheButtonOfTheGames().getBoundingClientRect();", StringComparison.Ordinal),
@@ -828,7 +829,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
     [Fact]
     public void A_page_that_asks_says_where_it_is_and_the_next_page_goes_there_once()
     {
-        string ask = Between(Editor, "function edAskDiscWright(what) {", "\n}\n");
+        string ask = Between(Editor, "function edAskDiscWright(what, says) {", "\n}\n");
         string start = Between(Editor, "function startArranging() {", "\n}\n");
         string keep = Between(Editor, "function edKeepWhereThePageIs() {", "\n}\n");
         string go = Between(Editor, "function edGoWhereThePageWas() {", "\n}\n");

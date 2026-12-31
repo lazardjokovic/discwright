@@ -37,7 +37,26 @@ function edAskForAPicture() {
     return chosen;
 }
 
-// The same, handed to then once DiscWright has checked it. One it refused
+// Any file of the endings given, asked for the same way, or "".
+function edTheFileChosen(endings) {
+    var holder = el("edAsk"), input;
+
+    if (!holder) {
+        holder = document.createElement("div");
+        holder.id = "edAsk";
+        holder.style.position = "absolute";
+        holder.style.left = "-2000px";
+        document.body.appendChild(holder);
+    }
+
+    holder.innerHTML = "<input type=\"file\" id=\"edAskBox\" accept=\"" + endings + "\" />";
+    input = el("edAskBox");
+    input.click();
+
+    return String(input.value || "");
+}
+
+// A picture, handed to then once DiscWright has checked it. One it refused
 // is not put in: the page has said why, and what was there stays. It is
 // asked about afresh, so a picture made right under the same name is taken.
 function edAskForACheckedPicture(then) {

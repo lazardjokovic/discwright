@@ -204,3 +204,7 @@
 
 # The menu looked at on another screen: the screen drawn round the stage, and the way back.
 31-the-menu-on-another-screen-on-the-page.js
+
+# The font chosen on the page and worn at once, and another picture asked for behind
+# the menu.
+32-the-font-and-the-background-chosen-on-the-page.js
