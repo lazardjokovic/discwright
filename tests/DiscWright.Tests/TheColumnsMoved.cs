@@ -269,8 +269,8 @@ public sealed class TheColumnsMoved : IDisposable
         // Their titles are made before anything is placed.
         string starts = editor[editor.IndexOf("function startArranging() {", StringComparison.Ordinal)..];
         Assert.InRange(starts.IndexOf("    edMakeTheHeads();\n", StringComparison.Ordinal), 0, starts.IndexOf("    edPlaceTheDesk(", StringComparison.Ordinal));
-        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    arranging.columnsFolded = kept.folded;\n    arranging.menuMoved = kept.menuMoved;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
-        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded));", editor, StringComparison.Ordinal);
+        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    arranging.columnsFolded = kept.folded;\n    arranging.menuMoved = kept.menuMoved;\n    arranging.helped = kept.helped;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
+        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped));", editor, StringComparison.Ordinal);
     }
 
     private string Ask(string expression, string first = "")

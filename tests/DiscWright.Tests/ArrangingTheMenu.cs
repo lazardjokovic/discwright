@@ -5939,13 +5939,13 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.True(said > 0 && said < size);
 
         Assert.Equal(
-            "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
+            "<div class=\"edNote edNow\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
             + " It is on each game's screen, at this size and in this place.</div>"
             + "<div class=\"edRow\"><a class=\"edB\" href=\"#\" onclick=\"edShow('game'); return false;\">Show a game's screen</a></div>",
             Ask("(function () { edB = function (words, does) { return '<a class=\"edB\" href=\"#\" onclick=\"' + does + '; return false;\">' + words + '</a>'; };"
                 + " return edWhatAHiddenHeadingSays('main'); }())"));
         Assert.Equal(
-            "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
+            "<div class=\"edNote edNow\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
             + " nothing changed here shows until Shown is pressed above.</div>",
             Ask("edWhatAHiddenHeadingSays('all')"));
         Assert.Equal(string.Empty, Ask("edWhatAHiddenHeadingSays('')"));

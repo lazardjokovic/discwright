@@ -101,7 +101,7 @@ function edItsGroupTools(part) {
     }
 
     return html
-        + "<div class=\"edNote\">Grouped with " + others.join(", ") + ". Chosen alone, it moves alone.</div>"
+        + "<div class=\"edNote edNow\">Grouped with " + others.join(", ") + ". Chosen alone, it moves alone.</div>"
         + "<div class=\"edRow\">" + edB("Choose the group", "edChooseThese(edWithItsGroup('" + part + "'))")
         + edB("Take it out", "edTakeOutOfItsGroup('" + part + "')") + "</div>";
 }

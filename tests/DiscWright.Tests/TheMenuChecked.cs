@@ -627,7 +627,7 @@ public sealed class TheMenuChecked : IDisposable
     public void A_cross_is_the_red_the_tools_already_say_a_problem_in()
     {
         Assert.Contains("\".edCheck b.ok { color: #7FD18B; } .edCheck b.no { color: #FF8A7A; }", Editor, StringComparison.Ordinal);
-        Assert.Contains("html += \"<div class=\\\"edNote\\\" style=\\\"color: #FF8A7A\\\">\" + arranging.unsaved + \"</div>\";", Editor, StringComparison.Ordinal);
+        Assert.Contains("html += \"<div class=\\\"edNote edNow\\\" style=\\\"color: #FF8A7A\\\">\" + arranging.unsaved + \"</div>\";", Editor, StringComparison.Ordinal);
     }
 
     [Fact]

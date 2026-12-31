@@ -23,8 +23,8 @@ function edPlaceAColumn(which, there) {
     column.head.style.display = there ? "block" : "none";
     column.box.style.display = there && !folded ? "block" : "none";
     column.head.className = "edHead" + (at.moved ? " moved" : "") + (folded ? " folded" : "");
-    column.box.className = at.moved ? "moved" : "";
-    column.head.innerHTML = "<span class=\"edGrip\"></span>" + column.name + (at.moved ? "<a class=\"edB edBackOne\" href=\"#\" onclick=\"edPutTheColumnBack('" + which + "'); return false;\">Put back</a>" : "") + edTheFoldingSign(which);
+    column.box.className = (at.moved ? "moved" : "") + (arranging.helped ? " helped" : "");
+    column.head.innerHTML = "<span class=\"edGrip\"></span>" + column.name + (at.moved ? "<a class=\"edB edBackOne\" href=\"#\" onclick=\"edPutTheColumnBack('" + which + "'); return false;\">Put back</a>" : "") + (folded ? "" : edTheHelpSign()) + edTheFoldingSign(which);
     edPutATool(column.head, at.left, at.top, wide, head, desk.tools);
     edPutATool(column.box, at.left, at.top + head, wide, at.moved ? 0 : at.high - head, desk.tools);
     column.box.style.maxHeight = ((at.high - head) / desk.tools) + "px";

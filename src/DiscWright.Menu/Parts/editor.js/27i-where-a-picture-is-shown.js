@@ -50,7 +50,7 @@ function edTheScreensOfAPicture(picture, at) {
     html += "</div>";
 
     return !nowhere ? html
-        : html + "<div class=\"edNote\" style=\"color: #FFD24A\">Not shown on this disc: it is for " + (only !== "" ? edPlain(aNameCutShort(only, 60)) + ", which is not on it." : "the main menu, and a disc of one game has none.") + "</div>";
+        : html + "<div class=\"edNote edNow\" style=\"color: #FFD24A\">Not shown on this disc: it is for " + (only !== "" ? edPlain(aNameCutShort(only, 60)) + ", which is not on it." : "the main menu, and a disc of one game has none.") + "</div>";
 }
 
 function aNameCutShort(name, letters) {
