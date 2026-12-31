@@ -401,6 +401,10 @@ public sealed record DesignPicture(
 /// How strong the shadow under the heading and the buttons' words is, 0 to
 /// 100, none for 0. The page's wordShadow.
 /// </param>
+/// <param name="HeadingTurned">
+/// How far the heading is turned about its middle, in degrees clockwise. One
+/// of the places a screen has of its own. The page's headingTurned.
+/// </param>
 /// <param name="GamesButtons">
 /// Colours for the games' buttons alone, over those of every button, or
 /// nothing. The same four the small buttons may have. The page's gamesButtons.
@@ -436,7 +440,8 @@ public sealed record MenuDesign(
     bool ExitOnMainOnly = false,
     bool NoInstallAll = false,
     int WordShadow = 0,
-    DesignSmallButtons? GamesButtons = null)
+    DesignSmallButtons? GamesButtons = null,
+    int HeadingTurned = 0)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -520,7 +525,7 @@ public sealed record MenuDesign(
     /// </remarks>
     public int TheFormatItNeeds =>
         Math.Max(
-            Math.Max(DesignRows.OfTheMenu.FormatOf(this), Buttons is null ? 1 : DesignRows.OfTheButtons.FormatOf(Buttons)),
+            Math.Max(Math.Max(DesignRows.OfTheMenu.FormatOf(this), OnAGame is null ? 1 : DesignRows.OfTheMenu.FormatOf(OnAGame)), Buttons is null ? 1 : DesignRows.OfTheButtons.FormatOf(Buttons)),
             Math.Max(TheFormatItsPartsNeed, PicturesOrNone.Select(TheFormatAPictureNeeds).DefaultIfEmpty(1).Max()));
 
     // What is more than a row: a part there or not, and a place of its own.
@@ -836,7 +841,8 @@ public sealed record MenuDesign(
             ExitOnMainOnly,
             NoInstallAll,
             WordShadow,
-            GamesButtons?.Tidied()));
+            GamesButtons?.Tidied(),
+            HeadingTurned));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -883,7 +889,7 @@ public sealed record MenuDesign(
     public MenuDesign OnlyItsPlaces() =>
         new MenuDesign(
             Panel: Panel, HeadingAlign: HeadingAlign, Heading: Heading, Actions: Actions, Exit: Exit, List: List,
-            HeadingSize: HeadingSize, Line: Line, Bar: Bar, Corner: Corner,
+            HeadingSize: HeadingSize, HeadingTurned: HeadingTurned, Line: Line, Bar: Bar, Corner: Corner,
 
             // Where each small button sits, and nothing of what it wears. The
             // window's two are the window's.

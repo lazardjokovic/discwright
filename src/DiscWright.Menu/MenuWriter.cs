@@ -203,7 +203,7 @@ public static class MenuWriter
 
             data.Append("    backgroundWhole: ").Append(string.Create(
                 System.Globalization.CultureInfo.InvariantCulture,
-                $"{{ width: {whole.Width}, height: {whole.Height}, softPast: {whole.SoftPast:0.####}, across: {kept.Across:0.####}, down: {kept.Down:0.####}, zoom: {kept.Zoom:0.####}, moves: {(pictures.Count > 0 ? "true" : "false")} }}"))
+                $"{{ width: {whole.Width}, height: {whole.Height}, softPast: {whole.SoftPast:0.####}, across: {kept.Across:0.####}, down: {kept.Down:0.####}, zoom: {kept.Zoom:0.####}{(kept.Turned == 0 ? string.Empty : ", turned: " + kept.Turned)}, moves: {(pictures.Count > 0 ? "true" : "false")} }}"))
                 .Append(",\n");
         }
 

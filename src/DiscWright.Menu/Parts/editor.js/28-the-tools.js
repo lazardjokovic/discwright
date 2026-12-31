@@ -207,6 +207,8 @@ function edTheHeadingsOwn(design) {
         + edB("&#8211;", "edSizeTheHeading(-1)", false, edHeadingSize() <= HEADING_SMALLEST)
         + edB("+", "edSizeTheHeading(1)", false, edHeadingSize() >= HEADING_LARGEST)
         + edResetB("edDo(function (d) { d.headingSize = 0; })", !(design.headingSize > 0), edTheLooksHeadingSize() + ", as the look says") + "</div>";
+    html += "<div class=\"edRow\">" + edNumber("Turned", "headingTurned", design.headingTurned || 0)
+        + edB("Left", "edTurnTheHeading(-90)") + edB("Right", "edTurnTheHeading(90)") + "</div>";
     html += design.heading ? "<div class=\"edRow\">" + edB("Back in the panel", "edDo(function (d) { d.heading = null; })") + "</div>" : "";
     html += "<div class=\"edNote\">" + (design.headingSize > 0
         ? "Its own size, in pixels. As the look says, it would be " + edTheLooksHeadingSize() + "."

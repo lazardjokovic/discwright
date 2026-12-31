@@ -320,6 +320,12 @@ public static class TheProjectAsJson
                 writing.WriteNumber("Across", Math.Round(kept.Across, 4));
                 writing.WriteNumber("Down", Math.Round(kept.Down, 4));
                 writing.WriteNumber("Zoom", Math.Round(kept.Zoom, 4));
+
+                if (kept.Turned != 0)
+                {
+                    writing.WriteNumber("Turned", kept.Turned);
+                }
+
                 writing.WriteEndObject();
             }
 

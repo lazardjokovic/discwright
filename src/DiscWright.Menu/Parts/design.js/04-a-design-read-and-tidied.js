@@ -244,7 +244,7 @@ function aDesignArrangesNothing(design) {
     return !design.border && !design.panel && !design.buttons && !design.corner && !design.windowButtons
         && design.pictures.length === 0 && design.headingAlign === "left" && !(design.headingSize > 0)
         && !design.words && !design.icons && !design.heading && !design.actions && !design.exit && !design.line
-        && !design.list && !design.bar && !design.onAGame && !design.gamesButtons && !(design.wordShadow > 0);
+        && !design.list && !design.bar && !design.onAGame && !design.gamesButtons && !(design.wordShadow > 0) && !(design.headingTurned > 0);
 }
 
 // A design with its line where it goes: the corner worked out from where

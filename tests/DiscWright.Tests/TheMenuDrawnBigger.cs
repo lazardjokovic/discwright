@@ -889,13 +889,14 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         {
             string text = File.ReadAllText(TheMenusFiles.AsBuilt(file));
 
-            // On a disc a picture somebody turned is turned, the lines across
+            // On a disc a picture somebody turned is turned, the background too
+            // while it is arranged, the lines across
             // the pictures are drawn small again by as much, and the page is
             // drawn at the size the screen has room for (see
             // TheMenuDrawnForTheScreen): never at the size it was arranged at.
             Assert.Equal(
                 file == "design.js" ? "picture.style.msTransform = howAPictureIsTurned(DESIGN.pictures[at]);|lines.firstChild.style.msTransformOrigin = \"0 0\";|drawn.msTransform = size === 1 ? \"\" : \"scale(\" + 1 / size + \")\";"
-                : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";"
+                : file == "menu.hta.template" ? "stage.style.msTransformOrigin = \"0 0\";|stage.style.msTransform = DRAWN_AT === 1 ? \"\" : \"scale(\" + DRAWN_AT + \")\";|own.msTransform = own.transform = \"rotate(\" + at.turned + \"deg)\";"
                 : string.Empty,
                 string.Join("|", text.Split('\n').Where(line => line.Contains("msTransform", StringComparison.Ordinal)).Select(line => line.Trim())));
             Assert.Equal(file == "menu.js" ? 0 : 1, text.Split("scale(").Length - 1);

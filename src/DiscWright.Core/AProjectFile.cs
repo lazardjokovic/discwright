@@ -263,7 +263,8 @@ public static class AProjectFile
         return new KeptPart(
             Fraction(kept, "Across") ?? 0.5,
             Fraction(kept, "Down") ?? 0.5,
-            Fraction(kept, "Zoom") ?? 1.0).Tidied();
+            Fraction(kept, "Zoom") ?? 1.0,
+            TheBackgroundWhole.TheTurn(kept, "Turned")).Tidied();
     }
 
     private static double? Fraction(JsonElement holder, string name) =>

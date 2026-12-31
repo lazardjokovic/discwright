@@ -421,6 +421,28 @@ function edHeadings() {
     return boxes;
 }
 
+// Where the heading is put, and not where the page drew it: turned, its own
+// box on the page is the one round its corners, which is what the checks want
+// and not what is dragged. Turned about its middle, which stays where it was.
+function edTheHeadingAsPut() {
+    var all = el("panel").getElementsByTagName("h1"), boxes = [], at, box;
+
+    for (at = 0; at < all.length; at++) {
+        box = edBoxOf(all[at]);
+
+        if (box && theDesign().headingTurned > 0) {
+            box = {
+                left: Math.round(box.left + (box.width - all[at].offsetWidth) / 2), top: Math.round(box.top + (box.height - all[at].offsetHeight) / 2),
+                width: all[at].offsetWidth, height: all[at].offsetHeight
+            };
+        }
+
+        boxes.push(box);
+    }
+
+    return theBoxAround(boxes);
+}
+
 // Whether something in the page is inside the thing with this name.
 function edIsIn(node, id) {
     var steps = 0;

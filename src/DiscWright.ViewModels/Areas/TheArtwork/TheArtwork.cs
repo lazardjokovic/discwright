@@ -409,6 +409,27 @@ public sealed class TheArtwork : INotifyPropertyChanged
         }
     }
 
+    /// <summary>
+    /// How far the background is turned, in degrees clockwise, for the small
+    /// frame to turn it as much. Chosen on the page that arranges.
+    /// </summary>
+    public double HowFarTheBackgroundIsTurned => Art().WhatIsKept.Tidied().Turned;
+
+    /// <summary>
+    /// Where the part kept is drawn, in fractions of the small frame: the
+    /// whole of it, or round it as far as its corners reach when turned.
+    /// </summary>
+    public Kept WhereThatLiesInTheFrame
+    {
+        get
+        {
+            (double width, double height) = Art().WhatIsKept.TheRoomItTakes(CopyTheArtworkStep.MenuWidth, CopyTheArtworkStep.MenuHeight);
+            double wide = width / CopyTheArtworkStep.MenuWidth, high = height / CopyTheArtworkStep.MenuHeight;
+
+            return new Kept((1 - wide) / 2, (1 - high) / 2, wide, high);
+        }
+    }
+
     /// <summary>Whether the part kept is anything but the middle, which is when there is something to put back.</summary>
     public bool TheBackgroundIsFramed => Art().Kept is not null;
 
@@ -717,6 +738,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
          nameof(HowTheBackgroundFits), nameof(WhatThatFitDoes),
          nameof(TheBackgroundCanBeFramed), nameof(BackgroundZoom), nameof(BackgroundAcross),
          nameof(BackgroundDown), nameof(WhatTheMenuKeeps), nameof(TheBackgroundIsFramed),
+         nameof(HowFarTheBackgroundIsTurned), nameof(WhereThatLiesInTheFrame),
          nameof(MenuFontFile), nameof(TheInstalledFont), nameof(WhatThatFontsMakerSays), nameof(HowTheMenuDrawsThatFont),
          nameof(FlipAcross), nameof(FlipDown), nameof(TheBackgroundCanBeFlipped), nameof(TheBackgroundShown),
          nameof(HowTheSmallPictureIsDrawn), nameof(TheSmallPictureIsInOnePiece),

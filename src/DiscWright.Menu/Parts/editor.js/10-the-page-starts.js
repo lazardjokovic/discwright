@@ -367,7 +367,7 @@ function edWithWhatIsTheWindows(design) {
     design.menuFrame = theWindowHasNoFrame(DISC.look) ? "none" : "window";
 
     if (whole) {
-        design.backgroundKept = aFraming(whole.across, whole.down, whole.zoom);
+        design.backgroundKept = aFraming(whole.across, whole.down, whole.zoom, whole.turned);
     }
 
     return design;

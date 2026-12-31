@@ -120,7 +120,8 @@ function theFormatADesignNeeds(says) {
     }
 
     needs = Math.max(needs, theFormatTheRowsNeed(theRowsOfADesign(), says), theFormatTheRowsNeed(theRowsOfTheButtons(), says.buttons),
-        theFormatTheRowsNeed(theRowsOfTheBar(), says.bar), says.onAGame ? theFormatTheRowsNeed(theRowsOfTheBar(), says.onAGame.bar) : 1);
+        theFormatTheRowsNeed(theRowsOfTheBar(), says.bar), says.onAGame ? theFormatTheRowsNeed(theRowsOfTheBar(), says.onAGame.bar) : 1,
+        theFormatTheRowsNeed(theRowsOfADesign(), says.onAGame));
 
     for (at = 0; at < pictures.length; at++) {
         picture = pictures[at] || {};

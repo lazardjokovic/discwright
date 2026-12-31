@@ -17,7 +17,7 @@ function edWhatElseIsThere(part) {
 
     there("panel", edBoxOfPart("panel"));
 
-    if (!carried || design.heading) { there("heading", theBoxAround(edHeadings())); }
+    if (!carried || design.heading) { there("heading", edTheHeadingAsPut()); }
     if (!carried || design.list) { there("list", edTheList()); }
     if (!carried || design.actions) { there("actions", edActions()); }
     if (design.exit) { there("exit", edExit()); }
@@ -67,7 +67,7 @@ function edBoxOfPart(part) {
     if (part === "bar") { return edTheBar(); }
     if (edIconNamed(part)) { return edBoxOf(el(edIconNamed(part).id)); }
     if (part === "buttons") { return theBoxAround(edButtons()); }
-    if (part === "heading") { return theBoxAround(edHeadings()); }
+    if (part === "heading") { return edTheHeadingAsPut(); }
     if (part === "border") { return theDesign().border ? { left: 0, top: 0, width: STAGE_WIDE, height: STAGE_HIGH } : null; }
     // Where the design has it, and not where the page drew it: turned, a
     // picture's own box on the page is the one round its corners, and
@@ -127,13 +127,10 @@ function edPartAt(x, y) {
     if (el("stillWanted").style.display !== "none" && el("stillWanted").innerText !== "" && isIn(edBoxOf(el("stillWanted")), x, y)) { return "line"; }
 
     // Outside the panel when a design put them there, so asked before it.
-    if (theDesign().heading) {
-        boxes = edHeadings();
+    if (theDesign().heading && edIsOverTheHeading({ x: x, y: y })) { return "heading"; }
 
-        for (at = 0; at < boxes.length; at++) {
-            if (isIn(boxes[at], x, y)) { return "heading"; }
-        }
-    }
+    // Turned in the panel, it can reach over the buttons and past the panel.
+    if (theDesign().headingTurned > 0 && edIsOverTheHeading({ x: x, y: y })) { return "heading"; }
 
     if (theDesign().actions && isIn(edActions(), x, y)) { return "actions"; }
 
@@ -153,13 +150,7 @@ function edPartAt(x, y) {
             if (isIn(boxes[at], x, y)) { return "buttons"; }
         }
 
-        boxes = edHeadings();
-
-        for (at = 0; at < boxes.length; at++) {
-            if (isIn(boxes[at], x, y)) { return "heading"; }
-        }
-
-        return "panel";
+        return edIsOverTheHeading({ x: x, y: y }) ? "heading" : "panel";
     }
 
     for (at = theDesign().pictures.length - 1; at >= 0; at--) {

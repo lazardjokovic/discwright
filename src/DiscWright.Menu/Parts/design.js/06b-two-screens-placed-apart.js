@@ -17,7 +17,7 @@
 // buttons and how any button looks are the whole menu's. Where each small
 // button sits is a screen's too, which its icon holds beside the picture it
 // wears: see theIconPlaces.
-var PLACES_OF_A_SCREEN = ["panel", "headingAlign", "headingSize", "heading", "actions", "exit", "line", "lineIn", "list", "bar", "corner"];
+var PLACES_OF_A_SCREEN = ["panel", "headingAlign", "headingSize", "headingTurned", "heading", "actions", "exit", "line", "lineIn", "list", "bar", "corner"];
 
 function theScreensArePlacedApart(design) {
     return !!design && !!design.onAGame && typeof design.onAGame === "object";

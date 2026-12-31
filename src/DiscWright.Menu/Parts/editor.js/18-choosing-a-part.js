@@ -58,36 +58,50 @@ function edDrawChosen() {
     edPlaceTheTurningHandle(box);
 }
 
-// The turning handle put where the picture's turn leaves it, and shown for
-// a picture only: nothing else on a menu is turned.
-function edPlaceTheTurningHandle(box) {
-    var h = el("edHturn"), picture, to;
+// What a part's turn is kept in, and by which name: a picture, or the design
+// for the heading. Null for everything else, which is not turned.
+function edWhatIsTurned(part) {
+    var picture;
 
-    if (arranging.part.indexOf("picture") !== 0) {
+    if (part === "heading") {
+        return { of: theDesign(), name: "headingTurned" };
+    }
+
+    picture = part.indexOf("picture") === 0 ? theDesign().pictures[Number(part.substring(7))] : null;
+
+    return picture ? { of: picture, name: "turned" } : null;
+}
+
+// The turning handle put where the part's turn leaves it, and shown for one
+// that can be turned: a picture, or the heading. The background's turn is in
+// its tools, for it has no box to hold a handle.
+function edPlaceTheTurningHandle(box) {
+    var h = el("edHturn"), it = edWhatIsTurned(arranging.part), to;
+
+    if (!it) {
         h.style.display = "none";
         return;
     }
 
-    picture = theDesign().pictures[Number(arranging.part.substring(7))];
-    to = whereTheTurningHandleIs(box, picture ? picture.turned : 0, STAGE_WIDE, STAGE_HIGH);
+    to = whereTheTurningHandleIs(box, it.of[it.name], STAGE_WIDE, STAGE_HIGH);
     h.style.left = (to.x - box.left - 6) + "px";
     h.style.top = (to.y - box.top - 6) + "px";
     h.style.display = "block";
 }
 
-// The picture in hand turned to where the pointer is. Alt turns it freely.
-function edTurnThePictureInHand(held, at) {
-    var picture = theDesign().pictures[Number(held.part.substring(7))];
-    var turned = picture ? howFarAPictureIsTurnedTo(held.box, at.x, at.y, window.event.altKey) : null;
+// The part in hand turned to where the pointer is. Alt turns it freely.
+function edTurnThePartInHand(held, at) {
+    var it = edWhatIsTurned(held.part);
+    var turned = it ? howFarAPictureIsTurnedTo(held.box, at.x, at.y, window.event.altKey) : null;
 
     if (turned === null) {
         return;
     }
 
     if (turned === 0) {
-        delete picture.turned;
+        delete it.of[it.name];
     } else {
-        picture.turned = turned;
+        it.of[it.name] = turned;
     }
 
     arranging.note = "<b>Turned " + turned + "</b> &nbsp; Degrees clockwise. It is pulled to every fifteenth. Hold Alt to turn it freely.";
