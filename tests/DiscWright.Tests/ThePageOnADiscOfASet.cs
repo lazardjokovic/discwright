@@ -2328,8 +2328,11 @@ public sealed class ThePageOnADiscOfASet : IDisposable
         + "    elements: {},\n"
         + "    documentElement: { clientWidth: 760, clientHeight: 480 },\n"
         + "    body: {},\n"
+
+        // One made to be measured: see theRoomPickAGameTakes.
+        + "    createElement: function () { return { style: {}, offsetHeight: 0 }; },\n"
         + "    getElementById: function (id) {\n"
-        + "        if (!this.elements[id]) { this.elements[id] = { id: id, style: {}, innerText: '', innerHTML: '', title: '', parentNode: { className: '' }, attributes: {},\n"
+        + "        if (!this.elements[id]) { this.elements[id] = { id: id, style: {}, innerText: '', innerHTML: '', title: '', parentNode: { className: '', appendChild: function () {}, removeChild: function () {} }, attributes: {},\n"
 
         // Attributes, kept and given back and taken away as a page's own
         // elements do them. An add-on's name remembers its whole and its

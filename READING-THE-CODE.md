@@ -81,8 +81,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 
 | The file | What it is | Parts |
 |---|---|---|
-| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 45 |
-| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 41 |
+| `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 46 |
+| `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 42 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 20 |
 | `editor.js` | The arranging page. Never on a disc. | 58 |
 
@@ -119,6 +119,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | The menu drawn bigger on a big screen, and again when the screen changes under it; as big as it was told to open; made bigger by the keys | 35 | 01, 02, 02b, 03, 04, 06, 09 | | 10, 31 |
 | Add-ons, and the updates as one button in their order | 04, 08, 18 | 12, 15 | | |
 | A list of games: its room, scrolling, and its bar | 02, 14 | 04, 05, 11 | 07, 08 | 04, 15, 17 |
+| The first button of every screen at one height, however many lines a heading takes | 02b | 05b, 11 | | |
 | What the disc says, readable over any picture | | 22 | 09b | |
 | Start again puts letters too dark for the menu's own panel back to light | | | 07b | 10, 29 |
 | A panel that fades out to one side | | | 04, 05b, 09b, 11 | 05, 08d, 21, 28, 29 |

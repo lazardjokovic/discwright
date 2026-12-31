@@ -146,6 +146,9 @@ function fitAboveWhatIsBelow(listId, belowId) {
     // Unless the line has a place of its own, as it has in its corner on
     // any menu nobody moved it on, when it takes none of the panel's room.
     said = whereTheLineIs() ? 0 : (under.offsetHeight || 0);
+
+    // Where every other screen's buttons start, when there is room for it.
+    standTheButtonsLevel(list, panel, theRoomTakenUnderAList(below) + line + said);
     real = panel - 28 - list.offsetTop - theRoomTakenUnderAList(below) - line - said;
     room = chooserListRoom(panel, 28, list.offsetTop, theRoomTakenUnderAList(below) + line + said);
 

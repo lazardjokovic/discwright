@@ -9,6 +9,10 @@
 # and the arrows leave it, and where a bar of the menu's own stands.
 02-the-room-a-list-has-and-its-bar.js
 
+# How much lower a screen's buttons go so that they start where every other screen's do,
+# and whether there is room for it.
+02b-the-buttons-of-every-screen-at-one-height.js
+
 # Which screen the menu opens on, the game a button stands for, and what to do with it.
 03-which-screen-and-what-a-button-does.js
 

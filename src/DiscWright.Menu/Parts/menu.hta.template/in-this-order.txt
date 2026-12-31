@@ -24,6 +24,10 @@
 # under a list and the message leave for the list.
 05-the-room-a-list-is-left.js
 
+# The same height for the first button of every screen, the page's part: each heading
+# measured, and the gap under the one showing.
+05b-the-buttons-of-every-screen-at-one-height.js
+
 # start, which the page runs when it has loaded: everything set up, in order.
 06-starting.js
 
