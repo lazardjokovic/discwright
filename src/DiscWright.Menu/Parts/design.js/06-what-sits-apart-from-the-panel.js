@@ -165,6 +165,12 @@ function theRulesOfExitOnMainOnly(design, games) {
     return design && design.exitOnMainOnly === true && games > 1 ? "#gameBelow #gameExit { display: none; }\n" : "";
 }
 
+// The list of games without Install all at its end, when a design asked.
+// xniwo, discwright#98, 30 December 2026.
+function theRulesOfNoInstallAll(design) {
+    return design && design.noInstallAll === true ? "#installAllRow { display: none; }\n" : "";
+}
+
 // One colour laid over another, each let through by so many parts in a
 // hundred, as the one colour that looks the same: what a button shows when
 // it stands on the panel, the panel's colour coming through its own. Both

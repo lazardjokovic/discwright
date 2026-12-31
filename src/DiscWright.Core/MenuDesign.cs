@@ -390,6 +390,10 @@ public sealed record DesignPicture(
 /// discussion 352, 30 December 2026: "having the exit there instead of the
 /// back, felt a bit redundant". The page's exitOnMainOnly.
 /// </param>
+/// <param name="NoInstallAll">
+/// Whether the list of games ends without Install all. xniwo, discwright#98,
+/// 30 December 2026, looked for a way to have it off. The page's noInstallAll.
+/// </param>
 public sealed record MenuDesign(
     string? Border = null,
     bool Shaped = false,
@@ -418,7 +422,8 @@ public sealed record MenuDesign(
     int OpensAt = 0,
     int Scanlines = 0,
     DesignSmallButtons? SmallButtons = null,
-    bool ExitOnMainOnly = false)
+    bool ExitOnMainOnly = false,
+    bool NoInstallAll = false)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -495,13 +500,13 @@ public sealed record MenuDesign(
     /// What came after 2.4.0, which reads 4: colours for the small buttons, and a panel that fades to one side.
     /// </para>
     /// <para>
-    /// What came after 2.5.0, which reads 5: a game's screen without Exit. Anything new to a design goes here until the next release,
+    /// What came after 2.5.0, which reads 5: a game's screen without Exit, and a list without Install all. Anything new to a design goes here until the next release,
     /// and under a number of its own after it. The page's
     /// theFormatADesignNeeds is the same rule.
     /// </para>
     /// </remarks>
     public int TheFormatItNeeds =>
-        ExitOnMainOnly ? TheNewestFormat
+        ExitOnMainOnly || NoInstallAll ? TheNewestFormat
         : SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
         : Scanlines > 0 || PicturesOrNone.Any(picture => picture.GameTidied is not null) ? 4
         : CameAfter220 ? 3
@@ -570,6 +575,7 @@ public sealed record MenuDesign(
         && Scanlines == other.Scanlines
         && SmallButtons == other.SmallButtons
         && ExitOnMainOnly == other.ExitOnMainOnly
+        && NoInstallAll == other.NoInstallAll
         && Equals(OnAGame, other.OnAGame)
         && (Groups ?? []).SequenceEqual(other.Groups ?? [])
         && WordsOrNone.Count == other.WordsOrNone.Count
@@ -815,7 +821,8 @@ public sealed record MenuDesign(
             SizesItOpensAt.Contains(OpensAt) ? OpensAt : 0,
             Math.Clamp(Scanlines, 0, 100),
             SmallButtons?.Tidied(),
-            ExitOnMainOnly);
+            ExitOnMainOnly,
+            NoInstallAll);
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
@@ -1153,7 +1160,8 @@ public sealed record MenuDesign(
                 ? new DesignSmallButtons(
                     Text(small, "colour"), IsANumber(small, "opacity") ? Whole(small, "opacity", 0) : null, Text(small, "edge"), Text(small, "words"))
                 : null,
-            Yes(root, "exitOnMainOnly"));
+            Yes(root, "exitOnMainOnly"),
+            Yes(root, "noInstallAll"));
     }
 
     /// <summary>One small button as a file has it. Apart only when the file gives both numbers of a place.</summary>
@@ -1230,6 +1238,11 @@ public sealed record MenuDesign(
         if (ExitOnMainOnly)
         {
             writing.WriteBoolean("exitOnMainOnly", true);
+        }
+
+        if (NoInstallAll)
+        {
+            writing.WriteBoolean("noInstallAll", true);
         }
 
         if (Panel is not null)

@@ -113,8 +113,9 @@ function aPictureIsForOneGame(pictures) {
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
-    // A game's screen without Exit, which 2.5.0 would draw with one.
-    if (says && says.exitOnMainOnly === true) {
+    // A game's screen without Exit, and a list without Install all, which
+    // 2.5.0 would draw with them.
+    if (says && (says.exitOnMainOnly === true || says.noInstallAll === true)) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -164,6 +165,7 @@ function theDesignWritten(design) {
     if (tidy.opensAt > 0) { kept.opensAt = tidy.opensAt; }
     if (tidy.scanlines > 0) { kept.scanlines = tidy.scanlines; }
     if (tidy.exitOnMainOnly === true) { kept.exitOnMainOnly = true; }
+    if (tidy.noInstallAll === true) { kept.noInstallAll = true; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

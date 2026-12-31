@@ -35,6 +35,10 @@ function theDesignOf(disc, anywhere) {
         design.exitOnMainOnly = true;
     }
 
+    if (given.noInstallAll === true) {
+        design.noInstallAll = true;
+    }
+
     // The menu's heading as typed on the page that arranges, only there and
     // only where it was said. It is the window's, not the design's: the page
     // hands it to the window, which keeps it with the menu's other words, and

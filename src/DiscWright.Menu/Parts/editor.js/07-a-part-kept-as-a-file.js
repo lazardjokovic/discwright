@@ -142,6 +142,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.noInstallAll) {
+        says.noInstallAll = true;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.line) {
         says.line = tidy.line;
         some = true;
@@ -332,6 +337,7 @@ function aDesignWithAPart(design, said, folder) {
         given.actions = said.actions;
         given.exit = said.exit;
         given.exitOnMainOnly = said.exitOnMainOnly;
+        given.noInstallAll = said.noInstallAll;
         given.line = said.line;
         given.lineIn = said.lineIn;
         given.list = said.list;
@@ -415,7 +421,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame || clean.smallButtons || clean.exitOnMainOnly);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame || clean.smallButtons || clean.exitOnMainOnly || clean.noInstallAll);
         now = clean;
     }
 
@@ -443,6 +449,7 @@ function aDesignWithAPart(design, said, folder) {
         now.actions = clean.actions;
         now.exit = clean.exit;
         now.exitOnMainOnly = clean.exitOnMainOnly === true;
+        now.noInstallAll = clean.noInstallAll === true;
         now.line = clean.line;
         now.lineIn = clean.lineIn;
         now.list = clean.list;

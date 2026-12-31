@@ -477,6 +477,11 @@ public static class MenuWriter
             parts.Add(("exitOnMainOnly", "true"));
         }
 
+        if (design.NoInstallAll)
+        {
+            parts.Add(("noInstallAll", "true"));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(
