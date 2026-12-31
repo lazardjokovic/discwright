@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+using DiscWright.Core.Video;
+
 namespace DiscWright.Core;
 
 /// <summary>
@@ -55,6 +57,10 @@ public static class ATemplateFile
     /// </summary>
     public static bool IsAPictureBesideIt(string? name) =>
         name is not null && APictureBeside.IsMatch(name) && !name.Contains("..", StringComparison.Ordinal);
+
+    /// <summary>Whether a name is one a template may give its video, by the same rule.</summary>
+    public static bool IsAVideoBesideIt(string? name) =>
+        AVideoForTheMenu.IsOne(name) && IsAPictureBesideIt(Path.ChangeExtension(name, ".png"));
 
     /// <summary>
     /// The design a template's file describes, every picture named where it
@@ -113,7 +119,9 @@ public static class ATemplateFile
 
         foreach (string name in design.Files)
         {
-            if (!IsAPictureBesideIt(name))
+            bool video = name == design.Video;
+
+            if (video ? !IsAVideoBesideIt(name) : !IsAPictureBesideIt(name))
             {
                 return new Refusal(
                     "That menu names a file it may not",
@@ -129,6 +137,14 @@ public static class ATemplateFile
                     return new Refusal(
                         "A picture of that menu is not there",
                         "It names " + name + ", and there is no file of that name beside it.");
+
+                case long weighs when video:
+                    if (weighs > AVideoForTheMenu.MostBytes)
+                    {
+                        return new Refusal("The video of that menu is too big", name + " is bigger than a menu's video may be.");
+                    }
+
+                    break;
 
                 case > MostAPictureWeighs:
                     return new Refusal(

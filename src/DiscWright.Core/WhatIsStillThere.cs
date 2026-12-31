@@ -1,3 +1,5 @@
+using DiscWright.Core.Video;
+
 namespace DiscWright.Core;
 
 /// <summary>What a look at every file of a disc found.</summary>
@@ -118,7 +120,7 @@ public sealed record WhatIsStillThere(int Looked, IReadOnlyList<string> Gone, IR
         ("disc icon", project.Artwork?.IconPath),
         ("menu background", project.Artwork?.BackgroundPath),
         ("menu font", project.Artwork?.MenuFontPath),
-        .. (project.Options.Design?.Tidied().Files ?? []).Select(file => ("menu's picture", (string?)file)),
+        .. (project.Options.Design?.Tidied().Files ?? []).Select(file => (AVideoForTheMenu.IsOne(file) ? "menu's video" : "menu's picture", (string?)file)),
         ("music", project.Extras?.MusicPath),
         ("menu's moving sound", project.Extras?.MoveSoundPath),
         ("menu's pressing sound", project.Extras?.PressSoundPath),

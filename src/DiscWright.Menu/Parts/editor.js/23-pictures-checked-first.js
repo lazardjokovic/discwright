@@ -88,9 +88,9 @@ function edAskForTheCheck(path) {
 
 // The kind of picture a check's answer came as, or "" while there is none:
 // its own, and for a WebP, which this page cannot draw, the GIF or the PNG
-// DiscWright wrote it as.
+// DiscWright wrote it as. A video is always written as an MP4.
 function edTheCopyCameAs(files, folder, seen) {
-    var kinds = seen.kind === ".webp" ? [".gif", ".png"] : [seen.kind], at;
+    var kinds = seen.kind === ".webp" ? [".gif", ".png"] : aVideoOfTheDesign(seen.path, true) ? [".mp4"] : [seen.kind], at;
 
     for (at = 0; at < kinds.length; at++) {
         if (files.FileExists(folder + BACKSLASH + seen.number + kinds[at])) {

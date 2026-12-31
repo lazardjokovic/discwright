@@ -58,7 +58,12 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
 
             string onTheDisc = context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file, Moves).Replace('/', (char)92));
 
-            if (pictures is null)
+            if (string.Equals(file, design.Video, StringComparison.OrdinalIgnoreCase))
+            {
+                // Its pictures, without its sound. One the menu could not play is left out too.
+                context.Writer.WriteAVideo(file, onTheDisc);
+            }
+            else if (pictures is null)
             {
                 context.Writer.Copy(file, onTheDisc);
             }

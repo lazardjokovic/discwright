@@ -34,6 +34,10 @@
 # A background that moves, shown a picture at a time.
 07-a-background-that-moves.js
 
+# A video behind the menu, in sight only while it plays, and its file let go of while
+# the drive is wanted.
+07b-a-video-behind-the-menu.js
+
 # The menu's own sounds, loaded and played.
 08-the-sounds.js
 

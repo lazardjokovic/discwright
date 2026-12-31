@@ -105,7 +105,7 @@ function theFormatADesignNeeds(says) {
 
     // Colours for the games' buttons alone, more than twenty pictures, and a
     // game laid out on its own: 2.5.0 would leave them out.
-    if (theSmallButtonsOwn(says.gamesButtons) || pictures.length > 20 || says.ofGames) {
+    if (theSmallButtonsOwn(says.gamesButtons) || pictures.length > 20 || says.ofGames || says.video) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -153,6 +153,7 @@ function theDesignWritten(design) {
     var kept = { format: 1 }, tidy = theDesignInItsOwnOrder(design || {});
 
     if (tidy.border) { kept.border = tidy.border; }
+    if (tidy.video) { kept.video = tidy.video; }
     if (tidy.shaped === true) { kept.shaped = true; }
     withTheRowsThatSay(theRowsOfADesign(), kept, tidy);
     if (tidy.panel) { kept.panel = tidy.panel; }

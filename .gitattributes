@@ -26,3 +26,5 @@
 *.wav  binary
 *.mp3  binary
 *.ogg  binary
+*.mp4  binary
+*.mov  binary

@@ -55,6 +55,9 @@
 # background is due.
 13-the-sounds-and-a-background-that-moves.js
 
+# A video behind the menu: how it covers it, and when it plays, waits or lets the drive go.
+13b-a-video-behind-the-menu.js
+
 # How far a wheel scrolls, the way back, opening a manual or a folder, where a game is
 # copied to, and sizing the window to show all of the menu.
 14-scrolling-going-back-and-opening-things.js

@@ -10,6 +10,7 @@ function theDesignOf(disc, anywhere) {
 
     design = {
         border: aFileOfTheDesign(given.border, anywhere),
+        video: aVideoOfTheDesign(given.video, anywhere),
         shaped: given.shaped === true,
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),

@@ -43,6 +43,13 @@ function aPictureBesideAPart(name) {
     return /^[^\\\/:*?"<>|'\r\n]{1,120}\.(png|jpe?g|gif|bmp|webp)$/i.test(said) && said.indexOf("..") < 0 ? said : "";
 }
 
+// And a video's name there, by the same rule.
+function aVideoBesideAPart(name) {
+    var said = aVideoOfTheDesign(name, true);
+
+    return aPictureBesideAPart(said.replace(/\.[^.]*$/, ".png")) ? said : "";
+}
+
 // One part of a design as its own file holds it, with the pictures that
 // have to go beside it. Null when that part is as the menu comes: there is
 // nothing to keep. at is which picture, for a picture.
@@ -79,6 +86,12 @@ function aPartToKeep(design, kind, at) {
         if (tidy.shaped) {
             says.shaped = true;
         }
+    }
+
+    // The video is the whole menu's.
+    if (whole && tidy.video) {
+        says.video = beside(tidy.video);
+        some = true;
     }
 
     // Every setting of one row goes with the part its row says, and with the
@@ -308,6 +321,10 @@ function aDesignWithAPart(design, said, folder) {
         given.shaped = said.shaped === true;
     }
 
+    if (whole && aVideoBesideAPart(said.video)) {
+        given.video = folder + "\\" + aVideoBesideAPart(said.video);
+    }
+
     for (at = 0; at < rows.length; at++) {
         if (whole || kind === rows[at].part) {
             given[rows[at].name] = said[rows[at].name];
@@ -408,7 +425,7 @@ function aDesignWithAPart(design, said, folder) {
     // What is in clean is only what the file's kind is about: given was
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
-        took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
+        took = !!(clean.border || clean.video || clean.panel || clean.buttons || clean.corner || clean.windowButtons
             || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.ofGames || clean.smallButtons || clean.gamesButtons || theRowsSay(rows, clean));
         now = clean;
     }
@@ -541,6 +558,7 @@ function aDesignWithAPart(design, said, folder) {
 
     // Every picture the taken part names, for whoever asked to see it is there.
     if ((whole || kind === "border") && clean.border) { files.push(clean.border); }
+    if (whole && clean.video) { files.push(clean.video); }
 
     if ((whole || kind === "buttons") && clean.buttons) {
         if (clean.buttons.picture) { files.push(clean.buttons.picture); }

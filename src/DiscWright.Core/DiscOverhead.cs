@@ -1,3 +1,5 @@
+using DiscWright.Core.Video;
+
 namespace DiscWright.Core;
 
 /// <summary>
@@ -136,6 +138,6 @@ public static class DiscOverhead
     /// </summary>
     private static long OnceWritten(string file, long weighs) =>
         Math.Min(
-            MostAPictureOnTheDiscWeighs,
+            AVideoForTheMenu.IsOne(file) ? AVideoForTheMenu.MostBytes : MostAPictureOnTheDiscWeighs,
             Path.GetExtension(file).ToLowerInvariant() is ".gif" or ".webp" ? 10 * weighs : weighs);
 }

@@ -481,6 +481,11 @@ public static class MenuWriter
             parts.Add(("border", JScript.Literal(border)));
         }
 
+        if (design.Video is string video)
+        {
+            parts.Add(("video", JScript.Literal(video)));
+        }
+
         if (design.Shaped)
         {
             parts.Add(("shaped", "true"));

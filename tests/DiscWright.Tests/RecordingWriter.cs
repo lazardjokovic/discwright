@@ -158,6 +158,16 @@ public sealed class RecordingWriter : IStageWriter
 
     public List<(string Ogg, string Destination)> Waves { get; } = [];
 
+    public bool WriteAVideo(string video, string destination)
+    {
+        MustBeSomewhere(destination);
+        Videos.Add((video, destination));
+
+        return true;
+    }
+
+    public List<(string Video, string Destination)> Videos { get; } = [];
+
     public void CopyPart(string source, long offset, long bytes, string destination)
     {
         MustBeSomewhere(destination);
