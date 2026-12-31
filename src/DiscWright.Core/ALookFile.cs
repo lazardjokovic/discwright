@@ -93,7 +93,8 @@ public static class ALookFile
     /// such a look without them and without a word.
     /// </summary>
     private static int TheFormatItNeeds(AKeptLook kept) =>
-        kept.Background is not null && kept.Fit == BackgroundFit.Fill && kept.Kept?.Tidied().Turned > 0
+        (kept.Background is not null && kept.Fit == BackgroundFit.Fill && kept.Kept?.Tidied().Turned > 0)
+            || kept.Sounds?.Files.Any(OggAsAWave.IsOne) == true
             ? 6
         : (kept.Background is not null && FlipsInWords.Written(kept.Flipped) is not null)
             || (kept.Look?.Names ?? MenuNames.AsListed) != MenuNames.AsListed
@@ -121,7 +122,7 @@ public static class ALookFile
     /// file can hold addresses the player opens by itself, so a stranger's
     /// look may not bring one.
     /// </summary>
-    public static readonly IReadOnlyList<string> SoundEndings = [".mp3", ".flac", ".wav", ".m4a"];
+    public static readonly IReadOnlyList<string> SoundEndings = [".mp3", ".flac", ".wav", ".m4a", OggAsAWave.Ending];
 
     /// <summary>
     /// The text of a look and the files to put beside it, each from where it

@@ -311,6 +311,14 @@ public sealed class WindowsStageWriter : IStageWriter, IRemoveADiscFolder, IList
     }
 
     /// <inheritdoc />
+    /// <summary>Unpacks an OGG straight into the file, and gives it up when the build is stopped.</summary>
+    public void WriteAsAWave(string ogg, string destination)
+    {
+        using FileStream held = new(ogg, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536);
+        using FileStream wave = new(destination, FileMode.Create, FileAccess.Write, FileShare.None, Bite);
+        OggAsAWave.Write(held, wave, WhatToWatch());
+    }
+
     public void WriteBytes(string path, byte[] bytes) => File.WriteAllBytes(path, bytes);
 
     public void WriteText(string path, string text) =>

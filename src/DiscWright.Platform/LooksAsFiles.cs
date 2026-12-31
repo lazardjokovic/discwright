@@ -233,7 +233,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
     /// </summary>
     private static bool IsTheSoundItSays(string path)
     {
-        Span<byte> head = stackalloc byte[12];
+        Span<byte> head = stackalloc byte[35];
         head.Clear();
 
         using (FileStream held = File.OpenRead(path))
@@ -243,8 +243,9 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
 
         return head.StartsWith("ID3"u8)
             || head.StartsWith("fLaC"u8)
-            || (head.StartsWith("RIFF"u8) && head[8..].SequenceEqual("WAVE"u8))
+            || (head.StartsWith("RIFF"u8) && head[8..].StartsWith("WAVE"u8))
             || head[4..].StartsWith("ftyp"u8)
+            || (head.StartsWith("OggS"u8) && head[28..].SequenceEqual("\u0001vorbis"u8))
             || (head[0] == 0xFF && (head[1] & 0xE0) == 0xE0);
     }
 

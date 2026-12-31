@@ -135,6 +135,11 @@ public sealed class DiscBuilder(
             return gone;
         }
 
+        if (SoundsOnDisk.WhatIsWrong(project) is Refusal silent)
+        {
+            return silent;
+        }
+
         PlannedBuild build = ((Outcome<PlannedBuild>.Ok)planned).Value;
         List<BuiltDisc> made = [];
 
@@ -457,6 +462,11 @@ public sealed class DiscBuilder(
     {
         try
         {
+            if (OggAsAWave.AskedAbout(path) is string ogg)
+            {
+                return SoundsOnDisk.HowBigAsAWave(ogg);
+            }
+
             return files.FolderExists(path) ? files.List(path).Bytes : new System.IO.FileInfo(path).Length;
         }
         catch (System.IO.IOException)

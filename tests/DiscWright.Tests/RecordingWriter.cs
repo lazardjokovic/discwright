@@ -150,6 +150,14 @@ public sealed class RecordingWriter : IStageWriter
         Copies.Add(new Copied(source, destination, 0, null));
     }
 
+    public void WriteAsAWave(string ogg, string destination)
+    {
+        MustBeSomewhere(destination);
+        Waves.Add((ogg, destination));
+    }
+
+    public List<(string Ogg, string Destination)> Waves { get; } = [];
+
     public void CopyPart(string source, long offset, long bytes, string destination)
     {
         MustBeSomewhere(destination);

@@ -28,6 +28,9 @@ public interface IStageWriter
     /// <summary>Copies a whole file.</summary>
     void Copy(string source, string destination);
 
+    /// <summary>Writes an OGG as a WAV, which the menu can play. See <see cref="OggAsAWave"/>.</summary>
+    void WriteAsAWave(string ogg, string destination);
+
     /// <summary>
     /// Copies part of a file: <paramref name="bytes"/> of it, starting at
     /// <paramref name="offset"/>.

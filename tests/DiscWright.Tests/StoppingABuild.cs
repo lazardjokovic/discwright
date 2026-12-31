@@ -500,6 +500,8 @@ public sealed class StoppingABuild : IDisposable
 
         public void WriteText(string path, string text) => _real.WriteText(path, text);
 
+        public void WriteAsAWave(string ogg, string destination) => _real.WriteAsAWave(ogg, destination);
+
         public void WriteBytes(string path, byte[] bytes) => _real.WriteBytes(path, bytes);
 
         public void WriteAutorunText(string path, string text) => _real.WriteAutorunText(path, text);
