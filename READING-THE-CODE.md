@@ -129,7 +129,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Sounds, music, and a background that moves | 13 | 07, 08, 21 | | |
 | The manual, the extras and the small corner buttons | 10, 15 | 14 | 03 | |
 | A folder of game files copied off the disc to play | 16 | 13 | | |
-| Names too long for a button, and words somebody typed | 17, 18, 25 | 10 | 13 | 20 |
+| Names too long for a button, on more lines or running along it, and words somebody typed | 17, 18, 25 | 10, 12 | 13 | 20 |
 | A set of discs: its file, the copy, the swap, the join, the install | 19, 20, 21, 22, 23 | 16, 17, 18, 19, 20 | | |
 | The disc check | 24 | 21 | | |
 | The styles and the page itself | | 22, 23 | | |

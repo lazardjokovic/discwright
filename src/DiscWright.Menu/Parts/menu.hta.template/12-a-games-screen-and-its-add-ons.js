@@ -110,9 +110,36 @@ function fitTheWordsOf(box, wide) {
 
     // A name that may run is drawn closer only when that makes it fit.
     var words = box.getElementsByTagName ? box.getElementsByTagName("span")[0] : null;
-    var squeeze = words && isANameThatMayRun(words.id) ? theSqueezeForAName : theSqueezeThatFits;
+    var isAName = !!words && isANameThatMayRun(words.id);
+    var cut;
 
-    var how = squeeze(function (how) {
+    if (isAName) {
+        backOnOneLine(box);
+
+        // The whole of a name that was cut to so many letters, if it fits
+        // on one line or on more, and the cut again if it does not.
+        cut = words.getAttribute && words.getAttribute("data-whole") ? words.innerText : null;
+
+        if (cut !== null) {
+            words.innerText = words.getAttribute("data-whole");
+
+            if (squeezeTheWordsOf(box, wants, true) || onMoreLinesIfItFits(box, words)) {
+                rememberTheWholeName(words, null);
+                return;
+            }
+
+            words.innerText = cut;
+        }
+    }
+
+    if (!squeezeTheWordsOf(box, wants, isAName) && isAName) {
+        onMoreLinesIfItFits(box, words);
+    }
+}
+
+// The letters drawn as close as it takes, and whether the words fit then.
+function squeezeTheWordsOf(box, wants, isAName) {
+    var how = (isAName ? theSqueezeForAName : theSqueezeThatFits)(function (how) {
         var at = atTheSizeChosen(how, DISC.look);
 
         box.style.letterSpacing = at.spacing;
@@ -124,6 +151,49 @@ function fitTheWordsOf(box, wide) {
     how = atTheSizeChosen(how, DISC.look);
     box.style.letterSpacing = how.spacing;
     box.style.fontSize = how.size;
+
+    return !(wants(box) > box.clientWidth);
+}
+
+// A name on two lines of its button, or on three, with its letters as close as
+// it takes, when all of it fits there. Left on one line at its own size when
+// not: see theLinesOfAName. A word wider than the button is not broken in the
+// middle.
+function onMoreLinesIfItFits(box, words) {
+    var lines, at, how;
+
+    for (lines = 2; lines <= MOST_LINES_OF_A_NAME; lines++) {
+        for (at = 0; at < HOW_WORDS_ARE_SQUEEZED.length; at++) {
+            how = atTheSizeChosen(HOW_WORDS_ARE_SQUEEZED[at], DISC.look);
+            box.style.letterSpacing = how.spacing;
+            box.style.fontSize = how.size;
+            how = theLinesOfAName(box.clientHeight, box.currentStyle ? parseInt(box.currentStyle.fontSize, 10) : 0, lines);
+
+            if (!how) {
+                continue;
+            }
+
+            box.style.whiteSpace = "normal";
+            box.style.lineHeight = how.line + "px";
+            box.style.paddingTop = how.above + "px";
+
+            if (!(box.scrollWidth > box.clientWidth) && words.offsetHeight < (lines + 0.5) * how.line) {
+                return true;
+            }
+        }
+    }
+
+    backOnOneLine(box);
+    box.style.letterSpacing = "";
+    box.style.fontSize = "";
+
+    return false;
+}
+
+function backOnOneLine(box) {
+    box.style.whiteSpace = "";
+    box.style.lineHeight = "";
+    box.style.paddingTop = "";
 }
 
 // How wide a button would have to be for its words. Words that start from the
