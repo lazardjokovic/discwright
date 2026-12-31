@@ -115,7 +115,9 @@ TheListOfGames.xaml: SortTheGames
 TheListOfGames.xaml: SwapWhatItIs
 TheListOfGames.xaml: TakeOffThisRow
 TheListOfGames.xaml: TakeOffWhatIsLeftOff
+TheListOfGames.xaml: MoveToAnotherGame
 TheListOfGames.xaml: WhatAGameOffers
+TheListOfGames.xaml: WhatOneOfItsOwnOffers
 TheListOfGames.xaml: WhatIsLeftOff
 TheListOfGames.xaml: WhatIsOnIt
 TheListOfGames.xaml: WhatTheDownloadsSay

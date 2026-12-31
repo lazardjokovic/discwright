@@ -7,6 +7,7 @@ using DiscWright.Core.Staging;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 using Microsoft.Win32;
 
@@ -79,6 +80,57 @@ public partial class TheListOfGames : UserControl
     /// <summary>The versions of a game, on its right click.</summary>
     private void AskAboutItsVersions(object sender, RoutedEventArgs e) =>
         OneButtonForSeveralWindow.Ask(TheWindow, Screen, (sender as FrameworkElement)?.DataContext as AThingOnTheDisc);
+
+    /// <summary>
+    /// Whether what is carried would go somewhere, let go over a row: a game
+    /// or an add-on into another place, a manual or an extra to another game.
+    /// </summary>
+    private bool MayLandOn(AThingOnTheDisc carried, AThingOnTheDisc? over) =>
+        Screen.Order.MayBeLetGoOver(carried, over) || Screen.Attaching.MayBeGivenTo(carried, over);
+
+    /// <summary>A manual or an extra goes to another game, as one step to undo, and stays picked there.</summary>
+    private void GiveItTo(AThingOnTheDisc carried, AThingOnTheDisc? over)
+    {
+        AThingOnTheDisc? there;
+
+        using (Screen.Undo.OneStep())
+        {
+            there = Screen.Attaching.GiveTo(carried, over);
+        }
+
+        KeepPicked(there);
+    }
+
+    /// <summary>
+    /// The games a manual or an extra could go to, a line for each on its
+    /// right click. The line from the markup says so when there is none,
+    /// which on a disc of one game is always.
+    /// </summary>
+    private void ListTheGamesItCouldGoTo(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.ContextMenu { DataContext: AThingOnTheDisc row } menu)
+        {
+            return;
+        }
+
+        while (menu.Items.Count > 1)
+        {
+            menu.Items.RemoveAt(1);
+        }
+
+        foreach (AThingOnTheDisc game in Screen.Attaching.TheGamesItCouldGoTo(row))
+        {
+            // As text of its own, so that an underscore in a name is not
+            // taken for the letter to press.
+            string says = "Move to " + game.Name;
+            System.Windows.Controls.MenuItem one = new() { Header = new System.Windows.Controls.TextBlock { Text = says } };
+            System.Windows.Automation.AutomationProperties.SetName(one, says);
+            one.Click += (_, _) => GiveItTo(row, game);
+            menu.Items.Add(one);
+        }
+
+        ((UIElement)menu.Items[0]).Visibility = menu.Items.Count > 1 ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     /// <summary>Rename, on a game's right click.</summary>
     private void RenameThisGame(object sender, RoutedEventArgs e)
@@ -266,7 +318,7 @@ public partial class TheListOfGames : UserControl
         // add-on held over another game, says so before it is let go.
         e.Effects = !Screen.NothingIsRunning ? DragDropEffects.None
             : e.Data.GetData(AGameBeingMoved) is AThingOnTheDisc carried
-                ? (Screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)
+                ? (MayLandOn(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)
                     ? DragDropEffects.Move
                     : DragDropEffects.None)
             : e.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy
@@ -304,7 +356,14 @@ public partial class TheListOfGames : UserControl
             // the screen's to work out: the window only says which row.
             if (e.OriginalSource is DependencyObject over)
             {
-                KeepPicked(Screen.Order.LetGoOver(carried, TheRowAt(over)));
+                if (AttachingToAGame.WhatADragCarries(carried) is not null)
+                {
+                    GiveItTo(carried, TheRowAt(over));
+                }
+                else
+                {
+                    KeepPicked(Screen.Order.LetGoOver(carried, TheRowAt(over)));
+                }
             }
 
             return;
@@ -464,7 +523,7 @@ public partial class TheListOfGames : UserControl
         }
 
         _heldFrom = e.GetPosition(Games);
-        _heldGame = DiscWright.ViewModels.Areas.TheOrder.WhatADragCarries(row);
+        _heldGame = TheOrder.WhatADragCarries(row) ?? AttachingToAGame.WhatADragCarries(row);
     }
 
     private void AGameIsDragged(object sender, System.Windows.Input.MouseEventArgs e)

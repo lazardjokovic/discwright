@@ -294,6 +294,18 @@
                                       Click="AskAboutItsVersions"
                                       AutomationProperties.AutomationId="AskAboutItsVersions" />
                         </ContextMenu>
+                        <!-- What a manual or an extra offers: to go to
+                             another game, with a line for each put in as
+                             it opens. This one is there when there is no
+                             other. The same as dragging it there. -->
+                        <ContextMenu x:Key="WhatOneOfItsOwnOffers"
+                                     x:Shared="False"
+                                     Opened="ListTheGamesItCouldGoTo"
+                                     AutomationProperties.AutomationId="WhatOneOfItsOwnOffers">
+                            <MenuItem Header="There is no other game to move it to"
+                                      IsEnabled="False"
+                                      AutomationProperties.AutomationId="MoveToAnotherGame" />
+                        </ContextMenu>
                     </TreeView.Resources>
                     <!-- Without this a row answers to whatever the
                          thing in it prints as, which here is the whole
@@ -358,6 +370,9 @@
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsAWholeGame}" Value="True">
                                                 <Setter Property="ContextMenu" Value="{StaticResource WhatAGameOffers}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding CanBeEither}" Value="True">
+                                                <Setter Property="ContextMenu" Value="{StaticResource WhatOneOfItsOwnOffers}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>

@@ -1470,7 +1470,7 @@ public class TheOrderOfTheGames
 
         Assert.Contains("IsInside<System.Windows.Controls.Primitives.ButtonBase>(pressed)", window, StringComparison.Ordinal);
         Assert.Contains("IsInside<System.Windows.Controls.TextBox>(pressed)", window, StringComparison.Ordinal);
-        Assert.Contains("_heldGame = DiscWright.ViewModels.Areas.TheOrder.WhatADragCarries(row);", window, StringComparison.Ordinal);
+        Assert.Contains("_heldGame = TheOrder.WhatADragCarries(row) ?? AttachingToAGame.WhatADragCarries(row);", window, StringComparison.Ordinal);
 
         // Only once the pointer has travelled, so a click is still a click.
         Assert.Contains("SystemParameters.MinimumHorizontalDragDistance", window, StringComparison.Ordinal);
@@ -1488,7 +1488,7 @@ public class TheOrderOfTheGames
         // No-entry wherever it may not go, asked of the screen while the
         // drag is in the air. Wherever it may, letting go moves it.
         Assert.Contains(
-            "? (Screen.Order.MayBeLetGoOver(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
+            "? (MayLandOn(carried, e.OriginalSource is DependencyObject over ? TheRowAt(over) : null)",
             window, StringComparison.Ordinal);
 
         // And only Move wears the arrow, so None is Windows' own no-entry.
