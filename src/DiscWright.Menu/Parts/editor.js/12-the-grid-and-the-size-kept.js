@@ -113,11 +113,11 @@ function edResize(size) {
 // grid only as a whole number of pixels the tools could have set. Anything
 // else, or nothing, is nothing kept. After them, the words "squares" and
 // "faint" when the grid was drawn that way, and "message" when the disc's
-// message is kept showing, and where a column was moved to and whether it is folded; a file without them, as every one written before
+// message is kept showing, and where a column was moved to and whether it is folded, and "help" while the explanations are shown; a file without them, as every one written before
 // they were, is points as they always were and the message while chosen.
 function theDeskKeptIn(text, sizes) {
     var said = String(text === null || text === undefined ? "" : text).replace(/^\s+|\s+$/g, "").split(/\s+/);
-    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null }, menuMoved: null, windowMade: null, folded: { parts: false, tools: false } };
+    var size = Number(said[0]), grid = Number(said[1]), at, kept = { size: 0, grid: 0, as: "points", faint: false, message: false, columnsAt: { parts: null, tools: null }, menuMoved: null, windowMade: null, folded: { parts: false, tools: false }, helped: false };
 
     for (at = 2; at < said.length; at++) {
         if (said[at] === "squares") {
@@ -126,6 +126,8 @@ function theDeskKeptIn(text, sizes) {
             kept.faint = true;
         } else if (said[at] === "message") {
             kept.message = true;
+        } else if (said[at] === "help") {
+            kept.helped = true;
         } else {
             kept.columnsAt.parts = thePlaceIn(said[at], "parts") || kept.columnsAt.parts;
             kept.columnsAt.tools = thePlaceIn(said[at], "tools") || kept.columnsAt.tools;
@@ -150,9 +152,9 @@ function theDeskKeptIn(text, sizes) {
 
 // What the file says, as written by edKeepTheDesk: the grid's look only
 // when it is not as it comes, so a file a page before it wrote reads alike.
-function theDeskAsWritten(size, grid, as, faint, message, columnsAt, menuMoved, windowMade, folded) {
+function theDeskAsWritten(size, grid, as, faint, message, columnsAt, menuMoved, windowMade, folded, helped) {
     return String(size) + " " + String(grid > 0 ? grid : 0) + (as === "squares" ? " squares" : "") + (faint === true ? " faint" : "")
-        + (message === true ? " message" : "") + (columnsAt ? aPlaceInWords("parts", columnsAt.parts) + aPlaceInWords("tools", columnsAt.tools) : "") + theMenuMovedInWords(menuMoved) + theWindowMadeInWords(windowMade) + whatIsFoldedInWords(folded);
+        + (message === true ? " message" : "") + (columnsAt ? aPlaceInWords("parts", columnsAt.parts) + aPlaceInWords("tools", columnsAt.tools) : "") + theMenuMovedInWords(menuMoved) + theWindowMadeInWords(windowMade) + whatIsFoldedInWords(folded) + (helped === true ? " help" : "");
 }
 
 // Where it is kept: DiscWright's own folder for this person.
@@ -201,7 +203,7 @@ function edKeepTheDesk() {
         }
 
         file = files.CreateTextFile(where, true);
-        file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded));
+        file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped));
         file.Close();
     } catch (cannotWrite) {
     }

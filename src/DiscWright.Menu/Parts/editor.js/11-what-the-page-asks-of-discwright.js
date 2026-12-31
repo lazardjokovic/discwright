@@ -156,7 +156,7 @@ function edTheDiscMovedOnSays() {
         return "";
     }
 
-    return "<div class=\"edNote\" style=\"color: #FFD24A\">The disc has changed in DiscWright's window since this page was opened,"
+    return "<div class=\"edNote edNow\" style=\"color: #FFD24A\">The disc has changed in DiscWright's window since this page was opened,"
         + " so this is not how it looks now. What you arranged is kept.</div>"
         + "<div class=\"edRow\">" + edB("Show it as it is now", "edShowItAsItIsNow()") + "</div>";
 }

@@ -763,7 +763,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
 
         // In DiscWright's own folder for this person, never in the design.
         Assert.Contains("ExpandEnvironmentStrings(\"%LOCALAPPDATA%\") + \"\\\\DiscWright\\\\Arranging.txt\"", Editor, StringComparison.Ordinal);
-        Assert.Contains("file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded));", keep, StringComparison.Ordinal);
+        Assert.Contains("file.Write(theDeskAsWritten(arranging.preview ? arranging.preview.size : arranging.size, arranging.grid, arranging.gridAs, arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded, arranging.helped));", keep, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------ where the page was

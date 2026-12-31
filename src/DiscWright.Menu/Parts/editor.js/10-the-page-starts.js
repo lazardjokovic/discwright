@@ -36,6 +36,7 @@ var arranging = {
     columnsAt: { parts: null, tools: null }, // where each column was moved to, or null at its own edge: see whereAColumnIs
     columnsWere: { parts: null, tools: null }, // and where it was before it was put back at its edge
     columnsFolded: { parts: false, tools: false }, // whether each is folded to its title: see edFoldAColumn
+    helped: false,     // what explains the tools shown with them: see edHelpOnOrOff
     windowMade: null,  // the inside of the window as somebody made it, or null filling the screen: see theRoomThereIs
     windowBefore: null, // and before this last time, see edSettleTheWindow
     windowMadeAt: 0,   // when, until it is settled
@@ -143,7 +144,7 @@ function startArranging() {
         // The title a column is dragged by, and a column that was: up in front, with an edge of its own to tell it from the menu under it.
         + ".edHead { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 5px 0 0 13px; background: #262A31; color: #AEB6C1; border-bottom: 1px solid #4F5763; cursor: move;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; }"
-        + ".edHead:hover { color: #FFFFFF; } .edHead .edB { position: absolute; right: 5px; top: 1px; padding: 0 8px; line-height: 19px; } .edHead .edFold { width: 12px; padding: 0 5px; text-align: center; } .edHead .edBackOne { right: 33px; }"
+        + ".edHead:hover { color: #FFFFFF; } .edHead .edB { position: absolute; right: 5px; top: 1px; padding: 0 8px; line-height: 19px; } .edHead .edFold { width: 12px; padding: 0 5px; text-align: center; } .edHead .edHelp { right: 33px; width: 12px; padding: 0 5px; text-align: center; } .edHead .edBackOne { right: 61px; } .edHead.folded .edBackOne { right: 33px; }"
         + ".edGrip { display: inline-block; width: 2px; height: 10px; margin: 0 9px -1px 0; border-left: 2px dotted #8C95A1; border-right: 2px dotted #8C95A1; }"
         + ".edHead.moved { z-index: 61; border: 1px solid #8C95A1; border-bottom-color: #4F5763; padding: 4px 0 0 12px; } .edHead.folded { border: 1px solid #8C95A1; padding: 4px 0 0 12px; color: #D7DCE2; }"
         + "#edTools.moved, #edParts.moved { z-index: 61; box-sizing: border-box; border: 1px solid #8C95A1; border-top: 0; padding-bottom: 6px; }"
@@ -189,6 +190,10 @@ function startArranging() {
         + ".edBehindIt label { width: 70px; }"
         + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
         + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
+        // What only explains is there when it is asked for: see 12f. What has
+        // to be known now says edNow, and is there always.
+        + "#edTools .edNote, #edParts .edNote { display: none; }"
+        + " #edTools.helped .edNote, #edParts.helped .edNote, .edNote.edNow, .edNote.edCheck, .edNote.edFile { display: block !important; }"
         + ".edFile { color: #FFD24A; word-wrap: break-word; }"
         // A check: a tick or a cross, and what it found. The cross is the
         // red the tools already say a problem in.
@@ -322,6 +327,7 @@ function startArranging() {
     arranging.columnsAt = kept.columnsAt;
     arranging.columnsFolded = kept.folded;
     arranging.menuMoved = kept.menuMoved;
+    arranging.helped = kept.helped;
     edPlaceTheDesk(kept.size || arranging.fits);
     window.onresize = edTheWindowWasResized;
     window.setInterval(edKeepTheDeskFillingItsWindow, 1000);

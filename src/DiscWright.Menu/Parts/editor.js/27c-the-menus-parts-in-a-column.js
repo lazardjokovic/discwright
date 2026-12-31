@@ -66,11 +66,11 @@ function edWhatThePageSays() {
     var html = edTheDiscMovedOnSays();
 
     if (arranging.told) {
-        html += "<div class=\"edNote\" style=\"color: " + (arranging.toldBad ? "#FF8A7A" : "#9BD49B") + "\">" + edPlain(arranging.told) + "</div>";
+        html += "<div class=\"edNote edNow\" style=\"color: " + (arranging.toldBad ? "#FF8A7A" : "#9BD49B") + "\">" + edPlain(arranging.told) + "</div>";
     }
 
     if (arranging.unsaved) {
-        html += "<div class=\"edNote\" style=\"color: #FF8A7A\">" + arranging.unsaved + "</div>";
+        html += "<div class=\"edNote edNow\" style=\"color: #FF8A7A\">" + arranging.unsaved + "</div>";
     }
 
     return html;

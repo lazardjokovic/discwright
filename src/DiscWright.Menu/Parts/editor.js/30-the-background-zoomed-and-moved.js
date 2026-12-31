@@ -177,7 +177,7 @@ function edBackgroundTools() {
 
     // Turned it is drawn bigger to reach the corners, so it softens sooner.
     soft = Math.max(1, whole.softPast * whole.width * kept.zoom / whereTheBackgroundSits(whole, kept).width);
-    html += "<div class=\"edNote\">" + (kept.zoom > soft + 0.0001
+    html += "<div class=\"edNote" + (kept.zoom > soft + 0.0001 ? " edNow" : "") + "\">" + (kept.zoom > soft + 0.0001
         ? "Past " + inHundreds(soft) + "% the menu is bigger than the picture has pixels for, so it softens."
         : "Sharp up to " + inHundreds(Math.min(soft, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
 
@@ -219,13 +219,13 @@ function edTheHeadingIsNotDrawn() {
 // the screen it is drawn on when there is one.
 function edWhatAHiddenHeadingSays(where) {
     if (where === "main") {
-        return "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
+        return "<div class=\"edNote edNow\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
             + " It is on each game's screen, at this size and in this place.</div>"
             + "<div class=\"edRow\">" + edB("Show a game's screen", "edShow('game')") + "</div>";
     }
 
     if (where === "all") {
-        return "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
+        return "<div class=\"edNote edNow\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
             + " nothing changed here shows until Shown is pressed above.</div>";
     }
 

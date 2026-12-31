@@ -68,7 +68,7 @@ function edTheChosensTools() {
 
     if (!part) {
         html += "<h3>Nothing chosen</h3>";
-        html += "<div class=\"edNote\">Take hold of a part of the menu and put it where you want it,"
+        html += "<div class=\"edNote edNow\">Take hold of a part of the menu and put it where you want it,"
             + " or choose one from its parts. Every change is kept as you make it.</div>";
         return html;
     }
@@ -125,7 +125,7 @@ function edTheBordersOwn(design) {
 
     if (design.border) {
         html += "<div class=\"edRow\">" + edB("The window takes its shape", "edDo(function (d) { d.shaped = !d.shaped; })", design.shaped === true) + "</div>";
-        html += "<div class=\"edNote\">" + (design.shaped !== true
+        html += "<div class=\"edNote" + (design.shaped === true && !noFrame ? " edNow" : "") + "\">" + (design.shaped !== true
             ? "Whatever is see-through from the border's edge inwards is cut out of the window, as an old installer's menu was."
             : noFrame
                 ? "The hatched part is cut away. Press Try it to see the real window."
@@ -387,9 +387,9 @@ function edTheFadedSaid() {
         return "";
     }
 
-    return (shown === 0 ? "<div class=\"edNote\">This disc has no small buttons, so its menu shows none.</div>" : "")
+    return (shown === 0 ? "<div class=\"edNote edNow\">This disc has no small buttons, so its menu shows none.</div>" : "")
         + "<div class=\"edRow\">" + edB("Show buttons this disc does not have", "edShowTheOthers(" + !on + ")", on) + "</div>"
-        + "<div class=\"edNote\">Not on this disc, so " + (on ? "they are drawn faded, and Try it leaves them out. They are here only for placing the row for a disc that has them" : "they are not drawn here either, and the row is laid out without them, as Try it shows it") + ":<br>" + said.join("<br>") + "</div>";
+        + "<div class=\"edNote edNow\">Not on this disc, so " + (on ? "they are drawn faded, and Try it leaves them out. They are here only for placing the row for a disc that has them" : "they are not drawn here either, and the row is laid out without them, as Try it shows it") + ":<br>" + said.join("<br>") + "</div>";
 }
 
 // What a small button's row in the list says beside its name.
@@ -428,7 +428,7 @@ function edIconTools(design, which) {
     var name = which.name, html = "";
 
     if (!which.ofTheWindow && edIsFaded(name)) {
-        html += "<div class=\"edNote\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
+        html += "<div class=\"edNote edNow\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
             + (edIsDrawn(which.id) ? "." : ": tick Show buttons this disc does not have, under The small buttons, to see it while you do.") + "</div>";
     }
 
@@ -511,7 +511,7 @@ function edTheCorners(design, noFrame) {
             + edResetB("edRoundTheCorners(ED_ROUND_COMES)", rounded === ED_ROUND_COMES, ED_ROUND_COMES + " px") + "</div>";
     }
 
-    html += "<div class=\"edNote\">" + (rounded === 0
+    html += "<div class=\"edNote" + (rounded > 0 && !noFrame ? " edNow" : "") + "\">" + (rounded === 0
         ? "The window's corners cut round, for a menu with no window frame."
         : noFrame
             ? "The hatched corners are cut away. Press Try it to see the real window."

@@ -88,6 +88,8 @@
 12d-the-window-made-smaller-on-the-page.js
 # A column folded by the sign on its title, and the editor put back as it comes.
 12e-a-column-folded-on-the-page.js
+# The question mark on each title that brings what explains the tools, and takes it away.
+12f-the-tools-explained-when-asked.js
 
 # Where on the screen the page's window was, kept so a page DiscWright writes again
 # opens in the same place.

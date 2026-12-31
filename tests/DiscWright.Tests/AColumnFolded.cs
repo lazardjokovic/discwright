@@ -153,7 +153,7 @@ public sealed class AColumnFolded : IDisposable
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
         Assert.Contains("    arranging.columnsFolded = kept.folded;\n", editor, StringComparison.Ordinal);
-        Assert.Contains("arranging.windowMade, arranging.columnsFolded));", editor, StringComparison.Ordinal);
+        Assert.Contains("arranging.windowMade, arranging.columnsFolded, arranging.helped));", editor, StringComparison.Ordinal);
     }
 
     private string Ask(string expression, string first = "")
