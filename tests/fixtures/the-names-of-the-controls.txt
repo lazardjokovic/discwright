@@ -15,6 +15,7 @@ BeforeItCloses.xaml: CloseWithoutSaving
 BeforeItCloses.xaml: Headline
 BeforeItCloses.xaml: SaveAndClose
 BeforeItCloses.xaml: Stay
+BurnWithLink.xaml: BurnWithAnother
 CheckTheFiles.xaml: CheckTheFiles
 LookingThrough.xaml: Headline
 LookingThrough.xaml: HowFar
