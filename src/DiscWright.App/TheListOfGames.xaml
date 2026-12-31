@@ -218,9 +218,37 @@
                      inside the panel it is about rather than floating
                      under it among the lines about what was left off. -->
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
+
+                <!-- What the names and the sizes are under, and a press on
+                     either sorts by it, and pressed again the other way
+                     round. discwright#98. With two games or more, like the
+                     list of ways to sort, because one is in order. Each
+                     stands over its own column: as far in as a name is,
+                     past the arrow and the box, and as far from the right
+                     as a size ends. -->
+                <Border BorderBrush="{DynamicResource Edge}"
+                        BorderThickness="0,0,0,1"
+                        Padding="52,6,44,5"
+                        Visibility="{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}">
+                    <DockPanel LastChildFill="False">
+                        <Button DockPanel.Dock="Left"
+                                Content="{Binding Order.TheNamesHeading}"
+                                Style="{StaticResource Quietly}"
+                                Click="SortByTheNames"
+                                ToolTip="Sorts the games by name. Pressed again, the other way round."
+                                AutomationProperties.AutomationId="SortByTheNames" />
+                        <Button DockPanel.Dock="Right"
+                                Content="{Binding Order.TheSizesHeading}"
+                                Style="{StaticResource Quietly}"
+                                Click="SortByTheSizes"
+                                ToolTip="Sorts the games by size, the biggest first. Pressed again, the other way round."
+                                AutomationProperties.AutomationId="SortByTheSizes" />
+                    </DockPanel>
+                </Border>
 
                 <!-- Said once, on an empty list, and gone the moment
                      there is anything to show.
@@ -242,7 +270,8 @@
                      in individual folders". Not a box to dismiss:
                      it is here until the first game is, and gone
                      after. The wording is the owner's. -->
-                <TextBlock Style="{StaticResource Aside}"
+                <TextBlock Grid.Row="1"
+                           Style="{StaticResource Aside}"
                            VerticalAlignment="Top"
                            Margin="16,16,16,0"
                            TextWrapping="Wrap"
@@ -262,6 +291,7 @@
                      neither on nor off rather than lying about what
                      will be written. -->
                 <TreeView x:Name="Games"
+                          Grid.Row="1"
                           SelectedItemChanged="WhatIsPickedChanged"
                           MouseDoubleClick="RenameWhatIsPicked"
                           KeyDown="TheListKeys"
@@ -408,15 +438,23 @@
                                      rather than here, because nothing
                                      may reference this project and a
                                      number in this file is a number
-                                     no test can ask about. -->
-                                <TextBlock Width="{Binding HowWideTheNameIs}"
-                                           VerticalAlignment="Center"
+                                     no test can ask about. What the
+                                     list has over the width it was
+                                     drawn at is the names' too. -->
+                                <TextBlock VerticalAlignment="Center"
                                            Text="{Binding Name}"
                                            TextWrapping="NoWrap"
                                            TextTrimming="CharacterEllipsis"
                                            Visibility="{Binding IsBeingRenamed, Converter={StaticResource WhenNot}}"
                                            AutomationProperties.HelpText="{Binding OnHover}"
-                                           ToolTip="{Binding OnHover}" />
+                                           ToolTip="{Binding OnHover}">
+                                    <TextBlock.Width>
+                                        <MultiBinding Converter="{StaticResource HowWideANameIs}">
+                                            <Binding />
+                                            <Binding Path="ActualWidth" RelativeSource="{RelativeSource AncestorType=TreeView}" />
+                                        </MultiBinding>
+                                    </TextBlock.Width>
+                                </TextBlock>
 
                                 <!-- The name again, open for typing,
                                      only while the row is being
@@ -529,7 +567,7 @@
                      pieces together can outgrow the panel's width
                      and a bar that clips is worse than one that
                      takes a second line. -->
-                <Border Grid.Row="1"
+                <Border Grid.Row="2"
                         BorderBrush="{DynamicResource Edge}"
                         BorderThickness="0,1,0,0"
                         Padding="10,6"

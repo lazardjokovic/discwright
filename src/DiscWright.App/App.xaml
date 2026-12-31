@@ -18,6 +18,7 @@
             <local:WhenSo x:Key="WhenSo" />
             <local:WhenNot x:Key="WhenNot" />
             <local:WhenAnything x:Key="WhenAnything" />
+            <local:HowWideANameIs x:Key="HowWideANameIs" />
             <local:APicture x:Key="APicture" />
             <local:WhenNothing x:Key="WhenNothing" />
             <local:HeldBack x:Key="HeldBack" />

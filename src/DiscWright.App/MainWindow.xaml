@@ -11,7 +11,7 @@
     is WPF.
 -->
 <!--
-    Drawn at 920 by 740, and resizable in height. It was fixed at that size,
+    Drawn at 920 by 740, and resizable. It was fixed at that size,
     which an older laptop at 1366 by 768 does not have room for once the
     taskbar has its share, so it only just fitted, with no way to make it
     smaller. Now the games list takes whatever height there is and the
@@ -19,11 +19,10 @@
     MinHeight, and OnThisScreen opens it at the room there is when the drawn
     size does not fit.
 
-    Not in width. The games list lines its sizes up at a fixed width
-    (AThingOnTheDisc.HowWideTheNameIs), so narrower cut the sizes off and
-    wider left them stranded in the middle of the list, both seen on the
-    test machine. So the width is held at what was drawn, and the maximise
-    button is taken off, because maximised is wider.
+    Wider too, since 2.6.0. The games list lines its sizes up, and wider
+    left them stranded in the middle of it, until the names were given
+    whatever is over (AThingOnTheDisc.HowWideTheNameIsIn). Not narrower
+    than it was drawn, which would cut the sizes off.
 -->
 <Window x:Class="DiscWright.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -32,7 +31,7 @@
         Icon="DiscWright.ico"
         Loaded="ListenForDiscs"
         Height="740" Width="920"
-        MinHeight="560" MinWidth="920" MaxWidth="920"
+        MinHeight="560" MinWidth="920"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Page}"

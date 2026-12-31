@@ -19,7 +19,7 @@ namespace DiscWright.ViewModels.Areas;
 /// <para>
 /// <strong>What it owns.</strong> Whether the picked row can go up or down,
 /// whether there is any order to change or anything to sort, the ways to
-/// sort, what a drag carries and where it may be let go, whether the games
+/// sort and which way the headings point, what a drag carries and where it may be let go, whether the games
 /// are in an order somebody made by hand, the question asked before a sort
 /// would lose that order, and putting every list kept by a game's place into
 /// a new order together.
@@ -420,8 +420,18 @@ public sealed class TheOrder : INotifyPropertyChanged
     {
         int[] order = TheGamesInOrder(how);
 
-        if (_work.IsWorking || InOrder(order))
+        if (_work.IsWorking)
         {
+            return null;
+        }
+
+        // Kept when they are in that order already too: pressed, a heading
+        // shows its arrow, and pressed again it turns them round.
+        _sorted = how;
+
+        if (InOrder(order))
+        {
+            TellHowItCanChange();
             return null;
         }
 
@@ -453,6 +463,39 @@ public sealed class TheOrder : INotifyPropertyChanged
             }
         ];
     }
+
+    // The way they were last put in order, whichever way it was asked for.
+    private HowToSort? _sorted;
+
+    /// <summary>
+    /// The way the headings point: how the games were last sorted, while they
+    /// still are. One added since, or moved, and they point no way.
+    /// </summary>
+    private HowToSort? AsTheyAreSorted() =>
+        _sorted is HowToSort how && _onIt.Tree.Count > 1 && InOrder(TheGamesInOrder(how)) ? how : null;
+
+    /// <summary>What the heading over the names says, with an arrow while they are sorted by it.</summary>
+    public string TheNamesHeading => "Name" + Arrow(HowToSort.ByNameAToZ, HowToSort.ByNameZToA);
+
+    /// <summary>The same over the sizes.</summary>
+    public string TheSizesHeading => "Size" + Arrow(HowToSort.SmallestFirst, HowToSort.BiggestFirst);
+
+    private string Arrow(HowToSort up, HowToSort down) =>
+        AsTheyAreSorted() is not HowToSort now ? "" : now == up ? " \u25B2" : now == down ? " \u25BC" : "";
+
+    /// <summary>
+    /// How pressing the heading over the names sorts: A first, and the other
+    /// way round when that is how they are.
+    /// </summary>
+    public HowToSort WhatPressingTheNamesDoes() =>
+        AsTheyAreSorted() == HowToSort.ByNameAToZ ? HowToSort.ByNameZToA : HowToSort.ByNameAToZ;
+
+    /// <summary>
+    /// The same over the sizes: the biggest first, which is what somebody
+    /// looking for room wants to see.
+    /// </summary>
+    public HowToSort WhatPressingTheSizesDoes() =>
+        AsTheyAreSorted() == HowToSort.BiggestFirst ? HowToSort.SmallestFirst : HowToSort.BiggestFirst;
 
     private static bool InOrder(int[] order) => order.Select((old, now) => old == now).All(same => same);
 
@@ -508,6 +551,8 @@ public sealed class TheOrder : INotifyPropertyChanged
         Tell(nameof(CanMoveThePickedDown));
         Tell(nameof(ThereIsAnOrderToChange));
         Tell(nameof(CanSortTheGames));
+        Tell(nameof(TheNamesHeading));
+        Tell(nameof(TheSizesHeading));
     }
 
     /// <summary>

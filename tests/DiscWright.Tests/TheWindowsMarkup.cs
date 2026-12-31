@@ -1383,7 +1383,7 @@ public class TheWindowsMarkup
             .Descendants(Xaml + "TextBlock")
             .First(each => (string?)each.Attribute("Text") == "{Binding Name}");
 
-        Assert.NotNull(row.Attribute("Width"));
+        Assert.NotNull(row.Element(Xaml + "TextBlock.Width"));
         Assert.Equal("CharacterEllipsis", (string?)row.Attribute("TextTrimming"));
     }
 
@@ -1398,8 +1398,12 @@ public class TheWindowsMarkup
         // sixty pixels right of a game, and nothing in this file can be asked
         // a question by a test: nothing may reference this project. The row
         // works it out, so the arithmetic that lines the sizes up is somewhere
-        // a test can reach.
-        Assert.Equal("{Binding HowWideTheNameIs}", (string?)name.Attribute("Width"));
+        // a test can reach. It is handed how wide the list is, because what
+        // a wider window has over goes to the names.
+        XElement width = Assert.Single(name.Elements(Xaml + "TextBlock.Width").Elements(Xaml + "MultiBinding"));
+        Assert.Equal("{StaticResource HowWideANameIs}", (string?)width.Attribute("Converter"));
+        Assert.Equal(["", "ActualWidth"], width.Elements(Xaml + "Binding").Select(each => (string?)each.Attribute("Path") ?? ""));
+        Assert.Null(name.Attribute("Width"));
     }
 
     [Fact]
@@ -1477,7 +1481,7 @@ public class TheWindowsMarkup
 
         double row = TheTickBox + Row()
             .Descendants()
-            .Sum(each => WideAs(each.Attribute("Width"))
+            .Sum(each => WideAs(each)
                 + Across(each.Attribute("Margin"))
                 + StyledWidth(each));
 
@@ -1525,10 +1529,10 @@ public class TheWindowsMarkup
     /// it out of the sum would leave out the widest column on the row and make
     /// this a guard over the small ones.
     /// </remarks>
-    private static double WideAs(XAttribute? width) =>
-        (string?)width == "{Binding HowWideTheNameIs}"
-            ? new AThingOnTheDisc("a name", 0, null, "a name").HowWideTheNameIs
-            : Figure(width);
+    private static double WideAs(XElement each) =>
+        each.Element(Xaml + "TextBlock.Width") is not null
+            ? new AThingOnTheDisc("a name", 0, null, "a name").HowWideTheNameIsIn(AThingOnTheDisc.TheListWasDrawnAt)
+            : Figure(each.Attribute("Width"));
 
     /// <summary>A width or nought for something that does not state one.</summary>
     private static double Figure(XAttribute? width) =>

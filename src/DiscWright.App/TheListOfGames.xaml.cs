@@ -251,7 +251,7 @@ public partial class TheListOfGames : UserControl
             // The width the name it stands in for would have had. Declared
             // in the markup it would be summed by the row width guard beside
             // a column that is never shown at the same time.
-            box.Width = row.HowWideTheNameIs;
+            box.Width = row.HowWideTheNameIsIn(Games.ActualWidth);
             box.Text = row.Name;
             box.Focus();
             box.SelectAll();
@@ -484,12 +484,22 @@ public partial class TheListOfGames : UserControl
             return;
         }
 
-        if (Screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))
-        {
-            KeepPicked(Screen.Order.SortTheGames(way.How));
-        }
-
+        SortThem(way.How);
         WaysToSort.SelectedItem = null;
+    }
+
+    /// <summary>The heading over the names, pressed.</summary>
+    private void SortByTheNames(object sender, RoutedEventArgs e) => SortThem(Screen.Order.WhatPressingTheNamesDoes());
+
+    /// <summary>The heading over the sizes, pressed.</summary>
+    private void SortByTheSizes(object sender, RoutedEventArgs e) => SortThem(Screen.Order.WhatPressingTheSizesDoes());
+
+    private void SortThem(HowToSort how)
+    {
+        if (Screen.Order.WhatSortingWouldLose(how) is not AQuestion losing || Ask(losing))
+        {
+            KeepPicked(Screen.Order.SortTheGames(how));
+        }
     }
 
     // ------------------------------------------------ dragging a game about
