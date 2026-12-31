@@ -15,7 +15,7 @@ var HEADINGS_MEASURED = { by: "", are: null };
 function standTheButtonsLevel(list, panel, taken) {
     var main = list.id === "gameList", heading = document.getElementById(main ? "discName" : "gameName");
     var step = ((list.firstChild && list.firstChild.offsetHeight) || 38) + theGapUnderAButtonHere();
-    var usual, lower, room, holds, on = main ? "main" : "game " + showing;
+    var usual, lower, room, holds, on = main ? "main" + versionsShown : "game " + showing;
 
     heading.style.marginBottom = "";
 
@@ -50,7 +50,7 @@ function standTheButtonsLevel(list, panel, taken) {
 function whereEachScreensButtonsStart(heading, main) {
     var look = heading.currentStyle || {}, says = theMainMenusHeading(DISC.look, DISC.game), all = [], by, at;
     var withTheMain = says !== "" && !(DESIGNED && theScreensArePlacedApart(DESIGN)), whole = heading.getAttribute("data-whole");
-    var written = heading.style.textTransform;
+    var written = heading.style.textTransform, rows = theRowsOfTheMainMenu(DISC.games);
 
     if (main && !withTheMain) {
         return all;
@@ -62,6 +62,13 @@ function whereEachScreensButtonsStart(heading, main) {
 
     for (at = 0; at < DISC.games.length; at++) {
         all.push({ says: aGamesNameAsWritten(DISC.look, DISC.games[at].name), as: howAGamesNameIsWritten(DISC.look), under: 0 });
+    }
+
+    // And the lists of versions, headed with the button they are behind.
+    for (at = 0; withTheMain && at < rows.length; at++) {
+        if (rows[at].under) {
+            all.push({ says: aGamesNameAsWritten(DISC.look, rows[at].under), as: howAGamesNameIsWritten(DISC.look), under: theRoomPickAGameTakes(heading) });
+        }
     }
 
     by = [heading.clientWidth, look.fontSize, look.lineHeight, look.letterSpacing, look.fontFamily, look.fontWeight].join("|");

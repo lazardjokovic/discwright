@@ -34,13 +34,19 @@ function keepTheHeadingsShort() {
 
 // The list of games, when there is more than one on the disc.
 function showChooser() {
+    versionsShown = "";
+    drawTheChooser();
+}
+
+// The list on screen, drawn: the games, or the versions behind one button.
+function drawTheChooser() {
     forgetWhatAGameSaid();
 
     var cameFromAGame = document.getElementById("gameScreen").style.display === "block";
 
     document.getElementById("gameScreen").style.display = "none";
     document.getElementById("chooserScreen").style.display = "block";
-    headTheMainMenu("discName", DISC.game);
+    headTheChooser();
 
     // Faded in from a game's screen, when the design asked, and with the
     // pictures kept to the main menu.
@@ -52,16 +58,17 @@ function showChooser() {
         fadeTheScreenIn("chooserScreen");
     }
 
-    var rows = "";
+    var rows = "", listed = theRowsOnScreen();
 
-    for (var i = 0; i < DISC.games.length; i++) {
+    for (var i = 0; i < listed.length; i++) {
         // The index is written into the attribute rather than the name,
         // because a name is the one thing on this screen somebody else wrote.
-        rows += '<a class="btn" href="#" onclick="showGame(' + i + '); return false;"><span id="gameRow' + i + '"></span></a>';
+        rows += '<a class="btn" href="#" onclick="' + (listed[i].under ? "showTheVersionsOf" : "showGame") + '(' + listed[i].game
+            + '); return false;"><span id="gameRow' + listed[i].game + '"></span></a>';
     }
 
     // And one that installs them all, while more than one is not installed.
-    var all = theRowThatInstallsAll();
+    var all = versionsShown ? "" : theRowThatInstallsAll();
 
     document.getElementById("gameList").innerHTML = rows + all;
 
@@ -72,17 +79,20 @@ function showChooser() {
     // The disc's own, on the screen that belongs to the whole disc: rows
     // under the list, or small buttons in the corner, never both.
     document.getElementById("chooserManual").style.display =
-        DISC.manual && !theDiscsOwnIsASmallButton(DISC.look, "manual") ? "block" : "none";
+        DISC.manual && !versionsShown && !theDiscsOwnIsASmallButton(DISC.look, "manual") ? "block" : "none";
     document.getElementById("chooserExtras").style.display =
-        DISC.extras && !theDiscsOwnIsASmallButton(DISC.look, "extras") ? "block" : "none";
-    showTheDiscsOwn(true);
+        DISC.extras && !versionsShown && !theDiscsOwnIsASmallButton(DISC.look, "extras") ? "block" : "none";
+    showTheDiscsOwn(!versionsShown);
+    showTheWayBackFromTheVersions();
 
     // Set as TEXT afterwards, never built into the markup above. A game called
     // "Command & Conquer" would otherwise arrive as "Command  Conquer", and one
     // with a bracket in it would arrive as something worse.
-    for (var j = 0; j < DISC.games.length; j++) {
-        document.getElementById("gameRow" + j).innerText = aGamesNameAsWritten(DISC.look, DISC.games[j].name);
-        document.getElementById("gameRow" + j).style.textTransform = howAGamesNameIsWritten(DISC.look);
+    for (var j = 0; j < listed.length; j++) {
+        var row = document.getElementById("gameRow" + listed[j].game);
+
+        row.innerText = aGamesNameAsWritten(DISC.look, whatARowSays(listed[j], DISC.games));
+        row.style.textTransform = howAGamesNameIsWritten(DISC.look);
 
         // Drawn closer when it is too long for its button, as the big
         // button's words are, before the button's dots cut it. Since 2.0.7,
@@ -95,15 +105,15 @@ function showChooser() {
         // has to stay inside it.
 
         // On a set, which discs it is on, for whoever hovers over it.
-        if (SET) {
-            document.getElementById("gameRow" + j).parentNode.title = whereAGameIsSays(theShare(j));
+        if (SET && !listed[j].under) {
+            row.parentNode.title = whereAGameIsSays(theShare(listed[j].game));
         }
     }
 
     fitTheGameList();
 
-    for (var k = 0; k < DISC.games.length; k++) {
-        fitTheWordsOf(document.getElementById("gameRow" + k).parentNode);
+    for (var k = 0; k < listed.length; k++) {
+        fitTheWordsOf(document.getElementById("gameRow" + listed[k].game).parentNode);
     }
 
     if (all) {

@@ -4,7 +4,7 @@ using DiscWright.Core;
 namespace DiscWright.Tests;
 
 /// <summary>
-/// The four answers "There is more in that folder" offers since 2.0.4, and
+/// The five answers "There is more in that folder" offers since 2.0.4, and
 /// what each one does to the game. Designed on 2026-11-13 after xniwo's
 /// discwright#98: "Copy it onto the disc" put a manual on the disc with no
 /// button, and "Attach as an add-on" made it dead until the game was
@@ -166,7 +166,7 @@ public sealed class WhatEachAnswerDoes
     }
 
     [Fact]
-    public void The_dialog_offers_the_four_answers_in_the_order_it_reads_them_back_in()
+    public void The_dialog_offers_the_five_answers_in_the_order_it_reads_them_back_in()
     {
         // Nothing in this project can open the dialog, so it is read off disk:
         // the dropdown's index is cast to WhatBecomesOfIt, and two lists in a
@@ -175,10 +175,10 @@ public sealed class WhatEachAnswerDoes
         XNamespace wpf = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 
         Assert.Equal(
-            ["The game's manual", "One of the game's extras", "Attach as an add-on", "Beside the installer, no button"],
+            ["The game's manual", "One of the game's extras", "Attach as an add-on", "Beside the installer, no button", "Another version of the game"],
             markup.Descendants(wpf + "ComboBoxItem").Select(item => (string?)item.Attribute("Content")));
         Assert.Equal(
-            [WhatBecomesOfIt.Manual, WhatBecomesOfIt.Extra, WhatBecomesOfIt.AddOn, WhatBecomesOfIt.BesideTheInstaller],
+            [WhatBecomesOfIt.Manual, WhatBecomesOfIt.Extra, WhatBecomesOfIt.AddOn, WhatBecomesOfIt.BesideTheInstaller, WhatBecomesOfIt.AVersion],
             Enum.GetValues<WhatBecomesOfIt>());
 
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));

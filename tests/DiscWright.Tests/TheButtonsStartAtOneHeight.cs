@@ -71,7 +71,7 @@ public sealed class TheButtonsStartAtOneHeight : IDisposable
     // "Pick a game" takes 26.
     private const string AMenu =
         """
-        var ARRANGING = false, DESIGNED = false, DESIGN = {}, showing = 0, things = {}, measured = 0;
+        var ARRANGING = false, DESIGNED = false, DESIGN = {}, showing = 0, versionsShown = "", things = {}, measured = 0;
         var DISC = { look: null, game: "Games", games: [{ name: "Ash" }, { name: "A name that takes all of three lines on its heading" }, { name: "Two lines long, this one is" }] };
         function thing(id) { var it = { id: id, style: {}, innerText: "", said: {}, clientWidth: 200, offsetTop: 100, scrollHeight: 0, offsetHeight: 0,
             setAttribute: function (n, v) { this.said[n] = v; }, getAttribute: function (n) { return this.said[n] === undefined ? null : this.said[n]; } }; things[id] = it; return it; }
@@ -91,6 +91,15 @@ public sealed class TheButtonsStartAtOneHeight : IDisposable
             return heading.style.marginBottom || "as it was";
         }
         """;
+
+    [Fact]
+    public void The_list_of_versions_counts_with_the_words_of_the_button_it_is_behind()
+    {
+        // Three lines and "Pick a version" under them are the lowest, 86.
+        const string Versions = "\nvar words = DISC.games[1].name; DISC.games = [{ name: 'Ash (a)', under: words }, { name: 'Ash (b)', under: words }, { name: 'Oak' }];";
+
+        Assert.Equal(["62px", "88px"], Ask("[shown('main', 141, 47), shown(0, 0, 94)].join('\\n')", AMenu + Versions));
+    }
 
     [Fact]
     public void Every_screen_makes_up_what_its_own_heading_does_not_take()

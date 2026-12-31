@@ -52,6 +52,16 @@ internal static class WhatAStepWas
             }
         }
 
+        // After everything else about one game, because it is about several:
+        // taking a version off leaves the last one with a button of its own.
+        if (after.Games.Zip(before.Games).Where(pair => pair.First.Game.Under != pair.Second.Game.Under).Select(pair => pair.First.Game.Under).ToArray()
+            is { Length: > 0 } changed)
+        {
+            return changed.FirstOrDefault(each => each is not null) is string words
+                ? $"putting versions under one button, {words}"
+                : "giving each version its own button";
+        }
+
         string[] loose = [.. after.Loose.Except(before.Loose, StringComparer.OrdinalIgnoreCase).Select(TheNameOf)];
 
         if (loose.Length > 0)
@@ -139,7 +149,7 @@ internal static class WhatAStepWas
     {
         HashSet<string> there = new(other.Games.Select(ItsFolder), StringComparer.OrdinalIgnoreCase);
 
-        return one.Games.Where(each => !there.Contains(each.Game.Path)).Select(each => each.Game.Name);
+        return one.Games.Where(each => !there.Contains(ItsFolder(each))).Select(each => each.Game.Name);
     }
 
     private static IEnumerable<string> WhatIsIn(int at, HowTheListStood list) =>
@@ -150,7 +160,9 @@ internal static class WhatAStepWas
     private static IEnumerable<string> TheAddOnsOf(int at, HowTheListStood list) =>
         list.AddOns.Where(each => each.BelongsTo == at).Select(each => each.Path);
 
-    private static string ItsFolder(AGameAsItStood game) => game.Game.Path;
+    // Two versions of a game can be in one folder, told apart by the installer.
+    private static string ItsFolder(AGameAsItStood game) =>
+        game.Game.InstallerWasChosen ? game.Game.Path + "|" + game.Game.Installer?.RelativePath : game.Game.Path;
 
     private static string TheNameOf(string path) => Path.GetFileName(path.TrimEnd('\\', '/'));
 

@@ -182,3 +182,7 @@
 # An installer from another shop that takes the same switches as GOG's, installed the same
 # quiet way: what is different about it, and in what words.
 44-another-shops-installer-run-quietly.js
+
+# Several versions of a game under one button of the main menu: which rows a list has,
+# and what a version's button says. The deciding only.
+45-several-versions-under-one-button.js

@@ -49,6 +49,10 @@
 # room there is, the list's bar, and the line under the buttons.
 11-the-main-menu-and-its-list.js
 
+# The list behind a button that several versions of a game share, the page's part:
+# which list is on screen, its heading, and the way back from it.
+11b-the-versions-behind-one-button.js
+
 # One game's screen: Install or Play, and its add-ons fitted under it.
 12-a-games-screen-and-its-add-ons.js
 

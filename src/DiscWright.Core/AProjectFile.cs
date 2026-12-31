@@ -233,7 +233,11 @@ public static class AProjectFile
                     // folder comes to, which is what they always opened as.
                     Beside: [.. Strings(game, "Beside")],
                     LeftOff: [.. Strings(game, "LeftOff")],
-                    StartedBy: Text(game, "StartedBy"));
+                    StartedBy: Text(game, "StartedBy"))
+                {
+                    Under = MenuLook.TidiedHeading(Text(game, "Under")),
+                    InstallerWasChosen = Yes(game, "InstallerChosen")
+                };
             }
 
             yield break;

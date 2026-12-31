@@ -127,17 +127,36 @@ public sealed class AddingAndTakingOff
             return null;
         }
 
+        // With several versions of a game from this one folder on the list,
+        // the one its installer was read as, and what any of them holds is
+        // not missing.
+        GameFolder[] all = [.. _onIt.AsFound.Where(game => TheSamePlace(game.Path, fresh.Path))];
+        at = Math.Max(at, _onIt.AsFound.FindIndex(game => TheSamePlace(game.Path, fresh.Path) && game.Installer?.RelativePath == fresh.Installer?.RelativePath));
+
         GameFolder known = _onIt.AsFound[at];
 
-        ListedFile[] files = [.. fresh.Files.Where(file => !known.Holds(file.RelativePath))];
+        ListedFile[] files = known.Installer?.RelativePath == fresh.Installer?.RelativePath
+            ? [.. fresh.Files.Where(file => !known.Holds(file.RelativePath))]
+            : [];
+
+        if (known.InstallerWasChosen && files.Length == 0 && fresh.Installer is ListedFile heaviest && !all.Any(game => game.Holds(heaviest.RelativePath)))
+        {
+            // The version the folder is read as was taken off: a version to
+            // put back, and not files of another.
+            left =
+            [
+                new LeftBehind(heaviest, LeftBehindKind.LooksLikeAnAddOn, Parts: [.. fresh.ThePartsOfItsInstaller]) { IsTheGameItself = true },
+                .. left
+            ];
+        }
 
         LeftBehind[] beside =
         [
             .. left.Where(each =>
-                !known.Holds(each.File.RelativePath)
+                !all.Any(game => game.Holds(each.File.RelativePath))
                 && !IsItsOwn(known, System.IO.Path.Combine(known.Path, each.File.RelativePath))
                 && !_onIt.AddOnsAsFound.Any(addOn =>
-                    addOn.BelongsTo == at
+                    TheSamePlace(_onIt.AsFound[addOn.BelongsTo].Path, fresh.Path)
                     && string.Equals(
                         addOn.Path,
                         System.IO.Path.Combine(known.Path, each.File.RelativePath),
@@ -190,7 +209,7 @@ public sealed class AddingAndTakingOff
         // On the disc again, so not left off any more: its row arrives ticked.
         _onIt.AsFound[at] = _onIt.AsFound[at] with { LeftOff = [] };
 
-        foreach (LeftBehind each in missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeAnAddOn))
+        foreach (LeftBehind each in missing.Left.Where(each => each.Kind == LeftBehindKind.LooksLikeAnAddOn && !each.IsTheGameItself))
         {
             // Under the name its installer gives it, unless an add-on of
             // this game has that name already, when both are called by
@@ -208,7 +227,35 @@ public sealed class AddingAndTakingOff
             _onIt.AddOnsAsFound.Where(addOn => addOn.BelongsTo == at),
             _takeTheTicks).Remembering(_onIt.Tree[at]);
 
+        PutTheVersionsBack(at, [.. missing.Left.Where(each => each.IsTheGameItself)]);
+
         _takeTheTicks();
+    }
+
+    /// <summary>
+    /// Other versions of the game out of its own folder, each a game of its
+    /// own after everything else, under one button with it.
+    /// </summary>
+    private void PutTheVersionsBack(int at, LeftBehind[] versions)
+    {
+        if (versions.Length == 0)
+        {
+            return;
+        }
+
+        using IDisposable one = _oneStep();
+        GameFolder known = _onIt.AsFound[at];
+        IReadOnlyList<(GameFolder Game, IReadOnlyList<LeftBehind> AddOns)> apart =
+            AVersionOfItsOwn.Apart(known with { Name = known.MatchName }, [.. versions.Select(each => each with { AsAVersion = true })], _facts);
+        string under = known.Under ?? apart[0].Game.Under!;
+
+        // The one that is on keeps the name it has, which may have been typed.
+        _onIt.AsFound[at] = apart[0].Game with { Name = known.Name, Under = under };
+
+        foreach ((GameFolder game, _) in apart.Skip(1))
+        {
+            Add(game with { Under = under });
+        }
     }
 
     private int WhereIs(string folder) => _onIt.AsFound.FindIndex(game => TheSamePlace(game.Path, folder));

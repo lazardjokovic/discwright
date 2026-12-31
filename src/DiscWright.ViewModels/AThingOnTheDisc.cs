@@ -34,6 +34,7 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     private AThingOnTheDisc? _above;
     private bool _on = true;
     private bool? _opened;
+    private string? _under;
 
     /// <summary>A row with nothing under it: a file, or an add-on.</summary>
     /// <param name="name">What to show.</param>
@@ -127,6 +128,23 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
         Announce(nameof(OnHover));
     }
 
+    /// <summary>
+    /// Whether it shares a menu button with other versions of the game, and
+    /// that button's words, or nothing. Said by the area that knows,
+    /// Areas/SeveralVersions, whenever the list changes.
+    /// </summary>
+    internal void StandUnder(string? words)
+    {
+        if (words == _under)
+        {
+            return;
+        }
+
+        _under = words;
+        Announce(nameof(WhatItSays));
+        Announce(nameof(OnHover));
+    }
+
     private void Announce(string what) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(what));
 
@@ -134,6 +152,9 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     /// What kind of thing it is, or nothing for an ordinary file.
     /// </summary>
     public string? What { get; }
+
+    /// <summary>What it is, as its row says it: a game only when it is one of several versions.</summary>
+    public string? WhatItSays => _under is null ? What : "version";
 
     /// <summary>
     /// Whether it is one of its game's own, which one click turns from the
@@ -196,7 +217,11 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     /// nothing on the window said so. The owner, 9 December 2026: "option to
     /// rename each game in the menu, does that make sense?"
     /// </remarks>
-    public string OnHover => IsAWholeGame ? InFull + (char)10 + (char)10 + HowAGameIsRenamed : InFull;
+    public string OnHover => IsAWholeGame ? InFull + UnderWhichButton + (char)10 + (char)10 + HowAGameIsRenamed : InFull;
+
+    private string UnderWhichButton => _under is null
+        ? string.Empty
+        : (char)10 + "Under one button on the menu, " + _under + ", with its other versions.";
 
     /// <summary>
     /// The line on a game's hover that says how to rename it, and what a new

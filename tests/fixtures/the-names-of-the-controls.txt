@@ -38,6 +38,12 @@ NotWhereItWasLeft.xaml: PutAsideWhatDidNotComeBack
 NotWhereItWasLeft.xaml: TheGamesNotFound
 NotWhereItWasLeft.xaml: WhatDidNotComeBack
 NotWhereItWasLeft.xaml: WhatFindingDid
+OneButtonForSeveralWindow.xaml: LeaveTheVersions
+OneButtonForSeveralWindow.xaml: OneButtonForSeveral
+OneButtonForSeveralWindow.xaml: TakeTheVersions
+OneButtonForSeveralWindow.xaml: Versions
+OneButtonForSeveralWindow.xaml: WhatItWillDo
+OneButtonForSeveralWindow.xaml: WordsOfTheButton
 PickOne.xaml: Because
 PickOne.xaml: Choices
 PickOne.xaml: Headline
@@ -92,6 +98,7 @@ TheFoot.xaml: WorryFigures
 TheListOfGames.xaml: APatchWithNothingToPatch
 TheListOfGames.xaml: AddAGame
 TheListOfGames.xaml: ArrangeTheMenu
+TheListOfGames.xaml: AskAboutItsVersions
 TheListOfGames.xaml: Games
 TheListOfGames.xaml: MoveTheGameDown
 TheListOfGames.xaml: MoveTheGameUp
@@ -122,6 +129,7 @@ TheNewsLine.xaml: TheNews
 ThePickedGamesOwn.xaml: AddAManual
 ThePickedGamesOwn.xaml: AddAPatch
 ThePickedGamesOwn.xaml: AddExtras
+ThePickedGamesOwn.xaml: AskAboutVersions
 ThePickedGamesOwn.xaml: AttachAnAddOn
 ThePickedGamesOwn.xaml: ThePickedGame
 TheStickLine.xaml: CopyToAStick

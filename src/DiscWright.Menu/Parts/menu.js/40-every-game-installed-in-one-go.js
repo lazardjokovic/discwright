@@ -16,12 +16,23 @@
 // Which games of the disc are not on this machine, by their places in the
 // list, but no more than enough of them: every one asked about is a walk
 // through the registry, and to know whether to offer the button two will do.
+//
+// Of a game in several versions one is enough: none when any of them is on
+// the machine, and otherwise the first in the list. Both builds of one game
+// would go over each other.
 function theGamesNotInstalled(games, installed, enough) {
-    var left = [], at;
+    var left = [], rows = theRowsOfTheMainMenu(games), at, all, one, there;
 
-    for (at = 0; games && at < games.length && !(enough > 0 && left.length >= enough); at++) {
-        if (!installed(games[at])) {
-            left.push(at);
+    for (at = 0; at < rows.length && !(enough > 0 && left.length >= enough); at++) {
+        all = rows[at].under ? theVersionsUnder(games, rows[at].under) : [rows[at].game];
+        there = false;
+
+        for (one = 0; one < all.length && !there; one++) {
+            there = !!installed(games[all[one]]);
+        }
+
+        if (!there) {
+            left.push(rows[at].game);
         }
     }
 

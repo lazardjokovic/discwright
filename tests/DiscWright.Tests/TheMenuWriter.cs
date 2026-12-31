@@ -263,7 +263,7 @@ public class TheMenuWriter
         // every time the screen is drawn, the way back from a game included.
         Assert.Contains("#gameList { overflow-x: hidden; overflow-y: auto;", page, StringComparison.Ordinal);
 
-        string drawn = page[page.IndexOf("function showChooser()", StringComparison.Ordinal)..];
+        string drawn = page[page.IndexOf("function drawTheChooser()", StringComparison.Ordinal)..];
         drawn = drawn[..drawn.IndexOf("\nfunction ", 10, StringComparison.Ordinal)];
         Assert.Contains("fitTheGameList();", drawn, StringComparison.Ordinal);
         Assert.Contains("chooserListRoom(", page, StringComparison.Ordinal);
@@ -340,7 +340,7 @@ public class TheMenuWriter
         // Built into the row's markup, a game called "Command & Conquer" would
         // arrive as "Command  Conquer" and one with a bracket in it as
         // something worse. The row is built empty and filled with innerText.
-        Assert.Contains("innerText = aGamesNameAsWritten(DISC.look, DISC.games[j].name)", page, StringComparison.Ordinal);
+        Assert.Contains("innerText = aGamesNameAsWritten(DISC.look, whatARowSays(listed[j], DISC.games))", page, StringComparison.Ordinal);
     }
 
     [Fact]

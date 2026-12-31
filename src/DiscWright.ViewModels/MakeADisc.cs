@@ -45,6 +45,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <summary>Manuals, extras and add-ons attached to the picked game by hand.</summary>
     public AttachingToAGame Attaching { get; }
 
+    /// <summary>Several versions of a game under one button of the menu.</summary>
+    public SeveralVersions Versions { get; }
+
     /// <summary>Adding games, and taking games and what is in them off.</summary>
     public AddingAndTakingOff Adding { get; }
 
@@ -152,9 +155,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // Renames a game in place. What changed is said by the screen.
         Renaming = new Renaming(OnIt, () => NothingIsRunning, Reconsider);
 
-        // Attaches manuals, extras and add-ons to the picked game. The screen
-        // builds the game's branch again once something is attached.
+        // Attaches manuals, extras and add-ons to the picked game. The screen builds its branch again.
         Attaching = new AttachingToAGame(OnIt, Work, machine.HowBigIs, machine.Disk, BuildTheBranchAgain, machine.Reader?.Facts);
+        Versions = new SeveralVersions(OnIt, () => NothingIsRunning, TakeTheTicksAsTheAnswer);
 
         // Adds games and takes things off. What a new game names, what the
         // ticks now mean and what changed are the screen's to say.
@@ -937,15 +940,12 @@ public sealed class MakeADisc : INotifyPropertyChanged
         {
             string[] worn =
             [
-                .. OnIt.Games
-                    .GroupBy(game => game.Name, StringComparer.OrdinalIgnoreCase)
+                .. OnIt.Games.GroupBy(game => (game.Under + (char)10 + game.Name).TrimStart(), StringComparer.OrdinalIgnoreCase)
                     .Where(same => same.Count() > 1)
-                    .Select(same => $"{same.Count()} games on this disc answer to the same name, {same.Key}.")
+                    .Select(same => $"{same.Count()} games on this disc answer to the same name, {same.First().Name}.")
             ];
 
-            return worn.Length == 0
-                ? null
-                : string.Join(" ", worn)
+            return worn.Length == 0 ? null : string.Join(" ", worn)
                     + " Their menu buttons will read alike, and nothing but their order tells them apart.";
         }
     }
@@ -1530,7 +1530,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // their decision, and a second game must not overwrite it.
         if (OnIt.Games.Count == 1 && HasNoName)
         {
-            _label = game.Name.ToUpperInvariant();
+            _label = (game.Under ?? game.Name).ToUpperInvariant();
             Tell(nameof(Label));
         }
 
@@ -1546,7 +1546,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         // nothing worth suggesting, and the next one along should be allowed
         // to fill in a box that first one left empty.
         if (OutputFolder.Length == 0
-            && _machine.Places?.ForAGameCalled(game.Name) is string where)
+            && _machine.Places?.ForAGameCalled(game.Under ?? game.Name) is string where)
         {
             OutputFolder = where;
             _theFolderWasSuggested = true;

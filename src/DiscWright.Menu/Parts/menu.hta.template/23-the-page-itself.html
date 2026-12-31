@@ -11,7 +11,7 @@
                  can give them a box of their own: see theRulesOfWhatSitsApart.
                  With no design this is a box of nothing, and changes nothing. -->
             <div id="chooserOwn">
-                <p class="hint">Pick a game</p>
+                <p class="hint" id="pickOne">Pick a game</p>
                 <div id="gameList"></div>
             </div>
             <!-- The room the list leaves in the panel when it has a box of its
@@ -25,6 +25,8 @@
             <div id="chooserBelow">
                 <a class="btn" id="chooserManual" href="#" onclick="openTheDiscsManual(); return false;">Manual</a>
                 <a class="btn" id="chooserExtras" href="#" onclick="openTheDiscsExtras(); return false;">Extras</a>
+                <!-- Only on the list of a game's versions. -->
+                <a class="btn" id="chooserBack" href="#" onclick="showChooser(); return false;" style="display: none">Back</a>
                 <a class="btn" id="chooserExit" href="#" onclick="doExit(); return false;">Exit</a>
             </div>
         </div>

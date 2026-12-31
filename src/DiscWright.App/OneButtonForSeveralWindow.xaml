@@ -1,0 +1,83 @@
+<!--
+    Several versions of a game under one button of the menu: which games, and
+    what the button says. ShaMana999, 30 December 2026.
+
+    Everything it shows and decides is Areas/SeveralVersions.
+-->
+<Window x:Class="DiscWright.App.OneButtonForSeveralWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Several versions of a game"
+        SizeToContent="Height"
+        Width="520"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource Page}"
+        FontFamily="{StaticResource Face}"
+        AutomationProperties.AutomationId="OneButtonForSeveral">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Style="{StaticResource Title}"
+                   FontSize="17"
+                   Text="Which of these are the same game?" />
+
+        <Border Margin="0,14,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="230" Padding="6,6">
+                <ItemsControl ItemsSource="{Binding Games}" AutomationProperties.AutomationId="Versions">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Through a TextBlock, so an underscore in a
+                                 name is not read as an access key. -->
+                            <CheckBox Margin="8,6"
+                                      IsChecked="{Binding IsTicked}"
+                                      AutomationProperties.Name="{Binding Name}">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="400" ToolTip="{Binding Name}" />
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <TextBlock Margin="0,14,0,4" Text="What the button says" />
+        <TextBox Text="{Binding Words, UpdateSourceTrigger=PropertyChanged}"
+                 IsEnabled="{Binding SharesOne}"
+                 AutomationProperties.Name="What the button says"
+                 AutomationProperties.AutomationId="WordsOfTheButton" />
+
+        <TextBlock Style="{StaticResource Aside}"
+                   Margin="0,10,0,0"
+                   TextWrapping="Wrap"
+                   MinHeight="50"
+                   Text="{Binding WhatItWillDo}"
+                   AutomationProperties.AutomationId="WhatItWillDo" />
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Cancel"
+                    Style="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="LeaveTheVersions" />
+
+            <Button Grid.Column="2"
+                    Content="{Binding WhatTheButtonSays}"
+                    Style="{StaticResource TheButton}"
+                    Click="TakeTheVersions"
+                    IsDefault="True"
+                    IsEnabled="{Binding CanTakeIt}"
+                    AutomationProperties.AutomationId="TakeTheVersions" />
+        </Grid>
+    </StackPanel>
+</Window>

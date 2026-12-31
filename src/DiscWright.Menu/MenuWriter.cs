@@ -318,6 +318,10 @@ public static class MenuWriter
                 // under its folder but these.
                 ("apart", JScript.ListOf(game.Apart ?? [])),
                 ("addOns", JScript.ArrayOf(game.AddOns.Select(AnAddOn))),
+
+                // Only for one of several versions of a game, so every other
+                // disc's page is as it was.
+                .. game.Under is string under ? [("under", JScript.Literal(under))] : Array.Empty<(string, string)>(),
                 .. InstalledQuietly(game.Quietly),
             ])))).Append('\n');
         data.Append('}');
@@ -1019,6 +1023,9 @@ public sealed record MenuGame(
 {
     /// <summary>Its add-ons, or none.</summary>
     public IReadOnlyList<MenuAddOn> AddOns => Given ?? [];
+
+    /// <summary>The words of the main menu's button it shares with other versions of the game, or nothing.</summary>
+    public string? Under { get; init; }
 }
 
 /// <summary>One add-on, as the menu sees it.</summary>

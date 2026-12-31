@@ -239,6 +239,31 @@ public class TheSameDiscAgain : IDisposable
     }
 
     [Fact]
+    public void Versions_under_one_button_are_still_under_it()
+    {
+        string folder = AFolderWithTwoPrograms();
+        MakeADisc before = TheMainWindowWithoutAWindow.New();
+        before.Adding.Add(Read(folder));
+
+        // Nothing of it in the file of a disc that has none.
+        Assert.DoesNotContain("\"Under\"", Saved(before), StringComparison.Ordinal);
+
+        before = TheMainWindowWithoutAWindow.New();
+        before.Adding.Add(Read(folder) with { Under = "Harbour Tales" });
+
+        Assert.Equal("Harbour Tales", SavedAndOpened(before).AsAProject().Games[0].Under);
+
+        // And one whose folder is away keeps it for when it is found.
+        string saved = Saved(before);
+        Directory.Move(folder, folder + " moved");
+        Reopened without = Reopen(saved);
+
+        Assert.Equal("Harbour Tales", without.NotFound[0].Game.Under);
+        Assert.Contains("Harbour Tales", Written(without.Project with { NotFound = without.NotFound }), StringComparison.Ordinal);
+        Assert.Equal("Harbour Tales", AGameNotFound.Of(Opened(saved).AsAProject().Games is [var game, ..] ? game : before.AsAProject().Games[0], [], []).Game.Under);
+    }
+
+    [Fact]
     public void Nobody_said_which_and_one_that_has_gone_are_still_a_question()
     {
         string folder = AFolderWithTwoPrograms();

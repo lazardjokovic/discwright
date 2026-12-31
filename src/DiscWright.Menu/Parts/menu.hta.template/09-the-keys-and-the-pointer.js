@@ -174,10 +174,10 @@ function aKeyWasPressed(keyCode, repeated) {
     }
 
     if (does === "back") {
-        ways = [document.getElementById("whereCancel"), document.getElementById("back")];
+        ways = [document.getElementById("whereCancel"), document.getElementById("back"), document.getElementById("chooserBack")];
         next = theWayBack(
-            [!!ways[0] && ways[0].offsetWidth > 0, !!ways[1] && ways[1].offsetWidth > 0],
-            [!!ways[0] && canBePressed(ways[0]), !!ways[1] && canBePressed(ways[1])]);
+            [!!ways[0] && ways[0].offsetWidth > 0, !!ways[1] && ways[1].offsetWidth > 0, !!ways[2] && ways[2].offsetWidth > 0],
+            [!!ways[0] && canBePressed(ways[0]), !!ways[1] && canBePressed(ways[1]), !!ways[2] && canBePressed(ways[2])]);
 
         if (next >= 0) {
             ways[next].click();
@@ -227,9 +227,11 @@ function aKeyWasPressed(keyCode, repeated) {
 
 // The list's row of the game whose screen was showing, for going back to it:
 // back on the list, the keys are where they were before the game was opened,
-// as in a game's own menu.
+// as in a game's own menu. On the main menu that is the button of its
+// versions, when it is behind one.
 function theRowOfTheGameLeft() {
-    var row = document.getElementById("gameRow" + showing);
+    var under = versionsShown ? "" : whichListAGameIsOn(DISC.games, showing);
+    var row = document.getElementById("gameRow" + (under ? theVersionsUnder(DISC.games, under)[0] : showing));
 
     return row ? row.parentNode : null;
 }

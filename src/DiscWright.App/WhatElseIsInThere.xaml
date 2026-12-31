@@ -126,6 +126,9 @@
                                     <ComboBoxItem Content="One of the game's extras" />
                                     <ComboBoxItem Content="Attach as an add-on" />
                                     <ComboBoxItem Content="Beside the installer, no button" />
+                                    <!-- Only for another installer. -->
+                                    <ComboBoxItem Content="Another version of the game"
+                                                  Visibility="{Binding CanBeAVersion, Converter={StaticResource WhenSo}}" />
                                 </ComboBox>
                             </Grid>
                         </DataTemplate>

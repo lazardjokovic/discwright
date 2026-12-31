@@ -124,7 +124,7 @@ public static class TheProjectAsJson
                 [
                     .. game.OwnOrNone,
                     .. project.Kept
-                        .Where(each => each.Own is not null && each.IsOf(game.Path))
+                        .Where(each => each.Own is not null && each.IsOf(game))
                         .Select(each => each.Own!)
                         .Where(each => !game.OwnOrNone.Any(own => string.Equals(own.Path, each.Path, StringComparison.OrdinalIgnoreCase)))
                 ];
@@ -145,6 +145,7 @@ public static class TheProjectAsJson
                 writing.WriteEndArray();
                 WriteWhatIsOnAndOff(writing, WhatIsBesideTheInstallerOf(game, project.Kept), game.LeftOff);
                 WriteWhatStartsIt(writing, game.WhatStartsIt);
+                WriteWhatItIsAVersionOf(writing, game.Under, game.InstallerWasChosen);
                 writing.WriteEndObject();
             }
 
@@ -186,7 +187,7 @@ public static class TheProjectAsJson
 
                 for (int at = 0; at < project.Games.Count && itsGame < 0; at++)
                 {
-                    itsGame = gone.IsOf(project.Games[at].Path) ? at : -1;
+                    itsGame = gone.IsOf(project.Games[at]) ? at : -1;
                 }
 
                 if (itsGame >= 0 && !project.AddOnsOrNone.Any(addOn =>
@@ -363,6 +364,7 @@ public static class TheProjectAsJson
             writing.WriteEndArray();
             WriteWhatIsOnAndOff(writing, entry.BesideOrNone, entry.LeftOffOrNone);
             WriteWhatStartsIt(writing, entry.StartedBy);
+            WriteWhatItIsAVersionOf(writing, entry.Under, entry.InstallerWasChosen);
         }
 
         writing.WriteEndObject();
@@ -409,6 +411,25 @@ public static class TheProjectAsJson
     }
 
     /// <summary>
+    /// The menu button it shares with other versions of the game, since
+    /// 2.7.0, and only when it shares one, and whether its installer was
+    /// chosen out of several in its folder. An older version passes over both
+    /// and gives each a button of its own, on the folder's heaviest installer.
+    /// </summary>
+    private static void WriteWhatItIsAVersionOf(Utf8JsonWriter writing, string? under, bool installerWasChosen)
+    {
+        if (installerWasChosen)
+        {
+            writing.WriteBoolean("InstallerChosen", true);
+        }
+
+        if (under is not null)
+        {
+            writing.WriteString("Under", under);
+        }
+    }
+
+    /// <summary>
     /// Everything on the disc with a GOG installer that is neither it nor one
     /// of its parts. Of any other game, reading the folder finds every file.
     /// After them the ones opening did not find, so a save does not lose them.
@@ -419,7 +440,7 @@ public static class TheProjectAsJson
             :
             [
                 .. game.Files.Except([.. game.ThePartsOfItsInstaller, game.Installer!]).Select(file => file.RelativePath)
-                    .Union(kept.Where(each => each.Beside is not null && each.IsOf(game.Path)).Select(each => each.Beside!), StringComparer.OrdinalIgnoreCase)
+                    .Union(kept.Where(each => each.Beside is not null && each.IsOf(game)).Select(each => each.Beside!), StringComparer.OrdinalIgnoreCase)
             ];
 
     private static void WriteOrNull(Utf8JsonWriter writing, string name, string? value)

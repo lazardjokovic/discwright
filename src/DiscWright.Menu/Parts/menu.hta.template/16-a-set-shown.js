@@ -345,7 +345,7 @@ function goBack() {
         return;
     }
 
-    showChooser();
+    showTheListAGameIsOn();
 }
 
 // The set stops what it was doing, with nothing started: a refusal, a disc

@@ -32,7 +32,19 @@ public sealed record KeptThoughGone(string OfTheGameIn, GameExtra? Own = null, P
     /// <summary>Where the project left it.</summary>
     public string Path => Own?.Path ?? AddOn?.Installer ?? (Beside is null ? string.Empty : System.IO.Path.Combine(OfTheGameIn, Beside));
 
-    /// <summary>Whether it belongs to the game in this folder.</summary>
-    public bool IsOf(string folder) =>
-        string.Equals(OfTheGameIn.TrimEnd('\\', '/'), folder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+    /// <summary>
+    /// The installer of the game it belongs to, when that was chosen out of
+    /// several in its folder: two versions of a game are in one folder, and a
+    /// thing of one would be written back for both.
+    /// </summary>
+    public string? OfItsInstaller { get; init; }
+
+    /// <summary>The same, held for this very game.</summary>
+    public KeptThoughGone For(GameFolder game) =>
+        this with { OfItsInstaller = game.InstallerWasChosen ? game.Installer?.RelativePath : null };
+
+    /// <summary>Whether it belongs to this game.</summary>
+    public bool IsOf(GameFolder game) =>
+        string.Equals(OfTheGameIn.TrimEnd('\\', '/'), game.Path.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
+            && (OfItsInstaller is null || string.Equals(OfItsInstaller, game.Installer?.RelativePath, StringComparison.OrdinalIgnoreCase));
 }
