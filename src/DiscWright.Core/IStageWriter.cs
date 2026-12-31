@@ -32,6 +32,13 @@ public interface IStageWriter
     void WriteAsAWave(string ogg, string destination);
 
     /// <summary>
+    /// Writes a video's pictures as the file the menu plays, and says whether
+    /// it could: a menu whose video has been damaged since shows its
+    /// background, which is a menu. See <see cref="Video.AVideoForTheMenu"/>.
+    /// </summary>
+    bool WriteAVideo(string video, string destination);
+
+    /// <summary>
     /// Copies part of a file: <paramref name="bytes"/> of it, starting at
     /// <paramref name="offset"/>.
     /// </summary>

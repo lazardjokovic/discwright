@@ -162,6 +162,11 @@ function wearTheDesign() {
         border.setAttribute("data-wears", "");
     }
 
+    // The video behind it all, which the page itself keeps going.
+    if (typeof playTheVideoBehind === "function") {
+        playTheVideoBehind(DESIGN && DESIGN.video ? asThePageAsksForAFile(DESIGN.video) : "");
+    }
+
     // The pictures placed about it. Each keeps its element from one drawing
     // to the next, and is asked for again only when it is another picture:
     // made anew on every move of a drag, a picture flickered as it went.

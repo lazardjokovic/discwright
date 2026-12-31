@@ -1,4 +1,5 @@
 using DiscWright.Core;
+using DiscWright.Core.Video;
 
 namespace DiscWright.Platform;
 
@@ -129,6 +130,11 @@ public sealed class PicturesThePageAsksFor(IImages pictures, Func<string, Outcom
                 return WhereThePartIs(takeOut, wanted, Path.Combine(answers, number));
             }
 
+            if (AVideoForTheMenu.IsOne(wanted) && Path.IsPathFullyQualified(wanted))
+            {
+                return WhyNotThisVideo(wanted, Path.Combine(answers, number));
+            }
+
             return TheCopyOf(wanted, answers, number) is null ? WhyNot(wanted) : null;
         }
         catch (Exception damaged) when (damaged is not (IOException or UnauthorizedAccessException))
@@ -163,6 +169,25 @@ public sealed class PicturesThePageAsksFor(IImages pictures, Func<string, Outcom
             default:
                 return NotAPicture;
         }
+    }
+
+    /// <summary>A video's pictures written as the file the page plays, or why it could not play them.</summary>
+    /// <remarks>Under another name first, as a picture's copy is.</remarks>
+    private static string? WhyNotThisVideo(string video, string answer)
+    {
+        if (!File.Exists(video))
+        {
+            return "That video is not where it was chosen from";
+        }
+
+        string? why = LooksAsFiles.WhyNotThisVideo(video, answer + "-writing");
+
+        if (why is null)
+        {
+            File.Move(answer + "-writing", answer + AVideoForTheMenu.Ending, overwrite: true);
+        }
+
+        return why;
     }
 
     /// <summary>What is said of a file no decoder here can read.</summary>

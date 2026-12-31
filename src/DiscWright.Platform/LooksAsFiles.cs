@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Text;
 
 using DiscWright.Core;
+using DiscWright.Core.Video;
 
 namespace DiscWright.Platform;
 
@@ -74,6 +75,13 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
                         if (IsAFont(inside) || IsASound(inside) || (MayMove(inside, IsTheBackground(inside)) && pictures.MotionOf(from) is not null))
                         {
                             File.Copy(from, carried);
+                        }
+                        else if (AVideoForTheMenu.IsOne(inside))
+                        {
+                            if (WhyNotThisVideo(from, carried) is string why)
+                            {
+                                return new Refusal("The video of that look cannot be played by the menu", why + ", so the look was not kept.");
+                            }
                         }
                         else if (!pictures.WriteAgain(from, carried) || !File.Exists(carried))
                         {
@@ -191,6 +199,17 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
                 {
                     File.Move(unpacked, path);
                 }
+                else if (AVideoForTheMenu.IsOne(path))
+                {
+                    string? why = WhyNotThisVideo(unpacked, path);
+
+                    File.Delete(unpacked);
+
+                    if (why is not null)
+                    {
+                        return Refused(into, new Refusal("The video of that look cannot be played by the menu", why + ", so nothing of the look was used."));
+                    }
+                }
                 else
                 {
                     bool written = pictures.WriteAgain(unpacked, path) && File.Exists(path);
@@ -221,6 +240,29 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
             .Where(path => path is not null)
             .Select(path => path!)
             .Distinct(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// A video written again with its pictures and nothing else, or why the
+    /// menu could not play it. The file may be a stranger's, as a picture is.
+    /// </summary>
+    internal static string? WhyNotThisVideo(string video, string onto)
+    {
+        try
+        {
+            using FileStream held = File.OpenRead(video);
+            using FileStream written = new(onto, FileMode.Create, FileAccess.Write, FileShare.None);
+
+            AVideoForTheMenu.Write(held, written);
+
+            return null;
+        }
+        catch (InvalidDataException no)
+        {
+            File.Delete(onto);
+
+            return no.Message;
+        }
+    }
 
     private static bool IsASound(string name) =>
         ALookFile.SoundEndings.Contains(Path.GetExtension(name).ToLowerInvariant());

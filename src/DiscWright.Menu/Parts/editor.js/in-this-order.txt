@@ -229,3 +229,6 @@
 
 # One game's screen laid out for that game alone, chosen at the top.
 35-a-layout-for-each-game.js
+
+# A video behind the menu, chosen and taken off.
+37-a-video-behind-the-menu-on-the-page.js

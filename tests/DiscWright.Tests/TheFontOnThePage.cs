@@ -291,11 +291,11 @@ public sealed class TheFontOnThePage : IDisposable
     // -------------------------------------------------------- the background
 
     [Theory]
-    [InlineData("null", "Background[Choose a picture...]")]
-    [InlineData("{ width: 1520, height: 960 }", "Background[Another...][Take it off]")]
+    [InlineData("null", "Background[Choose a picture...]Video[Choose a video...]")]
+    [InlineData("{ width: 1520, height: 960 }", "Background[Another...][Take it off]Video[Choose a video...]")]
     public void The_row_says_whether_there_is_one(string whole, string says)
     {
-        Assert.Equal(says, Ask("(function () { DISC.backgroundWhole = " + whole + "; return edTheBackgroundsRow().replace(/<[^>]*>/g, ''); }())"));
+        Assert.Equal(says, Ask("(function () { DISC.backgroundWhole = " + whole + "; return edTheBackgroundsRow().replace(/<div class=.edNote.>[^<]*<.div>/g, '').replace(/<[^>]*>/g, ''); }())"));
     }
 
     [Fact]

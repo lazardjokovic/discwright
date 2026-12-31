@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 
 using DiscWright.Core;
+using DiscWright.Core.Video;
 
 namespace DiscWright.Platform;
 
@@ -317,6 +318,27 @@ public sealed class WindowsStageWriter : IStageWriter, IRemoveADiscFolder, IList
         using FileStream held = new(ogg, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536);
         using FileStream wave = new(destination, FileMode.Create, FileAccess.Write, FileShare.None, Bite);
         OggAsAWave.Write(held, wave, WhatToWatch());
+    }
+
+    /// <inheritdoc />
+    /// <summary>The video's pictures and nothing else of it, given up when the build is stopped.</summary>
+    public bool WriteAVideo(string video, string destination)
+    {
+        try
+        {
+            using FileStream held = new(video, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete, 65536);
+            using FileStream written = new(destination, FileMode.Create, FileAccess.Write, FileShare.None, Bite);
+
+            AVideoForTheMenu.Write(held, written, WhatToWatch());
+
+            return true;
+        }
+        catch (InvalidDataException)
+        {
+            File.Delete(destination);
+
+            return false;
+        }
     }
 
     public void WriteBytes(string path, byte[] bytes) => File.WriteAllBytes(path, bytes);

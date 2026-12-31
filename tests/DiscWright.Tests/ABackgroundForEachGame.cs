@@ -53,8 +53,8 @@ public sealed class ABackgroundForEachGame : IDisposable
     public void It_stands_under_the_menus_own_background()
     {
         Assert.Equal(
-            "Background[Choose a picture...]This game's[Choose a picture...]",
-            Ask("(function () { on = 'gameScreen'; edHasABackground = function () { return false; }; return words(edTheBackgroundsRow()); }())"));
+            "Background[Choose a picture...]This game's[Choose a picture...]Video[Choose a video...]",
+            Ask("(function () { on = 'gameScreen'; edHasABackground = function () { return false; }; return words(edTheBackgroundsRow().replace(/<div class=.edNote.>[^<]*<.div>/g, '')); }())"));
     }
 
     [Fact]

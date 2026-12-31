@@ -99,6 +99,14 @@ function aFileOfTheDesign(name, anywhere) {
     return /^[A-Za-z0-9_\-\/]+\.[A-Za-z0-9]+$/.test(said) && said.indexOf("..") < 0 && said.charAt(0) !== "/" ? said : "";
 }
 
+// The video behind the menu, or nothing: a file of the design that is one.
+// AVideoForTheMenu.Endings.
+function aVideoOfTheDesign(name, anywhere) {
+    var said = aFileOfTheDesign(name, anywhere);
+
+    return /\.(mp4|m4v|mov)$/i.test(said) ? said : "";
+}
+
 // A box on the stage, kept on it: never narrower or shorter than it may be,
 // never wider or taller than the stage, and never off its edge.
 function aBoxOnTheStage(given, leastWide, leastHigh, otherwise) {

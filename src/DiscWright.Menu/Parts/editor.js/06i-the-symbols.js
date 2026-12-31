@@ -10,6 +10,7 @@
 var ED_SIGNS = {
     // the parts
     background: "M1.5 2.5h13v11h-13zM2 12l4-4.5 3 3 2-2 3 3.5|M10.5 4.5h2v2h-2z",
+    video: "M1.5 3.5h13v9h-13zM6.5 5.8v4.4l4-2.2z",
     border: "M1.5 1.5h13v13h-13zM4.5 4.5h7v7h-7z",
     panel: "M1.5 2.5h13v11h-13z|M9 2.5h5.5v11H9z",
     buttons: "M2.5 2.5h11v4h-11zM2.5 9.5h11v4h-11z",
@@ -69,7 +70,7 @@ function edSign(name) {
 var ED_SIGN_OF = {
     "Place": "place", "Size": "size", "Colour": "colour", "Solid": "solid", "Words": "words", "Ends": "round", "Corners": "round", "Picture": "picture",
     "Turned": "turned", "Flip": "flip", "Drawn": "layers", "Brightness": "bright", "Saturation": "vivid", "Blur": "blur", "Shown on": "screens",
-    "Zoom %": "nearer", "Across %": "place", "Fits": "fits", "Scanlines": "lines", "Background": "background", "This game's": "background", "Letters": "letters", "Text size": "letters", "Font": "letters",
+    "Zoom %": "nearer", "Across %": "place", "Fits": "fits", "Scanlines": "lines", "Background": "background", "Video": "video", "This game's": "background", "Letters": "letters", "Text size": "letters", "Font": "letters",
     "Height": "tall", "Gap": "gap", "Pressed": "pressed", "Ring": "ring", "Shadow": "shadow", "Words' shadow": "shadow", "Fades to": "fades", "How far": "fades",
     "Screens": "screens", "Runs": "runs", "Install all": "install", "On games": "screens", "Main menu": "screens", "Shows": "list", "Thick": "tall", "Window": "border", "Names": "words", "Shape": "round"
 };
