@@ -156,6 +156,7 @@ function theDesignWritten(design) {
     if (typeof tidy.menuHeading === "string") { kept.menuHeading = tidy.menuHeading; }
     if (typeof tidy.menuInk === "string") { kept.menuInk = tidy.menuInk; }
     if (tidy.menuFont) { kept.menuFont = tidy.menuFont; }
+    if (tidy.menuLook) { kept.menuLook = tidy.menuLook; }
     if (tidy.menuFrame) { kept.menuFrame = tidy.menuFrame; }
     if (theSmallButtonsOwn(tidy.smallButtons)) { kept.smallButtons = theSmallButtonsOwn(tidy.smallButtons); }
     if (theSmallButtonsOwn(tidy.gamesButtons)) { kept.gamesButtons = theSmallButtonsOwn(tidy.gamesButtons); }

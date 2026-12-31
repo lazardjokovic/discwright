@@ -145,12 +145,12 @@ function edBackgroundTools() {
     var whole = DISC.backgroundWhole, kept, html = "";
 
     if (!whole) {
-        return edTheBackgroundsRow() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
+        return edTheBackgroundsRow() + edTheFitsRow() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu.</div>";
     }
 
     kept = edBackgroundKept();
 
-    html += edTheBackgroundsRow();
+    html += edTheBackgroundsRow() + edTheFitsRow();
     html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
         + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001)
         + edResetB("edDo(function (d) { d.backgroundKept = aFraming(edBackgroundKept().across, edBackgroundKept().down, 1); })", kept.zoom === 1, "100%") + "</div>";
@@ -202,14 +202,14 @@ function edTheHeadingIsNotDrawn() {
 // the screen it is drawn on when there is one.
 function edWhatAHiddenHeadingSays(where) {
     if (where === "main") {
-        return "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, so nothing changed here shows on this screen."
-            + " The heading is on each game's screen, at this size and in this place.</div>"
+        return "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
+            + " It is on each game's screen, at this size and in this place.</div>"
             + "<div class=\"edRow\">" + edB("Show a game's screen", "edShow('game')") + "</div>";
     }
 
     if (where === "all") {
-        return "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, and this disc's one screen is its main menu:"
-            + " nothing changed here shows until that is unticked, in Artwork, music and extras.</div>";
+        return "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
+            + " nothing changed here shows until Shown is pressed above.</div>";
     }
 
     return "";
@@ -230,7 +230,7 @@ function edTheLooksHeadingSize() {
     var font = theFontOf(theDesign().menuFont);
 
     // As the font chosen on this page has it, once one is.
-    if (font && font.says !== "") {
+    if (font && font.heading > 0) {
         return font.heading;
     }
 

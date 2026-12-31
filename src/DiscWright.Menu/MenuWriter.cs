@@ -301,18 +301,27 @@ public static class MenuWriter
 
             // The font the page is written in, nothing when it is a file of
             // somebody's own, and every one it can be changed to, each at
-            // the sizes this disc would be written in it at.
+            // the sizes a disc is written in it at.
             MenuLook written = facts.Look ?? MenuLook.Plain;
             data.Append("    font: ").Append(JScript.Literal(facts.HasAFontOfItsOwn ? string.Empty : MenuFonts.For(written.Font).InWords)).Append(",\n");
             data.Append("    fonts: ").Append(JScript.ArrayOf(MenuFonts.All.Select(each =>
             {
-                AMenuTextSize size = MenuTextSizes.ForTheLetters(written with { Font = each.Which });
-
                 return JScript.Fields(
                     ("says", JScript.Literal(each.InWords)),
-                    ("heading", JScript.Number(size.HeadingPixels)),
-                    ("button", JScript.Number(size.ButtonPixels)));
+                    ("sizes", TheSizesOf(written with { Font = each.Which }, null)));
             }))).Append(",\n");
+
+            if (facts.HasAFontOfItsOwn)
+            {
+                data.Append("    ownSizes: ").Append(TheSizesOf(written, facts.OwnFontsCapHeight)).Append(",\n");
+            }
+
+            // The rest of the look that can be changed there, in this
+            // program's own words: see TheLookSaidOnThePage.
+            data.Append("    menuLook: ")
+                .Append(JScript.Fields([.. TheLookSaidOnThePage.InWords(written).Select(each => (each.Name, JScript.Literal(each.Word)))]))
+                .Append(",\n");
+            data.Append("    backgroundFits: ").Append(JScript.Literal(facts.BackdropFits.ToString())).Append(",\n");
         }
         data.Append("    games: ").Append(
             JScript.ArrayOf(facts.GamesOrTheOne.Select(game => JScript.Fields(
@@ -762,6 +771,15 @@ public static class MenuWriter
     /// a character outside the first plane is one reference and not two
     /// halves of one, which markup does not accept.
     /// </remarks>
+    // A font at each of the text sizes: the heading's and the buttons'.
+    private static string TheSizesOf(MenuLook look, double? ownFontsCapHeight) =>
+        JScript.Fields([.. MenuTextSizes.All.Select(each =>
+        {
+            AMenuTextSize size = MenuTextSizes.ForTheLetters(look with { TextSize = each.Which }, ownFontsCapHeight);
+
+            return (each.Which.ToString(), "[" + JScript.Number(size.HeadingPixels) + ", " + JScript.Number(size.ButtonPixels) + "]");
+        })]);
+
     private static AMenuTextSize TheSize(MenuFacts facts) =>
         MenuTextSizes.ForTheLetters(facts.Look ?? MenuLook.Plain, facts.HasAFontOfItsOwn ? facts.OwnFontsCapHeight : null);
 
@@ -950,7 +968,8 @@ public sealed record MenuFacts(
     bool Arranging = false,
     TheBackgroundWhole? WholeBackdrop = null,
     KeptPart? BackdropKept = null,
-    string? SharpBackdropFile = null)
+    string? SharpBackdropFile = null,
+    BackgroundFit BackdropFits = BackgroundFit.Fill)
 {
     /// <summary>The games, or one standing for the disc when none were given.</summary>
     public IReadOnlyList<MenuGame> GamesOrTheOne => Games ?? [new MenuGame(GameName, string.Empty, string.Empty)];

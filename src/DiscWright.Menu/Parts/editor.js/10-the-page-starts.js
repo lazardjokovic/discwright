@@ -173,7 +173,7 @@ function startArranging() {
         + ".edPart span { float: right; color: #8C95A1; }"
         + ".edPart.on span, .edOfParts .edPart.on span { color: #5A4A10; }"
         + ".edRow { margin: 5px 14px; line-height: 22px; }"
-        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; width: 56px; color: #AEB6C1; } .edRow label.edLong { width: auto; margin-right: 6px; }"
+        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; min-width: 56px; padding-right: 4px; box-sizing: border-box; color: #AEB6C1; }"
         + ".edRow .edOf { margin-right: 4px; color: #8C95A1; }"
         + ".edSlide { display: inline-block; position: relative; width: 100%; height: 16px; cursor: pointer; } .edSlide .edAll, .edSlide .edSoFar { position: absolute; left: 0; top: 6px; height: 4px; background: #555C68; font-size: 1px; }"
         + ".edSlide .edAll { width: 100%; } .edSlide .edSoFar { background: #FFD24A; } .edSlide .edKnob { position: absolute; top: 1px; width: 8px; height: 14px; margin-left: -4px; background: #FFD24A; font-size: 1px; }"
@@ -329,6 +329,7 @@ function startArranging() {
 
     theDesign();
     wearTheDesign();
+    arranging.drawnInTheLook = edTheLookDrawn();
     edChoose("");
     edDrawTheOutside();
 
@@ -341,9 +342,9 @@ function startArranging() {
     edGoWhereThePageWas();
 }
 
-// A design with the five things beside it that are DiscWright's window's, as
+// A design with the six things beside it that are DiscWright's window's, as
 // the page was opened with them: the heading, the colour chosen for the
-// letters, their font, whether the menu has a window frame, and how the background is framed. Said from the first save on, so that one changed here and then
+// letters, their font, the rest of the look, whether the menu has a window frame, and how the background is framed. Said from the first save on, so that one changed here and then
 // undone, or started again, goes back in the window as well. Left out, a
 // framing taken back said nothing, and the disc kept the one taken back.
 // See edRename, and WhatThePageSays in the app.
@@ -352,12 +353,15 @@ function edWithWhatIsTheWindows(design) {
 
     design.menuHeading = DISC.look && DISC.look.heading ? String(DISC.look.heading) : "";
 
-    if (DISC.ink) {
-        design.menuInk = String(DISC.ink);
+    // Said when there is none too, or one chosen here and undone stayed.
+    design.menuInk = DISC.ink ? String(DISC.ink) : "";
+
+    if (theLookOf(DISC.menuLook)) {
+        design.menuLook = theLookOf(DISC.menuLook);
     }
 
-    if (edTheFontCalled(DISC.font)) {
-        design.menuFont = edTheFontCalled(DISC.font);
+    if (edTheFontCalled(DISC.font, edTheTextSizeOf(design))) {
+        design.menuFont = edTheFontCalled(DISC.font, edTheTextSizeOf(design));
     }
 
     design.menuFrame = theWindowHasNoFrame(DISC.look) ? "none" : "window";

@@ -17,6 +17,7 @@ function edChanged(before) {
 
     edTheFrameFollows();
     wearTheDesign();
+    edTheLookFollows();
 
     // A button another width than the names on a game's screen were cut
     // for: that screen is drawn again, as it is when it is come to. A drag

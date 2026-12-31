@@ -99,6 +99,7 @@ function wearTheDesign() {
     }
 
     DESIGN = theDesignOf(DISC, DISC.onADisc !== true);
+    tellTheFactsOfTheLook(DISC.look, DESIGN);
     sits = whereThePanelSits(DESIGN, DISC.look, PANEL_AS_IT_COMES.width);
     DESIGN = withTheLineInItsCorner(DESIGN, sits, !(DESIGN && DESIGN.corner) && cornerIsAtTheBottom(DISC.look));
 
@@ -220,8 +221,8 @@ function wearTheDesign() {
             // The letters first and alone, because a lit button's ring is
             // read off the heading as it is then drawn. Their font before
             // everything, so a heading with a size of its own keeps it.
-            rules.styleSheet.cssText = theRulesOfTheFont(DESIGN) + theRulesOfLettersPutBack(DESIGN);
-            rules.styleSheet.cssText = theRulesOfTheFont(DESIGN) + theRulesOfLettersPutBack(DESIGN) + theRulesOfTheWordsShadow(DESIGN, theHeadingsInk()) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+            rules.styleSheet.cssText = theRulesOfTheFont(DESIGN) + theRulesOfTheShape(DESIGN) + theRulesOfLettersPutBack(DESIGN);
+            rules.styleSheet.cssText = theRulesOfTheFont(DESIGN) + theRulesOfTheShape(DESIGN) + theRulesOfLettersPutBack(DESIGN) + theRulesOfTheWordsShadow(DESIGN, theHeadingsInk()) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
                 + theRulesOfExitOnMainOnly(DESIGN, DISC.games ? DISC.games.length : 1) + theRulesOfNoInstallAll(DESIGN)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
                 + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheSmallButtonsWear(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)

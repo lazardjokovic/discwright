@@ -60,6 +60,9 @@
 # Rules: colours for the games' buttons alone, over those of every button.
 07f-the-games-buttons-own-colours.js
 
+# The rest of the look as the page that arranges has it, told to the facts.
+07g-the-look-chosen-on-the-page.js
+
 # The list's bar as a part of the menu's own: where it stands, its colours, its
 # slider, and a press or a drag on it.
 08-a-bar-of-the-menus-own.js

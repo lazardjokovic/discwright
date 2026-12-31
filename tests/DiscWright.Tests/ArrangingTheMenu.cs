@@ -1042,20 +1042,20 @@ public sealed class ArrangingTheMenu : IDisposable
             + " var out = []; edWithWhatIsTheWindows(theDesign()); out.push(told());"
             + " edStartAgain(); out.push(told()); edUndo(); out.push(told()); edRedo(); out.push(told()); edStartAgain(); out.push(told()); return out.join(' | ');";
 
-        string started = after + " dark" + (after == "#DFE9EE" ? " put back" : string.Empty);
+        string started = after + " dark put back";
 
         Assert.Equal(
-            string.Join(" | ", chosen + " pale", started, chosen + " pale", started, started),
+            string.Join(" | ", chosen + " pale put back", started, chosen + " pale put back", started, started),
             AskOfAMenuStoodInFor("chooser", 28, "{ panel: { left: 10, top: 10, width: 240, height: 370, colour: '#F0E6D2', opacity: 90 } }", "DISC.ink = '" + chosen + "';" + Then));
     }
 
     [Fact]
-    public void A_menu_with_no_colour_chosen_for_its_letters_says_nothing_of_one()
+    public void A_menu_with_no_colour_chosen_for_its_letters_says_so_and_wears_their_own()
     {
         Assert.Equal(
-            "undefined undefined []",
+            "[] [] #DFE9EE",
             AskOfAMenuStoodInFor("chooser", 28, "{ headingSize: 30 }",
-                "edWithWhatIsTheWindows(theDesign()); var was = typeof theDesign().menuInk; edStartAgain(); return was + ' ' + typeof theDesign().menuInk + ' [' + theRulesOfLettersPutBack(theDesign()) + ']';"));
+                "edWithWhatIsTheWindows(theDesign()); var was = '[' + theDesign().menuInk + ']'; edStartAgain(); return was + ' [' + theDesign().menuInk + '] ' + /^body \\{ color: (#[0-9A-F]+)/.exec(theRulesOfLettersPutBack(theDesign()))[1];"));
 
         // What is not a colour never reaches the page's style.
         Assert.Equal("[]", AskOfAMenuStoodInFor("chooser", 28, "{ menuInk: 'red; } body {' }", "return '[' + theDesignOf(DISC, true).menuInk + ']';"));
@@ -1080,7 +1080,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    edWithWhatIsTheWindows(theDesign());\n", editor, StringComparison.Ordinal);
 
         // A template put on leaves both as they are.
-        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.menuFont = design.menuFont;\n        got.design.menuFrame = design.menuFrame;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
+        Assert.Contains("        got.design.menuHeading = design.menuHeading;\n        got.design.menuInk = design.menuInk;\n        got.design.menuFont = design.menuFont;\n        got.design.menuLook = design.menuLook;\n        got.design.menuFrame = design.menuFrame;\n        got.design.backgroundKept = design.backgroundKept;\n        DISC.design = got.design;\n", editor, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1721,7 +1721,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("buttons", "", "Fill Edge Letters Ring solid words [Usual Lit]")]
     [InlineData("buttons", "buttons: { picture: 'b.png' }", "words [Usual Lit]")]
     [InlineData("list", "", "place wide high Fill Edge Letters solid")]
-    [InlineData("heading", "", "place wide words")]
+    [InlineData("heading", "", "place wide Letters words")]
     [InlineData("actions", "", "place wide")]
     [InlineData("exit", "", "place wide")]
     [InlineData("line", "", "place wide Bar Behind progress")]
@@ -1737,7 +1737,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("panel buttons", "", "Fill solid")]
     [InlineData("panel buttons", "buttons: { picture: 'b.png' }", "")]
     [InlineData("bar line", "", "place wide Behind ends")]
-    [InlineData("heading buttons", "", "words")]
+    [InlineData("heading buttons", "", "Letters words")]
     [InlineData("heading exit", "", "place wide")]
     [InlineData("list corner", "", "place Fill Edge solid")]
     [InlineData("icon.sound icon.check", "", "place")]
@@ -1858,7 +1858,7 @@ public sealed class ArrangingTheMenu : IDisposable
             panel: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
             buttons: Place grey, Size grey, Colour, , -, How solid, Words, Ends grey, Picture
             list: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
-            heading: Place, Size, Colour grey,  grey, - grey, How solid grey, Words, Ends grey, Picture grey
+            heading: Place, Size, Colour, , -, How solid grey, Words, Ends grey, Picture grey
             actions: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
             exit: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
             line: Place, Size, Colour, , -, How solid grey, Words grey, Ends, Picture grey
@@ -5934,19 +5934,19 @@ public sealed class ArrangingTheMenu : IDisposable
             StringComparison.Ordinal);
 
         // Its tools: said first, above the size, with the way to where it shows.
-        int said = editor.IndexOf("var html = edTheHiddenHeadingSays();", StringComparison.Ordinal);
+        int said = editor.IndexOf("var html = edTheHeadingShownRow() + edTheHiddenHeadingSays();", StringComparison.Ordinal);
         int size = editor.IndexOf("edNumber(\"Letters\", \"headingSize\", edHeadingSize())", StringComparison.Ordinal);
         Assert.True(said > 0 && said < size);
 
         Assert.Equal(
-            "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, so nothing changed here shows on this screen."
-            + " The heading is on each game's screen, at this size and in this place.</div>"
+            "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, so nothing changed here shows on this screen."
+            + " It is on each game's screen, at this size and in this place.</div>"
             + "<div class=\"edRow\"><a class=\"edB\" href=\"#\" onclick=\"edShow('game'); return false;\">Show a game's screen</a></div>",
             Ask("(function () { edB = function (words, does) { return '<a class=\"edB\" href=\"#\" onclick=\"' + does + '; return false;\">' + words + '</a>'; };"
                 + " return edWhatAHiddenHeadingSays('main'); }())"));
         Assert.Equal(
-            "<div class=\"edNote\" style=\"color: #E8C36A\">No heading on the main menu is ticked, and this disc's one screen is its main menu:"
-            + " nothing changed here shows until that is unticked, in Artwork, music and extras.</div>",
+            "<div class=\"edNote\" style=\"color: #E8C36A\">The heading is not shown on the main menu, which is this disc's one screen:"
+            + " nothing changed here shows until Shown is pressed above.</div>",
             Ask("edWhatAHiddenHeadingSays('all')"));
         Assert.Equal(string.Empty, Ask("edWhatAHiddenHeadingSays('')"));
     }

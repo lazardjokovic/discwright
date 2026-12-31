@@ -21,7 +21,7 @@ public class StartAgainPutsTheLettersBack
     [Fact]
     public void The_colour_the_page_says_is_read_from_beside_the_design_and_the_design_passes_over_it()
     {
-        Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": \"\" }"));
+        Assert.Equal(string.Empty, TheInkSaidOnThePage.In("{ \"menuInk\": \"\" }"));
         Assert.Equal("#abcdef", TheInkSaidOnThePage.In("{ \"menuInk\": \"#ABCDEF\" }"));
         Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": \"red; } body {\" }"));
         Assert.Null(TheInkSaidOnThePage.In("{ \"menuInk\": 4 }"));
@@ -101,11 +101,10 @@ public class StartAgainPutsTheLettersBack
 
         Assert.Contains("LETTERS_LIGHT = \"" + MenuLook.TheHeadingsOwnInk + "\";", script, StringComparison.Ordinal);
 
-        // The small lines as the disc will have them: without the dimmer
-        // colour they would change under somebody's eyes on the next opening.
-        string dimmer = MenuLook.TheHintsStyle(MenuLook.TheHeadingsOwnInk).Split("color: ")[^1].TrimEnd(';', ' ');
-        Assert.StartsWith("rgba(", dimmer, StringComparison.Ordinal);
-        Assert.Contains("LETTERS_LIGHT_DIMMER = \"" + dimmer + "\";", script, StringComparison.Ordinal);
+        // And the letters' own, for no colour chosen. Each line in any colour
+        // is held to the disc's by TheLookOnThePage.
+        Assert.Contains("THE_BUTTONS_OWN_LETTERS = \"" + MenuLook.TheButtonsOwnInk + "\";", script, StringComparison.Ordinal);
+        Assert.Contains("THE_NOTES_OWN_LETTERS = \"" + MenuLook.TheNotesOwnInk + "\";", script, StringComparison.Ordinal);
 
         // As many places as the page's style has: one more there is one more
         // to put back here.

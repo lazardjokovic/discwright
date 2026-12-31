@@ -95,6 +95,11 @@ public sealed class WriteTheMenuStep(
         // design even when the project has none yet.
         bool mayBeArranged = toArrange && !forADisc;
 
+        if (mayBeArranged)
+        {
+            facts = facts with { BackdropFits = (context.Project.Artwork ?? new DiscArtwork()).HowItFits };
+        }
+
         // And frames its background live, from the whole picture the artwork
         // step wrote for it: how big that is, and how it is framed now. Try
         // it frames it the same way, from the same facts.

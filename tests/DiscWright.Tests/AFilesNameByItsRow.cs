@@ -131,6 +131,6 @@ public partial class AFilesNameByItsRow
         };
     }
 
-    [GeneratedRegex(@"\.edRow label \{ display: inline-block; width: (\d+)px;")]
+    [GeneratedRegex(@"\.edRow label \{ display: inline-block; min-width: (\d+)px;")]
     private static partial Regex LabelWidth();
 }

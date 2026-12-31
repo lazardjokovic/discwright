@@ -39,6 +39,9 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
     /// <summary>The page asks for the menu to be written in a font file of somebody's own: its path is in the note.</summary>
     public const string Font = "font";
 
+    /// <summary>What the page asks for when another way for the background to fit was chosen on it.</summary>
+    public const string Fit = "fit";
+
     /// <summary>Beside the page: something to say on it, once. The page takes it away.</summary>
     public const string SaidFile = "said.txt";
 
@@ -244,11 +247,11 @@ public sealed class WhatIsBeingArranged(Action<string> take, PicturesThePageAsks
             foreach (string ask in Directory.GetFiles(wanted, "*.txt"))
             {
                 string what = Path.GetFileNameWithoutExtension(ask);
-                string says = what is Background or Font ? File.ReadAllText(ask) : string.Empty;
+                string says = what is Background or Font or Fit ? File.ReadAllText(ask) : string.Empty;
 
                 File.Delete(ask);
 
-                if (what is Background or Font)
+                if (what is Background or Font or Fit)
                 {
                     handed.Add((what, says));
                 }

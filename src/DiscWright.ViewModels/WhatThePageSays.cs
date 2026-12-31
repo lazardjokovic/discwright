@@ -7,7 +7,7 @@ namespace DiscWright.ViewModels;
 /// menu's look, how the background was framed to the artwork, which keeps
 /// the one framing both windows show, the heading typed there to the box it is
 /// typed in here, and letters put back to light, their font and the window's
-/// frame to the look.
+/// frame to the look, with the rest of it that is chosen there.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -46,6 +46,11 @@ public sealed class WhatThePageSays
 
     private bool _hasNoFrame;
 
+    // And the rest of the look that is chosen there, the same two ways.
+    private MenuLook _lookItOpenedWith = MenuLook.Plain;
+
+    private MenuLook _look = MenuLook.Plain;
+
     // And the font, the same two ways: by its name in the list, and by no
     // name for the file of somebody's own the page was opened in.
     private TheFontOfAMenu _fontItOpenedWith = new(MenuFont.Tahoma, null);
@@ -68,6 +73,8 @@ public sealed class WhatThePageSays
         _ink = _inkItOpenedWith;
         _hadNoFrame = _screen.Look.MenuWithoutAFrame;
         _hasNoFrame = _hadNoFrame;
+        _lookItOpenedWith = _screen.Look.AllOfIt();
+        _look = _lookItOpenedWith;
         _fontItOpenedWith = TheWindowsFont();
         _font = _fontItOpenedWith.File is null ? MenuFonts.For(_fontItOpenedWith.Listed).InWords : string.Empty;
     }
@@ -84,8 +91,11 @@ public sealed class WhatThePageSays
     /// </remarks>
     public string WhatItIsWrittenFrom() =>
         _screen.Preview.WhatAPageWouldBeWrittenFrom(
-            _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk,
-            _screen.Look.MenuWithoutAFrame == _hasNoFrame ? _hadNoFrame : _screen.Look.MenuWithoutAFrame,
+            look => TheLookSaidOnThePage.CountedAsItWasOpened(look, _look, _lookItOpenedWith) with
+            {
+                Ink = _screen.Look.MenuInk == _ink ? _inkItOpenedWith : _screen.Look.MenuInk,
+                NoFrame = _screen.Look.MenuWithoutAFrame == _hasNoFrame ? _hadNoFrame : _screen.Look.MenuWithoutAFrame,
+            },
             TheWindowsFont() == TheFontItSays(_font) ? _fontItOpenedWith : TheWindowsFont());
 
     /// <summary>Takes one save of the page.</summary>
@@ -109,16 +119,27 @@ public sealed class WhatThePageSays
             }
         }
 
-        if (TheInkSaidOnThePage.In(saved) is string said && said != _ink)
+        if (TheInkSaidOnThePage.In(saved) is string said && said != (_ink ?? string.Empty))
         {
-            // Started again, or that undone. A colour chosen in the window
-            // since is somebody's own, and is left as it is.
+            // Chosen there, or started again, or that undone. A colour chosen
+            // in the window since is somebody's own, and is left as it is.
             bool isStillThePages = _screen.Look.MenuInk == _ink;
-            _ink = said;
+            _ink = said.Length == 0 ? null : said;
 
             if (isStillThePages)
             {
                 _screen.Look.MenuInkText = said;
+            }
+        }
+
+        if (TheLookSaidOnThePage.In(saved, _look) is MenuLook look && look != _look)
+        {
+            MenuLook now = _screen.Look.AllOfIt(), taken = TheLookSaidOnThePage.Taken(now, _look, look);
+            _look = look;
+
+            if (taken != now)
+            {
+                _screen.Look.Wear(taken);
             }
         }
 
@@ -175,6 +196,20 @@ public sealed class WhatThePageSays
         else
         {
             return _screen.Artwork.WhyNotThatPicture;
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Has the background fit another way, chosen on the page. Any word but
+    /// this program's own changes nothing.
+    /// </summary>
+    public string? TakeAWayToFit(string word)
+    {
+        if (WaysToFit.Named(word) is BackgroundFit how)
+        {
+            _screen.Artwork.HowTheBackgroundFits = WaysToFit.For(how);
         }
 
         return null;

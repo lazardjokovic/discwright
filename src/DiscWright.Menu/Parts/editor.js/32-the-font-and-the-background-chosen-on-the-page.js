@@ -9,24 +9,22 @@
 
 // The fonts as DiscWright gave them, each with the sizes it writes it at, or
 // the font of somebody's own the page was opened in, which has no name here.
-function edTheFontCalled(says) {
-    var at;
+function edTheFontCalled(says, size) {
+    var at, sizes = says === "" ? DISC.ownSizes : null;
 
-    if (says === "") {
-        return { says: "" };
-    }
-
-    for (at = 0; DISC.fonts && at < DISC.fonts.length; at++) {
+    for (at = 0; says !== "" && DISC.fonts && at < DISC.fonts.length; at++) {
         if (DISC.fonts[at].says === says) {
-            return theFontOf(DISC.fonts[at]);
+            sizes = DISC.fonts[at].sizes;
         }
     }
 
-    return null;
+    sizes = sizes ? sizes[size] || sizes.AsItIs : null;
+
+    return sizes ? theFontOf({ says: says, heading: sizes[0], button: sizes[1] }) : says === "" ? { says: "" } : null;
 }
 
 function edWearTheFont(says) {
-    var font = edTheFontCalled(says);
+    var font = edTheFontCalled(says, edTheTextSizeOf(theDesign()));
 
     if (font) {
         edDo(function (design) { design.menuFont = font; });

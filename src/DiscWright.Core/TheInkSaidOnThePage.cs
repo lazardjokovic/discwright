@@ -6,8 +6,8 @@ namespace DiscWright.Core;
 /// chosen for a pale one could not be read on it.
 /// </summary>
 /// <remarks>
-/// Saved beside the design as <c>menuInk</c>, and only when the page was
-/// opened with a colour chosen. Like the heading it is the window's and not
+/// Saved beside the design as <c>menuInk</c>, and empty for the letters' own.
+/// Chosen there too since 31 December 2026, under the heading. Like the heading it is the window's and not
 /// the design's, whose reader passes over it: see
 /// <see cref="TheHeadingTypedOnThePage"/>.
 /// </remarks>
@@ -16,7 +16,12 @@ public static class TheInkSaidOnThePage
     /// <summary>What the field is called in what the page saves.</summary>
     public const string FieldName = "menuInk";
 
-    /// <summary>The colour as the page has it, or nothing when it says none.</summary>
+    /// <summary>
+    /// The colour as the page has it, empty for the letters' own, or nothing
+    /// when it says neither.
+    /// </summary>
     public static string? In(string? saved) =>
-        SolidColour.Tidied(TheHeadingTypedOnThePage.TheWords(saved, FieldName));
+        TheHeadingTypedOnThePage.TheWords(saved, FieldName) is string said
+            ? said.Length == 0 ? said : SolidColour.Tidied(said)
+            : null;
 }

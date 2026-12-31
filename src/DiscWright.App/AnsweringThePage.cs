@@ -59,7 +59,12 @@ internal static class AnsweringThePage
                 return;
             }
 
-            string? toSay = what == WhatIsBeingArranged.Font ? says.TakeAFont(path) : says.TakeABackground(path);
+            string? toSay = what switch
+            {
+                WhatIsBeingArranged.Font => says.TakeAFont(path),
+                WhatIsBeingArranged.Fit => says.TakeAWayToFit(path),
+                _ => says.TakeABackground(path),
+            };
 
             if (following.TheDiscHasMovedOn)
             {
