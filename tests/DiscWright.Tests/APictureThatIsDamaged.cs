@@ -113,7 +113,7 @@ public sealed class APictureThatIsDamaged : IDisposable
     [InlineData("a picture past the side that clears itself", true)]
     [InlineData("a picture half past the edge", true)]
     [InlineData("bigger than anything", true)]
-    [InlineData("wider than a menu takes", false)]
+    [InlineData("wider than a menu takes", true)]
     [InlineData("of no size", true)]
     [InlineData("cut short", true)]
     [InlineData("cut to its name", false)]
@@ -211,7 +211,6 @@ public sealed class APictureThatIsDamaged : IDisposable
     [InlineData("cut to its name", ".gif")]
     [InlineData("cut to its name", ".png")]
     [InlineData("nothing in it", ".gif")]
-    [InlineData("wider than a menu takes", ".gif")]
     public void One_that_cannot_be_written_again_says_so_and_leaves_nothing(string how, string kind)
     {
         string copy = Path.Combine(_folder, "again" + kind);

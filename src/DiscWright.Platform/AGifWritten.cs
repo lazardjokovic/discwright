@@ -21,19 +21,19 @@ namespace DiscWright.Platform;
 /// changed, and nothing of theirs but the pixels is in it.
 /// </para>
 /// </remarks>
-internal static class AGifWritten
+public static class AGifWritten
 {
     /// <summary>One picture of the animation: its pixels, a row after a row, as alpha, red, green and blue in one number each.</summary>
     /// <param name="Pixels">Width times height of them.</param>
     /// <param name="Hundredths">How long it shows, in hundredths of a second.</param>
-    internal sealed record APicture(int[] Pixels, int Hundredths);
+    public sealed record APicture(int[] Pixels, int Hundredths);
 
     /// <summary>The file.</summary>
     /// <param name="width">How wide every picture is.</param>
     /// <param name="height">How high.</param>
     /// <param name="pictures">The pictures, in turn.</param>
     /// <param name="loops">How many times it plays: nought for ever, one for once.</param>
-    internal static byte[] Of(int width, int height, IReadOnlyList<APicture> pictures, int loops)
+    public static byte[] Of(int width, int height, IReadOnlyList<APicture> pictures, int loops)
     {
         using MemoryStream file = new();
 

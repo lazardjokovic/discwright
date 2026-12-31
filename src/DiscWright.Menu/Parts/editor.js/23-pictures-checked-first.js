@@ -12,7 +12,12 @@
 //
 // The folders and the file names are the app's, in PicturesThePageAsksFor.
 
-var PICTURE_CHECK_WAITS = 15000;
+// A very big one is made smaller first, which took up to four seconds on a
+// quick PC, and a menu may carry twenty. So a minute, and past the first
+// moments the page says what it is waiting for.
+var PICTURE_CHECK_WAITS = 60000;
+var PICTURE_CHECK_IS_SAID_AFTER = 1500;
+var PICTURE_BEING_MADE_READY = "DiscWright is getting that picture ready. A very big one takes a few seconds.";
 
 var pictureChecks = {
     pictures: {},      // each picture asked about, by its path in lower case: { number, kind, path, state, copy, since }
@@ -105,7 +110,7 @@ function edLookForTheChecksSoon() {
 // What has come back. The menu is drawn again when anything has, so a
 // picture appears as soon as its copy is there.
 function edLookForTheChecks() {
-    var files, folder, key, seen, waiting = false, arrived = false, now = (new Date()).getTime();
+    var files, folder, key, seen, waiting = false, slow = false, arrived = false, now = (new Date()).getTime();
 
     pictureChecks.timer = null;
 
@@ -139,7 +144,14 @@ function edLookForTheChecks() {
                 + theNameAlone(seen.path), true);
         } else {
             waiting = true;
+            slow = slow || now - seen.since > PICTURE_CHECK_IS_SAID_AFTER;
         }
+    }
+
+    if (slow && !arranging.told) {
+        edTell(PICTURE_BEING_MADE_READY);
+    } else if (!waiting && arranging.told === PICTURE_BEING_MADE_READY) {
+        edTell("");
     }
 
     if (arrived) {
@@ -152,7 +164,7 @@ function edLookForTheChecks() {
 }
 
 // Why DiscWright refused a picture, as it wrote it into its answer: that it
-// is 39.7 MB and may be 20, say. What was always said when it wrote nothing.
+// is 250 MB and may be 200, say. What was always said when it wrote nothing.
 function edWhyItWasRefused(files, answer) {
     var reading, why = "";
 

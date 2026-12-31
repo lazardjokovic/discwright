@@ -193,19 +193,19 @@ public sealed class PicturesThePageAsksFor(IImages pictures, Func<string, Outcom
 
             long weighs = new FileInfo(wanted).Length;
 
-            if (weighs > WindowsImages.MostAPictureOfADesignWeighs)
+            if (weighs > WindowsImages.MostAChosenPictureWeighs)
             {
                 return string.Create(
                     System.Globalization.CultureInfo.InvariantCulture,
-                    $"That picture is {weighs / 1048576.0:0.0} MB, and the most a picture on a menu can be is {WindowsImages.MostAPictureOfADesignWeighs / 1048576} MB");
+                    $"That picture is {weighs / 1048576.0:0.0} MB, and the most one can be is {WindowsImages.MostAChosenPictureWeighs / 1048576} MB");
             }
 
             ImageFacts facts = pictures.Read(wanted);
 
-            return facts.Readable && Math.Max(facts.Width, facts.Height) > WindowsImages.MostAPictureOfADesignMeasures
+            return facts.Readable && (long)facts.Width * facts.Height > WindowsImages.MostPixelsOfAChosenPicture
                 ? string.Create(
                     System.Globalization.CultureInfo.InvariantCulture,
-                    $"That picture is {facts.Width} by {facts.Height}, and the most a picture on a menu can measure is {WindowsImages.MostAPictureOfADesignMeasures} either way")
+                    $"That picture is {facts.Width} by {facts.Height}, and the most one can have is {WindowsImages.MostPixelsOfAChosenPicture / 1000000} million pixels")
                 : NotAPicture;
         }
         catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

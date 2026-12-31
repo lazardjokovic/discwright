@@ -111,31 +111,42 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
 
         using (FileStream big = new(given, FileMode.Create))
         {
-            big.SetLength(41_628_467);
+            big.SetLength(250L * 1024 * 1024);
         }
 
         PageAsks("1", given);
         new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
 
         Assert.Equal(["1.no"], TheAnswers());
-        Assert.Equal("That picture is 39.7 MB, and the most a picture on a menu can be is 20 MB", TheRefusal(1));
+        Assert.Equal("That picture is 250.0 MB, and the most one can be is 200 MB", TheRefusal(1));
     }
 
     [Fact]
     public void A_picture_refused_for_its_size_is_told_what_it_measures_and_what_it_may()
     {
-        string given = Path.Combine(_folder, "a banner.png");
+        // A BMP of 30,000 by 10,000 that is only its first bytes and its two colours: what it
+        // measures is read, and nobody makes three hundred million pixels.
+        string given = Path.Combine(_folder, "a banner.bmp");
+        byte[] head = new byte[62];
+        "BM"u8.CopyTo(head);
+        BitConverter.GetBytes(62).CopyTo(head, 10);
+        BitConverter.GetBytes(40).CopyTo(head, 14);
+        BitConverter.GetBytes(30_000).CopyTo(head, 18);
+        BitConverter.GetBytes(10_000).CopyTo(head, 22);
+        head[26] = 1;
+        head[28] = 1;
 
-        using (Bitmap wide = new(4097, 8, PixelFormat.Format32bppArgb))
+        using (FileStream sparse = new(given, FileMode.Create))
         {
-            wide.Save(given, ImageFormat.Png);
+            sparse.Write(head);
+            sparse.SetLength(62 + (3752L * 10_000));
         }
 
         PageAsks("1", given);
         new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
 
         Assert.Equal(["1.no"], TheAnswers());
-        Assert.Equal("That picture is 4097 by 8, and the most a picture on a menu can measure is 4096 either way", TheRefusal(1));
+        Assert.Equal("That picture is 30000 by 10000, and the most one can have is 200 million pixels", TheRefusal(1));
     }
 
     [Fact]
@@ -1061,6 +1072,30 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
             "\"[\" + asThePageAsksForAFile(" + Js(given) + ") + \"]\" + told.join(\"/\")");
 
         Assert.StartsWith("[]DiscWright did not check that picture", said, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// A very big one takes seconds to make smaller. Past the first moments
+    /// the page says what it waits for, once, and stops when it has come.
+    /// </summary>
+    [Fact]
+    public void One_that_takes_long_is_said_to_be_on_its_way_and_no_longer_once_it_is_there()
+    {
+        string given = APicture("border.png");
+        string its = "pictureChecks.pictures[" + Js(given.ToLowerInvariant()) + "]";
+
+        string said = Ask(
+            "asThePageAsksForAFile(" + Js(given) + ");\n"
+                + "edTell = function (words) { told.push(words || 'nothing'); arranging.told = words; };\n"
+                + "edLookForTheChecks(); told.push('|');\n"
+                + its + ".since -= PICTURE_CHECK_IS_SAID_AFTER + 100; edLookForTheChecks(); edLookForTheChecks(); told.push('|');\n"
+                + "var files = new ActiveXObject(\"Scripting.FileSystemObject\");\n"
+                + "files.CreateFolder(" + Js(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder)) + ");\n"
+                + "files.CreateTextFile(" + Js(Path.Combine(_page, PicturesThePageAsksFor.CheckedFolder, "1.png")) + ", true).Close();\n"
+                + "edLookForTheChecks();\n",
+            "told.join(\"/\")");
+
+        Assert.Equal("|/DiscWright is getting that picture ready. A very big one takes a few seconds./|/nothing", said);
     }
 
     [Fact]

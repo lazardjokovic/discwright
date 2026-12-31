@@ -23,8 +23,18 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     /// </summary>
     private static readonly int[] IconSizes = [16, 24, 32, 48, 64, 128, 256];
 
-    /// <summary>The most a picture of a menu's design may weigh: far more than any needs.</summary>
-    public const long MostAPictureOfADesignWeighs = 20L * 1024 * 1024;
+    /// <summary>
+    /// The most a picture somebody chooses may weigh. It is made smaller for
+    /// the menu when it has to be: see <see cref="APictureMadeToFit"/>. The
+    /// same as a look's may, and the same on the website.
+    /// </summary>
+    public const long MostAChosenPictureWeighs = DiscWright.Core.ALookFile.MostABackgroundWeighs;
+
+    /// <summary>The most pixels one may have, or reading it would take gigabytes: 200 million, twice the best camera's.</summary>
+    public const long MostPixelsOfAChosenPicture = 200_000_000;
+
+    /// <summary>The most a picture of a menu's design may weigh on the disc: far more than any needs.</summary>
+    public const long MostAPictureOfADesignWeighs = DiscWright.Core.DiscOverhead.MostAPictureOnTheDiscWeighs;
 
     /// <summary>
     /// The most it may measure either way. A menu is 760 by 480, and a
@@ -41,7 +51,7 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     {
         try
         {
-            if (new FileInfo(source).Length > MostAPictureOfADesignWeighs)
+            if (new FileInfo(source).Length > MostAChosenPictureWeighs)
             {
                 return false;
             }
@@ -60,10 +70,18 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             if (original is not Bitmap read
                 || read.Width < 1
                 || read.Height < 1
-                || read.Width > MostAPictureOfADesignMeasures
-                || read.Height > MostAPictureOfADesignMeasures)
+                || (long)read.Width * read.Height > MostPixelsOfAChosenPicture)
             {
                 return false;
+            }
+
+            double by = APictureMadeToFit.ByItsSides(read.Width, read.Height, MostAPictureOfADesignMeasures, moves: false);
+            bool tooHeavy = new FileInfo(source).Length > MostAPictureOfADesignWeighs;
+
+            if (by < 1 || tooHeavy)
+            {
+                WriteSmaller(read, by, destination, change, shownWide, shownHigh);
+                return true;
             }
 
             // The pixels and how see-through each is, exactly, and nothing
@@ -76,39 +94,7 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
                 Changed(pixels, change, shownWide, shownHigh);
             }
 
-            switch (Path.GetExtension(destination).ToLowerInvariant())
-            {
-                case ".jpg":
-                case ".jpeg":
-                    // A JPEG has no see-through, so it goes onto black first
-                    // rather than whatever the encoder makes of clear pixels.
-                    using (Bitmap flat = new(pixels.Width, pixels.Height, PixelFormat.Format24bppRgb))
-                    {
-                        using (Graphics drawing = Graphics.FromImage(flat))
-                        {
-                            drawing.Clear(Color.Black);
-                            drawing.DrawImage(pixels, new Rectangle(0, 0, flat.Width, flat.Height), 0, 0, pixels.Width, pixels.Height, GraphicsUnit.Pixel);
-                        }
-
-                        using EncoderParameters asked = new(1);
-                        asked.Param[0] = new EncoderParameter(Encoder.Quality, 92L);
-                        flat.Save(destination, ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == ImageFormat.Jpeg.Guid), asked);
-                    }
-
-                    break;
-
-                case ".gif":
-                    pixels.Save(destination, ImageFormat.Gif);
-                    break;
-
-                case ".bmp":
-                    pixels.Save(destination, ImageFormat.Bmp);
-                    break;
-
-                default:
-                    pixels.Save(destination, ImageFormat.Png);
-                    break;
-            }
+            Save(pixels, destination);
 
             return true;
         }
@@ -125,6 +111,75 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             }
 
             return false;
+        }
+    }
+
+    /// <summary>
+    /// A still picture too big for a menu, drawn as big as one may be: by its
+    /// sides, and then by what it comes to on the disc, since a photograph
+    /// kept as a PNG weighs what it likes.
+    /// </summary>
+    private static void WriteSmaller(Bitmap read, double by, string destination, PictureChange? change, double shownWide, double shownHigh)
+    {
+        while (true)
+        {
+            using (Bitmap smaller = APictureMadeToFit.Drawn(read, by))
+            using (Bitmap pixels = smaller.Clone(new Rectangle(0, 0, smaller.Width, smaller.Height), PixelFormat.Format32bppArgb))
+            {
+                if (change is not null)
+                {
+                    Changed(pixels, change, shownWide, shownHigh);
+                }
+
+                Save(pixels, destination);
+            }
+
+            double again = APictureMadeToFit.ByItsWeight(new FileInfo(destination).Length, MostAPictureOfADesignWeighs);
+
+            if (again >= 1)
+            {
+                return;
+            }
+
+            by *= again;
+        }
+    }
+
+    /// <summary>The pixels as the kind of file its name says.</summary>
+    private static void Save(Bitmap pixels, string destination)
+    {
+        switch (Path.GetExtension(destination).ToLowerInvariant())
+        {
+            case ".jpg":
+            case ".jpeg":
+                // A JPEG has no see-through, so it goes onto black first
+                // rather than whatever the encoder makes of clear pixels.
+                using (Bitmap flat = new(pixels.Width, pixels.Height, PixelFormat.Format24bppRgb))
+                {
+                    using (Graphics drawing = Graphics.FromImage(flat))
+                    {
+                        drawing.Clear(Color.Black);
+                        drawing.DrawImage(pixels, new Rectangle(0, 0, flat.Width, flat.Height), 0, 0, pixels.Width, pixels.Height, GraphicsUnit.Pixel);
+                    }
+
+                    using EncoderParameters asked = new(1);
+                    asked.Param[0] = new EncoderParameter(Encoder.Quality, 92L);
+                    flat.Save(destination, ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == ImageFormat.Jpeg.Guid), asked);
+                }
+
+                break;
+
+            case ".gif":
+                pixels.Save(destination, ImageFormat.Gif);
+                break;
+
+            case ".bmp":
+                pixels.Save(destination, ImageFormat.Bmp);
+                break;
+
+            default:
+                pixels.Save(destination, ImageFormat.Png);
+                break;
         }
     }
 

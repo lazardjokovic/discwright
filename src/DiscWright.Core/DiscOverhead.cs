@@ -51,17 +51,17 @@ public static class DiscOverhead
             bytes += sizeOf(press);
         }
 
-        // A design's pictures, copied as they are onto every disc.
+        // A design's pictures, written again onto every disc.
         foreach (string file in project.DesignOnTheDisc?.Files ?? [])
         {
-            bytes += sizeOf(file);
+            bytes += OnceWritten(file, sizeOf(file));
         }
 
         // And those changed are written again, each beside the rest: twice
         // the source, for a picture that packs worse than it did.
         foreach ((_, DesignPicture picture, _) in project.DesignOnTheDisc?.NamesOfTheChanged() ?? [])
         {
-            bytes += 2 * sizeOf(picture.File);
+            bytes += OnceWritten(picture.File, 2 * sizeOf(picture.File));
         }
 
         DiscArtwork? artwork = project.Artwork;
@@ -124,4 +124,17 @@ public static class DiscOverhead
 
         return bytes;
     }
+
+    /// <summary>The most a picture of a design may weigh once it is on a disc: a bigger one is made smaller first.</summary>
+    public const long MostAPictureOnTheDiscWeighs = 20L * 1024 * 1024;
+
+    /// <summary>
+    /// What a design's picture may come to on the disc. One that may move is
+    /// written with every picture of it whole, which is many times what its
+    /// maker's file stores, and none is written bigger than the most.
+    /// </summary>
+    private static long OnceWritten(string file, long weighs) =>
+        Math.Min(
+            MostAPictureOnTheDiscWeighs,
+            Path.GetExtension(file).ToLowerInvariant() is ".gif" or ".webp" ? 10 * weighs : weighs);
 }

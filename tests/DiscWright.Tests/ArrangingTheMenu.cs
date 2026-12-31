@@ -4527,7 +4527,7 @@ public sealed class ArrangingTheMenu : IDisposable
     }
 
     [Fact]
-    public async Task A_picture_many_times_the_menus_size_is_left_out()
+    public async Task A_picture_many_times_the_menus_size_goes_on_made_to_fit()
     {
         string wide = APicture("wide.png", 5, WindowsImages.MostAPictureOfADesignMeasures + 1, 2);
         string asWideAsMayBe = APicture("as-wide-as-may-be.png", 5, WindowsImages.MostAPictureOfADesignMeasures, 2);
@@ -4535,7 +4535,15 @@ public sealed class ArrangingTheMenu : IDisposable
         string disc = await ADiscWith(
             new MenuDesign(Border: wide, Pictures: [new DesignPicture(asWideAsMayBe, 0, 0, 50, 50)]), noFrame: true);
 
-        Assert.Equal(["2.png"], Directory.GetFiles(Path.Combine(disc, "AUTORUN", "design")).Select(Path.GetFileName));
+        // Left out until 2.6.0. One that is just small enough is as it was.
+        string design = Path.Combine(disc, "AUTORUN", "design");
+        Assert.Equal(["1.png", "2.png"], Directory.GetFiles(design).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        foreach (string each in new[] { "1.png", "2.png" })
+        {
+            using System.Drawing.Bitmap written = new(Path.Combine(design, each));
+            Assert.Equal(WindowsImages.MostAPictureOfADesignMeasures, written.Width);
+        }
     }
 
     [Theory]

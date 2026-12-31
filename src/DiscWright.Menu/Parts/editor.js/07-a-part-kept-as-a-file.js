@@ -15,8 +15,9 @@
 // says no kind is taken to be, which is what every design file was before.
 var KINDS_OF_PART = ["template", "border", "panel", "buttons", "small-buttons", "picture", "icons"];
 
-// Twenty megabytes: far more than any picture a menu this size needs.
-var MOST_A_PARTS_PICTURE_WEIGHS = 20 * 1024 * 1024;
+// What any picture somebody chooses may weigh. The menu gets one made smaller
+// when it has to be, so this only keeps out what is no picture at all.
+var MOST_A_PARTS_PICTURE_WEIGHS = 200 * 1024 * 1024;
 
 // The last part of a path: the file's own name.
 function theNameAlone(path) {
