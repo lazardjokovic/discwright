@@ -38,7 +38,9 @@ function edEachPartListed(design) {
     html += edPartRow("buttons", "The buttons", design.buttons ? "" : "as shown");
     html += edPartRow("list", "The list", design.list ? "on its own" : "in the panel");
     html += edPartRow("heading", "The heading", edTheHeadingIsNotDrawn() !== "" ? "hidden here" : design.heading ? "on its own" : "in the panel");
-    html += edPartRow("actions", edActionsWords(), design.actions ? "on their own" : "in the panel");
+    // Not Exit, which is the row under it. xniwo, discwright#98, 30 December
+    // 2026: it was named in both.
+    html += edPartRow("actions", "Manual, Extras, Back", design.actions ? "on their own" : "in the panel");
     html += edPartRow("exit", "Exit", design.exit ? "on its own" : "with the others");
     html += edPartRow("line", "The disc's message", design.line ? "on its own" : design.lineIn === "corner" ? "in its corner" : "in the panel");
     html += edPartRow("bar", "The list's bar", design.bar ? "on its own" : "beside the list");

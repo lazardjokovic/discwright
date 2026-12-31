@@ -40,6 +40,9 @@ public sealed class TheOtherKeysOfThePage : IDisposable
     [Theory]
     [InlineData(9, "", "the next part")]
     [InlineData(9, "shift", "the part before")]
+    [InlineData(78, "", "the next part")]
+    [InlineData(78, "shift", "the part before")]
+    [InlineData(78, "ctrl", "")]
     [InlineData(49, "", "the main menu")]
     [InlineData(97, "", "the main menu")]
     [InlineData(50, "", "a game's screen")]
@@ -73,7 +76,7 @@ public sealed class TheOtherKeysOfThePage : IDisposable
     {
         string said = Ask("edTheKeysSaid()");
 
-        foreach (string key in new[] { "1", "2", "G", "M", "Tab", "Shift and Tab", "Page Up", "Page Down", "H", "V", "F1", "Delete", "Esc", "Ctrl and Z", "Ctrl and Y", "Ctrl and G", "Ctrl, Shift and G", "Ctrl and 0" })
+        foreach (string key in new[] { "1", "2", "G", "M", "N, or Tab", "Shift and N", "Page Up", "Page Down", "H", "V", "F1", "Delete", "Esc", "Ctrl and Z", "Ctrl and Y", "Ctrl and G", "Ctrl, Shift and G", "Ctrl and 0" })
         {
             Assert.Contains("<b>" + key + "</b>", said, StringComparison.Ordinal);
         }
@@ -93,13 +96,15 @@ public sealed class TheOtherKeysOfThePage : IDisposable
     }
 
     [Theory]
-    [InlineData("0, 'points'", "points")]
-    [InlineData("10, 'points'", "squares")]
-    [InlineData("10, 'squares'", "")]
-    [InlineData("0, 'squares'", "points")]
+    [InlineData("0, 'points', false", "points false")]
+    [InlineData("10, 'points', false", "points true")]
+    [InlineData("10, 'points', true", "squares false")]
+    [InlineData("10, 'squares', false", "squares true")]
+    [InlineData("10, 'squares', true", " false")]
+    [InlineData("0, 'squares', true", "points false")]
     public void G_turns_the_grid_from_one_to_the_next(string now, string next)
     {
-        Assert.Equal("[" + next + "]", Ask("'[' + theNextGrid(" + now + ") + ']'"));
+        Assert.Equal("[" + next + "]", Ask("(function (to) { return '[' + to.as + ' ' + to.faint + ']'; }(theNextGrid(" + now + ")))"));
     }
 
     private const string OnThePage = """
@@ -111,7 +116,7 @@ public sealed class TheOtherKeysOfThePage : IDisposable
             theDesign = function () { return DISC.design; };
             edDo = function (change) { change(DISC.design); };
             edShow = function (which) { did.push('show ' + which); };
-            edGrid = function (every, as) { arranging.grid = every; if (as) { arranging.gridAs = as; } did.push('grid ' + every + (as ? ' ' + as : '')); };
+            edGrid = function (every, as) { arranging.grid = every; if (as) { arranging.gridAs = as; } did.push('grid ' + every + (as ? ' ' + as : '') + (arranging.gridFaint ? ' faint' : '')); };
             edShowTheMessage = function (on) { arranging.messageShown = on; did.push('message ' + on); };
             edGoWhereAPictureIsShown = function () {};
             edChoose = function (part) { arranging.part = part; did.push('on ' + part); };
@@ -130,7 +135,9 @@ public sealed class TheOtherKeysOfThePage : IDisposable
     {
         Assert.Equal("show chooser | show game", Pressed("key(49); key(50);"));
         Assert.Equal("", Pressed("DISC.games = [{}]; key(49); key(50);"));
-        Assert.Equal("grid 10 points | grid 10 squares | grid 0 | grid 10 points", Pressed("key(71); key(71); key(71); key(71);"));
+        Assert.Equal(
+            "grid 10 points | grid 10 points faint | grid 10 squares | grid 10 squares faint | grid 0 | grid 10 points",
+            Pressed("key(71); key(71); key(71); key(71); key(71); key(71);"));
         Assert.Equal("message true | message false", Pressed("key(77); key(77);"));
         Assert.Equal("order 1 1 | order 1 -1 | flipAcross 1 | flipDown 1", Pressed("arranging.part = 'picture1'; key(33); key(34); key(72); key(86);"));
 
@@ -147,8 +154,24 @@ public sealed class TheOtherKeysOfThePage : IDisposable
             Ask("(function () { stub(); return edThePartsListed().join(' '); }())", OnThePage));
         Assert.Equal("on background | on border | on background | on picture1", Pressed("key(9); key(9); key(9, { shift: true }); key(9, { shift: true });"));
 
+        // N does what Tab does, which a browser keeps for itself.
+        Assert.Equal("on background | on border | on background | on picture1", Pressed("key(78); key(78); key(78, { shift: true }); key(78, { shift: true });"));
+
         // From one picture back to the one before it, and not to both.
         Assert.Equal("on picture0", Pressed("arranging.part = 'picture1'; key(9, { shift: true });"));
+    }
+
+    // Exit has a row of its own whether it is moved or not, and the row over
+    // it named it as well. xniwo, discwright#98, 30 December 2026.
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{ left: 1, top: 1 }")]
+    public void Exit_is_named_once_among_the_parts(string exit)
+    {
+        string rows = Ask("(function () { stub(); DISC.design.exit = " + exit + "; return edEachPartListed(DISC.design); }())", OnThePage);
+
+        Assert.Equal(2, rows.Split("Exit").Length);
+        Assert.Contains("Manual, Extras, Back<", rows, StringComparison.Ordinal);
     }
 
     // Page Up with a picture in hand put the one above it under the pointer.

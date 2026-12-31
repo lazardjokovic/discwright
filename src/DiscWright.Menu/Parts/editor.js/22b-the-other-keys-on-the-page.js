@@ -19,8 +19,9 @@ function edDidWhatAKeyIsFor(key, ctrl, alt, shift) {
             edShow(what === "the main menu" ? "chooser" : "game");
         }
     } else if (what === "the grid") {
-        what = theNextGrid(arranging.grid, arranging.gridAs);
-        edGrid(what ? GRID_EVERY : 0, what);
+        what = theNextGrid(arranging.grid, arranging.gridAs, arranging.gridFaint);
+        arranging.gridFaint = what.faint;
+        edGrid(what.as ? GRID_EVERY : 0, what.as);
         what = "the grid";
     } else if (what === "the message") {
         edShowTheMessage(!arranging.messageShown);
