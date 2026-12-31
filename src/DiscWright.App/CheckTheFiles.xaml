@@ -1,0 +1,22 @@
+<!--
+    Check the files, beside the line that adds the list up. What it found is
+    said by the list, on a line of its own under that one.
+
+    A control of its own, beside the area it presses: Areas/CheckingTheFiles.
+    Its own DataContext, handed over as the program starts, so that the screen
+    and the window know nothing of it.
+-->
+<UserControl x:Class="DiscWright.App.CheckTheFiles"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <WrapPanel x:Name="TheCheck" Orientation="Horizontal" VerticalAlignment="Center" Visibility="Collapsed">
+        <TextBlock Style="{StaticResource Aside}" Text="·" Margin="6,0" />
+        <Button Content="{Binding WhatTheLinkSays}"
+                Style="{StaticResource AsALink}"
+                VerticalAlignment="Center"
+                IsEnabled="{Binding CanBePressed}"
+                Click="LookOrStop"
+                ToolTip="Looks whether every game, add-on, manual, extra and picture on this disc is still where it was added from, and as big as it was. Nothing is changed."
+                AutomationProperties.AutomationId="CheckTheFiles" />
+    </WrapPanel>
+</UserControl>

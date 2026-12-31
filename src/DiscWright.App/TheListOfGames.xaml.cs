@@ -32,6 +32,16 @@ public partial class TheListOfGames : UserControl
 {
     public TheListOfGames() => InitializeComponent();
 
+    /// <summary>
+    /// The check of the files, its link on the line that adds the list up and
+    /// what it found under that. Handed over as the program starts.
+    /// </summary>
+    internal void Offer(DiscWright.ViewModels.Areas.CheckingTheFiles checking)
+    {
+        TheFilesChecked.Offer(checking);
+        WhatTheCheckSays.DataContext = checking;
+    }
+
     /// <summary>What reads a folder as a game. The window's, handed over as it opens.</summary>
     internal GameFolderReader Reader { get; set; } = null!;
 
