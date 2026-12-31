@@ -34,6 +34,7 @@ var arranging = {
     gridFaint: false,  // the grid drawn fainter
     columnsAt: { parts: null, tools: null }, // where each column was moved to, or null at its own edge: see whereAColumnIs
     columnsWere: { parts: null, tools: null }, // and where it was before it was put back at its edge
+    columnsFolded: { parts: false, tools: false }, // whether each is folded to its title: see edFoldAColumn
     windowMade: null,  // the inside of the window as somebody made it, or null filling the screen: see theRoomThereIs
     windowBefore: null, // and before this last time, see edSettleTheWindow
     windowMadeAt: 0,   // when, until it is settled
@@ -140,9 +141,9 @@ function startArranging() {
         // The title a column is dragged by, and a column that was: up in front, with an edge of its own to tell it from the menu under it.
         + ".edHead { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 5px 0 0 13px; background: #262A31; color: #AEB6C1; border-bottom: 1px solid #4F5763; cursor: move;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; }"
-        + ".edHead:hover { color: #FFFFFF; } .edHead .edB { position: absolute; right: 5px; top: 1px; padding: 0 8px; line-height: 19px; }"
+        + ".edHead:hover { color: #FFFFFF; } .edHead .edB { position: absolute; right: 5px; top: 1px; padding: 0 8px; line-height: 19px; } .edHead .edFold { width: 12px; padding: 0 5px; text-align: center; } .edHead .edBackOne { right: 33px; }"
         + ".edGrip { display: inline-block; width: 2px; height: 10px; margin: 0 9px -1px 0; border-left: 2px dotted #8C95A1; border-right: 2px dotted #8C95A1; }"
-        + ".edHead.moved { z-index: 61; border: 1px solid #8C95A1; border-bottom-color: #4F5763; padding: 4px 0 0 12px; }"
+        + ".edHead.moved { z-index: 61; border: 1px solid #8C95A1; border-bottom-color: #4F5763; padding: 4px 0 0 12px; } .edHead.folded { border: 1px solid #8C95A1; padding: 4px 0 0 12px; color: #D7DCE2; }"
         + "#edTools.moved, #edParts.moved { z-index: 61; box-sizing: border-box; border: 1px solid #8C95A1; border-top: 0; padding-bottom: 6px; }"
         + ".edTabs { padding: 12px 0 0 6px; } .edTabs .edB { width: 122px; margin-right: 4px; padding: 3px 0; box-sizing: border-box; text-align: center; font-weight: bold; }"
         // A group is a box with its heading on its top edge, the way a
@@ -199,6 +200,9 @@ function startArranging() {
         // The zoom, along the foot of the column on the right.
         + "#edZoom { position: absolute; left: 0; top: 0; display: none; box-sizing: border-box; padding-top: 1px; background: #262A31; color: #D7DCE2;"
         + " border-top: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; z-index: 60; }"
+        // Its label no wider than its word: the five buttons fill the row, and a row
+        // wider than its column slid the whole page sideways once it was pressed.
+        + "#edZoom label { width: 40px; }"
         + "#edZoom b { display: inline-block; width: 44px; margin-right: 4px; text-align: center; color: #FFFFFF; }"
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
@@ -312,6 +316,7 @@ function startArranging() {
     kept = theDeskKeptIn(kept, arranging.sizes);
     arranging.messageShown = kept.message;
     arranging.columnsAt = kept.columnsAt;
+    arranging.columnsFolded = kept.folded;
     arranging.menuMoved = kept.menuMoved;
     edPlaceTheDesk(kept.size || arranging.fits);
     window.onresize = edTheWindowWasResized;
@@ -418,14 +423,13 @@ function edKeepTheDeskFillingItsWindow() {
 // read off the screen is turned back into them, in edBoxOf and edPoint.
 function edPlaceTheDesk(size) {
     var desk = edTheDeskAt(size), stage = el("stage"), says = el("edSays"), inside = document.documentElement;
-    var zoom, stays = arranging.windowMade !== null && arranging.desk !== null && arranging.room === edTheRoom();
+    var stays = arranging.windowMade !== null && arranging.desk !== null && arranging.room === edTheRoom();
 
     // Another screen is looked at in the middle.
     desk = theDeskWithTheMenuMoved(desk, arranging.preview ? null : arranging.menuMoved);
     says.className = desk.menuMoved ? "moved" : "";
     arranging.size = size;
     arranging.desk = desk;
-    zoom = edTheZoomsHeight();
     arranging.room = edTheRoom();
     stage.style.left = desk.stageLeft + "px";
     stage.style.top = desk.stageTop + "px";
@@ -435,7 +439,7 @@ function edPlaceTheDesk(size) {
     edPutATool(el("edBehind"), desk.stageLeft, desk.stageTop, desk.stageWide, desk.stageHigh, 1);
     edPutATool(el("edAlways"), 0, 0, desk.wide, ED_STRIP_HIGH * desk.tools, desk.tools);
     edPlaceTheColumns();
-    edPutATool(el("edZoom"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);
+    edPlaceTheZoom();
     edPutATool(says, desk.stageLeft, desk.saysTop, desk.stageWide, 0, desk.tools);
     edDrawTheHandlesAt(howBigAHandleIsDrawn(size));
 

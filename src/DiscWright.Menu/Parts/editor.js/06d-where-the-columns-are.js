@@ -50,20 +50,21 @@ function whereBesideTheMenu(side, desk) {
 // Where a column is drawn: at its own edge and as tall as there is room for,
 // or where it was put, no taller than what is in it and never out of the
 // window, whatever size that has become since. Whichever of the two stands at
-// the right edge leaves the zoom at its foot in sight.
-function whereAColumnIs(which, place, desk, foot) {
-    var wide = ED_TOOLS_WIDE * desk.tools, left, top, under;
+// the right edge leaves the zoom at its foot in sight. One folded is as tall
+// as its title, and may stand as low as that has room.
+function whereAColumnIs(which, place, desk, foot, folded) {
+    var wide = ED_TOOLS_WIDE * desk.tools, title = ED_HEAD_HIGH * desk.tools, left, top, under;
 
     if (!place) {
-        return { left: which === "parts" ? 0 : desk.toolsLeft, top: desk.toolsTop, high: desk.high - desk.toolsTop - (which === "parts" ? 0 : foot), moved: false };
+        return { left: which === "parts" ? 0 : desk.toolsLeft, top: desk.toolsTop, high: folded ? title : desk.high - desk.toolsTop - (which === "parts" ? 0 : foot), moved: false };
     }
 
     left = whereBesideTheMenu(place.beside, desk);
     left = Math.max(0, Math.min(left === null ? place.left : left, desk.wide - wide));
     under = left + wide > desk.toolsLeft ? foot : 0;
-    top = Math.max(desk.toolsTop, Math.min(place.top, desk.high - under - ED_LEAST_OF_A_COLUMN * desk.tools));
+    top = Math.max(desk.toolsTop, Math.min(place.top, desk.high - under - (folded ? title : ED_LEAST_OF_A_COLUMN * desk.tools)));
 
-    return { left: left, top: top, high: desk.high - under - top, moved: true };
+    return { left: left, top: top, high: folded ? title : desk.high - under - top, moved: true };
 }
 
 // The place a column dragged to here is given. Near its own edge it is back
@@ -72,8 +73,8 @@ function whereAColumnIs(which, place, desk, foot) {
 // too, given where that is drawn: against either side of it, over or under
 // it in one line, and level with its top. And so does the far edge of the
 // window. xniwo, discwright#98, 28 December 2026.
-function whereAColumnGoes(which, left, top, desk, other) {
-    var wide = ED_TOOLS_WIDE * desk.tools, near = ED_NEAR_AN_EDGE * desk.tools, home = which === "parts" ? 0 : desk.toolsLeft, beside = "", places;
+function whereAColumnGoes(which, left, top, desk, other, folded) {
+    var least = (folded ? ED_HEAD_HIGH : ED_LEAST_OF_A_COLUMN) * desk.tools, wide = ED_TOOLS_WIDE * desk.tools, near = ED_NEAR_AN_EDGE * desk.tools, home = which === "parts" ? 0 : desk.toolsLeft, beside = "", places;
 
     function isNear(one, other) {
         return Math.abs(one - other) <= near;
@@ -94,14 +95,14 @@ function whereAColumnGoes(which, left, top, desk, other) {
     }
 
     left = Math.max(0, Math.min(left, desk.wide - wide));
-    top = Math.max(desk.toolsTop, Math.min(top, desk.high - ED_LEAST_OF_A_COLUMN * desk.tools));
+    top = Math.max(desk.toolsTop, Math.min(top, desk.high - least));
     places = [0, desk.toolsLeft, whereBesideTheMenu("left", desk), whereBesideTheMenu("right", desk)];
     left = pulledTo(left, other ? [other.left, other.left - wide, other.left + wide].concat(places) : places);
     left = Math.max(0, Math.min(left, desk.wide - wide));
     top = isNear(top, desk.toolsTop) ? desk.toolsTop
         : pulledTo(top, !other ? [desk.stageTop]
             : Math.abs(left - other.left) < wide ? [desk.stageTop, other.top, other.top + other.high] : [desk.stageTop, other.top]);
-    top = Math.max(desk.toolsTop, Math.min(top, desk.high - ED_LEAST_OF_A_COLUMN * desk.tools));
+    top = Math.max(desk.toolsTop, Math.min(top, desk.high - least));
 
     if (left === home && top === desk.toolsTop) {
         return null;

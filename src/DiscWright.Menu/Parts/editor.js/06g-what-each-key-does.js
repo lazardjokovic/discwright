@@ -26,6 +26,7 @@ function whatAKeyIsFor(key, ctrl, alt, shift) {
         : key === 50 || key === 98 ? "a game's screen"
         : key === 71 ? "the grid"
         : key === 77 ? "the message"
+        : key === 67 ? "the columns"
         : key === 33 ? "forward"
         : key === 34 ? "back"
         : key === 72 ? "across"
@@ -37,7 +38,7 @@ function whatAKeyIsFor(key, ctrl, alt, shift) {
 // Every key there is, as F1 shows them: what is under each heading, the key
 // and what it does.
 var ED_THE_KEYS = [
-    ["What is in sight", [["1", "The main menu"], ["2", "A game's screen"], ["G", "The grid: points, squares, each fainter, off"], ["M", "Keep the message shown"],
+    ["What is in sight", [["1", "The main menu"], ["2", "A game's screen"], ["G", "The grid: points, squares, each fainter, off"], ["M", "Keep the message shown"], ["C", "Fold the columns, or open them"],
         ["Ctrl and + or -", "The zoom"], ["Ctrl and 0", "The size that fits"], ["Right button held", "Move the whole view"]]],
     ["A part", [["N, or Tab", "The next part"], ["Shift and N", "The part before"], ["Arrow keys", "Move it a pixel, ten with Shift"], ["Ctrl and a press", "Choose one more"],
         ["Ctrl and G", "Group them"], ["Ctrl, Shift and G", "Ungroup them"], ["Esc", "Choose nothing"]]],

@@ -25,6 +25,8 @@ function edDidWhatAKeyIsFor(key, ctrl, alt, shift) {
         what = "the grid";
     } else if (what === "the message") {
         edShowTheMessage(!arranging.messageShown);
+    } else if (what === "the columns") {
+        edFoldOrOpenAll();
     } else if (what && picture >= 0) {
         if (what === "forward" || what === "back") {
             edReorderPicture(picture, what === "forward" ? 1 : -1);

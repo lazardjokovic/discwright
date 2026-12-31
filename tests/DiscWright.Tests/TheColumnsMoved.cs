@@ -169,7 +169,7 @@ public sealed class TheColumnsMoved : IDisposable
     private const string APage =
         "var things = {}, held = 0, kept = 0, document = { getElementById: function (id) { return things[id]; } }, window = { event: null }, screen = {}, picturesAreOn = '', ARRANGING = true, DISC = { games: [{}], look: {} };"
         + " function aRect() { var top = parseFloat(this.style.top); return { left: parseFloat(this.style.left), top: top, bottom: top + 300 }; }"
-        + " (function () { var ids = ['edParts', 'edTools'], at; for (at = 0; at < ids.length; at++) { things[ids[at]] = { style: {}, className: '', getBoundingClientRect: aRect }; }"
+        + " (function () { var ids = ['edParts', 'edTools', 'edZoom'], at; for (at = 0; at < ids.length; at++) { things[ids[at]] = { style: {}, className: '', getBoundingClientRect: aRect }; }"
         + " document.createElement = function () { return { style: {}, className: '', getBoundingClientRect: aRect, setCapture: function () { held++; }, releaseCapture: function () { held--; this.onlosecapture(); } }; }; document.body = { appendChild: function (n) { things[n.id] = n; } }; edMakeTheHeads(); }());"
         + " edKeepTheDesk = function () { kept++; }; arranging.sizes = [1, 1.5]; arranging.desk = theDeskAt(1.5, 1920, 1032);"
         + " function to(does, x, y, on) { window.event = { clientX: x, clientY: y, srcElement: { tagName: on || 'DIV' } }; if (things.edToolsHead[does]) { things.edToolsHead[does](); } }"
@@ -231,7 +231,7 @@ public sealed class TheColumnsMoved : IDisposable
         Assert.Equal(
             "0px 44px to the foot, 1616px 44px to the foot | away 0px 44px to the foot, away 1616px 44px to the foot | away 0px 44px to the foot, 1062px 44px to the foot Tools",
             Ask("(function () { var out = []; function both() { return where('edParts') + ', ' + where('edTools'); } edPlaceTheColumns(); out.push(both()); arranging.preview = {}; edPlaceTheColumns(); out.push(both()); arranging.preview = null;"
-                + " arranging.sizes = [1]; arranging.desk = theDeskAt(1, 1366, 720); edPlaceTheColumns(); out.push(both() + (/>Tools$/.test(things.edToolsHead.innerHTML) ? ' Tools' : ' CALLED ' + things.edToolsHead.innerHTML)); return out.join(' | '); }())", APage));
+                + " arranging.sizes = [1]; arranging.desk = theDeskAt(1, 1366, 720); edPlaceTheColumns(); out.push(both() + (/>Tools<a /.test(things.edToolsHead.innerHTML) ? ' Tools' : ' CALLED ' + things.edToolsHead.innerHTML)); return out.join(' | '); }())", APage));
     }
 
     [Fact]
@@ -264,13 +264,13 @@ public sealed class TheColumnsMoved : IDisposable
     {
         string editor = File.ReadAllText(TheMenusFiles.AsBuilt("editor.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("    edPlaceTheColumns();\n    edPutATool(el(\"edZoom\")", editor, StringComparison.Ordinal);
+        Assert.Contains("    edPlaceTheColumns();\n    edPlaceTheZoom();", editor, StringComparison.Ordinal);
         Assert.Contains("    edPlaceTheColumns();\n    edPutATool(el(\"edSays\"), left,", editor, StringComparison.Ordinal);
         // Their titles are made before anything is placed.
         string starts = editor[editor.IndexOf("function startArranging() {", StringComparison.Ordinal)..];
         Assert.InRange(starts.IndexOf("    edMakeTheHeads();\n", StringComparison.Ordinal), 0, starts.IndexOf("    edPlaceTheDesk(", StringComparison.Ordinal));
-        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    arranging.menuMoved = kept.menuMoved;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
-        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade));", editor, StringComparison.Ordinal);
+        Assert.Contains("    arranging.columnsAt = kept.columnsAt;\n    arranging.columnsFolded = kept.folded;\n    arranging.menuMoved = kept.menuMoved;\n    edPlaceTheDesk(", editor, StringComparison.Ordinal);
+        Assert.Contains("arranging.gridFaint, arranging.messageShown, arranging.columnsAt, arranging.menuMoved, arranging.windowMade, arranging.columnsFolded));", editor, StringComparison.Ordinal);
     }
 
     private string Ask(string expression, string first = "")
