@@ -158,6 +158,13 @@ function theRulesOfWhatSitsApart(design, sits) {
     return rules;
 }
 
+// Exit taken off the games' screens, where Back is, when a design asked. Never
+// off a disc of one game: its one screen has no Back. ShaMana999, discussion
+// 352, 30 December 2026.
+function theRulesOfExitOnMainOnly(design, games) {
+    return design && design.exitOnMainOnly === true && games > 1 ? "#gameBelow #gameExit { display: none; }\n" : "";
+}
+
 // One colour laid over another, each let through by so many parts in a
 // hundred, as the one colour that looks the same: what a button shows when
 // it stands on the panel, the panel's colour coming through its own. Both

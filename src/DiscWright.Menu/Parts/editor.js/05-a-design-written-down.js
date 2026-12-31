@@ -81,7 +81,7 @@ function written(value, indent) {
 // 4: colours for the small buttons, and a panel that fades to one side. Not the install bar's look: an older menu has no bar to wear it.
 // Nor the groups: nothing is drawn by them. Nor how big the menu opens, which
 // an older one takes from the screen.
-var THE_NEWEST_FORMAT = 5;
+var THE_NEWEST_FORMAT = 6;
 
 // Whether a design holds something 2.2.0 would drop without a word.
 function aDesignHoldsWhatCameAfter220(says) {
@@ -113,9 +113,14 @@ function aPictureIsForOneGame(pictures) {
 function theFormatADesignNeeds(says) {
     var at, picture, pictures = says && says.pictures ? says.pictures : [];
 
+    // A game's screen without Exit, which 2.5.0 would draw with one.
+    if (says && says.exitOnMainOnly === true) {
+        return THE_NEWEST_FORMAT;
+    }
+
     // Colours for the small buttons, and a panel that fades to one side.
     if (says && (theSmallButtonsOwn(says.smallButtons) || thePanelFades(says) || thePanelFades(says.onAGame))) {
-        return THE_NEWEST_FORMAT;
+        return 5;
     }
 
     // The lines across the pictures, which 2.3.0 would leave out, and a
@@ -158,6 +163,7 @@ function theDesignWritten(design) {
     if (tidy.fade === true) { kept.fade = true; }
     if (tidy.opensAt > 0) { kept.opensAt = tidy.opensAt; }
     if (tidy.scanlines > 0) { kept.scanlines = tidy.scanlines; }
+    if (tidy.exitOnMainOnly === true) { kept.exitOnMainOnly = true; }
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

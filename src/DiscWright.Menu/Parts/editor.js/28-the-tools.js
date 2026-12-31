@@ -222,10 +222,16 @@ function edTheMessagesOwn(design) {
 }
 
 function edExitsOwn(design) {
-    return design.exit
+    var off = design.exitOnMainOnly === true;
+
+    return "<div class=\"edRow\"><label>On games</label>" + edB("Shown", "edDo(function (d) { d.exitOnMainOnly = false; })", !off)
+        + edB("Not shown", "edDo(function (d) { d.exitOnMainOnly = true; })", off) + "</div>"
+        + "<div class=\"edNote\">" + (off ? "Exit is on the main menu only. A game's screen has Back, and a disc of one game, which has no Back, keeps its Exit."
+            : "Exit is on the main menu and on every game's screen, beside Back.") + "</div>"
+        + (design.exit
         ? "<div class=\"edRow\">" + edB("Back with the others", "edDo(function (d) { d.exit = null; })") + "</div>"
-            + "<div class=\"edNote\">Exit is on its own, in the same place on every screen. It stays where it is put when the panel or the others move.</div>"
-        : "<div class=\"edNote\">Exit sits with Manual, Extras and Back. Drag it to give it a place of its own: it is on every screen, so one place serves them all.</div>";
+            + "<div class=\"edNote\">Exit is on its own, in the same place on every screen it is on. It stays where it is put when the panel or the others move.</div>"
+        : "<div class=\"edNote\">Exit sits with Manual, Extras and Back. Drag it to give it a place of its own, the same on every screen it is on.</div>");
 }
 
 function edTheActionsOwn(design) {
