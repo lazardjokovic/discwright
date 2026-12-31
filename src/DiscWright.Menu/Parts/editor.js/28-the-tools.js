@@ -124,7 +124,7 @@ function edTheBordersOwn(design) {
     var html = "", noFrame = theWindowHasNoFrame(DISC.look);
 
     if (design.border) {
-        html += "<div class=\"edRow\">" + edB("The window takes its shape", "edDo(function (d) { d.shaped = !d.shaped; })", design.shaped === true) + "</div>";
+        html += "<div class=\"edRow\">" + edB("Window takes its shape", "edDo(function (d) { d.shaped = !d.shaped; })", design.shaped === true) + "</div>";
         html += "<div class=\"edNote" + (design.shaped === true && !noFrame ? " edNow" : "") + "\">" + (design.shaped !== true
             ? "Whatever is see-through from the border's edge inwards is cut out of the window, as an old installer's menu was."
             : noFrame
@@ -153,7 +153,7 @@ function edTheBarsOwn(design) {
     return "<div class=\"edNote\">The bar beside the list is the one Windows gives it"
         + (theListTheBarMoves() ? ". Take hold of it and drag it anywhere, or give it a place of its own here."
             : ", and this disc's list shows everything, so there is none now. Give it a place of its own to put it where you like.") + "</div>"
-        + "<div class=\"edRow\">" + edB("A place and colours of its own", "edDo(function (d) { edBarOf(d); })") + "</div>";
+        + "<div class=\"edRow\">" + edB("Its own place and colours", "edDo(function (d) { edBarOf(d); })") + "</div>";
 }
 
 // Which side the panel fades to, and how much of it does.
@@ -282,8 +282,8 @@ function edTheListsOwn(design) {
         // size: offered there, where it is seen.
         if (edTheListIsAGames() && !design.onAGame) {
             html += "<div class=\"edRow\">" + (design.listOfAGame
-                ? edB("The same place as on the main menu", "edListOfAGameOnItsOwn(false)")
-                : edB("A place of its own on a game's screen", "edListOfAGameOnItsOwn(true)")) + "</div>";
+                ? edB("As on the main menu", "edListOfAGameOnItsOwn(false)")
+                : edB("Its own place here", "edListOfAGameOnItsOwn(true)")) + "</div>";
         }
 
         // Both screens' lists go back together, so it is offered where the
@@ -301,7 +301,7 @@ function edTheListsOwn(design) {
                 : "in the one box on the main menu and on a game's screen.")
             + " Its buttons are as wide as its box, and its scrollbar stands just to the right of them when it needs one.</div>";
     } else {
-        html += "<div class=\"edRow\">" + edB("Give it a box of its own", "edListOnItsOwn()") + "</div>";
+        html += "<div class=\"edRow\">" + edB("Its own box", "edListOnItsOwn()") + "</div>";
         html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
     }
 
@@ -355,7 +355,7 @@ function edAPicturesOwn(design, at) {
         + edB("Back", "edReorderPicture(" + at + ", -1)", false, at === 0) + "</div>";
     html += edKeepRow("picture", false, at);
 
-    return html + "<div class=\"edNote\">How solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>"
+    return html + "<div class=\"edNote\">Solid is out of 100: less lets what is under it show through. Turned is in degrees, clockwise.</div>"
         + "<div class=\"edNote\">A corner keeps its shape; hold Shift to stretch it freely. " + (picture.onTop === true
             ? "This one is drawn over everything; the pointer goes through it to what is under it."
             : "Pictures sit over the background and under the border.") + "</div>";
@@ -390,7 +390,7 @@ function edTheFadedSaid() {
     }
 
     return (shown === 0 ? "<div class=\"edNote edNow\">This disc has no small buttons, so its menu shows none.</div>" : "")
-        + "<div class=\"edRow\">" + edB("Show buttons this disc does not have", "edShowTheOthers(" + !on + ")", on) + "</div>"
+        + "<div class=\"edRow\">" + edB("Show the unused ones", "edShowTheOthers(" + !on + ")", on) + "</div>"
         + "<div class=\"edNote edNow\">Not on this disc, so " + (on ? "they are drawn faded, and Try it leaves them out. They are here only for placing the row for a disc that has them" : "they are not drawn here either, and the row is laid out without them, as Try it shows it") + ":<br>" + said.join("<br>") + "</div>";
 }
 
@@ -431,7 +431,7 @@ function edIconTools(design, which) {
 
     if (!which.ofTheWindow && edIsFaded(name)) {
         html += "<div class=\"edNote edNow\">Not on this disc. " + whyThisDiscHasNoUseFor(DISC, name) + " It can still be placed and dressed, for a disc that has it"
-            + (edIsDrawn(which.id) ? "." : ": tick Show buttons this disc does not have, under The small buttons, to see it while you do.") + "</div>";
+            + (edIsDrawn(which.id) ? "." : ": tick Show the unused ones, under The small buttons, to see it while you do.") + "</div>";
     }
 
     if (icon.picture) {
@@ -456,8 +456,8 @@ function edPartRow(part, words, note) {
         note += (note ? ", " : "") + "group " + group;
     }
 
-    return "<a class=\"edPart" + (edIsChosen(part) ? " on" : "") + "\" href=\"#\" onclick=\"edChooseTheRow('" + part + "'); return false;\">"
-        + (note ? "<span>" + note + "</span>" : "") + words + "</a>";
+    return "<a class=\"edPart" + (edIsChosen(part) ? " on" : "") + "\" href=\"#\" data-part=\"" + part + "\" onclick=\"edChooseTheRow('" + part + "'); return false;\">"
+        + (note ? "<span>" + note + "</span>" : "") + edSign(theSignOfAPart(part)) + words + "</a>";
 }
 
 // The line under the menu: what is chosen and where it is.

@@ -44,6 +44,8 @@ var arranging = {
     menuMoved: null,   // how far the menu was moved from the middle, or null there: see howFarTheMenuGoes
     menuHeld: null,    // the menu being moved: see edTakeTheMenu
     menuPressed: 0,    // when the right button was last pressed
+    offered: null,     // where a right click opened what can be done with a part, or null: see edOfferWhatCanBeDone
+    renames: null,     // and where on the menu it was, for Rename
     column: null,      // the column being dragged: see edTakeAColumn
     messageShown: false, // the disc's message shown whatever is chosen, and not only while it is: see edShowTheMessage
     movedOn: false,    // the disc has changed in DiscWright's window since this page was written: see edLookWhetherTheDiscMovedOn
@@ -129,12 +131,19 @@ function startArranging() {
         + "#edAlways .edB.go:hover { background: #FFE07A; }"
         // The games of the disc, opened under their button on the strip.
         + "#edAlways #edWhichGame .edB { padding: 3px 6px; margin-right: 0; }"
-        + "#edGames, #edFonts { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
+        + "#edGames, #edFonts, #edOffers { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; z-index: 70;"
         + " scrollbar-face-color: #4A515D; scrollbar-track-color: #1F2329; scrollbar-arrow-color: #AEB6C1; scrollbar-shadow-color: #1F2329; scrollbar-highlight-color: #1F2329; scrollbar-3dlight-color: #1F2329; scrollbar-darkshadow-color: #1F2329; }"
         + ".edGame { display: block; padding: 5px 14px; line-height: 17px; color: #FFFFFF; text-decoration: none; cursor: default; word-wrap: break-word; }"
         + ".edAfterALine { margin-top: 4px; padding-top: 8px; border-top: 1px solid #555C68; }"
         + ".edGame:hover, .edGame.at { background: #4A515D; } .edGame.on { background: #FFD24A; color: #1B1D21; } .edGame.on.at { background: #FFE07A; }"
+        // What a right click offers: the same rows, with what is grey and the numbers among them. Over the columns as well.
+        + "#edOffers { z-index: 80; } #edOffers .edGame { padding: 4px 12px; } #edOffers .edGame.off, #edOffers .edGame.off:hover { background: transparent; color: #7A828E; }"
+        + " .edOffered { padding: 2px 12px; white-space: nowrap; line-height: 20px; } .edOffered label { display: inline-block; width: 90px; color: #FFFFFF; } .edOffered b { display: inline-block; width: 42px; text-align: center; font-weight: normal; }"
+        + " .edOffered .edB { margin: 0; padding: 0 7px; } #edOffers .edAfterALine { margin-top: 4px; padding-top: 6px; }"
+        // The symbols, in the colour of the words they stand before.
+        + ".edSign { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; overflow: hidden; } .edSign .edDrawn { fill: none; stroke: currentColor; stroke-width: 1.3; } .edSign .edFilled { fill: currentColor; stroke: none; }"
+        + " #edOffers .edSign { margin-right: 8px; } .edPart .edSign { margin-right: 7px; }"
         // One column on the right for what is chosen, and one on the left
         // for the menu's parts where there is room: see theDeskAt.
         + "#edTools, #edParts { position: absolute; left: 0; top: 0; background: #2E333B; color: #D7DCE2;"
@@ -157,7 +166,7 @@ function startArranging() {
         + ".edGroup { margin: 18px 6px 6px 6px; padding: 0 0 4px 0; border: 1px solid #4F5763; border-radius: 4px; }"
         + ".edGroup .edRow, .edGroup .edNote { margin-left: 7px; margin-right: 7px; }"
         + ".edGroup .edPart { padding-left: 7px; padding-right: 7px; }"
-        + ".edGroup .edFileOf { margin-left: 67px; }"
+        + ".edGroup .edFileOf { margin-left: 89px; }"
         // A table, not an inline block, so the heading is as wide as its
         // words and still a block: on a line of its own its line's height
         // would not let the negative margin pull the first row up to it.
@@ -174,7 +183,7 @@ function startArranging() {
         + ".edPart span { float: right; color: #8C95A1; }"
         + ".edPart.on span, .edOfParts .edPart.on span { color: #5A4A10; }"
         + ".edRow { margin: 5px 14px; line-height: 22px; }"
-        + ".edRow { white-space: nowrap; } .edRow label { display: inline-block; min-width: 60px; padding-right: 4px; box-sizing: border-box; color: #AEB6C1; }"
+        + ".edRow { white-space: nowrap; } .edRow input + label { padding-left: 4px; } .edRow label { display: inline-block; min-width: 61px; padding-right: 4px; box-sizing: border-box; color: #AEB6C1; }"
         + ".edRow .edOf { margin-right: 4px; color: #8C95A1; }"
         + ".edSlide { display: inline-block; position: relative; width: 100%; height: 16px; cursor: pointer; } .edSlide .edAll, .edSlide .edSoFar { position: absolute; left: 0; top: 6px; height: 4px; background: #555C68; font-size: 1px; }"
         + ".edSlide .edAll { width: 100%; } .edSlide .edSoFar { background: #FFD24A; } .edSlide .edKnob { position: absolute; top: 1px; width: 8px; height: 14px; margin-left: -4px; background: #FFD24A; font-size: 1px; }"
@@ -186,8 +195,8 @@ function startArranging() {
         + ".edB:hover { background: #4A515D; }"
         + ".edB.on { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
         + ".edB.off { color: #7A828E; border-color: #454B55; background: #2E333B; }"
-        + ".edSizes label { width: 52px; } .edSizes .edB { padding: 2px 6px; margin-right: 3px; }"
-        + ".edBehindIt label { width: 70px; }"
+        + ".edSizes label { min-width: 47px; } .edSizes .edB { padding: 2px 5px; margin-right: 2px; } #edTools .edRow .edB { padding: 2px 7px; margin-right: 3px; } #edTools .edTight .edB, #edTools .edSizes .edB { padding: 2px 4px; margin-right: 2px; }"
+        + ".edBehindIt label { min-width: 67px; } .edRow input + label { min-width: 0; }"
         + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
         + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
         // What only explains is there when it is asked for: see 12f. What has
@@ -202,7 +211,7 @@ function startArranging() {
         // The name of a file chosen in the row above it: up against that row, in under its buttons, with a rule down its side,
         // and well clear of the row after. xniwo, discwright#98, 8 December 2026: the names "are closer to the next option to add a
         // file, so perhaps moving them closer to what they relate to may help, or using a small divider".
-        + ".edFileOf { margin: -3px 14px 12px 74px; padding-left: 6px; border-left: 2px solid #8A7226; }"
+        + ".edFileOf { margin: -3px 14px 12px 96px; padding-left: 6px; border-left: 2px solid #8A7226; }"
         + "#edBehind { position: absolute; z-index: -1; }"
         + "#edScreen { position: absolute; z-index: -2; display: none; overflow: hidden; outline: 1px solid #8C95A1; }"
         // The zoom, along the foot of the column on the right.
@@ -210,7 +219,7 @@ function startArranging() {
         + " border-top: 1px solid #4F5763; font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; z-index: 60; }"
         // Its label no wider than its word: the five buttons fill the row, and a row
         // wider than its column slid the whole page sideways once it was pressed.
-        + "#edZoom label { width: 40px; }"
+        + "#edZoom label { width: 40px; min-width: 0; }"
         + "#edZoom b { display: inline-block; width: 44px; margin-right: 4px; text-align: center; color: #FFFFFF; }"
         + "#edSays { position: absolute; left: 0; top: 0; color: #AEB6C1; font-family: 'Segoe UI', Tahoma, sans-serif;"
         + " font-size: 12px; line-height: 17px; text-transform: none; letter-spacing: 0; }"
@@ -296,6 +305,7 @@ function startArranging() {
     document.body.appendChild(says);
     edMakeTheGames();
     edMakeTheFonts();
+    edMakeTheOffers();
     edMakeTheKeys();
 
     document.onkeydown = edKey;

@@ -67,6 +67,10 @@ public partial class AFilesNameByItsRow
         int label = int.Parse(
             LabelWidth().Match(Editor).Groups[1].Value, CultureInfo.InvariantCulture);
 
+        // The symbol before a row's name, and the space after it.
+        Assert.Contains(".edSign { display: inline-block; width: 14px; height: 14px; margin-right: 5px;", Editor, StringComparison.Ordinal);
+        label += 14 + 5;
+
         // The row's own margin, its label, and the gap a browser leaves after it.
         Assert.InRange(left, rowLeft + label, rowLeft + label + 8);
     }

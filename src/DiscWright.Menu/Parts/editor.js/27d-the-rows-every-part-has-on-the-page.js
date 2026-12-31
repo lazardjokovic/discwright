@@ -147,7 +147,7 @@ function edSizeOfEach(key) {
 // ---------------------------------------------------------- the rows drawn
 
 function edRowOf(has, label, html) {
-    return "<div class=\"edRow" + (has ? "" : " edNone") + "\"><label>" + label + "</label>" + html + "</div>";
+    return "<div class=\"edRow" + (has ? "" : " edNone") + " edTight\"><label>" + label + "</label>" + html + "</div>";
 }
 
 // A number in a row, with a word before it, or an empty box nobody can type
@@ -180,7 +180,7 @@ function edTheSharedRows() {
     }
 
     html += "</div>";
-    html += edRowOf(rows.solid, "How solid", edBoxFor("", rows.solid || "edNotSolid", rows.solid ? edValueOfEach(rows.solid) : "", !!rows.solid)
+    html += edRowOf(rows.solid, "Solid", edBoxFor("", rows.solid || "edNotSolid", rows.solid ? edValueOfEach(rows.solid) : "", !!rows.solid)
         + edB("&#8211;", "edStep('" + rows.solid + "', -10)", false, !rows.solid) + edB("+", "edStep('" + rows.solid + "', 10)", false, !rows.solid)
         + edResetEach(rows.solid));
     html += edRowOf(rows.words, "Words", edTheWordsRow(design, rows.words));

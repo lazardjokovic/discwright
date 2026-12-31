@@ -125,6 +125,9 @@ function edKey() {
     // put another part under it.
     if (arranging.held || arranging.column || arranging.menuHeld) { return false; }
 
+    // What a right click offered is there until something is chosen, or Esc.
+    if (arranging.offered) { if (key === 27) { edShutTheOffers(); } return false; }
+
     // So is choosing from the list of games.
     if (arranging.picking !== null) { edKeyOnTheGames(key); return false; }
 

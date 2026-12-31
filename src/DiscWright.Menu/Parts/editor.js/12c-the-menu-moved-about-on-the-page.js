@@ -1,7 +1,8 @@
 // ------------------------------------------- the menu moved about
 //
 // The rules are in howFarTheMenuGoes. Here is the right button that does it.
-// Two quick presses of it, or Fit beside the zoom, put it in the middle.
+// Two quick presses of it, or Fit beside the zoom, put it in the middle. One,
+// let go where it was pressed, offers what can be done with a part: see 27n.
 
 // Any press on the page: the list of games shut by one elsewhere, and the
 // menu taken hold of by the right button. With the keys shown over it all, a
@@ -14,6 +15,7 @@ function edPressedAnywhere() {
 
     edShutTheGamesIfElsewhere(window.event.srcElement);
     edShutTheFontsIfElsewhere(window.event.srcElement);
+    edShutTheOffersIfElsewhere(window.event.srcElement, window.event.button);
     edTakeTheMenu();
 }
 
@@ -28,7 +30,7 @@ function edTakeTheMenu() {
         edStopRenaming(true);
     }
 
-    arranging.menuHeld = { across: by ? by.across : 0, down: by ? by.down : 0, from: edOnTheWindow(), moved: false, again: now - arranging.menuPressed <= A_DOUBLE_CLICK_WITHIN };
+    arranging.menuHeld = { across: by ? by.across : 0, down: by ? by.down : 0, from: edOnTheWindow(), on: window.event.srcElement, moved: false, again: now - arranging.menuPressed <= A_DOUBLE_CLICK_WITHIN };
     arranging.menuPressed = now;
     el("edGlass").setCapture();
 }
@@ -74,6 +76,7 @@ function edLetTheMenuGo() {
     } else if (held.again) {
         edPutTheMenu(null);
     } else {
+        edOfferWhatCanBeDone(held.on, held.from);
         return;
     }
 
