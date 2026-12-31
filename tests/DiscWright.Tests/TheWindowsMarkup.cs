@@ -386,13 +386,14 @@ public class TheWindowsMarkup
             .Parent!
             .Parent!;
 
-        // Three rows at most: the name, the program's own links on ONE line,
+        // The name, the program's own links on ONE line, the short guide's
+        // link under them where the buttons beside leave room for it,
         // and the answer to the update link when there is one. After an
         // update, once, the line that says what is new. Stacked, the
         // links made this corner four rows beside two rows of buttons, and
         // the owner saw the empty space it left on 2026-11-10.
         Assert.Equal(
-            ["StackPanel", "WrapPanel", "TextBlock", "TheVersionTick", "TheNewsLine"],
+            ["StackPanel", "WrapPanel", "TheGuideLink", "TextBlock", "TheVersionTick", "TheNewsLine"],
             block.Elements().Select(each => each.Name.LocalName));
 
         XElement links = block.Elements().ElementAt(1);
@@ -416,7 +417,7 @@ public class TheWindowsMarkup
         Assert.Equal("OpenWhatsNew", (string?)whatsNew[1].Attribute("Click"));
         Assert.Equal("What's new", (string?)whatsNew[1].Attribute("Content"));
 
-        Assert.Equal("WhatTheVersionSays", IdOf(block.Elements().ElementAt(2)));
+        Assert.Equal("WhatTheVersionSays", IdOf(block.Elements().ElementAt(3)));
 
         // And it is there to be used. A link in the markup that the markup
         // then hides or disables is the exact thing this change is undoing:
@@ -633,6 +634,9 @@ public class TheWindowsMarkup
     [InlineData("LooksThatComeWithIt.xaml")]
     [InlineData("TheDiscItself.xaml")]
     [InlineData("TheFoot.xaml")]
+    [InlineData("TheGuideBubble.xaml")]
+    [InlineData("TheGuideLine.xaml")]
+    [InlineData("TheGuideLink.xaml")]
     [InlineData("TheListOfGames.xaml")]
     [InlineData("TheLogsLink.xaml")]
     [InlineData("TheNewsLine.xaml")]

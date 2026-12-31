@@ -1,0 +1,44 @@
+<!--
+    The line that offers the short guide to somebody new, once.
+
+    A control of its own. It shows what Areas/TheShortGuide says, which the
+    program hands it as it starts. Until then, and once it is answered, it
+    takes no room.
+-->
+<UserControl x:Class="DiscWright.App.TheGuideLine"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border x:Name="TheOffer"
+            Margin="0,10,0,0"
+            Padding="14,8"
+            Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Accent}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Visibility="Collapsed">
+        <DockPanel>
+            <Button DockPanel.Dock="Right"
+                    Content="No, thank you"
+                    Style="{StaticResource Quietly}"
+                    VerticalAlignment="Center"
+                    Margin="18,0,0,0"
+                    Click="NoThankYou"
+                    ToolTip="Show me round, up under the links, opens it whenever you like."
+                    AutomationProperties.AutomationId="NoGuide" />
+
+            <Button DockPanel.Dock="Right"
+                    Content="Show me"
+                    Style="{StaticResource AsALink}"
+                    FontWeight="SemiBold"
+                    VerticalAlignment="Center"
+                    Margin="18,0,0,0"
+                    Click="ShowMe"
+                    AutomationProperties.AutomationId="ShowTheGuide" />
+
+            <TextBlock VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Text="{Binding Offer}"
+                       AutomationProperties.AutomationId="TheGuideOffered" />
+        </DockPanel>
+    </Border>
+</UserControl>

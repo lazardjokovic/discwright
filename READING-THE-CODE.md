@@ -70,6 +70,7 @@ Kept current by every change that moves or adds an area. `TheAreasStayApart` fai
 | The program's own look, light or dark, not the menu's | `ChoosingTheLook`, already apart | `TheTopLine`, `HowItDresses` | `TheLookSomebodyChose`, `TheSystemsOwnLook` |
 | DiscWright opened while it is open: only one window, and the folders it was opened with | `Areas/OpenedAgain` keeps the folders until they can be added; whether one is open is `OnlyOneOpen`, asked first thing in `App` | nothing of its own, `WhenItIsOpenedAgain` joins it to `MainWindow` | `OnlyOneAtATime` |
 | What is new, said once after an update | `Areas/TheNewsSaidOnce`, which holds the words for one version; which version was opened last is `ANoteOfTheVersion`, read first thing in `App` | `TheNewsLine`, placed by `TheTopLine` | `WhatIsNewIsSaidOnce` |
+| The short guide: offered once, four steps, opened any time | `Areas/TheShortGuide`, which holds the words, the steps and where the bubble stands; how far the offer got is `ANoteOfTheGuide` | `TheGuideLine` and `TheGuideLink`, placed by `TheTopLine`; `TheGuideOnTheWindow` dims the window and holds `TheGuideBubble` | `TheShortGuideShowsAWayRound` |
 | The tick to be told of a new version as it opens | `Areas/ToldOfANewVersion`, handed the look itself by `App`; kept by `ANoteOfBeingTold` | `TheVersionTick`, placed by `TheTopLine` | `BeingToldOfANewVersion` |
 | Updating the app | `Areas/UpdatingThisCopy` | `TheTopLine`, the news line | `AskingIfThereIsANewerOne`, `UpdatingFromTheApp` |
 

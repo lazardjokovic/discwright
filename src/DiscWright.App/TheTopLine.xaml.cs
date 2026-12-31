@@ -57,6 +57,16 @@ public partial class TheTopLine : UserControl
     /// <summary>The tick under the version's answer.</summary>
     internal ToldOfANewVersion Told { set => TheVersionTick.Offer(value); }
 
+    /// <summary>The short guide: the line that offers it and the link that opens it.</summary>
+    internal TheShortGuide Guide
+    {
+        set
+        {
+            TheGuideLine.Offer(value);
+            TheGuideLink.Guide = value;
+        }
+    }
+
     /// <summary>Raised just before another disc takes the window: one opened, or an empty one.</summary>
     internal event EventHandler? AnotherDiscIsComing;
 

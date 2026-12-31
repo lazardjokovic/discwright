@@ -1,0 +1,17 @@
+<!--
+    Show me round, under the program's links: opens the short guide any time.
+
+    A row of its own under them and not one more among them: with the look
+    following Windows they fill their line, and one more would have pushed
+    two of them down. There is room, since the buttons beside are taller.
+-->
+<UserControl x:Class="DiscWright.App.TheGuideLink"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Button Content="Show me round"
+            Style="{StaticResource Quietly}"
+            Margin="0,3,0,0"
+            Click="ShowMeRound"
+            ToolTip="Four short steps that show how a disc is made. Nothing on your disc changes."
+            AutomationProperties.AutomationId="ShowMeRound" />
+</UserControl>

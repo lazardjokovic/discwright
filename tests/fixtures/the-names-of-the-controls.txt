@@ -97,6 +97,17 @@ TheFoot.xaml: WhyNot
 TheFoot.xaml: WhyNotFigures
 TheFoot.xaml: Worry
 TheFoot.xaml: WorryFigures
+TheGuideBubble.xaml: CloseTheGuide
+TheGuideBubble.xaml: TheGuide
+TheGuideBubble.xaml: TheNextStep
+TheGuideBubble.xaml: TheStepBefore
+TheGuideBubble.xaml: TheStepsHeading
+TheGuideBubble.xaml: TheStepsWords
+TheGuideBubble.xaml: WhichStep
+TheGuideLine.xaml: NoGuide
+TheGuideLine.xaml: ShowTheGuide
+TheGuideLine.xaml: TheGuideOffered
+TheGuideLink.xaml: ShowMeRound
 TheListOfGames.xaml: APatchWithNothingToPatch
 TheListOfGames.xaml: AddAGame
 TheListOfGames.xaml: ArrangeTheMenu
