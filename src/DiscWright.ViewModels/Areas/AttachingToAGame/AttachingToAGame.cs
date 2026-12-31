@@ -5,8 +5,8 @@ namespace DiscWright.ViewModels.Areas;
 
 /// <summary>
 /// Attaching things to the picked game by hand: manuals and extras of its
-/// own, add-on installers, and turning one of its own from a manual into an
-/// extra or back.
+/// own, add-on installers, turning one of its own from a manual into an
+/// extra or back, and giving one to another game.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -20,8 +20,8 @@ namespace DiscWright.ViewModels.Areas;
 /// <strong>What it owns.</strong> Adding a game's own manuals and extras,
 /// once each; attaching installers as its add-ons with the numbered parts
 /// beside them, never twice, never one of the game's own files and never a
-/// part another add-on already carries; and swapping one of its own between
-/// manual and extra.
+/// part another add-on already carries; swapping one of its own between
+/// manual and extra; and moving one of its own to another game, with its tick.
 /// </para>
 /// <para>
 /// <strong>What it reads.</strong> The games on the disc, shared with the
@@ -31,7 +31,7 @@ namespace DiscWright.ViewModels.Areas;
 /// </para>
 /// <para>
 /// <strong>What it never does.</strong> It never adds or takes off a game,
-/// never moves an add-on, and never builds a game's branch of the tree
+/// never moves an add-on, which belongs to the game it was made for, and never builds a game's branch of the tree
 /// itself: the screen builds it again from the lists as found, which also
 /// carries the ticks into what goes on the disc.
 /// </para>
@@ -254,5 +254,73 @@ public sealed class AttachingToAGame : INotifyPropertyChanged
         };
 
         _buildTheBranchAgain(at);
+    }
+
+    /// <summary>
+    /// What a drag that starts on a row carries to another game: one of a
+    /// game's own manuals or extras, and nothing from anywhere else.
+    /// </summary>
+    /// <remarks>
+    /// xniwo, discwright#98: a manual added to the wrong game had to be taken
+    /// off and looked for again. Its other files stay where they are, since
+    /// they came out of that game's folder.
+    /// </remarks>
+    public static AThingOnTheDisc? WhatADragCarries(AThingOnTheDisc? row) => row is { CanBeEither: true } ? row : null;
+
+    /// <summary>
+    /// Whether one of a game's own could go to the game a row belongs to:
+    /// another game, which does not have the same file already.
+    /// </summary>
+    /// <param name="carried">The manual or the extra.</param>
+    /// <param name="over">Any row of the game it would go to.</param>
+    public bool MayBeGivenTo(AThingOnTheDisc? carried, AThingOnTheDisc? over)
+    {
+        int from = _onIt.GameOf(WhatADragCarries(carried));
+        int to = _onIt.GameOf(over);
+
+        return !_work.IsWorking && from >= 0 && to >= 0 && from != to
+            && !_onIt.AsFound[to].OwnOrNone.Any(each => TheSameFile(each.Path, carried!.ItsPath));
+    }
+
+    /// <summary>The games one of a game's own could go to, by their rows, for its right click.</summary>
+    public IReadOnlyList<AThingOnTheDisc> TheGamesItCouldGoTo(AThingOnTheDisc? carried) =>
+        [.. _onIt.Tree.Where(game => MayBeGivenTo(carried, game))];
+
+    /// <summary>
+    /// Moves one of a game's own to another game, after what that one has
+    /// already, ticked or not as it was.
+    /// </summary>
+    /// <param name="carried">The manual or the extra.</param>
+    /// <param name="over">Any row of the game it goes to.</param>
+    /// <returns>Its row there, for the window to keep picked, or nothing when nothing moved.</returns>
+    public AThingOnTheDisc? GiveTo(AThingOnTheDisc? carried, AThingOnTheDisc? over)
+    {
+        if (!MayBeGivenTo(carried, over))
+        {
+            return null;
+        }
+
+        int from = _onIt.GameOf(carried);
+        int to = _onIt.GameOf(over);
+        string path = carried!.ItsPath;
+        bool ticked = carried.IsOn == true;
+        GameExtra it = _onIt.AsFound[from].OwnOrNone.First(each => TheSameFile(each.Path, path));
+        GameExtra[] left = [.. _onIt.AsFound[from].OwnOrNone.Where(each => !TheSameFile(each.Path, path))];
+
+        // Both lists first, so that neither branch is built from a disc that
+        // has it twice, or not at all.
+        _onIt.AsFound[from] = _onIt.AsFound[from] with { Own = left.Length > 0 ? left : null };
+        _onIt.AsFound[to] = _onIt.AsFound[to] with { Own = [.. _onIt.AsFound[to].OwnOrNone, it] };
+        _buildTheBranchAgain(from);
+        _buildTheBranchAgain(to);
+
+        AThingOnTheDisc? there = _onIt.Tree[to].EveryThing().FirstOrDefault(each => each.CanBeEither && TheSameFile(each.ItsPath, path));
+
+        if (there is not null && !ticked)
+        {
+            there.IsOn = false;
+        }
+
+        return there;
     }
 }

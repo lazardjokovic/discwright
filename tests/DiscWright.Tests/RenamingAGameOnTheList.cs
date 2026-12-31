@@ -322,7 +322,7 @@ public class RenamingAGameOnTheList
     public void A_right_click_on_a_games_row_offers_Rename_with_its_key()
     {
         System.Xml.Linq.XElement tree = Assert.Single(Markup("TheListOfGames.xaml").Descendants(Wpf + "TreeView"));
-        System.Xml.Linq.XElement menu = Assert.Single(tree.Elements(Wpf + "TreeView.Resources").Elements(Wpf + "ContextMenu"));
+        System.Xml.Linq.XElement menu = tree.Elements(Wpf + "TreeView.Resources").Elements(Wpf + "ContextMenu").First();
 
         Assert.Equal("WhatAGameOffers", (string?)menu.Attribute(X + "Key"));
         Assert.Equal("False", (string?)menu.Attribute(X + "Shared"));
@@ -339,7 +339,7 @@ public class RenamingAGameOnTheList
     }
 
     [Fact]
-    public void Only_a_games_own_row_carries_the_menu_and_a_file_under_it_cannot_reach_it()
+    public void Only_a_games_own_row_carries_its_menu_and_a_file_under_it_cannot_reach_it()
     {
         // On the row's content, and not on the tree's row: the tree's row
         // holds the rows under it, and a right click looks upward for a
@@ -347,7 +347,7 @@ public class RenamingAGameOnTheList
         System.Xml.Linq.XElement tree = Assert.Single(Markup("TheListOfGames.xaml").Descendants(Wpf + "TreeView"));
         System.Xml.Linq.XElement row = tree.Descendants(Wpf + "HierarchicalDataTemplate").Single().Elements(Wpf + "StackPanel").Single();
 
-        System.Xml.Linq.XElement trigger = Assert.Single(row.Elements(Wpf + "StackPanel.Style").Descendants(Wpf + "DataTrigger"));
+        System.Xml.Linq.XElement trigger = row.Elements(Wpf + "StackPanel.Style").Descendants(Wpf + "DataTrigger").First();
         Assert.Equal("{Binding IsAWholeGame}", (string?)trigger.Attribute("Binding"));
         Assert.Equal("True", (string?)trigger.Attribute("Value"));
 
@@ -360,9 +360,13 @@ public class RenamingAGameOnTheList
             Markup("TheListOfGames.xaml").Descendants(),
             each => each.Attributes().Any(a => a.Value.Contains("WhatAGameOffers", StringComparison.Ordinal))
                 && each.Name != Wpf + "ContextMenu");
-        Assert.DoesNotContain(
+
+        // A manual and an extra have one of their own, and nothing else has.
+        System.Xml.Linq.XElement other = Assert.Single(
             tree.Descendants(Wpf + "Setter"),
             each => (string?)each.Attribute("Property") == "ContextMenu" && each != setter);
+        Assert.Equal("{StaticResource WhatOneOfItsOwnOffers}", (string?)other.Attribute("Value"));
+        Assert.Equal("{Binding CanBeEither}", (string?)other.Parent!.Attribute("Binding"));
         Assert.DoesNotContain(tree.Descendants(), each => each.Name.LocalName.EndsWith(".ContextMenu", StringComparison.Ordinal));
     }
 
