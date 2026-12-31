@@ -76,7 +76,7 @@ public class FittingASmallScreen
     }
 
     [Fact]
-    public void The_window_can_be_made_shorter_and_is_held_to_the_width_its_list_was_drawn_for()
+    public void The_window_can_be_made_shorter_and_wider_and_never_narrower_than_its_list_was_drawn()
     {
         XElement window = XDocument.Load(Repository.File("src", "DiscWright.App", "MainWindow.xaml")).Root!;
 
@@ -86,11 +86,10 @@ public class FittingASmallScreen
         Assert.Equal(Smallest.Width.ToString(CultureInfo.InvariantCulture), (string?)window.Attribute("MinWidth"));
         Assert.Equal(Smallest.Height.ToString(CultureInfo.InvariantCulture), (string?)window.Attribute("MinHeight"));
 
-        // The list lines its sizes up at a fixed width, so the window does
-        // not get wider either, and has no maximise button to make it so.
-        Assert.Equal(Drawn.Width.ToString(CultureInfo.InvariantCulture), (string?)window.Attribute("MaxWidth"));
-        string main = File.ReadAllText(Repository.File("src", "DiscWright.App", "MainWindow.xaml.cs"));
-        Assert.Contains("TakingAwayMaximise.From(", main, StringComparison.Ordinal);
+        // Held to its drawn width until 2.6.0, with no maximise button. The
+        // names in the list take what is over now: ByTheHeadings.
+        Assert.Null(window.Attribute("MaxWidth"));
+        Assert.Null(window.Attribute("MaxHeight"));
     }
 
     [Fact]

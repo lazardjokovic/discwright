@@ -111,6 +111,8 @@ TheListOfGames.xaml: PutAsideWhoWearsTheSameName
 TheListOfGames.xaml: PutAsideWhyThatMatters
 TheListOfGames.xaml: RenameBox
 TheListOfGames.xaml: RenameThisGame
+TheListOfGames.xaml: SortByTheNames
+TheListOfGames.xaml: SortByTheSizes
 TheListOfGames.xaml: SortTheGames
 TheListOfGames.xaml: SwapWhatItIs
 TheListOfGames.xaml: TakeOffThisRow

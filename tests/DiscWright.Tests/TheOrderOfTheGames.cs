@@ -1451,15 +1451,19 @@ public class TheOrderOfTheGames
 
         // Sorted when there is nothing to lose, or when the answer is yes.
         Assert.Contains(
-            "if (Screen.Order.WhatSortingWouldLose(way.How) is not AQuestion losing || Ask(losing))",
+            "if (Screen.Order.WhatSortingWouldLose(how) is not AQuestion losing || Ask(losing))",
             handler,
             StringComparison.Ordinal);
-        Assert.Contains("KeepPicked(Screen.Order.SortTheGames(way.How));", handler, StringComparison.Ordinal);
+        Assert.Contains("KeepPicked(Screen.Order.SortTheGames(how));", handler, StringComparison.Ordinal);
+
+        // The two headings go the same way, question and all.
+        Assert.Contains("=> SortThem(Screen.Order.WhatPressingTheNamesDoes());", handler, StringComparison.Ordinal);
+        Assert.Contains("=> SortThem(Screen.Order.WhatPressingTheSizesDoes());", handler, StringComparison.Ordinal);
 
         // Emptied either way, after, so the same way can be chosen again.
         Assert.True(
             handler.IndexOf("WaysToSort.SelectedItem = null;", StringComparison.Ordinal)
-                > handler.IndexOf("KeepPicked(Screen.Order.SortTheGames(way.How));", StringComparison.Ordinal));
+                > handler.IndexOf("SortThem(way.How);", StringComparison.Ordinal));
     }
 
     [Fact]

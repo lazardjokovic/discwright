@@ -530,6 +530,19 @@ public sealed class WhenSo : IValueConverter
         throw new NotSupportedException("Nothing becomes true by being shown.");
 }
 
+/// <summary>
+/// How much room a row's name has, from the row and how wide the list is.
+/// The row works it out, where a test can ask.
+/// </summary>
+public sealed class HowWideANameIs : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture) =>
+        values is [AThingOnTheDisc row, double list] ? row.HowWideTheNameIsIn(list) : DependencyProperty.UnsetValue;
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException("No row is told how wide it is.");
+}
+
 /// <summary>Visible when something is false, collapsed otherwise.</summary>
 public sealed class WhenNot : IValueConverter
 {

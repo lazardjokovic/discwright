@@ -40,7 +40,6 @@ public partial class MainWindow : Window
 
         // Before it is shown, so it never appears at a size and then jumps.
         OnThisScreen.Fit(this);
-        SourceInitialized += (_, _) => TakingAwayMaximise.From(new WindowInteropHelper(this).Handle);
 
         // The top line opens discs, and says before one takes the window.
         TheTopLine.Reader = reader;

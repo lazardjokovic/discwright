@@ -382,6 +382,17 @@ public sealed class AThingOnTheDisc : INotifyPropertyChanged
     public double HowWideTheNameIs =>
         Math.Max(TheLeastANameGets, TheNameGets - (HowDeep * EachLevelIndentsBy));
 
+    /// <summary>
+    /// The same in a list this wide: whatever the list has over what it was
+    /// drawn at goes to the names, so the sizes stay in one column at its
+    /// right edge and a long name is read without pointing at it.
+    /// </summary>
+    /// <param name="list">How wide the list is, inside its border.</param>
+    public double HowWideTheNameIsIn(double list) => HowWideTheNameIs + Math.Max(0, list - TheListWasDrawnAt);
+
+    /// <summary>How wide the list is, inside its border, in a window of the size it opens at.</summary>
+    public const double TheListWasDrawnAt = 478;
+
     /// <summary>What the name gets on a row that is not indented at all.</summary>
     /// <remarks>
     /// It was 250 until the cross that takes a row off joined the row on
