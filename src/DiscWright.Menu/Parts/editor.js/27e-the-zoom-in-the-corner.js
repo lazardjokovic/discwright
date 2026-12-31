@@ -13,7 +13,9 @@ function edTheZoom() {
     return "<div class=\"edRow\"><label title=\"How big the menu is drawn while you arrange it. The disc's menu is not changed by it.\">Zoom</label>"
         + edB("&#8211;", "edZoomBy(-1)", false, at <= 0) + "<b>" + aSizeInWords(arranging.size) + "</b>"
         + edB("+", "edZoomBy(1)", false, at >= sizes.length - 1)
-        + edB("Fit", "edFitTheMenu()", false, arranging.size === arranging.fits && !arranging.menuMoved) + "</div>";
+        + edB("Fit", "edFitTheMenu()", false, arranging.size === arranging.fits && !arranging.menuMoved)
+        + edB("<span title=\"The columns open and at their edges, and the menu in the middle at the size that fits. Your design is not touched.\">All back</span>",
+            "edPutItAllBack()", false, !edIsAnythingMoved() && arranging.size === arranging.fits) + "</div>";
 }
 
 // Which of the sizes it is drawn at, counted from the smallest.
@@ -56,7 +58,7 @@ function edLookWhichSizesFit() {
 // There only with a size to choose, and not while a screen is looked at,
 // where nothing is zoomed.
 function edIsTheZoomThere() {
-    return (arranging.sizes.length > 1 || !!arranging.menuMoved) && !arranging.preview;
+    return (arranging.sizes.length > 1 || edIsAnythingMoved()) && !arranging.preview;
 }
 
 function edDrawTheZoom() {

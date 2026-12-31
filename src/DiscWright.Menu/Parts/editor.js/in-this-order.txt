@@ -42,6 +42,9 @@
 # Rules: what each key of the page is for, the list F1 shows, and the part Tab goes to.
 06g-what-each-key-does.js
 
+# Rules: a column folded to its title, and all of them by one press.
+06h-a-column-folded.js
+
 # Rules: any part of a menu kept as a file of its own, and a design that takes one in.
 07-a-part-kept-as-a-file.js
 
@@ -83,6 +86,8 @@
 
 # The window made another size by its edge, and the page laid out again in it.
 12d-the-window-made-smaller-on-the-page.js
+# A column folded by the sign on its title, and the editor put back as it comes.
+12e-a-column-folded-on-the-page.js
 
 # Where on the screen the page's window was, kept so a page DiscWright writes again
 # opens in the same place.

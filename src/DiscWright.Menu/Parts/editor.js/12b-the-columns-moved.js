@@ -18,12 +18,13 @@ function edPlaceTheColumns() {
 
 function edPlaceAColumn(which, there) {
     var desk = arranging.desk, column = edTheColumn(which), head = ED_HEAD_HIGH * desk.tools, wide = ED_TOOLS_WIDE * desk.tools;
-    var at = whereAColumnIs(which, arranging.columnsAt[which], desk, edTheZoomsHeight());
+    var folded = arranging.columnsFolded[which], at = whereAColumnIs(which, arranging.columnsAt[which], desk, edTheZoomsHeight(), folded);
 
-    column.head.style.display = column.box.style.display = there ? "block" : "none";
-    column.head.className = "edHead" + (at.moved ? " moved" : "");
+    column.head.style.display = there ? "block" : "none";
+    column.box.style.display = there && !folded ? "block" : "none";
+    column.head.className = "edHead" + (at.moved ? " moved" : "") + (folded ? " folded" : "");
     column.box.className = at.moved ? "moved" : "";
-    column.head.innerHTML = "<span class=\"edGrip\"></span>" + column.name + (at.moved ? "<a class=\"edB\" href=\"#\" onclick=\"edPutTheColumnBack('" + which + "'); return false;\">Put back</a>" : "");
+    column.head.innerHTML = "<span class=\"edGrip\"></span>" + column.name + (at.moved ? "<a class=\"edB edBackOne\" href=\"#\" onclick=\"edPutTheColumnBack('" + which + "'); return false;\">Put back</a>" : "") + edTheFoldingSign(which);
     edPutATool(column.head, at.left, at.top, wide, head, desk.tools);
     edPutATool(column.box, at.left, at.top + head, wide, at.moved ? 0 : at.high - head, desk.tools);
     column.box.style.maxHeight = ((at.high - head) / desk.tools) + "px";
@@ -31,11 +32,23 @@ function edPlaceAColumn(which, there) {
 
 // The zoom under the right column, when there is one.
 function edTheZoomsHeight() {
-    return arranging.sizes.length > 1 || arranging.menuMoved ? ED_ZOOM_HIGH * arranging.desk.tools : 0;
+    return arranging.sizes.length > 1 || edIsAnythingMoved() ? ED_ZOOM_HIGH * arranging.desk.tools : 0;
+}
+
+function edPlaceTheZoom() {
+    var desk = arranging.desk, zoom = edTheZoomsHeight();
+
+    edPutATool(el("edZoom"), desk.toolsLeft, desk.high - zoom, ED_TOOLS_WIDE * desk.tools, zoom, desk.tools);
+}
+
+// There since a column was moved or folded, or gone since it was put back.
+function edTheZoomIsThereOrNot() {
+    edPlaceTheZoom();
+    edDrawTheZoom();
 }
 
 // The titles made with the page, each taking its own presses. A press on
-// Put back in one is that button's.
+// a button in one is that button's.
 function edMakeTheHeads() {
     var both = ["parts", "tools"], at;
 
@@ -52,12 +65,12 @@ function edMakeAHead(which) {
     head.onmousedown = function () { edTakeAColumn(which, head); };
     head.onmousemove = edDragAColumn;
     head.onmouseup = head.onlosecapture = edLetAColumnGo;
-    head.ondblclick = function () { edPutTheColumnBackOrOut(which); };
+    head.ondblclick = function () { if (window.event.srcElement.tagName !== "A") { edPutTheColumnBackOrOut(which); } };
     document.body.appendChild(head);
 }
 
 function edTakeAColumn(which, head) {
-    var at = whereAColumnIs(which, arranging.columnsAt[which], arranging.desk, edTheZoomsHeight());
+    var at = whereAColumnIs(which, arranging.columnsAt[which], arranging.desk, edTheZoomsHeight(), arranging.columnsFolded[which]);
 
     if (arranging.keysShown || window.event.srcElement.tagName === "A") {
         return;
@@ -84,7 +97,7 @@ function edDragAColumn() {
     }
 
     held.moved = true;
-    arranging.columnsAt[held.which] = whereAColumnGoes(held.which, held.left + across, held.top + down, arranging.desk, edWhereTheOtherColumnIs(held.which));
+    arranging.columnsAt[held.which] = whereAColumnGoes(held.which, held.left + across, held.top + down, arranging.desk, edWhereTheOtherColumnIs(held.which), arranging.columnsFolded[held.which]);
     edBringTheColumnForward(held.which);
     edPlaceAColumn(held.which, true);
 }
@@ -97,7 +110,7 @@ function edLetAColumnGo() {
         held.head.releaseCapture();
 
         if (held.moved) {
-            edKeepTheDesk();
+            edTheColumnsAreOtherwise();
         }
     }
 }
@@ -114,7 +127,7 @@ function edWhereTheOtherColumnIs(which) {
     head = other.head.getBoundingClientRect();
     box = other.box.getBoundingClientRect();
 
-    return { left: head.left, top: head.top, high: box.bottom - head.top };
+    return { left: head.left, top: head.top, high: (arranging.columnsFolded[which === "parts" ? "tools" : "parts"] ? head.bottom : box.bottom) - head.top };
 }
 
 // Two presses on its title: at its own edge, and from there where it last
@@ -127,15 +140,13 @@ function edPutTheColumnBackOrOut(which) {
 
     arranging.columnsAt[which] = arranging.columnsWere[which];
     edBringTheColumnForward(which);
-    edPlaceAColumn(which, true);
-    edKeepTheDesk();
+    edTheColumnsAreOtherwise();
 }
 
 function edPutTheColumnBack(which) {
     arranging.columnsWere[which] = arranging.columnsAt[which] || arranging.columnsWere[which];
     arranging.columnsAt[which] = null;
-    edPlaceAColumn(which, true);
-    edKeepTheDesk();
+    edTheColumnsAreOtherwise();
 }
 
 // The one moved last is over the other, where one is put on the other.
