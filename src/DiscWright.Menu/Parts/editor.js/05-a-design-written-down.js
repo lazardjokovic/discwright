@@ -83,20 +83,6 @@ function written(value, indent) {
 // an older one takes from the screen.
 var THE_NEWEST_FORMAT = 6;
 
-// Whether a design holds something 2.2.0 would drop without a word.
-function aDesignHoldsWhatCameAfter220(says) {
-    var at, buttons = says.buttons || {}, pictures = says.pictures || [];
-
-    for (at = 0; at < pictures.length; at++) {
-        if (pictures[at] && (pictures[at].onTop === true || pictures[at].shownOn === "list" || pictures[at].shownOn === "games")) {
-            return true;
-        }
-    }
-
-    return says.rounded > 0 || says.fade === true || !!says.onAGame
-        || buttons.pushed === true || !!buttons.words || !!buttons.lit || buttons.litWidth > 1;
-}
-
 // Whether any of a design's pictures is for one game alone.
 function aPictureIsForOneGame(pictures) {
     var at;
@@ -111,45 +97,40 @@ function aPictureIsForOneGame(pictures) {
 }
 
 function theFormatADesignNeeds(says) {
-    var at, picture, pictures = says && says.pictures ? says.pictures : [];
+    var at, picture, pictures = says && says.pictures ? says.pictures : [], needs = 1;
 
-    // A game's screen without Exit, and a list without Install all, which
-    // 2.5.0 would draw with them.
-    if (says && (says.exitOnMainOnly === true || says.noInstallAll === true)) {
-        return THE_NEWEST_FORMAT;
+    if (!says) {
+        return needs;
     }
 
     // Colours for the small buttons, and a panel that fades to one side.
-    if (says && (theSmallButtonsOwn(says.smallButtons) || thePanelFades(says) || thePanelFades(says.onAGame))) {
-        return 5;
+    if (theSmallButtonsOwn(says.smallButtons) || thePanelFades(says) || thePanelFades(says.onAGame)) {
+        needs = 5;
+    } else if (aPictureIsForOneGame(pictures)) {
+        needs = 4;
+    } else if (says.onAGame) {
+        needs = 3;
+    } else if (says.line || says.listOfAGame || says.bar) {
+        needs = 2;
     }
 
-    // The lines across the pictures, which 2.3.0 would leave out, and a
-    // picture for one game, which it would draw on every screen.
-    if (says && (says.scanlines > 0 || aPictureIsForOneGame(pictures))) {
-        return 4;
-    }
-
-    if (says && aDesignHoldsWhatCameAfter220(says)) {
-        return 3;
-    }
-
-    if (says && (says.line || says.listOfAGame || says.bar)) {
-        return 2;
-    }
+    needs = Math.max(needs, theFormatTheRowsNeed(theRowsOfADesign(), says), theFormatTheRowsNeed(theRowsOfTheButtons(), says.buttons));
 
     for (at = 0; at < pictures.length; at++) {
         picture = pictures[at] || {};
+        needs = Math.max(needs, theFormatTheRowsNeed(theRowsOfAPicture(), picture));
 
-        if ((picture.opacity !== undefined && Number(picture.opacity) !== 100) || Number(picture.turned) > 0 || Number(picture.turned) < 0
-            || picture.flipAcross === true || picture.flipDown === true
-            || picture.left < 0 || picture.top < 0
+        if (picture.shownOn === "list" || picture.shownOn === "games") {
+            needs = Math.max(needs, 3);
+        }
+
+        if (picture.left < 0 || picture.top < 0
             || picture.left + picture.width > STAGE_WIDE || picture.top + picture.height > STAGE_HIGH) {
-            return 2;
+            needs = Math.max(needs, 2);
         }
     }
 
-    return 1;
+    return needs;
 }
 
 // A design as its file holds it. Only what somebody arranged: a part left as
@@ -160,12 +141,7 @@ function theDesignWritten(design) {
 
     if (tidy.border) { kept.border = tidy.border; }
     if (tidy.shaped === true) { kept.shaped = true; }
-    if (tidy.rounded > 0) { kept.rounded = tidy.rounded; }
-    if (tidy.fade === true) { kept.fade = true; }
-    if (tidy.opensAt > 0) { kept.opensAt = tidy.opensAt; }
-    if (tidy.scanlines > 0) { kept.scanlines = tidy.scanlines; }
-    if (tidy.exitOnMainOnly === true) { kept.exitOnMainOnly = true; }
-    if (tidy.noInstallAll === true) { kept.noInstallAll = true; }
+    withTheRowsThatSay(theRowsOfADesign(), kept, tidy);
     if (tidy.panel) { kept.panel = tidy.panel; }
     if (tidy.headingAlign && tidy.headingAlign !== "left") { kept.headingAlign = tidy.headingAlign; }
     if (tidy.headingSize > 0) { kept.headingSize = tidy.headingSize; }

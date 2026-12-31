@@ -84,7 +84,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 |---|---|---|
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 47 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 43 |
-| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 21 |
+| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 22 |
 | `editor.js` | The arranging page. Never on a disc. | 61 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
@@ -135,7 +135,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A set of discs: its file, the copy, the swap, the join, the install | 19, 20, 21, 22, 23 | 16, 17, 18, 19, 20 | | |
 | The disc check | 24 | 21 | | |
 | The styles and the page itself | | 22, 23 | | |
-| An arranged menu drawn: the design read, colours, what sits apart, Exit on the main menu only, no Install all, files, coming on to the screen | 41 | | 01, 02, 04, 05, 06, 06b, 09, 11, 12, 13 | |
+| An arranged menu drawn: the design read, colours, what sits apart, Exit on the main menu only, no Install all, files, coming on to the screen | 41 | | 01, 01b, 02, 04, 05, 06, 06b, 09, 11, 12, 13 | |
 | Lines across the pictures, and how strong they are | | 02 | 14 | 27g, 31 |
 | Arranging: dragging, snapping, stretching, turning, what lines up | | | 02 | 01, 02, 03, 08, 18, 19, 21 |
 | Arranging: the page, its size, the grid, where it was, what it asks of DiscWright | | | | 06, 10, 11, 12, 13 |
@@ -188,8 +188,9 @@ Decided on 17 December 2026, when the menu's files had been cut into parts. Most
 | 7 | **Nothing a part of the menu offers is renamed or taken away before all four folders of `Parts` are searched for it.** The parts of a file are one script, and the page, `design.js` and `editor.js` call into `menu.js` too. Nothing compiles them, so a name that is gone is found only when it is used. | **A habit**, but for one half of it: `TheMenusFilesAreJoined.No_name_is_declared_twice_at_the_top_of_the_menus_scripts` catches a name given to two things. A name taken away is still found only by the tests that run the scripts. |
 | 8 | **A test is seen to fail before it is trusted.** Break the code on purpose, watch the right test fail, put it back. Say which results came from a developer's PC and which from CI. | **A habit.** |
 | 9 | **A file held to a size only gets smaller.** One at its size loses lines before it gains any. | `TheAreasStayApart.The_main_pieces_only_ever_get_smaller` |
+| 10 | **A setting of a menu's design that is a yes, a number or a colour is one row in `DesignRows` and one in `design.js`, 01b.** Tidying, comparing, reading, writing, the disc, the format and templates all go by the rows. | `TheSettingsThatAreOneRow` |
 
-Two things are known not to follow the rules yet, and are not excuses for a third: the window's XAML is one file and not a panel an area, and a setting of the menu is named in several places and not declared once.
+One thing is known not to follow the rules yet, and is no excuse for a second: the window's XAML is one file and not a panel an area.
 
 ## The order to read in, for the middle
 

@@ -11,10 +11,6 @@ function theDesignOf(disc, anywhere) {
     design = {
         border: aFileOfTheDesign(given.border, anywhere),
         shaped: given.shaped === true,
-        rounded: aNumberWithin(given.rounded, 0, ROUNDED_MOST, 0),
-        fade: given.fade === true,
-        opensAt: theSizeADesignOpensAt(given.opensAt),
-        scanlines: aNumberWithin(given.scanlines, 0, 100, 0),
         panel: null,
         headingAlign: oneWordOf(given.headingAlign, ["left", "center", "right"]),
         headingSize: theHeadingSizeOf(given.headingSize),
@@ -30,14 +26,7 @@ function theDesignOf(disc, anywhere) {
         pictures: []
     };
 
-    // Only where it was asked for, so any other design reads as it always did.
-    if (given.exitOnMainOnly === true) {
-        design.exitOnMainOnly = true;
-    }
-
-    if (given.noInstallAll === true) {
-        design.noInstallAll = true;
-    }
+    withEveryRow(theRowsOfADesign(), design, given);
 
     // The menu's heading as typed on the page that arranges, only there and
     // only where it was said. It is the window's, not the design's: the page
@@ -162,23 +151,18 @@ function theDesignOf(disc, anywhere) {
             pictureLit: aFileOfTheDesign(buttons.pictureLit, anywhere),
             colour: aColourOrNothing(buttons.colour) || "#122026",
             opacity: aNumberWithin(buttons.opacity, 0, 100, 22),
-            edge: buttons.edge === "" || buttons.edge === "none" ? "" : aColourOrNothing(buttons.edge) || "#27353B",
-
-            // The games' words, the ring a lit button wears, and how thick
-            // it is: none of them said is as the menu comes, the words and
-            // the ring in the look's own colour and the ring a pixel wide.
-            // xniwo, discwright#98, 20 December 2026: "A game's text colour
-            // in the menu could have a different colour to it's box border",
-            // a colour "for any menu option when highlighted", and "the
-            // thickness of the border ... when they are highlighted".
-            words: aColourOrNothing(buttons.words) || "",
-            lit: aColourOrNothing(buttons.lit) || "",
-            litWidth: aNumberWithin(buttons.litWidth, 1, LIT_WIDEST, 1),
-
-            // Pushed in while it is pressed, xniwo's "visual effect option
-            // even for buttons".
-            pushed: buttons.pushed === true
+            edge: buttons.edge === "" || buttons.edge === "none" ? "" : aColourOrNothing(buttons.edge) || "#27353B"
         };
+
+        // The games' words, the ring a lit button wears, how thick it is
+        // and the push: none of them said is as the menu comes, the words and
+        // the ring in the look's own colour and the ring a pixel wide.
+        // xniwo, discwright#98, 20 December 2026: "A game's text colour
+        // in the menu could have a different colour to it's box border",
+        // a colour "for any menu option when highlighted", "the
+        // thickness of the border ... when they are highlighted", and a
+        // "visual effect option even for buttons".
+        withEveryRow(theRowsOfTheButtons(), design.buttons, buttons);
     }
 
     if (theSmallButtonsOwn(given.smallButtons)) {

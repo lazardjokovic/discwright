@@ -5,6 +5,10 @@
 # within bounds, a colour or nothing, a file of the design, and a box on the menu.
 01-what-a-design-is-and-its-smallest-rules.js
 
+# The settings that are a yes, a number or a colour, a row each: what each may be, when
+# it came, and which part's file keeps it. The app has the same rows.
+01b-the-settings-that-are-one-row.js
+
 # Rules: an added picture's box, and how it is turned and flipped.
 02-a-picture-placed-turned-and-flipped.js
 

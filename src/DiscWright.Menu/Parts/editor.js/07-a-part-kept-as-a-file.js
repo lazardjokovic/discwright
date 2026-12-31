@@ -46,7 +46,7 @@ function aPictureBesideAPart(name) {
 // have to go beside it. Null when that part is as the menu comes: there is
 // nothing to keep. at is which picture, for a picture.
 function aPartToKeep(design, kind, at) {
-    var tidy = theDesignOf({ design: theDesignInItsOwnOrder(design || {}) }, true);
+    var tidy = theDesignOf({ design: theDesignInItsOwnOrder(design || {}) }, true), rows = theRowsOfADesign();
     var says = { format: 1, kind: oneWordOf(kind, KINDS_OF_PART) };
     var whole = says.kind === "template";
     var files = [], named = {}, some = false, each, picture;
@@ -80,10 +80,14 @@ function aPartToKeep(design, kind, at) {
         }
     }
 
-    // The window's corners go with its border, with or without a picture.
-    if ((whole || says.kind === "border") && tidy.rounded > 0) {
-        says.rounded = tidy.rounded;
-        some = true;
+    // Every setting of one row goes with the part its row says, and with the
+    // whole menu: the window's corners with its border, the fade between the
+    // screens with the panel they are in.
+    for (each = 0; each < rows.length; each++) {
+        if ((whole || says.kind === rows[each].part) && aRowSays(rows[each], tidy)) {
+            says[rows[each].name] = aRowRead(rows[each], tidy);
+            some = true;
+        }
     }
 
     if ((whole || says.kind === "panel") && tidy.panel) {
@@ -96,24 +100,6 @@ function aPartToKeep(design, kind, at) {
     // together they are where the words of the menu are.
     if ((whole || says.kind === "panel") && tidy.headingAlign !== "left") {
         says.headingAlign = tidy.headingAlign;
-        some = true;
-    }
-
-    // The fade between the screens goes with the panel the screens are in.
-    if ((whole || says.kind === "panel") && tidy.fade === true) {
-        says.fade = true;
-        some = true;
-    }
-
-    // How big the menu opens is the whole menu's, and no part's.
-    if (whole && tidy.opensAt > 0) {
-        says.opensAt = tidy.opensAt;
-        some = true;
-    }
-
-    // And so are the lines, which go across every picture of it.
-    if (whole && tidy.scanlines > 0) {
-        says.scanlines = tidy.scanlines;
         some = true;
     }
 
@@ -134,16 +120,6 @@ function aPartToKeep(design, kind, at) {
 
     if ((whole || says.kind === "panel") && tidy.exit) {
         says.exit = tidy.exit;
-        some = true;
-    }
-
-    if ((whole || says.kind === "panel") && tidy.exitOnMainOnly) {
-        says.exitOnMainOnly = true;
-        some = true;
-    }
-
-    if ((whole || says.kind === "panel") && tidy.noInstallAll) {
-        says.noInstallAll = true;
         some = true;
     }
 
@@ -278,10 +254,7 @@ function forNoOneGame(picture) {
 // they were in the design and in neither, so a template kept with its ring
 // orange came back with the look's own.
 function wearingWhatTheLettersAndTheRingWore(onto, from) {
-    if (from.words) { onto.words = from.words; }
-    if (from.lit) { onto.lit = from.lit; }
-    if (from.litWidth !== undefined && from.litWidth !== 1) { onto.litWidth = from.litWidth; }
-    if (from.pushed === true) { onto.pushed = true; }
+    withTheRowsThatSay(theRowsOfTheButtons(), onto, from);
 
     return onto;
 }
@@ -298,7 +271,7 @@ function wearingWhatTheLettersAndTheRingWore(onto, from) {
 // The answer is the new design and the pictures it now names, or the reason
 // in refused. The design handed in is not changed.
 function aDesignWithAPart(design, said, folder) {
-    var given = {}, kind, whole, clean, now, at, took = false, files = [], buttons, picture;
+    var given = {}, kind, whole, clean, now, at, took = false, files = [], buttons, picture, rows = theRowsOfADesign();
 
     function beside(name) {
         var bare = aPictureBesideAPart(name);
@@ -320,24 +293,21 @@ function aDesignWithAPart(design, said, folder) {
     if (whole || kind === "border") {
         given.border = beside(said.border);
         given.shaped = said.shaped === true;
-        given.rounded = said.rounded;
     }
 
-    if (whole) {
-        given.opensAt = said.opensAt;
-        given.scanlines = said.scanlines;
+    for (at = 0; at < rows.length; at++) {
+        if (whole || kind === rows[at].part) {
+            given[rows[at].name] = said[rows[at].name];
+        }
     }
 
     if (whole || kind === "panel") {
         given.panel = said.panel;
-        given.fade = said.fade;
         given.headingAlign = said.headingAlign;
         given.headingSize = said.headingSize;
         given.heading = said.heading;
         given.actions = said.actions;
         given.exit = said.exit;
-        given.exitOnMainOnly = said.exitOnMainOnly;
-        given.noInstallAll = said.noInstallAll;
         given.line = said.line;
         given.lineIn = said.lineIn;
         given.list = said.list;
@@ -421,7 +391,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame || clean.smallButtons || clean.exitOnMainOnly || clean.noInstallAll);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.smallButtons || theRowsSay(rows, clean));
         now = clean;
     }
 
@@ -431,14 +401,11 @@ function aDesignWithAPart(design, said, folder) {
         took = true;
     }
 
-    if (clean.rounded > 0) {
-        now.rounded = clean.rounded;
-        took = true;
-    }
-
-    if (clean.fade) {
-        now.fade = true;
-        took = true;
+    for (at = 0; at < rows.length; at++) {
+        if (rows[at].withIt ? clean.panel || clean.onAGame : aRowSays(rows[at], clean)) {
+            now[rows[at].name] = aRowRead(rows[at], clean);
+            took = true;
+        }
     }
 
     if (clean.panel || clean.onAGame) {
@@ -448,8 +415,6 @@ function aDesignWithAPart(design, said, folder) {
         now.heading = clean.heading;
         now.actions = clean.actions;
         now.exit = clean.exit;
-        now.exitOnMainOnly = clean.exitOnMainOnly === true;
-        now.noInstallAll = clean.noInstallAll === true;
         now.line = clean.line;
         now.lineIn = clean.lineIn;
         now.list = clean.list;
