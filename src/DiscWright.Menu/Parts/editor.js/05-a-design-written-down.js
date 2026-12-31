@@ -103,8 +103,9 @@ function theFormatADesignNeeds(says) {
         return needs;
     }
 
-    // Colours for the games' buttons alone, which 2.5.0 would leave out.
-    if (theSmallButtonsOwn(says.gamesButtons)) {
+    // Colours for the games' buttons alone, and more than twenty pictures:
+    // 2.5.0 would leave them out.
+    if (theSmallButtonsOwn(says.gamesButtons) || pictures.length > 20) {
         return THE_NEWEST_FORMAT;
     }
 
@@ -129,6 +130,11 @@ function theFormatADesignNeeds(says) {
 
         if (picture.shownOn === "list" || picture.shownOn === "games") {
             needs = Math.max(needs, 3);
+        }
+
+        // Bigger than the menu: 2.5.0 would squeeze it.
+        if (picture.width > STAGE_WIDE || picture.height > STAGE_HIGH) {
+            return THE_NEWEST_FORMAT;
         }
 
         if (picture.left < 0 || picture.top < 0

@@ -6911,7 +6911,7 @@ public sealed class ArrangingTheMenu : IDisposable
     {
         Assert.Equal(
             "[none] [] [] | [] [none] [] | list",
-            Ask("(function () { var els = [{ style: {} }, { style: {} }, { style: {} }], out = [];"
+            Ask("(function () { function anImg() { return { style: {}, worn: {}, getAttribute: function (n) { return this.worn[n] || null; }, setAttribute: function (n, v) { this.worn[n] = v; }, removeAttribute: function (n) { delete this[n]; } }; } var els = [anImg(), anImg(), anImg()], out = [];"
                 + " document = { getElementById: function (id) { return els[Number(id.replace('picture', ''))] || null; } };"
                 + " DESIGN = { pictures: [{ shownOn: 'list' }, { shownOn: 'games' }, {}] };"
                 + " function seen() { return '[' + els[0].style.display + '] [' + els[1].style.display + '] [' + els[2].style.display + ']'; }"
@@ -6930,7 +6930,7 @@ public sealed class ArrangingTheMenu : IDisposable
         Assert.Contains("    if (DESIGNED) {\n        thePicturesAreOn(\"games\", game);\n    }", page[game..page.IndexOf("if (DISC.games.length < 2)", game, StringComparison.Ordinal)], StringComparison.Ordinal);
         // Drawn for the screen showing as the design is put on, not only as
         // the screen changes: a picture changed while arranging stays kept.
-        Assert.Contains("\"visible\";\n        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? \"\" : \"none\";", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Contains("        showAPictureOrNot(picture, DESIGN.pictures[at]);\n\n        picture.style.left = ", File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -6974,14 +6974,22 @@ public sealed class ArrangingTheMenu : IDisposable
                 + " return out.join(' | ');"));
     }
 
-    [Fact]
-    public void Fill_the_menu_makes_a_picture_the_size_of_the_menu_from_its_corner()
+    // The size of the menu, twice it, a screen's shape, one standing up, a
+    // small one, and one so long that it is squeezed after all.
+    [Theory]
+    [InlineData(760, 480, "0,0,760,480")]
+    [InlineData(1520, 960, "0,0,760,480")]
+    [InlineData(1920, 1080, "-46,0,853,480")]
+    [InlineData(900, 1200, "0,-266,760,1013")]
+    [InlineData(20, 10, "-100,0,960,480")]
+    [InlineData(8000, 500, "-760,0,2280,480")]
+    public void Fill_the_menu_covers_the_menu_with_a_picture_in_its_own_shape(int wide, int high, string box)
     {
         Assert.Equal(
-            "0,0,760,480",
+            box,
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ pictures: [{ file: 'C:\\\\x.png', left: 20, top: 30, width: 60, height: 40 }] }",
-                "arranging.part = 'picture0'; edDrawTools(); pressTheButton('Fill the menu'); var p = DISC.design.pictures[0];"
+                "arranging.part = 'picture0'; Image = function () { this.width = " + wide + "; this.height = " + high + "; probe = this; }; edDrawTools(); pressTheButton('Fill the menu'); probe.onload(); var p = DISC.design.pictures[0];"
                 + " return [p.left, p.top, p.width, p.height].join(',');"));
     }
 

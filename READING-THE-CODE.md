@@ -86,7 +86,7 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 47 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 43 |
 | `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 27 |
-| `editor.js` | The arranging page. Never on a disc. | 66 |
+| `editor.js` | The arranging page. Never on a disc. | 67 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
 
@@ -151,6 +151,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Arranging: the tools in their strip and columns, and the background zoomed | | | 13 | 06c, 27b, 27c, 27d, 27e, 27f, 28, 29, 30 |
 | Arranging: which game's screen is shown, and the list to choose another | | | | 26, 27b, 27h |
 | Arranging: which screens a picture is on, one game's among them | | | 02, 11 | 27h, 27i |
+| Arranging: a background for each game, a picture that fills the menu in its own shape | | | 02, 11 | 04, 29, 34 |
 | Arranging: a part of a menu that came as a ZIP, taken out by `APartInAZip` | | | | 27, 27j |
 | Arranging: the whole menu on its other side | | | | 08d, 27c, 27k |
 | Arranging: the window with a frame or none, and Try it the same way | | | 04 | 05, 10, 22, 27c, 27l, 28, 29 |

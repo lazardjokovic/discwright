@@ -542,7 +542,7 @@ public sealed record MenuDesign(
 
     // What is more than a row: a part there or not, and a place of its own.
     private int TheFormatItsPartsNeed =>
-        GamesButtons?.Tidied() is not null || (Bar is not null && DesignRows.OfTheBar.FormatOf(Bar) > 5)
+        GamesButtons?.Tidied() is not null || PicturesOrNone.Count > MostPicturesBefore || (Bar is not null && DesignRows.OfTheBar.FormatOf(Bar) > 5)
             || (OnAGame?.Bar is DesignBar theirs && DesignRows.OfTheBar.FormatOf(theirs) > 5) ? TheNewestFormat
         : SmallButtons?.Tidied() is not null || Panel?.FadeTo is not null || OnAGame?.Panel?.FadeTo is not null ? 5
         : OnAGame is not null ? 3
@@ -551,7 +551,7 @@ public sealed record MenuDesign(
 
     private static int TheFormatAPictureNeeds(DesignPicture picture) =>
         Math.Max(
-            DesignRows.OfAPicture.FormatOf(picture),
+            picture.Width > StageWidth || picture.Height > StageHeight ? TheNewestFormat : DesignRows.OfAPicture.FormatOf(picture),
             picture.GameTidied is not null ? 4
             : picture.ShownOnTidied is not null ? 3
             : picture.Left < 0 || picture.Top < 0
@@ -568,7 +568,13 @@ public sealed record MenuDesign(
     public const int BesideAList = 22;
 
     /// <summary>The most pictures a design keeps, as the page keeps.</summary>
-    public const int MostPictures = 20;
+    public const int MostPictures = 60;
+
+    /// <summary>The most a design kept before 2.6.0, which leaves the rest off without a word.</summary>
+    private const int MostPicturesBefore = 20;
+
+    /// <summary>How many times the menu's size a picture may be, which only what hangs off shows. The page's A_PICTURE_AT_MOST.</summary>
+    public const int MostOfTheMenu = 3;
 
     /// <summary>What the file a preview saves its design in is called, beside the page.</summary>
     public const string FileName = "design.json";
@@ -831,7 +837,8 @@ public sealed record MenuDesign(
                 // A picture may hang off an edge so long as its middle stays
                 // on the menu: see aPicturesBox in design.js, which this
                 // must agree with to the pixel.
-                (_, _, int width, int height) = OnTheStage(picture.Left, picture.Top, picture.Width, picture.Height, 8, 8);
+                int width = Math.Clamp(picture.Width, 8, MostOfTheMenu * StageWidth);
+                int height = Math.Clamp(picture.Height, 8, MostOfTheMenu * StageHeight);
                 int left = Math.Clamp(picture.Left, -(width / 2), StageWidth - ((width + 1) / 2));
                 int top = Math.Clamp(picture.Top, -(height / 2), StageHeight - ((height + 1) / 2));
 

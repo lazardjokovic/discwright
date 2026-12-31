@@ -102,7 +102,7 @@ public static class ALookFile
                 : kept.Design?.TheFormatItNeeds ?? 1;
 
     /// <summary>The most files a look holds: a template's pictures, a background and a font, with room to spare.</summary>
-    public const int MostFiles = 64;
+    public const int MostFiles = 128;
 
     /// <summary>The most a background may weigh inside a look, the same as anywhere else a menu takes one.</summary>
     public const long MostABackgroundWeighs = 200L * 1024 * 1024;

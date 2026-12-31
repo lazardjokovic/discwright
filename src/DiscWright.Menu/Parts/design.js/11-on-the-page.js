@@ -187,15 +187,7 @@ function wearTheDesign() {
             (DESIGN.pictures[at].onTop === true ? heldOnTop : held).appendChild(picture);
         }
 
-        shown = whatAPictureWears(DESIGN.pictures[at], asThePageAsksForAFile(DESIGN.pictures[at].file), picture.getAttribute("data-wears"));
-
-        if (shown !== "" && picture.getAttribute("data-wears") !== shown) {
-            picture.src = shown;
-            picture.setAttribute("data-wears", shown);
-        }
-
-        picture.style.visibility = shown === "" ? "hidden" : "visible";
-        picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? "" : "none";
+        showAPictureOrNot(picture, DESIGN.pictures[at]);
 
         picture.style.left = DESIGN.pictures[at].left + "px";
         picture.style.top = DESIGN.pictures[at].top + "px";
@@ -467,6 +459,37 @@ function aPictureIsOnTheScreen(picture, on, game) {
     return !picture || picture.shownOn !== "list" && picture.shownOn !== "games" || picture.shownOn === on;
 }
 
+// A picture's element shown on its screens, and wearing its file.
+//
+// One game's picture is fetched when that game's screen is shown and let go
+// of when it is left. Measured under mshta on 31 December 2026: sixty of
+// 3840 by 2160 cost nothing while they are not shown, 33 MB each from the
+// moment they are, and that is kept when they are hidden again. Going
+// through the games of a full disc came to two gigabytes.
+function showAPictureOrNot(element, picture) {
+    var on = aPictureIsOnTheScreen(picture, picturesAreOn, picturesAreOnGame), shown;
+
+    element.style.display = on ? "" : "none";
+
+    if (!on && theGameAPictureIsFor(picture) !== "") {
+        if (element.getAttribute("data-wears")) {
+            element.removeAttribute("src");
+            element.setAttribute("data-wears", "");
+        }
+
+        return;
+    }
+
+    shown = whatAPictureWears(picture, asThePageAsksForAFile(picture.file), element.getAttribute("data-wears"));
+
+    if (shown !== "" && element.getAttribute("data-wears") !== shown) {
+        element.src = shown;
+        element.setAttribute("data-wears", shown);
+    }
+
+    element.style.visibility = shown === "" ? "hidden" : "visible";
+}
+
 // What a game is known by whatever it is called on the menu.
 function theNameAGameIsKnownBy(game) {
     return String(game.match || game.name || "");
@@ -484,7 +507,7 @@ function thePicturesAreOn(on, game) {
         picture = document.getElementById("picture" + at);
 
         if (picture) {
-            picture.style.display = aPictureIsOnTheScreen(DESIGN.pictures[at], picturesAreOn, picturesAreOnGame) ? "" : "none";
+            showAPictureOrNot(picture, DESIGN.pictures[at]);
         }
     }
 

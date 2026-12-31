@@ -100,17 +100,21 @@ function edPutPictureOnTop(at, onTop) {
     });
 }
 
-// A picture made the size of the whole menu, from its top left corner: a
-// background of its own, on the screens it is kept to.
+// A picture made to fill the whole menu, in its own shape and from its
+// middle: a background of its own, on the screens it is kept to.
 function edFillTheMenuWithPicture(at) {
-    edDo(function (design) {
-        if (design.pictures[at]) {
-            design.pictures[at].left = 0;
-            design.pictures[at].top = 0;
-            design.pictures[at].width = STAGE_WIDE;
-            design.pictures[at].height = STAGE_HIGH;
-        }
+    edWithItsOwnSize(theDesign().pictures[at].file, function (wide, high) {
+        edDo(function (design) { edPutABox(design.pictures[at], aPictureCovering(wide, high)); });
     });
+}
+
+function edPutABox(picture, box) {
+    if (picture) {
+        picture.left = box.left;
+        picture.top = box.top;
+        picture.width = box.width;
+        picture.height = box.height;
+    }
 }
 
 function edFlipPicture(at, which) {

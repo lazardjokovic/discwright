@@ -6,6 +6,12 @@
 // xniwo, 12 December 2026: a picture could not be put slightly off the
 // menu, for a corner piece or something coming in from an edge. The owner
 // agreed, for pictures only: a button half off the menu cannot be pressed.
+//
+// And it may be bigger than the menu, up to so many times: a wide picture
+// that fills the menu keeps its shape and hangs off both sides, where one no
+// wider than the menu was squeezed. MenuDesign.MostOfTheMenu.
+var A_PICTURE_AT_MOST = 3;
+
 function aPicturesBox(given) {
     var box = aBoxOnTheStage(given, 8, 8, null);
 
@@ -13,6 +19,8 @@ function aPicturesBox(given) {
         return null;
     }
 
+    box.width = aNumberWithin(given.width, 8, A_PICTURE_AT_MOST * STAGE_WIDE, 8);
+    box.height = aNumberWithin(given.height, 8, A_PICTURE_AT_MOST * STAGE_HIGH, 8);
     box.left = aNumberWithin(given.left, -Math.floor(box.width / 2), STAGE_WIDE - Math.ceil(box.width / 2), 0);
     box.top = aNumberWithin(given.top, -Math.floor(box.height / 2), STAGE_HIGH - Math.ceil(box.height / 2), 0);
     return wearingWhatAPictureWore(box, given);

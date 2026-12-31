@@ -223,3 +223,6 @@
 # The rest of the look under the part each setting belongs to, and how a
 # background fits asked for.
 33-the-look-chosen-on-the-page.js
+
+# A background for one game, over the menu's own.
+34-a-background-for-each-game.js

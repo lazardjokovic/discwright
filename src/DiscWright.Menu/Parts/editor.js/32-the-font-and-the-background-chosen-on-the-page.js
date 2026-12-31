@@ -193,7 +193,7 @@ function edTheBackgroundsRow() {
     var has = edHasABackground();
 
     return "<div class=\"edRow edSizes edBehindIt\"><label>Background</label>" + edB(has ? "Another..." : "Choose a picture...", "edChooseTheBackground()")
-        + (has ? edB("Take it off", "edHandOverTheBackground('')") : "") + "</div>";
+        + (has ? edB("Take it off", "edHandOverTheBackground('')") : "") + "</div>" + edThisGamesBackgroundsRow();
 }
 
 function edChooseTheBackground() {

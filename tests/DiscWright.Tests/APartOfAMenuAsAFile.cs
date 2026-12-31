@@ -273,12 +273,12 @@ public sealed class APartOfAMenuAsAFile : IDisposable
     }
 
     [Fact]
-    public void A_twenty_first_picture_is_refused_and_said()
+    public void A_sixty_first_picture_is_refused_and_said()
     {
         Assert.Equal(
-            "This menu has twenty pictures already, which is as many as one holds.",
+            "This menu has sixty pictures already, which is as many as one holds.",
             Ask(
-                "var M = { pictures: [] }; while (M.pictures.length < 20) { M.pictures.push({ file: 'C:\\\\m\\\\p.png', left: 0, top: 0, width: 9, height: 9 }); }\n"
+                "var M = { pictures: [] }; while (M.pictures.length < 60) { M.pictures.push({ file: 'C:\\\\m\\\\p.png', left: 0, top: 0, width: 9, height: 9 }); }\n"
                     + "var G = aDesignWithAPart(M, whatAFileSays('{\"kind\": \"picture\", \"pictures\": [{\"file\": \"leaf.png\", \"left\": 3, \"top\": 4, \"width\": 50, \"height\": 60}]}'), 'E:\\\\p');\n",
                 "G.refused"));
     }

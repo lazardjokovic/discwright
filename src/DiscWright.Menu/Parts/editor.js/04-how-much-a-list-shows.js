@@ -67,6 +67,16 @@ function aListsBoxClearOfItsBar(box, handle) {
     return { left: left, top: box.top, width: wide, height: box.height };
 }
 
+// Where a picture fills the whole stage in its own shape, from its middle.
+// What is over hangs off two sides.
+function aPictureCovering(wide, high) {
+    var by = Math.max(STAGE_WIDE / wide, STAGE_HIGH / high);
+    var width = Math.min(A_PICTURE_AT_MOST * STAGE_WIDE, Math.max(STAGE_WIDE, Math.round(wide * by)));
+    var height = Math.min(A_PICTURE_AT_MOST * STAGE_HIGH, Math.max(STAGE_HIGH, Math.round(high * by)));
+
+    return { left: Math.round((STAGE_WIDE - width) / 2), top: Math.round((STAGE_HIGH - height) / 2), width: width, height: height };
+}
+
 // A picture's own size brought down to fit the stage with room about it,
 // keeping its shape, and never brought up.
 function aPictureBroughtToFit(wide, high) {
