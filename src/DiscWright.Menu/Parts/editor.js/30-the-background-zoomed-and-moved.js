@@ -157,7 +157,7 @@ function edBackgroundTools() {
     var whole = DISC.backgroundWhole, kept, soft, html = "";
 
     if (!whole) {
-        return edTheBackgroundsRow() + edTheFitsRow() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu.</div>";
+        return edTheBackgroundsRow() + edTheFitsRow() + edTheBackgroundsChange() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu.</div>";
     }
 
     kept = edBackgroundKept();
@@ -181,7 +181,7 @@ function edBackgroundTools() {
         ? "Past " + inHundreds(soft) + "% the menu is bigger than the picture has pixels for, so it softens."
         : "Sharp up to " + inHundreds(Math.min(soft, THE_MOST_ZOOM)) + "%: past that the picture has no more pixels to give.") + "</div>";
 
-    html += edTheLinesTools();
+    html += edTheBackgroundsChange() + edTheLinesTools();
 
     if (DISC.backgroundWhole.moves) {
         html += "<div class=\"edNote\">It moves, so while arranging it is drawn from smaller pictures, and may look softer here than it will on the disc.</div>";

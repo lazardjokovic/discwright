@@ -17,9 +17,9 @@ function edResetB(does, already, to) {
 function edAsItComes(id) {
     var key = edKeyOf(id);
 
-    // A picture is all there until it is made see-through, and has no other
-    // number that is stepped.
-    return key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
+    // A picture is all there until it is made see-through.
+    return edIsOfAChange(key) ? edIsOfAChange(key).comes
+        : key === "size" ? howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true)
         : id.indexOf("picture") === 0 || id === "smallButtons.opacity" || id === "gamesButtons.opacity" ? edHowSolidItComes(id)
         : key === "fadeOver" ? A_PANEL_FADES_OVER
         : key === "scanlines" || key === "wordShadow" || key === "shadow" ? 0
@@ -56,7 +56,8 @@ function edResetEach(ids) {
 
     for (at = 0; at < each.length; at++) {
         // A small button nobody sized says 0 of itself.
-        now = edValueOfEach(each[at]) || (edKeyOf(each[at]) === "size" ? edAsItComes(each[at]) : 0);
+        now = edValueOfEach(each[at]);
+        now = now === "" && edIsOfAChange(edKeyOf(each[at])) ? edAsItComes(each[at]) : now || (edKeyOf(each[at]) === "size" ? edAsItComes(each[at]) : 0);
         already = already && now === edAsItComes(each[at]);
         as.push(edAsItComes(each[at]));
     }

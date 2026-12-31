@@ -41,7 +41,9 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
 
     public Task Run(BuildContext context, CancellationToken ct)
     {
-        IReadOnlyList<string> files = context.Project.DesignOnTheDisc!.Files;
+        MenuDesign design = context.Project.DesignOnTheDisc!;
+        IReadOnlyList<string> files = design.Files;
+        IReadOnlyList<string> asTheyAre = design.FilesAsTheyAre;
 
         context.Writer.MakeFolder(context.On(MenuFolder + @"\" + MenuDesign.FolderOnTheDisc));
 
@@ -49,7 +51,7 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
         {
             ct.ThrowIfCancellationRequested();
 
-            if (isThere is not null && !isThere(file))
+            if ((isThere is not null && !isThere(file)) || !asTheyAre.Contains(file, StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }
@@ -64,6 +66,29 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
             {
                 // False is a file that was no picture: left out, like one that has gone.
                 pictures.WriteAgain(file, onTheDisc);
+            }
+        }
+
+        // And the pictures somebody made brighter, paler or softer, each as it
+        // is seen.
+        foreach ((_, DesignPicture picture, string name) in design.NamesOfTheChanged(Moves))
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if (isThere is not null && !isThere(picture.File))
+            {
+                continue;
+            }
+
+            string onTheDisc = context.On(MenuFolder + @"\" + name.Replace('/', (char)92));
+
+            if (pictures is null)
+            {
+                context.Writer.Copy(picture.File, onTheDisc);
+            }
+            else
+            {
+                pictures.WriteAgain(picture.File, onTheDisc, picture.Change!, picture.Width, picture.Height);
             }
         }
 

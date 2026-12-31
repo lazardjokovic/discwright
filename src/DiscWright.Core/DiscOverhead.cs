@@ -57,6 +57,13 @@ public static class DiscOverhead
             bytes += sizeOf(file);
         }
 
+        // And those changed are written again, each beside the rest: twice
+        // the source, for a picture that packs worse than it did.
+        foreach ((_, DesignPicture picture, _) in project.DesignOnTheDisc?.NamesOfTheChanged() ?? [])
+        {
+            bytes += 2 * sizeOf(picture.File);
+        }
+
         DiscArtwork? artwork = project.Artwork;
 
         if (artwork is null)

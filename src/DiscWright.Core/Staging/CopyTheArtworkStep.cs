@@ -71,6 +71,10 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
         {
             context.Writer.MakeFolder(context.On(MenuFolder));
 
+            // Brighter, paler or softer, as the design says. Not for the page
+            // that arranges, which changes it itself while it is chosen.
+            PictureChange? change = whole ? null : context.Project.BackgroundChange;
+
             // Being arranged, and filled: the whole picture at the size that
             // covers the menu, framed by the page. Otherwise cropped as the
             // disc will have it.
@@ -85,7 +89,8 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                 stillHigh,
                 artwork.HowItFits,
                 asAWhole is null ? artwork.Kept : null,
-                artwork.Flipped);
+                artwork.Flipped,
+                change);
 
             // And a sharper one beside it, for a menu drawn bigger, when the
             // picture has that much in it: see TheBackgroundSharp.
@@ -100,7 +105,8 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                     high,
                     artwork.HowItFits,
                     artwork.Kept,
-                    artwork.Flipped);
+                    artwork.Flipped,
+                    change);
             }
 
             // And when it moves, each of its kept pictures beside it, fitted
@@ -121,7 +127,8 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
                     asAWhole?.Height ?? MenuHeight,
                     artwork.HowItFits,
                     asAWhole is null ? artwork.Kept : null,
-                    artwork.Flipped);
+                    artwork.Flipped,
+                    change);
             }
         }
 

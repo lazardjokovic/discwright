@@ -265,6 +265,9 @@ public sealed record DesignProgress(
 /// December 2026: "I figured that's how you'd add banners/other pictures to
 /// each game separately". The page's theGameAPictureIsFor is the same rule.
 /// </param>
+/// <param name="Light">How much brighter or darker it is, -100 to 100: see <see cref="PictureChange"/>.</param>
+/// <param name="Vivid">How strong its colours are, 0 to 200, 100 as they are.</param>
+/// <param name="Blur">How soft it is, in the menu's pixels.</param>
 /// <remarks>
 /// The last four since xniwo asked, 12 December 2026, for a picture to be
 /// turned, flipped and made see-through. Each is written only when it is
@@ -273,8 +276,11 @@ public sealed record DesignProgress(
 public sealed record DesignPicture(
     string File, int Left, int Top, int Width, int Height,
     int Opacity = 100, int Turned = 0, bool FlipAcross = false, bool FlipDown = false, bool OnTop = false,
-    string? ShownOn = null, string? Game = null)
+    string? ShownOn = null, string? Game = null, int Light = 0, int Vivid = 100, int Blur = 0)
 {
+    /// <summary>What is asked of its pixels, or nothing for a picture that is worn as it is.</summary>
+    public PictureChange? Change => PictureChange.Of(Light, Vivid, Blur);
+
     /// <summary>The screens a picture may be kept to, as the page reads them.</summary>
     public static readonly IReadOnlyList<string> TheScreens = ["list", "games"];
 
@@ -405,6 +411,9 @@ public sealed record DesignPicture(
 /// How far the heading is turned about its middle, in degrees clockwise. One
 /// of the places a screen has of its own. The page's headingTurned.
 /// </param>
+/// <param name="BackgroundLight">How much brighter or darker the background is, -100 to 100: see <see cref="PictureChange"/>.</param>
+/// <param name="BackgroundVivid">How strong its colours are, 0 to 200, 100 as they are.</param>
+/// <param name="BackgroundBlur">How soft it is, in the menu's pixels.</param>
 /// <param name="GamesButtons">
 /// Colours for the games' buttons alone, over those of every button, or
 /// nothing. The same four the small buttons may have. The page's gamesButtons.
@@ -441,7 +450,10 @@ public sealed record MenuDesign(
     bool NoInstallAll = false,
     int WordShadow = 0,
     DesignSmallButtons? GamesButtons = null,
-    int HeadingTurned = 0)
+    int HeadingTurned = 0,
+    int BackgroundLight = 0,
+    int BackgroundVivid = 100,
+    int BackgroundBlur = 0)
 {
     /// <summary>The sizes a menu can be told to open at, in hundreds. The page's SIZES_A_MENU_IS_GIVEN.</summary>
     public static IReadOnlyList<int> SizesItOpensAt { get; } = [100, 125, 150, 200, 250, 300, 400];
@@ -687,8 +699,46 @@ public sealed record MenuDesign(
     {
         IReadOnlyList<string> files = Files;
 
-        return Naming(file => NameOnTheDisc(files, file, moves)) with { Groups = null };
+        // What is changed is changed in the copy a disc carries, so its menu
+        // is told nothing of it: each such picture is a file of its own.
+        Dictionary<int, string> changed = NamesOfTheChanged(moves).ToDictionary(each => each.At, each => each.Name);
+        MenuDesign named = Naming(file => NameOnTheDisc(files, file, moves));
+
+        return named with
+        {
+            Groups = null,
+            BackgroundLight = 0,
+            BackgroundVivid = 100,
+            BackgroundBlur = 0,
+            Pictures = changed.Count == 0
+                ? named.Pictures
+                : [.. named.PicturesOrNone.Select((picture, at) => changed.TryGetValue(at, out string? name)
+                    ? picture with { File = name, Light = 0, Vivid = 100, Blur = 0 }
+                    : picture)],
+        };
     }
+
+    /// <summary>What is asked of the background's pixels, or nothing when it is worn as it is.</summary>
+    public PictureChange? BackgroundChange => PictureChange.Of(BackgroundLight, BackgroundVivid, BackgroundBlur);
+
+    /// <summary>
+    /// The placed pictures a disc carries brighter, paler or softer than
+    /// their files, by their place in the design, and what each is called
+    /// there. One picture placed twice may be changed two ways, so each has a
+    /// file of its own.
+    /// </summary>
+    public IReadOnlyList<(int At, DesignPicture Picture, string Name)> NamesOfTheChanged(Func<string, bool>? moves = null) =>
+    [
+        .. PicturesOrNone
+            .Select((picture, at) => (at, picture, FolderOnTheDisc + "/changed" + (at + 1).ToString(CultureInfo.InvariantCulture) + KindOf(picture.File, moves)))
+            .Where(each => each.picture.Change is not null)
+    ];
+
+    /// <summary>The files a disc carries as they are, which a picture shown only changed is not one of.</summary>
+    public IReadOnlyList<string> FilesAsTheyAre =>
+        PicturesOrNone.All(picture => picture.Change is null)
+            ? Files
+            : (this with { Pictures = [.. PicturesOrNone.Where(picture => picture.Change is null)] }).Files;
 
     /// <summary>What one of the design's files is called on a disc, from beside the page.</summary>
     public static string NameOnTheDisc(IReadOnlyList<string> files, string file, Func<string, bool>? moves = null)
@@ -842,7 +892,10 @@ public sealed record MenuDesign(
             NoInstallAll,
             WordShadow,
             GamesButtons?.Tidied(),
-            HeadingTurned));
+            HeadingTurned,
+            BackgroundLight,
+            BackgroundVivid,
+            BackgroundBlur));
     }
 
     // The names of the parts that may be grouped, the pictures aside: the
