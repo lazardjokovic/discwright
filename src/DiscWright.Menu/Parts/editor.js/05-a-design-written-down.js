@@ -103,6 +103,11 @@ function theFormatADesignNeeds(says) {
         return needs;
     }
 
+    // Colours for the games' buttons alone, which 2.5.0 would leave out.
+    if (theSmallButtonsOwn(says.gamesButtons)) {
+        return THE_NEWEST_FORMAT;
+    }
+
     // Colours for the small buttons, and a panel that fades to one side.
     if (theSmallButtonsOwn(says.smallButtons) || thePanelFades(says) || thePanelFades(says.onAGame)) {
         needs = 5;
@@ -114,7 +119,8 @@ function theFormatADesignNeeds(says) {
         needs = 2;
     }
 
-    needs = Math.max(needs, theFormatTheRowsNeed(theRowsOfADesign(), says), theFormatTheRowsNeed(theRowsOfTheButtons(), says.buttons));
+    needs = Math.max(needs, theFormatTheRowsNeed(theRowsOfADesign(), says), theFormatTheRowsNeed(theRowsOfTheButtons(), says.buttons),
+        theFormatTheRowsNeed(theRowsOfTheBar(), says.bar), says.onAGame ? theFormatTheRowsNeed(theRowsOfTheBar(), says.onAGame.bar) : 1);
 
     for (at = 0; at < pictures.length; at++) {
         picture = pictures[at] || {};
@@ -152,6 +158,7 @@ function theDesignWritten(design) {
     if (tidy.menuFont) { kept.menuFont = tidy.menuFont; }
     if (tidy.menuFrame) { kept.menuFrame = tidy.menuFrame; }
     if (theSmallButtonsOwn(tidy.smallButtons)) { kept.smallButtons = theSmallButtonsOwn(tidy.smallButtons); }
+    if (theSmallButtonsOwn(tidy.gamesButtons)) { kept.gamesButtons = theSmallButtonsOwn(tidy.gamesButtons); }
     if (tidy.corner) { kept.corner = tidy.corner; }
     if (tidy.windowButtons) { kept.windowButtons = tidy.windowButtons; }
     if (tidy.pictures && tidy.pictures.length > 0) { kept.pictures = tidy.pictures; }

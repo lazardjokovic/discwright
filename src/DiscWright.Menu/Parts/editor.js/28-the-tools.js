@@ -20,6 +20,20 @@ function edStepRow(label, id, value, by, unit) {
         + edResetEach(id) + "</div>";
 }
 
+// A shadow's strength, from none to all there is.
+function edShadowRow(label, id, strong) {
+    // A label longer than the column of them has the room it needs.
+    return "<div class=\"edRow\"><label" + (label.length > 8 ? " class=\"edLong\"" : "") + ">" + label + "</label>" + edB("&#8211;", "edStep('" + id + "', -10)", false, !(strong > 0))
+        + "<b>" + edHowStrongInWords(strong) + "</b> &nbsp;" + edB("+", "edStep('" + id + "', 10)", false, strong >= 100) + edResetEach(id) + "</div>";
+}
+
+// The one under the words is the whole menu's, and offered with each part
+// that has words of its own to read.
+function edTheWordsShadowRow(design) {
+    return edShadowRow("Words' shadow", "menu.wordShadow", design.wordShadow || 0)
+        + "<div class=\"edNote\">Under the heading and what every button says, so they can be read on any picture.</div>";
+}
+
 // The tools drawn: the strip along the top, the menu's parts, and what is
 // chosen. In a column each where the desk has two, and by turns in the one
 // where it has not: see theDeskAt.
@@ -128,7 +142,9 @@ function edTheBordersOwn(design) {
 
 function edTheBarsOwn(design) {
     if (design.bar) {
-        return "<div class=\"edRow\">" + edB("Back beside the list", "edDo(function (d) { d.bar = null; })") + "</div>"
+        return "<div class=\"edRow\"><label>Drawn</label>" + edB("Filled", "edDo(function (d) { edBarOf(d).hollow = false; })", design.bar.hollow !== true)
+            + edB("Only its border", "edDo(function (d) { edBarOf(d).hollow = true; })", design.bar.hollow === true) + "</div>"
+            + "<div class=\"edRow\">" + edB("Back beside the list", "edDo(function (d) { d.bar = null; })") + "</div>"
             + "<div class=\"edNote\">The menu's own bar. It moves whichever list is showing, and is only there when a list holds more than it shows."
             + (theListTheBarMoves() ? "" : " This disc's list shows everything, so it is drawn here only for you to place.")
             + " Drag it back beside the list and it is the list's own again.</div>";
@@ -175,10 +191,11 @@ function edTheButtonsOwn(design) {
         html += "<div class=\"edRow\"><label>Ring</label>" + edB("&#8211;", "edStep('buttons.litWidth', -1)", false, (buttons.litWidth || 1) <= 1)
             + "<b>" + (buttons.litWidth || 1) + " px</b> &nbsp;" + edB("+", "edStep('buttons.litWidth', 1)", false, (buttons.litWidth || 1) >= LIT_WIDEST)
             + edResetEach("buttons.litWidth") + "</div>";
+        html += edShadowRow("Shadow", "buttons.shadow", buttons.shadow || 0);
         html += "<div class=\"edNote\">The ring is what a button wears under the pointer and the arrow keys. Letters with no colour of their own are as the look has them.</div>";
     }
 
-    return html + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>"
+    return html + edTheWordsShadowRow(design) + "<div class=\"edRow\">" + edB("As shown", "edDo(function (d) { d.buttons = null; })", false, !design.buttons) + "</div>"
         + edKeepRow("buttons", !design.buttons);
 }
 
@@ -197,7 +214,7 @@ function edTheHeadingsOwn(design) {
         ? "The heading is on its own: it stays where it is put when the panel moves."
         : "The heading sits in the panel, above the buttons. Drag it out of the panel to give it a place of its own.") + "</div>";
 
-    return html + "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
+    return html + edTheWordsShadowRow(design) + "<div class=\"edNote\">What it says and its colour are chosen where the menu's other choices are.</div>";
 }
 
 function edTheMessagesOwn(design) {
@@ -286,7 +303,7 @@ function edTheListsOwn(design) {
     }
 
     return html + edInstallAllsRow(design) + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
-        + " How its buttons look is chosen under The buttons.</div>";
+        + " The colours here are for the games' buttons alone. Everything else about them is chosen under The buttons.</div>";
 }
 
 // Install all at the end of the list of games, or not. Not offered on a disc

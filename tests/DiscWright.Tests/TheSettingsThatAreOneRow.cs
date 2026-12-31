@@ -50,6 +50,7 @@ public sealed class TheSettingsThatAreOneRow : IDisposable
         Add(every, "menu", DesignRows.OfTheMenu);
         Add(every, "buttons", DesignRows.OfTheButtons);
         Add(every, "picture", DesignRows.OfAPicture);
+        Add(every, "bar", DesignRows.OfTheBar);
         return every;
     }
 
@@ -74,6 +75,7 @@ public sealed class TheSettingsThatAreOneRow : IDisposable
         Assert.Equal(InWords(DesignRows.OfTheMenu), Ask(InThePagesWords("theRowsOfADesign()")));
         Assert.Equal(InWords(DesignRows.OfTheButtons), Ask(InThePagesWords("theRowsOfTheButtons()")));
         Assert.Equal(InWords(DesignRows.OfAPicture), Ask(InThePagesWords("theRowsOfAPicture()")));
+        Assert.Equal(InWords(DesignRows.OfTheBar), Ask(InThePagesWords("theRowsOfTheBar()")));
     }
 
     private static string InWords<T>(IReadOnlyList<DesignRow<T>> rows) =>
@@ -135,6 +137,7 @@ public sealed class TheSettingsThatAreOneRow : IDisposable
     {
         Assert.All(DesignRows.OfTheMenu, row => Assert.InRange(row.Since, 1, MenuDesign.TheNewestFormat));
         Assert.All(DesignRows.OfTheButtons, row => Assert.InRange(row.Since, 1, MenuDesign.TheNewestFormat));
+        Assert.All(DesignRows.OfTheBar, row => Assert.InRange(row.Since, 1, MenuDesign.TheNewestFormat));
         Assert.All(DesignRows.OfAPicture, row => Assert.InRange(row.Since, 1, MenuDesign.TheNewestFormat));
         Assert.Equal("6", Ask("THE_NEWEST_FORMAT"));
     }
@@ -146,7 +149,8 @@ public sealed class TheSettingsThatAreOneRow : IDisposable
         return "{\"lineIn\": \"corner\""
             + (of == "menu" ? more : string.Empty)
             + ", \"buttons\": {\"height\": 40, \"gap\": 9, \"align\": \"left\", \"colour\": \"#102030\", \"opacity\": 20, \"edge\": \"none\"" + (of == "buttons" ? more : string.Empty) + "}"
-            + ", \"pictures\": [{\"file\": \"C:/art/a.png\", \"left\": 10, \"top\": 10, \"width\": 100, \"height\": 80" + (of == "picture" ? more : string.Empty) + "}]}";
+            + ", \"pictures\": [{\"file\": \"C:/art/a.png\", \"left\": 10, \"top\": 10, \"width\": 100, \"height\": 80" + (of == "picture" ? more : string.Empty) + "}]"
+            + (of == "bar" ? ", \"bar\": {\"left\": 10, \"top\": 10, \"height\": 100, \"width\": 12, \"track\": \"#102030\", \"face\": \"#405060\"" + more + "}" : string.Empty) + "}";
     }
 
     private static string OnTheDisc(MenuDesign design) =>

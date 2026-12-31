@@ -176,6 +176,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "buttons") && tidy.gamesButtons) {
+        says.gamesButtons = tidy.gamesButtons;
+        some = true;
+    }
+
     // What the buttons say goes with how they look.
     if ((whole || says.kind === "buttons") && tidy.words) {
         says.words = tidy.words;
@@ -334,6 +339,7 @@ function aDesignWithAPart(design, said, folder) {
 
     if (whole || kind === "buttons") {
         given.words = said.words;
+        given.gamesButtons = said.gamesButtons;
     }
 
     if (whole || kind === "small-buttons") {
@@ -391,7 +397,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.smallButtons || theRowsSay(rows, clean));
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.bar || clean.onAGame || clean.smallButtons || clean.gamesButtons || theRowsSay(rows, clean));
         now = clean;
     }
 
@@ -435,6 +441,14 @@ function aDesignWithAPart(design, said, folder) {
 
     if (clean.buttons) {
         now.buttons = clean.buttons;
+        took = true;
+    }
+
+    // A buttons' file says how the games' are as well, or that they are as
+    // the others: left as they were, they would be the old buttons' colours
+    // among the new.
+    if (clean.gamesButtons || clean.buttons) {
+        now.gamesButtons = clean.gamesButtons;
         took = true;
     }
 

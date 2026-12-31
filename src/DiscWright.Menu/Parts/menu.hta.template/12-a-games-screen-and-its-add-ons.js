@@ -177,7 +177,7 @@ function onMoreLinesIfItFits(box, words) {
             box.style.lineHeight = how.line + "px";
             box.style.paddingTop = how.above + "px";
 
-            if (!(box.scrollWidth > box.clientWidth) && words.offsetHeight < (lines + 0.5) * how.line) {
+            if (!(howWideThePageSays(box) > box.clientWidth) && words.offsetHeight < (lines + 0.5) * how.line) {
                 return true;
             }
         }
@@ -219,8 +219,21 @@ function howWideItsWordsWantToBe(box) {
     return wide;
 }
 
+//
+// Without the shadow under its words, which is two pixels past them: counted
+// in, every name that just fitted was squeezed. See theRulesOfTheWordsShadow.
 function howWideThePageSays(box) {
-    return box.scrollWidth;
+    var shade = box.getAttribute ? box.getAttribute("data-shade") : null, wide;
+
+    if (typeof shade !== "string") {
+        return box.scrollWidth;
+    }
+
+    box.removeAttribute("data-shade");
+    wide = box.scrollWidth;
+    box.setAttribute("data-shade", shade);
+
+    return wide;
 }
 
 // The add-ons of one game, under it, and DEAD until the game is installed.

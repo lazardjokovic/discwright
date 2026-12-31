@@ -569,7 +569,7 @@ public sealed class ANameTooLongForItsButton : IDisposable
             + "    function (does, ms) { return window.setInterval(does, ms); },\n"
             + "    function (timer) { window.clearInterval(timer); },\n"
             + "    function () { return new Date().getTime(); },\n"
-            + "    function (words) { return { wide: words.scrollWidth, room: words.clientWidth }; });",
+            + "    function (words) { return { wide: howWideThePageSays(words), room: words.clientWidth }; });",
             Page,
             StringComparison.Ordinal);
     }

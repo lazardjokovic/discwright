@@ -127,12 +127,14 @@ public sealed class ANameOnMoreLines : IDisposable
     {
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template")).Replace("\r\n", "\n", StringComparison.Ordinal);
         string ours = page[page.IndexOf("function fitTheWordsOf(", StringComparison.Ordinal)..page.IndexOf("// How wide a button would have to be for its words.", StringComparison.Ordinal)];
+        int measures = page.IndexOf("function howWideThePageSays(", StringComparison.Ordinal);
 
         // cscript's engine has no page that measures itself, so the button is
         // measured wherever the page is about to ask how wide or high it is.
         ours = ours.Replace("return !(wants(box) > box.clientWidth);", "measure(box, box.words); return !(wants(box) > box.clientWidth);", StringComparison.Ordinal)
-            .Replace("if (!(box.scrollWidth > box.clientWidth) &&", "measure(box, words); if (!(box.scrollWidth > box.clientWidth) &&", StringComparison.Ordinal)
-            .Replace("how = theLinesOfAName(", "box.currentStyle.fontSize = box.style.fontSize || '11px'; how = theLinesOfAName(", StringComparison.Ordinal);
+            .Replace("if (!(howWideThePageSays(box) > box.clientWidth) &&", "measure(box, words); if (!(howWideThePageSays(box) > box.clientWidth) &&", StringComparison.Ordinal)
+            .Replace("how = theLinesOfAName(", "box.currentStyle.fontSize = box.style.fontSize || '11px'; how = theLinesOfAName(", StringComparison.Ordinal)
+            + page[measures..(page.IndexOf("\n}\n", measures, StringComparison.Ordinal) + 3)];
 
         string job = Path.Combine(_folder, "ask.wsf");
 

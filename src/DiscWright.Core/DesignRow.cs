@@ -118,6 +118,7 @@ public static class DesignRows
         new("scanlines", 4, DesignRowKind.Number, of => of.Scanlines, (of, said) => of with { Scanlines = (int)said! }, 0, 100),
         new("exitOnMainOnly", 6, DesignRowKind.Yes, of => of.ExitOnMainOnly, (of, said) => of with { ExitOnMainOnly = (bool)said! }),
         new("noInstallAll", 6, DesignRowKind.Yes, of => of.NoInstallAll, (of, said) => of with { NoInstallAll = (bool)said! }),
+        new("wordShadow", 6, DesignRowKind.Number, of => of.WordShadow, (of, said) => of with { WordShadow = (int)said! }, 0, 100),
     ];
 
     /// <summary>The buttons'.</summary>
@@ -127,6 +128,13 @@ public static class DesignRows
         new("lit", 3, DesignRowKind.Colour, of => of.Lit, (of, said) => of with { Lit = (string?)said }),
         new("litWidth", 3, DesignRowKind.Number, of => of.LitWidth, (of, said) => of with { LitWidth = (int)said! }, 1, DesignButtons.LitWidest, 1),
         new("pushed", 3, DesignRowKind.Yes, of => of.Pushed, (of, said) => of with { Pushed = (bool)said! }),
+        new("shadow", 6, DesignRowKind.Number, of => of.Shadow, (of, said) => of with { Shadow = (int)said! }, 0, 100),
+    ];
+
+    /// <summary>The list's bar's, besides its place, its two colours and its ends.</summary>
+    public static IReadOnlyList<DesignRow<DesignBar>> OfTheBar { get; } =
+    [
+        new("hollow", 6, DesignRowKind.Yes, of => of.Hollow, (of, said) => of with { Hollow = (bool)said! }),
     ];
 
     /// <summary>A picture's, besides its place and which screens it is on.</summary>

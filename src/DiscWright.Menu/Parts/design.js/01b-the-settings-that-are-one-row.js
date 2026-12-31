@@ -25,7 +25,8 @@ function theRowsOfADesign() {
         { name: "opensAt", since: 1, onlyOf: SIZES_A_MENU_IS_GIVEN, usual: 0, part: "" },
         { name: "scanlines", since: 4, least: 0, most: 100, usual: 0, part: "" },
         { name: "exitOnMainOnly", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
-        { name: "noInstallAll", since: 6, yes: true, part: "panel", quiet: true, withIt: true }
+        { name: "noInstallAll", since: 6, yes: true, part: "panel", quiet: true, withIt: true },
+        { name: "wordShadow", since: 6, least: 0, most: 100, usual: 0, part: "panel", quiet: true, withIt: true }
     ];
 }
 
@@ -34,7 +35,15 @@ function theRowsOfTheButtons() {
         { name: "words", since: 3, colour: true },
         { name: "lit", since: 3, colour: true },
         { name: "litWidth", since: 3, least: 1, most: LIT_WIDEST, usual: 1 },
-        { name: "pushed", since: 3, yes: true }
+        { name: "pushed", since: 3, yes: true },
+        { name: "shadow", since: 6, least: 0, most: 100, usual: 0, quiet: true }
+    ];
+}
+
+// The bar's, besides its place and its two colours.
+function theRowsOfTheBar() {
+    return [
+        { name: "hollow", since: 6, yes: true, quiet: true }
     ];
 }
 

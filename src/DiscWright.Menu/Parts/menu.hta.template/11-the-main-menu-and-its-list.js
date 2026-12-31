@@ -296,5 +296,10 @@ function fitThePanel() {
     } else if (document.getElementById("chooserScreen").style.display === "block") {
         fitTheGameList();
     }
+
+    // Here, so a screen comes on with its shadows and not a blink before them.
+    if (DESIGNED && typeof theWordsCastTheirShadows === "function") {
+        theWordsCastTheirShadows();
+    }
 }
 

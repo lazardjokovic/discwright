@@ -270,7 +270,7 @@ public sealed class ArrangingTheMenu : IDisposable
         // Written with the rest of what a design draws, after them.
         string script = File.ReadAllText(TheMenusFiles.AsBuilt("design.js")).Replace("\r\n", "\n", StringComparison.Ordinal);
 
-        Assert.Contains("+ theRulesTheBarWears(DESIGN)\n                + theRulesTheInstallBarWears(DESIGN)", script, StringComparison.Ordinal);
+        Assert.Contains("+ theRulesTheBarWears(DESIGN)\n                + theRulesTheGamesButtonsWear(DESIGN, theHeadingsInk()) + theRulesOfTheButtonsShadow(DESIGN, theHeadingsInk())\n                + theRulesTheInstallBarWears(DESIGN)", script, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -1720,7 +1720,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("panel", "", "place wide high Fill solid")]
     [InlineData("buttons", "", "Fill Edge Letters Ring solid words [Usual Lit]")]
     [InlineData("buttons", "buttons: { picture: 'b.png' }", "words [Usual Lit]")]
-    [InlineData("list", "", "place wide high")]
+    [InlineData("list", "", "place wide high Fill Edge Letters solid")]
     [InlineData("heading", "", "place wide words")]
     [InlineData("actions", "", "place wide")]
     [InlineData("exit", "", "place wide")]
@@ -1739,7 +1739,7 @@ public sealed class ArrangingTheMenu : IDisposable
     [InlineData("bar line", "", "place wide Behind ends")]
     [InlineData("heading buttons", "", "words")]
     [InlineData("heading exit", "", "place wide")]
-    [InlineData("list corner", "", "place")]
+    [InlineData("list corner", "", "place Fill Edge solid")]
     [InlineData("icon.sound icon.check", "", "place")]
     public void Which_part_has_a_use_for_which_row(string parts, string design, string expected)
     {
@@ -1857,7 +1857,7 @@ public sealed class ArrangingTheMenu : IDisposable
             border: Place grey, Size grey, Colour grey,  grey, - grey, How solid grey, Words grey, Corners, Picture
             panel: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
             buttons: Place grey, Size grey, Colour, , -, How solid, Words, Ends grey, Picture
-            list: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
+            list: Place, Size, Colour, , -, How solid, Words grey, Ends grey, Picture grey
             heading: Place, Size, Colour grey,  grey, - grey, How solid grey, Words, Ends grey, Picture grey
             actions: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
             exit: Place, Size, Colour grey,  grey, - grey, How solid grey, Words grey, Ends grey, Picture grey
@@ -4105,7 +4105,8 @@ public sealed class ArrangingTheMenu : IDisposable
             "pressed 252 pressed 205",
             AskOfAMenuStoodInFor(
                 "chooser", 28, "{ list: { left: 500, top: 100, width: 200, height: 205 } }",
-                "var out = []; arranging.part = 'list'; edDrawTools(); out.push(pressTheButton('+')); out.push(DISC.design.list.height);"
+                // How solid the games' buttons are is a row above, with the same two.
+                "var out = []; edTheSharedRows = function () { return ''; }; arranging.part = 'list'; edDrawTools(); out.push(pressTheButton('+')); out.push(DISC.design.list.height);"
                 + " out.push(pressTheButton('&#8211;')); out.push(DISC.design.list.height); return out.join(' ');"));
     }
 

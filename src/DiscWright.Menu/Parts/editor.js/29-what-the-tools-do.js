@@ -51,13 +51,13 @@ function edTypedANumber(design, ids, value) {
     }
 }
 
-// The words, the ring and the small buttons' own may be emptied, which is as
+// The words, the ring, and the small and the games' buttons' own may be emptied, which is as
 // they come, and
 // anything else that is no colour is left as it was.
 function edTypedAColour(design, ids, value) {
     var colour = aColourOrNothing(value), key = edKeyOf(ids);
 
-    if (colour || ((key === "words" || key === "lit" || ids.indexOf("smallButtons.") === 0) && ids.indexOf(" ") < 0)) {
+    if (colour || ((key === "words" || key === "lit" || ids.indexOf("smallButtons.") === 0 || ids.indexOf("gamesButtons.") === 0) && ids.indexOf(" ") < 0)) {
         edSetEach(design, ids, colour);
     }
 }
@@ -188,7 +188,7 @@ function edStep(ids, by) {
         // picture nobody made see-through from all of it.
         if (key === "size" && !its) { its = howBigAnIconComes(edIconNamed(arranging.part).ofTheWindow === true); }
         if (key === "opacity" && its === undefined) { its = edHowSolidItComes(first); }
-        if (key === "scanlines" && !its) { its = 0; }
+        if ((key === "scanlines" || key === "wordShadow" || key === "shadow") && !its) { its = 0; }
 
         edSetEach(design, ids, Number(its) + by);
         DISC.design = theDesignOf(DISC, true);

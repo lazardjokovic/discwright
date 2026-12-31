@@ -532,13 +532,12 @@ public static class MenuWriter
 
         if (design.SmallButtons is DesignSmallButtons small)
         {
-            parts.Add(("smallButtons", JScript.Fields(
-            [
-                .. new[] { ("colour", small.Colour), ("edge", small.Edge), ("words", small.Words) }
-                    .Where(each => each.Item2 is not null)
-                    .Select(each => (each.Item1, JScript.Literal(each.Item2!))),
-                .. small.Opacity is int share ? [("opacity", JScript.Number(share))] : Array.Empty<(string, string)>(),
-            ])));
+            parts.Add(("smallButtons", ColoursOfItsOwn(small)));
+        }
+
+        if (design.GamesButtons is DesignSmallButtons games)
+        {
+            parts.Add(("gamesButtons", ColoursOfItsOwn(games)));
         }
 
         if (design.Corner is DesignCorner corner)
@@ -635,6 +634,7 @@ public static class MenuWriter
                 ("track", JScript.Literal(bar.Track)),
                 ("face", JScript.Literal(bar.Face)),
                 .. bar.Round ? [("round", "true")] : Array.Empty<(string, string)>(),
+                .. TheRows(DesignRows.OfTheBar, bar),
             ])));
         }
 
@@ -676,6 +676,15 @@ public static class MenuWriter
             .. picture.ShownOnTidied is string shownOn ? [("shownOn", JScript.Literal(shownOn))] : Array.Empty<(string, string)>(),
             .. picture.GameTidied is string game ? [("game", JScript.Literal(game))] : Array.Empty<(string, string)>(),
         ])));
+
+    /// <summary>What a part's own colours say, and only what they say.</summary>
+    private static string ColoursOfItsOwn(DesignSmallButtons own) => JScript.Fields(
+    [
+        .. new[] { ("colour", own.Colour), ("edge", own.Edge), ("words", own.Words) }
+            .Where(each => each.Item2 is not null)
+            .Select(each => (each.Item1, JScript.Literal(each.Item2!))),
+        .. own.Opacity is int share ? [("opacity", JScript.Number(share))] : Array.Empty<(string, string)>(),
+    ]);
 
     /// <summary>The settings that are one row, each only when it says something, so any other disc is written as it was.</summary>
     private static IEnumerable<(string Name, string Value)> TheRows<T>(IEnumerable<DesignRow<T>> rows, T of) =>

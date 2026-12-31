@@ -81,7 +81,7 @@ var aNameRuns = aNameRunner(
     function (does, ms) { return window.setInterval(does, ms); },
     function (timer) { window.clearInterval(timer); },
     function () { return new Date().getTime(); },
-    function (words) { return { wide: words.scrollWidth, room: words.clientWidth }; });
+    function (words) { return { wide: howWideThePageSays(words), room: words.clientWidth }; });
 
 // Where the pointer last was, to tell a pointer that moved from a page that
 // changed under a pointer standing still.
