@@ -66,15 +66,42 @@ function startAJob(command) {
     return { flag: flag };
 }
 
+// How long what a command said may be held by something else before it is
+// given up, in milliseconds.
+var A_RESULT_MAY_BE_HELD = 10000;
+
 // Finished, rather than merely present: the rename is what says so, and a
 // size of nothing is the one case the rename cannot speak for.
+//
+// And only once it can be read. Windows, or what guards it, now and then holds
+// a file that was only just made, and one not read was taken for a failure: a
+// file copied whole was said not to copy, and the disc to be scratched. 21 of
+// 1,340 copies on a busy machine, 31 December 2026. So it is asked for again
+// at the next look, and what was read is kept for jobCode.
 function jobIsDone(job) {
-    try {
-        var files = new ActiveXObject("Scripting.FileSystemObject");
+    var files, reading, now;
 
-        return files.FileExists(job.flag) && files.GetFile(job.flag).Size > 0;
+    try {
+        files = new ActiveXObject("Scripting.FileSystemObject");
+
+        if (!files.FileExists(job.flag) || !(files.GetFile(job.flag).Size > 0)) {
+            return false;
+        }
     } catch (cannotTell) {
         return false;
+    }
+
+    try {
+        reading = files.OpenTextFile(job.flag, 1);
+        job.said = reading.ReadAll();
+        reading.Close();
+
+        return true;
+    } catch (heldBySomethingElse) {
+        now = (new Date()).getTime();
+        job.heldSince = job.heldSince || now;
+
+        return now - job.heldSince >= A_RESULT_MAY_BE_HELD;
     }
 }
 
@@ -87,9 +114,14 @@ function jobCode(job) {
     var reading, said, number;
 
     try {
-        reading = files.OpenTextFile(job.flag, 1);
-        said = reading.ReadAll();
-        reading.Close();
+        said = job.said;
+
+        if (said === undefined) {
+            reading = files.OpenTextFile(job.flag, 1);
+            said = reading.ReadAll();
+            reading.Close();
+        }
+
         number = parseInt(said, 10);
 
         if (!isNaN(number)) {
