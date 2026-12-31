@@ -285,8 +285,18 @@ function edTheListsOwn(design) {
         html += "<div class=\"edNote\">The list sits in the panel, as wide as the panel's buttons and as tall as the room the panel has left. Drag it, or stretch it by a yellow square, to give it a place and a size of its own.</div>";
     }
 
-    return html + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
+    return html + edInstallAllsRow(design) + "<div class=\"edNote\">The games on the main menu, and on a game's own screen Install or Play with its add-ons under them. It scrolls when a disc has more than it shows."
         + " How its buttons look is chosen under The buttons.</div>";
+}
+
+// Install all at the end of the list of games, or not. Not offered on a disc
+// of one game, which never has it.
+function edInstallAllsRow(design) {
+    var off = design.noInstallAll === true;
+
+    return !(DISC.games.length > 1) ? "" : "<div class=\"edRow\"><label>Install all</label>" + edB("Shown", "edDo(function (d) { d.noInstallAll = false; })", !off)
+        + edB("Not shown", "edDo(function (d) { d.noInstallAll = true; })", off) + "</div>"
+        + "<div class=\"edNote\">" + (off ? "The list of games ends with its last game." : "The list of games ends with a button that installs every game, while more than one is not on the machine.") + "</div>";
 }
 
 var ED_SMALL_COLOURS_SAY = "<div class=\"edNote\">The colours are for every small button, Minimise and Close with them. One with a picture shows its picture.</div>";
