@@ -1,0 +1,68 @@
+<!--
+    One step of the short guide: which one, a heading, a sentence or two, and
+    the buttons that go on, go back and close it.
+
+    Light in both looks, by wearing Look.xaml itself: over a window that is
+    dimmed, a dark one would be one more dim thing on it.
+-->
+<UserControl x:Class="DiscWright.App.TheGuideBubble"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="420"
+             Focusable="True"
+             FocusVisualStyle="{x:Null}"
+             KeyboardNavigation.TabNavigation="Cycle"
+             AutomationProperties.AutomationId="TheGuide"
+             AutomationProperties.LiveSetting="Assertive">
+    <UserControl.Resources>
+        <ResourceDictionary Source="Look.xaml" />
+    </UserControl.Resources>
+
+    <Border x:Name="TheStep"
+            Padding="18,14"
+            Background="{DynamicResource Panel}"
+            CornerRadius="8">
+        <StackPanel>
+            <TextBlock Style="{StaticResource Aside}"
+                       Text="{Binding WhichOne}"
+                       AutomationProperties.AutomationId="WhichStep" />
+
+            <TextBlock Margin="0,3,0,0"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap"
+                       Text="{Binding Heading}"
+                       AutomationProperties.AutomationId="TheStepsHeading" />
+
+            <TextBlock Margin="0,5,0,14"
+                       TextWrapping="Wrap"
+                       Text="{Binding Words}"
+                       AutomationProperties.AutomationId="TheStepsWords" />
+
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Right"
+                        Content="{Binding OnSays}"
+                        Style="{StaticResource TheButton}"
+                        MinWidth="82"
+                        Click="GoOn"
+                        AutomationProperties.AutomationId="TheNextStep" />
+
+                <Button Content="Close"
+                        Style="{StaticResource Quietly}"
+                        FontSize="13"
+                        VerticalAlignment="Center"
+                        Click="Leave"
+                        AutomationProperties.AutomationId="CloseTheGuide" />
+
+                <Button Content="Back"
+                        Style="{StaticResource Quietly}"
+                        FontSize="13"
+                        VerticalAlignment="Center"
+                        Margin="22,0,0,0"
+                        Visibility="{Binding HasOneBefore, Converter={StaticResource WhenSo}}"
+                        Click="GoBack"
+                        AutomationProperties.AutomationId="TheStepBefore" />
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -175,6 +175,11 @@ public partial class App : Application
         ToldOfANewVersion told = new(toldNote.Recalled(), toldNote.Keep, () => screen.Updating.LookForOneAsItOpens());
         window.TheTopLine.Told = told;
 
+        ANoteOfTheGuide guideNote = ANoteOfTheGuide.ForThisUser();
+        TheShortGuide guide = new(guideNote.Recalled(), wasHereBefore, guideNote.Keep);
+        window.TheTopLine.Guide = guide;
+        TheGuideOnTheWindow.Watch(window, guide);
+
         window.TheListOfGames.Offer(AFileCheckOnTheScreen.Of(screen, File.Exists, Directory.Exists, path => new FileInfo(path).Length, log.Write));
         window.TheFoot.Stick = AStickOnTheScreen.Of(screen, new WindowsSticks(), new WindowsImageOpener());
 

@@ -16,6 +16,10 @@
     <Border Padding="0,0,0,10"
             BorderBrush="{DynamicResource Edge}"
             BorderThickness="0,0,0,1">
+        <DockPanel>
+        <!-- Offers the short guide to somebody new, once, right across. -->
+        <app:TheGuideLine x:Name="TheGuideLine" DockPanel.Dock="Bottom" />
+
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -93,6 +97,8 @@
                     <app:TheLogsLink x:Name="TheLogsLink" />
                 </WrapPanel>
 
+                <app:TheGuideLink x:Name="TheGuideLink" />
+
                 <!-- The answer to the update link, under the links rather
                      than among them, and only when there is one: the longest
                      of these sentences is wider than the gap before the
@@ -169,5 +175,6 @@
                            AutomationProperties.AutomationId="HowTheSaveWent" />
             </StackPanel>
         </Grid>
+        </DockPanel>
     </Border>
 </UserControl>

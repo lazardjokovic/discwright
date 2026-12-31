@@ -38,6 +38,10 @@
     <SolidColorBrush x:Key="TheMenusPanel" Color="#94060E11" />
     <SolidColorBrush x:Key="TheMenusButtonEdge" Color="#27353B" />
 
+    <!-- The ring round what the short guide points at, over a window that is
+         dimmed, so the same in both looks. -->
+    <SolidColorBrush x:Key="TheGuidesRing" Color="#40C4CE" />
+
     <!-- A refusal and a worry must not look the same here either. -->
     <SolidColorBrush x:Key="RefusalInk" Color="#E4756F" />
     <SolidColorBrush x:Key="WorryInk" Color="#D4A72C" />
