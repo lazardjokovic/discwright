@@ -57,6 +57,8 @@ public sealed class TheButtonsStartAtOneHeight : IDisposable
     [InlineData("40, 180, 400, 47, 0", "false")]
     // With room kept for a button that may come, whole stays whole all the same.
     [InlineData("20, 208, 141, 47, 47", "true")]
+    // It would have fitted, and not once Uninstall came.
+    [InlineData("20, 208, 180, 47, 47", "false")]
     [InlineData("20, 208, 200, 47, 47", "false")]
     [InlineData("20, 208, 209, 47, 47", "true")]
     [InlineData("20, 207, 209, 47, 47", "false")]

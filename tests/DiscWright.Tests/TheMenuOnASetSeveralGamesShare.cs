@@ -435,7 +435,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     public void The_page_fits_a_buttons_words_at_the_size_chosen()
     {
         string page = File.ReadAllText(TheMenusFiles.AsBuilt("menu.hta.template"));
-        int fits = page.IndexOf("function fitTheWordsOf(", StringComparison.Ordinal);
+        int fits = page.IndexOf("function squeezeTheWordsOf(", StringComparison.Ordinal);
         int ends = page.IndexOf("\n}", fits, StringComparison.Ordinal);
         string fitting = page[fits..ends];
 

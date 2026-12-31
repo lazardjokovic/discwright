@@ -61,6 +61,25 @@ function shortEnoughForAButton(name, room) {
 // can be read. Everywhere else it is cut as it was, and a name that fits
 // never moves.
 
+// Since 31 December 2026 a name goes on as many lines first as its button is
+// high enough for, two on the button the menu comes with and three on a
+// taller one, and runs only when it does not fit there either. ShaMana999,
+// discussion 352, the day before: "I love having the full names of games, but
+// they often don't really fit well. It would be good if it allowed multiple
+// rows." The button stays as high as every other, because some looks draw it
+// as a picture of that size.
+var MOST_LINES_OF_A_NAME = 3;
+
+// How high each of so many lines is, and what is left clear over the first,
+// on a button so high inside its border and with letters so large. Nothing
+// when they do not fit it. Three lines need a little air as well: from edge to
+// edge of the button the menu comes with, they read as a smudge.
+function theLinesOfAName(high, letters, lines) {
+    var line = Math.ceil(letters * 1.2);
+
+    return letters > 0 && lines * line + (lines > 2 ? 4 : 0) <= high ? { line: line, above: Math.floor((high - lines * line) / 2) } : null;
+}
+
 // Still at its start a moment, so the start can be read; along at a reading
 // pace until its end shows; still there a little longer; then back to the
 // start to go round again.
