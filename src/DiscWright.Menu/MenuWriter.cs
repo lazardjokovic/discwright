@@ -472,6 +472,11 @@ public static class MenuWriter
             parts.Add(("scanlines", JScript.Number(design.Scanlines)));
         }
 
+        if (design.ExitOnMainOnly)
+        {
+            parts.Add(("exitOnMainOnly", "true"));
+        }
+
         if (design.Panel is DesignPanel panel)
         {
             parts.Add(("panel", JScript.Fields(

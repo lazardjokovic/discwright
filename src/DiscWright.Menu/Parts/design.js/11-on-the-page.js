@@ -221,6 +221,7 @@ function wearTheDesign() {
             // read off the heading as it is then drawn.
             rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN);
             rules.styleSheet.cssText = theRulesOfLettersPutBack(DESIGN) + theRulesTheButtonsWear(DESIGN, theHeadingsInk()) + theRulesTheIconsWear(DESIGN) + theRulesOfWhatSitsApart(DESIGN, sits)
+                + theRulesOfExitOnMainOnly(DESIGN, DISC.games ? DISC.games.length : 1)
                 + theRulesOfABackingBroughtAlong(DESIGN, sits) + theRulesTheScrollbarsWear(DESIGN)
                 + theRulesTheOtherButtonsFollow(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheSmallButtonsWear(DESIGN, howMuchOfASmallButtonIsDrawn()) + theRulesTheBarWears(DESIGN)
                 + theRulesTheInstallBarWears(DESIGN) + theRulesOfTheMessage(DESIGN, theHeadingsInk(), sits);

@@ -137,6 +137,11 @@ function aPartToKeep(design, kind, at) {
         some = true;
     }
 
+    if ((whole || says.kind === "panel") && tidy.exitOnMainOnly) {
+        says.exitOnMainOnly = true;
+        some = true;
+    }
+
     if ((whole || says.kind === "panel") && tidy.line) {
         says.line = tidy.line;
         some = true;
@@ -326,6 +331,7 @@ function aDesignWithAPart(design, said, folder) {
         given.heading = said.heading;
         given.actions = said.actions;
         given.exit = said.exit;
+        given.exitOnMainOnly = said.exitOnMainOnly;
         given.line = said.line;
         given.lineIn = said.lineIn;
         given.list = said.list;
@@ -409,7 +415,7 @@ function aDesignWithAPart(design, said, folder) {
     // filled by kind above, and that is the one place a kind is held to.
     if (whole) {
         took = !!(clean.border || clean.panel || clean.buttons || clean.corner || clean.windowButtons
-            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame || clean.smallButtons);
+            || clean.pictures.length > 0 || clean.headingAlign !== "left" || clean.headingSize > 0 || clean.words || clean.icons || clean.heading || clean.actions || clean.exit || clean.line || clean.list || clean.progress || clean.rounded > 0 || clean.opensAt > 0 || clean.scanlines > 0 || clean.bar || clean.onAGame || clean.smallButtons || clean.exitOnMainOnly);
         now = clean;
     }
 
@@ -436,6 +442,7 @@ function aDesignWithAPart(design, said, folder) {
         now.heading = clean.heading;
         now.actions = clean.actions;
         now.exit = clean.exit;
+        now.exitOnMainOnly = clean.exitOnMainOnly === true;
         now.line = clean.line;
         now.lineIn = clean.lineIn;
         now.list = clean.list;

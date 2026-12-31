@@ -30,6 +30,11 @@ function theDesignOf(disc, anywhere) {
         pictures: []
     };
 
+    // Only where it was asked for, so any other design reads as it always did.
+    if (given.exitOnMainOnly === true) {
+        design.exitOnMainOnly = true;
+    }
+
     // The menu's heading as typed on the page that arranges, only there and
     // only where it was said. It is the window's, not the design's: the page
     // hands it to the window, which keeps it with the menu's other words, and

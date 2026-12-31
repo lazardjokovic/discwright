@@ -133,7 +133,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | A set of discs: its file, the copy, the swap, the join, the install | 19, 20, 21, 22, 23 | 16, 17, 18, 19, 20 | | |
 | The disc check | 24 | 21 | | |
 | The styles and the page itself | | 22, 23 | | |
-| An arranged menu drawn: the design read, colours, what sits apart, files, coming on to the screen | 41 | | 01, 02, 04, 05, 06, 06b, 09, 11, 12, 13 | |
+| An arranged menu drawn: the design read, colours, what sits apart, Exit on the main menu only, files, coming on to the screen | 41 | | 01, 02, 04, 05, 06, 06b, 09, 11, 12, 13 | |
 | Lines across the pictures, and how strong they are | | 02 | 14 | 27g, 31 |
 | Arranging: dragging, snapping, stretching, turning, what lines up | | | 02 | 01, 02, 03, 08, 18, 19, 21 |
 | Arranging: the page, its size, the grid, where it was, what it asks of DiscWright | | | | 06, 10, 11, 12, 13 |
