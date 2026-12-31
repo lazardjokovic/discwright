@@ -305,6 +305,24 @@ public sealed partial class TheMenuOnASetSeveralGamesShare
             [said[0].Replace("02 - Lanternhold/", string.Empty, StringComparison.Ordinal).Replace("/02 - Lanternhold", string.Empty, StringComparison.Ordinal), said[1]]);
     }
 
+    // The other drive answered after the menu had asked where the disc was and
+    // before it asked whether everybody had answered, and the tray came open
+    // with the disc in the other drive. Seen once on GitHub's machine, 31
+    // December 2026. Here every answer comes just after it was first asked for.
+    [Fact]
+    public async Task An_answer_that_comes_while_the_menu_is_deciding_does_not_open_the_tray()
+    {
+        string[] discs = await TheThreeGames();
+
+        string[] said = Page(discs, 1,
+            "otherPlacesToLook = function () { return [ROOTS.D3]; };\n"
+            + "var reallyDone = jobIsDone, asks = 0; jobIsDone = function (job) { return SET.look && job === SET.look.job ? reallyDone(job) && ++asks % 2 === 0 : reallyDone(job); };\n"
+            + "showGame(2); doTheThing(); pump(function () { return started.length > 0; }); drainSome();\n"
+            + "out.push('started: ' + started.join(' + ') + ' ejected=' + ejected + ' asked more than once: ' + (asks > 1));\n");
+
+        Same(["started: <D3>/03 - Quiet Orchard/setup_quiet_orchard.exe in <D3>/03 - Quiet Orchard ejected=0 asked more than once: true"], said);
+    }
+
     [Fact]
     public async Task A_game_whole_on_a_disc_in_another_drive_starts_from_there_and_the_tray_stays_shut()
     {
