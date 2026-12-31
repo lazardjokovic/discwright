@@ -97,11 +97,11 @@ public sealed class OnePreviewAtATime(Func<string, Process?> open, Func<string, 
                     continue;
                 }
 
-                shown.Refresh();
+                nint window = TheMenusWindow.Of(shown.Id);
 
-                if (shown.MainWindowHandle != 0)
+                if (window != 0)
                 {
-                    _ = SetForegroundWindow(shown.MainWindowHandle);
+                    _ = SetForegroundWindow(window);
                 }
             }
             catch (Exception gone) when (gone is InvalidOperationException or System.ComponentModel.Win32Exception)

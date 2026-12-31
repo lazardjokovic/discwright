@@ -46,6 +46,10 @@
 # Rules: colours for the small buttons alone, over those they take from the list's.
 07c-the-small-buttons-own-colours.js
 
+# Rules: the fonts a menu can be written in, and the menu written in the one chosen on
+# the page that arranges.
+07d-a-font-chosen-on-the-page.js
+
 # The list's bar as a part of the menu's own: where it stands, its colours, its
 # slider, and a press or a drag on it.
 08-a-bar-of-the-menus-own.js

@@ -84,8 +84,8 @@ The disc's menu and the page it is arranged on are four files, and each is kept 
 |---|---|---|
 | `menu.js` | Everything the menu decides, with no page in it, so `cscript` can run it in the tests. On every disc. | 47 |
 | `menu.hta.template` | The menu's page: the block written for each disc, the page's own script, the styles and the page. On every disc, as `menu.hta`. | 43 |
-| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 20 |
-| `editor.js` | The arranging page. Never on a disc. | 60 |
+| `design.js` | Drawing a menu somebody arranged. Only on a disc whose menu was arranged. | 21 |
+| `editor.js` | The arranging page. Never on a disc. | 61 |
 
 The engine that draws the page is Internet Explorer's, which cannot ask for one script from another, so a disc has to get whole files. Joined at the build, it gets the same ones it got when each was one file, and what is read here is files of a size that can be read.
 
@@ -150,6 +150,7 @@ The table below goes the other way, from a feature to the parts that hold it in 
 | Arranging: a part of a menu that came as a ZIP, taken out by `APartInAZip` | | | | 27, 27j |
 | Arranging: the whole menu on its other side | | | | 08d, 27c, 27k |
 | Arranging: the window with a frame or none, and Try it the same way | | | 04 | 05, 10, 22, 27c, 27l, 28, 29 |
+| Arranging: the font worn at once, and another picture behind the menu | | | 04, 07d, 11 | 05, 10, 11, 27, 27c, 30, 32 |
 | Arranging: the two columns of tools, dragged by their titles, folded to them and put back | | | | 06d, 06h, 12b, 12e |
 | Arranging: the menu moved about by the right button | | | | 06e, 12c |
 | Arranging: the window made smaller | | | | 06f, 12d |

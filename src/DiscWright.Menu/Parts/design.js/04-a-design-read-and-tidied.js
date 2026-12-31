@@ -53,6 +53,12 @@ function theDesignOf(disc, anywhere) {
         design.menuInk = aColourOrNothing(given.menuInk);
     }
 
+    // The font, the window's as well, and only from the page that arranges:
+    // see theRulesOfTheFont.
+    if (theFontOf(given.menuFont)) {
+        design.menuFont = theFontOf(given.menuFont);
+    }
+
     // Whether the menu's window has a frame, the window's as well, and only
     // from the page that arranges: see edTheFrameFollows.
     if (given.menuFrame === "none" || given.menuFrame === "window") {

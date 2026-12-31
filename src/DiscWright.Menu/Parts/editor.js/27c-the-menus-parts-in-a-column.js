@@ -13,10 +13,12 @@ function edThePartsTools() {
     html += "<h3>The whole menu</h3>";
     html += edTheOtherSidesRow();
     html += edTheFramesRow();
+    html += edTheFontsRow();
+    html += edTheBackgroundsRow();
     html += "<div class=\"edRow\">" + edB("Use a part or a template...", "edUseAFile()") + "</div>";
     html += "<div class=\"edRow\">" + edB("Keep it all as a template...", "edKeepAsAFile('template')") + "</div>";
     html += "<div class=\"edRow\">" + edB("Artwork, music and extras...", "edOpenTheArtwork()") + "</div>";
-    html += "<div class=\"edNote\">The background picture, the font, the music and the sounds are chosen there, in DiscWright's own window.</div>";
+    html += "<div class=\"edNote\">How the background fits, the music and the sounds are chosen there, in DiscWright's own window.</div>";
     html += "<div class=\"edRow\">" + edB("Start again", "edStartAgain()") + edB("Keys (F1)", "edShowTheKeys()") + "</div>";
 
     return html;

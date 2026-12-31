@@ -20,6 +20,7 @@ var arranging = {
     checking: null,    // the timer that has them look again, see edCheckSoon
     game: 0,           // which game's screen is shown when a game's is, see edTheGameShown
     picking: null,     // the game the list of games is on while it is open, or null: see edOpenTheGames
+    fonting: null,     // the row the list of fonts is on while it is open, or null: see edOpenTheFonts
     pickingFor: null,  // the picture a game is chosen for in that list, or null when it is which game to show
     cutFor: "",        // how wide a button was when a game's screen last cut its add-ons' names to fit one
     size: 1,           // how big the menu is drawn: see theDeskAt
@@ -127,10 +128,11 @@ function startArranging() {
         + "#edAlways .edB.go:hover { background: #FFE07A; }"
         // The games of the disc, opened under their button on the strip.
         + "#edAlways #edWhichGame .edB { padding: 3px 6px; margin-right: 0; }"
-        + "#edGames { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
+        + "#edGames, #edFonts { position: absolute; left: 0; top: 0; box-sizing: border-box; padding: 4px 0; background: #262A31; color: #D7DCE2; border: 1px solid #8C95A1;"
         + " font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 12px; text-transform: none; letter-spacing: 0; overflow-x: hidden; overflow-y: auto; z-index: 70;"
         + " scrollbar-face-color: #4A515D; scrollbar-track-color: #1F2329; scrollbar-arrow-color: #AEB6C1; scrollbar-shadow-color: #1F2329; scrollbar-highlight-color: #1F2329; scrollbar-3dlight-color: #1F2329; scrollbar-darkshadow-color: #1F2329; }"
         + ".edGame { display: block; padding: 5px 14px; line-height: 17px; color: #FFFFFF; text-decoration: none; cursor: default; word-wrap: break-word; }"
+        + ".edAfterALine { margin-top: 4px; padding-top: 8px; border-top: 1px solid #555C68; }"
         + ".edGame:hover, .edGame.at { background: #4A515D; } .edGame.on { background: #FFD24A; color: #1B1D21; } .edGame.on.at { background: #FFE07A; }"
         // One column on the right for what is chosen, and one on the left
         // for the menu's parts where there is room: see theDeskAt.
@@ -184,6 +186,7 @@ function startArranging() {
         + ".edB.on { background: #FFD24A; border-color: #FFD24A; color: #1B1D21; }"
         + ".edB.off { color: #7A828E; border-color: #454B55; background: #2E333B; }"
         + ".edSizes label { width: 52px; } .edSizes .edB { padding: 2px 6px; margin-right: 3px; }"
+        + ".edBehindIt label { width: 70px; }"
         + ".edSw { display: inline-block; width: 16px; height: 16px; margin: 0 3px -3px 0; border: 1px solid #8C95A1; font-size: 1px; }"
         + ".edNote { margin: 6px 14px; color: #8C95A1; line-height: 16px; }"
         + ".edFile { color: #FFD24A; word-wrap: break-word; }"
@@ -287,6 +290,7 @@ function startArranging() {
     says.id = "edSays";
     document.body.appendChild(says);
     edMakeTheGames();
+    edMakeTheFonts();
     edMakeTheKeys();
 
     document.onkeydown = edKey;
@@ -337,9 +341,9 @@ function startArranging() {
     edGoWhereThePageWas();
 }
 
-// A design with the four things beside it that are DiscWright's window's, as
+// A design with the five things beside it that are DiscWright's window's, as
 // the page was opened with them: the heading, the colour chosen for the
-// letters, whether the menu has a window frame, and how the background is framed. Said from the first save on, so that one changed here and then
+// letters, their font, whether the menu has a window frame, and how the background is framed. Said from the first save on, so that one changed here and then
 // undone, or started again, goes back in the window as well. Left out, a
 // framing taken back said nothing, and the disc kept the one taken back.
 // See edRename, and WhatThePageSays in the app.
@@ -350,6 +354,10 @@ function edWithWhatIsTheWindows(design) {
 
     if (DISC.ink) {
         design.menuInk = String(DISC.ink);
+    }
+
+    if (edTheFontCalled(DISC.font)) {
+        design.menuFont = edTheFontCalled(DISC.font);
     }
 
     design.menuFrame = theWindowHasNoFrame(DISC.look) ? "none" : "window";

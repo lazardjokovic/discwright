@@ -47,6 +47,36 @@ internal static class AnsweringThePage
         following.WrittenFrom = says.WhatItIsWrittenFrom;
         following.Opened = says.Opened;
 
+        // Another picture behind the menu or a font of somebody's own, chosen
+        // on the page: put on the disc, and the page written again to show
+        // it. One that cannot be used is said on the page. Not while a disc is
+        // being made or something is open over the window, which may be the
+        // very window that picture is chosen in.
+        following.Handed = (what, path) => window.Dispatcher.BeginInvoke(() =>
+        {
+            if (!following.IsFollowing || window.OwnedWindows.Count > 0 || screen.Work.IsWorking)
+            {
+                return;
+            }
+
+            string? toSay = what == WhatIsBeingArranged.Font ? says.TakeAFont(path) : says.TakeABackground(path);
+
+            if (following.TheDiscHasMovedOn)
+            {
+                again();
+            }
+            else
+            {
+                pages.BringTheLastForward();
+            }
+
+            // To the page as it is now, which may be a new one.
+            if (toSay is not null)
+            {
+                following.Say(toSay);
+            }
+        });
+
         // Not from inside the look that found the ask: opening a window
         // there would leave that look unfinished for as long as it is open.
         following.Asked = what => window.Dispatcher.BeginInvoke(() =>

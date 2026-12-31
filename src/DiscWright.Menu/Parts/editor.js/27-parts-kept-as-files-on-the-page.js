@@ -148,11 +148,12 @@ function edUseThePartIn(file, from) {
     }
 
     // What is not the design's stays as it is on this menu: a part says
-    // nothing of its heading, its letters' colour, its window's frame or how
-    // its background is framed.
+    // nothing of its heading, its letters' colour or font, its window's frame
+    // or how its background is framed.
     edDo(function (design) {
         got.design.menuHeading = design.menuHeading;
         got.design.menuInk = design.menuInk;
+        got.design.menuFont = design.menuFont;
         got.design.menuFrame = design.menuFrame;
         got.design.backgroundKept = design.backgroundKept;
         DISC.design = got.design;

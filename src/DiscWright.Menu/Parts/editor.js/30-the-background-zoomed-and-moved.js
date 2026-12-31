@@ -145,11 +145,12 @@ function edBackgroundTools() {
     var whole = DISC.backgroundWhole, kept, html = "";
 
     if (!whole) {
-        return edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
+        return edTheBackgroundsRow() + edTheLinesTools() + "<div class=\"edNote\">The background can be zoomed and moved here when it fills the menu: choose Fill for the background in Artwork, music and extras.</div>";
     }
 
     kept = edBackgroundKept();
 
+    html += edTheBackgroundsRow();
     html += "<div class=\"edRow\">" + edNumber("Zoom %", "background.zoom", inHundreds(kept.zoom))
         + edB("&#8211;", "edZoomTheBackground(-1)", false, kept.zoom <= 1.0001) + edB("+", "edZoomTheBackground(1)", false, kept.zoom >= THE_MOST_ZOOM - 0.0001)
         + edResetB("edDo(function (d) { d.backgroundKept = aFraming(edBackgroundKept().across, edBackgroundKept().down, 1); })", kept.zoom === 1, "100%") + "</div>";
@@ -226,6 +227,13 @@ function edHeadingSize() {
 }
 
 function edTheLooksHeadingSize() {
+    var font = theFontOf(theDesign().menuFont);
+
+    // As the font chosen on this page has it, once one is.
+    if (font && font.says !== "") {
+        return font.heading;
+    }
+
     return Number(DISC.theLooksHeadingSize) > 0 ? Number(DISC.theLooksHeadingSize) : 15;
 }
 
