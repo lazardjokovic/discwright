@@ -191,7 +191,7 @@ public sealed class FindingGamesThatMoved : IDisposable
         return folder;
     }
 
-    private string Now(params string[] into) => APath.Combine([_root, "now", .. into]);
+    private string Now(params string[] into) => APath.Combine(_root, ["now", .. into]);
 
     private static AGameNotFound The(string name, MakeADisc screen) =>
         screen.Reopening.NotFound.Single(each => each.Name == name + " as named");

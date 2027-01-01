@@ -176,10 +176,10 @@ public class SeeingTheMenuFirst
         // operating system's job and not this program's.
         Assert.Contains(pictures.Icons, path => path.EndsWith("HOLLOWKNIGHT.ico", StringComparison.Ordinal));
         Assert.Contains(
-            pictures.Backgrounds, path => path.EndsWith(@"AUTORUN\background.png", StringComparison.Ordinal));
+            pictures.Backgrounds, path => IsOnTheDiscAs(path, @"AUTORUN\background.png"));
 
         // The music is a plain copy.
-        Assert.Contains(wrote.Everything, path => path.EndsWith(@"AUTORUN\music.mp3", StringComparison.Ordinal));
+        Assert.Contains(wrote.Everything, path => IsOnTheDiscAs(path, @"AUTORUN\music.mp3"));
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class SeeingTheMenuFirst
         // an empty window, which is a worse lie than no preview at all.
         Assert.Contains(
             wrote.Texts,
-            text => text.Path.EndsWith(@"AUTORUN\menu.js", StringComparison.Ordinal));
+            text => IsOnTheDiscAs(text.Path, @"AUTORUN\menu.js"));
     }
 
     [Fact]
@@ -858,8 +858,8 @@ public class SeeingTheMenuFirst
             Assert.Contains("pressSound: \"AUTORUN/press.mp3\"", PageOf(wrote, disc), StringComparison.Ordinal);
         }
 
-        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\move.wav", StringComparison.Ordinal)));
-        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\press.mp3", StringComparison.Ordinal)));
+        Assert.Equal(2, wrote.Copies.Count(copy => IsOnTheDiscAs(copy.To, @"AUTORUN\move.wav")));
+        Assert.Equal(2, wrote.Copies.Count(copy => IsOnTheDiscAs(copy.To, @"AUTORUN\press.mp3")));
     }
 
     [Fact]
@@ -986,6 +986,11 @@ public class SeeingTheMenuFirst
     private static long TheSizeOf(string path) => 1024 * 1024;
 
     /// <summary>The page written for one disc, counting from one.</summary>
+    // The disc is in the temporary folder, which is written the way this
+    // machine writes it, and a place on the disc the way Windows does.
+    private static bool IsOnTheDiscAs(string path, string place) =>
+        path.Replace('/', '\\').EndsWith(place, StringComparison.Ordinal);
+
     private static string PageOf(RecordingWriter wrote, int disc) =>
         wrote.Texts
             .Where(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal))

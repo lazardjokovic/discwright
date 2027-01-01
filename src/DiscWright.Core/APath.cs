@@ -23,7 +23,7 @@ namespace DiscWright.Core;
 /// <para>
 /// The methods carry the names .NET gives them, so that nobody has to learn
 /// what they do. For every path Windows can hold they give the answer Windows
-/// gives, to the letter, and <c>APathReadAsItsOwnSystemReadsIt</c> holds them
+/// gives, to the letter, and <c>APathAsWindowsReadsIt</c> holds them
 /// to it.
 /// </para>
 /// </remarks>
@@ -70,7 +70,7 @@ public static class APath
             return first.TrimEnd('/') + '/' + second.Replace(Backslash, '/');
         }
 
-        return first[^1] is '/' or Backslash or ':' ? first + second : first + Backslash + second;
+        return IsASlash(first[^1]) ? first + second : first + Backslash + second;
     }
 
     /// <summary>
@@ -113,10 +113,9 @@ public static class APath
     /// <summary>What a file's name ends in, with its dot, or nothing.</summary>
     public static string GetExtension(string path)
     {
-        string name = GetFileName(path);
-        int dot = name.LastIndexOf('.');
+        int dot = WhereTheEndingStarts(path);
 
-        return dot < 0 || dot == name.Length - 1 ? string.Empty : name[dot..];
+        return dot == path.Length || dot == path.Length - 1 ? string.Empty : path[dot..];
     }
 
     /// <summary>A file's name without what it ends in.</summary>
@@ -137,10 +136,21 @@ public static class APath
             return null;
         }
 
-        string name = GetFileName(path);
-        int dot = name.LastIndexOf('.');
+        return path.Length == 0 ? path : path[..WhereTheEndingStarts(path)] + ending;
+    }
 
-        return (dot < 0 ? path : path[..(path.Length - name.Length + dot)]) + ending;
+    /// <summary>The last dot of the last piece, or the end when it has none.</summary>
+    private static int WhereTheEndingStarts(string path)
+    {
+        for (int at = path.Length - 1; at >= 0 && !Divides(path, at); at--)
+        {
+            if (path[at] == '.')
+            {
+                return at;
+            }
+        }
+
+        return path.Length;
     }
 
     /// <summary>
@@ -184,6 +194,13 @@ public static class APath
         IsFromLinux(path)
             ? path.TrimEnd('/') is { Length: > 0 } trimmed ? trimmed : "/"
             : path.TrimEnd(Backslash, '/');
+
+    /// <summary>
+    /// With one slash at its end, for what a name is put straight after:
+    /// <c>D:</c> is the drive, and only <c>D:\</c> is the top of it.
+    /// </summary>
+    public static string WithASlashAtTheEnd(string path) =>
+        IsFromLinux(path) ? path.TrimEnd('/') + '/' : path.TrimEnd(Backslash) + Backslash;
 
     /// <summary>
     /// One way of writing it, so that two of the same place are the same

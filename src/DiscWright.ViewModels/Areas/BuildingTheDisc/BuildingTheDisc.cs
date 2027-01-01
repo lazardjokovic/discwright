@@ -733,9 +733,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
             // A folder made for one game's discs, when nothing is left in it.
             foreach (string above in built.Discs
                          .Select(disc => APath.GetDirectoryName(disc.Folder))
-                         .Where(above => above is not null
-                                         && !string.Equals(
-                                             above.TrimEnd((char)92), into.TrimEnd((char)92), StringComparison.OrdinalIgnoreCase))
+                         .Where(above => above is not null && !APath.AreTheSame(above, into))
                          .Distinct(StringComparer.OrdinalIgnoreCase)
                          .Cast<string>())
             {

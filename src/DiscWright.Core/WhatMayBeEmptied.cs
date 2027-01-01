@@ -52,9 +52,13 @@ public static class WhatMayBeEmptied
             return false;
         }
 
-        System.IO.DirectoryInfo here = new(Tidied(path));
+        string here = APath.WithoutTheSlashAtTheEnd(path);
+        string called = APath.GetFileName(here);
 
-        return AStagingFolder.IsMatch(here.Name) || IsAPreview(here, temporaryFolder);
+        // Two dots are the folder above, whatever stands in front of them.
+        // Nobody writes that here, and nothing is emptied on the strength of
+        // working out what somebody meant.
+        return called is not ("." or "..") && (AStagingFolder.IsMatch(called) || IsAPreview(here, temporaryFolder));
     }
 
     /// <summary>
@@ -67,14 +71,10 @@ public static class WhatMayBeEmptied
     /// directly inside the temporary folder: a folder of the same name
     /// somebody keeps elsewhere is not ours to empty.
     /// </remarks>
-    private static bool IsAPreview(System.IO.DirectoryInfo here, string temporaryFolder) =>
-        here.Parent is System.IO.DirectoryInfo ours
+    private static bool IsAPreview(string here, string temporaryFolder) =>
+        APath.GetDirectoryName(here) is { Length: > 0 } ours
         && string.Equals(
-            ours.Name, WhereAPreviewGoes.TheFolderTheyAllGoIn, StringComparison.OrdinalIgnoreCase)
-        && ours.Parent is System.IO.DirectoryInfo above
-        && string.Equals(
-            Tidied(above.FullName), Tidied(temporaryFolder), StringComparison.OrdinalIgnoreCase);
-
-    private static string Tidied(string path) =>
-        path.TrimEnd('\\', '/');
+            APath.GetFileName(ours), WhereAPreviewGoes.TheFolderTheyAllGoIn, StringComparison.OrdinalIgnoreCase)
+        && APath.GetDirectoryName(ours) is { Length: > 0 } above
+        && APath.AreTheSame(APath.InOneForm(above), APath.InOneForm(temporaryFolder));
 }

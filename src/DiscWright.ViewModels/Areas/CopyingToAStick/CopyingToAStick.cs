@@ -213,7 +213,7 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
                 }
             }
 
-            string root = onto.Drive + '\\';
+            string root = APath.WithASlashAtTheEnd(onto.Drive);
             IReadOnlyList<OntoTheStick> files = WhatGoesOnAStick.From([.. open.Select(each => each.Files)]);
             string[] there = [.. WhatGoesOnAStick.TheTopOf(files).Where(name => _sticks.IsThere(root + name))];
 

@@ -230,7 +230,7 @@ public sealed class TheAppReadsATemplate : IDisposable
 
         Assert.Equal(
             ["stone-border.png", "button.png", "button-lit.png", "logo-emberfall.png"],
-            asked.Select(path => Path.GetRelativePath(Folder, path)));
+            asked.Select(path => path[(Folder.Length + 1)..]));
     }
 
     // ---------------------------------------------------------- helpers

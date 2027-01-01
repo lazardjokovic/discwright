@@ -48,6 +48,7 @@
     <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerOnTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerRunQuietly.cs" />
     <Compile Remove="../DiscWright.Tests/APageThatInstallsAFolder.cs" />
+    <Compile Remove="../DiscWright.Tests/APathAsWindowsReadsIt.cs" />
     <Compile Remove="../DiscWright.Tests/BurningARealDisc.cs" />
     <Compile Remove="../DiscWright.Tests/MakingARealImage.cs" />
     <Compile Remove="../DiscWright.Tests/OnePreviewOnScreen.cs" />

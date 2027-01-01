@@ -291,7 +291,7 @@ public class AskingBeforeBuildingOver
 
         public bool FolderExists(string path)
         {
-            if (path.StartsWith(output + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (path.StartsWith(output + '\\', StringComparison.OrdinalIgnoreCase))
             {
                 return Folders.Contains(path[(output.Length + 1)..]);
             }

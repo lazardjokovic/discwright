@@ -159,7 +159,9 @@ public sealed class WhereTheGamesAreNow
             return null;
         }
 
-        return string.Join('\\', [.. after.Take(after.Length - Math.Max(1, alike)), .. its.Skip(kept)]);
+        // Written as the system it is on now writes it: a project from Windows
+        // is opened on Linux too, and the other way round.
+        return string.Join(APath.IsFromLinux(now) ? '/' : '\\', [.. after.Take(after.Length - Math.Max(1, alike)), .. its.Skip(kept)]);
     }
 
     /// <summary>The name of the installer a missing game had, when it was GOG's.</summary>
@@ -195,7 +197,8 @@ public sealed class WhereTheGamesAreNow
         return folders;
     }
 
-    private static string[] Parts(string path) => path.Replace('/', '\\').TrimEnd('\\').Split('\\');
+    private static string[] Parts(string path) =>
+        APath.IsFromLinux(path) ? path.TrimEnd('/').Split('/') : path.Replace('/', '\\').TrimEnd('\\').Split('\\');
 
     private static string NameOf(string path)
     {

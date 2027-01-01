@@ -54,9 +54,8 @@ public sealed class ReadingBackWhatWasWritten(
         Recorder onto, WhichDisc which, BuiltDiscs? made, CancellationToken ct)
     {
         // The root of the disc, from the letter. A drive is "D:" and a path
-        // into it needs the separator, which is built from its character code
-        // because a typed one is halved on the way into generated code.
-        string root = onto.Drive.TrimEnd((char)92) + (char)92;
+        // into it needs the separator.
+        string root = APath.WithASlashAtTheEnd(onto.Drive);
 
         Progress<CheckProgress> saying = new(step => say(which.Saying(step.ToString()), step.HowFar));
 
