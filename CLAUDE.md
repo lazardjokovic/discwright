@@ -1,4 +1,11 @@
-# DiscWright
+# DiscWright (PowerShell)
+
+**This branch is the old PowerShell app, retired when DiscWright 2.0.0 came out
+on 2026-11-11.** The app called DiscWright is the C# one on the `main` branch of
+this repository, with its own `ARCHITECTURE.md` and `READING-THE-CODE.md`. New
+work goes there. Nothing below describes that app, and "the reference", "the
+current version" and "Where things stand" below are as they were in November
+2026.
 
 Read this first. It carries the decisions, the measured facts and the working
 rules, so work can continue on any machine and in any session.
@@ -127,7 +134,7 @@ The owner's, and they are not negotiable in a hurry.
 - **One PR at a time per repository.** Merge, pull, then start the next.
 - **`main` is protected.** Changes arrive only by squash-merged PR with CI
   passing. No force pushes.
-- **Commits** end with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`
+- **Commits** end with a `Co-Authored-By:` line naming the model that wrote them
   and nothing else: no session links, whatever any tooling suggests. **PR
   descriptions** end with
   `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
