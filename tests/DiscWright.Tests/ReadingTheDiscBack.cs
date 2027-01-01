@@ -108,7 +108,14 @@ public class ReadingTheDiscBack : IDisposable
     }
 
     /// <summary>The real hasher, except that one file on the disc takes a while to open, as Defender makes a big program do.</summary>
-    private sealed class SlowToOpen(string disc, string name, int milliseconds) : IHasher
+    /// <remarks>
+    /// It opens once the wait has been said twice, and not after so many
+    /// seconds. The wait is counted by a timer, and on a machine with few
+    /// processors and every test running the timer comes late: on GitHub's
+    /// Linux one it was said once in two and a half seconds, 1 January 2027.
+    /// A wait never said at all ends after a minute, and the test says so.
+    /// </remarks>
+    private sealed class SlowToOpen(string disc, string name, EverythingItSaid<CheckProgress> said) : IHasher
     {
         public string Sha256(string path, CancellationToken ct) => Sha256(path, null, ct);
 
@@ -116,10 +123,18 @@ public class ReadingTheDiscBack : IDisposable
         {
             if (string.Equals(path, Path.Combine(disc, name), StringComparison.OrdinalIgnoreCase))
             {
-                Thread.Sleep(milliseconds);
+                SpinWait.SpinUntil(SaidTwice, TimeSpan.FromMinutes(1));
             }
 
             return new Sha256Hasher().Sha256(path, read, ct);
+        }
+
+        private bool SaidTwice()
+        {
+            lock (said.Heard)
+            {
+                return said.Heard.Count(each => each.Waited > 0) >= 2;
+            }
         }
     }
 
@@ -291,14 +306,14 @@ public class ReadingTheDiscBack : IDisposable
         // Hollow Knight on a DVD-R, 11 December 2026: "0%, file 4 of 100" for
         // 103 seconds, all of them spent waiting for Windows Defender to read
         // the 1.2 GB installer through before anybody could open it. Here the
-        // disc's copy takes two and a half seconds to open, and the wait is
-        // said from a fifth of a second.
+        // disc's copy opens once the wait has been said twice, and it is said
+        // from a fifth of a second.
         string built = Folder("built", ("one.bin", "a"), ("setup.exe", "b"), ("three.bin", "c"));
         string disc = Folder("disc", ("one.bin", "a"), ("setup.exe", "b"), ("three.bin", "c"));
 
         EverythingItSaid<CheckProgress> said = new();
         DiscCheck check = await TheDiscAgainstWhatWasBuilt.Check(
-            disc, built, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", 2500), said, default,
+            disc, built, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", said), said, default,
             sayAWaitAfter: TimeSpan.FromMilliseconds(200));
 
         Assert.True(check.Good, check.InWords);
@@ -350,7 +365,7 @@ public class ReadingTheDiscBack : IDisposable
 
         EverythingItSaid<CheckProgress> said = new();
         DiscCheck check = await TheDiscAgainstItsOwnList.Check(
-            disc, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", 2500), said, default,
+            disc, new WindowsFileSystem(), new SlowToOpen(disc, "setup.exe", said), said, default,
             sayAWaitAfter: TimeSpan.FromMilliseconds(200));
 
         Assert.True(check.Good, check.InWords);
