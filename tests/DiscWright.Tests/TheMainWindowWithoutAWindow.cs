@@ -5153,7 +5153,7 @@ public class TheMainWindowWithoutAWindow
         // Every row showed its own size and a game showed the sum of what was
         // under it. Nothing said what the lot came to, so with four games on
         // the window it was an addition somebody had to do by eye.
-        Assert.Equal("3.8 MB in 2 files", screen.WhatIsOnIt);
+        Assert.Equal($"{3.8} MB in 2 files", screen.WhatIsOnIt);
     }
 
     [Fact]
@@ -5162,13 +5162,13 @@ public class TheMainWindowWithoutAWindow
         MakeADisc screen = New();
         screen.Adding.Add(AGameOfSeveralFiles("Hollow Knight", 1_000_000, 1));
 
-        Assert.Equal("1.9 MB in 2 files", screen.WhatIsOnIt);
+        Assert.Equal($"{1.9} MB in 2 files", screen.WhatIsOnIt);
 
         // What goes on the disc is what is ticked. A total that counted rows
         // somebody had just turned off would be worse than no total.
         screen.WhatGoesOnIt[0].Inside[1].IsOn = false;
 
-        Assert.Equal("976.6 KB in one file", screen.WhatIsOnIt);
+        Assert.Equal($"{976.6} KB in one file", screen.WhatIsOnIt);
     }
 
     [Fact]

@@ -117,6 +117,15 @@ jobs:
       - name: The suite, on Linux
         run: python3 tests/DiscWright.LinuxTests/the-suite.py
 
+      # A size is 1,5 GB in German and Polish, and in Turkish the capital of i
+      # is not I. Everybody who writes the code has it in English.
+      - name: The same in German, Polish and Turkish
+        run: |
+          for each in de_DE pl_PL tr_TR; do
+            echo "In $each"
+            python3 tests/DiscWright.LinuxTests/the-suite.py --in "$each"
+          done
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

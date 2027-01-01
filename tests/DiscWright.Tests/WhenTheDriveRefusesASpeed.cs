@@ -20,13 +20,15 @@ public class WhenTheDriveRefusesASpeed
     [InlineData(13, "4x")]
     [InlineData(6, "8x")]
     [InlineData(9, "8x")]
-    [InlineData(18, "2.5x")]
+    [InlineData(18, "2.5x")] // a comma where the language has one
     public void Goes_easier_on_a_disc_with_two_layers(int mediaType, string expected)
     {
         int chosen = WriteSpeeds.Choose(OfADualLayerDisc, mediaType)!.Value;
 
-        Assert.Equal(expected, WriteSpeeds.InWords(chosen, mediaType));
+        Assert.Equal(expected.Replace(".", Comma, StringComparison.Ordinal), WriteSpeeds.InWords(chosen, mediaType));
     }
+
+    private static string Comma => System.Globalization.NumberFormatInfo.CurrentInfo.NumberDecimalSeparator;
 
     [Fact]
     public void Tries_every_slower_speed_once_and_never_a_faster_one()
@@ -98,10 +100,10 @@ public class WhenTheDriveRefusesASpeed
 
         Assert.Equal(
             [
-                "The DVD+R DL in E: is offered at 8x, 6x, 4x, 2.4x.",
+                $"The DVD+R DL in E: is offered at 8x, 6x, 4x, {2.4}x.",
                 "Writing it at 4x.",
                 "The drive refused that speed. The disc is still blank.",
-                "Writing it at 2.4x."
+                $"Writing it at {2.4}x."
             ],
             _log.Written);
     }

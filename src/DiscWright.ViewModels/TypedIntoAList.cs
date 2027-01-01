@@ -110,7 +110,11 @@ public sealed class TypedIntoAList
         {
             int to = (((after + step) % names.Count) + names.Count) % names.Count;
 
-            if (names[to].StartsWith(begins, StringComparison.CurrentCultureIgnoreCase) && taken(to))
+            // Both, because in Turkish the capital of i is not I, and a font
+            // called Impact was not found by somebody typing in capitals.
+            if ((names[to].StartsWith(begins, StringComparison.CurrentCultureIgnoreCase)
+                    || names[to].StartsWith(begins, StringComparison.OrdinalIgnoreCase))
+                && taken(to))
             {
                 return to;
             }

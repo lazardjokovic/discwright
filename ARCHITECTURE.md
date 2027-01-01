@@ -82,6 +82,10 @@ What a folder holds is listed with Windows' slashes on both systems, because tha
 
 Capitals go the same way: `Duke` and `duke` are two folders on Linux and one on Windows. Whole paths are compared with `APath.Comparer`, and the names inside a folder with `APath.HowNamesAreToldApartIn`. Names on a disc are still compared as Windows does, because that is where the disc is read.
 
+### Who a sentence is about
+
+Most sentences that say Windows speak of the computer that will read the disc, and that is Windows whoever built it. A few speak of the computer DiscWright runs on: who would not open the drive, whose look is followed. Those take the word from `TheSystemHere.Is`, which the program says once as it starts and which is Windows until then. `WhatTheSystemSaysOfItself` holds them letter for letter.
+
 ## The types, named carefully
 
 ```csharp

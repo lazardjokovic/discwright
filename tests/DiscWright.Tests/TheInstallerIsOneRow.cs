@@ -85,7 +85,7 @@ public class TheInstallerIsOneRow
     {
         MakeADisc screen = WithAGameInParts(3, out _);
 
-        Assert.Equal("3.8 MB in 4 files", screen.WhatIsOnIt);
+        Assert.Equal($"{3.8} MB in 4 files", screen.WhatIsOnIt);
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class TheInstallerIsOneRow
 
         Assert.Equal([3, 1], addOns.Select(row => row.Files));
         Assert.Equal(7, screen.WhatGoesOnIt[0].Files);
-        Assert.Equal("6.7 MB in 7 files", screen.WhatIsOnIt);
+        Assert.Equal($"{6.7} MB in 7 files", screen.WhatIsOnIt);
     }
 
     [Fact]
