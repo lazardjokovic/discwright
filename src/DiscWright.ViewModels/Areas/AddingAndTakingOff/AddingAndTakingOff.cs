@@ -434,7 +434,7 @@ public sealed class AddingAndTakingOff
         if (anAddOn)
         {
             _onIt.AddOnsAsFound.RemoveAll(addOn =>
-                addOn.BelongsTo == at && string.Equals(addOn.Path, path, StringComparison.OrdinalIgnoreCase));
+                addOn.BelongsTo == at && APath.Comparer.Equals(addOn.Path, path));
         }
         else
         {
@@ -539,7 +539,7 @@ public sealed class AddingAndTakingOff
         AThingOnTheDisc[] dropped =
         [
             .. game.EveryThing().Where(thing => !thing.HasThingsInside
-                && names.Contains(thing.ItsPath, StringComparer.OrdinalIgnoreCase))
+                && names.Contains(thing.ItsPath, APath.HowNamesAreToldApartIn(folder)))
         ];
 
         // Nothing of what was dropped is in there to tick, so unticking the

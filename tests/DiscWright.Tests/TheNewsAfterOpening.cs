@@ -582,14 +582,17 @@ public class TheNewsAfterOpening : IDisposable
 
         DiscProject addedAgain = saved with
         {
-            Games = [saved.Games[0] with { Own = [new GameExtra(TheManual.ToUpperInvariant(), GameExtraKind.Manual)] }, saved.Games[1]],
-            AddOns = [new AddOn(0, ThePatch.ToUpperInvariant(), "Patch", 7)]
+            Games = [saved.Games[0] with { Own = [new GameExtra(AsTyped(TheManual), GameExtraKind.Manual)] }, saved.Games[1]],
+            AddOns = [new AddOn(0, AsTyped(ThePatch), "Patch", 7)]
         };
         OpenedProject written = Assert.IsType<Outcome<OpenedProject>.Ok>(
             AProjectFile.Read(TheProjectAsJson.Of(addedAgain, "test", "", screen.OutputFolder, DateTimeOffset.UnixEpoch))).Value;
 
-        Assert.Equal([TheManual.ToUpperInvariant(), TheArt], written.Entries[0].OwnOrNone.Select(own => own.Path));
-        Assert.Equal(ThePatch.ToUpperInvariant(), Assert.Single(written.Entries, each => each.IsAnAddOn).Installer);
+        Assert.Equal([AsTyped(TheManual), TheArt], written.Entries[0].OwnOrNone.Select(own => own.Path));
+        Assert.Equal(AsTyped(ThePatch), Assert.Single(written.Entries, each => each.IsAnAddOn).Installer);
+
+        // Other capitals are the same file to Windows, and another one to Linux.
+        static string AsTyped(string path) => APath.IsFromLinux(path) ? path : path.ToUpperInvariant();
     }
 
     [Fact]

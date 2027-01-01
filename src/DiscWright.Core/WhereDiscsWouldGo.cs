@@ -49,7 +49,7 @@ public sealed record WhereDiscsWouldGo(string Desktop, string Home, IReadOnlyLis
 
     private bool IsSynced(string path) =>
         Synced.Any(root => root.Length > 0
-            && path.StartsWith(root, StringComparison.OrdinalIgnoreCase));
+            && path.StartsWith(root, APath.HowNamesAreCompared(root)));
 
     /// <summary>
     /// The game's name, with everything Windows will not take in a folder

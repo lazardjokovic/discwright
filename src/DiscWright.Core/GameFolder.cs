@@ -106,15 +106,16 @@ public sealed record GameFolder(
     {
         GameExtra[] own =
         [
-            .. OwnOrNone.Where(each => !string.Equals(each.Path, relativePath, StringComparison.OrdinalIgnoreCase))
+            .. OwnOrNone.Where(each => !APath.Comparer.Equals(each.Path, relativePath))
         ];
 
         // The installer takes its numbered parts with it. They are one
         // thing in the list, and parts left on a disc with no installer to
         // read them are gigabytes of nothing.
-        HashSet<string> going = new(StringComparer.OrdinalIgnoreCase) { relativePath };
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(Path);
+        HashSet<string> going = new(asItsFolder) { relativePath };
 
-        if (Installer is not null && string.Equals(Installer.RelativePath, relativePath, StringComparison.OrdinalIgnoreCase))
+        if (Installer is not null && asItsFolder.Equals(Installer.RelativePath, relativePath))
         {
             going.UnionWith(ThePartsOfItsInstaller.Select(part => part.RelativePath));
         }
@@ -163,7 +164,7 @@ public sealed record GameFolder(
     /// the folder, the same way <see cref="Without"/> finds one to take off.
     /// </summary>
     public bool Holds(string relativePath) =>
-        Files.Any(file => string.Equals(file.RelativePath, relativePath, StringComparison.OrdinalIgnoreCase));
+        Files.Any(file => string.Equals(file.RelativePath, relativePath, APath.HowNamesAreCompared(Path)));
 
     /// <summary>
     /// The largest single file, which is what the ISO9660 ceiling is measured

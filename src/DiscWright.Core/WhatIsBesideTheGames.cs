@@ -49,8 +49,9 @@ public sealed record WhatIsBesideTheGames(IReadOnlyList<string> WithAProgram, IR
         ArgumentNullException.ThrowIfNull(folder);
         ArgumentNullException.ThrowIfNull(games);
 
-        HashSet<string> downloads = new(games.Select(Backwards), StringComparer.OrdinalIgnoreCase);
-        HashSet<string> around = new(StringComparer.OrdinalIgnoreCase) { string.Empty };
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(folder.Path);
+        HashSet<string> downloads = new(games.Select(Backwards), asItsFolder);
+        HashSet<string> around = new(asItsFolder) { string.Empty };
 
         foreach (string game in downloads)
         {
@@ -61,10 +62,10 @@ public sealed record WhatIsBesideTheGames(IReadOnlyList<string> WithAProgram, IR
         }
 
         bool isADrive = APath.GetPathRoot(folder.Path) is { Length: > 0 } root
-            && string.Equals(root.TrimEnd('\\', '/'), folder.Path.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
+            && APath.AreTheSame(root, folder.Path);
 
-        Dictionary<string, bool> folders = new(StringComparer.OrdinalIgnoreCase);
-        Dictionary<string, int> loose = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, bool> folders = new(asItsFolder);
+        Dictionary<string, int> loose = new(asItsFolder);
         string? last = null;
         string? its = null;
 

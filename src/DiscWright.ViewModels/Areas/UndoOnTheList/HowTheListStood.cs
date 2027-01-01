@@ -16,7 +16,7 @@ internal sealed record AGameAsItStood(GameFolder Game, AThingOnTheDisc Row, IRea
         (ReferenceEquals(Game, other.Game) || TheSameGame(Game, other.Game)) && TheSameTicks(other);
 
     private static bool TheSameGame(GameFolder one, GameFolder other) =>
-        string.Equals(one.Path, other.Path, StringComparison.OrdinalIgnoreCase)
+        APath.Comparer.Equals(one.Path, other.Path)
         && one.Name == other.Name
         && one.Under == other.Under
         && one.Kind == other.Kind
@@ -30,7 +30,7 @@ internal sealed record AGameAsItStood(GameFolder Game, AThingOnTheDisc Row, IRea
         ReferenceEquals(Row, other.Row)
             ? Off.SetEquals(other.Off)
             : Off.Count == other.Off.Count
-              && Off.Select(each => each.ItsPath).ToHashSet(StringComparer.OrdinalIgnoreCase)
+              && Off.Select(each => each.ItsPath).ToHashSet(APath.HowNamesAreToldApartIn(Game.Path))
                   .SetEquals(other.Off.Select(each => each.ItsPath));
 }
 
@@ -75,7 +75,7 @@ internal sealed record HowTheListStood(
 
     internal static bool TheSameAddOn(AddOn one, AddOn other) =>
         one.BelongsTo == other.BelongsTo
-        && string.Equals(one.Path, other.Path, StringComparison.OrdinalIgnoreCase)
+        && APath.Comparer.Equals(one.Path, other.Path)
         && one.Name == other.Name
         && one.IsFiles == other.IsFiles
         && one.PartsOrNone.SequenceEqual(other.PartsOrNone);

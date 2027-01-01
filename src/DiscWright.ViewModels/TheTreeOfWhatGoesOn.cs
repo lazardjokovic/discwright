@@ -56,7 +56,8 @@ public static class TheTreeOfWhatGoesOn
         // An add-on's installer and parts have been one row since they were
         // first listed.
         IReadOnlyList<ListedFile> parts = game.ThePartsOfItsInstaller;
-        HashSet<string> aPart = new(parts.Select(part => part.RelativePath), StringComparer.OrdinalIgnoreCase);
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(game.Path);
+        HashSet<string> aPart = new(parts.Select(part => part.RelativePath), asItsFolder);
 
         foreach (ListedFile file in game.Files)
         {
@@ -81,7 +82,7 @@ public static class TheTreeOfWhatGoesOn
             }
 
             bool isTheInstaller = game.Installer is not null
-                && string.Equals(game.Installer.RelativePath, file.RelativePath, StringComparison.OrdinalIgnoreCase);
+                && asItsFolder.Equals(game.Installer.RelativePath, file.RelativePath);
 
             // A file whose path splits into nothing is a path of separators
             // and nothing else, which no folder on this machine produces and
@@ -252,14 +253,14 @@ public static class TheTreeOfWhatGoesOn
         string to = now.TrimEnd('\\', '/');
 
         return rebuilt.Remembering(before, path =>
-            path.StartsWith(from + "\\", StringComparison.OrdinalIgnoreCase) || path.StartsWith(from + "/", StringComparison.OrdinalIgnoreCase)
+            path.StartsWith(from + "\\", APath.HowNamesAreCompared(from)) || path.StartsWith(from + "/", APath.HowNamesAreCompared(from))
                 ? to + path[from.Length..]
                 : path);
     }
 
     private static AThingOnTheDisc Remembering(this AThingOnTheDisc rebuilt, AThingOnTheDisc before, Func<string, string> whereItIsNow)
     {
-        Dictionary<string, AThingOnTheDisc> was = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, AThingOnTheDisc> was = new(APath.HowNamesAreToldApartIn(rebuilt.ItsPath));
         foreach (AThingOnTheDisc row in before.EveryRow())
         {
             was[whereItIsNow(row.ItsPath)] = row;
@@ -309,9 +310,10 @@ public static class TheTreeOfWhatGoesOn
         // mistaken for a file here. Filtering them out first was a guard
         // against something that cannot happen, and no test could tell
         // whether it was there.
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(game.Path);
         HashSet<string> on = new(
             root.EverythingOn().Select(each => each.ItsPath),
-            StringComparer.OrdinalIgnoreCase);
+            asItsFolder);
 
         bool theInstallerStayed = game.Installer is not null && on.Contains(game.Installer.RelativePath);
 
@@ -319,7 +321,7 @@ public static class TheTreeOfWhatGoesOn
         // the installer stays and go when it goes.
         HashSet<string> aPart = new(
             game.ThePartsOfItsInstaller.Select(part => part.RelativePath),
-            StringComparer.OrdinalIgnoreCase);
+            asItsFolder);
 
         ListedFile[] kept =
         [
@@ -328,7 +330,7 @@ public static class TheTreeOfWhatGoesOn
                 : on.Contains(file.RelativePath))
         ];
 
-        HashSet<string> found = new(game.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> found = new(game.Files.Select(file => file.RelativePath), asItsFolder);
 
         // The game's own too: a manual unticked stays on the list and off
         // the disc, like any file.

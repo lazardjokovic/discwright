@@ -135,7 +135,7 @@ public static class ALookFile
 
         string Beside(string from, string? called = null)
         {
-            (string Inside, string From) already = files.FirstOrDefault(each => string.Equals(each.From, from, StringComparison.OrdinalIgnoreCase));
+            (string Inside, string From) already = files.FirstOrDefault(each => APath.Comparer.Equals(each.From, from));
 
             if (already.Inside is not null)
             {

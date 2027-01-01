@@ -80,6 +80,8 @@ Two systems read this code, and a path outlives both: a project made on Windows 
 
 What a folder holds is listed with Windows' slashes on both systems, because that is what the files will be called on the disc and in the project file.
 
+Capitals go the same way: `Duke` and `duke` are two folders on Linux and one on Windows. Whole paths are compared with `APath.Comparer`, and the names inside a folder with `APath.HowNamesAreToldApartIn`. Names on a disc are still compared as Windows does, because that is where the disc is read.
+
 ## The types, named carefully
 
 ```csharp

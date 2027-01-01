@@ -51,14 +51,14 @@ public sealed class CopyTheDesignStep(Func<string, bool>? isThere = null, IImage
         {
             ct.ThrowIfCancellationRequested();
 
-            if ((isThere is not null && !isThere(file)) || !asTheyAre.Contains(file, StringComparer.OrdinalIgnoreCase))
+            if ((isThere is not null && !isThere(file)) || !asTheyAre.Contains(file, APath.Comparer))
             {
                 continue;
             }
 
             string onTheDisc = context.On(MenuFolder + @"\" + MenuDesign.NameOnTheDisc(files, file, Moves).Replace('/', (char)92));
 
-            if (string.Equals(file, design.Video, StringComparison.OrdinalIgnoreCase))
+            if (APath.Comparer.Equals(file, design.Video))
             {
                 // Its pictures, without its sound. One the menu could not play is left out too.
                 context.Writer.WriteAVideo(file, onTheDisc);

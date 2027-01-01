@@ -222,6 +222,27 @@ public static class APath
         IsFromLinux(path) ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
 
     /// <summary>
+    /// How the names in a folder are told apart, by where the folder is.
+    /// </summary>
+    public static StringComparer HowNamesAreToldApartIn(string folder) =>
+        IsFromLinux(folder) ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// Tells paths apart as their own system does, for a list or a set of
+    /// them. <c>/games/Duke</c> and <c>/games/duke</c> are two games, and
+    /// adding the second used to be told that it was on already.
+    /// </summary>
+    public static IEqualityComparer<string> Comparer { get; } = new AsTheirOwnSystem();
+
+    private sealed class AsTheirOwnSystem : IEqualityComparer<string>
+    {
+        public bool Equals(string? one, string? other) =>
+            string.Equals(one, other, one is null ? StringComparison.Ordinal : HowNamesAreCompared(one));
+
+        public int GetHashCode(string path) => StringComparer.OrdinalIgnoreCase.GetHashCode(path);
+    }
+
+    /// <summary>
     /// Whether two paths name one place, however they were typed: a slash at
     /// the end is not another folder, and neither are other capitals when
     /// the path is from Windows.

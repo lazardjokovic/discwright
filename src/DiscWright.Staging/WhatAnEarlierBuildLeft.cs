@@ -90,8 +90,8 @@ public sealed record WhatAnEarlierBuildLeft(
     /// </summary>
     public WhatAnEarlierBuildLeft NotAmong(IEnumerable<string> folders, IEnumerable<string> images)
     {
-        HashSet<string> made = new(folders.Select(Tidied), StringComparer.OrdinalIgnoreCase);
-        HashSet<string> written = new(images.Select(Tidied), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> made = new(folders.Select(Tidied), APath.Comparer);
+        HashSet<string> written = new(images.Select(Tidied), APath.Comparer);
 
         return new WhatAnEarlierBuildLeft(
             [.. Folders.Where(folder => !made.Contains(Tidied(folder)))],

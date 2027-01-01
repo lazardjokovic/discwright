@@ -584,7 +584,7 @@ public sealed class TheOrder : INotifyPropertyChanged
     }
 
     private static bool TheSameFile(string one, string other) =>
-        string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+        APath.Comparer.Equals(one, other);
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

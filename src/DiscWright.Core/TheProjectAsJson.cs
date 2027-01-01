@@ -128,7 +128,7 @@ public static class TheProjectAsJson
                     .. project.Kept
                         .Where(each => each.Own is not null && each.IsOf(game))
                         .Select(each => each.Own!)
-                        .Where(each => !game.OwnOrNone.Any(own => string.Equals(own.Path, each.Path, StringComparison.OrdinalIgnoreCase)))
+                        .Where(each => !game.OwnOrNone.Any(own => APath.Comparer.Equals(own.Path, each.Path)))
                 ];
 
                 writing.WriteStartArray("OwnManuals");
@@ -193,7 +193,7 @@ public static class TheProjectAsJson
                 }
 
                 if (itsGame >= 0 && !project.AddOnsOrNone.Any(addOn =>
-                    addOn.BelongsTo == itsGame && string.Equals(addOn.Path, gone.Path, StringComparison.OrdinalIgnoreCase)))
+                    addOn.BelongsTo == itsGame && APath.Comparer.Equals(addOn.Path, gone.Path)))
                 {
                     WriteAsItWas(writing, gone.AddOn!, itsGame);
                 }

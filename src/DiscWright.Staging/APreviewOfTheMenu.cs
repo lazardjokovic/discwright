@@ -179,7 +179,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
                 .. output.Layout.Discs
                     .SelectMany(disc => disc.Files)
                     .Where(file => file.Part is not null)
-                    .GroupBy(file => file.Source, StringComparer.OrdinalIgnoreCase)
+                    .GroupBy(file => file.Source, APath.Comparer)
                     .Select(pieces => pieces.OrderBy(piece => piece.Part!.Index).ToArray())
                     .Select(inOrder => new SetJoin(
                         DiscPlanner.TheWholeFileOf(inOrder[0].RelativePath).Replace((char)92, '/'),
