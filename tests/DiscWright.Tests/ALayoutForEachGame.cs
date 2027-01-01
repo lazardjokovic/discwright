@@ -270,6 +270,17 @@ public sealed class ALayoutForEachGame : IDisposable
         Assert.Equal("1", Ask("(function () { go(1); edLayThisGameOut(true); edLayThisGameOut(true); return String(done); }())"));
     }
 
+    /// <summary>
+    /// The line under the menu said "this game's screen alone" on the next
+    /// game and on the main menu too. Seen on the test machine, 1 January 2027.
+    /// </summary>
+    [Theory]
+    [InlineData("chooser", "", "")]
+    [InlineData("game", "", "")]
+    [InlineData("chooser", "{}", "about the first game")]
+    public void What_was_said_of_one_screen_is_not_said_on_the_next(string to, string preview, string says) =>
+        Assert.Equal(says, Ask($"(function () {{ var line; edSay = function () {{ line = arranging.note; }}; edDrawChosen = edDrawAGamesScreen = showChooser = function () {{}}; arranging.preview = {(preview.Length > 0 ? preview : "null")}; arranging.note = 'about the first game'; edShow('{to}'); return line; }}())"));
+
     [Theory]
     // The strip holds it, or the column does, and never both or neither.
     [InlineData(1200)]
