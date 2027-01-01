@@ -574,6 +574,17 @@ public static class Refusals
             $"Something has {folder} open, most likely a menu opened by Try it or by See what it will look like. "
                 + "Nothing has been changed. Close that menu and press the button again.");
 
+    /// <remarks>
+    /// What the machine said goes last, because it tells which kind of
+    /// nowhere the folder is, and never first, because "Could not find a part
+    /// of the path" is not a sentence anybody can act on.
+    /// </remarks>
+    public static Refusal ThatFolderCannotBeWrittenTo(string folder, string windowsSaid) =>
+        new("That folder cannot be written to",
+            $"The disc was to be built in {folder}, and nothing can be made there. It may be somewhere this account "
+                + "may not write, or on something that is read only or no longer plugged in. Choose another folder "
+                + "and build again. " + SaidHere(windowsSaid));
+
     public static Refusal SomethingNobodyExpected(string doing, string said) =>
         new($"Something went wrong while {doing}",
             "This one is not accounted for, which means it is worth reporting. Nothing has been lost that "
