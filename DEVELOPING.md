@@ -63,7 +63,7 @@ dotnet test --filter FullyQualifiedName~ThePlanner
 tools\Invoke-TestsOnTheVM.ps1
 ```
 
-**19795 tests, and about half a minute.** Every pull request runs that same suite on a hosted Windows runner, in Release, and publishes the one self-contained file the app ships as. `.github/workflows/checks.yml` says what it runs, what leaves itself out, and why.
+**19800 tests, and about half a minute.** Every pull request runs that same suite on a hosted Windows runner, in Release, and publishes the one self-contained file the app ships as. `.github/workflows/checks.yml` says what it runs, what leaves itself out, and why.
 
 **The same tests run on Linux**, on every pull request, as far as they ask nothing of Windows:
 
