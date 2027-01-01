@@ -64,7 +64,7 @@ public sealed class TheDrivesWrittenDown(IFindRecorders drives, IKeepALog log, F
     /// <summary>The whole answer, in one line.</summary>
     public static string InWords(IReadOnlyList<Recorder> found) =>
         found.Count == 0
-            ? "Drives: Windows listed none."
+            ? $"Drives: {TheSystemHere.Is.Name} listed none."
             : "Drives: " + string.Join("; ", found.Select(About)) + ".";
 
     private static string About(Recorder drive)

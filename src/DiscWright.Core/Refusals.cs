@@ -143,7 +143,7 @@ public static class Refusals
     /// </remarks>
     public static Refusal ThatNameWillNotSurviveOnTheDisc(string label, string surviving) =>
         new("Windows cannot show that name on a disc",
-            "AutoRun reads a disc's name in this machine's codepage and has no Unicode at all, so this is what "
+            $"AutoRun reads a disc's name in {TheSystemHere.Is.WhoseCodepage} and has no Unicode at all, so this is what "
                 + "This PC will show. The menu, the cover and the files are unaffected: it is only the name on the disc.",
             [
                 new Figure("you typed", label),
@@ -257,12 +257,12 @@ public static class Refusals
     public static Refusal TheOldImageWillNotMoveAside(string path, string windowsSaid) =>
         new("The image from last time cannot be replaced",
             $"Something is still using {path}. If it was mounted to look inside, eject it first: "
-                + "right-click the drive in This PC and choose Eject, then build again."
-                + Environment.NewLine + Environment.NewLine + "Windows said: " + windowsSaid);
+                + TheSystemHere.Is.HowToLetGoOfAnImage + ", then build again."
+                + Environment.NewLine + Environment.NewLine + SaidHere(windowsSaid));
 
     /// <summary>Windows refused to make the image, in its own words.</summary>
     public static Refusal WindowsCouldNotMakeTheImage(string windowsSaid) =>
-        new("Windows could not make the image", "Windows said: " + windowsSaid);
+        new($"{TheSystemHere.Is.Name} could not make the image", SaidHere(windowsSaid));
 
     /// <remarks>
     /// Says what became of the part that was written, because a file of
@@ -275,7 +275,7 @@ public static class Refusals
             $"Writing {imagePath} stopped part way, most often because the drive it is on ran out of room: an image "
                 + "is as big as the disc folder beside it, so a build needs twice the size of the disc free. "
                 + "The part that was written has been deleted. The disc folder is whole. "
-                + "Windows said: " + windowsSaid);
+                + SaidHere(windowsSaid));
 
     // ------------------------------------------------------- opening a disc
 
@@ -415,7 +415,7 @@ public static class Refusals
 
     public static Refusal ThatDriveSaidNothing(string drive, string why) =>
         new($"{drive} would not say what is in it",
-            "Usually that means the tray is empty or the disc is still being read. Windows said: " + why);
+            "Usually that means the tray is empty or the disc is still being read. " + SaidHere(why));
 
     /// <remarks>
     /// Named, so somebody knows which tray to open. Listing them and leaving
@@ -580,9 +580,9 @@ public static class Refusals
                 + "was not already written. It said: " + said);
 
     public static Refusal WindowsLetGoOfTheDrive(string drive, string windowsSaid) =>
-        new($"Windows let go of {drive} part way through",
+        new($"{TheSystemHere.Is.Name} let go of {drive} part way through",
             "Nothing is wrong with the disc and nothing has been lost. Try it again, and if it keeps "
-                + "happening, closing and reopening DiscWright clears it. Windows said: " + windowsSaid);
+                + "happening, closing and reopening DiscWright clears it. " + SaidHere(windowsSaid));
 
     public static Refusal ThatDiscCannotBeWrittenTo(string drive, string what) =>
         new($"The {what} in {drive} cannot be written to",
@@ -611,7 +611,7 @@ public static class Refusals
 
     public static Refusal TheDriveCouldNotWriteIt(string drive, string windowsSaid) =>
         new($"{drive} could not write the disc",
-            "The disc in it may now be unusable. Windows said: " + windowsSaid);
+            "The disc in it may now be unusable. " + SaidHere(windowsSaid));
 
     /// <summary>
     /// Every speed the drive offered, refused by the drive that offered it, and
@@ -654,7 +654,7 @@ public static class Refusals
     public static Refusal AFileIsTooBigForFat(string drive, string file, long bytes) =>
         new($"{file} is too big for {drive} as it is formatted",
             $"It is {ByteSize.Describe(bytes)}, and a stick in FAT32 holds no file of 4 GB or more. Nothing was "
-                + "copied. Another stick in exFAT or NTFS takes it, and so does this one once Windows has formatted it "
+                + $"copied. Another stick in exFAT or NTFS takes it, and so does this one once {TheSystemHere.Is.Name} has formatted it "
                 + "as one of those, which erases everything on it.");
 
     public static Refusal TheStickIsTooFull(string drive, long needs, long has) =>
@@ -673,8 +673,8 @@ public static class Refusals
 
     public static Refusal TheImageWouldNotOpen(string image, string windowsSaid) =>
         new($"{image} could not be opened",
-            "It is read to copy what is on it, and Windows would not open it. Building the disc again makes a new "
-                + "one. Windows said: " + windowsSaid);
+            $"It is read to copy what is on it, and {TheSystemHere.Is.Name} would not open it. Building the disc again makes a new "
+                + "one. " + SaidHere(windowsSaid));
 
     /// <param name="drive">The stick.</param>
     /// <param name="windowsSaid">What went wrong, in Windows' words.</param>
@@ -684,7 +684,10 @@ public static class Refusals
             (tidied
                 ? "What had been copied is off the stick again, and everything else on it is as it was. "
                 : "Some of what had been copied is still on the stick, because it could not be taken off again. ")
-                + "Windows said: " + windowsSaid);
+                + SaidHere(windowsSaid));
+
+    /// <summary>What the machine said of it, in its own words.</summary>
+    private static string SaidHere(string words) => $"{TheSystemHere.Is.Name} said: {words}";
 
     /// <summary>Names in a sentence, and no more than three of them.</summary>
     private static string InOneLine(IReadOnlyList<string> names) =>

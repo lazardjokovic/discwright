@@ -1,5 +1,7 @@
 using System.ComponentModel;
 
+using DiscWright.Core;
+
 namespace DiscWright.ViewModels;
 
 /// <summary>The three ways the program can dress.</summary>
@@ -53,7 +55,7 @@ public sealed class ChoosingTheLook : INotifyPropertyChanged
     {
         ALook.Light => "Appearance: light",
         ALook.Dark => "Appearance: dark",
-        _ => "Appearance: following Windows",
+        _ => "Appearance: following " + TheSystemHere.Is.WhoseLook,
     };
 
     /// <summary>

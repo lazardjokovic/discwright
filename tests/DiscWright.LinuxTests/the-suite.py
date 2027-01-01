@@ -15,9 +15,13 @@ A run that never happened looks exactly like a green one, so there has to be a
 results file, written by this run, with more than FEWEST cases in it.
 
     python3 the-suite.py            build first: dotnet build -c Release
+    python3 the-suite.py --in de_DE the same with the computer set to another
+                                    language. German and Polish write 1,5 and
+                                    Turkish has a capital i with a dot on it
     python3 the-suite.py --failing  and print every failing test with its reason,
                                     to write the list from
 """
+import os
 import pathlib
 import re
 import subprocess
@@ -49,13 +53,21 @@ def waiting():
     return names
 
 
+def language():
+    """What the tests are run in. The runner's own words stay English."""
+    its = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en", VSLANG="1033")
+    if "--in" in sys.argv:
+        its["LANG"] = its["LC_ALL"] = sys.argv[sys.argv.index("--in") + 1] + ".UTF-8"
+    return its
+
+
 def run():
     trx = RESULTS / "the-suite.trx"
     trx.unlink(missing_ok=True)
     said = subprocess.run(
         ["dotnet", "test", str(PROJECT), "-c", "Release", "--no-build", "--nologo",
          "--logger", "trx;LogFileName=the-suite.trx", "--results-directory", str(RESULTS)],
-        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace").stdout
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=language(), text=True, encoding="utf-8", errors="replace").stdout
     if not trx.exists():
         print(said[-4000:])
         sys.exit("The run left no results, so it did not happen.")

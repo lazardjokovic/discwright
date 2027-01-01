@@ -314,7 +314,7 @@ public sealed record CheckProgress(int Done, int OfFiles, string File, long Byte
         ? $"checking the disc, {Percent}%, file {Done} of {OfFiles}: {File}"
         : $"checking the disc, {Done} of {OfFiles}: {File}")
         + (Waited > 0
-            ? $", waiting {Waited} s for Windows to let it be read. A big file is checked for viruses first, which can take a minute or two."
+            ? $", waiting {Waited} s for {TheSystemHere.Is.Name} to let it be read.{TheSystemHere.Is.WhyReadingWaits}"
             : string.Empty);
 }
 
