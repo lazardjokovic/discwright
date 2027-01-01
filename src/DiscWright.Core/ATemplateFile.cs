@@ -60,7 +60,7 @@ public static class ATemplateFile
 
     /// <summary>Whether a name is one a template may give its video, by the same rule.</summary>
     public static bool IsAVideoBesideIt(string? name) =>
-        AVideoForTheMenu.IsOne(name) && IsAPictureBesideIt(Path.ChangeExtension(name, ".png"));
+        name is not null && AVideoForTheMenu.IsOne(name) && IsAPictureBesideIt(APath.ChangeExtension(name, ".png"));
 
     /// <summary>
     /// The design a template's file describes, every picture named where it
@@ -129,7 +129,7 @@ public static class ATemplateFile
                         + name + "\". Nothing was taken from it.");
             }
 
-            string beside = Path.Combine(folder, name);
+            string beside = APath.Combine(folder, name);
 
             switch (sizeOf(beside))
             {
@@ -153,7 +153,7 @@ public static class ATemplateFile
             }
         }
 
-        return design.Naming(name => Path.Combine(folder, name));
+        return design.Naming(name => APath.Combine(folder, name));
     }
 
     private static Refusal NotATemplate(string because) =>

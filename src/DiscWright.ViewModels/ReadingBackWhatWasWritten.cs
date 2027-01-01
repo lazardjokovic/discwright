@@ -173,7 +173,7 @@ public abstract record WhichDisc
 
         // Tidied the way the image's name is tidied, so a label with a colon
         // in it still answers to its own image.
-        TheImageCalled(string path) when System.IO.Path.GetFileNameWithoutExtension(path) is string name =>
+        TheImageCalled(string path) when APath.GetFileNameWithoutExtension(path) is string name =>
             discs.FirstOrDefault(disc => string.Equals(
                 disc.OfDiscs > 1 ? $"{OnTheDisc.Tidied(disc.Label)} D{disc.Number}" : OnTheDisc.Tidied(disc.Label),
                 name,

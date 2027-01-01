@@ -77,7 +77,7 @@ public static class TheLooksThatComeWithIt
     {
         Directory.CreateDirectory(folder);
 
-        string file = Path.Combine(folder, look.Name + ".dwlook");
+        string file = APath.Combine(folder, look.Name + ".dwlook");
 
         using Stream from = look.TheFile();
         using FileStream to = new(file, FileMode.Create, FileAccess.Write, FileShare.None);

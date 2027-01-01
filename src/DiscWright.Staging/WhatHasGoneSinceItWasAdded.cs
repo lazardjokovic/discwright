@@ -41,7 +41,7 @@ public static class WhatHasGoneSinceItWasAdded
 
             foreach (ListedFile file in game.Files)
             {
-                string here = System.IO.Path.Combine(game.Path, file.RelativePath);
+                string here = APath.Combine(game.Path, file.RelativePath);
 
                 if (!files.FileExists(here))
                 {

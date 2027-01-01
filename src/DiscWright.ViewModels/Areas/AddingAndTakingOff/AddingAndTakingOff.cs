@@ -154,12 +154,12 @@ public sealed class AddingAndTakingOff
         [
             .. left.Where(each =>
                 !all.Any(game => game.Holds(each.File.RelativePath))
-                && !IsItsOwn(known, System.IO.Path.Combine(known.Path, each.File.RelativePath))
+                && !IsItsOwn(known, APath.Combine(known.Path, each.File.RelativePath))
                 && !_onIt.AddOnsAsFound.Any(addOn =>
                     TheSamePlace(_onIt.AsFound[addOn.BelongsTo].Path, fresh.Path)
                     && string.Equals(
                         addOn.Path,
-                        System.IO.Path.Combine(known.Path, each.File.RelativePath),
+                        APath.Combine(known.Path, each.File.RelativePath),
                         StringComparison.OrdinalIgnoreCase)))
         ];
 
@@ -266,8 +266,8 @@ public sealed class AddingAndTakingOff
     /// </summary>
     private static bool TheSamePlace(string one, string other) =>
         string.Equals(
-            one.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar),
-            other.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar),
+            one.TrimEnd('\\', '/'),
+            other.TrimEnd('\\', '/'),
             StringComparison.OrdinalIgnoreCase);
 
     /// <summary>

@@ -35,7 +35,7 @@ public sealed class CopyTheExtrasStep(IFileSystem files) : IBuildStep
             // is looking for whatever it was called.
             context.Writer.Copy(
                 extras.ManualPath,
-                context.On(System.IO.Path.Combine(ExtrasFolder, NameOf(extras.ManualPath))));
+                context.On(APath.Combine(ExtrasFolder, NameOf(extras.ManualPath))));
         }
 
         if (extras.ExtrasFolderPath is not null)
@@ -76,21 +76,21 @@ public sealed class CopyTheExtrasStep(IFileSystem files) : IBuildStep
         {
             ct.ThrowIfCancellationRequested();
 
-            string landing = context.On(System.IO.Path.Combine(into, file.RelativePath));
-            string? folder = System.IO.Path.GetDirectoryName(landing);
+            string landing = context.On(APath.Combine(into, file.RelativePath));
+            string? folder = APath.GetDirectoryName(landing);
 
             if (!string.IsNullOrEmpty(folder))
             {
                 context.Writer.MakeFolder(folder);
             }
 
-            context.Writer.Copy(System.IO.Path.Combine(from, file.RelativePath), landing);
+            context.Writer.Copy(APath.Combine(from, file.RelativePath), landing);
         }
     }
 
     private static string NameOf(string path) =>
-        System.IO.Path.GetFileName(path.TrimEnd(
-            System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
+        APath.GetFileName(path.TrimEnd(
+            '\\', '/'));
 }
 
 /// <summary>

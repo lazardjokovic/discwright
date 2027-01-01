@@ -105,5 +105,5 @@ public sealed record BuildContext(
 
     /// <summary>Where a file on this disc goes, as a full path.</summary>
     public string On(string relativePath) =>
-        System.IO.Path.Combine(StageFolder, relativePath);
+        APath.Combine(StageFolder, relativePath);
 }

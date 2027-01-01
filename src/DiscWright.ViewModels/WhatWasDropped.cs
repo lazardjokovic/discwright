@@ -47,7 +47,7 @@ public static class WhatWasDropped
 
     /// <summary>Whether a path has the ending a look kept as a file has.</summary>
     public static bool IsALook(string path) =>
-        string.Equals(Path.GetExtension(path), ALookFile.Ending, StringComparison.OrdinalIgnoreCase);
+        string.Equals(APath.GetExtension(path), ALookFile.Ending, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The folders a drop names, in the order dropped, each once. Two files
@@ -92,7 +92,7 @@ public static class WhatWasDropped
             bool aFolder = isFolder(each);
             string folder = aFolder
                 ? each
-                : Path.GetDirectoryName(each) ?? string.Empty;
+                : APath.GetDirectoryName(each) ?? string.Empty;
 
             // A file with no folder part is a name like "setup.exe" alone,
             // which points nowhere a game could be.
@@ -117,7 +117,7 @@ public static class WhatWasDropped
                     onlyThese[folder] = files = [];
                 }
 
-                files.Add(Path.GetFileName(each));
+                files.Add(APath.GetFileName(each));
             }
         }
 
@@ -135,10 +135,10 @@ public static class WhatWasDropped
     /// </summary>
     private static bool MeansItsGame(string file)
     {
-        string name = Path.GetFileName(file);
+        string name = APath.GetFileName(file);
 
         return name.StartsWith("setup_", StringComparison.OrdinalIgnoreCase)
-            || Programs.Contains(Path.GetExtension(name));
+            || Programs.Contains(APath.GetExtension(name));
     }
 
     private static readonly HashSet<string> Programs = new(

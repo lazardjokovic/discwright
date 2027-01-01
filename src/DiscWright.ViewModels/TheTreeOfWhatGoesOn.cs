@@ -140,7 +140,7 @@ public static class TheTreeOfWhatGoesOn
                 // The hover keeps the dialog's reason, so what a patch adds
                 // against this disc's installer is not gone at OK.
                 string? aside = APatchAgainstTheInstaller.For(
-                    game.Installer?.Name, System.IO.Path.GetFileName(addOn.Path)) switch
+                    game.Installer?.Name, APath.GetFileName(addOn.Path)) switch
                 {
                     WhatAPatchAdds.NothingTheInstallerLacks => "The installer already includes what this reaches.",
                     WhatAPatchAdds.SomethingPastTheInstaller => "Updates the game past this disc's installer.",

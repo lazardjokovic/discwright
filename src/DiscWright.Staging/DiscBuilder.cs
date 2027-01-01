@@ -161,7 +161,7 @@ public sealed class DiscBuilder(
                 ct.ThrowIfCancellationRequested();
 
                 string where = output.InItsOwnFolder
-                    ? System.IO.Path.Combine(outputFolder, OnTheDisc.Tidied(output.Label))
+                    ? APath.Combine(outputFolder, OnTheDisc.Tidied(output.Label))
                     : outputFolder;
 
                 if (output.InItsOwnFolder)
@@ -302,7 +302,7 @@ public sealed class DiscBuilder(
         }
 
         writer.WriteText(
-            System.IO.Path.Combine(outputFolder, TheProjectAsJson.FileName),
+            APath.Combine(outputFolder, TheProjectAsJson.FileName),
             TheProjectAsJson.Of(project, madeBy, medium.Key, outputFolder, Now(), medium as AMixOfSizes));
     }
 
@@ -325,7 +325,7 @@ public sealed class DiscBuilder(
 
             // "disc" on its own, "disc D1" in a set, which is what v1 writes and
             // what anybody who has one of these folders already expects.
-            string folder = System.IO.Path.Combine(
+            string folder = APath.Combine(
                 outputFolder,
                 layout.Discs.Count > 1 ? $"disc D{disc.Number}" : "disc");
 
@@ -388,7 +388,7 @@ public sealed class DiscBuilder(
         {
             ct.ThrowIfCancellationRequested();
 
-            string listed = System.IO.Path.Combine(disc.Folder, ChecksumList.FileName);
+            string listed = APath.Combine(disc.Folder, ChecksumList.FileName);
 
             if (!System.IO.File.Exists(listed))
             {
@@ -403,7 +403,7 @@ public sealed class DiscBuilder(
                     disc.Number,
                     entry.RelativePath,
                     entry.Sha256,
-                    SizeOf(System.IO.Path.Combine(disc.Folder, WithBackslashes(entry.RelativePath)))));
+                    SizeOf(APath.Combine(disc.Folder, WithBackslashes(entry.RelativePath)))));
             }
         }
 
@@ -412,7 +412,7 @@ public sealed class DiscBuilder(
         foreach (BuiltDisc disc in made)
         {
             writer.WriteText(
-                System.IO.Path.Combine(disc.Folder, SetManifest.FileName),
+                APath.Combine(disc.Folder, SetManifest.FileName),
                 SetManifest.For(
                     project.Label, entries, disc.Number, made.Count, medium.Name, Now(), joins,
                     WhatWouldBeMade.TheGamesOnASet(project, layout)));

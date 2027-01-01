@@ -81,7 +81,7 @@ public sealed record AnEarlierBuild(IReadOnlyList<string> Folders, IReadOnlyList
 
         List<string> folders = [];
 
-        if (disk.FolderExists(System.IO.Path.Combine(outputFolder, "disc")))
+        if (disk.FolderExists(APath.Combine(outputFolder, "disc")))
         {
             folders.Add("disc");
         }
@@ -92,7 +92,7 @@ public sealed record AnEarlierBuild(IReadOnlyList<string> Folders, IReadOnlyList
         {
             string name = $"disc D{number}";
 
-            if (!disk.FolderExists(System.IO.Path.Combine(outputFolder, name)))
+            if (!disk.FolderExists(APath.Combine(outputFolder, name)))
             {
                 break;
             }

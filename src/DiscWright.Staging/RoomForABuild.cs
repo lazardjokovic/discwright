@@ -77,7 +77,7 @@ public sealed record RoomForABuild(long Needed, long Free, long ComesBack)
         foreach (PlannedOutput output in build.Outputs)
         {
             string where = output.InItsOwnFolder
-                ? System.IO.Path.Combine(outputFolder, OnTheDisc.Tidied(output.Label))
+                ? APath.Combine(outputFolder, OnTheDisc.Tidied(output.Label))
                 : outputFolder;
 
             AnEarlierBuild there = AnEarlierBuild.In(disk, where, output.Label);
@@ -87,7 +87,7 @@ public sealed record RoomForABuild(long Needed, long Free, long ComesBack)
                 continue;
             }
 
-            bytes += there.Folders.Sum(folder => disk.List(System.IO.Path.Combine(where, folder)).Bytes);
+            bytes += there.Folders.Sum(folder => disk.List(APath.Combine(where, folder)).Bytes);
 
             HashSet<string> images = new(there.Images, StringComparer.OrdinalIgnoreCase);
 

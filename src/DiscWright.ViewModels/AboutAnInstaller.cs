@@ -35,7 +35,7 @@ public static class AboutAnInstaller
         }
 
         bool looksLikeOne = AnInstallerFromAnotherShop.IsCalledOne(program.Name)
-            || facts?.SaysItInstalls(System.IO.Path.Combine(game.Path, program.RelativePath)) == true;
+            || facts?.SaysItInstalls(APath.Combine(game.Path, program.RelativePath)) == true;
 
         if (!looksLikeOne && !AnInstallerFromAnotherShop.IsNearlyAllThereIs(game, program))
         {

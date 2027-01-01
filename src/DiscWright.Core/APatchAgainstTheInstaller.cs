@@ -58,7 +58,7 @@ public static partial class APatchAgainstTheInstaller
             return WhatAPatchAdds.NoWayToTell;
         }
 
-        string installer = System.IO.Path.GetFileNameWithoutExtension(installerFileName);
+        string installer = APath.GetFileNameWithoutExtension(installerFileName);
 
         int? patchBuild = BuildIn(toPart);
         int? installerBuild = BuildIn(installer);
@@ -103,7 +103,7 @@ public static partial class APatchAgainstTheInstaller
     public static string? WhatTheInstallerInstalls(string? installerFileName) =>
         installerFileName is null
             ? null
-            : VersionIn(System.IO.Path.GetFileNameWithoutExtension(installerFileName));
+            : VersionIn(APath.GetFileNameWithoutExtension(installerFileName));
 
     /// <summary>
     /// Everything after <c>_to_</c> in a patch's name, or nothing when
@@ -111,7 +111,7 @@ public static partial class APatchAgainstTheInstaller
     /// </summary>
     private static string? ToPartOf(string fileName)
     {
-        Match patch = PatchToVersion().Match(System.IO.Path.GetFileNameWithoutExtension(fileName));
+        Match patch = PatchToVersion().Match(APath.GetFileNameWithoutExtension(fileName));
 
         return patch.Success ? patch.Groups[1].Value : null;
     }

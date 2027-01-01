@@ -52,8 +52,8 @@ public sealed record GameExtra(string Path, GameExtraKind Kind, long Bytes = 0, 
     /// looking for whatever it was called.
     /// </summary>
     public string Name =>
-        System.IO.Path.GetFileName(Path.TrimEnd(
-            System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
+        APath.GetFileName(Path.TrimEnd(
+            '\\', '/'));
 
     /// <summary>
     /// Where it lands on the disc, given the folder its game landed in, which
@@ -61,8 +61,8 @@ public sealed record GameExtra(string Path, GameExtraKind Kind, long Bytes = 0, 
     /// </summary>
     public string OnTheDisc(string gameFolder) =>
         gameFolder.Length == 0
-            ? System.IO.Path.Combine(Folder, Name)
-            : System.IO.Path.Combine(gameFolder, Folder, Name);
+            ? APath.Combine(Folder, Name)
+            : APath.Combine(gameFolder, Folder, Name);
 }
 
 /// <summary>What a game's own thing is.</summary>

@@ -25,7 +25,7 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
     /// <summary>The name it goes by: the one the file kept, or else its folder's.</summary>
     public string Name => Game.Name is { Length: > 0 } named
         ? named
-        : System.IO.Path.GetFileName(Game.Folder.TrimEnd('\\', '/'));
+        : APath.GetFileName(Game.Folder.TrimEnd('\\', '/'));
 
     /// <summary>Where the project left it.</summary>
     public string Folder => Game.Folder;
@@ -72,7 +72,7 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
                 game.Path,
                 game.Name,
                 game.MatchName,
-                game.Installer is null ? null : System.IO.Path.Combine(game.Path, game.Installer.RelativePath),
+                game.Installer is null ? null : APath.Combine(game.Path, game.Installer.RelativePath),
                 IsAnAddOn: false,
                 BelongsTo: -1,
                 WasAGogDownload: game.Kind == GameKind.GogInstaller,
@@ -86,7 +86,7 @@ public sealed record AGameNotFound(ProjectEntry Game, IReadOnlyList<ProjectEntry
             },
             [
                 .. itsAddOns.Select(addOn => new ProjectEntry(
-                    System.IO.Path.GetDirectoryName(addOn.Path) ?? addOn.Path, addOn.Name, addOn.Name, addOn.Path,
+                    APath.GetDirectoryName(addOn.Path) ?? addOn.Path, addOn.Name, addOn.Name, addOn.Path,
                     IsAnAddOn: true, BelongsTo: 0, WasAGogDownload: true)),
                 .. kept.Where(each => each.AddOn is not null).Select(each => each.AddOn!)
             ]);

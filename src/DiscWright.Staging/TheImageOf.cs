@@ -38,10 +38,10 @@ public static partial class TheImageOf
 
     public static string That(BuiltDisc disc)
     {
-        string beside = System.IO.Path.GetDirectoryName(disc.Folder) ?? disc.Folder;
+        string beside = APath.GetDirectoryName(disc.Folder) ?? disc.Folder;
         string name = OnTheDisc.Tidied(disc.Label);
 
-        return System.IO.Path.Combine(
+        return APath.Combine(
             beside,
             disc.OfDiscs > 1 ? $"{name} D{disc.Number}.iso" : $"{name}.iso");
     }
@@ -73,7 +73,7 @@ public static partial class TheImageOf
 
         foreach (string image in images)
         {
-            Match match = ADiscOfASet().Match(System.IO.Path.GetFileNameWithoutExtension(image));
+            Match match = ADiscOfASet().Match(APath.GetFileNameWithoutExtension(image));
 
             if (match.Success
                 && string.Equals(match.Groups["label"].Value, wanted, StringComparison.OrdinalIgnoreCase)
@@ -109,7 +109,7 @@ public static partial class TheImageOf
         }
 
         string wanted = OnTheDisc.Tidied(label);
-        string name = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        string name = APath.GetFileNameWithoutExtension(fileName);
 
         if (string.Equals(name, wanted, StringComparison.OrdinalIgnoreCase))
         {

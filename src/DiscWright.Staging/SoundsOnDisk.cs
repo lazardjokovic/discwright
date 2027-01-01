@@ -56,11 +56,11 @@ public static class SoundsOnDisk
         }
         catch (InvalidDataException wrong)
         {
-            return Refusals.ThatOggCannotBeRead(Path.GetFileName(sound), wrong.Message);
+            return Refusals.ThatOggCannotBeRead(APath.GetFileName(sound), wrong.Message);
         }
         catch (Exception wrong) when (wrong is IOException or UnauthorizedAccessException)
         {
-            return Refusals.ThatOggCannotBeRead(Path.GetFileName(sound), wrong.Message);
+            return Refusals.ThatOggCannotBeRead(APath.GetFileName(sound), wrong.Message);
         }
     }
 

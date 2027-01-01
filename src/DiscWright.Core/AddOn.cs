@@ -196,7 +196,7 @@ public sealed partial record AddOn(
     /// </remarks>
     public static bool LooksLikeOne(string fileName)
     {
-        string bare = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        string bare = APath.GetFileNameWithoutExtension(fileName);
 
         return PatchToVersion().IsMatch(bare)
             || NotTheGame.Any(word => bare.Contains(word, StringComparison.OrdinalIgnoreCase));
@@ -215,7 +215,7 @@ public sealed partial record AddOn(
     /// </remarks>
     public static IReadOnlyList<AddOnPart>? PartsBeside(string installer, IFileSystem files)
     {
-        string? folder = System.IO.Path.GetDirectoryName(installer);
+        string? folder = APath.GetDirectoryName(installer);
 
         if (string.IsNullOrEmpty(folder) || !files.FolderExists(folder))
         {
@@ -223,11 +223,11 @@ public sealed partial record AddOn(
         }
 
         List<ListedFile> parts = PartsOf(
-            new ListedFile(System.IO.Path.GetFileName(installer), 0),
+            new ListedFile(APath.GetFileName(installer), 0),
             files.ListHere(folder).Files);
 
         return parts.Count > 0
-            ? [.. parts.Select(part => new AddOnPart(System.IO.Path.Combine(folder, part.RelativePath), part.Bytes))]
+            ? [.. parts.Select(part => new AddOnPart(APath.Combine(folder, part.RelativePath), part.Bytes))]
             : null;
     }
 
@@ -242,7 +242,7 @@ public sealed partial record AddOn(
 
     public static string NameFor(string fileName)
     {
-        string raw = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        string raw = APath.GetFileNameWithoutExtension(fileName);
         string name = raw;
 
         Match patch = PatchToVersion().Match(name);
@@ -275,7 +275,7 @@ public sealed partial record AddOn(
     /// </summary>
     public static long? TheBuildItReaches(string fileName)
     {
-        Match build = PatchToABuild().Match(System.IO.Path.GetFileNameWithoutExtension(fileName));
+        Match build = PatchToABuild().Match(APath.GetFileNameWithoutExtension(fileName));
 
         return build.Success && long.TryParse(
             build.Groups[1].Value, System.Globalization.NumberStyles.None,

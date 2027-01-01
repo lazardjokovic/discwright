@@ -37,7 +37,7 @@ public sealed class CopyEachGamesOwnStep(IFileSystem files) : IBuildStep
             {
                 ct.ThrowIfCancellationRequested();
 
-                context.Writer.MakeFolder(context.On(System.IO.Path.GetDirectoryName(own.RelativePath)!));
+                context.Writer.MakeFolder(context.On(APath.GetDirectoryName(own.RelativePath)!));
 
                 if (files.FolderExists(own.Source))
                 {
@@ -63,7 +63,7 @@ public sealed class CopyEachGamesOwnStep(IFileSystem files) : IBuildStep
                 ct.ThrowIfCancellationRequested();
 
                 string landing = own.OnTheDisc(folder);
-                context.Writer.MakeFolder(context.On(System.IO.Path.GetDirectoryName(landing)!));
+                context.Writer.MakeFolder(context.On(APath.GetDirectoryName(landing)!));
 
                 if (files.FolderExists(own.Path))
                 {
@@ -90,15 +90,15 @@ public sealed class CopyEachGamesOwnStep(IFileSystem files) : IBuildStep
         {
             ct.ThrowIfCancellationRequested();
 
-            string landing = context.On(System.IO.Path.Combine(into, file.RelativePath));
-            string? folder = System.IO.Path.GetDirectoryName(landing);
+            string landing = context.On(APath.Combine(into, file.RelativePath));
+            string? folder = APath.GetDirectoryName(landing);
 
             if (!string.IsNullOrEmpty(folder))
             {
                 context.Writer.MakeFolder(folder);
             }
 
-            context.Writer.Copy(System.IO.Path.Combine(from, file.RelativePath), landing);
+            context.Writer.Copy(APath.Combine(from, file.RelativePath), landing);
         }
     }
 }

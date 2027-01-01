@@ -471,10 +471,10 @@ public static class TheProjectAsJson
     /// of it.
     /// </remarks>
     private static string? TheInstallerPathOf(GameFolder game) =>
-        game.Installer is null ? null : System.IO.Path.Combine(game.Path, game.Installer.RelativePath);
+        game.Installer is null ? null : APath.Combine(game.Path, game.Installer.RelativePath);
 
     private static string FolderOf(string path) =>
-        System.IO.Path.GetDirectoryName(path) ?? path;
+        APath.GetDirectoryName(path) ?? path;
 
     private static bool IsAlreadyAnIcon(string? path) =>
         path is not null && path.EndsWith(".ico", StringComparison.OrdinalIgnoreCase);

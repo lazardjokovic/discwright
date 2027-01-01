@@ -138,7 +138,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
     /// </summary>
     internal static string NameOf(IFileFacts? facts, string folder, ListedFile installer)
     {
-        string? reported = facts?.ProductNameOf(System.IO.Path.Combine(folder, installer.RelativePath));
+        string? reported = facts?.ProductNameOf(APath.Combine(folder, installer.RelativePath));
 
         // Inno pads its version strings with trailing spaces, and untrimmed they
         // leak into folder names: "...Edition                    Disc".

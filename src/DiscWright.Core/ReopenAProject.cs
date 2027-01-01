@@ -214,7 +214,7 @@ public static class ReopenAProject
         // the folder read again finds the real one, and attaching it to
         // itself would put the game on its own disc twice.
         addOns = [.. addOns.Where(addOn => !games[addOn.BelongsTo].Files.Any(file => string.Equals(
-            System.IO.Path.Combine(games[addOn.BelongsTo].Path, file.RelativePath),
+            APath.Combine(games[addOn.BelongsTo].Path, file.RelativePath),
             addOn.Path,
             StringComparison.OrdinalIgnoreCase)))];
 
@@ -311,7 +311,7 @@ public static class ReopenAProject
         string Moved(string path) =>
             path.StartsWith(was + "\\", StringComparison.OrdinalIgnoreCase)
                 || path.StartsWith(was + "/", StringComparison.OrdinalIgnoreCase)
-                ? System.IO.Path.Combine(folder, path[(was.Length + 1)..])
+                ? APath.Combine(folder, path[(was.Length + 1)..])
                 : path;
 
         ProjectEntry game = missing.Game with

@@ -791,7 +791,7 @@ public sealed record MenuDesign(
     /// </remarks>
     private static string KindOf(string file, Func<string, bool>? moves)
     {
-        string ending = Path.GetExtension(file).ToLowerInvariant();
+        string ending = APath.GetExtension(file).ToLowerInvariant();
 
         return AVideoForTheMenu.IsOne(file) ? AVideoForTheMenu.Ending
             : ending is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" ? ending

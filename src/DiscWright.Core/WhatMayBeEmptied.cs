@@ -76,5 +76,5 @@ public static class WhatMayBeEmptied
             Tidied(above.FullName), Tidied(temporaryFolder), StringComparison.OrdinalIgnoreCase);
 
     private static string Tidied(string path) =>
-        path.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+        path.TrimEnd('\\', '/');
 }

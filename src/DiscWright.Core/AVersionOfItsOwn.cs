@@ -62,8 +62,8 @@ public static class AVersionOfItsOwn
     /// </summary>
     public static GameFolder? Remembered(GameFolder read, FolderListing folder, string installer, IFileFacts? facts) =>
         folder.AtTheTop.FirstOrDefault(file =>
-            string.Equals(System.IO.Path.Combine(folder.Path, file.RelativePath), installer, StringComparison.OrdinalIgnoreCase)
-            || string.Equals(file.Name, System.IO.Path.GetFileName(installer), StringComparison.OrdinalIgnoreCase)) is not ListedFile chosen
+            string.Equals(APath.Combine(folder.Path, file.RelativePath), installer, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(file.Name, APath.GetFileName(installer), StringComparison.OrdinalIgnoreCase)) is not ListedFile chosen
             ? null
             : string.Equals(chosen.RelativePath, read.Installer?.RelativePath, StringComparison.OrdinalIgnoreCase)
                 ? read with { InstallerWasChosen = true, Warning = WhatIsMissingOf(chosen, read.Files) }

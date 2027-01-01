@@ -199,7 +199,7 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
         {
             foreach (string image in images)
             {
-                _say($"Opening {Path.GetFileName(image)}", 0);
+                _say($"Opening {APath.GetFileName(image)}", 0);
 
                 switch (_images.Open(image))
                 {

@@ -22,7 +22,7 @@ public static partial class AnInstallerFromAnotherShop
 {
     /// <summary>Whether a file is called what installers are called.</summary>
     public static bool IsCalledOne(string fileName) =>
-        NamedAsOne().IsMatch(System.IO.Path.GetFileNameWithoutExtension(fileName));
+        NamedAsOne().IsMatch(APath.GetFileNameWithoutExtension(fileName));
 
     /// <summary>
     /// Whether a file is a Windows Installer package that could be a game's.
@@ -60,7 +60,7 @@ public static partial class AnInstallerFromAnotherShop
         entry.WasAGogDownload || found.Installer is not null || string.IsNullOrEmpty(entry.Installer)
             ? null
             : found.Files.FirstOrDefault(file => string.Equals(
-                System.IO.Path.Combine(found.Path, file.RelativePath), entry.Installer, StringComparison.OrdinalIgnoreCase));
+                APath.Combine(found.Path, file.RelativePath), entry.Installer, StringComparison.OrdinalIgnoreCase));
 
     // As a word of its own, or at the end of one: setup.exe, setup-game.exe,
     // GameSetup.exe, game_installer.exe. Not inside one: "setupapi" and

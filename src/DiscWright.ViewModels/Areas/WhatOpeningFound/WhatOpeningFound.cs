@@ -526,7 +526,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         _onIt.Games.Any(game =>
             string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase)
             && !(wanted.Game.InstallerWasChosen && game.InstallerWasChosen
-                && !string.Equals(game.Installer?.Name, Path.GetFileName(wanted.Game.Installer), StringComparison.OrdinalIgnoreCase)));
+                && !string.Equals(game.Installer?.Name, APath.GetFileName(wanted.Game.Installer), StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>Puts back each of these games that is surely in a folder, and says which were.</summary>
     private List<(AGameNotFound Game, string At)> TakeBackFrom(
@@ -539,7 +539,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
         {
             foreach (string place in there.PlacesFor(each))
             {
-                string at = place.Length == 0 ? listing.Path : Path.Combine(listing.Path, place);
+                string at = place.Length == 0 ? listing.Path : APath.Combine(listing.Path, place);
 
                 if (!IsOnTheList(at, each)
                     && ReadFrom(each, at, looked) is Outcome<AGameFoundAgain>.Ok(AGameFoundAgain found)

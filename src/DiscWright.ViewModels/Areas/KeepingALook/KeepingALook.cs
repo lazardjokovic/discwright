@@ -146,7 +146,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
         Refusal? refused = _looks.Keep(TheLookNow(), file);
 
         WhatHappened = refused is null
-            ? "Kept as " + Path.GetFileName(file) + "."
+            ? "Kept as " + APath.GetFileName(file) + "."
             : refused.Headline + ". " + refused.Because;
     }
 
@@ -158,7 +158,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
     {
         if (Opened(file) is AKeptLook look)
         {
-            Wear(look, "Wearing the look from " + Path.GetFileName(file) + ".");
+            Wear(look, "Wearing the look from " + APath.GetFileName(file) + ".");
         }
     }
 
@@ -232,7 +232,7 @@ public sealed class KeepingALook : INotifyPropertyChanged
     // The look a file holds, unpacked, or nothing with the reason said.
     private AKeptLook? Opened(string file)
     {
-        string into = Path.Combine(_whereLooksGo, Guid.NewGuid().ToString("N")[..12]);
+        string into = APath.Combine(_whereLooksGo, Guid.NewGuid().ToString("N")[..12]);
 
         switch (_looks.Use(file, into))
         {

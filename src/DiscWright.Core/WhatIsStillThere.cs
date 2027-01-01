@@ -55,7 +55,7 @@ public sealed record WhatIsStillThere(int Looked, IReadOnlyList<string> Gone, IR
             {
                 foreach (ListedFile file in game.Files)
                 {
-                    See(file.Name + " of " + game.Name, Path.Combine(game.Path, file.RelativePath.Replace('/', '\\')), file.Bytes);
+                    See(file.Name + " of " + game.Name, APath.Combine(game.Path, file.RelativePath.Replace('/', '\\')), file.Bytes);
                 }
             }
 
@@ -131,7 +131,7 @@ public sealed record WhatIsStillThere(int Looked, IReadOnlyList<string> Gone, IR
         ("disc face", project.Artwork?.DiscFacePath)
     ];
 
-    private static string NameOf(string path) => Path.GetFileName(path.TrimEnd('\\', '/'));
+    private static string NameOf(string path) => APath.GetFileName(path.TrimEnd('\\', '/'));
 
     /// <summary>Whether everything is there as it was.</summary>
     public bool IsAllWell => Gone.Count == 0 && Changed.Count == 0;

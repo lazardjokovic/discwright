@@ -187,7 +187,7 @@ public sealed class CopyTheArtworkStep(IImages images, IFonts? fonts = null, boo
 
     private static string ExtensionOf(string path)
     {
-        string extension = System.IO.Path.GetExtension(path);
+        string extension = APath.GetExtension(path);
 
         return string.IsNullOrEmpty(extension) ? ".png" : extension.ToLowerInvariant();
     }

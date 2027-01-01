@@ -106,7 +106,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
 
                 string folder = theFirst
                     ? into
-                    : System.IO.Path.Combine(into, Named(output, disc, taken));
+                    : APath.Combine(into, Named(output, disc, taken));
 
                 // Made before anything is written into it, the way the builder
                 // empties each disc's folder before that disc's first step.
@@ -150,7 +150,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
                     }
                 }
 
-                written.Add(System.IO.Path.Combine(folder, Folder, "menu.hta"));
+                written.Add(APath.Combine(folder, Folder, "menu.hta"));
                 staged.Add((output, disc, folder));
             }
         }
@@ -191,7 +191,7 @@ public sealed class APreviewOfTheMenu(IStageWriter writer, IImages pictures, IFo
             foreach ((PlannedOutput of, PlannedDisc disc, string folder) in staged.Where(each => ReferenceEquals(each.Output, output)))
             {
                 writer.WriteText(
-                    System.IO.Path.Combine(folder, SetManifest.FileName),
+                    APath.Combine(folder, SetManifest.FileName),
                     SetManifest.For(
                         of.Label, entries, disc.Number, output.Layout.Discs.Count, medium.Name, DateTimeOffset.Now, joins,
                         WhatWouldBeMade.TheGamesOnASet(project, output.Layout)));

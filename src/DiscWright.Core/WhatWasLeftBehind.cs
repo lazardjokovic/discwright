@@ -167,13 +167,13 @@ public static class WhatWasLeftBehind
         foreach (LeftBehind row in Gathered(In(outer, around)))
         {
             own.Add(new GameExtra(
-                System.IO.Path.Combine(outer.Path, row.File.RelativePath),
+                APath.Combine(outer.Path, row.File.RelativePath),
                 row.Suggested == WhatBecomesOfIt.Manual ? GameExtraKind.Manual : GameExtraKind.Extra,
                 row.File.Bytes,
                 row.Inside?.Count ?? 1));
 
             own.AddRange((row.Parts ?? []).Select(part => new GameExtra(
-                System.IO.Path.Combine(outer.Path, part.RelativePath),
+                APath.Combine(outer.Path, part.RelativePath),
                 GameExtraKind.Extra,
                 part.Bytes,
                 1)));
@@ -350,7 +350,7 @@ public static class WhatWasLeftBehind
 
                 default:
                     own.Add(new GameExtra(
-                        System.IO.Path.Combine(game.Path, what.File.RelativePath),
+                        APath.Combine(game.Path, what.File.RelativePath),
                         really == WhatBecomesOfIt.Manual ? GameExtraKind.Manual : GameExtraKind.Extra,
                         what.File.Bytes,
                         what.Inside?.Count ?? 1));
@@ -359,7 +359,7 @@ public static class WhatWasLeftBehind
                     // its parts, and they go where it goes rather than
                     // nowhere.
                     own.AddRange((what.Parts ?? []).Select(part => new GameExtra(
-                        System.IO.Path.Combine(game.Path, part.RelativePath),
+                        APath.Combine(game.Path, part.RelativePath),
                         GameExtraKind.Extra,
                         part.Bytes,
                         1)));
@@ -447,11 +447,11 @@ public sealed record LeftBehind(
     /// <param name="folder">The folder it was found in.</param>
     public AddOn AttachedTo(int game, string folder) => new(
         game,
-        System.IO.Path.Combine(folder, File.RelativePath),
+        APath.Combine(folder, File.RelativePath),
         AsAnAddOn,
         File.Bytes,
         Parts is { Count: > 0 } parts
-            ? [.. parts.Select(part => new AddOnPart(System.IO.Path.Combine(folder, part.RelativePath), part.Bytes))]
+            ? [.. parts.Select(part => new AddOnPart(APath.Combine(folder, part.RelativePath), part.Bytes))]
             : null);
 
     /// <summary>
@@ -499,13 +499,13 @@ public sealed record LeftBehind(
     {
         get
         {
-            string bare = IsAFolder ? Name : System.IO.Path.GetFileNameWithoutExtension(Name);
+            string bare = IsAFolder ? Name : APath.GetFileNameWithoutExtension(Name);
 
             bool named = bare.Contains("manual", StringComparison.OrdinalIgnoreCase)
                 || bare.Contains("guide", StringComparison.OrdinalIgnoreCase);
 
             return named && (IsAFolder || ManualsAre.Contains(
-                System.IO.Path.GetExtension(Name), StringComparer.OrdinalIgnoreCase));
+                APath.GetExtension(Name), StringComparer.OrdinalIgnoreCase));
         }
     }
 

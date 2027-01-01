@@ -252,7 +252,7 @@ public sealed class WriteTheMenuStep(
         DiscExtras? extras = context.Project.Extras;
 
         return extras?.ManualPath is not null && context.Layout.CarriesTheExtras(context.Disc.Number)
-            ? ExtrasFolder + "/" + System.IO.Path.GetFileName(extras.ManualPath)
+            ? ExtrasFolder + "/" + APath.GetFileName(extras.ManualPath)
             : null;
     }
 
@@ -325,7 +325,7 @@ public sealed class WriteTheMenuStep(
 
         try
         {
-            string installer = System.IO.Path.Combine(game.Path, game.Installer.RelativePath);
+            string installer = APath.Combine(game.Path, game.Installer.RelativePath);
             byte[] front = theFrontOfAFile(installer, AGogInstallersKind.HowMuchOfTheFrontToRead);
 
             return game.Kind == GameKind.AnotherInstaller
@@ -355,7 +355,7 @@ public sealed class WriteTheMenuStep(
 
             // A patch says whose it is at its end, where it is signed.
             if (aPieceOfAFile is not null
-                && System.IO.Path.GetFileName(addOn.Path).StartsWith("patch_", StringComparison.OrdinalIgnoreCase))
+                && APath.GetFileName(addOn.Path).StartsWith("patch_", StringComparison.OrdinalIgnoreCase))
             {
                 int howMuch = (int)Math.Min(addOn.Bytes, AGogInstallersKind.HowMuchOfTheEndToRead);
 
@@ -410,16 +410,16 @@ public sealed class WriteTheMenuStep(
                 .. context.Project.AddOnsFor(at)
                     .Where(addOn => APatchAgainstTheInstaller.For(
                             game.Installer?.Name,
-                            System.IO.Path.GetFileName(addOn.Path))
+                            APath.GetFileName(addOn.Path))
                         != WhatAPatchAdds.NothingTheInstallerLacks)
                     .Select(addOn => addOn.IsFiles ? APatchOf(context.Project, at, folder, addOn) : new MenuAddOn(
                         addOn.Name,
-                        Join(Join(folder, AddOn.Folder), System.IO.Path.GetFileName(addOn.Path)),
+                        Join(Join(folder, AddOn.Folder), APath.GetFileName(addOn.Path)),
 
                         // Its parts, where the build put them: beside it and
                         // under their own names.
                         [.. addOn.PartsOrNone.Select(part =>
-                            Join(Join(folder, AddOn.Folder), System.IO.Path.GetFileName(part.Path)))],
+                            Join(Join(folder, AddOn.Folder), APath.GetFileName(part.Path)))],
                         HowItInstallsQuietly(addOn)))
             ];
 

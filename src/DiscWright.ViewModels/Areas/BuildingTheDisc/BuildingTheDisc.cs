@@ -175,7 +175,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
     private static string TheFolderThatHoldsThemAll(IReadOnlyList<BuiltDisc> discs)
     {
         string first = discs[0].Folder;
-        string holds = System.IO.Path.GetDirectoryName(first) ?? first;
+        string holds = APath.GetDirectoryName(first) ?? first;
 
         foreach (BuiltDisc disc in discs)
         {
@@ -183,9 +183,9 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
             {
                 // Discs with no folder in common, on two drives say: the
                 // first one's own folder is the best there is to offer.
-                if (System.IO.Path.GetDirectoryName(holds) is not { Length: > 0 } above)
+                if (APath.GetDirectoryName(holds) is not { Length: > 0 } above)
                 {
-                    return System.IO.Path.GetDirectoryName(first) ?? first;
+                    return APath.GetDirectoryName(first) ?? first;
                 }
 
                 holds = above;
@@ -739,7 +739,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
 
             // A folder made for one game's discs, when nothing is left in it.
             foreach (string above in built.Discs
-                         .Select(disc => System.IO.Path.GetDirectoryName(disc.Folder))
+                         .Select(disc => APath.GetDirectoryName(disc.Folder))
                          .Where(above => above is not null
                                          && !string.Equals(
                                              above.TrimEnd((char)92), into.TrimEnd((char)92), StringComparison.OrdinalIgnoreCase))
