@@ -443,7 +443,7 @@ public sealed class DiscBuilder(
         .. layout.Discs
             .SelectMany(disc => disc.Files)
             .Where(file => file.Part is not null)
-            .GroupBy(file => file.Source, StringComparer.OrdinalIgnoreCase)
+            .GroupBy(file => file.Source, APath.Comparer)
             .Select(pieces =>
             {
                 ct.ThrowIfCancellationRequested();

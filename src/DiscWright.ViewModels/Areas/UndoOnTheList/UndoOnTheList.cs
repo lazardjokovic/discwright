@@ -215,7 +215,7 @@ public sealed class UndoOnTheList : INotifyPropertyChanged
     private void StandAs(HowTheListStood to, HowTheListStood was)
     {
         bool anyComesBack = to.Games.Any(each => !_onIt.AsFound.Any(on =>
-            string.Equals(on.Path, each.Game.Path, StringComparison.OrdinalIgnoreCase)));
+            APath.Comparer.Equals(on.Path, each.Game.Path)));
 
         Replace(_onIt.AsFound, [.. to.Games.Select(each => each.Game)]);
         Replace(_onIt.AddOnsAsFound, to.AddOns);

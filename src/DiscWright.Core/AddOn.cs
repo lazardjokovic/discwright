@@ -334,8 +334,8 @@ public sealed partial record AddOn(
         IReadOnlyList<AddOn> addOns, int game, string moved, string onto, bool after)
     {
         List<AddOn> its = [.. addOns.Where(addOn => addOn.BelongsTo == game)];
-        int from = its.FindIndex(addOn => string.Equals(addOn.Path, moved, StringComparison.OrdinalIgnoreCase));
-        int target = its.FindIndex(addOn => string.Equals(addOn.Path, onto, StringComparison.OrdinalIgnoreCase));
+        int from = its.FindIndex(addOn => APath.Comparer.Equals(addOn.Path, moved));
+        int target = its.FindIndex(addOn => APath.Comparer.Equals(addOn.Path, onto));
 
         if (from < 0 || target < 0 || from == target)
         {

@@ -39,7 +39,7 @@ internal static class WhatAStepWas
             return "leaving off " + Named(red, "games");
         }
 
-        if (!before.Games.Select(ItsFolder).SequenceEqual(after.Games.Select(ItsFolder), StringComparer.OrdinalIgnoreCase))
+        if (!before.Games.Select(ItsFolder).SequenceEqual(after.Games.Select(ItsFolder), APath.Comparer))
         {
             return "changing the order of the games";
         }
@@ -106,7 +106,7 @@ internal static class WhatAStepWas
             return $"changing what is the manual of {now.Game.Name}";
         }
 
-        if (!TheAddOnsOf(at, before).SequenceEqual(TheAddOnsOf(at, after), StringComparer.OrdinalIgnoreCase))
+        if (!TheAddOnsOf(at, before).SequenceEqual(TheAddOnsOf(at, after), APath.Comparer))
         {
             return $"changing the order of {now.Game.Name}'s add-ons";
         }
@@ -139,7 +139,7 @@ internal static class WhatAStepWas
 
         static IEnumerable<string> OnlyIn(AGameAsItStood one, AGameAsItStood other)
         {
-            HashSet<string> there = new(other.Off.Select(each => each.ItsPath), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> there = new(other.Off.Select(each => each.ItsPath), APath.HowNamesAreToldApartIn(other.Game.Path));
 
             return one.Off.Where(each => !there.Contains(each.ItsPath)).Select(each => each.Name);
         }
@@ -147,7 +147,7 @@ internal static class WhatAStepWas
 
     private static IEnumerable<string> TheGamesOnlyIn(HowTheListStood one, HowTheListStood other)
     {
-        HashSet<string> there = new(other.Games.Select(ItsFolder), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> there = new(other.Games.Select(ItsFolder), APath.Comparer);
 
         return one.Games.Where(each => !there.Contains(ItsFolder(each))).Select(each => each.Game.Name);
     }

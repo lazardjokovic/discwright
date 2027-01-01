@@ -45,6 +45,6 @@ public sealed record KeptThoughGone(string OfTheGameIn, GameExtra? Own = null, P
 
     /// <summary>Whether it belongs to this game.</summary>
     public bool IsOf(GameFolder game) =>
-        string.Equals(OfTheGameIn.TrimEnd('\\', '/'), game.Path.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
+        APath.AreTheSame(OfTheGameIn, game.Path)
             && (OfItsInstaller is null || string.Equals(OfItsInstaller, game.Installer?.RelativePath, StringComparison.OrdinalIgnoreCase));
 }

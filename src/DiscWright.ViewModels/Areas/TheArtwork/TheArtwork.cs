@@ -152,7 +152,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
             // Which part is kept belongs to the picture it was framed on, and
             // so does which way it is turned. Another picture starts in the
             // middle and the right way round, as every picture does.
-            bool theSamePicture = string.Equals(path, Art().BackgroundPath, StringComparison.OrdinalIgnoreCase);
+            bool theSamePicture = APath.Comparer.Equals(path, Art().BackgroundPath);
 
             ChangeTheArtwork(Art() with
             {
@@ -510,7 +510,7 @@ public sealed class TheArtwork : INotifyPropertyChanged
         }
 
         if (_theBackgroundMeasured is not { } measured
-            || !string.Equals(measured.Path, path, StringComparison.OrdinalIgnoreCase))
+            || !APath.Comparer.Equals(measured.Path, path))
         {
             ImageFacts facts = _pictures.Read(path);
 
@@ -636,14 +636,14 @@ public sealed class TheArtwork : INotifyPropertyChanged
     public AnInstalledFont? TheInstalledFont
     {
         get => MenuFontFile is string chosen
-            ? TheInstalledFonts.FirstOrDefault(each => string.Equals(each.Path, chosen, StringComparison.OrdinalIgnoreCase))
+            ? TheInstalledFonts.FirstOrDefault(each => APath.Comparer.Equals(each.Path, chosen))
             : null;
         set
         {
             // The one the menu wears already, shown again by a list that
             // was put back to it: nothing is chosen, and what was said about
             // the font that was turned away stays said.
-            if (value is not null && string.Equals(value.Path, MenuFontFile, StringComparison.OrdinalIgnoreCase))
+            if (value is not null && APath.Comparer.Equals(value.Path, MenuFontFile))
             {
                 return;
             }

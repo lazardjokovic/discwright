@@ -1,3 +1,5 @@
+using DiscWright.Core;
+
 namespace DiscWright.ViewModels.Areas;
 
 /// <summary>
@@ -43,7 +45,7 @@ public sealed class OpenedAgain(Func<bool> canTakeThem, Action<IReadOnlyList<str
 
         foreach (string folder in folders)
         {
-            if (!_waiting.Contains(folder, StringComparer.OrdinalIgnoreCase))
+            if (!_waiting.Contains(folder, APath.Comparer))
             {
                 _waiting.Add(folder);
             }

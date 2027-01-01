@@ -28,9 +28,10 @@ public static class WhatWasLeftBehind
     /// </summary>
     public static IReadOnlyList<LeftBehind> In(FolderListing folder, GameFolder game, IFileFacts? facts = null)
     {
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(folder.Path);
         HashSet<string> taken = new(
             game.Files.Select(file => file.RelativePath),
-            StringComparer.OrdinalIgnoreCase);
+            asItsFolder);
 
         List<ListedFile> left = [.. folder.Files.Where(file => !taken.Contains(file.RelativePath))];
 
@@ -38,8 +39,8 @@ public static class WhatWasLeftBehind
         // they are not rows of their own. Asked about separately, a DLC's
         // .exe was suggested as an add-on and its .bin files as extras, and
         // a disc made by pressing OK carried a DLC that could not install.
-        Dictionary<string, List<ListedFile>> partsOf = new(StringComparer.OrdinalIgnoreCase);
-        HashSet<string> carried = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, List<ListedFile>> partsOf = new(asItsFolder);
+        HashSet<string> carried = new(asItsFolder);
 
         foreach (ListedFile installer in left.Where(file => file.Extension == ".exe"))
         {
@@ -153,7 +154,7 @@ public static class WhatWasLeftBehind
 
         bool InTheGame(ListedFile file) =>
             file.RelativePath.Length > within.Length
-            && file.RelativePath.StartsWith(within, StringComparison.OrdinalIgnoreCase)
+            && file.RelativePath.StartsWith(within, APath.HowNamesAreCompared(outer.Path))
             && (file.RelativePath[within.Length] == '/' || file.RelativePath[within.Length] == (char)92);
 
         // The game's files as a game of the outer folder, so everything else

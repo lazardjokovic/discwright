@@ -26,14 +26,18 @@ public sealed class WhereTheGamesAreNow
 {
     private readonly List<(string Folder, string File, AGogInstallerName Named)> _installers = [];
     private readonly Dictionary<string, List<string>> _foldersCalled = new(StringComparer.OrdinalIgnoreCase);
-    private readonly HashSet<string> _downloads = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _downloads;
+    private readonly StringComparer _asItsFolder;
 
     /// <param name="folder">Everything in the folder that was pointed at.</param>
     public WhereTheGamesAreNow(FolderListing folder)
     {
         ArgumentNullException.ThrowIfNull(folder);
 
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        _asItsFolder = APath.HowNamesAreToldApartIn(folder.Path);
+        _downloads = new(_asItsFolder);
+
+        HashSet<string> seen = new(_asItsFolder);
         string? last = null;
 
         foreach (ListedFile file in folder.Files.Where(file => !file.IsWindowsOwn))
@@ -95,7 +99,7 @@ public sealed class WhereTheGamesAreNow
                 .ThenBy(each => each.Folder.Length == 0 ? 0 : 1 + each.Folder.Count(letter => letter == '\\'))
                 .ThenBy(each => each.Folder, StringComparer.OrdinalIgnoreCase)
                 .Select(each => each.Folder)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Distinct(_asItsFolder)
         ];
     }
 
@@ -216,8 +220,8 @@ public sealed class WhereTheGamesAreNow
         return slash < 0 ? string.Empty : relativePath[..slash].Replace('/', '\\');
     }
 
-    private static bool IsTheSameOrInside(string folder, string outer) =>
+    private bool IsTheSameOrInside(string folder, string outer) =>
         outer.Length == 0
-            || string.Equals(folder, outer, StringComparison.OrdinalIgnoreCase)
-            || (folder.StartsWith(outer, StringComparison.OrdinalIgnoreCase) && folder[outer.Length] == '\\');
+            || _asItsFolder.Equals(folder, outer)
+            || (folder.Length > outer.Length && folder[outer.Length] == '\\' && _asItsFolder.Equals(folder[..outer.Length], outer));
 }

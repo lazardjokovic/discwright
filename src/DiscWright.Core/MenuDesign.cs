@@ -769,7 +769,7 @@ public sealed record MenuDesign(
     {
         int at = 0;
 
-        while (at < files.Count && !string.Equals(files[at], file, StringComparison.OrdinalIgnoreCase))
+        while (at < files.Count && !APath.Comparer.Equals(files[at], file))
         {
             at++;
         }

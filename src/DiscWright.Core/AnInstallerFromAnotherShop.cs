@@ -59,8 +59,8 @@ public static partial class AnInstallerFromAnotherShop
     public static ListedFile? TheOneRemembered(ProjectEntry entry, GameFolder found) =>
         entry.WasAGogDownload || found.Installer is not null || string.IsNullOrEmpty(entry.Installer)
             ? null
-            : found.Files.FirstOrDefault(file => string.Equals(
-                APath.Combine(found.Path, file.RelativePath), entry.Installer, StringComparison.OrdinalIgnoreCase));
+            : found.Files.FirstOrDefault(file => APath.Comparer.Equals(
+                APath.Combine(found.Path, file.RelativePath), entry.Installer));
 
     // As a word of its own, or at the end of one: setup.exe, setup-game.exe,
     // GameSetup.exe, game_installer.exe. Not inside one: "setupapi" and

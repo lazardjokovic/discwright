@@ -309,8 +309,8 @@ public static class ReopenAProject
         string was = missing.Folder.TrimEnd('\\', '/');
 
         string Moved(string path) =>
-            path.StartsWith(was + "\\", StringComparison.OrdinalIgnoreCase)
-                || path.StartsWith(was + "/", StringComparison.OrdinalIgnoreCase)
+            path.StartsWith(was + "\\", APath.HowNamesAreCompared(was))
+                || path.StartsWith(was + "/", APath.HowNamesAreCompared(was))
                 ? APath.Combine(folder, path[(was.Length + 1)..])
                 : path;
 
@@ -380,10 +380,11 @@ public static class ReopenAProject
         }
 
         // Sets, because a game of files can be tens of thousands of them.
-        HashSet<string> has = new(found.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
-        HashSet<string> off = new(entry.LeftOffOrNone, StringComparer.OrdinalIgnoreCase);
-        HashSet<string> asked = new(entry.BesideOrNone, StringComparer.OrdinalIgnoreCase);
-        HashSet<string> there = new(listing.Files.Select(file => file.RelativePath), StringComparer.OrdinalIgnoreCase);
+        StringComparer asItsFolder = APath.HowNamesAreToldApartIn(found.Path);
+        HashSet<string> has = new(found.Files.Select(file => file.RelativePath), asItsFolder);
+        HashSet<string> off = new(entry.LeftOffOrNone, asItsFolder);
+        HashSet<string> asked = new(entry.BesideOrNone, asItsFolder);
+        HashSet<string> there = new(listing.Files.Select(file => file.RelativePath), asItsFolder);
 
         KeptThoughGone[] away = [.. asked.Where(name => !there.Contains(name)).Select(name => new KeptThoughGone(found.Path, Beside: name).For(found))];
 
@@ -405,7 +406,7 @@ public static class ReopenAProject
     }
 
     private static bool Carries(AddOn addOn, string path) =>
-        addOn.PartsOrNone.Any(part => string.Equals(part.Path, path, StringComparison.OrdinalIgnoreCase));
+        addOn.PartsOrNone.Any(part => APath.Comparer.Equals(part.Path, path));
 }
 
 /// <summary>A project file, read and looked up again.</summary>

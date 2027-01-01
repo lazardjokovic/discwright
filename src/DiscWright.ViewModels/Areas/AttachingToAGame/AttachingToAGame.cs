@@ -154,7 +154,7 @@ public sealed class AttachingToAGame : INotifyPropertyChanged
 
         foreach (string path in paths)
         {
-            if (!own.Any(each => string.Equals(each.Path, path, StringComparison.OrdinalIgnoreCase)))
+            if (!own.Any(each => APath.Comparer.Equals(each.Path, path)))
             {
                 own.Add(new GameExtra(
                     path,
@@ -227,7 +227,7 @@ public sealed class AttachingToAGame : INotifyPropertyChanged
     }
 
     private static bool TheSameFile(string one, string other) =>
-        string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
+        APath.Comparer.Equals(one, other);
 
     /// <summary>
     /// Turns one of a game's own from its manual into one of its extras, or
@@ -247,7 +247,7 @@ public sealed class AttachingToAGame : INotifyPropertyChanged
             Own =
             [
                 .. _onIt.AsFound[at].OwnOrNone.Select(each =>
-                    string.Equals(each.Path, row.ItsPath, StringComparison.OrdinalIgnoreCase)
+                    APath.Comparer.Equals(each.Path, row.ItsPath)
                         ? each with { Kind = each.Kind == GameExtraKind.Manual ? GameExtraKind.Extra : GameExtraKind.Manual }
                         : each)
             ]

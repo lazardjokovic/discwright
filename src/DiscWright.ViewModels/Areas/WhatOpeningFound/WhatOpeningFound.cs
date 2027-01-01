@@ -524,7 +524,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
     // installer is on the list.
     private bool IsOnTheList(string folder, AGameNotFound wanted) =>
         _onIt.Games.Any(game =>
-            string.Equals(game.Path, folder, StringComparison.OrdinalIgnoreCase)
+            APath.Comparer.Equals(game.Path, folder)
             && !(wanted.Game.InstallerWasChosen && game.InstallerWasChosen
                 && !string.Equals(game.Installer?.Name, APath.GetFileName(wanted.Game.Installer), StringComparison.OrdinalIgnoreCase)));
 
@@ -683,7 +683,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
         for (int at = _onIt.Games.Count - 1; at >= 0; at--)
         {
-            if (before.Contains(WhereItWas(_onIt.Games[at]), StringComparer.OrdinalIgnoreCase))
+            if (before.Contains(WhereItWas(_onIt.Games[at]), APath.Comparer))
             {
                 return at + 1;
             }
@@ -789,7 +789,7 @@ public sealed class WhatOpeningFound : INotifyPropertyChanged
 
         // How many of them a save writes back. Not all need be: an add-on of
         // a folder that could not be read has no game on the list to go with.
-        int saved = gone.Count(each => kept.Any(one => string.Equals(one.Path, each, StringComparison.OrdinalIgnoreCase)));
+        int saved = gone.Count(each => kept.Any(one => APath.Comparer.Equals(one.Path, each)));
 
         // A game that could not be read is a red row too, and says why there.
         Refusal[] trouble = [.. back.Trouble.Where(each => !back.NotFound.Any(red => ReferenceEquals(red.CannotBeRead, each)))];

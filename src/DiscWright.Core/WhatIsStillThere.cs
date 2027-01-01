@@ -67,7 +67,7 @@ public sealed record WhatIsStillThere(int Looked, IReadOnlyList<string> Gone, IR
                 // own size is not known and only the parts' are compared.
                 See(called, addOn.Path, addOn.PartsOrNone.Count == 0 ? addOn.Bytes : null);
 
-                foreach (AddOnPart part in addOn.PartsOrNone.Where(part => !part.Path.Equals(addOn.Path, StringComparison.OrdinalIgnoreCase)))
+                foreach (AddOnPart part in addOn.PartsOrNone.Where(part => !APath.Comparer.Equals(part.Path, addOn.Path)))
                 {
                     See(NameOf(part.Path) + " of " + called, part.Path, part.Bytes);
                 }
