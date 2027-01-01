@@ -353,6 +353,16 @@ public sealed class DiscBuilder(
                 return Refusals.TheLastBuildIsStillOpen(held.Folder);
             }
 
+            // A folder typed wrong, a stick that is read only, one that was
+            // pulled out, a folder of somebody else's: all ordinary, and all
+            // of them were said to be a fault worth reporting. Here and not
+            // over the whole build, because a file that fails later is
+            // another matter and has to name that file.
+            catch (Exception wrong) when (wrong is System.IO.IOException or UnauthorizedAccessException or NotSupportedException)
+            {
+                return Refusals.ThatFolderCannotBeWrittenTo(outputFolder, wrong.Message);
+            }
+
             await pipeline.Run(new BuildContext(forThisDisc, layout, disc, folder, writer), progress, ct);
 
             made.Add(new BuiltDisc(label, disc.Number, layout.Discs.Count, folder, disc.Bytes));
