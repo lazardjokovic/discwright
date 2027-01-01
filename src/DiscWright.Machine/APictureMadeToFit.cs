@@ -1,8 +1,4 @@
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Drawing.Imaging;
-
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// What a picture too big for a menu is made smaller to, and how.
@@ -39,27 +35,6 @@ public static class APictureMadeToFit
 
     /// <summary>A side made that much smaller, and never nothing.</summary>
     public static int Side(int side, double by) => Math.Max(1, (int)Math.Round(side * by));
-
-    /// <summary>A still picture drawn smaller, as fine as Windows draws one.</summary>
-    public static Bitmap Drawn(Image original, double by)
-    {
-        int wide = Side(original.Width, by);
-        int high = Side(original.Height, by);
-        Bitmap smaller = new(wide, high, PixelFormat.Format32bppPArgb);
-
-        using Graphics drawing = Graphics.FromImage(smaller);
-        using ImageAttributes edges = new();
-
-        // Copied rather than laid on, so what is see-through stays so, and
-        // the edge pulls in no black from outside the picture.
-        drawing.CompositingMode = CompositingMode.SourceCopy;
-        drawing.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        drawing.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        edges.SetWrapMode(WrapMode.TileFlipXY);
-        drawing.DrawImage(original, new Rectangle(0, 0, wide, high), 0, 0, original.Width, original.Height, GraphicsUnit.Pixel, edges);
-
-        return smaller;
-    }
 
     /// <summary>
     /// One picture of an animation drawn smaller: every new pixel is what the
@@ -111,5 +86,26 @@ public static class APictureMadeToFit
         });
 
         return made;
+    }
+
+    /// <summary>
+    /// Writes a picture, and again smaller for as long as the file weighs
+    /// more than it may.
+    /// </summary>
+    /// <param name="write">Writes it at that much of its size.</param>
+    public static void UntilItFits(double by, string destination, long mostBytes, Action<double> write)
+    {
+        while (true)
+        {
+            write(by);
+            double again = ByItsWeight(new FileInfo(destination).Length, mostBytes);
+
+            if (again >= 1)
+            {
+                return;
+            }
+
+            by *= again;
+        }
     }
 }

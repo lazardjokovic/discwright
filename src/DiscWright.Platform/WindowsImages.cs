@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 
 namespace DiscWright.Platform;
 
@@ -17,12 +18,6 @@ namespace DiscWright.Platform;
 /// </param>
 public sealed class WindowsImages(long mostForAMovingBackground = MovingBackground.MostBytes) : IImages
 {
-    /// <summary>
-    /// The sizes a Windows icon carries. Explorer asks for 16 in a list and 256
-    /// on the desktop, and given only one it scales the rest itself, badly.
-    /// </summary>
-    private static readonly int[] IconSizes = [16, 24, 32, 48, 64, 128, 256];
-
     /// <summary>
     /// The most a picture somebody chooses may weigh. It is made smaller for
     /// the menu when it has to be: see <see cref="APictureMadeToFit"/>. The
@@ -121,28 +116,18 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     /// </summary>
     private static void WriteSmaller(Bitmap read, double by, string destination, PictureChange? change, double shownWide, double shownHigh)
     {
-        while (true)
+        APictureMadeToFit.UntilItFits(by, destination, MostAPictureOfADesignWeighs, size =>
         {
-            using (Bitmap smaller = APictureMadeToFit.Drawn(read, by))
-            using (Bitmap pixels = smaller.Clone(new Rectangle(0, 0, smaller.Width, smaller.Height), PixelFormat.Format32bppArgb))
-            {
-                if (change is not null)
-                {
-                    Changed(pixels, change, shownWide, shownHigh);
-                }
+            using Bitmap smaller = Drawn(read, size);
+            using Bitmap pixels = smaller.Clone(new Rectangle(0, 0, smaller.Width, smaller.Height), PixelFormat.Format32bppArgb);
 
-                Save(pixels, destination);
+            if (change is not null)
+            {
+                Changed(pixels, change, shownWide, shownHigh);
             }
 
-            double again = APictureMadeToFit.ByItsWeight(new FileInfo(destination).Length, MostAPictureOfADesignWeighs);
-
-            if (again >= 1)
-            {
-                return;
-            }
-
-            by *= again;
-        }
+            Save(pixels, destination);
+        });
     }
 
     /// <summary>The pixels as the kind of file its name says.</summary>
@@ -263,47 +248,7 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
     {
         using Image original = Opened(source);
 
-        List<byte[]> frames = [];
-
-        foreach (int size in IconSizes)
-        {
-            frames.Add(DibOf(SquareOf(original, size)));
-        }
-
-        using FileStream file = new(destination, FileMode.Create, FileAccess.Write, FileShare.None);
-        using BinaryWriter write = new(file);
-
-        // ICONDIR: reserved, type 1 meaning icon, how many frames.
-        write.Write((short)0);
-        write.Write((short)1);
-        write.Write((short)frames.Count);
-
-        // Every entry is written before any pixel data, so each one has to know
-        // where its own data will land.
-        int offset = 6 + (16 * frames.Count);
-
-        for (int at = 0; at < frames.Count; at++)
-        {
-            int size = IconSizes[at];
-
-            // 256 is written as 0. One byte holds the size, and 256 does not fit
-            // in one byte, so the format spends its only spare value on it.
-            write.Write((byte)(size == 256 ? 0 : size));
-            write.Write((byte)(size == 256 ? 0 : size));
-            write.Write((byte)0);
-            write.Write((byte)0);
-            write.Write((short)1);
-            write.Write((short)32);
-            write.Write(frames[at].Length);
-            write.Write(offset);
-
-            offset += frames[at].Length;
-        }
-
-        foreach (byte[] frame in frames)
-        {
-            write.Write(frame);
-        }
+        File.WriteAllBytes(destination, AnIconFile.From([.. AnIconFile.Sizes.Select(size => (size, PixelsOf(SquareOf(original, size))))]));
     }
 
     /// <summary>
@@ -347,53 +292,9 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         canvas.Save(destination, ImageFormat.Png);
     }
 
-    /// <summary>
-    /// What was learned about each picture's movement, so the disc's plan,
-    /// which asks on every change in the window, reads each file once.
-    /// </summary>
-    private readonly Dictionary<(string Path, DateTime Written, long Bytes), PictureMotion?> _motions = [];
+    private readonly MotionsAlreadyRead _motions = new();
 
-    public PictureMotion? MotionOf(string path)
-    {
-        FileInfo file = new(path);
-
-        if (!file.Exists)
-        {
-            return null;
-        }
-
-        (string, DateTime, long) which = (file.FullName, file.LastWriteTimeUtc, file.Length);
-
-        lock (_motions)
-        {
-            if (_motions.TryGetValue(which, out PictureMotion? known))
-            {
-                return known;
-            }
-        }
-
-        PictureMotion? motion;
-
-        try
-        {
-            motion = MovingPictures.MotionOf(path);
-        }
-        catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException
-            or ExternalException or OutOfMemoryException or ArgumentException or NotSupportedException
-            or FormatException or InvalidOperationException or OverflowException)
-        {
-            // A picture that cannot be read is not a moving one. Whether it can
-            // be read at all is said where it is chosen, in words.
-            motion = null;
-        }
-
-        lock (_motions)
-        {
-            _motions[which] = motion;
-        }
-
-        return motion;
-    }
+    public PictureMotion? MotionOf(string path) => _motions.Of(path, MovingPictures.MotionOf);
 
     public void WriteMovingBackground(
         string source,
@@ -433,10 +334,9 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         //
         // Written as a JPEG at the best quality that keeps the lot within
         // MovingBackground.MostBytes, which is what the disc's plan set aside.
-        foreach (long quality in TheQualitiesTried)
+        PicturesOfAMovingBackground.Write(mostForAMovingBackground, named, quality =>
         {
             List<byte[]> written = [];
-            long bytes = 0;
 
             MovingPictures.EachOf(source, pictures, picture =>
             {
@@ -456,23 +356,14 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
 
                 using MemoryStream jpeg = new();
                 using EncoderParameters asked = new(1);
-                asked.Param[0] = new EncoderParameter(Encoder.Quality, quality);
+                asked.Param[0] = new EncoderParameter(Encoder.Quality, (long)quality);
                 flat.Save(jpeg, TheJpegEncoder, asked);
 
                 written.Add(jpeg.ToArray());
-                bytes += jpeg.Length;
             });
 
-            if (bytes <= mostForAMovingBackground || quality == TheQualitiesTried[^1])
-            {
-                for (int at = 0; at < written.Count; at++)
-                {
-                    File.WriteAllBytes(named(at + 1), written[at]);
-                }
-
-                return;
-            }
-        }
+            return written;
+        });
     }
 
     /// <summary>The menu's own size, which a background's blur is measured in however big it is written.</summary>
@@ -495,13 +386,6 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
             picture.UnlockBits(held);
         }
     }
-
-    /// <summary>
-    /// The JPEG qualities a moving background is tried at, best first. Ninety
-    /// kept xniwo's 64 pictures to 6 MB; lower is only for an animation of
-    /// pictures that are noise all over, which no camera or game makes.
-    /// </summary>
-    private static readonly long[] TheQualitiesTried = [90, 80, 70, 60, 50, 40];
 
     private static readonly ImageCodecInfo TheJpegEncoder =
         ImageCodecInfo.GetImageEncoders().First(codec => codec.FormatID == ImageFormat.Jpeg.Guid);
@@ -619,26 +503,11 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         return canvas;
     }
 
-    /// <summary>
-    /// Where a picture goes when it keeps its proportions: in the middle,
-    /// grown or shrunk until it covers the frame, or until all of it is in.
-    /// </summary>
     private static Rectangle Scaled(Image original, int width, int height, bool covering)
     {
-        double across = (double)width / original.Width;
-        double down = (double)height / original.Height;
-        double scale = covering ? Math.Max(across, down) : Math.Min(across, down);
+        (int left, int top, int wide, int high) = WhereAPictureGoes.InTheMiddle(original.Width, original.Height, width, height, covering);
 
-        // Rounded up when covering, so a picture a hair short of the frame
-        // never leaves a line of nothing down one side.
-        int drawnWidth = covering
-            ? (int)Math.Ceiling(original.Width * scale)
-            : Math.Max(1, (int)Math.Round(original.Width * scale));
-        int drawnHeight = covering
-            ? (int)Math.Ceiling(original.Height * scale)
-            : Math.Max(1, (int)Math.Round(original.Height * scale));
-
-        return new Rectangle((width - drawnWidth) / 2, (height - drawnHeight) / 2, drawnWidth, drawnHeight);
+        return new Rectangle(left, top, wide, high);
     }
 
     /// <summary>
@@ -677,58 +546,40 @@ public sealed class WindowsImages(long mostForAMovingBackground = MovingBackgrou
         return frame;
     }
 
-    /// <summary>
-    /// One frame as an icon file wants it: a bitmap header, the pixels upside
-    /// down, and a mask.
-    /// </summary>
-    private static byte[] DibOf(Bitmap frame)
+    /// <summary>A frame's pixels, row after row from the top.</summary>
+    private static byte[] PixelsOf(Bitmap frame)
     {
         using (frame)
         {
-            int width = frame.Width;
-            int height = frame.Height;
+            BitmapData held = frame.LockBits(
+                new Rectangle(0, 0, frame.Width, frame.Height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+            byte[] pixels = new byte[held.Stride * frame.Height];
+            Marshal.Copy(held.Scan0, pixels, 0, pixels.Length);
+            frame.UnlockBits(held);
 
-            BitmapData pixels = frame.LockBits(
-                new Rectangle(0, 0, width, height), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
-
-            byte[] rows = new byte[pixels.Stride * height];
-            Marshal.Copy(pixels.Scan0, rows, 0, rows.Length);
-            frame.UnlockBits(pixels);
-
-            using MemoryStream made = new();
-            using BinaryWriter write = new(made);
-
-            // BITMAPINFOHEADER. The height is DOUBLED, because the format
-            // expects the colour rows and the mask rows stacked together and
-            // describes both at once.
-            write.Write(40);
-            write.Write(width);
-            write.Write(height * 2);
-            write.Write((short)1);
-            write.Write((short)32);
-            write.Write(0);
-            write.Write(0);
-            write.Write(0);
-            write.Write(0);
-            write.Write(0);
-            write.Write(0);
-
-            // Bottom row first, which is how a bitmap has stored its rows since
-            // 1990 and is the single most common way to get an icon upside down.
-            for (int row = height - 1; row >= 0; row--)
-            {
-                write.Write(rows, row * pixels.Stride, width * 4);
-            }
-
-            // The mask, one bit a pixel, each row padded out to four bytes. All
-            // zeroes, because the alpha in the pixels above already says what is
-            // transparent, but it has to be here and it has to be the right
-            // size or everything after it is read at the wrong offset.
-            int maskRow = ((width + 31) / 32) * 4;
-            write.Write(new byte[maskRow * height]);
-
-            return made.ToArray();
+            return pixels;
         }
+    }
+
+    /// <summary>A still picture drawn smaller, as fine as Windows draws one.</summary>
+    private static Bitmap Drawn(Image original, double by)
+    {
+        int wide = APictureMadeToFit.Side(original.Width, by);
+        int high = APictureMadeToFit.Side(original.Height, by);
+        Bitmap smaller = new(wide, high, PixelFormat.Format32bppPArgb);
+
+        using Graphics drawing = Graphics.FromImage(smaller);
+        using ImageAttributes edges = new();
+
+        // Copied rather than laid on, so what is see-through stays so, and
+        // the edge pulls in no black from outside the picture.
+        drawing.CompositingMode = CompositingMode.SourceCopy;
+        drawing.InterpolationMode = InterpolationMode.HighQualityBicubic;
+        drawing.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        edges.SetWrapMode(WrapMode.TileFlipXY);
+        drawing.DrawImage(original, new Rectangle(0, 0, wide, high), 0, 0, original.Width, original.Height, GraphicsUnit.Pixel, edges);
+
+        return smaller;
     }
 
     private static void Nicely(Graphics drawing)
