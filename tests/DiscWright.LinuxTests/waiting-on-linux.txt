@@ -1035,3 +1035,11 @@ DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_is_wrapped_and_come
 fails with: Assert.True() Failure
 
 DiscWright.Tests.UpdatingFromTheApp.A_download_still_in_use_is_left_for_the_next_start
+
+# ---------------------------------------------------------------------------
+# Windows' disk is the judge of this one: whether the listing is sorted the
+# way it sorts. A Linux disk sorts nothing, which is why the listing does.
+# ---------------------------------------------------------------------------
+fails with: Assert.Equal() Failure: Collections differ
+
+DiscWright.Tests.ARealFolder.The_order_files_are_put_in_is_the_one_this_disk_gives_them_in

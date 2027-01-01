@@ -64,6 +64,7 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 | `DiscWright.Core` | nothing of ours | COM, `System.IO` beyond paths as strings, WPF |
 | `DiscWright.Machine` | Core | anything about discs, and any call to one particular system. It targets `net10.0`, so a Windows call in it does not compile |
 | `DiscWright.Platform` | Core, Machine | anything about discs |
+| `DiscWright.Linux` | Core, Machine | the window, and any call to Windows. What only Linux can answer, the twin of Platform, Imaging and Burning |
 | `DiscWright.Staging` | Core, **Menu** | COM, UI |
 | `DiscWright.Imaging` | Core | the recorder. it makes images, it does not write them |
 | `DiscWright.Burning` | Core | the image builder, the filesystem beyond reading a stream |

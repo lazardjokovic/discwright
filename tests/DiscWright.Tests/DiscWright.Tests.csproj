@@ -23,6 +23,7 @@
     <ProjectReference Include="..\..\src\DiscWright.Staging\DiscWright.Staging.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Menu\DiscWright.Menu.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Machine\DiscWright.Machine.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.Linux\DiscWright.Linux.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Platform\DiscWright.Platform.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Imaging\DiscWright.Imaging.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Burning\DiscWright.Burning.csproj" />

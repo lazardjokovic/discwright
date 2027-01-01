@@ -166,12 +166,12 @@ public sealed class ARealFolder : IDisposable
     [Fact]
     public void Reads_a_product_name_out_of_a_real_executable()
     {
-        // Windows' own, because it is on every machine this will ever run on,
-        // including the test VM, and it certainly carries version information.
+        // One made for this, because a Linux machine has none of its own. It
+        // is padded the way an installer's is, and that is for the recogniser.
         string? reported = new FileVersionFacts().ProductNameOf(
-            Path.Combine(Environment.SystemDirectory, "notepad.exe"));
+            Repository.File("tests", "DiscWright.Tests", "fixtures", "pe", "with-product.exe"));
 
-        Assert.False(string.IsNullOrWhiteSpace(reported));
+        Assert.Equal("Fixture Game: Directors Cut", reported?.Trim());
     }
 
     [Fact]

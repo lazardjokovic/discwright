@@ -36,7 +36,7 @@ public sealed class AnotherShopsInstallerSaidToBeOne : IDisposable
     {
         public string? ProductNameOf(string path) => null;
 
-        public bool SaysItInstalls(string path) => saySo.Contains(Path.GetFileName(path));
+        public bool SaysItInstalls(string path) => saySo.Contains(APath.GetFileName(path));
     }
 
     private static GameFolder AFolder(params (string Name, long Bytes)[] files)

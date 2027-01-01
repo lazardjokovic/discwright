@@ -58,6 +58,7 @@
     <Compile Remove="../DiscWright.Tests/TheSystemsOwnLook.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheBurnerOffers.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheDriveSaysWhileItWrites.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatWindowsSaysOfThemToo.cs" />
   </ItemGroup>
 
   <!--
@@ -73,14 +74,12 @@
     <Compile Remove="../DiscWright.Tests/AMenuThatIsClosingLetsGo.cs" />
     <Compile Remove="../DiscWright.Tests/AMovingBackground.cs" />
     <Compile Remove="../DiscWright.Tests/AnOggForTheMenu.cs" />
-    <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerSaidToBeOne.cs" />
     <Compile Remove="../DiscWright.Tests/APartOfAMenuInAZip.cs" />
     <Compile Remove="../DiscWright.Tests/APatchMadeOfFiles.cs" />
     <Compile Remove="../DiscWright.Tests/APictureBrighterAndSofter.cs" />
     <Compile Remove="../DiscWright.Tests/APictureForOneGame.cs" />
     <Compile Remove="../DiscWright.Tests/APictureThatIsDamaged.cs" />
     <Compile Remove="../DiscWright.Tests/APictureTooBigForAMenu.cs" />
-    <Compile Remove="../DiscWright.Tests/ARealFolder.cs" />
     <Compile Remove="../DiscWright.Tests/ArrangingTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/ASetFoundWhereElseItIs.cs" />
     <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
@@ -115,6 +114,7 @@
     <ProjectReference Include="..\..\src\DiscWright.Staging\DiscWright.Staging.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Menu\DiscWright.Menu.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.Machine\DiscWright.Machine.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.Linux\DiscWright.Linux.csproj" />
     <ProjectReference Include="..\..\src\DiscWright.ViewModels\DiscWright.ViewModels.csproj" />
   </ItemGroup>
 
