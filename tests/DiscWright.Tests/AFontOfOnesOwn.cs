@@ -32,7 +32,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class AFontOfOnesOwn : IDisposable
 {
-    private readonly string _folder = Path.Combine(
+    private readonly string _folder = APath.Combine(
         Path.GetTempPath(), "dwfont_" + Guid.NewGuid().ToString("N")[..8]);
 
     public AFontOfOnesOwn() => Directory.CreateDirectory(_folder);
@@ -119,7 +119,7 @@ public sealed class AFontOfOnesOwn : IDisposable
     [Fact]
     public void A_real_font_off_this_machine_is_wrapped_and_comes_back_whole()
     {
-        string georgia = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf");
+        string georgia = APath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf");
 
         Assert.True(File.Exists(georgia), "Georgia has been on every Windows since 2000 and is not on this one.");
 
@@ -188,8 +188,8 @@ public sealed class AFontOfOnesOwn : IDisposable
     [Fact]
     public void The_real_writer_puts_WOFF_on_the_disc_from_a_TrueType_file()
     {
-        string source = Path.Combine(_folder, "mine.ttf");
-        string onTheDisc = Path.Combine(_folder, AFontForTheMenu.FileName);
+        string source = APath.Combine(_folder, "mine.ttf");
+        string onTheDisc = APath.Combine(_folder, AFontForTheMenu.FileName);
         byte[] font = AFontOf(0x00010000, SomeTables());
         File.WriteAllBytes(source, font);
 
@@ -208,8 +208,8 @@ public sealed class AFontOfOnesOwn : IDisposable
     [Fact]
     public void The_real_writer_says_why_not_and_writes_nothing_for_a_file_that_is_no_font()
     {
-        string source = Path.Combine(_folder, "notes.txt");
-        string onTheDisc = Path.Combine(_folder, AFontForTheMenu.FileName);
+        string source = APath.Combine(_folder, "notes.txt");
+        string onTheDisc = APath.Combine(_folder, AFontForTheMenu.FileName);
         File.WriteAllText(source, "this is a text file and not a font");
 
         WindowsFonts fonts = new();
@@ -226,7 +226,7 @@ public sealed class AFontOfOnesOwn : IDisposable
     {
         Assert.StartsWith(
             "It cannot be read: ",
-            new WindowsFonts().WhyNot(Path.Combine(_folder, "gone.ttf")),
+            new WindowsFonts().WhyNot(APath.Combine(_folder, "gone.ttf")),
             StringComparison.Ordinal);
     }
 
@@ -854,23 +854,23 @@ public sealed class AFontOfOnesOwn : IDisposable
         // Arial is marked editable, which allows it; measured on 28 November
         // 2026, none of the 138 single fonts in Windows' own folder here is
         // marked restricted.
-        string arial = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
+        string arial = APath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
 
         Assert.Null(AFontForTheMenu.WhatItsMakerSays(File.ReadAllBytes(arial)));
         Assert.Null(new WindowsFonts().WhatItsMakerSays(arial));
-        Assert.Null(new WindowsFonts().WhatItsMakerSays(Path.Combine(_folder, "gone.ttf")));
+        Assert.Null(new WindowsFonts().WhatItsMakerSays(APath.Combine(_folder, "gone.ttf")));
     }
 
     [Fact]
     public void A_real_font_off_this_machine_says_its_capitals_plain_and_wrapped_and_the_real_reader_agrees()
     {
-        string georgia = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf");
+        string georgia = APath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "georgia.ttf");
         byte[] font = File.ReadAllBytes(georgia);
 
         Assert.Equal(1419 / 2048.0, AFontForTheMenu.CapHeightOf(font));
         Assert.Equal(1419 / 2048.0, AFontForTheMenu.CapHeightOf(AFontForTheMenu.AsWoff(font)!));
         Assert.Equal(1419 / 2048.0, new WindowsFonts().CapHeight(georgia));
-        Assert.Null(new WindowsFonts().CapHeight(Path.Combine(_folder, "gone.ttf")));
+        Assert.Null(new WindowsFonts().CapHeight(APath.Combine(_folder, "gone.ttf")));
     }
 
     // ------------------------------------------------------ an installed font
@@ -1021,10 +1021,10 @@ public sealed class AFontOfOnesOwn : IDisposable
     public void The_real_reader_says_it_of_Bahnschrift_and_not_of_Arial()
     {
         string fonts = Environment.GetFolderPath(Environment.SpecialFolder.Fonts);
-        string bahnschrift = Path.Combine(fonts, "bahnschrift.ttf");
+        string bahnschrift = APath.Combine(fonts, "bahnschrift.ttf");
 
-        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(Path.Combine(fonts, "arial.ttf")));
-        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(Path.Combine(_folder, "gone.ttf")));
+        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(APath.Combine(fonts, "arial.ttf")));
+        Assert.Null(new WindowsFonts().HowTheMenuDrawsIt(APath.Combine(_folder, "gone.ttf")));
 
         // Not every Windows carries it: a server may not.
         if (File.Exists(bahnschrift))

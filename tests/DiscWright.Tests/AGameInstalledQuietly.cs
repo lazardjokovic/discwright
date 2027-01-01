@@ -16,12 +16,12 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class AGameInstalledQuietly : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwquiet_" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _folder = APath.Combine(Path.GetTempPath(), "dwquiet_" + Guid.NewGuid().ToString("N")[..8]);
 
     public AGameInstalledQuietly()
     {
         Directory.CreateDirectory(_folder);
-        File.Copy(TheMenusFiles.AsBuilt("menu.js"), Path.Combine(_folder, "menu.js"));
+        File.Copy(TheMenusFiles.AsBuilt("menu.js"), APath.Combine(_folder, "menu.js"));
     }
 
     public void Dispose()
@@ -614,7 +614,7 @@ public sealed class AGameInstalledQuietly : IDisposable
     [Fact]
     public void The_drive_this_is_running_on_is_there_and_ready_and_has_its_room_told()
     {
-        string drive = Path.GetPathRoot(_folder)![..2];
+        string drive = APath.GetPathRoot(_folder)![..2];
 
         Assert.Equal(
             drive.ToUpperInvariant() + "|true|true|true|true",
@@ -654,7 +654,7 @@ public sealed class AGameInstalledQuietly : IDisposable
 
     private string Ask(string expression)
     {
-        string job = Path.Combine(_folder, "ask.wsf");
+        string job = APath.Combine(_folder, "ask.wsf");
 
         File.WriteAllText(
             job,

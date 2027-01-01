@@ -263,7 +263,7 @@ public class AddingTheSameFolderAgain
 
         Assert.Equal(
             [(0, "patch_gothic.exe"), (1, "patch_1.1.exe")],
-            window.AsAProject().AddOnsOrNone.Select(addOn => (addOn.BelongsTo, System.IO.Path.GetFileName(addOn.Path))).Order());
+            window.AsAProject().AddOnsOrNone.Select(addOn => (addOn.BelongsTo, APath.GetFileName(addOn.Path))).Order());
     }
 
     [Fact]

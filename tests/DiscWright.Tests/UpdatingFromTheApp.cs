@@ -36,7 +36,7 @@ public sealed class UpdatingFromTheApp : IDisposable
 
     private static readonly string From = TheUpdate.Downloads + Tag + "/";
 
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dw-update-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _folder = APath.Combine(Path.GetTempPath(), "dw-update-" + Guid.NewGuid().ToString("N")[..8]);
 
     public UpdatingFromTheApp() => Directory.CreateDirectory(_folder);
 
@@ -471,12 +471,12 @@ public sealed class UpdatingFromTheApp : IDisposable
         using UpdatingFromGitHub portable = new(_folder, () => { });
         Assert.False(portable.CanUpdateItself);
 
-        File.WriteAllText(Path.Combine(_folder, "unins000.exe"), "x");
+        File.WriteAllText(APath.Combine(_folder, "unins000.exe"), "x");
 
         using UpdatingFromGitHub installed = new(_folder, () => { });
         Assert.True(installed.CanUpdateItself);
 
-        using UpdatingFromGitHub nowhere = new(Path.Combine(_folder, "not here"), () => { });
+        using UpdatingFromGitHub nowhere = new(APath.Combine(_folder, "not here"), () => { });
         Assert.False(nowhere.CanUpdateItself);
     }
 
@@ -486,7 +486,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         byte[] content = new byte[3 * 1024 * 1024];
         new Random(5).NextBytes(content);
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, Path.Combine(_folder, "down"),
+        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"),
             new HttpClient(new AServer(content)));
 
         string into = fetching.WhereTheDownloadGoes(Setup);
@@ -504,12 +504,12 @@ public sealed class UpdatingFromTheApp : IDisposable
     public async Task Fetches_nothing_from_anywhere_but_this_programs_releases()
     {
         AServer server = new([1, 2, 3]);
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, Path.Combine(_folder, "down"), new HttpClient(server));
+        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"), new HttpClient(server));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             fetching.Read("https://example.invalid/SHA256SUMS.txt", CancellationToken.None));
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            fetching.Download("https://example.invalid/x.exe", Path.Combine(_folder, "x.exe"), new Heard([]), CancellationToken.None));
+            fetching.Download("https://example.invalid/x.exe", APath.Combine(_folder, "x.exe"), new Heard([]), CancellationToken.None));
 
         Assert.Equal(0, server.Asked);
     }
@@ -517,36 +517,36 @@ public sealed class UpdatingFromTheApp : IDisposable
     [Fact]
     public async Task A_refused_download_is_an_error_and_not_a_file()
     {
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, Path.Combine(_folder, "down"),
+        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"),
             new HttpClient(new AServer([], HttpStatusCode.NotFound)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() =>
             fetching.Read(From + "SHA256SUMS.txt", CancellationToken.None));
         await Assert.ThrowsAsync<HttpRequestException>(() =>
-            fetching.Download(From + Setup, Path.Combine(_folder, "x.exe"), new Heard([]), CancellationToken.None));
+            fetching.Download(From + Setup, APath.Combine(_folder, "x.exe"), new Heard([]), CancellationToken.None));
     }
 
     [Fact]
     public void Clears_out_what_an_earlier_press_left_before_the_next_download()
     {
-        string downloads = Path.Combine(_folder, "down");
+        string downloads = APath.Combine(_folder, "down");
         Directory.CreateDirectory(downloads);
-        File.WriteAllText(Path.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "old");
+        File.WriteAllText(APath.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "old");
 
         using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
 
         string into = fetching.WhereTheDownloadGoes(Setup);
 
-        Assert.Equal(Path.Combine(downloads, Setup), into);
+        Assert.Equal(APath.Combine(downloads, Setup), into);
         Assert.Empty(Directory.EnumerateFiles(downloads));
     }
 
     [Fact]
     public void Clears_the_installer_an_earlier_update_ran_and_minds_nothing_if_there_is_none()
     {
-        string downloads = Path.Combine(_folder, "down");
+        string downloads = APath.Combine(_folder, "down");
         Directory.CreateDirectory(downloads);
-        File.WriteAllText(Path.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "ran last time");
+        File.WriteAllText(APath.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "ran last time");
 
         using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
 
@@ -559,9 +559,9 @@ public sealed class UpdatingFromTheApp : IDisposable
     [Fact]
     public void A_download_still_in_use_is_left_for_the_next_start()
     {
-        string downloads = Path.Combine(_folder, "down");
+        string downloads = APath.Combine(_folder, "down");
         Directory.CreateDirectory(downloads);
-        string running = Path.Combine(downloads, "DiscWright-2.0.0-setup.exe");
+        string running = APath.Combine(downloads, "DiscWright-2.0.0-setup.exe");
 
         using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
 
@@ -578,7 +578,7 @@ public sealed class UpdatingFromTheApp : IDisposable
     [Fact]
     public void Throws_away_a_download_and_minds_nothing_if_it_is_not_there()
     {
-        string path = Path.Combine(_folder, Setup);
+        string path = APath.Combine(_folder, Setup);
         File.WriteAllText(path, "x");
 
         using UpdatingFromGitHub fetching = new(_folder, () => { });
@@ -684,7 +684,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         TheUpdate? update = TheUpdate.Offered(new HowThisBuildCompares("0.0.1", said.Tag, said.Where), said.Files);
         Assert.NotNull(update);
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, Path.Combine(_folder, "down"));
+        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"));
         string sums = await fetching.Read(update.Sums.Url, CancellationToken.None);
         string into = fetching.WhereTheDownloadGoes(update.Installer.Name);
         await fetching.Download(update.Installer.Url, into, new Heard([]), CancellationToken.None);

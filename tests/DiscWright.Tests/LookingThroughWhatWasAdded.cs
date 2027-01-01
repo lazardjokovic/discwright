@@ -21,7 +21,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class LookingThroughWhatWasAdded : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwlooking_" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _folder = APath.Combine(Path.GetTempPath(), "dwlooking_" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -37,9 +37,9 @@ public sealed class LookingThroughWhatWasAdded : IDisposable
     {
         foreach (string file in files)
         {
-            string path = Path.Combine(_folder, file);
+            string path = APath.Combine(_folder, file);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            Directory.CreateDirectory(APath.GetDirectoryName(path)!);
             File.WriteAllText(path, file);
         }
 
@@ -419,7 +419,7 @@ public sealed class LookingThroughWhatWasAdded : IDisposable
                 {
                     string under = folder[(path.Length + 1)..];
 
-                    all.AddRange(files.Select(each => new ListedFile(Path.Combine(under, each.RelativePath), each.Bytes)));
+                    all.AddRange(files.Select(each => new ListedFile(APath.Combine(under, each.RelativePath), each.Bytes)));
                 }
             }
 

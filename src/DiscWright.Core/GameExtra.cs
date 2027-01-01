@@ -52,8 +52,7 @@ public sealed record GameExtra(string Path, GameExtraKind Kind, long Bytes = 0, 
     /// looking for whatever it was called.
     /// </summary>
     public string Name =>
-        APath.GetFileName(Path.TrimEnd(
-            '\\', '/'));
+        APath.GetFileName(Path.TrimEnd('\\', '/'));
 
     /// <summary>
     /// Where it lands on the disc, given the folder its game landed in, which

@@ -124,7 +124,12 @@ public sealed class WindowsFileSystem : IFileSystem, IListAFolderWhileSomebodyWa
 
             // Worked out rather than sliced, because the length of the root
             // is not the same as where the name starts.
-            found.Add(new ListedFile(Path.GetRelativePath(root, file), bytes));
+            //
+            // Written with Windows' slashes on every system. This is what a
+            // file will be called on the disc, and what a project file says,
+            // and both have to read the same wherever they were made.
+            found.Add(new ListedFile(
+                Path.GetRelativePath(root, file).Replace(Path.DirectorySeparatorChar, '\\'), bytes));
             filesSoFar?.Invoke(found.Count);
         }
 

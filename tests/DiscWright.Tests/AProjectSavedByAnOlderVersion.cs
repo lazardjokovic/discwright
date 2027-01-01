@@ -245,7 +245,7 @@ public class AProjectSavedByAnOlderVersion
             {
                 foreach (ListedFile file in files)
                 {
-                    if (string.Equals(Path.Combine(folder, file.RelativePath), path, StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(APath.Combine(folder, file.RelativePath), path, StringComparison.OrdinalIgnoreCase))
                     {
                         return file;
                     }

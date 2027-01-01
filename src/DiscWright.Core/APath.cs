@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace DiscWright.Core;
 
 /// <summary>
@@ -87,8 +89,14 @@ public static class APath
     public static bool IsPathRooted(string path) => path.Length > 0 && IsWhole(path, afterOneFromLinux: false);
 
     /// <summary>The last piece of it, or nothing when it ends in a slash.</summary>
-    public static string GetFileName(string path)
+    [return: NotNullIfNotNull(nameof(path))]
+    public static string? GetFileName(string? path)
     {
+        if (path is null)
+        {
+            return null;
+        }
+
         int root = LengthOfTheRoot(path);
 
         for (int at = path.Length - 1; at >= 0; at--)
@@ -121,8 +129,14 @@ public static class APath
     }
 
     /// <summary>The same path with another ending, given with its dot.</summary>
-    public static string ChangeExtension(string path, string ending)
+    [return: NotNullIfNotNull(nameof(path))]
+    public static string? ChangeExtension(string? path, string ending)
     {
+        if (path is null)
+        {
+            return null;
+        }
+
         string name = GetFileName(path);
         int dot = name.LastIndexOf('.');
 
@@ -189,6 +203,25 @@ public static class APath
     /// </summary>
     public static StringComparison HowNamesAreCompared(string path) =>
         IsFromLinux(path) ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// Whether two paths name one place, however they were typed: a slash at
+    /// the end is not another folder, and neither are other capitals when
+    /// the path is from Windows.
+    /// </summary>
+    public static bool AreTheSame(string one, string other) =>
+        string.Equals(WithoutTheSlashAtTheEnd(one), WithoutTheSlashAtTheEnd(other), HowNamesAreCompared(one));
+
+    /// <summary>
+    /// Whether it is somewhere inside that folder, however deep. A folder is
+    /// not inside itself.
+    /// </summary>
+    public static bool IsInside(string path, string folder)
+    {
+        string under = folder.TrimEnd(Backslash, '/') + (IsFromLinux(folder) ? '/' : Backslash);
+
+        return path.StartsWith(under, HowNamesAreCompared(path));
+    }
 
     private static bool IsASlash(char letter) => letter is '/' or Backslash;
 

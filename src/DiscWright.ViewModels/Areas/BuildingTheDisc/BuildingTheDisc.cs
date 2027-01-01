@@ -179,7 +179,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
 
         foreach (BuiltDisc disc in discs)
         {
-            while (!IsInside(disc.Folder, holds))
+            while (!APath.IsInside(disc.Folder, holds))
             {
                 // Discs with no folder in common, on two drives say: the
                 // first one's own folder is the best there is to offer.
@@ -193,13 +193,6 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
         }
 
         return holds;
-    }
-
-    private static bool IsInside(string folder, string holds)
-    {
-        string under = holds.TrimEnd('\\', '/') + System.IO.Path.DirectorySeparatorChar;
-
-        return folder.StartsWith(under, StringComparison.OrdinalIgnoreCase);
     }
 
     // What stops the build that is running, or nothing while none is.

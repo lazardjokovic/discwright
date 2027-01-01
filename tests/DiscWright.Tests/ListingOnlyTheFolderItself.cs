@@ -17,12 +17,12 @@ public class ListingOnlyTheFolderItself
     [Fact]
     public void The_real_disk_gives_back_the_folders_own_files_and_none_from_below()
     {
-        string folder = Path.Combine(Path.GetTempPath(), "dw-here-" + Guid.NewGuid().ToString("N")[..8]);
-        Directory.CreateDirectory(Path.Combine(folder, "disc", "AUTORUN"));
-        File.WriteAllText(Path.Combine(folder, "HOLLOW KNIGHT.iso"), "a");
-        File.WriteAllText(Path.Combine(folder, "discproject.json"), "bb");
-        File.WriteAllText(Path.Combine(folder, "disc", "OLDER.iso"), "ccc");
-        File.WriteAllText(Path.Combine(folder, "disc", "AUTORUN", "menu.hta"), "dddd");
+        string folder = APath.Combine(Path.GetTempPath(), "dw-here-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(APath.Combine(folder, "disc", "AUTORUN"));
+        File.WriteAllText(APath.Combine(folder, "HOLLOW KNIGHT.iso"), "a");
+        File.WriteAllText(APath.Combine(folder, "discproject.json"), "bb");
+        File.WriteAllText(APath.Combine(folder, "disc", "OLDER.iso"), "ccc");
+        File.WriteAllText(APath.Combine(folder, "disc", "AUTORUN", "menu.hta"), "dddd");
 
         try
         {
@@ -36,7 +36,7 @@ public class ListingOnlyTheFolderItself
             // And the full listing still goes all the way down, because
             // putting a game on a disc needs every file in it.
             Assert.Equal(4, all.Length);
-            Assert.Contains(Path.Combine("disc", "AUTORUN", "menu.hta"), all);
+            Assert.Contains(APath.Combine("disc", "AUTORUN", "menu.hta"), all);
         }
         finally
         {

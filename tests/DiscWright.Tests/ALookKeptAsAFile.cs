@@ -56,12 +56,12 @@ public sealed class ALookKeptAsAFile
 
         Assert.Equal(SomeLook, back.Look);
         Assert.Equal(BackgroundFit.Fit, back.Fit);
-        Assert.Equal(Path.Combine(Unpacked, "background.webp"), back.Background);
-        Assert.Equal(Path.Combine(Unpacked, "font.ttf"), back.FontFile);
+        Assert.Equal(APath.Combine(Unpacked, "background.webp"), back.Background);
+        Assert.Equal(APath.Combine(Unpacked, "font.ttf"), back.FontFile);
         Assert.Null(back.InstalledFont);
 
         // The arrangement is the one kept, every picture named inside.
-        Assert.Equal(SomeDesign.Naming(from => Path.Combine(Unpacked, files.Single(each => each.From == from).Inside)), back.Design);
+        Assert.Equal(SomeDesign.Naming(from => APath.Combine(Unpacked, files.Single(each => each.From == from).Inside)), back.Design);
     }
 
     [Fact]
@@ -127,7 +127,7 @@ public sealed class ALookKeptAsAFile
     {
         AKeptLook back = Read("""{"format": 1, "kind": "look", "fontFile": "font.ttf", "installedFont": "Cinzel"}""");
 
-        Assert.Equal(Path.Combine(Unpacked, "font.ttf"), back.FontFile);
+        Assert.Equal(APath.Combine(Unpacked, "font.ttf"), back.FontFile);
         Assert.Null(back.InstalledFont);
     }
 
@@ -349,7 +349,7 @@ public sealed class ALookKeptAsAFile
 
         ALookFile.Read(text, Unpacked, path => { asked.Add(path); return 10; });
 
-        Assert.All(asked, path => Assert.Equal(Unpacked, Path.GetDirectoryName(path)));
+        Assert.All(asked, path => Assert.Equal(Unpacked, APath.GetDirectoryName(path)));
         Assert.Equal(7, asked.Count);
     }
 

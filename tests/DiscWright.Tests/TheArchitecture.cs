@@ -123,7 +123,7 @@ public class TheArchitecture
         [
             .. Directory
                 .EnumerateFiles(Repository.Root(), "DiscWright.*.csproj", SearchOption.AllDirectories)
-                .Select(Path.GetFileName)
+                .Select(APath.GetFileName)
                 .Where(name => name is not null && !solution.Contains(name, StringComparison.OrdinalIgnoreCase))
                 .Select(name => name!)
         ];
@@ -138,16 +138,16 @@ public class TheArchitecture
 
     private static IEnumerable<(string Project, string[] References)> ProjectsUnderSource()
     {
-        string source = Path.Combine(Repository.Root(), "src");
+        string source = APath.Combine(Repository.Root(), "src");
 
         foreach (string file in Directory.EnumerateFiles(source, "*.csproj", SearchOption.AllDirectories))
         {
-            yield return (Path.GetFileNameWithoutExtension(file), ReferencesOf(file));
+            yield return (APath.GetFileNameWithoutExtension(file), ReferencesOf(file));
         }
     }
 
     private static string ProjectFile(string project) =>
-        Path.Combine(Repository.Root(), "src", project, project + ".csproj");
+        APath.Combine(Repository.Root(), "src", project, project + ".csproj");
 
     private static string[] ReferencesOf(string projectFile) =>
     [
@@ -156,7 +156,7 @@ public class TheArchitecture
             .Descendants("ProjectReference")
             .Select(reference => (string?)reference.Attribute("Include"))
             .Where(include => include is not null)
-            .Select(include => Path.GetFileNameWithoutExtension(include!))
+            .Select(include => APath.GetFileNameWithoutExtension(include!))
             .Order()
     ];
 

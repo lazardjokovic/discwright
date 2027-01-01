@@ -23,7 +23,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class UndoOnTheListOfGames : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "dw-undo-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _root = APath.Combine(Path.GetTempPath(), "dw-undo-" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -225,24 +225,24 @@ public sealed class UndoOnTheListOfGames : IDisposable
                         return $"leave off {missing.Name}";
 
                     case 1:
-                        string there = Path.Combine(_root, "now" + dice.Next(100000));
-                        Make(TheShort(missing.Name), Path.Combine(there, TheShort(missing.Name)));
+                        string there = APath.Combine(_root, "now" + dice.Next(100000));
+                        Make(TheShort(missing.Name), APath.Combine(there, TheShort(missing.Name)));
 
                         // Now and then without its patch, which is still missing then.
                         if (dice.Next(2) == 0)
                         {
-                            File.Delete(Path.Combine(there, TheShort(missing.Name), PatchOf(TheShort(missing.Name))));
+                            File.Delete(APath.Combine(there, TheShort(missing.Name), PatchOf(TheShort(missing.Name))));
                         }
 
                         screen.Reopening.FindIt(missing, there);
                         return $"find {missing.Name}";
 
                     default:
-                        string all = Path.Combine(_root, "all" + dice.Next(100000));
+                        string all = APath.Combine(_root, "all" + dice.Next(100000));
 
                         foreach (AGameNotFound each in screen.Reopening.NotFound)
                         {
-                            Make(TheShort(each.Name), Path.Combine(all, TheShort(each.Name)));
+                            Make(TheShort(each.Name), APath.Combine(all, TheShort(each.Name)));
                         }
 
                         screen.Reopening.FindThemAll(all);
@@ -285,9 +285,9 @@ public sealed class UndoOnTheListOfGames : IDisposable
     {
         MakeADisc screen = AProjectOfFive(["Raptor"], "wrong");
         string before = Everything(screen);
-        string wrong = Path.Combine(_root, "not it");
+        string wrong = APath.Combine(_root, "not it");
         Directory.CreateDirectory(wrong);
-        File.WriteAllText(Path.Combine(wrong, "other.exe"), "another game");
+        File.WriteAllText(APath.Combine(wrong, "other.exe"), "another game");
 
         Assert.Null(screen.Reopening.FindIt(Assert.Single(screen.Reopening.NotFound), wrong, ask: _ => true));
         Assert.Empty(screen.Reopening.NotFound);
@@ -296,7 +296,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
         screen.Undo.Undo();
 
         TheSame(before, Everything(screen), "found wrong and undone");
-        string right = Make("Raptor", Path.Combine(_root, "right", "Raptor"));
+        string right = Make("Raptor", APath.Combine(_root, "right", "Raptor"));
         Assert.Null(screen.Reopening.FindIt(Assert.Single(screen.Reopening.NotFound), right));
         Assert.Equal(right, screen.AsAProject().Games[3].Path);
         Assert.Equal("Duke Ion Quake Raptor Sam", InOrder(screen));
@@ -310,10 +310,10 @@ public sealed class UndoOnTheListOfGames : IDisposable
 
         foreach (string each in new[] { "Duke", "Ion", "Raptor" })
         {
-            Make(each, Path.Combine(_root, "together", each));
+            Make(each, APath.Combine(_root, "together", each));
         }
 
-        screen.Reopening.FindIt(screen.Reopening.NotFound[0], Path.Combine(_root, "together", "Duke"));
+        screen.Reopening.FindIt(screen.Reopening.NotFound[0], APath.Combine(_root, "together", "Duke"));
         Assert.Empty(screen.Reopening.NotFound);
         Assert.Equal("Undo finding 3 games (Ctrl+Z)", screen.Undo.WhatUndoDoes);
 
@@ -334,14 +334,14 @@ public sealed class UndoOnTheListOfGames : IDisposable
         MakeADisc screen = AScreen();
         screen.Adding.Add(Read(AGame("Duke")));
         string ion = AGame("Ion", files: true);
-        File.WriteAllText(Path.Combine(ion, "maps.dat"), "maps");
+        File.WriteAllText(APath.Combine(ion, "maps.dat"), "maps");
         screen.Adding.Add(Read(ion));
         screen.WhatGoesOnIt[1].EveryThing().First(each => each.Name == "maps.dat").IsOn = false;
         screen.Renaming.FinishRenaming(screen.WhatGoesOnIt[0], "Duke Nukem");
         string ticks = Ticks(screen.WhatGoesOnIt[1]);
         Assert.Contains("maps.dat-", ticks, StringComparison.Ordinal);
 
-        Directory.Delete(Path.Combine(_root, "Ion"), recursive: true);
+        Directory.Delete(APath.Combine(_root, "Ion"), recursive: true);
         Assert.NotNull(screen.Reopening.AGameHasGone());
         Assert.Equal("Undo renaming Duke to Duke Nukem (Ctrl+Z)", screen.Undo.WhatUndoDoes);
 
@@ -351,8 +351,8 @@ public sealed class UndoOnTheListOfGames : IDisposable
         Assert.Equal("Ion", Assert.Single(screen.Reopening.NotFound).Name);
 
         // Found, it has the ticks it had.
-        string now = AGame("Ion", files: true, at: Path.Combine("moved", "Ion"));
-        File.WriteAllText(Path.Combine(now, "maps.dat"), "maps");
+        string now = AGame("Ion", files: true, at: APath.Combine("moved", "Ion"));
+        File.WriteAllText(APath.Combine(now, "maps.dat"), "maps");
         Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], now));
         Assert.Equal(ticks, Ticks(screen.WhatGoesOnIt[1]));
 
@@ -371,7 +371,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
         screen.Adding.Add(Read(AGame("Duke")));
         screen.Adding.Add(Read(AGame("Ion")));
         screen.Adding.TakeOff(screen.WhatGoesOnIt[1]);
-        Directory.Delete(Path.Combine(_root, "Ion"), recursive: true);
+        Directory.Delete(APath.Combine(_root, "Ion"), recursive: true);
 
         screen.Undo.Undo();
 
@@ -389,7 +389,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
     public async Task The_refusal_about_a_missing_game_goes_with_the_game()
     {
         MakeADisc screen = AProjectOfFive(["Ion"], "refusal");
-        screen.OutputFolder = Path.Combine(_root, "out");
+        screen.OutputFolder = APath.Combine(_root, "out");
         screen.Reopening.LeaveItOff(screen.Reopening.NotFound[0]);
         screen.Undo.Undo();
 
@@ -436,9 +436,9 @@ public sealed class UndoOnTheListOfGames : IDisposable
     {
         MakeADisc screen = AScreen();
         string duke = AGame("Duke", patch: true);
-        Directory.CreateDirectory(Path.Combine(duke, "Goodies"));
-        File.WriteAllText(Path.Combine(duke, "Goodies", "maps.zip"), "maps");
-        File.WriteAllText(Path.Combine(duke, "Goodies", "art.zip"), "art");
+        Directory.CreateDirectory(APath.Combine(duke, "Goodies"));
+        File.WriteAllText(APath.Combine(duke, "Goodies", "maps.zip"), "maps");
+        File.WriteAllText(APath.Combine(duke, "Goodies", "art.zip"), "art");
         GameFolder game = Read(duke);
         IReadOnlyList<LeftBehind> left = WhatWasLeftBehind.In(new WindowsFileSystem().List(duke), game);
         screen.Adding.Add(
@@ -548,14 +548,14 @@ public sealed class UndoOnTheListOfGames : IDisposable
     {
         MakeADisc screen = AScreen();
         string duke = AGame("Duke", files: true);
-        File.WriteAllText(Path.Combine(duke, "maps.zip"), "maps");
+        File.WriteAllText(APath.Combine(duke, "maps.zip"), "maps");
         screen.Adding.Add(Read(duke));
         screen.Adding.Add(Read(AGame("Ion")));
         screen.WhatGoesOnIt[0].EveryThing().Last().IsOn = false;
         string ticked = Ticks(screen.WhatGoesOnIt[0]);
         Assert.Matches(@"\+.*-$", ticked);
-        string now = Path.Combine(_root, "moved", "Duke");
-        Directory.CreateDirectory(Path.GetDirectoryName(now)!);
+        string now = APath.Combine(_root, "moved", "Duke");
+        Directory.CreateDirectory(APath.GetDirectoryName(now)!);
         Directory.Move(duke, now);
         Assert.NotNull(screen.Reopening.AGameHasGone());
 
@@ -568,10 +568,10 @@ public sealed class UndoOnTheListOfGames : IDisposable
         // Two in red. The second goes after the first, though that one is in
         // another folder than the one the project knew.
         screen = AProjectOfFive(["Duke", "Ion"], "places");
-        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Make("Duke", Path.Combine(_root, "there", "Duke"))));
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Make("Duke", APath.Combine(_root, "there", "Duke"))));
         screen.Renaming.FinishRenaming(screen.WhatGoesOnIt[1], "Quake II");
         screen.Undo.Undo();
-        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Make("Ion", Path.Combine(_root, "there", "Ion"))));
+        Assert.Null(screen.Reopening.FindIt(screen.Reopening.NotFound[0], Make("Ion", APath.Combine(_root, "there", "Ion"))));
         Assert.Equal("Duke Ion Quake Raptor Sam", InOrder(screen));
     }
 
@@ -597,7 +597,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
         screen.Order.MoveThePicked(1);
         screen.Order.SortTheGames();
         screen.Label = "TYPED";
-        screen.OutputFolder = Path.Combine(_root, "chosen");
+        screen.OutputFolder = APath.Combine(_root, "chosen");
         screen.Medium = Media.Dvd9;
         screen.Checksums = !screen.Checksums;
         screen.MusicAndExtras.Manual = AFile("the disc's.pdf");
@@ -610,7 +610,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
         screen.Undo.Undo();
         Assert.Empty(screen.AsAProject().Games[0].OwnOrNone);
         Assert.Equal("TYPED", screen.Label);
-        Assert.Equal(Path.Combine(_root, "chosen"), screen.OutputFolder);
+        Assert.Equal(APath.Combine(_root, "chosen"), screen.OutputFolder);
         Assert.Equal(Media.Dvd9, screen.Medium);
         Assert.Equal("A heading", screen.Look.MenuHeading);
         Assert.NotNull(screen.MusicAndExtras.Manual);
@@ -619,7 +619,7 @@ public sealed class UndoOnTheListOfGames : IDisposable
         Assert.Empty(screen.WhatGoesOnIt);
         Assert.False(screen.Undo.CanUndo);
         Assert.Equal("TYPED", screen.Label);
-        Assert.Equal(Path.Combine(_root, "chosen"), screen.OutputFolder);
+        Assert.Equal(APath.Combine(_root, "chosen"), screen.OutputFolder);
     }
 
     // ------------------------------------- what the first game names
@@ -827,9 +827,9 @@ public sealed class UndoOnTheListOfGames : IDisposable
     {
         MakeADisc screen = AScreen();
         string duke = AGame("Duke", files: true);
-        Directory.CreateDirectory(Path.Combine(duke, "Data"));
-        File.WriteAllText(Path.Combine(duke, "Data", "one.dat"), "one");
-        File.WriteAllText(Path.Combine(duke, "Data", "two.dat"), "two");
+        Directory.CreateDirectory(APath.Combine(duke, "Data"));
+        File.WriteAllText(APath.Combine(duke, "Data", "one.dat"), "one");
+        File.WriteAllText(APath.Combine(duke, "Data", "two.dat"), "two");
         screen.Adding.Add(Read(duke));
         AThingOnTheDisc game = screen.WhatGoesOnIt[0];
         AThingOnTheDisc data = game.EveryRow().First(each => each.Name == "Data");
@@ -966,8 +966,8 @@ public sealed class UndoOnTheListOfGames : IDisposable
 
     private string AFile(string name)
     {
-        string path = Path.Combine(_root, "files", name);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        string path = APath.Combine(_root, "files", name);
+        Directory.CreateDirectory(APath.GetDirectoryName(path)!);
         File.WriteAllText(path, name);
         return path;
     }
@@ -975,19 +975,19 @@ public sealed class UndoOnTheListOfGames : IDisposable
     /// <summary>A folder with a game in it, a GOG download unless it is to be files.</summary>
     private string AGame(string name, bool patch = false, bool files = false, string? at = null)
     {
-        string folder = Path.Combine(_root, at ?? name);
+        string folder = APath.Combine(_root, at ?? name);
         Directory.CreateDirectory(folder);
         string small = name.ToLowerInvariant();
-        File.WriteAllText(Path.Combine(folder, files ? small + ".exe" : $"setup_{small}_1.0_(100).exe"), "a game");
+        File.WriteAllText(APath.Combine(folder, files ? small + ".exe" : $"setup_{small}_1.0_(100).exe"), "a game");
 
         if (!files)
         {
-            File.WriteAllText(Path.Combine(folder, "readme.txt"), "a file beside it");
+            File.WriteAllText(APath.Combine(folder, "readme.txt"), "a file beside it");
         }
 
         if (patch)
         {
-            File.WriteAllText(Path.Combine(folder, $"patch_{small}_1.0_(100)_to_1.1_(200).exe"), "a patch");
+            File.WriteAllText(APath.Combine(folder, $"patch_{small}_1.0_(100)_to_1.1_(200).exe"), "a patch");
         }
 
         return folder;
@@ -1011,12 +1011,12 @@ public sealed class UndoOnTheListOfGames : IDisposable
 
         foreach (string name in Five)
         {
-            string folder = Path.Combine(_root, "was", at, name);
+            string folder = APath.Combine(_root, "was", at, name);
 
             // Quake had two manuals, and neither is there any more.
             entries.Add(name == "Raptor" ? new { Folder = folder, GameName = name + " as named", Source = "Files" }
-                : name == "Quake" ? new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = Path.Combine(folder, InstallerOf(name)), OwnManuals = (string[])[Path.Combine(folder, "one.pdf"), Path.Combine(folder, "two.pdf")] }
-                : new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = Path.Combine(folder, InstallerOf(name)) });
+                : name == "Quake" ? new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = APath.Combine(folder, InstallerOf(name)), OwnManuals = (string[])[APath.Combine(folder, "one.pdf"), APath.Combine(folder, "two.pdf")] }
+                : new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = APath.Combine(folder, InstallerOf(name)) });
 
             if (!moved.Contains(name))
             {
@@ -1028,9 +1028,9 @@ public sealed class UndoOnTheListOfGames : IDisposable
         {
             if (Five[which] != "Raptor")
             {
-                string folder = Path.Combine(_root, "was", at, Five[which]);
+                string folder = APath.Combine(_root, "was", at, Five[which]);
 
-                entries.Add(new { Folder = folder, GameName = Five[which] + " patch", Kind = "AddOn", Source = "GOG", Parent = which, Setup = Path.Combine(folder, PatchOf(Five[which])) });
+                entries.Add(new { Folder = folder, GameName = Five[which] + " patch", Kind = "AddOn", Source = "GOG", Parent = which, Setup = APath.Combine(folder, PatchOf(Five[which])) });
             }
         }
 
@@ -1053,12 +1053,12 @@ public sealed class UndoOnTheListOfGames : IDisposable
 
         if (name == "Raptor")
         {
-            File.WriteAllText(Path.Combine(folder, "raptor.exe"), "the game");
+            File.WriteAllText(APath.Combine(folder, "raptor.exe"), "the game");
             return folder;
         }
 
-        File.WriteAllText(Path.Combine(folder, InstallerOf(name)), "an installer");
-        File.WriteAllText(Path.Combine(folder, PatchOf(name)), "a patch");
+        File.WriteAllText(APath.Combine(folder, InstallerOf(name)), "an installer");
+        File.WriteAllText(APath.Combine(folder, PatchOf(name)), "a patch");
         return folder;
     }
 

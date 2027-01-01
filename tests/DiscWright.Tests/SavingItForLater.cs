@@ -233,7 +233,7 @@ public class SavingItForLater
         Assert.Contains(@"C:\out\hollow", writer.Folders);
 
         RecordingWriter.Written recipe = Assert.Single(writer.Texts);
-        Assert.Equal(System.IO.Path.Combine(@"C:\out\hollow", TheProjectAsJson.FileName), recipe.Path);
+        Assert.Equal(APath.Combine(@"C:\out\hollow", TheProjectAsJson.FileName), recipe.Path);
         Assert.Contains("HOLLOW KNIGHT", recipe.Text, StringComparison.Ordinal);
         Assert.Contains("2.0.0-test", recipe.Text, StringComparison.Ordinal);
     }

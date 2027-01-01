@@ -60,7 +60,7 @@ public static class ATemplateFile
 
     /// <summary>Whether a name is one a template may give its video, by the same rule.</summary>
     public static bool IsAVideoBesideIt(string? name) =>
-        name is not null && AVideoForTheMenu.IsOne(name) && IsAPictureBesideIt(APath.ChangeExtension(name, ".png"));
+        AVideoForTheMenu.IsOne(name) && IsAPictureBesideIt(APath.ChangeExtension(name, ".png"));
 
     /// <summary>
     /// The design a template's file describes, every picture named where it

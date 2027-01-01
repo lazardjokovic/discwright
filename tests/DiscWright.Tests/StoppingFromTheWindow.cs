@@ -474,7 +474,7 @@ public class StoppingFromTheWindow
                 throw new ABuildThatWasStopped(LeavesBehind);
             }
 
-            return new BuiltDiscs([new BuiltDisc(project.Label, 1, 1, Path.Combine(outputFolder, "disc"), 1000)]);
+            return new BuiltDiscs([new BuiltDisc(project.Label, 1, 1, APath.Combine(outputFolder, "disc"), 1000)]);
         }
     }
 
@@ -486,7 +486,7 @@ public class StoppingFromTheWindow
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
                 .. Enumerable.Range(1, discs).Select(number => new BuiltDisc(
-                    project.Label, number, discs, Path.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"), 1000))
+                    project.Label, number, discs, APath.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"), 1000))
             ]));
     }
 
@@ -497,7 +497,7 @@ public class StoppingFromTheWindow
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
-                .. games.Select(game => new BuiltDisc(game, 1, 1, Path.Combine(outputFolder, game, "disc"), 1000))
+                .. games.Select(game => new BuiltDisc(game, 1, 1, APath.Combine(outputFolder, game, "disc"), 1000))
             ]));
     }
 

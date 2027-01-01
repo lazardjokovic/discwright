@@ -226,7 +226,7 @@ public class TellingAnInstallersKind
             bytes,
             parts.Length == 0
                 ? null
-                : [.. parts.Select((each, at) => new AddOnPart(@"C:\downloads\" + Path.GetFileNameWithoutExtension(file) + $"-{at + 1}.bin", each))]);
+                : [.. parts.Select((each, at) => new AddOnPart(@"C:\downloads\" + APath.GetFileNameWithoutExtension(file) + $"-{at + 1}.bin", each))]);
 
     [Fact]
     public void An_add_on_that_is_an_installer_of_GOGs_installs_quietly_as_a_game_does()
@@ -387,7 +387,7 @@ public class TellingAnInstallersKind
             [patch, small, theirs],
             (path, from, howMany) =>
             {
-                asked.Add($"{Path.GetFileName(path)} {from} {howMany}");
+                asked.Add($"{APath.GetFileName(path)} {from} {howMany}");
 
                 return path.Contains("mod", StringComparison.Ordinal) ? new byte[howMany] : AnEndSignedBy("GOG  sp. z o.o");
             });

@@ -177,8 +177,7 @@ public sealed class AddingAndTakingOff
     /// </remarks>
     private static bool IsItsOwn(GameFolder game, string path) =>
         game.OwnOrNone.Any(own =>
-            string.Equals(own.Path, path, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(own.Path.TrimEnd('/', (char)92) + (char)92, StringComparison.OrdinalIgnoreCase));
+            APath.AreTheSame(own.Path, path) || APath.IsInside(path, own.Path));
 
     /// <summary>
     /// Puts back what a folder holds that the disc does not: the game's own
@@ -265,10 +264,7 @@ public sealed class AddingAndTakingOff
     /// separator and the case of the letters are not a different folder.
     /// </summary>
     private static bool TheSamePlace(string one, string other) =>
-        string.Equals(
-            one.TrimEnd('\\', '/'),
-            other.TrimEnd('\\', '/'),
-            StringComparison.OrdinalIgnoreCase);
+        APath.AreTheSame(one, other);
 
     /// <summary>
     /// Takes one thing off the list: the one that is picked, and nothing else.

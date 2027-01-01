@@ -859,7 +859,7 @@ public class TheMainWindowWithoutAWindow
         }
 
         Assert.Equal(4, disk.LookedHere);
-        Assert.Equal([Path.Combine(@"C:\Discs", "AN OLD DISC.iso")], window.Burning.TheImages);
+        Assert.Equal([APath.Combine(@"C:\Discs", "AN OLD DISC.iso")], window.Burning.TheImages);
     }
 
     // -------------------------------------------- a button that cannot act
@@ -4576,9 +4576,9 @@ public class TheMainWindowWithoutAWindow
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
-                new BuiltDisc(project.Label, 1, 3, System.IO.Path.Combine(outputFolder, "disc D1"), 1000),
-                new BuiltDisc(project.Label, 2, 3, System.IO.Path.Combine(outputFolder, "disc D2"), 1000),
-                new BuiltDisc(project.Label, 3, 3, System.IO.Path.Combine(outputFolder, "disc D3"), 1000)
+                new BuiltDisc(project.Label, 1, 3, APath.Combine(outputFolder, "disc D1"), 1000),
+                new BuiltDisc(project.Label, 2, 3, APath.Combine(outputFolder, "disc D2"), 1000),
+                new BuiltDisc(project.Label, 3, 3, APath.Combine(outputFolder, "disc D3"), 1000)
             ]));
     }
 
@@ -4593,9 +4593,9 @@ public class TheMainWindowWithoutAWindow
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
-                new BuiltDisc("One", 1, 1, System.IO.Path.Combine(outputFolder, "One", "disc"), 1000),
-                new BuiltDisc("Two", 1, 1, System.IO.Path.Combine(outputFolder, "Two", "disc"), 1000),
-                new BuiltDisc("Three", 1, 1, System.IO.Path.Combine(outputFolder, "Three", "disc"), 1000)
+                new BuiltDisc("One", 1, 1, APath.Combine(outputFolder, "One", "disc"), 1000),
+                new BuiltDisc("Two", 1, 1, APath.Combine(outputFolder, "Two", "disc"), 1000),
+                new BuiltDisc("Three", 1, 1, APath.Combine(outputFolder, "Three", "disc"), 1000)
             ]));
     }
 
@@ -4609,9 +4609,9 @@ public class TheMainWindowWithoutAWindow
             IProgress<BuildProgress>? progress, CancellationToken ct) =>
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
-                new BuiltDisc("Small", 1, 1, System.IO.Path.Combine(outputFolder, "Small", "disc"), 100),
-                new BuiltDisc("Big", 1, 2, System.IO.Path.Combine(outputFolder, "Big", "disc D1"), 1000),
-                new BuiltDisc("Big", 2, 2, System.IO.Path.Combine(outputFolder, "Big", "disc D2"), 1000)
+                new BuiltDisc("Small", 1, 1, APath.Combine(outputFolder, "Small", "disc"), 100),
+                new BuiltDisc("Big", 1, 2, APath.Combine(outputFolder, "Big", "disc D1"), 1000),
+                new BuiltDisc("Big", 2, 2, APath.Combine(outputFolder, "Big", "disc D2"), 1000)
             ]));
     }
 

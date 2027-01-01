@@ -1,5 +1,7 @@
 ﻿using System.Resources;
 
+using DiscWright.Core;
+
 namespace DiscWright.ViewModels.Areas;
 
 /// <summary>

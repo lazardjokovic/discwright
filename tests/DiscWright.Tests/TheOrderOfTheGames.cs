@@ -450,7 +450,7 @@ public class TheOrderOfTheGames
                 "patch_hollow_knight_1.5.78.11833a_(85515)_to_1.5.12459_(88294).exe",
                 "patch_hollow_knight_1.5.12459_(88294)_to_1.5.12618_(89712).exe",
             ],
-            opened.Entries.Where(each => each.IsAnAddOn).Select(each => Path.GetFileName(each.Installer)));
+            opened.Entries.Where(each => each.IsAnAddOn).Select(each => APath.GetFileName(each.Installer)));
     }
 
     [Fact]
@@ -548,7 +548,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             [("Alpha", "setup_alpha_dlc.exe"), ("Gamma", "patch_gamma_1_to_2.exe")],
             project.AddOnsOrNone
-                .Select(each => (project.Games[each.BelongsTo].Name, Path.GetFileName(each.Path)))
+                .Select(each => (project.Games[each.BelongsTo].Name, APath.GetFileName(each.Path)))
                 .Order());
     }
 
@@ -605,7 +605,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             ["Alpha has setup_alpha_dlc.exe", "Gamma has patch_gamma_1_to_2.exe"],
             project.AddOnsOrNone
-                .Select(each => $"{project.Games[each.BelongsTo].Name} has {Path.GetFileName(each.Path)}")
+                .Select(each => $"{project.Games[each.BelongsTo].Name} has {APath.GetFileName(each.Path)}")
                 .Order(StringComparer.Ordinal));
 
         // And what the list shows under each game is that game's.
@@ -979,7 +979,7 @@ public class TheOrderOfTheGames
         Assert.Equal(["alan wake", "Hollow Knight", "Witcher"], screen.WhatGoesOnIt.Select(each => each.Name));
         Assert.Equal(
             [("Hollow Knight", "patch_hollow_1_to_2.exe"), ("Witcher", "setup_witcher_dlc.exe")],
-            project.AddOnsOrNone.Select(each => (project.Games[each.BelongsTo].Name, Path.GetFileName(each.Path))));
+            project.AddOnsOrNone.Select(each => (project.Games[each.BelongsTo].Name, APath.GetFileName(each.Path))));
 
         // Sorted, the list of ways is still there, and the way just used
         // has nothing left to do.
@@ -1083,7 +1083,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             ["Alpha has setup_alpha_dlc.exe", "Gamma has patch_gamma_1_to_2.exe"],
             project.AddOnsOrNone
-                .Select(each => $"{project.Games[each.BelongsTo].Name} has {Path.GetFileName(each.Path)}")
+                .Select(each => $"{project.Games[each.BelongsTo].Name} has {APath.GetFileName(each.Path)}")
                 .Order(StringComparer.Ordinal));
     }
 
@@ -1229,7 +1229,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             ["Alpha has setup_alpha_dlc.exe", "Gamma has patch_gamma_1_to_2.exe"],
             project.AddOnsOrNone
-                .Select(each => $"{project.Games[each.BelongsTo].Name} has {Path.GetFileName(each.Path)}")
+                .Select(each => $"{project.Games[each.BelongsTo].Name} has {APath.GetFileName(each.Path)}")
                 .Order(StringComparer.Ordinal));
     }
 
@@ -1307,7 +1307,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             ["Alpha has setup_alpha_dlc.exe", "Gamma has patch_gamma_1_to_2.exe"],
             project.AddOnsOrNone
-                .Select(each => $"{project.Games[each.BelongsTo].Name} has {Path.GetFileName(each.Path)}")
+                .Select(each => $"{project.Games[each.BelongsTo].Name} has {APath.GetFileName(each.Path)}")
                 .Order(StringComparer.Ordinal));
     }
 
@@ -1347,7 +1347,7 @@ public class TheOrderOfTheGames
         Assert.Equal(
             ["Alpha has setup_alpha_dlc.exe", "Gamma has patch_gamma_1_to_2.exe"],
             addOns
-                .Select(each => $"{games[each.BelongsTo].Name} has {Path.GetFileName(each.Installer ?? each.Folder)}")
+                .Select(each => $"{games[each.BelongsTo].Name} has {APath.GetFileName(each.Installer ?? each.Folder)}")
                 .Order(StringComparer.Ordinal));
     }
 
