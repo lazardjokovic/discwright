@@ -303,7 +303,11 @@
                         Click="BurnIt"
                         AutomationProperties.AutomationId="BurnIt" />
 
-                <app:BurnWithLink Grid.Row="1" Grid.Column="1" Margin="0,6,10,0" />
+                <!-- "Burn with...", hidden for now: DiscWright burns the
+                     disc and reads it back, and that is the way to be
+                     offered. All of it still works. Take the Visibility
+                     off and it is back. -->
+                <app:BurnWithLink Grid.Row="1" Grid.Column="1" Margin="0,6,10,0" Visibility="Collapsed" />
 
                 <!-- Stop, beside Build it while a build is running,
                      since that is where the eye already is. Build it
