@@ -14,7 +14,7 @@ namespace DiscWright.Tests;
 public class ReadingTheDiscBack : IDisposable
 {
     private readonly string _root =
-        Path.Combine(Path.GetTempPath(), "dw-check-" + Guid.NewGuid().ToString("N")[..8]);
+        APath.Combine(Path.GetTempPath(), "dw-check-" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -121,7 +121,7 @@ public class ReadingTheDiscBack : IDisposable
 
         public string Sha256(string path, IProgress<long>? read, CancellationToken ct)
         {
-            if (string.Equals(path, Path.Combine(disc, name), StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(path, APath.Combine(disc, name), StringComparison.OrdinalIgnoreCase))
             {
                 SpinWait.SpinUntil(SaidTwice, TimeSpan.FromMinutes(1));
             }
@@ -254,7 +254,7 @@ public class ReadingTheDiscBack : IDisposable
     {
         string built = Folder("built", ("one.bin", "a"));
 
-        DiscCheck check = await Check(Path.Combine(_root, "no such drive"), built);
+        DiscCheck check = await Check(APath.Combine(_root, "no such drive"), built);
 
         Assert.False(check.Good);
         Assert.NotNull(check.WhyNot);
@@ -283,12 +283,12 @@ public class ReadingTheDiscBack : IDisposable
         // and a half minutes on a 600 MB piece on 2026-11-10. A 40 MB file
         // here is read in 8 MB steps, and every step moves the number.
         byte[] big = new byte[40 * 1024 * 1024];
-        string built = Path.Combine(_root, "built");
-        string disc = Path.Combine(_root, "disc");
+        string built = APath.Combine(_root, "built");
+        string disc = APath.Combine(_root, "disc");
         Directory.CreateDirectory(built);
         Directory.CreateDirectory(disc);
-        File.WriteAllBytes(Path.Combine(built, "piece.bin"), big);
-        File.WriteAllBytes(Path.Combine(disc, "piece.bin"), big);
+        File.WriteAllBytes(APath.Combine(built, "piece.bin"), big);
+        File.WriteAllBytes(APath.Combine(disc, "piece.bin"), big);
 
         EverythingItSaid<CheckProgress> said = new();
         await Check(disc, built, said);
@@ -358,10 +358,10 @@ public class ReadingTheDiscBack : IDisposable
         // project: counted in files, so the bytes only end the wait.
         string disc = Folder("disc", ("one.bin", "a"), ("setup.exe", "b"));
         File.WriteAllText(
-            Path.Combine(disc, ChecksumList.FileName),
+            APath.Combine(disc, ChecksumList.FileName),
             "# DiscWright checksum list for A DISC\n# 2 files, 2 bytes, SHA-256, sha256sum format.\n#\n"
-                + new Sha256Hasher().Sha256(Path.Combine(disc, "one.bin"), default) + " *one.bin\n"
-                + new Sha256Hasher().Sha256(Path.Combine(disc, "setup.exe"), default) + " *setup.exe\n");
+                + new Sha256Hasher().Sha256(APath.Combine(disc, "one.bin"), default) + " *one.bin\n"
+                + new Sha256Hasher().Sha256(APath.Combine(disc, "setup.exe"), default) + " *setup.exe\n");
 
         EverythingItSaid<CheckProgress> said = new();
         DiscCheck check = await TheDiscAgainstItsOwnList.Check(
@@ -410,12 +410,12 @@ public class ReadingTheDiscBack : IDisposable
 
     private string Folder(string name, params (string Path, string Contents)[] files)
     {
-        string folder = Path.Combine(_root, name);
+        string folder = APath.Combine(_root, name);
 
         foreach ((string path, string contents) in files)
         {
-            string full = Path.Combine(folder, path);
-            Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+            string full = APath.Combine(folder, path);
+            Directory.CreateDirectory(APath.GetDirectoryName(full)!);
             File.WriteAllText(full, contents);
         }
 

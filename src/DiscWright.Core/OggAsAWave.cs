@@ -60,7 +60,7 @@ public static class OggAsAWave
     /// and .wav for an OGG.
     /// </summary>
     public static string EndingOnTheDisc(string path) =>
-        IsOne(path) ? ".wav" : Path.GetExtension(path).ToLowerInvariant();
+        IsOne(path) ? ".wav" : APath.GetExtension(path).ToLowerInvariant();
 
     /// <summary>
     /// How to ask how big an OGG is as a WAV of whoever knows how big files

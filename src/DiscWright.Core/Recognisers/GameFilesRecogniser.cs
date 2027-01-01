@@ -109,5 +109,5 @@ public sealed class GameFilesRecogniser : IGameFolderRecogniser
     /// often as after the game.
     /// </summary>
     private static string NameOf(FolderListing folder) =>
-        new System.IO.DirectoryInfo(folder.Path.TrimEnd('\\', '/')).Name;
+        APath.GetFileName(folder.Path.TrimEnd('\\', '/')) is { Length: > 0 } name ? name : folder.Path;
 }

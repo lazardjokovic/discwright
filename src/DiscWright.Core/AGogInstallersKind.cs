@@ -95,7 +95,7 @@ public static class AGogInstallersKind
     /// <param name="theFrontOfItsInstaller">The first bytes of its file.</param>
     public static AQuietInstall? HowAnAddOnInstallsQuietly(AddOn addOn, ReadOnlySpan<byte> theFrontOfItsInstaller)
     {
-        string file = Path.GetFileName(addOn.Path);
+        string file = APath.GetFileName(addOn.Path);
 
         if (!file.StartsWith("setup_", StringComparison.OrdinalIgnoreCase)
             || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
@@ -144,7 +144,7 @@ public static class AGogInstallersKind
     public static AQuietInstall? HowAPatchInstallsQuietly(
         AddOn addOn, ReadOnlySpan<byte> theFrontOfItsFile, ReadOnlySpan<byte> theEndOfItsFile)
     {
-        string file = Path.GetFileName(addOn.Path);
+        string file = APath.GetFileName(addOn.Path);
 
         if (!file.StartsWith("patch_", StringComparison.OrdinalIgnoreCase)
             || !file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)

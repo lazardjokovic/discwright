@@ -94,8 +94,8 @@ public sealed class LookingThroughAFolder(IFileSystem disk)
     /// </summary>
     public static string InWords(string folder, int files, int seconds)
     {
-        string trimmed = folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        string named = Path.GetFileName(trimmed);
+        string trimmed = folder.TrimEnd('\\', '/');
+        string named = APath.GetFileName(trimmed);
 
         return "Looking through " + (named.Length > 0 ? named : trimmed.Length > 0 ? trimmed : "the folder") + ". "
             + (files == 1 ? "1 file" : files.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " files")
@@ -127,30 +127,33 @@ public sealed class TheListingsAlreadyMade(IFileSystem behind, IReadOnlyList<Fol
 
     public FolderListing List(string path)
     {
-        string wanted = Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+        string wanted = APath.InOneForm(path);
+        StringComparison asItsSystem = APath.HowNamesAreCompared(wanted);
 
         foreach (FolderListing listing in made)
         {
-            string held = Path.TrimEndingDirectorySeparator(Path.GetFullPath(listing.Path));
+            string held = APath.InOneForm(listing.Path);
 
-            if (string.Equals(held, wanted, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(held, wanted, asItsSystem))
             {
                 return listing;
             }
 
             // A drive's root keeps its separator, so "C:\" holds "C:\Games".
-            string above = Path.EndsInDirectorySeparator(held) ? held : held + Path.DirectorySeparatorChar;
+            string above = held[^1] is '/' or '\\' ? held : held + (APath.IsFromLinux(held) ? '/' : '\\');
 
-            if (wanted.StartsWith(above, StringComparison.OrdinalIgnoreCase))
+            if (wanted.StartsWith(above, asItsSystem))
             {
-                string within = wanted[above.Length..] + Path.DirectorySeparatorChar;
+                // What is inside a listing is written one way, whichever
+                // system the folder is on.
+                string within = wanted[above.Length..].Replace('/', '\\') + '\\';
 
                 return new FolderListing(
                     wanted,
                     [
                         .. listing.Files
-                            .Where(file => file.RelativePath.Replace('/', Path.DirectorySeparatorChar)
-                                .StartsWith(within, StringComparison.OrdinalIgnoreCase))
+                            .Where(file => file.RelativePath.Replace('/', '\\')
+                                .StartsWith(within, asItsSystem))
                             .Select(file => file with { RelativePath = file.RelativePath[within.Length..] })
                     ]);
             }

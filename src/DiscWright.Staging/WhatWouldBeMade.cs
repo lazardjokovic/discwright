@@ -33,8 +33,8 @@ public static class WhatWouldBeMade
         // planned rather than noticed afterwards.
         foreach (string item in project.Extras?.Loose ?? [])
         {
-            string name = System.IO.Path.GetFileName(item.TrimEnd(
-                System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar));
+            string name = APath.GetFileName(item.TrimEnd(
+                '\\', '/'));
 
             if (ReservedDiscNames.Claims(name, project.Label))
             {
@@ -281,8 +281,8 @@ public static class WhatWouldBeMade
         string folder = OnTheDisc.FolderFor(games.ToList().IndexOf(game) + 1, game, games.Count);
 
         return game.Files.Select(file => new PlanFile(
-            folder.Length == 0 ? file.RelativePath : System.IO.Path.Combine(folder, file.RelativePath),
-            System.IO.Path.Combine(game.Path, file.RelativePath),
+            folder.Length == 0 ? file.RelativePath : APath.Combine(folder, file.RelativePath),
+            APath.Combine(game.Path, file.RelativePath),
             file.Bytes));
     }
 
@@ -305,18 +305,18 @@ public static class WhatWouldBeMade
             // its place, which is what the menu copies over the game.
             if (addOn.IsFiles)
             {
-                string into = System.IO.Path.Combine(folder, AddOn.Folder, APatchOfFiles.FolderFor(its, addOn));
+                string into = APath.Combine(folder, AddOn.Folder, APatchOfFiles.FolderFor(its, addOn));
 
                 foreach (AddOnPart file in addOn.PartsOrNone)
                 {
-                    yield return (System.IO.Path.Combine(into, file.GoesTo!), file.Path, file.Bytes);
+                    yield return (APath.Combine(into, file.GoesTo!), file.Path, file.Bytes);
                 }
 
                 continue;
             }
 
             yield return (
-                System.IO.Path.Combine(folder, AddOn.Folder, System.IO.Path.GetFileName(addOn.Path)),
+                APath.Combine(folder, AddOn.Folder, APath.GetFileName(addOn.Path)),
                 addOn.Path,
                 addOn.Bytes);
 
@@ -326,7 +326,7 @@ public static class WhatWouldBeMade
             foreach (AddOnPart part in addOn.PartsOrNone)
             {
                 yield return (
-                    System.IO.Path.Combine(folder, AddOn.Folder, System.IO.Path.GetFileName(part.Path)),
+                    APath.Combine(folder, AddOn.Folder, APath.GetFileName(part.Path)),
                     part.Path,
                     part.Bytes);
             }
@@ -497,7 +497,7 @@ public sealed record PlannedBuild(IReadOnlyList<PlannedOutput> Outputs)
                 // thing somebody wants to know, and the name is taken from
                 // where it came from rather than from the piece, which is
                 // called something with dwpart01 on the end.
-                return $"{System.IO.Path.GetFileName(cut[0].Source)} is "
+                return $"{APath.GetFileName(cut[0].Source)} is "
                     + $"{ByteSize.Describe(part.WholeBytes)} and will be cut into "
                     + $"{part.Count} pieces, a disc each.";
             }

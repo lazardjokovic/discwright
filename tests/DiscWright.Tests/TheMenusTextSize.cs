@@ -160,7 +160,7 @@ public class TheMenusTextSize
     [InlineData(MenuFont.CourierNew, "courbd.ttf")]
     public void Each_faces_capitals_are_what_its_bold_file_on_this_machine_says(MenuFont face, string file)
     {
-        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), file);
+        string path = APath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), file);
 
         Assert.Equal(AFontForTheMenu.CapHeightOf(File.ReadAllBytes(path)), MenuFonts.For(face).CapHeight);
     }

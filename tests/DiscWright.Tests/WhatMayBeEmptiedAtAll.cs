@@ -89,7 +89,7 @@ public class WhatMayBeEmptiedAtAll
         // Known by where it sits, not by what it is called. Somebody keeping
         // a folder of that name in their documents is keeping their own
         // folder, and it is not this program's to empty.
-        string elsewhere = System.IO.Path.Combine(
+        string elsewhere = APath.Combine(
             @"C:\Users\someone\Documents", WhereAPreviewGoes.TheFolderTheyAllGoIn, "HOLLOW KNIGHT-abcd1234");
 
         Assert.False(WhatMayBeEmptied.Allows(elsewhere, Temp));
@@ -101,7 +101,7 @@ public class WhatMayBeEmptiedAtAll
         // Emptying the root would take every other project's preview with it.
         // Only a folder inside it is ever ours to clear.
         Assert.False(WhatMayBeEmptied.Allows(
-            System.IO.Path.Combine(Temp, WhereAPreviewGoes.TheFolderTheyAllGoIn), Temp));
+            APath.Combine(Temp, WhereAPreviewGoes.TheFolderTheyAllGoIn), Temp));
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class WhatMayBeEmptiedAtAll
     {
         // AUTORUN sits inside a preview folder. It is not the thing to empty,
         // and a rule that matched it would be matching by nothing at all.
-        string deeper = System.IO.Path.Combine(
+        string deeper = APath.Combine(
             WhereAPreviewGoes.Under(Temp, "HOLLOW KNIGHT", @"F:\sets\hk", null), "AUTORUN");
 
         Assert.False(WhatMayBeEmptied.Allows(deeper, Temp));

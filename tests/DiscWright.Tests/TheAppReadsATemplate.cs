@@ -37,7 +37,7 @@ public sealed class TheAppReadsATemplate : IDisposable
         }
         """;
 
-    private readonly string _scripts = Path.Combine(Path.GetTempPath(), "dwtemplate_" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _scripts = APath.Combine(Path.GetTempPath(), "dwtemplate_" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -58,11 +58,11 @@ public sealed class TheAppReadsATemplate : IDisposable
     {
         MenuDesign design = Read(AWholeMenu);
 
-        Assert.Equal(Path.Combine(Folder, "stone-border.png"), design.Border);
+        Assert.Equal(APath.Combine(Folder, "stone-border.png"), design.Border);
         Assert.True(design.Shaped);
-        Assert.Equal(Path.Combine(Folder, "button.png"), design.Buttons!.Picture);
-        Assert.Equal(Path.Combine(Folder, "button-lit.png"), design.Buttons.PictureLit);
-        Assert.Equal(Path.Combine(Folder, "logo-emberfall.png"), Assert.Single(design.PicturesOrNone).File);
+        Assert.Equal(APath.Combine(Folder, "button.png"), design.Buttons!.Picture);
+        Assert.Equal(APath.Combine(Folder, "button-lit.png"), design.Buttons.PictureLit);
+        Assert.Equal(APath.Combine(Folder, "logo-emberfall.png"), Assert.Single(design.PicturesOrNone).File);
         Assert.Equal(new DesignPanel(470, 120, 250, 330, "#060e11", 0), design.Panel);
         Assert.Equal(new DesignCorner(40, 420), design.Corner);
     }
@@ -85,7 +85,7 @@ public sealed class TheAppReadsATemplate : IDisposable
     [Fact]
     public void A_file_with_the_mark_at_its_front_is_read_like_any_other()
     {
-        Assert.Equal(Path.Combine(Folder, "stone-border.png"), Read(((char)0xFEFF) + AWholeMenu).Border);
+        Assert.Equal(APath.Combine(Folder, "stone-border.png"), Read(((char)0xFEFF) + AWholeMenu).Border);
     }
 
     [Theory]
@@ -230,7 +230,7 @@ public sealed class TheAppReadsATemplate : IDisposable
 
         Assert.Equal(
             ["stone-border.png", "button.png", "button-lit.png", "logo-emberfall.png"],
-            asked.Select(path => Path.GetRelativePath(Folder, path)));
+            asked.Select(path => path[(Folder.Length + 1)..]));
     }
 
     // ---------------------------------------------------------- helpers
@@ -248,7 +248,7 @@ public sealed class TheAppReadsATemplate : IDisposable
 
         foreach (string script in new[] { "menu.js", "design.js", "editor.js" })
         {
-            File.Copy(TheMenusFiles.AsBuilt(script), Path.Combine(_scripts, script));
+            File.Copy(TheMenusFiles.AsBuilt(script), APath.Combine(_scripts, script));
         }
 
         StringBuilder asked = new("var names = [");
@@ -257,9 +257,9 @@ public sealed class TheAppReadsATemplate : IDisposable
             .Append("var out = []; for (var at = 0; at < names.length; at++) { out.push(aPictureBesideAPart(names[at]) === names[at] ? \"yes\" : \"no\"); }\n")
             .Append("WScript.Echo(out.join(\"|\"));\n");
 
-        File.WriteAllText(Path.Combine(_scripts, "asked.js"), asked.ToString(), new UTF8Encoding(false));
+        File.WriteAllText(APath.Combine(_scripts, "asked.js"), asked.ToString(), new UTF8Encoding(false));
         File.WriteAllText(
-            Path.Combine(_scripts, "ask.wsf"),
+            APath.Combine(_scripts, "ask.wsf"),
             "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"design.js\" />\n  <script language=\"JScript\" src=\"editor.js\" />\n"
                 + "  <script language=\"JScript\" src=\"asked.js\" />\n</job>\n",
             new UTF8Encoding(false));
@@ -275,7 +275,7 @@ public sealed class TheAppReadsATemplate : IDisposable
         };
 
         how.ArgumentList.Add("//nologo");
-        how.ArgumentList.Add(Path.Combine(_scripts, "ask.wsf"));
+        how.ArgumentList.Add(APath.Combine(_scripts, "ask.wsf"));
 
         using Process? running = Process.Start(how);
         Assert.NotNull(running);

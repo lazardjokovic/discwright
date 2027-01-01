@@ -30,28 +30,28 @@ public class AnAddOnNamedByItsInstaller
 
     private static readonly WhatFilesSay Said = new(new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase)
     {
-        [Path.Combine(Folder, Sam)] = "Metro Exodus - Sam's Story",
-        [Path.Combine(Folder, SamAgain)] = "Metro Exodus - Sam's Story",
-        [Path.Combine(Folder, Colonels)] = "Metro Exodus - The Two Colonels",
-        [Path.Combine(Folder, Patch)] = "Metro Exodus",
-        [Path.Combine(Folder, "setup_metro_exodus_soundtrack.exe")] = "Metro Exodus",
-        [Path.Combine(Folder, "setup_metro_exodus_artbook.exe")] = "   ",
-        [Path.Combine(Folder, "extra_thing.exe")] = "Something Else Entirely",
+        [APath.Combine(Folder, Sam)] = "Metro Exodus - Sam's Story",
+        [APath.Combine(Folder, SamAgain)] = "Metro Exodus - Sam's Story",
+        [APath.Combine(Folder, Colonels)] = "Metro Exodus - The Two Colonels",
+        [APath.Combine(Folder, Patch)] = "Metro Exodus",
+        [APath.Combine(Folder, "setup_metro_exodus_soundtrack.exe")] = "Metro Exodus",
+        [APath.Combine(Folder, "setup_metro_exodus_artbook.exe")] = "   ",
+        [APath.Combine(Folder, "extra_thing.exe")] = "Something Else Entirely",
     });
 
     [Fact]
     public void A_dlc_takes_the_name_its_installer_reports()
     {
-        Assert.Equal("Metro Exodus - Sam's Story", AnAddOnsName.For(Path.Combine(Folder, Sam), Metro, Said));
-        Assert.Equal("Metro Exodus - The Two Colonels", AnAddOnsName.For(Path.Combine(Folder, Colonels), Metro, Said));
+        Assert.Equal("Metro Exodus - Sam's Story", AnAddOnsName.For(APath.Combine(Folder, Sam), Metro, Said));
+        Assert.Equal("Metro Exodus - The Two Colonels", AnAddOnsName.For(APath.Combine(Folder, Colonels), Metro, Said));
     }
 
     [Fact]
     public void A_patch_is_named_from_its_file_whatever_it_reports()
     {
         // Every GOG patch reports the game it patches.
-        Assert.Equal(AddOn.NameFor(Patch), AnAddOnsName.For(Path.Combine(Folder, Patch), Metro, Said));
-        Assert.StartsWith("Update ", AnAddOnsName.For(Path.Combine(Folder, Patch), Metro, Said), StringComparison.Ordinal);
+        Assert.Equal(AddOn.NameFor(Patch), AnAddOnsName.For(APath.Combine(Folder, Patch), Metro, Said));
+        Assert.StartsWith("Update ", AnAddOnsName.For(APath.Combine(Folder, Patch), Metro, Said), StringComparison.Ordinal);
     }
 
     [Theory]
@@ -65,7 +65,7 @@ public class AnAddOnNamedByItsInstaller
     [InlineData("extra_thing.exe")]
     public void One_that_reports_nothing_of_its_own_is_named_from_its_file(string file)
     {
-        Assert.Equal(AddOn.NameFor(file), AnAddOnsName.For(Path.Combine(Folder, file), Metro, Said));
+        Assert.Equal(AddOn.NameFor(file), AnAddOnsName.For(APath.Combine(Folder, file), Metro, Said));
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public class AnAddOnNamedByItsInstaller
 
         Assert.Equal(
             AddOn.NameFor("setup_metro_exodus_soundtrack.exe"),
-            AnAddOnsName.For(Path.Combine(Folder, "setup_metro_exodus_soundtrack.exe"), renamed, Said));
+            AnAddOnsName.For(APath.Combine(Folder, "setup_metro_exodus_soundtrack.exe"), renamed, Said));
     }
 
     [Fact]
@@ -85,10 +85,10 @@ public class AnAddOnNamedByItsInstaller
         // read alike cannot be told apart. Their file names differ, by the
         // version, and the menu keeps a version where two would read alike:
         // so both go back to their file's name, not only the second.
-        AddOn first = new(0, Path.Combine(Folder, Sam), "Metro Exodus - Sam's Story", 10);
-        AddOn colonels = new(0, Path.Combine(Folder, Colonels), "Metro Exodus - The Two Colonels", 10);
+        AddOn first = new(0, APath.Combine(Folder, Sam), "Metro Exodus - Sam's Story", 10);
+        AddOn colonels = new(0, APath.Combine(Folder, Colonels), "Metro Exodus - The Two Colonels", 10);
         AddOn ofAnotherGame = new(1, @"C:\games\other\setup_other_dlc.exe", "Metro Exodus - Sam's Story", 10);
-        AddOn second = new(0, Path.Combine(Folder, SamAgain), "Metro Exodus - Sam's Story", 10);
+        AddOn second = new(0, APath.Combine(Folder, SamAgain), "Metro Exodus - Sam's Story", 10);
 
         Assert.Equal(
             [
@@ -101,7 +101,7 @@ public class AnAddOnNamedByItsInstaller
             AnAddOnsName.WithOneMore([first, colonels, ofAnotherGame], second, Said));
 
         // One that somebody named themselves keeps the name they gave it.
-        AddOn typed = first with { Name = "metro exodus - sam's story", Path = Path.Combine(Folder, Colonels) };
+        AddOn typed = first with { Name = "metro exodus - sam's story", Path = APath.Combine(Folder, Colonels) };
 
         Assert.Equal(
             [typed, second with { Name = AddOn.NameFor(SamAgain) }],
@@ -114,7 +114,7 @@ public class AnAddOnNamedByItsInstaller
     [Fact]
     public void With_nothing_to_ask_a_file_with_it_is_named_from_its_file()
     {
-        Assert.Equal(AddOn.NameFor(Sam), AnAddOnsName.For(Path.Combine(Folder, Sam), Metro, null));
+        Assert.Equal(AddOn.NameFor(Sam), AnAddOnsName.For(APath.Combine(Folder, Sam), Metro, null));
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public class AnAddOnNamedByItsInstaller
         window.Adding.Add(Metro);
         window.WhatIsSelected = window.WhatGoesOnIt[0].Inside[0];
 
-        window.Attaching.AttachToThePickedGame([Path.Combine(Folder, Sam), Path.Combine(Folder, Colonels), Path.Combine(Folder, Patch)]);
+        window.Attaching.AttachToThePickedGame([APath.Combine(Folder, Sam), APath.Combine(Folder, Colonels), APath.Combine(Folder, Patch)]);
 
         Assert.Equal(
             ["Metro Exodus - Sam's Story", "Metro Exodus - The Two Colonels", AddOn.NameFor(Patch)],
@@ -165,7 +165,7 @@ public class AnAddOnNamedByItsInstaller
         // A second build of the first one, attached later: both go back to
         // their files' names, which are what tell them apart.
         window.WhatIsSelected = window.WhatGoesOnIt[0].Inside[0];
-        window.Attaching.AttachToThePickedGame([Path.Combine(Folder, SamAgain)]);
+        window.Attaching.AttachToThePickedGame([APath.Combine(Folder, SamAgain)]);
 
         Assert.Equal(
             [AddOn.NameFor(Sam), "Metro Exodus - The Two Colonels", AddOn.NameFor(Patch), AddOn.NameFor(SamAgain)],

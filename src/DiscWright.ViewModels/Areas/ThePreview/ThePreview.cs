@@ -258,8 +258,8 @@ public sealed class ThePreview : INotifyPropertyChanged
             switch (_writer.WriteToArrange(_asAProject(), _medium(), _howBigIs, into))
             {
                 case Outcome<IReadOnlyList<string>>.Ok(IReadOnlyList<string> where) when where.Count > 0:
-                    page = System.IO.Path.Combine(
-                        System.IO.Path.GetDirectoryName(where[0]) ?? into, WhatArrangesIsCalled);
+                    page = APath.Combine(
+                        APath.GetDirectoryName(where[0]) ?? into, WhatArrangesIsCalled);
                     break;
 
                 case Outcome<IReadOnlyList<string>>.No refused:

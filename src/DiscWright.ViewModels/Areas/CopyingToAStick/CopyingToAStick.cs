@@ -199,7 +199,7 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
         {
             foreach (string image in images)
             {
-                _say($"Opening {Path.GetFileName(image)}", 0);
+                _say($"Opening {APath.GetFileName(image)}", 0);
 
                 switch (_images.Open(image))
                 {
@@ -213,7 +213,7 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
                 }
             }
 
-            string root = onto.Drive + '\\';
+            string root = APath.WithASlashAtTheEnd(onto.Drive);
             IReadOnlyList<OntoTheStick> files = WhatGoesOnAStick.From([.. open.Select(each => each.Files)]);
             string[] there = [.. WhatGoesOnAStick.TheTopOf(files).Where(name => _sticks.IsThere(root + name))];
 

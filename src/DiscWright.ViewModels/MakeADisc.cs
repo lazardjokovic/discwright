@@ -1336,7 +1336,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             return null;
         }
 
-        string drive = System.IO.Path.GetPathRoot(OutputFolder) is { Length: > 0 } root ? root.TrimEnd((char)92) : "that drive";
+        string drive = APath.GetPathRoot(OutputFolder) is { Length: > 0 } root ? root.TrimEnd((char)92) : "that drive";
 
         return new AQuestion(
             $"There is not room on {drive} for this build.",

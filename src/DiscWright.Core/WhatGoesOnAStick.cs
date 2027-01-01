@@ -128,7 +128,7 @@ public static class WhatGoesOnAStick
         if (stick.Format.StartsWith("FAT", StringComparison.OrdinalIgnoreCase)
             && files.Where(each => each.File.Bytes > TheMostOnFat32).MaxBy(each => each.File.Bytes) is OntoTheStick big)
         {
-            return Refusals.AFileIsTooBigForFat(stick.Drive, Path.GetFileName(big.File.RelativePath), big.File.Bytes);
+            return Refusals.AFileIsTooBigForFat(stick.Drive, APath.GetFileName(big.File.RelativePath), big.File.Bytes);
         }
 
         long needs = RoomOn(stick, files);

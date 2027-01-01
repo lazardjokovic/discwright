@@ -10,7 +10,7 @@ namespace DiscWright.Tests;
 /// </summary>
 public sealed class CheckingEveryFile : IDisposable
 {
-    private readonly string _stage = Path.Combine(
+    private readonly string _stage = APath.Combine(
         Path.GetTempPath(), "dwsum_" + Guid.NewGuid().ToString("N")[..8]);
 
     public CheckingEveryFile() => Directory.CreateDirectory(_stage);
@@ -92,8 +92,8 @@ public sealed class CheckingEveryFile : IDisposable
 
     private void Put(string relative, string contents)
     {
-        string full = Path.Combine(_stage, relative);
-        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        string full = APath.Combine(_stage, relative);
+        Directory.CreateDirectory(APath.GetDirectoryName(full)!);
         File.WriteAllText(full, contents);
     }
 

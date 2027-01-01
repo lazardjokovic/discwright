@@ -107,7 +107,7 @@ public sealed class KeepingAndUsingALook
         keeping.Use(@"C:\a.dwlook");
 
         Assert.Equal(2, looks.Into.Distinct().Count());
-        Assert.All(looks.Into, into => Assert.Equal(@"C:\looks", Path.GetDirectoryName(into)));
+        Assert.All(looks.Into, into => Assert.Equal(@"C:\looks", APath.GetDirectoryName(into)));
     }
 
     [Fact]

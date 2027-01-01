@@ -88,7 +88,7 @@ public static class InstalledFonts
                     continue;
                 }
 
-                string path = Path.IsPathRooted(where) ? where : Path.Combine(windowsFonts, where);
+                string path = APath.IsPathRooted(where) ? where : APath.Combine(windowsFonts, where);
 
                 if (isThere is not null && !isThere(path))
                 {

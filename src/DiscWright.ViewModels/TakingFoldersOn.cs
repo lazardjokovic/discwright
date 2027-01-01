@@ -115,11 +115,11 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
     public static AQuestion AboutTheGamesInside(
         string folder, IReadOnlyList<string> inside, int loose, IReadOnlyList<string>? noGames = null)
     {
-        string named = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+        string named = APath.GetFileName(folder.TrimEnd('\\', '/'));
 
         if (inside.Count == 1)
         {
-            string game = Path.GetFileName(inside[0].TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
+            string game = APath.GetFileName(inside[0].TrimEnd('\\', '/'));
 
             return new AQuestion(
                 "That folder holds one game",
@@ -252,13 +252,13 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                 // cost somebody a file.
                 // Not what Windows keeps there for itself, which nobody put
                 // in the folder and nobody would find on the disc.
-                string[] loose = [.. listing.AtTheTop.Where(file => !file.IsWindowsOwn).Select(file => Path.Combine(folder, file.RelativePath))];
+                string[] loose = [.. listing.AtTheTop.Where(file => !file.IsWindowsOwn).Select(file => APath.Combine(folder, file.RelativePath))];
                 WhatIsBesideTheGames beside = WhatIsBesideTheGames.In(listing, inside);
 
                 if (asking.AddingThemSeparately(folder, inside, loose.Length, beside.NoGames))
                 {
                     // One that is on the list already was not left out.
-                    string[] mayBe = [.. beside.WithAProgram.Where(each => isOnAlready?.Invoke(Path.Combine(folder, each)) != true)];
+                    string[] mayBe = [.. beside.WithAProgram.Where(each => isOnAlready?.Invoke(APath.Combine(folder, each)) != true)];
 
                     // Asked before the first of them goes on, because each can
                     // bring questions of its own, and this one is about the
@@ -267,7 +267,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
                         ? [.. inside.Concat(mayBe).Order(TheOrderOfAFolder.Same)]
                         : inside;
 
-                    foreach (WhatToDo step in From([.. games.Select(each => Path.Combine(folder, each))], asking, isOnAlready))
+                    foreach (WhatToDo step in From([.. games.Select(each => APath.Combine(folder, each))], asking, isOnAlready))
                     {
                         yield return step;
                     }
@@ -288,7 +288,7 @@ public sealed class TakingFoldersOn(IFileSystem disk, GameFolderReader reader)
 
                 if (beside.Count == 0 || asking.AddingThemSeparately(folder, inside, beside.Count, []))
                 {
-                    foreach (WhatToDo step in From([Path.Combine(folder, inside[0])], asking, isOnAlready))
+                    foreach (WhatToDo step in From([APath.Combine(folder, inside[0])], asking, isOnAlready))
                     {
                         yield return step is WhatToDo.PutItOn(GameFolder game, IReadOnlyList<LeftBehind> asAddOns)
                             ? new WhatToDo.PutItOn(game with { Own = [.. game.OwnOrNone, .. beside] }, asAddOns)

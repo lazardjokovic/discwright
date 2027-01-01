@@ -74,6 +74,12 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 
 `Imaging` and `Burning` are split on purpose even though both are IMAPI. Making an ISO and writing a disc fail differently, are wanted separately, and one of them already needs to run when there is no drive at all.
 
+### A path says which system wrote it
+
+Two systems read this code, and a path outlives both: a project made on Windows is opened on Linux, and every place on a disc is written the way Windows writes it. So the shared projects never ask .NET's `Path`, which answers for the machine it happens to run on. They ask `APath`, which reads the path itself: one that begins with a single forward slash is from Linux, and everything else is taken apart exactly as Windows does it. `TheArchitecture` fails when the other one is used there, and `APathAsWindowsReadsIt` compares some 177,000 paths with Windows' own answers.
+
+What a folder holds is listed with Windows' slashes on both systems, because that is what the files will be called on the disc and in the project file.
+
 ## The types, named carefully
 
 ```csharp

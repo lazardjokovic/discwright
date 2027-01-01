@@ -399,7 +399,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
             NotedImage[] now =
             [
                 .. images.Select(each => new NotedImage(
-                    System.IO.Path.GetFileName(each), _howBigIs(each)))
+                    APath.GetFileName(each), _howBigIs(each)))
             ];
 
             // Asked before a drive is settled. Somebody who is about to carry
@@ -564,7 +564,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
         NotedImage[] now =
         [
             .. TheImages.Select(each => new NotedImage(
-                System.IO.Path.GetFileName(each), _howBigIs(each)))
+                APath.GetFileName(each), _howBigIs(each)))
         ];
 
         TheNoteBesideTheDiscs? note = TheNoteBesideTheDiscs.Read(
@@ -575,7 +575,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
             return;
         }
 
-        if (note.WithThatOneDone(System.IO.Path.GetFileName(image)) is TheNoteBesideTheDiscs moved)
+        if (note.WithThatOneDone(APath.GetFileName(image)) is TheNoteBesideTheDiscs moved)
         {
             _setsPlace.Leave(_outputFolder(), moved.AsText());
         }
@@ -696,7 +696,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
             [
                 .. _disk.ListHere(_outputFolder()).Files
                     .Where(file => file.RelativePath.EndsWith(".iso", StringComparison.OrdinalIgnoreCase))
-                    .Select(file => System.IO.Path.Combine(_outputFolder(), file.RelativePath))
+                    .Select(file => APath.Combine(_outputFolder(), file.RelativePath))
                     .Order(StringComparer.OrdinalIgnoreCase)
             ]
             : [];

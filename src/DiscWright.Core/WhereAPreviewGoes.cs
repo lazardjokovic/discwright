@@ -80,7 +80,7 @@ public static class WhereAPreviewGoes
     /// temporary folder given.
     /// </summary>
     public static string Under(string temporaryFolder, string? label, string? outputFolder, string? firstGame) =>
-        System.IO.Path.Combine(temporaryFolder, TheFolderTheyAllGoIn, For(label, outputFolder, firstGame));
+        APath.Combine(temporaryFolder, TheFolderTheyAllGoIn, For(label, outputFolder, firstGame));
 
     private static string? Something(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

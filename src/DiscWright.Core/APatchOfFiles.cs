@@ -92,7 +92,7 @@ public static partial class APatchOfFiles
             [
                 .. all
                     .Where(file => from.Length == 0 || file.RelativePath.StartsWith(from, StringComparison.OrdinalIgnoreCase))
-                    .Select(file => new AddOnPart(System.IO.Path.Combine(folder, file.RelativePath), file.Bytes)
+                    .Select(file => new AddOnPart(APath.Combine(folder, file.RelativePath), file.Bytes)
                     {
                         GoesTo = file.RelativePath[from.Length..]
                     })
@@ -177,7 +177,7 @@ public static partial class APatchOfFiles
     public static string NameFor(string folder)
     {
         string name = RunsOfSpace().Replace(
-            System.IO.Path.GetFileName(folder.TrimEnd('\\', '/')).Replace('_', ' '), " ").Trim();
+            APath.GetFileName(folder.TrimEnd('\\', '/')).Replace('_', ' '), " ").Trim();
 
         return name.Length == 0 ? "Patch" : name;
     }

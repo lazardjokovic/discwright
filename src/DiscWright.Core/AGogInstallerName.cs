@@ -44,7 +44,7 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
     /// </remarks>
     public static string? InTheBracketsOf(string fileName)
     {
-        string bare = System.IO.Path.GetFileNameWithoutExtension(fileName).ToLowerInvariant();
+        string bare = APath.GetFileNameWithoutExtension(fileName).ToLowerInvariant();
         string[] inside =
         [
             .. InBracketsOf().Matches(TheBuildAtTheEnd().Replace(bare, string.Empty))
@@ -65,7 +65,7 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
             return null;
         }
 
-        string bare = System.IO.Path.GetFileNameWithoutExtension(fileName);
+        string bare = APath.GetFileNameWithoutExtension(fileName);
 
         if (!bare.StartsWith("setup_", StringComparison.OrdinalIgnoreCase) || bare.Length == "setup_".Length)
         {

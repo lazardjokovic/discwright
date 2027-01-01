@@ -60,7 +60,7 @@ public sealed record WhatIsBesideTheGames(IReadOnlyList<string> WithAProgram, IR
             }
         }
 
-        bool isADrive = Path.GetPathRoot(folder.Path) is { Length: > 0 } root
+        bool isADrive = APath.GetPathRoot(folder.Path) is { Length: > 0 } root
             && string.Equals(root.TrimEnd('\\', '/'), folder.Path.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase);
 
         Dictionary<string, bool> folders = new(StringComparer.OrdinalIgnoreCase);

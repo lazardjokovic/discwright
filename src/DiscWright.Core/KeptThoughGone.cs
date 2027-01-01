@@ -30,7 +30,7 @@
 public sealed record KeptThoughGone(string OfTheGameIn, GameExtra? Own = null, ProjectEntry? AddOn = null, string? Beside = null)
 {
     /// <summary>Where the project left it.</summary>
-    public string Path => Own?.Path ?? AddOn?.Installer ?? (Beside is null ? string.Empty : System.IO.Path.Combine(OfTheGameIn, Beside));
+    public string Path => Own?.Path ?? AddOn?.Installer ?? (Beside is null ? string.Empty : APath.Combine(OfTheGameIn, Beside));
 
     /// <summary>
     /// The installer of the game it belongs to, when that was chosen out of

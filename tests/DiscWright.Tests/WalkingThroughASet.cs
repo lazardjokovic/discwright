@@ -666,7 +666,7 @@ public class WalkingThroughASet
         // it would rightly be ignored and prove nothing.
         string note = new TheNoteBesideTheDiscs(
             "A SET",
-            [.. ThreeImages.Select(each => new NotedImage(System.IO.Path.GetFileName(each), HowBig(each)))],
+            [.. ThreeImages.Select(each => new NotedImage(APath.GetFileName(each), HowBig(each)))],
             2).AsText();
 
         MakeADisc window = await ASetOf(
@@ -724,7 +724,7 @@ public class WalkingThroughASet
         // the shelf are of something else now.
         string rebuilt = new TheNoteBesideTheDiscs(
             "A SET",
-            [.. ThreeImages.Select(each => new NotedImage(System.IO.Path.GetFileName(each), 999))],
+            [.. ThreeImages.Select(each => new NotedImage(APath.GetFileName(each), 999))],
             2).AsText();
 
         MakeADisc window = await ASetOf(3, burner, note: new ANoteInMemory(rebuilt));
@@ -1007,7 +1007,7 @@ public class WalkingThroughASet
     private static string NoteSaying(int written, int ofDiscs) =>
         new TheNoteBesideTheDiscs(
             "A SET",
-            [.. ThreeImages.Take(ofDiscs).Select(each => new NotedImage(System.IO.Path.GetFileName(each), 1000))],
+            [.. ThreeImages.Take(ofDiscs).Select(each => new NotedImage(APath.GetFileName(each), 1000))],
             written).AsText();
 
     private static Task<Recorder?> OnlyOneDrive(IReadOnlyList<Recorder> ready) =>
@@ -1196,7 +1196,7 @@ public class WalkingThroughASet
             Task.FromResult<Outcome<BuiltDiscs>>(new BuiltDiscs(
             [
                 .. Enumerable.Range(1, discs).Select(number => new BuiltDisc(
-                    project.Label, number, discs, System.IO.Path.Combine(outputFolder, $"disc D{number}"), 1000))
+                    project.Label, number, discs, APath.Combine(outputFolder, $"disc D{number}"), 1000))
             ]));
     }
 

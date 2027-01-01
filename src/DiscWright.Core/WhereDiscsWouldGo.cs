@@ -44,7 +44,7 @@ public sealed record WhereDiscsWouldGo(string Desktop, string Home, IReadOnlyLis
             : Home.Length > 0 ? Home
             : null;
 
-        return where is null ? null : System.IO.Path.Combine(where, called + " Disc");
+        return where is null ? null : APath.Combine(where, called + " Disc");
     }
 
     private bool IsSynced(string path) =>

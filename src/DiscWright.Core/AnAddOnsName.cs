@@ -50,7 +50,7 @@ public static class AnAddOnsName
     {
         ArgumentNullException.ThrowIfNull(game);
 
-        string file = System.IO.Path.GetFileName(path);
+        string file = APath.GetFileName(path);
         string fromItsFile = AddOn.NameFor(file);
 
         if (facts is null || !file.StartsWith("setup_", StringComparison.OrdinalIgnoreCase))
@@ -81,7 +81,7 @@ public static class AnAddOnsName
         [
             .. left.Select(each =>
                 each.Inside is null && each.File.Name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
-                && For(System.IO.Path.Combine(game.Path, each.File.RelativePath), game, facts) is string name
+                && For(APath.Combine(game.Path, each.File.RelativePath), game, facts) is string name
                 && name != AddOn.NameFor(each.File.Name)
                     ? name
                     : null)

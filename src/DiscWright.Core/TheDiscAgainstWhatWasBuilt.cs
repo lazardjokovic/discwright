@@ -109,7 +109,7 @@ public static class TheDiscAgainstWhatWasBuilt
                     TheWaitForAFile.SaidEvery))
                 {
                     onDisc = HashedTwiceIfNeeded(() => hasher.Sha256(
-                        System.IO.Path.Combine(discRoot, found.RelativePath),
+                        APath.Combine(discRoot, found.RelativePath),
                         progress is null
                             ? null
                             : new AsItReads(read =>
@@ -120,7 +120,7 @@ public static class TheDiscAgainstWhatWasBuilt
                             }),
                         ct));
                 }
-                string built = hasher.Sha256(System.IO.Path.Combine(staged, wanted.RelativePath), ct);
+                string built = hasher.Sha256(APath.Combine(staged, wanted.RelativePath), ct);
 
                 if (string.Equals(onDisc, built, StringComparison.OrdinalIgnoreCase))
                 {
@@ -170,7 +170,7 @@ public static class TheDiscAgainstWhatWasBuilt
     /// <summary>"D:" out of "D:\", or the folder as it is when it is not a drive.</summary>
     public static string TheDriveOf(string discRoot)
     {
-        string root = System.IO.Path.GetPathRoot(discRoot) ?? string.Empty;
+        string root = APath.GetPathRoot(discRoot) ?? string.Empty;
 
         return root.Length > 0 && string.Equals(root.TrimEnd((char)92), discRoot.TrimEnd((char)92), StringComparison.OrdinalIgnoreCase)
             ? root.TrimEnd((char)92)

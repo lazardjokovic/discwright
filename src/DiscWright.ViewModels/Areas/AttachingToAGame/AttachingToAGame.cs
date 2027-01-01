@@ -204,7 +204,7 @@ public sealed class AttachingToAGame : INotifyPropertyChanged
                 && (TheSameFile(addOn.Path, path) || addOn.PartsOrNone.Any(part => TheSameFile(part.Path, path))));
 
             bool theGameItself = game.Files.Any(file =>
-                TheSameFile(System.IO.Path.Combine(game.Path, file.RelativePath), path));
+                TheSameFile(APath.Combine(game.Path, file.RelativePath), path));
 
             if (onAlready || theGameItself)
             {

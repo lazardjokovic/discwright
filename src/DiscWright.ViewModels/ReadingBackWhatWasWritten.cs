@@ -54,9 +54,8 @@ public sealed class ReadingBackWhatWasWritten(
         Recorder onto, WhichDisc which, BuiltDiscs? made, CancellationToken ct)
     {
         // The root of the disc, from the letter. A drive is "D:" and a path
-        // into it needs the separator, which is built from its character code
-        // because a typed one is halved on the way into generated code.
-        string root = onto.Drive.TrimEnd((char)92) + (char)92;
+        // into it needs the separator.
+        string root = APath.WithASlashAtTheEnd(onto.Drive);
 
         Progress<CheckProgress> saying = new(step => say(which.Saying(step.ToString()), step.HowFar));
 
@@ -173,7 +172,7 @@ public abstract record WhichDisc
 
         // Tidied the way the image's name is tidied, so a label with a colon
         // in it still answers to its own image.
-        TheImageCalled(string path) when System.IO.Path.GetFileNameWithoutExtension(path) is string name =>
+        TheImageCalled(string path) when APath.GetFileNameWithoutExtension(path) is string name =>
             discs.FirstOrDefault(disc => string.Equals(
                 disc.OfDiscs > 1 ? $"{OnTheDisc.Tidied(disc.Label)} D{disc.Number}" : OnTheDisc.Tidied(disc.Label),
                 name,

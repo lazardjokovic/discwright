@@ -36,7 +36,7 @@ public static class TheDiscAgainstItsOwnList
 
     /// <summary>Whether a disc has a list to be checked against.</summary>
     public static bool IsOn(string discRoot, IFileSystem files) =>
-        files.ReadText(System.IO.Path.Combine(discRoot, ChecksumList.FileName)) is not null;
+        files.ReadText(APath.Combine(discRoot, ChecksumList.FileName)) is not null;
 
     private static DiscCheck Reading(
         string discRoot,
@@ -51,7 +51,7 @@ public static class TheDiscAgainstItsOwnList
             return new DiscCheck(0, [discRoot], [], [], [], "The disc could not be read at all.");
         }
 
-        string? text = files.ReadText(System.IO.Path.Combine(discRoot, ChecksumList.FileName));
+        string? text = files.ReadText(APath.Combine(discRoot, ChecksumList.FileName));
 
         if (text is null)
         {
@@ -128,7 +128,7 @@ public static class TheDiscAgainstItsOwnList
                     TheWaitForAFile.SaidEvery))
                 {
                     got = hasher.Sha256(
-                        System.IO.Path.Combine(discRoot, found.RelativePath),
+                        APath.Combine(discRoot, found.RelativePath),
                         progress is null
                             ? null
                             : new AsItReads(read =>

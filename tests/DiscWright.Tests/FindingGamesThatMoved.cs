@@ -20,7 +20,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class FindingGamesThatMoved : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "dw-moved-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _root = APath.Combine(Path.GetTempPath(), "dw-moved-" + Guid.NewGuid().ToString("N")[..8]);
 
     public void Dispose()
     {
@@ -134,11 +134,11 @@ public sealed class FindingGamesThatMoved : IDisposable
 
         foreach (string name in Five)
         {
-            string folder = Path.Combine(_root, "was", name);
+            string folder = APath.Combine(_root, "was", name);
 
             entries.Add(name == "Raptor"
                 ? new { Folder = folder, GameName = name + " as named", Source = "Files" }
-                : new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = Path.Combine(folder, InstallerOf(name)) });
+                : new { Folder = folder, GameName = name + " as named", Source = "GOG", Setup = APath.Combine(folder, InstallerOf(name)) });
 
             if (!moved.Contains(name))
             {
@@ -150,9 +150,9 @@ public sealed class FindingGamesThatMoved : IDisposable
         {
             if (Five[at] != "Raptor")
             {
-                string folder = Path.Combine(_root, "was", Five[at]);
+                string folder = APath.Combine(_root, "was", Five[at]);
 
-                entries.Add(new { Folder = folder, GameName = Five[at] + " patch", Kind = "AddOn", Source = "GOG", Parent = at, Setup = Path.Combine(folder, PatchOf(Five[at])) });
+                entries.Add(new { Folder = folder, GameName = Five[at] + " patch", Kind = "AddOn", Source = "GOG", Parent = at, Setup = APath.Combine(folder, PatchOf(Five[at])) });
             }
         }
 
@@ -182,16 +182,16 @@ public sealed class FindingGamesThatMoved : IDisposable
 
         if (name == "Raptor")
         {
-            File.WriteAllText(Path.Combine(folder, "raptor.exe"), "the game");
+            File.WriteAllText(APath.Combine(folder, "raptor.exe"), "the game");
             return folder;
         }
 
-        File.WriteAllText(Path.Combine(folder, InstallerOf(name)), "an installer");
-        File.WriteAllText(Path.Combine(folder, PatchOf(name)), "a patch");
+        File.WriteAllText(APath.Combine(folder, InstallerOf(name)), "an installer");
+        File.WriteAllText(APath.Combine(folder, PatchOf(name)), "a patch");
         return folder;
     }
 
-    private string Now(params string[] into) => Path.Combine([_root, "now", .. into]);
+    private string Now(params string[] into) => APath.Combine(_root, ["now", .. into]);
 
     private static AGameNotFound The(string name, MakeADisc screen) =>
         screen.Reopening.NotFound.Single(each => each.Name == name + " as named");
@@ -214,7 +214,7 @@ public sealed class FindingGamesThatMoved : IDisposable
                 continue;
             }
 
-            Assert.Equal(Path.Combine(project.Games[at].Path, PatchOf(name)), Assert.Single(its).Path, ignoreCase: true);
+            Assert.Equal(APath.Combine(project.Games[at].Path, PatchOf(name)), Assert.Single(its).Path, ignoreCase: true);
         }
 
         return string.Join(' ', project.Games.Select(each => each.Name.Replace(" as named", string.Empty, StringComparison.Ordinal)));
@@ -239,7 +239,7 @@ public sealed class FindingGamesThatMoved : IDisposable
         }
 
         // And a game that was never on this disc, which stays off it.
-        File.WriteAllText(Path.Combine(Directory.CreateDirectory(Now("Zork")).FullName, "setup_zork_1.0_(1).exe"), "another");
+        File.WriteAllText(APath.Combine(Directory.CreateDirectory(Now("Zork")).FullName, "setup_zork_1.0_(1).exe"), "another");
 
         Assert.Null(screen.Reopening.FindIt(The(pressed, screen), Now()));
 
@@ -255,12 +255,12 @@ public sealed class FindingGamesThatMoved : IDisposable
     public void Pointed_at_a_folder_that_holds_the_games_already_on_the_list_only_the_missing_one_comes()
     {
         MakeADisc screen = AProjectOfFive("Ion");
-        Make("Ion", Path.Combine(_root, "was", "Moved in here", "Ion Fury"));
+        Make("Ion", APath.Combine(_root, "was", "Moved in here", "Ion Fury"));
 
-        Assert.Null(screen.Reopening.FindIt(The("Ion", screen), Path.Combine(_root, "was")));
+        Assert.Null(screen.Reopening.FindIt(The("Ion", screen), APath.Combine(_root, "was")));
 
         Assert.Equal("Duke Ion Quake Raptor Sam", OnTheList(screen));
-        Assert.Equal(Path.Combine(_root, "was", "Moved in here", "Ion Fury"), screen.AsAProject().Games[1].Path);
+        Assert.Equal(APath.Combine(_root, "was", "Moved in here", "Ion Fury"), screen.AsAProject().Games[1].Path);
     }
 
     // "It added the hidden desktop file."
@@ -270,7 +270,7 @@ public sealed class FindingGamesThatMoved : IDisposable
     public void The_empty_folder_they_were_moved_out_of_is_none_of_them(string pressed)
     {
         MakeADisc screen = AProjectOfFive(pressed);
-        File.WriteAllText(Path.Combine(Directory.CreateDirectory(Now()).FullName, "desktop.ini"), "[.ShellClassInfo]");
+        File.WriteAllText(APath.Combine(Directory.CreateDirectory(Now()).FullName, "desktop.ini"), "[.ShellClassInfo]");
 
         Refusal? refused = screen.Reopening.FindIt(The(pressed, screen), Now(), ask: _ => throw new InvalidOperationException("Nothing to ask."));
 
@@ -288,7 +288,7 @@ public sealed class FindingGamesThatMoved : IDisposable
         // called Ion there now is another game.
         Make("Duke", Now("Duke"));
         Make("Raptor", Now("Raptor"));
-        Make("Sam", Path.Combine(_root, "elsewhere", "Sam"));
+        Make("Sam", APath.Combine(_root, "elsewhere", "Sam"));
         Make("Zork", Now("Ion"));
 
         Assert.Null(screen.Reopening.FindIt(The("Duke", screen), Now("Duke")));
@@ -298,9 +298,9 @@ public sealed class FindingGamesThatMoved : IDisposable
         Assert.Equal("1 other was found there too, and is back on the list.", screen.Reopening.WhatFindingDid);
 
         // Found in the end, each goes back where it was.
-        Assert.Null(screen.Reopening.FindIt(The("Sam", screen), Path.Combine(_root, "elsewhere", "Sam")));
+        Assert.Null(screen.Reopening.FindIt(The("Sam", screen), APath.Combine(_root, "elsewhere", "Sam")));
         Assert.Null(screen.Reopening.WhatFindingDid);
-        Assert.Null(screen.Reopening.FindIt(The("Ion", screen), Make("Ion", Path.Combine(_root, "third", "Ion"))));
+        Assert.Null(screen.Reopening.FindIt(The("Ion", screen), Make("Ion", APath.Combine(_root, "third", "Ion"))));
         Assert.Equal("Duke Ion Quake Raptor Sam", OnTheList(screen));
     }
 
@@ -392,8 +392,8 @@ public sealed class FindingGamesThatMoved : IDisposable
     {
         MakeADisc screen = AProjectOfFive("Duke", "Sam");
         string flat = Directory.CreateDirectory(Now()).FullName;
-        File.WriteAllText(Path.Combine(flat, InstallerOf("Duke")), "small");
-        File.WriteAllText(Path.Combine(flat, InstallerOf("Sam")), "the heaviest of the two by far");
+        File.WriteAllText(APath.Combine(flat, InstallerOf("Duke")), "small");
+        File.WriteAllText(APath.Combine(flat, InstallerOf("Sam")), "the heaviest of the two by far");
 
         Refusal? refused = screen.Reopening.FindIt(The("Duke", screen), flat);
 
@@ -410,10 +410,10 @@ public sealed class FindingGamesThatMoved : IDisposable
             Label = "TWICE",
             Games = "one two".Split(' ').Select(each => new
             {
-                Folder = Path.Combine(_root, "was", each),
+                Folder = APath.Combine(_root, "was", each),
                 GameName = each,
                 Source = "GOG",
-                Setup = Path.Combine(_root, "was", each, InstallerOf("Duke"))
+                Setup = APath.Combine(_root, "was", each, InstallerOf("Duke"))
             })
         });
         screen.OpenThis(ReopenAProject.From(
@@ -492,11 +492,11 @@ public sealed class FindingGamesThatMoved : IDisposable
         MakeADisc screen = AProjectOfFive();
         screen.WhatGoesOnIt[2].EveryThing().Single(row => row.ItsPath.EndsWith(PatchOf("Quake"), StringComparison.Ordinal)).IsOn = false;
 
-        string was = Path.Combine(_root, "was");
+        string was = APath.Combine(_root, "was");
 
         for (int time = 1; time <= 2; time++)
         {
-            string now = Path.Combine(_root, "now " + time.ToString(CultureInfo.InvariantCulture));
+            string now = APath.Combine(_root, "now " + time.ToString(CultureInfo.InvariantCulture));
             Directory.Move(was, now);
             Assert.NotNull(screen.Reopening.AGameHasGone());
             Assert.Equal(5, screen.Reopening.NotFound.Count);
@@ -511,7 +511,7 @@ public sealed class FindingGamesThatMoved : IDisposable
         }
 
         // One of them alone, after two moves.
-        Directory.Move(Path.Combine(was, "Ion"), Path.Combine(was, "Ion Fury"));
+        Directory.Move(APath.Combine(was, "Ion"), APath.Combine(was, "Ion Fury"));
         Assert.NotNull(screen.Reopening.AGameHasGone());
         Assert.Null(screen.Reopening.FindIt(The("Ion", screen), was));
         Assert.Equal(Five.Select(each => each + " as named"), screen.AsAProject().Games.Select(each => each.Name));

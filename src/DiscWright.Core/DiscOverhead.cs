@@ -139,5 +139,5 @@ public static class DiscOverhead
     private static long OnceWritten(string file, long weighs) =>
         Math.Min(
             AVideoForTheMenu.IsOne(file) ? AVideoForTheMenu.MostBytes : MostAPictureOnTheDiscWeighs,
-            Path.GetExtension(file).ToLowerInvariant() is ".gif" or ".webp" ? 10 * weighs : weighs);
+            APath.GetExtension(file).ToLowerInvariant() is ".gif" or ".webp" ? 10 * weighs : weighs);
 }

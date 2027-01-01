@@ -1,4 +1,7 @@
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
+
+using DiscWright.Core;
 
 namespace DiscWright.Tests;
 
@@ -73,6 +76,39 @@ public class TheArchitecture
             $"Core must target net10.0 so a Windows API is out of its reach, and it targets {framework}.");
     }
 
+    [Theory]
+    [InlineData("DiscWright.Core")]
+    [InlineData("DiscWright.Staging")]
+    [InlineData("DiscWright.Menu")]
+    [InlineData("DiscWright.ViewModels")]
+    public void What_both_systems_share_takes_no_path_apart_the_way_this_machine_would(string project)
+    {
+        // .NET's Path answers for the machine it runs on, and these handle
+        // paths of both: a project from Windows opened on Linux, and a place
+        // on a disc, which is always Windows'. It is right on the system it
+        // was written on and wrong on the other without a word, so it is not
+        // for anybody to remember. APath reads each as its own system does.
+        Regex theMachines = new(@"(?<![\w.])(System\.IO\.)?Path\.(Combine|Join|Get(?!InvalidFileNameChars)\w+|ChangeExtension|Is\w+|TrimEndingDirectorySeparator|EndsIn\w+|\w*SeparatorChar)\b");
+        string[] files =
+        [
+            .. Directory
+                .EnumerateFiles(Path.Combine(Repository.Root(), "src", project), "*.cs", SearchOption.AllDirectories)
+                .Where(file => !Path.GetRelativePath(Repository.Root(), file).Split('/', '\\').Contains("obj"))
+        ];
+
+        Assert.True(files.Length > 3, $"Only {files.Length} files were read in {project}.");
+
+        string[] wrong =
+        [
+            .. files.SelectMany(file => File.ReadAllLines(file)
+                .Select((line, at) => (Line: line, Number: at + 1))
+                .Where(each => !each.Line.TrimStart().StartsWith("//", StringComparison.Ordinal) && theMachines.IsMatch(each.Line))
+                .Select(each => $"{Path.GetFileName(file)}:{each.Number}"))
+        ];
+
+        Assert.True(wrong.Length == 0, "These use .NET's Path where APath belongs: " + string.Join(", ", wrong));
+    }
+
     [Fact]
     public void Every_project_references_only_what_it_is_allowed_to()
     {
@@ -123,7 +159,7 @@ public class TheArchitecture
         [
             .. Directory
                 .EnumerateFiles(Repository.Root(), "DiscWright.*.csproj", SearchOption.AllDirectories)
-                .Select(Path.GetFileName)
+                .Select(APath.GetFileName)
                 .Where(name => name is not null && !solution.Contains(name, StringComparison.OrdinalIgnoreCase))
                 .Select(name => name!)
         ];
@@ -138,16 +174,16 @@ public class TheArchitecture
 
     private static IEnumerable<(string Project, string[] References)> ProjectsUnderSource()
     {
-        string source = Path.Combine(Repository.Root(), "src");
+        string source = APath.Combine(Repository.Root(), "src");
 
         foreach (string file in Directory.EnumerateFiles(source, "*.csproj", SearchOption.AllDirectories))
         {
-            yield return (Path.GetFileNameWithoutExtension(file), ReferencesOf(file));
+            yield return (APath.GetFileNameWithoutExtension(file), ReferencesOf(file));
         }
     }
 
     private static string ProjectFile(string project) =>
-        Path.Combine(Repository.Root(), "src", project, project + ".csproj");
+        APath.Combine(Repository.Root(), "src", project, project + ".csproj");
 
     private static string[] ReferencesOf(string projectFile) =>
     [
@@ -156,7 +192,7 @@ public class TheArchitecture
             .Descendants("ProjectReference")
             .Select(reference => (string?)reference.Attribute("Include"))
             .Where(include => include is not null)
-            .Select(include => Path.GetFileNameWithoutExtension(include!))
+            .Select(include => APath.GetFileNameWithoutExtension(include!))
             .Order()
     ];
 

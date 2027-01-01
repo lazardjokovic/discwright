@@ -164,7 +164,7 @@ internal static class WhatAStepWas
     private static string ItsFolder(AGameAsItStood game) =>
         game.Game.InstallerWasChosen ? game.Game.Path + "|" + game.Game.Installer?.RelativePath : game.Game.Path;
 
-    private static string TheNameOf(string path) => Path.GetFileName(path.TrimEnd('\\', '/'));
+    private static string TheNameOf(string path) => APath.GetFileName(path.TrimEnd('\\', '/'));
 
     private static string Named(string[] names, string several) =>
         names.Length == 1 ? names[0] : $"{names.Length} {several}";

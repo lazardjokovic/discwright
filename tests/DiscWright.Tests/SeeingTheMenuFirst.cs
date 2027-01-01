@@ -176,10 +176,10 @@ public class SeeingTheMenuFirst
         // operating system's job and not this program's.
         Assert.Contains(pictures.Icons, path => path.EndsWith("HOLLOWKNIGHT.ico", StringComparison.Ordinal));
         Assert.Contains(
-            pictures.Backgrounds, path => path.EndsWith(@"AUTORUN\background.png", StringComparison.Ordinal));
+            pictures.Backgrounds, path => IsOnTheDiscAs(path, @"AUTORUN\background.png"));
 
         // The music is a plain copy.
-        Assert.Contains(wrote.Everything, path => path.EndsWith(@"AUTORUN\music.mp3", StringComparison.Ordinal));
+        Assert.Contains(wrote.Everything, path => IsOnTheDiscAs(path, @"AUTORUN\music.mp3"));
     }
 
     [Fact]
@@ -191,7 +191,7 @@ public class SeeingTheMenuFirst
         IReadOnlyList<string> where = Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(went).Value;
 
         // One disc, one menu, and it sits where it always did.
-        Assert.Equal([System.IO.Path.Combine(Look, "AUTORUN", "menu.hta")], where);
+        Assert.Equal([APath.Combine(Look, "AUTORUN", "menu.hta")], where);
     }
 
     [Fact]
@@ -205,7 +205,7 @@ public class SeeingTheMenuFirst
         // an empty window, which is a worse lie than no preview at all.
         Assert.Contains(
             wrote.Texts,
-            text => text.Path.EndsWith(@"AUTORUN\menu.js", StringComparison.Ordinal));
+            text => IsOnTheDiscAs(text.Path, @"AUTORUN\menu.js"));
     }
 
     [Fact]
@@ -711,8 +711,8 @@ public class SeeingTheMenuFirst
         // which.
         Assert.Equal(
             [
-                System.IO.Path.Combine(Look, "AUTORUN", "menu.hta"),
-                System.IO.Path.Combine(Look, "HOLLOW KNIGHT D2", "AUTORUN", "menu.hta")
+                APath.Combine(Look, "AUTORUN", "menu.hta"),
+                APath.Combine(Look, "HOLLOW KNIGHT D2", "AUTORUN", "menu.hta")
             ],
             menus);
     }
@@ -742,8 +742,8 @@ public class SeeingTheMenuFirst
         // its own number so Explorer cannot cache one over the other.
         Assert.Equal(
             [
-                System.IO.Path.Combine(Look, "HOLLOWKNIGHT1.ico"),
-                System.IO.Path.Combine(Look, "HOLLOW KNIGHT D2", "HOLLOWKNIGHT2.ico")
+                APath.Combine(Look, "HOLLOWKNIGHT1.ico"),
+                APath.Combine(Look, "HOLLOW KNIGHT D2", "HOLLOWKNIGHT2.ico")
             ],
             pictures.Icons);
     }
@@ -761,7 +761,7 @@ public class SeeingTheMenuFirst
         RecordingWriter wrote = new();
 
         DirectoryNotFoundException went = Assert.Throws<DirectoryNotFoundException>(
-            () => wrote.WriteText(System.IO.Path.Combine(Look, "nowhere", "a file.txt"), "anything"));
+            () => wrote.WriteText(APath.Combine(Look, "nowhere", "a file.txt"), "anything"));
 
         Assert.Contains("Could not find a part of the path", went.Message, StringComparison.Ordinal);
     }
@@ -773,12 +773,12 @@ public class SeeingTheMenuFirst
         PicturesThatRead pictures = new() { Beside = wrote };
 
         Assert.Throws<DirectoryNotFoundException>(
-            () => pictures.WriteIcon(@"C:\art\hk.png", System.IO.Path.Combine(Look, "nowhere", "d.ico")));
+            () => pictures.WriteIcon(@"C:\art\hk.png", APath.Combine(Look, "nowhere", "d.ico")));
 
         // And accepts it once something has made the folder, or it would be a
         // guard that refuses everything and proves nothing.
-        wrote.MakeFolder(System.IO.Path.Combine(Look, "nowhere"));
-        pictures.WriteIcon(@"C:\art\hk.png", System.IO.Path.Combine(Look, "nowhere", "d.ico"));
+        wrote.MakeFolder(APath.Combine(Look, "nowhere"));
+        pictures.WriteIcon(@"C:\art\hk.png", APath.Combine(Look, "nowhere", "d.ico"));
 
         Assert.Single(pictures.Icons);
     }
@@ -794,7 +794,7 @@ public class SeeingTheMenuFirst
         // The folder is the preview's job whatever happens to go in it, and
         // the next thing that writes to a disc's root will not come with a
         // bug report attached.
-        Assert.Contains(System.IO.Path.Combine(Look, "HOLLOW KNIGHT D2"), wrote.Folders);
+        Assert.Contains(APath.Combine(Look, "HOLLOW KNIGHT D2"), wrote.Folders);
     }
 
     [Fact]
@@ -858,8 +858,8 @@ public class SeeingTheMenuFirst
             Assert.Contains("pressSound: \"AUTORUN/press.mp3\"", PageOf(wrote, disc), StringComparison.Ordinal);
         }
 
-        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\move.wav", StringComparison.Ordinal)));
-        Assert.Equal(2, wrote.Copies.Count(copy => copy.To.EndsWith(@"AUTORUN\press.mp3", StringComparison.Ordinal)));
+        Assert.Equal(2, wrote.Copies.Count(copy => IsOnTheDiscAs(copy.To, @"AUTORUN\move.wav")));
+        Assert.Equal(2, wrote.Copies.Count(copy => IsOnTheDiscAs(copy.To, @"AUTORUN\press.mp3")));
     }
 
     [Fact]
@@ -907,8 +907,8 @@ public class SeeingTheMenuFirst
         // own game rather than numbered.
         Assert.Equal(
             [
-                System.IO.Path.Combine(Look, "AUTORUN", "menu.hta"),
-                System.IO.Path.Combine(Look, "Grim Fandango", "AUTORUN", "menu.hta")
+                APath.Combine(Look, "AUTORUN", "menu.hta"),
+                APath.Combine(Look, "Grim Fandango", "AUTORUN", "menu.hta")
             ],
             menus);
     }
@@ -986,6 +986,11 @@ public class SeeingTheMenuFirst
     private static long TheSizeOf(string path) => 1024 * 1024;
 
     /// <summary>The page written for one disc, counting from one.</summary>
+    // The disc is in the temporary folder, which is written the way this
+    // machine writes it, and a place on the disc the way Windows does.
+    private static bool IsOnTheDiscAs(string path, string place) =>
+        path.Replace('/', '\\').EndsWith(place, StringComparison.Ordinal);
+
     private static string PageOf(RecordingWriter wrote, int disc) =>
         wrote.Texts
             .Where(text => text.Path.EndsWith("menu.hta", StringComparison.Ordinal))
@@ -1448,7 +1453,7 @@ public class SeeingTheMenuFirst
 
         private void MustBeSomewhere(string path)
         {
-            string? folder = System.IO.Path.GetDirectoryName(path);
+            string? folder = APath.GetDirectoryName(path);
 
             if (Beside is not null && folder is not null && !Beside.ThereIsAFolderAt(folder))
             {

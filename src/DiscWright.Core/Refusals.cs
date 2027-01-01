@@ -51,7 +51,7 @@ public static class Refusals
     /// </summary>
     public static Refusal AGamesOwnIsBiggerThanADisc(PlanFile own, Medium medium, long roomPerDisc) =>
         new("A game's manual or extras is bigger than a whole disc",
-            $"{System.IO.Path.GetFileName(own.Source.TrimEnd((char)92, '/'))} is {ByteSize.Describe(own.Bytes)}, and a "
+            $"{APath.GetFileName(own.Source.TrimEnd((char)92, '/'))} is {ByteSize.Describe(own.Bytes)}, and a "
                 + $"{medium.Name} leaves {ByteSize.Describe(roomPerDisc)} for files once the menu is on it. It goes on "
                 + "a disc whole or not at all, so leave it off the list, or use a larger disc.",
             [
@@ -357,8 +357,8 @@ public static class Refusals
         ArgumentNullException.ThrowIfNull(othersThatWere);
 
         string lookedFor = missing.Game.Installer is { Length: > 0 } installer
-            ? $"Its installer, {System.IO.Path.GetFileName(installer)}, is not in {folder}."
-            : $"No folder called {System.IO.Path.GetFileName(missing.Folder.TrimEnd('\\', '/'))}, which is what it was in, is in {folder}.";
+            ? $"Its installer, {APath.GetFileName(installer)}, is not in {folder}."
+            : $"No folder called {APath.GetFileName(missing.Folder.TrimEnd('\\', '/'))}, which is what it was in, is in {folder}.";
 
         return new($"{missing.Name} is not in that folder",
             lookedFor

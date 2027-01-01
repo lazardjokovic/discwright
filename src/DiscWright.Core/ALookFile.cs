@@ -142,8 +142,8 @@ public static class ALookFile
                 return already.Inside;
             }
 
-            string name = called ?? ABareName(Path.GetFileName(from));
-            string stem = Path.GetFileNameWithoutExtension(name), ending = Path.GetExtension(name).ToLowerInvariant();
+            string name = called ?? ABareName(APath.GetFileName(from));
+            string stem = APath.GetFileNameWithoutExtension(name), ending = APath.GetExtension(name).ToLowerInvariant();
             string inside = stem + ending;
 
             for (int count = 2; !taken.Add(inside); count++)
@@ -168,7 +168,7 @@ public static class ALookFile
 
             if (kept.Background is string background)
             {
-                writing.WriteString("background", Beside(background, "background" + Path.GetExtension(background)));
+                writing.WriteString("background", Beside(background, "background" + APath.GetExtension(background)));
             }
 
             writing.WriteString("backgroundFit", kept.Fit.ToString());
@@ -195,7 +195,7 @@ public static class ALookFile
 
             if (kept.FontFile is string font)
             {
-                writing.WriteString("fontFile", Beside(font, "font" + Path.GetExtension(font)));
+                writing.WriteString("fontFile", Beside(font, "font" + APath.GetExtension(font)));
             }
             else if (!string.IsNullOrWhiteSpace(kept.InstalledFont))
             {
@@ -314,7 +314,7 @@ public static class ALookFile
                     return refused;
                 }
 
-                background = Path.Combine(folder, picture);
+                background = APath.Combine(folder, picture);
             }
 
             if (Text(root, "fontFile") is string fontFile)
@@ -329,7 +329,7 @@ public static class ALookFile
                     return refused;
                 }
 
-                font = Path.Combine(folder, fontFile);
+                font = APath.Combine(folder, fontFile);
             }
 
             string?[] sounds = new string?[3];
@@ -341,7 +341,7 @@ public static class ALookFile
                     continue;
                 }
 
-                if (!IsABareName(sound) || !SoundEndings.Contains(Path.GetExtension(sound).ToLowerInvariant()))
+                if (!IsABareName(sound) || !SoundEndings.Contains(APath.GetExtension(sound).ToLowerInvariant()))
                 {
                     return NamesWhatItMayNot(sound);
                 }
@@ -351,7 +351,7 @@ public static class ALookFile
                     return refused;
                 }
 
-                sounds[which] = Path.Combine(folder, sound);
+                sounds[which] = APath.Combine(folder, sound);
             }
 
             string? installed = font is null && Text(root, "installedFont") is string name
@@ -385,7 +385,7 @@ public static class ALookFile
     public static readonly IReadOnlyList<string> BackgroundEndings = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".tif", ".tiff", ".webp"];
 
     private static bool MovingBackgroundOrPicture(string name) =>
-        IsABareName(name) && BackgroundEndings.Contains(Path.GetExtension(name).ToLowerInvariant());
+        IsABareName(name) && BackgroundEndings.Contains(APath.GetExtension(name).ToLowerInvariant());
 
     private static bool AFontBeside(string name) =>
         IsABareName(name)
@@ -402,8 +402,8 @@ public static class ALookFile
         }
 
         string tidy = bare.ToString().Replace("..", "_", StringComparison.Ordinal).Trim();
-        string ending = Path.GetExtension(tidy);
-        string stem = Path.GetFileNameWithoutExtension(tidy);
+        string ending = APath.GetExtension(tidy);
+        string stem = APath.GetFileNameWithoutExtension(tidy);
 
         if (stem.Length == 0)
         {
@@ -414,7 +414,7 @@ public static class ALookFile
     }
 
     private static Refusal? TooBigOrGone(string folder, string name, long most, Func<string, long?> sizeOf) =>
-        sizeOf(Path.Combine(folder, name)) switch
+        sizeOf(APath.Combine(folder, name)) switch
         {
             null => new Refusal("Part of that look is not there", "It names " + name + ", and it holds no file of that name."),
             long size when size > most => new Refusal("Part of that look is too big", name + " is bigger than a menu ever needs."),

@@ -58,8 +58,8 @@ public sealed record WhatAnEarlierBuildLeft(
 
         AnEarlierBuild top = AnEarlierBuild.In(disk, outputFolder, label);
 
-        folders.AddRange(top.Folders.Select(folder => System.IO.Path.Combine(outputFolder, folder)));
-        images.AddRange(top.Images.Select(image => System.IO.Path.Combine(outputFolder, image)));
+        folders.AddRange(top.Folders.Select(folder => APath.Combine(outputFolder, folder)));
+        images.AddRange(top.Images.Select(image => APath.Combine(outputFolder, image)));
 
         // Tidied the way the build tidies a game's folder, which never
         // comes to nothing: a game with no name at all is "game" there too.
@@ -67,7 +67,7 @@ public sealed record WhatAnEarlierBuildLeft(
                      .Select(OnTheDisc.Tidied)
                      .Distinct(StringComparer.OrdinalIgnoreCase))
         {
-            string where = System.IO.Path.Combine(outputFolder, game);
+            string where = APath.Combine(outputFolder, game);
             AnEarlierBuild its = AnEarlierBuild.In(disk, where, game);
 
             if (!its.IsThere)
@@ -76,8 +76,8 @@ public sealed record WhatAnEarlierBuildLeft(
             }
 
             ofOneGame.Add(where);
-            folders.AddRange(its.Folders.Select(folder => System.IO.Path.Combine(where, folder)));
-            images.AddRange(its.Images.Select(image => System.IO.Path.Combine(where, image)));
+            folders.AddRange(its.Folders.Select(folder => APath.Combine(where, folder)));
+            images.AddRange(its.Images.Select(image => APath.Combine(where, image)));
         }
 
         return new WhatAnEarlierBuildLeft(folders, images, ofOneGame);
@@ -100,5 +100,5 @@ public sealed record WhatAnEarlierBuildLeft(
     }
 
     private static string Tidied(string path) =>
-        path.Replace('/', System.IO.Path.DirectorySeparatorChar).TrimEnd(System.IO.Path.DirectorySeparatorChar);
+        APath.InOneForm(path);
 }

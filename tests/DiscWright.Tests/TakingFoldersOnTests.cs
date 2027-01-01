@@ -650,7 +650,7 @@ public class TakingFoldersOnTests
         public TakingFoldersOn.TheQuestions Questions => new(
             (folder, inside, loose, noGames) =>
             {
-                InOrder.Add($"separately: {Path.GetFileName(folder)}, {inside.Count} games, {loose} loose");
+                InOrder.Add($"separately: {APath.GetFileName(folder)}, {inside.Count} games, {loose} loose");
                 return Separately;
             },
             game =>
@@ -712,7 +712,7 @@ public class TakingFoldersOnTests
                     string under = folder[(path.Length + 1)..];
 
                     all.AddRange(files.Select(each => new ListedFile(
-                        Path.Combine(under, each.RelativePath), each.Bytes)));
+                        APath.Combine(under, each.RelativePath), each.Bytes)));
                 }
             }
 

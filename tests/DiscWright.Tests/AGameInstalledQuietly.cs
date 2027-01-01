@@ -614,7 +614,7 @@ public sealed class AGameInstalledQuietly : IDisposable
     [Fact]
     public void The_drive_this_is_running_on_is_there_and_ready_and_has_its_room_told()
     {
-        string drive = Path.GetPathRoot(_folder)![..2];
+        string drive = Path.GetPathRoot(_folder)!.TrimEnd('\\');
 
         Assert.Equal(
             drive.ToUpperInvariant() + "|true|true|true|true",

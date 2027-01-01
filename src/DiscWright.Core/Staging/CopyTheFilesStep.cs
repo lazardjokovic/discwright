@@ -31,7 +31,7 @@ public sealed class CopyTheFilesStep : IBuildStep
 
             // A GOG download has no shape to keep, but a folder of game files
             // does, so a file three folders deep needs those folders made.
-            string? folder = System.IO.Path.GetDirectoryName(destination);
+            string? folder = APath.GetDirectoryName(destination);
 
             if (!string.IsNullOrEmpty(folder))
             {

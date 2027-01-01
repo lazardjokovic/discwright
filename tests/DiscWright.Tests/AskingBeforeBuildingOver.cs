@@ -114,8 +114,8 @@ public class AskingBeforeBuildingOver
         // The two are in one class so they cannot drift, and this holds
         // them together anyway, for one disc and for the last of a set, and
         // for a label the disc cannot wear as it was typed.
-        string written = Path.GetFileName(TheImageOf.That(
-            new BuiltDisc("Hollow: Knight", ofDiscs, ofDiscs, Path.Combine(Out, "disc"), 0)));
+        string written = APath.GetFileName(TheImageOf.That(
+            new BuiltDisc("Hollow: Knight", ofDiscs, ofDiscs, APath.Combine(Out, "disc"), 0)));
 
         Assert.True(TheImageOf.IsOneOfADiscCalled("Hollow: Knight", written), written);
     }
@@ -291,7 +291,7 @@ public class AskingBeforeBuildingOver
 
         public bool FolderExists(string path)
         {
-            if (path.StartsWith(output + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            if (path.StartsWith(output + '\\', StringComparison.OrdinalIgnoreCase))
             {
                 return Folders.Contains(path[(output.Length + 1)..]);
             }

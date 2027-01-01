@@ -154,12 +154,12 @@ public sealed class AddingAndTakingOff
         [
             .. left.Where(each =>
                 !all.Any(game => game.Holds(each.File.RelativePath))
-                && !IsItsOwn(known, System.IO.Path.Combine(known.Path, each.File.RelativePath))
+                && !IsItsOwn(known, APath.Combine(known.Path, each.File.RelativePath))
                 && !_onIt.AddOnsAsFound.Any(addOn =>
                     TheSamePlace(_onIt.AsFound[addOn.BelongsTo].Path, fresh.Path)
                     && string.Equals(
                         addOn.Path,
-                        System.IO.Path.Combine(known.Path, each.File.RelativePath),
+                        APath.Combine(known.Path, each.File.RelativePath),
                         StringComparison.OrdinalIgnoreCase)))
         ];
 
@@ -177,8 +177,7 @@ public sealed class AddingAndTakingOff
     /// </remarks>
     private static bool IsItsOwn(GameFolder game, string path) =>
         game.OwnOrNone.Any(own =>
-            string.Equals(own.Path, path, StringComparison.OrdinalIgnoreCase)
-            || path.StartsWith(own.Path.TrimEnd('/', (char)92) + (char)92, StringComparison.OrdinalIgnoreCase));
+            APath.AreTheSame(own.Path, path) || APath.IsInside(path, own.Path));
 
     /// <summary>
     /// Puts back what a folder holds that the disc does not: the game's own
@@ -265,10 +264,7 @@ public sealed class AddingAndTakingOff
     /// separator and the case of the letters are not a different folder.
     /// </summary>
     private static bool TheSamePlace(string one, string other) =>
-        string.Equals(
-            one.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar),
-            other.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar),
-            StringComparison.OrdinalIgnoreCase);
+        APath.AreTheSame(one, other);
 
     /// <summary>
     /// Takes one thing off the list: the one that is picked, and nothing else.

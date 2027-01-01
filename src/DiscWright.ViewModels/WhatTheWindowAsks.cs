@@ -91,7 +91,7 @@ public static class WhatTheWindowAsks
         ArgumentNullException.ThrowIfNull(there);
 
         string itWas = missing.Game.Installer is { Length: > 0 } installer
-            ? $"Its installer was {Path.GetFileName(installer)}"
+            ? $"Its installer was {APath.GetFileName(installer)}"
             : $"It was in a folder called {NameOf(missing.Folder)}";
         string thisIs = missing.Game.Installer is { Length: > 0 } && there.Installer is ListedFile here
             ? $"the one in this folder is {here.Name}"
@@ -111,7 +111,7 @@ public static class WhatTheWindowAsks
     {
         string trimmed = folder.TrimEnd('\\', '/');
 
-        return Path.GetFileName(trimmed) is { Length: > 0 } name ? name : trimmed;
+        return APath.GetFileName(trimmed) is { Length: > 0 } name ? name : trimmed;
     }
 
     /// <summary>When what was added installs onto a game rather than being one.</summary>
