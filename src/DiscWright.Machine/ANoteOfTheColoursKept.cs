@@ -1,6 +1,6 @@
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Where the sixteen colours kept in Windows' colour dialog are written

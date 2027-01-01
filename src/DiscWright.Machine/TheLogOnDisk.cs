@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The log, as one plain text file a day in a folder of its own.

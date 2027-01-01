@@ -1,6 +1,7 @@
 using System.IO.Pipes;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.ViewModels.Areas;
 

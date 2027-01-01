@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// SHA-256, read once and hashed as it goes.

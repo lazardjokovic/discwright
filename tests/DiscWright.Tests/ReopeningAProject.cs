@@ -164,7 +164,7 @@ public class ReopeningAProject : IDisposable
 
         AGameFoundAgain found = Assert.IsType<Outcome<AGameFoundAgain>.Ok>(ReopenAProject.FoundAgain(
             Assert.Single(back.NotFound), now, GameFolderReader.InTheUsualOrder(new NoFacts()),
-            new Platform.WindowsFileSystem(), path => File.Exists(path) ? new FileInfo(path).Length : 0)).Value;
+            new Machine.WindowsFileSystem(), path => File.Exists(path) ? new FileInfo(path).Length : 0)).Value;
 
         Assert.Equal("Typed Name", found.Game.Name);
         Assert.Equal(now, found.Game.Path);
@@ -187,7 +187,7 @@ public class ReopeningAProject : IDisposable
 
         Outcome<AGameFoundAgain> found = ReopenAProject.FoundAgain(
             Assert.Single(back.NotFound), empty, GameFolderReader.InTheUsualOrder(new NoFacts()),
-            new Platform.WindowsFileSystem(), _ => 0);
+            new Machine.WindowsFileSystem(), _ => 0);
 
         Assert.IsType<Outcome<AGameFoundAgain>.No>(found);
     }
@@ -513,7 +513,7 @@ public class ReopeningAProject : IDisposable
         ReopenAProject.From(
             opened,
             GameFolderReader.InTheUsualOrder(new NoFacts()),
-            new Platform.WindowsFileSystem(),
+            new Machine.WindowsFileSystem(),
             path => File.Exists(path) ? new FileInfo(path).Length : 0);
 
     private string AGameFolder(string name, string installer)

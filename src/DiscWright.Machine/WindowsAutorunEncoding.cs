@@ -3,7 +3,7 @@ using System.Text;
 
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The system ANSI codepage, which is what AutoRun reads a disc's name in.

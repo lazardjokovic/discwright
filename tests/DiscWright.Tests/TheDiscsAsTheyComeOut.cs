@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;

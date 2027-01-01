@@ -1,7 +1,7 @@
 using System.Diagnostics;
 
 using DiscWright.Core;
-using DiscWright.Platform;
+using DiscWright.Machine;
 
 namespace DiscWright.Tests;
 

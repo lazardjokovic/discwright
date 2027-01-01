@@ -2,6 +2,7 @@ using System.Drawing;
 using System.IO.Compression;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 

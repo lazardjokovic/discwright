@@ -5,6 +5,7 @@ using DiscWright.Burning;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Imaging;
+using DiscWright.Machine;
 using DiscWright.Menu;
 using DiscWright.Platform;
 using DiscWright.Staging;

@@ -1,5 +1,6 @@
 using DiscWright.Core;
 using DiscWright.Core.Video;
+using DiscWright.Machine;
 
 namespace DiscWright.Platform;
 

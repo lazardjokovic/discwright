@@ -4,8 +4,8 @@ using System.IO.Compression;
 
 using DiscWright.Core;
 using DiscWright.Core.Staging;
+using DiscWright.Machine;
 using DiscWright.Menu;
-using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;

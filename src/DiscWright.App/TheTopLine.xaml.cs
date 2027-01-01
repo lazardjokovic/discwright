@@ -5,7 +5,7 @@ using System.Windows.Controls;
 
 using DiscWright.Core;
 using DiscWright.Core.Staging;
-using DiscWright.Platform;
+using DiscWright.Machine;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;
 

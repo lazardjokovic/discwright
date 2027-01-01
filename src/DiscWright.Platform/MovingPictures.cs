@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Runtime.InteropServices;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 
 using GdiBitmap = System.Drawing.Bitmap;
 using GdiFormat = System.Drawing.Imaging.PixelFormat;

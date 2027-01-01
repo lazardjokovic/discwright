@@ -360,7 +360,7 @@ public class AskingIfThereIsANewerOne
             return;
         }
 
-        using DiscWright.Platform.WhatGitHubHasReleased asking = new();
+        using DiscWright.Machine.WhatGitHubHasReleased asking = new();
 
         WhatWasReleased said = await asking.TheLatest(CancellationToken.None);
 
@@ -426,10 +426,10 @@ public class AskingIfThereIsANewerOne
 
         Assert.Equal(
             Path.Combine(local, "Packages", "LazarDjokovic.DiscWright_abc123", "LocalState", "logs"),
-            DiscWright.Platform.TheLogOnDisk.ForThisUser("LazarDjokovic.DiscWright_abc123"));
+            DiscWright.Machine.TheLogOnDisk.ForThisUser("LazarDjokovic.DiscWright_abc123"));
 
         // Every other copy keeps it where it always was.
-        Assert.Equal(Path.Combine(local, "DiscWright", "logs"), DiscWright.Platform.TheLogOnDisk.ForThisUser());
+        Assert.Equal(Path.Combine(local, "DiscWright", "logs"), DiscWright.Machine.TheLogOnDisk.ForThisUser());
     }
 
     [Fact]

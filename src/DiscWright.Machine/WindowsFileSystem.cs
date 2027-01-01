@@ -1,6 +1,6 @@
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Reads folders off the real disk.

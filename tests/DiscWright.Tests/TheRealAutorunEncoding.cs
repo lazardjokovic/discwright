@@ -1,6 +1,7 @@
 using System.Text;
 
-using DiscWright.Platform;
+using DiscWright.Machine;
+
 
 namespace DiscWright.Tests;
 

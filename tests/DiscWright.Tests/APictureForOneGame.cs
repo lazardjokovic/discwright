@@ -3,6 +3,7 @@ using System.Text;
 
 using DiscWright.Core;
 using DiscWright.Imaging;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 

@@ -215,7 +215,7 @@ public sealed class SeveralInstallersInOneFolder : IDisposable
     public void One_taken_off_comes_back_as_a_version_when_the_folder_is_added_again(int which, string installer)
     {
         MakeADisc screen = WithBothOn();
-        FolderListing folder = new Platform.WindowsFileSystem().List(_folder);
+        FolderListing folder = new Machine.WindowsFileSystem().List(_folder);
         GameFolder fresh = Read(folder);
 
         // With both on, nothing is missing.
@@ -239,7 +239,7 @@ public sealed class SeveralInstallersInOneFolder : IDisposable
     public void One_unticked_the_first_time_can_be_put_back_as_a_version_and_the_first_is_named_apart()
     {
         AFolder();
-        FolderListing folder = new Platform.WindowsFileSystem().List(_folder);
+        FolderListing folder = new Machine.WindowsFileSystem().List(_folder);
         GameFolder fresh = Read(folder);
         MakeADisc screen = TheMainWindowWithoutAWindow.New();
         screen.Adding.Add(fresh);
@@ -276,7 +276,7 @@ public sealed class SeveralInstallersInOneFolder : IDisposable
             }
         };
 
-        foreach (Step.PutItOn put in new TakingFoldersOn(new Platform.WindowsFileSystem(), Reader).From([_folder], taken).Cast<Step.PutItOn>())
+        foreach (Step.PutItOn put in new TakingFoldersOn(new Machine.WindowsFileSystem(), Reader).From([_folder], taken).Cast<Step.PutItOn>())
         {
             screen.Adding.Add(put.Game, put.AsAddOns);
         }
@@ -285,7 +285,7 @@ public sealed class SeveralInstallersInOneFolder : IDisposable
     }
 
     private static MakeADisc AScreen() =>
-        TheMainWindowWithoutAWindow.New(disk: new Platform.WindowsFileSystem(), reader: Reader);
+        TheMainWindowWithoutAWindow.New(disk: new Machine.WindowsFileSystem(), reader: Reader);
 
     private static GameFolderReader Reader => GameFolderReader.InTheUsualOrder(new NothingToSay());
 
@@ -295,7 +295,7 @@ public sealed class SeveralInstallersInOneFolder : IDisposable
 
     private static Reopened Reopen(string saved) =>
         ReopenAProject.From(
-            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value, Reader, new Platform.WindowsFileSystem(), path => new FileInfo(path).Length);
+            Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value, Reader, new Machine.WindowsFileSystem(), path => new FileInfo(path).Length);
 
     private static IReadOnlyList<(GameFolder Game, IReadOnlyList<LeftBehind> AddOns)> Apart(FolderListing folder, GameFolder game, string version)
     {

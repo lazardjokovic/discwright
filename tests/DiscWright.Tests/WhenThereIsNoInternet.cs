@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using DiscWright.Core;
-using DiscWright.Platform;
+using DiscWright.Machine;
 
 namespace DiscWright.Tests;
 

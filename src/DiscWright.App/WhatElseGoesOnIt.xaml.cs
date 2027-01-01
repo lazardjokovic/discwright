@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;

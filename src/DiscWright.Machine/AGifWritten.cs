@@ -1,4 +1,4 @@
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// An animated GIF written from pictures this program holds as pixels, and

@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using DiscWright.Core;
 using DiscWright.Burning;
 using DiscWright.Imaging;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;

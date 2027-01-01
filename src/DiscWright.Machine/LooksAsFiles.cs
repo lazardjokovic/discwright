@@ -4,7 +4,7 @@ using System.Text;
 using DiscWright.Core;
 using DiscWright.Core.Video;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// A look kept as a file, a zip only DiscWright opens: written from a look,
@@ -245,7 +245,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
     /// A video written again with its pictures and nothing else, or why the
     /// menu could not play it. The file may be a stranger's, as a picture is.
     /// </summary>
-    internal static string? WhyNotThisVideo(string video, string onto)
+    public static string? WhyNotThisVideo(string video, string onto)
     {
         try
         {

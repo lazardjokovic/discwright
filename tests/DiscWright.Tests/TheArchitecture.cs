@@ -29,7 +29,11 @@ public class TheArchitecture
         // Written down here because the test is where somebody will meet it.
         ["DiscWright.Staging"] = ["DiscWright.Core", "DiscWright.Menu"],
         ["DiscWright.Menu"] = ["DiscWright.Core"],
-        ["DiscWright.Platform"] = ["DiscWright.Core"],
+
+        // What a machine answers the same on every system, and so what both
+        // Platform and the Linux edges may lean on. Never the other way round.
+        ["DiscWright.Machine"] = ["DiscWright.Core"],
+        ["DiscWright.Platform"] = ["DiscWright.Core", "DiscWright.Machine"],
         ["DiscWright.Imaging"] = ["DiscWright.Core"],
         ["DiscWright.Burning"] = ["DiscWright.Core"],
 

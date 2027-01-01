@@ -1,4 +1,5 @@
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 namespace DiscWright.Tests;
@@ -351,8 +352,8 @@ public sealed class TheColoursKeptBetweenRuns : IDisposable
     [Fact]
     public void It_is_kept_beside_the_look_under_the_one_folder_this_program_has()
     {
-        string colours = File.ReadAllText(Repository.File("src", "DiscWright.Platform", "ANoteOfTheColoursKept.cs"));
-        string look = File.ReadAllText(Repository.File("src", "DiscWright.Platform", "ANoteAboutTheLook.cs"));
+        string colours = File.ReadAllText(Repository.File("src", "DiscWright.Machine", "ANoteOfTheColoursKept.cs"));
+        string look = File.ReadAllText(Repository.File("src", "DiscWright.Machine", "ANoteAboutTheLook.cs"));
 
         const string TheFolder = "Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),";
 
