@@ -558,7 +558,7 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
         string[] lines = Editor.Split('\n');
         int[] reading = [.. lines.Select((line, at) => (line, at)).Where(each => GetsABox().IsMatch(each.line)).Select(each => each.at)];
 
-        Assert.Equal(10, reading.Length);
+        Assert.Equal(14, reading.Length);
 
         foreach (int at in reading)
         {
@@ -575,6 +575,11 @@ public sealed partial class TheMenuDrawnBigger : IDisposable
                 || line.Contains("at = el(\"edWhichFont\").getElementsByTagName(\"a\")[0].getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.head.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("other.box.getBoundingClientRect();", StringComparison.Ordinal)
+                // What a step of the way round has lit, and it is drawn in the screen's pixels itself.
+                || line.Contains("return el(\"stage\").getBoundingClientRect();", StringComparison.Ordinal)
+                || line.Contains("return el(\"edAlways\").firstChild.getBoundingClientRect();", StringComparison.Ordinal)
+                || line.Contains("head = column.head.getBoundingClientRect();", StringComparison.Ordinal)
+                || line.Contains("head : column.box.getBoundingClientRect();", StringComparison.Ordinal)
                 // Where a group of the tools is as it is pulled out of its column.
                 || line.Contains("box = on.parentNode.getBoundingClientRect();", StringComparison.Ordinal)
                 || line.Contains("at = edTheButtonOfTheGames().getBoundingClientRect();", StringComparison.Ordinal),

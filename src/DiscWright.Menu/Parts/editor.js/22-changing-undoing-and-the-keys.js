@@ -134,6 +134,9 @@ function edKey() {
     // And from the list of fonts.
     if (arranging.fonting !== null) { edKeyOnTheFonts(key); return false; }
 
+    // After a box typed in and a list open, which can be what a step has lit.
+    if (edAKeyOnTheWayRound(key)) { return false; }
+
     // Another screen is looked at, not arranged on: only the way back, and
     // how big the menu opens there.
     if (arranging.preview) {

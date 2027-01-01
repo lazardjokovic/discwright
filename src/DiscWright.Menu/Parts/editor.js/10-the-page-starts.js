@@ -37,6 +37,7 @@ var arranging = {
     columnsWere: { parts: null, tools: null }, // and where it was before it was put back at its edge
     columnsFolded: { parts: false, tools: false }, // whether each is folded to its title: see edFoldAColumn
     helped: false,     // what explains the tools shown with them: see edHelpOnOrOff
+    round: null,       // the step of the way round being shown, { at, tab, timer }: see 38
     windowMade: null,  // the inside of the window as somebody made it, or null filling the screen: see theRoomThereIs
     windowBefore: null, // and before this last time, see edSettleTheWindow
     windowMadeAt: 0,   // when, until it is settled
@@ -238,7 +239,7 @@ function startArranging() {
         + "#edKeys h2 { margin: 0 0 6px 0; font-size: 16px; color: #FFFFFF; } #edKeys .edB { float: right; margin: 0; }"
         + "#edKeys h3 { margin: 6px 0 3px 0; font-size: 12px; color: #C8A951; } #edKeys .edKeysOf { display: inline-block; width: 285px; vertical-align: top; }"
         + "#edKeys b { display: inline-block; width: 112px; color: #FFFFFF; font-weight: normal; }"
-        + ED_PANELS_STYLES;
+        + ED_PANELS_STYLES + ED_ROUND_STYLES;
 
     // Behind the menu, in the colour the page had: see edTellTheDeskFromTheMenu.
     tools = document.createElement("div");
