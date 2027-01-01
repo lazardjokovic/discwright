@@ -155,11 +155,11 @@ public sealed class TheSameAnswersForEveryGame
     public void The_dialog_offers_the_tick_and_hands_its_answers_on()
     {
         // Nothing here can open the dialog, so it is read off disk.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.ViewModels", "WhatElseWasInThere.cs"));
         string markup = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml"));
 
         Assert.Contains("TheSameForTheRestSays = WhatWasLeftBehind.TheSameForTheRest(after);", code, StringComparison.Ordinal);
-        Assert.Contains("TheSameAnswers.From(asking.Files.Select(one => (one.What, one.Wanted && said == true, (WhatBecomesOfIt)one.Treatment)), game.Installer?.Name)", code, StringComparison.Ordinal);
+        Assert.Contains("TheSameAnswers.From(Files.Select(one => (one.What, one.Wanted && taking, (WhatBecomesOfIt)one.Treatment)), _game.Installer?.Name)", code, StringComparison.Ordinal);
         Assert.Contains("Visibility=\"{Binding TheSameForTheRestSays, Converter={StaticResource WhenAnything}}\"", markup, StringComparison.Ordinal);
         Assert.Contains("IsChecked=\"{Binding TheSameForTheRest}\"", markup, StringComparison.Ordinal);
     }

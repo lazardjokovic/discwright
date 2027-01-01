@@ -163,7 +163,7 @@ public class JudgingAPatchAgainstTheInstaller
         // read off disk, like the markup guards: the dialog's rows take
         // their tick and their line from the one place that can be tested,
         // instead of deciding either themselves.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.ViewModels", "WhatElseWasInThere.cs"));
 
         Assert.Contains("game.Installer?.Name", code, StringComparison.Ordinal);
         Assert.Contains("what.WantedAgainst(installer)", code, StringComparison.Ordinal);

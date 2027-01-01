@@ -181,7 +181,7 @@ public sealed class WhatEachAnswerDoes
             [WhatBecomesOfIt.Manual, WhatBecomesOfIt.Extra, WhatBecomesOfIt.AddOn, WhatBecomesOfIt.BesideTheInstaller, WhatBecomesOfIt.AVersion],
             Enum.GetValues<WhatBecomesOfIt>());
 
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.ViewModels", "WhatElseWasInThere.cs"));
         Assert.Contains("WhatWasLeftBehind.Gathered(left)", code, StringComparison.Ordinal);
         Assert.Contains("_treatment = (int)what.Suggested;", code, StringComparison.Ordinal);
         Assert.Contains("(WhatBecomesOfIt)one.Treatment", code, StringComparison.Ordinal);
