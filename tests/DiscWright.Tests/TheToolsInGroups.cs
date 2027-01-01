@@ -119,8 +119,8 @@ public sealed partial class TheToolsInGroups : IDisposable
     {
         string tools = Between(Editor, "function edDrawTools()", "\n}\n");
 
-        Assert.Contains("el(\"edParts\").innerHTML = says + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();\n        el(\"edTools\").innerHTML = inGroups(edTheRestOf(edTheChosensTools()));", tools, StringComparison.Ordinal);
-        Assert.Contains("+ inGroups(edTheRestOf(arranging.tab === \"parts\" ? edThePartsTools() : edTheChosensTools()))", tools, StringComparison.Ordinal);
+        Assert.Contains("el(\"edParts\").innerHTML = says + edTheOfferOfTheWayRound() + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();\n        el(\"edTools\").innerHTML = inGroups(edTheRestOf(edTheChosensTools()));", tools, StringComparison.Ordinal);
+        Assert.Contains("+ says + edTheOfferOfTheWayRound()\n        + inGroups(edTheRestOf(arranging.tab === \"parts\" ? edThePartsTools() : edTheChosensTools()))", tools, StringComparison.Ordinal);
     }
 
     [Fact]

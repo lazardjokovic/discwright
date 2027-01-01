@@ -44,14 +44,14 @@ function edDrawTools() {
     edDrawTheZoom();
 
     if (arranging.desk && arranging.desk.columns === 2) {
-        el("edParts").innerHTML = says + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();
+        el("edParts").innerHTML = says + edTheOfferOfTheWayRound() + inGroups(edTheRestOf(edThePartsTools())) + edThePanelsWayBack();
         el("edTools").innerHTML = inGroups(edTheRestOf(edTheChosensTools()));
         edDrawThePanels();
         return;
     }
 
     el("edTools").innerHTML = "<div class=\"edTabs\">" + edB("Parts", "edShowTheTab('parts')", arranging.tab === "parts")
-        + edB("This part", "edShowTheTab('part')", arranging.tab !== "parts") + "</div>" + says
+        + edB("This part", "edShowTheTab('part')", arranging.tab !== "parts") + "</div>" + says + edTheOfferOfTheWayRound()
         + inGroups(edTheRestOf(arranging.tab === "parts" ? edThePartsTools() : edTheChosensTools())) + edThePanelsWayBack();
 
     // Those out of the other one are in sight as well.
