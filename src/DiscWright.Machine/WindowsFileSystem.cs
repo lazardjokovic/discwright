@@ -128,6 +128,10 @@ public sealed class WindowsFileSystem : IFileSystem, IListAFolderWhileSomebodyWa
             filesSoFar?.Invoke(found.Count);
         }
 
+        // What a Windows disk does by itself and a Linux one does not. On
+        // Windows this finds the list in order already.
+        found.Sort(InWindowsOrder.Comparer);
+
         // Reported without its trailing separator, which is what the rest of
         // the program has always been given, except on a root, where there is
         // nothing to take off.

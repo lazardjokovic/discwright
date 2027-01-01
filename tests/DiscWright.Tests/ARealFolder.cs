@@ -72,6 +72,28 @@ public sealed class ARealFolder : IDisposable
     }
 
     [Fact]
+    public void The_order_files_are_put_in_is_the_one_this_disk_gives_them_in()
+    {
+        // The listing sorts, because a Linux disk does not. Here the disk
+        // itself is the judge of whether that is Windows' order: nothing about
+        // a disc made on Windows may change for it.
+        string folder = Make("Order",
+            ("b.bin", 1), ("A.bin", 1), ("a_b.bin", 1), ("aZ.bin", 1), ("a-b.bin", 1), ("a.b.bin", 1), ("a b.bin", 1),
+            ("Ärger.bin", 1), ("zebra.bin", 1), ("éclair.bin", 1), ("ß.bin", 1), ("[x].bin", 1), ("~.bin", 1),
+            ("10.bin", 1), ("2.bin", 1), (@"b\x.bin", 1), (@"B2\a.bin", 1), (@"a\z.bin", 1), (@"a\deep\x.bin", 1),
+            (@"_c\1.bin", 1), (@"Č\1.bin", 1), (@"b\deep\a.bin", 1));
+
+        string[] asTheDiskSays =
+        [
+            .. Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+                .Select(file => Path.GetRelativePath(folder, file))
+        ];
+
+        Assert.Equal(22, asTheDiskSays.Length);
+        Assert.Equal(asTheDiskSays, new WindowsFileSystem().List(folder).Files.Select(file => file.RelativePath));
+    }
+
+    [Fact]
     public void Reports_sizes_and_paths_the_way_the_planner_needs_them()
     {
         string folder = Make("B - game files",
