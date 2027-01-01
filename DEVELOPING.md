@@ -75,6 +75,16 @@ python3 the-suite.py
 
 Most of what waits there wants `cscript`, which runs the menu's script and exists only on Windows. `waiting-on-linux.txt` names every one with its reason, and the run fails when a test on it starts to pass, so the list cannot say more than is true.
 
+**The same tests run on Linux**, on every pull request, as far as they ask nothing of Windows:
+
+```
+cd tests/DiscWright.LinuxTests
+dotnet build -c Release
+python3 the-suite.py
+```
+
+Most of what waits there wants `cscript`, which runs the menu's script and exists only on Windows. `waiting-on-linux.txt` names every one with its reason, and the run fails when a test on it starts to pass, so the list cannot say more than is true.
+
 **The test project does not reference `DiscWright.App`, on purpose**, so no test can press a button or open a window, and `dotnet test` does not compile the XAML. The window is covered three other ways instead: tests that read `MainWindow.xaml.cs` as text and fail when a case goes unhandled, tests that read the XAML as XML and hold the ids and the bindings in place, and `TheWindowChecksItself`, a stateful walk over the view models that presses Make, Burn, Erase and Open and asks the same two questions after every step, whether the window still adds up and whether it said what changed. Nearly every bug this rewrite has found came from that walk, from a planted fault, or from reaching code nothing reached. Not one came from an example based test.
 
 Nothing is excluded from a run. The tests that want something a machine may not have read an environment variable and leave themselves out when it is unset, which is every run on the hosted runner:
