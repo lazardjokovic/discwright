@@ -59,3 +59,6 @@ tools/.a-fault-is-planted
 # The working notes for this repository's sessions. Kept out of the public
 # history by the 2.0 move, and kept as a local file from then on.
 CLAUDE.md
+
+# The two tiny programs the reader of version names is tried on.
+!tests/DiscWright.Tests/fixtures/pe/*.exe

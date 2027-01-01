@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What only Linux can answer, as Platform, Imaging and Burning hold what
+    only Windows can. Nothing about the window is in here.
+
+    It targets net10.0 and builds on both systems, so the Windows suite can
+    lay its answers beside the ones Windows gives.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\DiscWright.Core\DiscWright.Core.csproj" />
+    <ProjectReference Include="..\DiscWright.Machine\DiscWright.Machine.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

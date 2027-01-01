@@ -37,6 +37,7 @@ public class TheArchitecture
         // Platform and the Linux edges may lean on. Never the other way round.
         ["DiscWright.Machine"] = ["DiscWright.Core"],
         ["DiscWright.Platform"] = ["DiscWright.Core", "DiscWright.Machine"],
+        ["DiscWright.Linux"] = ["DiscWright.Core", "DiscWright.Machine"],
         ["DiscWright.Imaging"] = ["DiscWright.Core"],
         ["DiscWright.Burning"] = ["DiscWright.Core"],
 
