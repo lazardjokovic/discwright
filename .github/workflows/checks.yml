@@ -8,7 +8,10 @@ name: checks
 on:
   pull_request:
   push:
-    branches: [main]
+    # linux is the long branch the Linux version is built on. It is joined to
+    # main when it is level with the Windows one, and until then a push to it
+    # is checked as one to main is.
+    branches: [main, linux]
     tags: ['v*']
 
 # Read-only token: nothing here writes to the repository.
@@ -87,6 +90,39 @@ jobs:
         with:
           name: test-results
           path: artifacts/test-results/*.trx
+          if-no-files-found: ignore
+
+  # The same tests on Linux, compiled for it where they sit, against the
+  # projects both systems share. the-suite.py insists that every test passes
+  # but the ones on waiting-on-linux.txt, and that every one of those still
+  # fails for the reason given there, so a fix cannot land without the list
+  # getting shorter.
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Which SDK
+        run: dotnet --info
+
+      - name: Build
+        run: dotnet build tests/DiscWright.LinuxTests/DiscWright.LinuxTests.csproj -c Release --nologo
+
+      - name: The suite, on Linux
+        run: python3 tests/DiscWright.LinuxTests/the-suite.py
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-test-results
+          path: artifacts/linux-test-results/*.trx
           if-no-files-found: ignore
 
   # The app is shipped as one self-contained file, and that is a different build

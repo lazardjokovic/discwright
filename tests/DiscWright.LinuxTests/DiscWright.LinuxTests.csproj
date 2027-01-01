@@ -1,0 +1,120 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The suite, run on Linux.
+
+    The tests are the ones in ../DiscWright.Tests, compiled where they sit, for
+    net10.0, against the projects both systems share. Nothing is copied: a test
+    written for the Windows app is a test of the Linux one the same day, and a
+    file added there is taken in here without anybody remembering to.
+
+    Two things keep a test from counting here, and both are lists that can only
+    be honest. What does not compile without a Windows project is left out by
+    name below. What compiles and does not pass is in waiting-on-linux.txt, and
+    the-suite.py fails the run when a test on it starts to pass.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DiscWright.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../DiscWright.Tests/**/*.cs" Exclude="../DiscWright.Tests/obj/**;../DiscWright.Tests/bin/**" />
+  </ItemGroup>
+
+  <!--
+    Windows by nature, and staying with the Windows suite for good. Each tests
+    something only Windows has: IMAPI, the registry the disc's menu reads, mshta
+    and its window, the drives as Windows lists them, the title bar.
+  -->
+  <ItemGroup>
+    <Compile Remove="../DiscWright.Tests/AFolderOfFilesInstalled.cs" />
+    <Compile Remove="../DiscWright.Tests/AGameFoundByItsFolder.cs" />
+    <Compile Remove="../DiscWright.Tests/AGameUninstalled.cs" />
+    <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerOnTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerRunQuietly.cs" />
+    <Compile Remove="../DiscWright.Tests/APageThatInstallsAFolder.cs" />
+    <Compile Remove="../DiscWright.Tests/BurningARealDisc.cs" />
+    <Compile Remove="../DiscWright.Tests/MakingARealImage.cs" />
+    <Compile Remove="../DiscWright.Tests/OnePreviewOnScreen.cs" />
+    <Compile Remove="../DiscWright.Tests/TheArrangingPageOnItsScreen.cs" />
+    <Compile Remove="../DiscWright.Tests/TheDrivesOnThisMachine.cs" />
+    <Compile Remove="../DiscWright.Tests/TheMenusWindowIsFound.cs" />
+    <Compile Remove="../DiscWright.Tests/TheSystemsOwnLook.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatTheBurnerOffers.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatTheDriveSaysWhileItWrites.cs" />
+  </ItemGroup>
+
+  <!--
+    Waiting for a part of the Linux machine. Each needs one thing that only
+    Platform, Imaging or Burning has so far: a picture decoded, a file put on a
+    stage, a program's version read. Every line taken off is a file of tests
+    that has begun to run on Linux.
+  -->
+  <ItemGroup>
+    <Compile Remove="../DiscWright.Tests/ADesignKeepsToItself.cs" />
+    <Compile Remove="../DiscWright.Tests/AGifWrittenAgain.cs" />
+    <Compile Remove="../DiscWright.Tests/ALookFileOnDisk.cs" />
+    <Compile Remove="../DiscWright.Tests/AMenuThatIsClosingLetsGo.cs" />
+    <Compile Remove="../DiscWright.Tests/AMovingBackground.cs" />
+    <Compile Remove="../DiscWright.Tests/AnOggForTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerSaidToBeOne.cs" />
+    <Compile Remove="../DiscWright.Tests/APartOfAMenuInAZip.cs" />
+    <Compile Remove="../DiscWright.Tests/APatchMadeOfFiles.cs" />
+    <Compile Remove="../DiscWright.Tests/APictureBrighterAndSofter.cs" />
+    <Compile Remove="../DiscWright.Tests/APictureForOneGame.cs" />
+    <Compile Remove="../DiscWright.Tests/APictureThatIsDamaged.cs" />
+    <Compile Remove="../DiscWright.Tests/APictureTooBigForAMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/ARealFolder.cs" />
+    <Compile Remove="../DiscWright.Tests/ArrangingTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/ASetFoundWhereElseItIs.cs" />
+    <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
+    <Compile Remove="../DiscWright.Tests/AStickForReal.cs" />
+    <Compile Remove="../DiscWright.Tests/AVideoBehindTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/AWebPOnTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/BuildingADisc.cs" />
+    <Compile Remove="../DiscWright.Tests/EachGameHasItsOwn.cs" />
+    <Compile Remove="../DiscWright.Tests/KeepingOnlyTheImage.cs" />
+    <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
+    <Compile Remove="../DiscWright.Tests/SeveralGamesOnOneSet.cs" />
+    <Compile Remove="../DiscWright.Tests/StoppingABuild.cs" />
+    <Compile Remove="../DiscWright.Tests/TheArrangingPageSeesOnlyCheckedPictures.cs" />
+    <Compile Remove="../DiscWright.Tests/TheBackgroundFlipped.cs" />
+    <Compile Remove="../DiscWright.Tests/TheColoursKeptBetweenRuns.cs" />
+    <Compile Remove="../DiscWright.Tests/TheDiscsAsTheyComeOut.cs" />
+    <Compile Remove="../DiscWright.Tests/TheExtras.cs" />
+    <Compile Remove="../DiscWright.Tests/TheFixturesByHand.cs" />
+    <Compile Remove="../DiscWright.Tests/TheFontsInstalledHere.cs" />
+    <Compile Remove="../DiscWright.Tests/TheLooksThatComeWithTheApp.cs" />
+    <Compile Remove="../DiscWright.Tests/TheMenuOnASetSeveralGamesShare.cs" />
+    <Compile Remove="../DiscWright.Tests/TheReadme.cs" />
+    <Compile Remove="../DiscWright.Tests/TheRealIconWriter.cs" />
+    <Compile Remove="../DiscWright.Tests/TheSizeAGameTakes.cs" />
+    <Compile Remove="../DiscWright.Tests/TurnedOnTheMenu.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatAnEarlierBuildLeftBehind.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatIsNewIsSaidOnce.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DiscWright.Core\DiscWright.Core.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.Staging\DiscWright.Staging.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.Menu\DiscWright.Menu.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.Machine\DiscWright.Machine.csproj" />
+    <ProjectReference Include="..\..\src\DiscWright.ViewModels\DiscWright.ViewModels.csproj" />
+  </ItemGroup>
+
+</Project>
