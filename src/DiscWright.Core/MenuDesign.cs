@@ -1311,7 +1311,7 @@ public sealed record MenuDesign(
     {
         using MemoryStream held = new();
 
-        using (Utf8JsonWriter writing = new(held, new JsonWriterOptions { Indented = true }))
+        using (Utf8JsonWriter writing = new(held, new JsonWriterOptions { Indented = true, NewLine = "\r\n" }))
         {
             WriteTo(writing);
         }

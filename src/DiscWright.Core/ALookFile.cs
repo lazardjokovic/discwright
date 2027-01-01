@@ -158,7 +158,7 @@ public static class ALookFile
 
         using MemoryStream text = new();
 
-        using (Utf8JsonWriter writing = new(text, new JsonWriterOptions { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
+        using (Utf8JsonWriter writing = new(text, new JsonWriterOptions { Indented = true, NewLine = "\r\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping }))
         {
             writing.WriteStartObject();
             writing.WriteNumber("format", TheFormatItNeeds(kept));

@@ -88,7 +88,7 @@ public class TheArchitecture
         // on a disc, which is always Windows'. It is right on the system it
         // was written on and wrong on the other without a word, so it is not
         // for anybody to remember. APath reads each as its own system does.
-        Regex theMachines = new(@"(?<![\w.])(System\.IO\.)?Path\.(Combine|Join|Get(?!InvalidFileNameChars)\w+|ChangeExtension|Is\w+|TrimEndingDirectorySeparator|EndsIn\w+|\w*SeparatorChar)\b");
+        Regex theMachines = new(@"(?<![\w.])(System\.IO\.)?Path\.(Combine|Join|Get\w+|ChangeExtension|Is\w+|TrimEndingDirectorySeparator|EndsIn\w+|\w*SeparatorChar)\b");
         string[] files =
         [
             .. Directory

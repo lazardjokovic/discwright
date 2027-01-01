@@ -223,7 +223,7 @@ public class ThereIsRoomForABuild
     {
         WindowsFileSystem disk = new();
         string here = Path.GetTempPath();
-        long free = new DriveInfo(APath.GetPathRoot(Path.GetFullPath(here))!).AvailableFreeSpace;
+        long free = new DriveInfo(here).AvailableFreeSpace;
 
         long said = Assert.IsType<long>(disk.RoomAt(APath.Combine(here, "not made yet", "nor this")));
 
