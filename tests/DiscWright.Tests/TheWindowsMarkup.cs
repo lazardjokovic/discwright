@@ -1098,7 +1098,7 @@ public class TheWindowsMarkup
         // The window hears every tick, or both of those freeze on their
         // first answer. Read off disk, because nothing here can press a
         // box in a window.
-        string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
+        string code = File.ReadAllText(Repository.File("src", "DiscWright.ViewModels", "WhatElseWasInThere.cs"));
         Assert.Contains("nameof(AnyWanted)", code, StringComparison.Ordinal);
         Assert.Contains("nameof(TickingThemAllSays)", code, StringComparison.Ordinal);
         Assert.Contains("each.Wanted = ticks;", code, StringComparison.Ordinal);

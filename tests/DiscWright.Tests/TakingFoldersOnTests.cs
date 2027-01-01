@@ -143,17 +143,15 @@ public class TakingFoldersOnTests
     public void The_dialog_tells_the_X_from_none_of_them()
     {
         // ShowDialog answers false for both, and nothing in this project can
-        // press either, so the code behind is read off disk: both buttons
-        // mark the question answered, and an unanswered question hands back
-        // nothing rather than an empty answer.
+        // press either, so the code behind is read off disk: each button
+        // says which it was, and a window neither of them closed was shut.
+        // What becomes of each is in AskingWhatElseIsInAFolder.
         string code = File.ReadAllText(Repository.File("src", "DiscWright.App", "WhatElseIsInThere.xaml.cs"));
 
-        Assert.Equal(2, code.Split("_answered = true;").Length - 1);
-        Assert.Contains("if (!asking._answered)", code, StringComparison.Ordinal);
-
-        string unanswered = code[code.IndexOf("if (!asking._answered)", StringComparison.Ordinal)..];
-        unanswered = unanswered[..unanswered.IndexOf('}')];
-        Assert.Contains("return null;", unanswered, StringComparison.Ordinal);
+        Assert.Contains("_how = HowItWasAnswered.ShutWithoutAnswering;", code, StringComparison.Ordinal);
+        Assert.Contains("void TakeThem(object sender, RoutedEventArgs e) => Answer(HowItWasAnswered.PutTheseOnToo);", code, StringComparison.Ordinal);
+        Assert.Contains("void NoneOfThem(object sender, RoutedEventArgs e) => Answer(HowItWasAnswered.NoneOfThem);", code, StringComparison.Ordinal);
+        Assert.Contains("_asking.Answered(shown._how)", code, StringComparison.Ordinal);
     }
 
     // ------------------------------------------------- the same folder again
