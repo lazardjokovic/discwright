@@ -35,14 +35,23 @@ public sealed class WindowsFileSystem : IFileSystem, IListAFolderWhileSomebodyWa
     {
         try
         {
-            string? root = Path.GetPathRoot(Path.GetFullPath(folder));
-
-            if (string.IsNullOrEmpty(root))
+            // A whole path from the other system, out of a project made there,
+            // is not a place on this one. Nor is nothing at all.
+            if (string.IsNullOrWhiteSpace(folder) || (APath.IsPathRooted(folder) && !Path.IsPathRooted(folder)))
             {
                 return null;
             }
 
-            DriveInfo drive = new(root);
+            // On Windows a drive is known by its letter, whatever comes after
+            // it. On Linux any folder can be a drive of its own, so the one
+            // that counts is the nearest that is there.
+            string? there = Path.GetFullPath(folder);
+            DriveInfo drive = new(there);
+
+            while (!drive.IsReady && (there = Path.GetDirectoryName(there)) is not null)
+            {
+                drive = new DriveInfo(there);
+            }
 
             return drive.IsReady ? drive.AvailableFreeSpace : null;
         }

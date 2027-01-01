@@ -5940,7 +5940,7 @@ public class TheMainWindowWithoutAWindow
         Assert.True(from >= 0, "Nothing asks which file starts a folder of game files.");
 
         string asking = code[from..];
-        asking = asking[..asking.IndexOf(";" + Environment.NewLine, StringComparison.Ordinal)];
+        asking = asking[..asking.IndexOf(";\r\n", StringComparison.Ordinal)];
 
         // The dialog, and an answer that narrows the candidates to the one
         // chosen, which is all the menu looks at.

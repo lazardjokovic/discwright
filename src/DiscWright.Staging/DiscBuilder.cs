@@ -26,7 +26,8 @@ public sealed class DiscBuilder(
     IHasher hasher,
     string madeBy = "",
     Func<DateTimeOffset>? now = null,
-    IFonts? fonts = null)
+    IFonts? fonts = null,
+    bool anyNameMayBeInAFolder = false)
     : IBuildDiscs
 {
     /// <summary>
@@ -133,6 +134,13 @@ public sealed class DiscBuilder(
         if (WhatHasGoneSinceItWasAdded.From(project, files) is Refusal gone)
         {
             return gone;
+        }
+
+        // Only where folders hold names Windows cannot open. Windows 11 makes
+        // a file called aux.txt itself, so there nobody is stopped over one.
+        if (anyNameMayBeInAFolder && WhetherWindowsCanOpenTheNames.WhyNot(project, files) is Refusal unreadable)
+        {
+            return unreadable;
         }
 
         if (SoundsOnDisk.WhatIsWrong(project) is Refusal silent)

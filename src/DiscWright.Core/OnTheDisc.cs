@@ -127,9 +127,7 @@ public static class OnTheDisc
     /// </remarks>
     public static string Tidied(string name)
     {
-        char[] bad = System.IO.Path.GetInvalidFileNameChars();
-
-        string tidied = new([.. name.Select(character => bad.Contains(character) ? ' ' : character)]);
+        string tidied = new([.. name.Select(character => WindowsFileNames.WillNotHave.Contains(character) ? ' ' : character)]);
 
         // Trailing dots and spaces are legal to write and impossible to open
         // again on Windows, which is a worse failure than a refusal: the disc

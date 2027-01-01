@@ -130,18 +130,24 @@ public sealed record TheNoteBesideTheDiscs(string Label, IReadOnlyList<NotedImag
         return null;
     }
 
+    /// <summary>
+    /// Windows' line end on every system, as every other file beside the discs
+    /// has it: a set built on one may be finished on the other.
+    /// </summary>
+    private const string LineEnd = "\r\n";
+
     /// <summary>The note as it goes on disk.</summary>
     public string AsText()
     {
         StringBuilder text = new();
 
-        text.Append("DiscWright: what is written so far").Append(Environment.NewLine);
-        text.Append("==================================").Append(Environment.NewLine);
-        text.Append(Environment.NewLine);
+        text.Append("DiscWright: what is written so far").Append(LineEnd);
+        text.Append("==================================").Append(LineEnd);
+        text.Append(LineEnd);
 
         text.Append("  ").Append(Label).Append(", a set of ").Append(OfDiscs)
-            .Append(" discs.").Append(Environment.NewLine);
-        text.Append(Environment.NewLine);
+            .Append(" discs.").Append(LineEnd);
+        text.Append(LineEnd);
 
         for (int at = 0; at < Images.Count; at++)
         {
@@ -149,17 +155,17 @@ public sealed record TheNoteBesideTheDiscs(string Label, IReadOnlyList<NotedImag
                 .Append((at < Written ? Done : NotYet).PadRight(5)).Append("  ")
                 .Append(Images[at].Name).Append("  ")
                 .Append(Images[at].Bytes.ToString(CultureInfo.InvariantCulture))
-                .Append(Environment.NewLine);
+                .Append(LineEnd);
         }
 
-        text.Append(Environment.NewLine);
-        text.Append("  DiscWright reads the lines above when you come back to finish this set, so").Append(Environment.NewLine);
-        text.Append("  that it can carry on from the first disc that is not done instead of writing").Append(Environment.NewLine);
-        text.Append("  the ones that are already good again. It always asks first.").Append(Environment.NewLine);
-        text.Append(Environment.NewLine);
-        text.Append("  Build these discs again and this note stops being true. The sizes will no").Append(Environment.NewLine);
-        text.Append("  longer match the images beside it, and DiscWright starts from disc 1 rather").Append(Environment.NewLine);
-        text.Append("  than believing it.").Append(Environment.NewLine);
+        text.Append(LineEnd);
+        text.Append("  DiscWright reads the lines above when you come back to finish this set, so").Append(LineEnd);
+        text.Append("  that it can carry on from the first disc that is not done instead of writing").Append(LineEnd);
+        text.Append("  the ones that are already good again. It always asks first.").Append(LineEnd);
+        text.Append(LineEnd);
+        text.Append("  Build these discs again and this note stops being true. The sizes will no").Append(LineEnd);
+        text.Append("  longer match the images beside it, and DiscWright starts from disc 1 rather").Append(LineEnd);
+        text.Append("  than believing it.").Append(LineEnd);
 
         return text.ToString();
     }

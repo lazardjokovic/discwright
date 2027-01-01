@@ -73,7 +73,7 @@ public class WhereAPreviewIsWritten
         // Not a list of what to strip. Whatever Windows refuses, this refuses,
         // because the test asking the same question the operating system does
         // cannot fall behind it.
-        Assert.DoesNotContain(name, each => System.IO.Path.GetInvalidFileNameChars().Contains(each));
+        Assert.DoesNotContain(name, each => WindowsFileNames.WillNotHave.Contains(each));
     }
 
     [Theory]

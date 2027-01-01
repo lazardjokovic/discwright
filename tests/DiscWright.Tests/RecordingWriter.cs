@@ -79,7 +79,7 @@ public sealed class RecordingWriter : IStageWriter
 
     private void Made(string path)
     {
-        for (string? at = Tidy(path); at is not null; at = Tidy(System.IO.Path.GetDirectoryName(at)))
+        for (string? at = Tidy(path); at is not null; at = Tidy(APath.GetDirectoryName(at)))
         {
             if (!_made.Add(at))
             {
@@ -89,7 +89,7 @@ public sealed class RecordingWriter : IStageWriter
     }
 
     private static string? Tidy(string? path) =>
-        string.IsNullOrEmpty(path) ? null : path.TrimEnd(System.IO.Path.DirectorySeparatorChar);
+        string.IsNullOrEmpty(path) ? null : APath.WithoutTheSlashAtTheEnd(path);
 
     /// <summary>
     /// Refuses to write where nothing has been made, exactly as the disk does.
@@ -111,7 +111,7 @@ public sealed class RecordingWriter : IStageWriter
     /// </remarks>
     private void MustBeSomewhere(string path)
     {
-        string? folder = Tidy(System.IO.Path.GetDirectoryName(path));
+        string? folder = Tidy(APath.GetDirectoryName(path));
 
         if (folder is not null && !_made.Contains(folder))
         {

@@ -522,6 +522,20 @@ public static class Refusals
             $"{file} is not there any more. Nothing has been built. Put it back and build again, "
                 + "or take the game off the list and add it again, which reads its files as they are now.");
 
+    /// <summary>Files whose names a Linux folder can hold and Windows cannot open.</summary>
+    /// <remarks>
+    /// Five of them, because a list of two hundred is a wall nobody reads, and
+    /// how many there are in all. There is no button for it: the files are
+    /// somebody's own, and a game asks for its files by name, so what to do
+    /// about one is theirs to decide.
+    /// </remarks>
+    public static Refusal WindowsCouldNotOpenTheseNames(IReadOnlyList<string> names) =>
+        new(names.Count == 1 ? "Windows could not open a file by this name" : "Windows could not open files by these names",
+            "A disc is read on Windows. Nothing has been built. Rename "
+                + (names.Count == 1 ? "it, or leave it" : "them, or leave them") + " off the disc, and build again."
+                + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, names.Take(5))
+                + (names.Count > 5 ? Environment.NewLine + $"And {names.Count - 5} more." : string.Empty));
+
     /// <summary>An add-on's installer, or one of its parts, has gone since it was added.</summary>
     public static Refusal AnAddOnHasGone(string game, string file) =>
         new($"An add-on of {game} is not where it was",

@@ -76,6 +76,8 @@ public static class TheProjectAsJson
         JsonWriterOptions how = new()
         {
             Indented = true,
+            // The same file on both systems: it travels on the disc.
+            NewLine = "\r\n",
             Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
 

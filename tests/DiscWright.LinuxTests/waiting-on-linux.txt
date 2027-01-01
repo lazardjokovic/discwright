@@ -1014,22 +1014,24 @@ DiscWright.Tests.MakingAWingetManifest.Says_x64_because_the_installer_allows_not
 DiscWright.Tests.MakingAWingetManifest.Writes_the_three_files_a_multi_file_manifest_is
 
 # ---------------------------------------------------------------------------
-# To be put right: tests written in Windows paths, and shared code that is
-# wrong on Linux. This part goes away.
+# These hold what is known of the menu's faces against the fonts Windows
+# itself has in its folder. The menu is drawn on Windows, so that is where
+# they are asked.
 # ---------------------------------------------------------------------------
-fails with:
+fails with: Could not find file
 
-DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_is_wrapped_and_comes_back_whole
 DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_says_its_capitals_plain_and_wrapped_and_the_real_reader_agrees
 DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_says_nothing_against_it_and_the_real_reader_agrees
-DiscWright.Tests.AProjectSavedByAnOlderVersion.Saved_again_the_file_says_nothing_an_older_version_does_not_know
-DiscWright.Tests.TheImagesOfASet.Matches_the_name_the_way_the_image_was_named
-DiscWright.Tests.TheMainWindowWithoutAWindow.A_later_game_names_a_folder_the_first_one_could_not
-DiscWright.Tests.TheMainWindowWithoutAWindow.The_window_really_asks_which_file_starts_a_game
 DiscWright.Tests.TheMenusTextSize.Each_faces_capitals_are_what_its_bold_file_on_this_machine_says
-DiscWright.Tests.ThereIsRoomForABuild.And_nothing_for_a_drive_that_is_not_there
-DiscWright.Tests.ThereIsRoomForABuild.And_nothing_for_a_path_it_cannot_ask_about
+
+fails with: Georgia has been on every Windows since 2000
+
+DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_is_wrapped_and_comes_back_whole
+
+# ---------------------------------------------------------------------------
+# Windows does not let a file be deleted while something has it open, and
+# Linux does. So there is no download here that has to be left for later.
+# ---------------------------------------------------------------------------
+fails with: Assert.True() Failure
+
 DiscWright.Tests.UpdatingFromTheApp.A_download_still_in_use_is_left_for_the_next_start
-DiscWright.Tests.WhereADiscGetsBuilt.Suggests_nothing_rather_than_a_folder_with_no_name_in_it
-DiscWright.Tests.WhereADiscGetsBuilt.Takes_out_what_windows_will_not_have_in_a_folder_name
-DiscWright.Tests.WhereADiscGetsBuilt.The_app_really_hands_over_the_folders_this_machine_has
