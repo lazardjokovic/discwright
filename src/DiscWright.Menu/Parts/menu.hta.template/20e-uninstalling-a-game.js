@@ -107,6 +107,13 @@ function uninstallGo() {
 
     hideTheUninstallPage();
 
+    // A folder marked hidden is one Windows will not rename, which is how a
+    // folder of files goes: see letTheFolderBeSeen. A menu made before that
+    // was known left every game off a stick in one.
+    if (uninstalling.how.kind === "folder") {
+        letTheFolderBeSeen(new ActiveXObject("Scripting.FileSystemObject"), uninstalling.how.folder);
+    }
+
     uninstalling.job = startAJob(theUninstallCommand(uninstalling.how));
     uninstalling.running = true;
 

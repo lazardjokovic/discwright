@@ -412,6 +412,35 @@ public sealed class AGameUninstalled : IDisposable
         Assert.True(Directory.Exists(Path.Combine(_hdd, "home", "Games")));
     }
 
+    /// <summary>
+    /// Windows marks the top folder of every stick hidden and system, and robocopy puts that on the
+    /// folder it copies into. Found on a real stick, 1 January 2027: a game installed from one was in
+    /// a folder Explorer does not show, and Uninstall said it was in use.
+    /// </summary>
+    [Fact]
+    public void A_game_installed_off_a_stick_is_in_a_folder_that_can_be_seen()
+    {
+        new DirectoryInfo(Path.Combine(_disc, "Loose")).Attributes |= FileAttributes.Hidden | FileAttributes.System;
+
+        OnThePage("installTheLooseOne();\n");
+
+        DirectoryInfo game = new(Path.Combine(_hdd, "home", "Games", Loose));
+        Assert.True(File.Exists(Path.Combine(game.FullName, "game.exe")));
+        Assert.Equal((FileAttributes)0, game.Attributes & (FileAttributes.Hidden | FileAttributes.System));
+    }
+
+    [Fact]
+    public void A_game_an_older_menu_left_in_a_hidden_folder_can_be_uninstalled()
+    {
+        string[] went = OnThePage(
+            "installTheLooseOne();\n"
+            + "new ActiveXObject('Scripting.FileSystemObject').GetFolder(GAME).Attributes = 6;\n"
+            + "uninstallIt(); whereGo(); pump(function () { return !uninstalling.running; });\n"
+            + "out.push(now() + ' | folder ' + there(GAME));\n");
+
+        Same(["Install | " + Loose + " is uninstalled. | uninstall none | folder false"], went);
+    }
+
     /// <summary>A check of the disc that goes on until the test says it is over.</summary>
     private const string ACheckThatWaits =
         "readUtf8 = function () { return ''; }; sumsFrom = function () { return [1]; }; sumsTrouble = function () { return ''; };\n"

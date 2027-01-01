@@ -59,6 +59,30 @@ function makeItWritable(files, path) {
     }
 }
 
+// Makes the folder a game was copied into one that can be seen.
+//
+// Windows marks the top folder of every stick and hard drive hidden and
+// system, and robocopy puts the marks of the folder it copies from on the
+// one it copies into, whatever it is told about folders. So a game of files
+// installed off a stick was in a folder Explorer does not show, and Windows
+// would not rename it either, so Uninstall said the game was in use. Found
+// on a real stick on 1 January 2027. A disc's top folder is not marked.
+//
+// Only the game's own folder is asked about. What is hidden inside it was
+// hidden by whoever made the game.
+function letTheFolderBeSeen(files, dir) {
+    try {
+        var folder = files.GetFolder(dir);
+
+        // Bit 2 is hidden and bit 4 is system, which are refused together
+        // with the one that says it is a folder.
+        if (folder.Attributes & 6) {
+            folder.Attributes = folder.Attributes & 33;
+        }
+    } catch (notThere) {
+    }
+}
+
 // Copies a game off a disc onto the machine, one file at a time, WITHOUT
 // holding on to the thread while each one goes.
 //
@@ -186,6 +210,8 @@ function copyAGameOff(work) {
             // up for a failure and the size says whether the bytes are there,
             // and neither answer is enough on its own.
             var arrived = code < 8 && sizeOf(relative) === one.bytes;
+
+            letTheFolderBeSeen(work.files, work.destination);
 
             if (work.over && !settleTheOldOne(work.files, landing, arrived)) {
                 state.unsettled.push({ path: landing, arrived: arrived });
@@ -345,6 +371,7 @@ function copyTheSetDisc(work) {
 
         waitForJob(job, function (code) {
             work.running = null;
+            letTheFolderBeSeen(work.files, work.dir);
 
             if (code >= 8 || sizeOf(row.path) !== row.bytes) {
                 state.bad++;
@@ -404,6 +431,7 @@ function theCopyEnds(work) {
 
     work.running = null;
     stopAJob(running.job);
+    letTheFolderBeSeen(work.files, work.dir);
 
     // The file is let go of when robocopy's process has gone, a moment after
     // it is told to. Tried for two seconds.

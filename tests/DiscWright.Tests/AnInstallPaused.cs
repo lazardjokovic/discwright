@@ -338,6 +338,29 @@ public sealed class AnInstallPaused : IDisposable
     }
 
     [Fact]
+    public void The_folder_a_set_is_copied_into_can_be_seen_when_it_is_paused_and_when_it_carries_on()
+    {
+        // As the top folder of a stick is marked, and robocopy carries over.
+        foreach (string disc in new[] { _disc1, _disc2 })
+        {
+            new DirectoryInfo(disc).Attributes |= FileAttributes.Hidden | FileAttributes.System;
+        }
+
+        string[] went = OnThePage(
+            "var GOES = TEMP + BACKSLASH + 'home' + BACKSLASH + 'Games' + BACKSLASH + 'Big Game';\n"
+            + "function seen() { return (new ActiveXObject('Scripting.FileSystemObject').GetFolder(GOES).Attributes & 6) === 0; }\n"
+            + "held = '2 of 3';\n"
+            + "doTheThing(); whereGo();\n"
+            + "pump(function () { return restoring.copying === held; });\n"
+            + "stopTheCopy(); pump(function () { return restoring.stopped; });\n"
+            + "out.push('paused: ' + seen());\n"
+            + "held = ''; doTheThing(); pump(function () { return restoring.wanting > 0; });\n"
+            + "out.push('disc 1 done: ' + seen());\n");
+
+        Same(["paused: true", "disc 1 done: true"], went);
+    }
+
+    [Fact]
     public void A_copy_that_is_only_a_copy_still_says_Stop_and_Stopped_and_Install()
     {
         // A game whose installer opens its own window is copied and then
