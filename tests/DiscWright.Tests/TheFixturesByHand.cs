@@ -2,6 +2,7 @@ using Microsoft.Win32.SafeHandles;
 using System.Runtime.InteropServices;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 namespace DiscWright.Tests;

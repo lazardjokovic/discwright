@@ -4,6 +4,7 @@ using System.Text;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
 using DiscWright.Core.Video;
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 namespace DiscWright.Tests;

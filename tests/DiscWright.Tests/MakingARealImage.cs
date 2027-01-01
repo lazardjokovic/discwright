@@ -2,7 +2,7 @@ using System.Text;
 
 using DiscWright.Core;
 using DiscWright.Imaging;
-using DiscWright.Platform;
+using DiscWright.Machine;
 
 namespace DiscWright.Tests;
 

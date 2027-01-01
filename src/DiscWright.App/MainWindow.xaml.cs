@@ -336,7 +336,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>The log the app keeps, for the link that opens it.</summary>
-    internal TheLogOnDisk? TheLog { init => TheTopLine.Log = value; }
+    internal DiscWright.Machine.TheLogOnDisk? TheLog { init => TheTopLine.Log = value; }
 
     /// <summary>
     /// Asks a question the screen worded, and answers true for the likely one.

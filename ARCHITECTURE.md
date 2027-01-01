@@ -62,13 +62,14 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 | Project | May reference | Must never contain |
 |---|---|---|
 | `DiscWright.Core` | nothing of ours | COM, `System.IO` beyond paths as strings, WPF |
-| `DiscWright.Platform` | Core | anything about discs |
+| `DiscWright.Machine` | Core | anything about discs, and any call to one particular system. It targets `net10.0`, so a Windows call in it does not compile |
+| `DiscWright.Platform` | Core, Machine | anything about discs |
 | `DiscWright.Staging` | Core, **Menu** | COM, UI |
 | `DiscWright.Imaging` | Core | the recorder. it makes images, it does not write them |
 | `DiscWright.Burning` | Core | the image builder, the filesystem beyond reading a stream |
 | `DiscWright.Menu` | Core | the filesystem. it returns text |
 | `DiscWright.ViewModels` | Core, Staging | **WPF, Windows, Platform.** Everything the window knows, with no window in it |
-| `DiscWright.App` | ViewModels, Platform | arithmetic, judgement, any refusal wording |
+| `DiscWright.App` | ViewModels, Machine, Platform | arithmetic, judgement, any refusal wording |
 | `DiscWright.Tests` | all of the above | a real drive, by default |
 
 `Imaging` and `Burning` are split on purpose even though both are IMAPI. Making an ISO and writing a disc fail differently, are wanted separately, and one of them already needs to run when there is no drive at all.

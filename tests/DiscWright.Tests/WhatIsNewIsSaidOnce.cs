@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.ViewModels.Areas;
 

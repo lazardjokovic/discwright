@@ -156,7 +156,7 @@ public class TheSameDiscAgain : IDisposable
         Directory.CreateDirectory(Path.GetDirectoryName(now)!);
         Directory.Move(folder, now);
 
-        MakeADisc window = TheMainWindowWithoutAWindow.New(disk: new Platform.WindowsFileSystem(), reader: Reader);
+        MakeADisc window = TheMainWindowWithoutAWindow.New(disk: new Machine.WindowsFileSystem(), reader: Reader);
         window.OpenThis(Reopen(saved));
         Assert.Empty(window.WhatGoesOnIt);
 
@@ -196,7 +196,7 @@ public class TheSameDiscAgain : IDisposable
         AGameNotFound missing = Assert.Single(Reopen(Written(without.Project with { NotFound = without.NotFound })).NotFound);
 
         AGameFoundAgain found = Assert.IsType<Outcome<AGameFoundAgain>.Ok>(
-            ReopenAProject.FoundAgain(missing, moved, Reader, new Platform.WindowsFileSystem(), HowBig)).Value;
+            ReopenAProject.FoundAgain(missing, moved, Reader, new Machine.WindowsFileSystem(), HowBig)).Value;
 
         Assert.Equal([@"voices\german.pak"], found.Game.LeftOff);
     }
@@ -308,7 +308,7 @@ public class TheSameDiscAgain : IDisposable
     private static long HowBig(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;
 
     private static GameFolder Read(string folder) =>
-        Assert.IsType<Outcome<GameFolder>.Ok>(Reader.Read(new Platform.WindowsFileSystem().List(folder))).Value;
+        Assert.IsType<Outcome<GameFolder>.Ok>(Reader.Read(new Machine.WindowsFileSystem().List(folder))).Value;
 
     private static MakeADisc WithTheGame(string folder, string? beside = null)
     {
@@ -331,7 +331,7 @@ public class TheSameDiscAgain : IDisposable
         TheProjectAsJson.Of(project, "2.5.0", "DVD5", string.Empty, DateTimeOffset.UnixEpoch);
 
     private static Reopened Reopen(string saved) => ReopenAProject.From(
-        Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value, Reader, new Platform.WindowsFileSystem(), HowBig);
+        Assert.IsType<Outcome<OpenedProject>.Ok>(AProjectFile.Read(saved)).Value, Reader, new Machine.WindowsFileSystem(), HowBig);
 
     private static MakeADisc Opened(string saved)
     {

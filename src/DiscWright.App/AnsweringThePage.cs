@@ -1,5 +1,6 @@
 ﻿using System.Windows;
 
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.ViewModels;
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;

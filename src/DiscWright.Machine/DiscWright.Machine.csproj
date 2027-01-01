@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    What a machine answers the same way whichever system it runs: the real
+    file system, hashes, the log, the small notes the program keeps, what
+    GitHub has released.
+
+    It targets net10.0 and not net10.0-windows, and that is the proof rather
+    than a detail: a call to Windows in here does not compile. What only
+    Windows can answer is in Platform, Imaging and Burning, and what only
+    Linux can answer has a project of its own beside them.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="..\DiscWright.Core\DiscWright.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

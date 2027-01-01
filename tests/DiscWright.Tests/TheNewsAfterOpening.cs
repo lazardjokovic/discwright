@@ -889,7 +889,7 @@ public class TheNewsAfterOpening : IDisposable
 
     private static readonly GameFolderReader Reader = GameFolderReader.InTheUsualOrder(new NoFacts());
 
-    private static readonly DiscWright.Platform.WindowsFileSystem Disk = new();
+    private static readonly DiscWright.Machine.WindowsFileSystem Disk = new();
 
     private static long SizeOf(string path) => File.Exists(path) ? new FileInfo(path).Length : 0;
 

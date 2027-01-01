@@ -4,6 +4,7 @@ using System.IO.Compression;
 using System.Text;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 using Xunit;

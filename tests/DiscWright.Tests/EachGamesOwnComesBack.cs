@@ -97,7 +97,7 @@ public sealed class EachGamesOwnComesBack : IDisposable
         Reopened back = ReopenAProject.From(
             opened,
             GameFolderReader.InTheUsualOrder(new NoFacts()),
-            new Platform.WindowsFileSystem(),
+            new Machine.WindowsFileSystem(),
             path => File.Exists(path) ? new FileInfo(path).Length : 0);
 
         // A folder counts as much as a file, and a moved one is said rather

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using DiscWright.Core;
 using DiscWright.Core.Staging;
+using DiscWright.Machine;
 using DiscWright.Menu;
 using DiscWright.Platform;
 using DiscWright.Staging;

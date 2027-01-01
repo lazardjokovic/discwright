@@ -1,6 +1,6 @@
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The count of blank discs, in one small file beside the other things this

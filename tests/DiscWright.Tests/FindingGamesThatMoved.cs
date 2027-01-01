@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using DiscWright.Core;
 using DiscWright.Core.Recognisers;
-using DiscWright.Platform;
+using DiscWright.Machine;
 using DiscWright.ViewModels;
 
 namespace DiscWright.Tests;

@@ -1,4 +1,4 @@
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Whether somebody ticked to be told of a new version as DiscWright opens.

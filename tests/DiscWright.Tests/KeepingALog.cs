@@ -1,5 +1,5 @@
 using DiscWright.Core;
-using DiscWright.Platform;
+using DiscWright.Machine;
 using DiscWright.ViewModels;
 
 namespace DiscWright.Tests;

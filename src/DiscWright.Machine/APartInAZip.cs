@@ -2,7 +2,7 @@ using System.IO.Compression;
 
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// A part of a menu, or a whole one, that came as a ZIP: taken out into a
@@ -137,7 +137,7 @@ public static class APartInAZip
     }
 
     /// <summary>One file out of the ZIP, and false as soon as it holds more than it says.</summary>
-    internal static bool TakeOut(ZipArchiveEntry entry, string to)
+    public static bool TakeOut(ZipArchiveEntry entry, string to)
     {
         using Stream from = entry.Open();
         using FileStream writing = new(to, FileMode.CreateNew, FileAccess.Write);
@@ -161,7 +161,7 @@ public static class APartInAZip
         return true;
     }
 
-    internal static void TakeAway(string into)
+    public static void TakeAway(string into)
     {
         try
         {

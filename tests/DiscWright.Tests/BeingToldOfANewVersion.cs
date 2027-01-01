@@ -1,4 +1,4 @@
-using DiscWright.Platform;
+using DiscWright.Machine;
 using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.Tests;

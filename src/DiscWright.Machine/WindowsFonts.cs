@@ -1,6 +1,6 @@
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// A font file read off this machine and written as the menu's.

@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 
 namespace DiscWright.Platform;
 

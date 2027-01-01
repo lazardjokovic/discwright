@@ -3,7 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Fetches a newer installer from the release and runs it, when somebody

@@ -1,6 +1,6 @@
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Removes preview folders nobody has looked at in a while.

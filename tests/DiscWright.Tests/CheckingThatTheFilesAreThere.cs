@@ -1,6 +1,6 @@
 using DiscWright.Core;
 using DiscWright.Core.Recognisers;
-using DiscWright.Platform;
+using DiscWright.Machine;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;
 

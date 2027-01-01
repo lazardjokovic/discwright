@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 
 using DiscWright.Core;
 using DiscWright.Imaging;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;

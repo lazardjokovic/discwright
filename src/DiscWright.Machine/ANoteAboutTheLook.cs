@@ -1,4 +1,4 @@
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The one small thing this program keeps about itself on a machine: which

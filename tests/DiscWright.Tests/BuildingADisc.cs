@@ -2,6 +2,7 @@
 
 using DiscWright.Core;
 using DiscWright.Core.Staging;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 

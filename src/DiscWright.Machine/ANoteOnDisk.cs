@@ -1,7 +1,7 @@
 using System.Text;
 using DiscWright.Core;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The set's place, kept as a file beside the discs it is about.
