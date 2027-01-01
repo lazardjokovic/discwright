@@ -268,6 +268,10 @@ function edShow(which) {
     edDrawChosen();
     edDrawTools();
 
+    // What was said about the screen that is left is not so on this one. Shown
+    // on another monitor, the line is about that monitor, and stays.
+    arranging.note = arranging.preview ? arranging.note : "";
+
     // And what is said of the part chosen, which may be another size on this
     // screen and is called by what it holds here.
     edSay();
