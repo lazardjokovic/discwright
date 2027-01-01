@@ -2,6 +2,7 @@
 // Linux side. So the test is the same file on both, and asks both the same.
 
 global using FileVersionFacts = DiscWright.Linux.VersionResourceFacts;
+global using WindowsStageWriter = DiscWright.Linux.LinuxStageWriter;
 
 namespace DiscWright.Platform;
 
