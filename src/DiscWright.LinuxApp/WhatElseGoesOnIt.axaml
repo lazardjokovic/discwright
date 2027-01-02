@@ -1,0 +1,1071 @@
+<!-- The twin of WhatElseGoesOnIt.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.WhatElseGoesOnIt"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        xmlns:areas="using:DiscWright.ViewModels.Areas"
+        xmlns:core="using:DiscWright.Core"
+        x:DataType="vm:MakeADisc"
+        xmlns:app="using:DiscWright.LinuxApp"
+        Icon="/DiscWright.ico"
+        Title="What else goes on it"
+        Height="700" Width="680"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="WhatElseGoesOnIt">
+
+    <Grid Margin="24,20,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Classes="Title" FontSize="17" Text="What else goes on it" />
+            <TextBlock Classes="Aside"
+                       Margin="0,3,0,0"
+                       Text="None of it is required. A disc with none of this is still a disc." />
+
+            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                <Button Content="Keep this look..."
+                        Theme="{StaticResource Ordinary}"
+                        Click="KeepThisLook"
+                        ToolTip.Tip="The background, the font, the menu's colours and sizes and how it was arranged, in one file to use on another disc or give to somebody."
+                        AutomationProperties.AutomationId="KeepThisLook" />
+                <Button Content="Use a look..."
+                        Theme="{StaticResource Ordinary}"
+                        Margin="8,0,0,0"
+                        Click="UseALook"
+                        ToolTip.Tip="Put a look somebody kept on this disc, or drop its file on the list of games. A heading, music and sounds in it are used where this disc has none."
+                        AutomationProperties.AutomationId="UseALook" />
+                <Button Content="Looks that come with it..."
+                        Theme="{StaticResource Ordinary}"
+                        Margin="8,0,0,0"
+                        Click="UseALookThatComesWithIt"
+                        ToolTip.Tip="Looks DiscWright comes with, each with a border of its own. Use one whole, or only its border."
+                        AutomationProperties.AutomationId="UseALookThatComesWithIt" />
+            </StackPanel>
+            <TextBlock x:Name="WhatBecameOfTheLook"
+                       x:DataType="areas:KeepingALook"
+                       Classes="Aside"
+                       Margin="0,6,0,0"
+                       TextWrapping="Wrap"
+                       Text="{Binding WhatHappened}"
+                       IsVisible="{Binding WhatHappened, Converter={StaticResource WhenAnything}}"
+                       AutomationProperties.AutomationId="WhatBecameOfTheLook" />
+        </StackPanel>
+
+        <ScrollViewer x:Name="WhatScrolls" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,8,0">
+
+                <TextBlock Classes="Step" Text="THE DISC ICON" />
+                <TextBlock Classes="Aside"
+                           Margin="0,2,0,6"
+                           Text="What This PC shows for the disc, and what the menu wears." />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="64" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="48" Height="48"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Panel}"
+                            BorderBrush="{DynamicResource Edge}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <Image Source="{Binding Artwork.DiscIcon, Converter={StaticResource APicture}}"
+                               Stretch="Uniform"
+                               Margin="3"
+                               AutomationProperties.AutomationId="TheDiscIconPicture" />
+                    </Border>
+
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Artwork.DiscIcon}"
+                               Text="{Binding Artwork.DiscIcon, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheDiscIcon" />
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheDiscIcon"
+                                AutomationProperties.AutomationId="ChooseTheDiscIcon" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheDiscIcon"
+                                AutomationProperties.AutomationId="ClearTheDiscIcon" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Classes="Step" Margin="0,22,0,0" Text="THE MENU BACKGROUND" />
+                <TextBlock Classes="Aside"
+                           Margin="0,2,0,6"
+                           Text="The picture the menu is drawn on, at 760 by 480." />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="196" Height="126"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Panel}"
+                            BorderBrush="{DynamicResource Edge}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <Grid>
+                            <Border Margin="2"
+                                    CornerRadius="3"
+                                    Background="{Binding Artwork.BackgroundColour, Converter={StaticResource AsABrush}}"
+                                    IsVisible="{Binding Artwork.BackgroundColour, Converter={StaticResource WhenAnything}}" />
+                            <Border Margin="2"
+                                    Background="{DynamicResource TheMenusOwnDark}"
+                                    IsVisible="{Binding Artwork.Background, Converter={StaticResource WhenAnything}}" />
+
+                            <Image Source="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                   Stretch="{Binding Artwork.HowTheSmallPictureIsDrawn}"
+                                   Margin="2"
+                                   IsVisible="{Binding Artwork.TheSmallPictureIsInOnePiece, Converter={StaticResource WhenSo}}"
+                                   AutomationProperties.AutomationId="TheBackgroundPicture" />
+
+                            <Border Margin="2"
+                                    ClipToBounds="True"
+                                    IsVisible="{Binding Artwork.TheSmallPictureIsTiled, Converter={StaticResource WhenSo}}">
+                                <Border.Background>
+                                    <ImageBrush Source="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                                TileMode="Tile"
+                                                Stretch="Fill"
+                                                AlignmentX="Left"
+                                                AlignmentY="Top"
+                                                DestinationRect="{Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}, ConverterParameter=Absolute}" />
+                                </Border.Background>
+                            </Border>
+
+                            <Border x:Name="TheFrame"
+                                    Margin="2"
+                                    Cursor="SizeAll"
+                                    Focusable="True"
+                                    FocusAdorner="{x:Null}"
+                                    ToolTip.Tip="Drag the picture to choose the part the menu keeps"
+                                    IsVisible="{Binding Artwork.TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}"
+                                    PointerPressed="TakeHoldOfThePicture"
+                                    PointerMoved="DragThePicture"
+                                    PointerReleased="LetGoOfThePicture"
+                                    PointerCaptureLost="ThePictureWasLetGo"
+                                    PointerWheelChanged="ZoomWithTheWheel"
+                                    KeyDown="NudgeThePicture">
+                                <Border.Background>
+                                    <ImageBrush Source="{Binding Artwork.TheBackgroundShown, Converter={StaticResource APicture}, ConverterParameter=480}"
+                                                SourceRect="{Binding Artwork.WhatTheMenuKeeps, Converter={StaticResource AsARect}}"
+                                                DestinationRect="{Binding Artwork.WhereThatLiesInTheFrame, Converter={StaticResource AsARect}}"
+                                                Stretch="Fill">
+                                        <ImageBrush.Transform>
+                                            <RotateTransform Angle="{Binding Artwork.HowFarTheBackgroundIsTurned}" CenterX="95" CenterY="60" />
+                                        </ImageBrush.Transform>
+                                    </ImageBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <Border Margin="2"
+                                    Width="{Binding Look.TheSamplePanelWidth}"
+                                    HorizontalAlignment="{Binding Look.TheSampleSide}"
+                                    Background="{DynamicResource TheMenusPanel}"
+                                    IsHitTestVisible="False">
+                                <StackPanel Margin="5,7,5,0">
+                                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                        <TextBlock Text="TITLE"
+                                                   Margin="0,0,0,6"
+                                                   FontSize="{Binding Look.TheSampleHeadingSize}"
+                                                   FontWeight="Bold"
+                                                   FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                   Foreground="{Binding Look.TheSampleHeadingInk, Converter={StaticResource AsABrush}}"
+                                                   IsVisible="{Binding Look.TheSampleHasAHeading, Converter={StaticResource WhenSo}}"
+                                                   AutomationProperties.AutomationId="TheSampleHeading" />
+                                    </Viewbox>
+                                    <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2" Margin="0,0,0,3">
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                            <TextBlock Text="INSTALL"
+                                                       FontSize="{Binding Look.TheSampleButtonSize}"
+                                                       FontWeight="Bold"
+                                                       FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding Look.TheSampleButtonInk, Converter={StaticResource AsABrush}}"
+                                                       AutomationProperties.AutomationId="TheSampleButton" />
+                                        </Viewbox>
+                                    </Border>
+                                    <Border BorderBrush="{DynamicResource TheMenusButtonEdge}" BorderThickness="1" Padding="4,2">
+                                        <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left">
+                                            <TextBlock Text="EXIT"
+                                                       FontSize="{Binding Look.TheSampleButtonSize}"
+                                                       FontWeight="Bold"
+                                                       FontFamily="{Binding Look.TheSampleFont, Converter={StaticResource AsAFace}}"
+                                                       Foreground="{Binding Look.TheSampleButtonInk, Converter={StaticResource AsABrush}}" />
+                                        </Viewbox>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0">
+                        <TextBlock TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Artwork.Background}"
+                                   Text="{Binding Artwork.Background, TargetNullValue=Nothing chosen}"
+                                   AutomationProperties.AutomationId="TheBackground" />
+
+                        <ComboBox Margin="0,8,0,0"
+                                  HorizontalAlignment="Left"
+                                  MinWidth="150"
+                                  ItemsSource="{Binding Artwork.TheWaysABackgroundFits}"
+                                  SelectedItem="{Binding Artwork.HowTheBackgroundFits}"
+                                  DisplayMemberBinding="{Binding InWords}"
+                                  AutomationProperties.AutomationId="BackgroundFit">
+                            <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AWayToFit" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                        </ComboBox>
+
+                        <TextBlock Classes="Aside"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding Artwork.WhatThatFitDoes}"
+                                   AutomationProperties.AutomationId="WhatThatFitDoes" />
+
+                        <WrapPanel Margin="0,8,0,0"
+                                   IsVisible="{Binding Artwork.TheBackgroundCanBeFlipped, Converter={StaticResource WhenSo}}">
+                            <CheckBox Content="Flip left to right"
+                                      Margin="0,0,14,4"
+                                      IsChecked="{Binding Artwork.FlipAcross}"
+                                      AutomationProperties.AutomationId="FlipAcross" />
+                            <CheckBox Content="Flip upside down"
+                                      Margin="0,0,0,4"
+                                      IsChecked="{Binding Artwork.FlipDown}"
+                                      AutomationProperties.AutomationId="FlipDown" />
+                        </WrapPanel>
+
+                        <StackPanel Margin="0,8,0,0"
+                                    IsVisible="{Binding Artwork.TheBackgroundCanBeFramed, Converter={StaticResource WhenSo}}">
+                            <TextBlock Classes="Aside"
+                                       TextWrapping="Wrap"
+                                       Text="Drag the picture to choose the part that is kept." />
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0" Text="Zoom" />
+                                <Slider Grid.Column="1"
+                                        MinWidth="60"
+                                        VerticalAlignment="Center"
+                                        Minimum="1"
+                                        Maximum="{x:Static core:KeptPart.MostZoom}"
+                                        SmallChange="0.1"
+                                        LargeChange="0.5"
+                                        Value="{Binding Artwork.BackgroundZoom}"
+                                        AutomationProperties.Name="Zoom into the background"
+                                        AutomationProperties.AutomationId="BackgroundZoom" />
+                                <Button Grid.Column="2"
+                                        Content="Centre"
+                                        Theme="{StaticResource Ordinary}"
+                                        Margin="10,0,0,0"
+                                        IsEnabled="{Binding Artwork.TheBackgroundIsFramed}"
+                                        Click="KeepTheMiddle"
+                                        AutomationProperties.AutomationId="CentreTheBackground" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheBackground"
+                                AutomationProperties.AutomationId="ChooseTheBackground" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheBackground"
+                                AutomationProperties.AutomationId="ClearTheBackground" />
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock VerticalAlignment="Center" Text="Or a colour instead" />
+
+                    <ItemsControl ItemsSource="{Binding Artwork.TheColoursOffered}"
+                                  Margin="12,0,0,0"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="TheColoursOffered">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Button Click="PickAColour"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="{Binding}"
+                                        AutomationProperties.Name="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button" x:DataType="x:String">
+                                            <Border Width="22" Height="22"
+                                                    Margin="0,0,6,0"
+                                                    CornerRadius="3"
+                                                    Background="{Binding Converter={StaticResource AsABrush}}"
+                                                    BorderBrush="{DynamicResource Edge}"
+                                                    BorderThickness="1" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Click="PickAnyBackgroundColour"
+                            Cursor="Hand"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="Any colour, from a picker of its own. It fills the box."
+                            AutomationProperties.Name="Any colour"
+                            AutomationProperties.AutomationId="AnyBackgroundColour">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="22" Height="22"
+                                        CornerRadius="3"
+                                        BorderBrush="{DynamicResource Edge}"
+                                        BorderThickness="1">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                            <GradientStop Color="Red" Offset="0" />
+                                            <GradientStop Color="Yellow" Offset="0.2" />
+                                            <GradientStop Color="Lime" Offset="0.4" />
+                                            <GradientStop Color="Cyan" Offset="0.6" />
+                                            <GradientStop Color="Blue" Offset="0.8" />
+                                            <GradientStop Color="Magenta" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <TextBox Width="86"
+                             Margin="6,0,0,0"
+                             VerticalAlignment="Center"
+                             Text="{Binding Artwork.BackgroundColourText}"
+                             ToolTip.Tip="Six hex figures, with or without the #."
+                             AutomationProperties.AutomationId="BackgroundColourText" />
+                </StackPanel>
+
+                <TextBlock Margin="0,4,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Artwork.WhatTheColourSays}"
+                           IsVisible="{Binding Artwork.WhatTheColourSays, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatTheColourSays" />
+
+                <TextBlock Classes="Step" Margin="0,22,0,0" Text="THE MENU'S LAYOUT" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Heading" />
+                    <TextBox Grid.Column="1"
+                             VerticalAlignment="Center"
+                             MaxLength="60"
+                             Text="{Binding Look.MenuHeading}"
+                             IsEnabled="{Binding Look.MenuHeadingCanBeTyped}"
+                             ToolTip.Tip="What the main menu is headed with. Left empty, it is the disc's name, or the game's on a disc of one."
+                             AutomationProperties.AutomationId="MenuHeading" />
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Font" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheMenusFonts}"
+                              SelectedItem="{Binding Look.TheMenusFont}"
+                              ToolTip.Tip="The face the menu is written in. Every one of these came with Windows itself, so the disc reads the same on any PC."
+                              AutomationProperties.AutomationId="MenuFont">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:AMenuFont">
+                                <TextBlock Text="{Binding InWords}" FontFamily="{Binding Family, Converter={StaticResource AsAFace}}" FontSize="14" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuFont" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Your own font" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding Artwork.MenuFontFile}"
+                               Text="{Binding Artwork.MenuFontFile, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheMenuFontFile" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheMenuFont"
+                                AutomationProperties.AutomationId="ChooseTheMenuFont" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheMenuFont"
+                                AutomationProperties.AutomationId="ClearTheMenuFont" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Installed font" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <ComboBox x:Name="TheListOfInstalledFonts"
+                              HorizontalAlignment="Left"
+                              Width="190"
+                              MaxDropDownHeight="320"
+                              IsTextSearchEnabled="False"
+                                                                                          SelectionChanged="ShowTheFontTheMenuWears"
+                              ItemsSource="{Binding Artwork.TheInstalledFontsFound}"
+                              SelectedItem="{Binding Artwork.TheInstalledFont}"
+                              DisplayMemberBinding="{Binding Name}"
+                              ToolTip.Tip="A font installed on this PC, the ones you installed for yourself first. Fonts that come several to a file are not offered."
+                              AutomationProperties.AutomationId="AnInstalledFont">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AnInstalledFont" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+
+                    <TextBlock Margin="12,0,6,0" VerticalAlignment="Center" Text="Find" />
+                    <TextBox Width="110"
+                             VerticalAlignment="Center"
+                             MaxLength="60"
+                             Text="{Binding Artwork.TheFontSought}"
+                             TextChanged="ShowTheFontWornAmongThoseFound"
+                             ToolTip.Tip="Any part of a font's name, or several parts. The list then holds only the fonts found."
+                             AutomationProperties.Name="Find an installed font by name"
+                             AutomationProperties.AutomationId="FindAFont" />
+                    <TextBlock Margin="8,0,0,0"
+                               VerticalAlignment="Center"
+                               Text="{Binding Artwork.HowManyFontsWereFound}"
+                               AutomationProperties.LiveSetting="Polite"
+                               AutomationProperties.AutomationId="HowManyFontsWereFound" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Margin="110,6,0,0"
+                           TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Text="{Binding WhichFontTheMenuWears}"
+                           AutomationProperties.AutomationId="WhichFontTheMenuWears" />
+                <TextBlock Classes="Aside"
+                           Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Text="A TrueType, OpenType or WOFF file. It goes onto the disc for the menu to wear, so check that its licence lets you put it there. A PC too old to load it wears the font chosen above." />
+                <TextBlock Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Artwork.WhyNotThatFont}"
+                           IsVisible="{Binding Artwork.WhyNotThatFont, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhyNotThatFont" />
+                <TextBlock Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Artwork.WhatThatFontsMakerSays}"
+                           IsVisible="{Binding Artwork.WhatThatFontsMakerSays, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatThatFontsMakerSays" />
+                <TextBlock Margin="110,2,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Artwork.HowTheMenuDrawsThatFont}"
+                           IsVisible="{Binding Artwork.HowTheMenuDrawsThatFont, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheMenuDrawsThatFont" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Text size" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheMenusTextSizes}"
+                              SelectedItem="{Binding Look.TheMenusTextSize}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="How large the heading and the buttons are written. A word too long for its button at any size is drawn closer to fit."
+                              AutomationProperties.AutomationId="MenuTextSize">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuTextSize" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock VerticalAlignment="Center" Width="110" Text="Text colour" />
+
+                    <ItemsControl ItemsSource="{Binding Look.TheInksOffered}"
+                                  VerticalAlignment="Center"
+                                  AutomationProperties.AutomationId="TheInksOffered">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Button Click="PickAnInk"
+                                        Cursor="Hand"
+                                        ToolTip.Tip="{Binding}"
+                                        AutomationProperties.Name="{Binding}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button" x:DataType="x:String">
+                                            <Border Width="22" Height="22"
+                                                    Margin="0,0,6,0"
+                                                    CornerRadius="3"
+                                                    Background="{Binding Converter={StaticResource AsABrush}}"
+                                                    BorderBrush="{DynamicResource Edge}"
+                                                    BorderThickness="1" />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Click="PickAnyInk"
+                            Cursor="Hand"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="Any colour, from a picker of its own. It fills the box."
+                            AutomationProperties.Name="Any colour"
+                            AutomationProperties.AutomationId="AnyInk">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Width="22" Height="22"
+                                        CornerRadius="3"
+                                        BorderBrush="{DynamicResource Edge}"
+                                        BorderThickness="1">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                                            <GradientStop Color="Red" Offset="0" />
+                                            <GradientStop Color="Yellow" Offset="0.2" />
+                                            <GradientStop Color="Lime" Offset="0.4" />
+                                            <GradientStop Color="Cyan" Offset="0.6" />
+                                            <GradientStop Color="Blue" Offset="0.8" />
+                                            <GradientStop Color="Magenta" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <TextBox Width="86"
+                             Margin="6,0,0,0"
+                             VerticalAlignment="Center"
+                             Text="{Binding Look.MenuInkText}"
+                             ToolTip.Tip="Six hex figures, with or without the #. Left empty, the menu is written in its own colours."
+                             AutomationProperties.Name="The menu's text colour"
+                             AutomationProperties.AutomationId="MenuInkText" />
+                </StackPanel>
+
+                <TextBlock Margin="110,4,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           FontSize="12"
+                           Text="{Binding Look.WhatTheInkSays}"
+                           IsVisible="{Binding Look.WhatTheInkSays, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatTheInkSays" />
+
+                <TextBlock Classes="Aside"
+                           Margin="0,8,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Look.WhatArrangingTookOver}"
+                           IsVisible="{Binding Look.WhatArrangingTookOver, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatArrangingTookOver" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Column width" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheMenusColumnWidths}"
+                              SelectedItem="{Binding Look.TheMenusColumnWidth}"
+                              IsEnabled="{Binding Look.ColumnWidthCanBeChosen}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="How wide the column of the heading and the buttons is, on every screen of the menu. A wider one has room for longer names and larger text."
+                              AutomationProperties.AutomationId="MenuColumnWidth">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuColumnWidth" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="No heading on the main menu"
+                          IsChecked="{Binding Look.MenuHeadingHidden}"
+                          ToolTip.Tip="For a picture that already has the title in it. A game's own screen on a disc of several keeps the game's name."
+                          AutomationProperties.AutomationId="MenuHeadingHidden" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Game names" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheWaysToWriteNames}"
+                              SelectedItem="{Binding Look.HowNamesAreWritten}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="The letters every game's name is written in on the menu. The list in the main window stays as it is, and F2 there renames a game."
+                              AutomationProperties.AutomationId="GameNames">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuNames" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="List of buttons on the left"
+                          IsChecked="{Binding Look.ListOnTheLeft}"
+                          IsEnabled="{Binding Look.ListSideCanBeChosen}"
+                          ToolTip.Tip="The list covers a third of the picture. Put it on the side the picture can spare."
+                          AutomationProperties.AutomationId="ListOnTheLeft" />
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="No window frame around the menu"
+                          IsChecked="{Binding Look.MenuWithoutAFrame}"
+                          ToolTip.Tip="The menu without Windows' title bar and edge, all picture. It gets a close button of its own in the top right corner, and is moved by dragging the picture."
+                          AutomationProperties.AutomationId="MenuWithoutAFrame" />
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="Small buttons in the bottom corner"
+                          IsChecked="{Binding Look.CornerAtTheBottom}"
+                          IsEnabled="{Binding Look.CornerCanBeChosen}"
+                          ToolTip.Tip="The music and disc check buttons, and the two below. They sit on the side away from the list, top or bottom."
+                          AutomationProperties.AutomationId="CornerAtTheBottom" />
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="Disc manual as a small button"
+                          IsChecked="{Binding Look.DiscManualAsASmallButton}"
+                          ToolTip.Tip="The manual chosen below, as a small button on the main menu and not a row in its list. A game's own manual stays on that game's screen."
+                          AutomationProperties.AutomationId="DiscManualAsASmallButton" />
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="Disc extras as a small button"
+                          IsChecked="{Binding Look.DiscExtrasAsASmallButton}"
+                          ToolTip.Tip="The extras folder chosen below, as a small button on the main menu and not a row in its list. A game's own extras stay on that game's screen."
+                          AutomationProperties.AutomationId="DiscExtrasAsASmallButton" />
+
+                <CheckBox Margin="0,8,0,0"
+                          Content="A small button that opens the disc"
+                          IsChecked="{Binding Look.OpenTheDiscButton}"
+                          ToolTip.Tip="Opens the disc in Explorer, for looking at what is on it without leaving the menu."
+                          AutomationProperties.AutomationId="OpenTheDiscButton" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Small buttons" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheSmallButtonsShapes}"
+                              SelectedItem="{Binding Look.TheSmallButtonsShape}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="The corners of the small buttons, and of the close and minimise buttons of a menu with no frame."
+                              AutomationProperties.AutomationId="SmallButtonShape">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuButtonShape" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Behind them" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheSmallButtonsBackings}"
+                              SelectedItem="{Binding Look.TheSmallButtonsBacking}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="How much of the picture shows through behind the same buttons. On a pale picture, keep them as they are, or they can be hard to see."
+                              AutomationProperties.AutomationId="SmallButtonBacking">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuButtonBacking" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <TextBlock Classes="Aside"
+                           Margin="0,4,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Look.WhereTheCornerButtonsSit}"
+                           AutomationProperties.AutomationId="WhereTheCornerButtonsSit" />
+
+                <TextBlock Classes="Step" Margin="0,22,0,0" Text="AND THE REST OF IT" />
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Music" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding MusicAndExtras.Music}"
+                               Text="{Binding MusicAndExtras.Music, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheMusic" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheMusic"
+                                AutomationProperties.AutomationId="ChooseTheMusic" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheMusic"
+                                AutomationProperties.AutomationId="ClearTheMusic" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Music volume" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheMenusLoudnesses}"
+                              SelectedItem="{Binding Look.TheMusicsLoudness}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="How loud the music plays behind the menu. See what it will look like plays it as the disc will."
+                              AutomationProperties.AutomationId="MusicLoudness">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuLoudness" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Moving sound" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding MusicAndExtras.MoveSound}"
+                               Text="{Binding MusicAndExtras.MoveSound, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheMoveSound" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheMoveSound"
+                                AutomationProperties.AutomationId="ChooseTheMoveSound" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheMoveSound"
+                                AutomationProperties.AutomationId="ClearTheMoveSound" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Pressing sound" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding MusicAndExtras.PressSound}"
+                               Text="{Binding MusicAndExtras.PressSound, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="ThePressSound" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseThePressSound"
+                                AutomationProperties.AutomationId="ChooseThePressSound" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearThePressSound"
+                                AutomationProperties.AutomationId="ClearThePressSound" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Sound volume" />
+                    <ComboBox Grid.Column="1"
+                              HorizontalAlignment="Left"
+                              MinWidth="190"
+                              ItemsSource="{Binding Look.TheMenusLoudnesses}"
+                              SelectedItem="{Binding Look.TheSoundsLoudness}"
+                              DisplayMemberBinding="{Binding InWords}"
+                              ToolTip.Tip="How loud the menu's own sounds are, for moving to a button and for pressing one."
+                              AutomationProperties.AutomationId="SoundsLoudness">
+                        <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="core:AMenuLoudness" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                    </ComboBox>
+                </Grid>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Manual" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding MusicAndExtras.Manual}"
+                               Text="{Binding MusicAndExtras.Manual, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheManual" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheManual"
+                                AutomationProperties.AutomationId="ChooseTheManual" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheManual"
+                                AutomationProperties.AutomationId="ClearTheManual" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" VerticalAlignment="Center" Text="Extras folder" />
+                    <TextBlock Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Margin="0,0,10,0"
+                               TextWrapping="NoWrap"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding MusicAndExtras.ExtrasFolder}"
+                               Text="{Binding MusicAndExtras.ExtrasFolder, TargetNullValue=Nothing chosen}"
+                               AutomationProperties.AutomationId="TheExtrasFolder" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheExtras"
+                                AutomationProperties.AutomationId="ChooseTheExtras" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheExtras"
+                                AutomationProperties.AutomationId="ClearTheExtras" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Classes="Step" Margin="0,22,0,0" Text="FOR PRINTING" />
+                <TextBlock Classes="Aside"
+                           Margin="0,2,0,6"
+                           TextWrapping="NoWrap"
+                           Text="Choosing them is not printing them. They go on the disc in an ARTWORK folder to print later." />
+
+                <app:MakeACoverLink x:Name="TheCoverLink" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="52" Height="72"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Panel}"
+                            BorderBrush="{DynamicResource Edge}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <Image Source="{Binding Artwork.Cover, Converter={StaticResource APicture}}"
+                               Stretch="Uniform"
+                               Margin="2"
+                               AutomationProperties.AutomationId="TheCoverPicture" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0">
+                        <TextBlock Text="Cover" />
+                        <TextBlock Classes="Aside"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Artwork.Cover}"
+                                   Text="{Binding Artwork.Cover, TargetNullValue=Nothing chosen}"
+                                   AutomationProperties.AutomationId="TheCover" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheCover"
+                                AutomationProperties.AutomationId="ChooseTheCover" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheCover"
+                                AutomationProperties.AutomationId="ClearTheCover" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Width="72" Height="72"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource Panel}"
+                            BorderBrush="{DynamicResource Edge}"
+                            BorderThickness="1"
+                            CornerRadius="36">
+                        <Grid Width="66" Height="66">
+                            <Image Source="{Binding Artwork.DiscFace, Converter={StaticResource APicture}}"
+                                   Stretch="UniformToFill"
+                                   AutomationProperties.AutomationId="TheDiscFacePicture">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="33,33" RadiusX="33" RadiusY="33" />
+                                </Image.Clip>
+                            </Image>
+                            <Ellipse Width="14" Height="14"
+                                     Fill="{DynamicResource Page}"
+                                     Stroke="{DynamicResource Edge}"
+                                     StrokeThickness="1"
+                                     AutomationProperties.AutomationId="TheDiscFaceHole" />
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0">
+                        <TextBlock Text="Disc face" />
+                        <TextBlock Classes="Aside"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding Artwork.DiscFace}"
+                                   Text="{Binding Artwork.DiscFace, TargetNullValue=Nothing chosen}"
+                                   AutomationProperties.AutomationId="TheDiscFace" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="Choose"
+                                Theme="{StaticResource Ordinary}"
+                                Click="ChooseTheDiscFace"
+                                AutomationProperties.AutomationId="ChooseTheDiscFace" />
+                        <Button Content="Clear"
+                                Theme="{StaticResource Ordinary}"
+                                Margin="8,0,0,0"
+                                Click="ClearTheDiscFace"
+                                AutomationProperties.AutomationId="ClearTheDiscFace" />
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Foreground="{DynamicResource WorryInk}"
+                           FontSize="12"
+                           Margin="0,14,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Artwork.WhyNotThatPicture}"
+                           IsVisible="{Binding Artwork.WhyNotThatPicture, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhyNotThatPicture" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Button Grid.Row="2"
+                Content="Done"
+                Theme="{StaticResource TheButton}"
+                HorizontalAlignment="Right"
+                Margin="0,16,0,0"
+                IsDefault="True"
+                Click="Done"
+                AutomationProperties.AutomationId="Done" />
+    </Grid>
+</Window>

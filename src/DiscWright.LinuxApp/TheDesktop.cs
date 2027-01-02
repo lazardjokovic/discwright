@@ -57,6 +57,9 @@ public interface IAskTheDesktop
     /// <param name="near">Where the window opens, when that is there.</param>
     Task<string?> ForAFolder(Window owner, string title, string? near = null);
 
+    /// <summary>Where somebody wants a file to go, or nothing if they would rather not.</summary>
+    Task<string?> ForWhereToSave(Window owner, string title, IReadOnlyList<AKindOfFile> kinds, string called);
+
     /// <summary>
     /// Opens a file, a folder or an address in whatever the desktop opens it
     /// with, and says whether anything took it.
@@ -99,7 +102,7 @@ public sealed class TheDesktop(string opener = "xdg-open") : IAskTheDesktop
             {
                 Title = title,
                 AllowMultiple = several,
-                FileTypeFilter = [.. kinds.Select(kind => new FilePickerFileType(kind.Name) { Patterns = kind.Patterns })],
+                FileTypeFilter = Kinds(kinds),
             });
 
         // Files that are somewhere this machine can read by a path. One that
@@ -116,6 +119,22 @@ public sealed class TheDesktop(string opener = "xdg-open") : IAskTheDesktop
 
         return picked.Count == 0 ? null : picked[0];
     }
+
+    public async Task<string?> ForWhereToSave(Window owner, string title, IReadOnlyList<AKindOfFile> kinds, string called)
+    {
+        using IStorageFile? file = await owner.StorageProvider.SaveFilePickerAsync(
+            new FilePickerSaveOptions
+            {
+                Title = title,
+                SuggestedFileName = called,
+                FileTypeChoices = Kinds(kinds),
+            });
+
+        return file?.TryGetLocalPath();
+    }
+
+    private static List<FilePickerFileType> Kinds(IReadOnlyList<AKindOfFile> kinds) =>
+        [.. kinds.Select(kind => new FilePickerFileType(kind.Name) { Patterns = kind.Patterns })];
 
     private static async Task<IReadOnlyList<string>> Folders(Window owner, string title, bool several, string? near = null)
     {

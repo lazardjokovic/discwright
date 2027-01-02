@@ -15,6 +15,9 @@ public partial class MainWindow : Window
         InitializeComponent();
         DataContext = screen;
 
+        // Before it is shown, so it never appears at a size and then jumps.
+        OnThisScreen.Fit(this);
+
         TheTopLine.Reader = reader;
         TheTopLine.Disk = disk;
         TheTopLine.Look = look;

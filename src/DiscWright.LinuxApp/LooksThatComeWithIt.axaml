@@ -1,0 +1,105 @@
+<!-- The twin of LooksThatComeWithIt.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.LooksThatComeWithIt"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:DiscWright.LinuxApp"
+        x:DataType="app:LooksThatComeWithIt"
+        Icon="/DiscWright.ico"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="1136"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="LooksThatComeWithIt">
+
+    <DockPanel Margin="24,20,24,18">
+        <TextBlock DockPanel.Dock="Top"
+                   Classes="Title"
+                   FontSize="17"
+                   Text="Looks that come with DiscWright"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Text="Each has a border of its own, and the menu's window takes the border's shape. The heading, the music and the sounds stay as they are." />
+
+        <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="Only its border"
+                    Theme="{StaticResource Ordinary}"
+                    Click="UseOnlyItsBorder"
+                    x:Name="TheBorderButton"
+                    ToolTip.Tip="The border and the shape it gives the window, with the background, the colours and the font this menu has now."
+                    AutomationProperties.AutomationId="UseOnlyItsBorder" />
+
+            <Button Grid.Column="2"
+                    Content="Cancel"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="NoneOfThem"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="NoneOfThem" />
+
+            <Button Grid.Column="3"
+                    Content="Use this look"
+                    Theme="{StaticResource TheButton}"
+                    Click="UseAllOfIt"
+                    IsDefault="True"
+                    x:Name="TheButton"
+                    AutomationProperties.AutomationId="UseThisLook" />
+        </Grid>
+
+        <Border Margin="0,16,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <ListBox x:Name="TheList"
+                     ItemsSource="{Binding Looks}"
+                     SelectionChanged="SomethingWasChosen"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     Padding="4"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     DoubleTapped="UseAllOfIt"
+                     AutomationProperties.AutomationId="Choices">
+                <ListBox.ItemContainerTheme>
+                    <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="app:ALookAsARow">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                    </ControlTheme>
+                </ListBox.ItemContainerTheme>
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel />
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="app:ALookAsARow">
+                        <StackPanel Width="190" Margin="6,7">
+                            <Image Source="{Binding Picture}"
+                                   Width="190"
+                                   Height="120"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapInterpolationMode="HighQuality"
+                                   AutomationProperties.Name="{Binding Name}" />
+                            <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" />
+                            <TextBlock Classes="Aside"
+                                       Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       Text="{Binding InWords}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</Window>

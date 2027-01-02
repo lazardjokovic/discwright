@@ -20,10 +20,7 @@ public sealed class TheTwoWindowsAreTheSame
     private static readonly string[] StillToCome =
     [
         "BeforeItCloses",
-        "LooksThatComeWithIt",
-        "MakeACoverLink",
         "TheGuideBubble",
-        "WhatElseGoesOnIt",
     ];
 
     /// <summary>
@@ -91,6 +88,31 @@ public sealed class TheTwoWindowsAreTheSame
             ("Windows", "Button Appearance: ToolTip.Tip=Light, dark, or whatever Windows wears. Following Windows is the default.", ItsOwnName),
             ("Linux", "Button Appearance: ToolTip.Tip=Light, dark, or whatever the system wears. Following the system is the default.", ItsOwnName),
         ],
+        ["WhatElseGoesOnIt"] =
+        [
+            ("Windows", "Window WhatElseGoesOnIt: PreviewMouseWheel=TheWheelScrollsTheWindow", InTheCode),
+            .. OnlyOnWindows(InTheCode, "ComboBox AnInstalledFont", "PreviewTextInput=TypeInTheInstalledFonts", "PreviewKeyDown=StepThroughTheInstalledFonts"),
+            ("Windows", "ImageBrush: DestinationRect={Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}}", InPixels),
+            ("Windows", "ImageBrush: ViewportUnits=Absolute", InPixels),
+            ("Linux", "ImageBrush: DestinationRect={Binding Artwork.TheTileInTheSmallPicture, Converter={StaticResource AsARect}, ConverterParameter=Absolute}", InPixels),
+            ("Windows", "TextBlock: FontFamily={Binding Family}", "Only WPF takes a name for a face by itself."),
+            ("Linux", "TextBlock: FontFamily={Binding Family, Converter={StaticResource AsAFace}}", "Only WPF takes a name for a face by itself."),
+            ("Windows", "Button AnyBackgroundColour: ToolTip.Tip=Any colour, from Windows' own colour picker. It fills the box.", ItsOwnPicker),
+            ("Linux", "Button AnyBackgroundColour: ToolTip.Tip=Any colour, from a picker of its own. It fills the box.", ItsOwnPicker),
+            ("Windows", "Button AnyInk: ToolTip.Tip=Any colour, from Windows' own colour picker. It fills the box.", ItsOwnPicker),
+            ("Linux", "Button AnyInk: ToolTip.Tip=Any colour, from a picker of its own. It fills the box.", ItsOwnPicker),
+            ("Windows", "MakeACoverLink", "Named here, to be handed what opens a page."),
+            ("Linux", "MakeACoverLink TheCoverLink", "Named here, to be handed what opens a page."),
+            ("Linux", "MakeACoverLink TheCoverLink: Name=TheCoverLink", "Named here, to be handed what opens a page."),
+        ],
+        ["LooksThatComeWithIt"] =
+        [
+            .. OnlyOnWindows(
+                "OnThisScreen says it in the code, for the screen the window before it is on.",
+                "Window LooksThatComeWithIt",
+                "MaxWidth={Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}",
+                "MaxHeight={Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"),
+        ],
         ["WorthAsking"] =
         [
             .. OnlyOnWindows(EscInTheCode, "Window.CommandBindings", ""),
@@ -99,6 +121,10 @@ public sealed class TheTwoWindowsAreTheSame
             .. OnlyOnWindows(EscInTheCode, "KeyBinding", "", "Key=Escape", "Command=Close"),
         ],
     };
+
+    private const string InPixels = "Whether a rectangle is in pixels is said by the rectangle in Avalonia, and beside it in WPF.";
+
+    private const string ItsOwnPicker = "No desktop here has a colour picker of its own to lend, so there is one in the program.";
 
     private const string OlderComputers = "Every disc made here is laid out that way already, so there is nothing to choose.";
 
@@ -221,6 +247,9 @@ public sealed class TheTwoWindowsAreTheSame
             .Where(each => !each.IsNamespaceDeclaration && (each.Name.Namespace != ForTheCompiler || each.Name.LocalName == "Name")
                 && !each.Name.LocalName.StartsWith("Classes.", StringComparison.Ordinal))
 
+            // A rectangle of a brush says by itself here what it is a part of.
+            .Where(each => each.Value != "RelativeToBoundingBox")
+
             // Only WPF keeps a list in step with another one unasked.
             .Where(each => each.Name.LocalName != "IsSynchronizedWithCurrentItem")
 
@@ -267,6 +296,19 @@ public sealed class TheTwoWindowsAreTheSame
         ("Visibility", "Collapsed") => "IsVisible=False",
         ("Visibility", _) => "IsVisible=" + value,
         ("MouseDoubleClick", _) => "DoubleTapped=" + value,
+        ("MouseLeftButtonDown", _) => "PointerPressed=" + value,
+        ("MouseLeftButtonUp", _) => "PointerReleased=" + value,
+        ("MouseMove", _) => "PointerMoved=" + value,
+        ("MouseWheel", _) => "PointerWheelChanged=" + value,
+        ("LostMouseCapture", _) => "PointerCaptureLost=" + value,
+        ("FocusVisualStyle", _) => "FocusAdorner=" + value,
+        ("ImageSource", _) => "Source=" + value,
+
+        // Without the sign Avalonia takes the corners of a gradient for pixels.
+        ("StartPoint" or "EndPoint", _) => $"{name}={value.Replace("100%", "1", StringComparison.Ordinal).Replace("%", string.Empty, StringComparison.Ordinal)}",
+        ("Viewbox", _) => "SourceRect=" + value,
+        ("Viewport", _) => "DestinationRect=" + value,
+        ("RenderOptions.BitmapScalingMode", _) => "RenderOptions.BitmapInterpolationMode=" + value,
         ("AllowDrop", _) => "DragDrop.AllowDrop=" + value,
         ("DisplayMemberPath", _) => $"DisplayMemberBinding={{Binding {value}}}",
         ("InputGestureText", _) => "InputGesture=" + value,
