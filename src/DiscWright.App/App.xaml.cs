@@ -69,7 +69,8 @@ public partial class App : Application
         // Only one is open at a time. Before anything is made or looked for,
         // so that a second one is gone again before anybody sees it.
         _only = OnlyOneOpen.OrHandOver(
-            OnlyOneOpen.ForThisUser(),
+            new NamesWindowsKeeps(),
+            NamesWindowsKeeps.ForThisUser(),
             [.. WhatWasDropped.WorthHandingOver(e.Args, Directory.Exists, File.Exists).Select(Path.GetFullPath)],
             ThePatienceWithTheOther,
             log.Write);

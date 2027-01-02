@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using System.IO.Pipes;
-using System.Runtime.InteropServices;
-using System.Security.Principal;
 using System.Text;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// One DiscWright open at a time: opened again, it hands what it was opened
@@ -20,9 +18,9 @@ namespace DiscWright.Platform;
 /// same day: only one.
 /// </para>
 /// <para>
-/// <strong>Whether one is open</strong> is a name Windows keeps for as long as
-/// the program that made it runs, however it ends: a crash leaves nothing
-/// behind that would say one is open when none is.
+/// <strong>Whether one is open</strong> is a name the system keeps for as long
+/// as the program that made it runs, however it ends: a crash leaves nothing
+/// behind that would say one is open when none is. See <see cref="IKeepANameForOne"/>.
 /// </para>
 /// <para>
 /// <strong>The one that is open has to answer.</strong> One that is on its way
@@ -41,35 +39,31 @@ public sealed class OnlyOneOpen : IDisposable
     /// <summary>The most folders and letters it takes, since whatever is sent is somebody else's writing.</summary>
     private const int MostItIsHanded = 1024 * 1024;
 
-    private readonly Mutex _name;
+    private readonly IKeepANameForOne _system;
+    private readonly IDisposable? _name;
     private readonly string _called;
     private readonly CancellationTokenSource _listening = new();
 
-    private OnlyOneOpen(Mutex name, string called)
+    private OnlyOneOpen(IKeepANameForOne system, IDisposable? name, string called)
     {
+        _system = system;
         _name = name;
         _called = called;
-    }
-
-    /// <summary>What this person's is called, on this desktop.</summary>
-    public static string ForThisUser()
-    {
-        using WindowsIdentity who = WindowsIdentity.GetCurrent();
-        using Process here = Process.GetCurrentProcess();
-
-        return $"DiscWright-{here.SessionId}-{who.User?.Value ?? who.Name.Replace('\\', '-')}";
     }
 
     /// <summary>
     /// The right to be the one that is open, or nothing when another is, has
     /// come to the front and has been handed the folders.
     /// </summary>
+    /// <param name="system">Who keeps the name.</param>
     /// <param name="called">What the one that is open is called.</param>
     /// <param name="folders">What this one was opened with.</param>
     /// <param name="patience">How long to wait for one that does not answer before opening beside it.</param>
     /// <param name="log">Told what came of it.</param>
-    public static OnlyOneOpen? OrHandOver(string called, IReadOnlyList<string> folders, TimeSpan patience, Action<string> log)
+    public static OnlyOneOpen? OrHandOver(
+        IKeepANameForOne system, string called, IReadOnlyList<string> folders, TimeSpan patience, Action<string> log)
     {
+        ArgumentNullException.ThrowIfNull(system);
         ArgumentNullException.ThrowIfNull(folders);
         ArgumentNullException.ThrowIfNull(log);
 
@@ -77,12 +71,12 @@ public sealed class OnlyOneOpen : IDisposable
 
         while (true)
         {
-            if (Claim(called) is OnlyOneOpen mine)
+            if (system.Claim(called) is IDisposable name)
             {
-                return mine;
+                return new OnlyOneOpen(system, name, called);
             }
 
-            switch (HandOver(called, folders, patience - waited.Elapsed))
+            switch (HandOver(system, called, folders, patience - waited.Elapsed))
             {
                 case TheAnswer.ItTookThem:
                     log("DiscWright was open already. It has come to the front"
@@ -91,7 +85,7 @@ public sealed class OnlyOneOpen : IDisposable
 
                 case TheAnswer.ItMayNotBeAsked:
                     log("DiscWright is open as an administrator, whom this one may not ask, so another is opened beside it.");
-                    return Beside(called);
+                    return Beside(system, called);
 
                 default:
                     if (waited.Elapsed < patience)
@@ -100,7 +94,7 @@ public sealed class OnlyOneOpen : IDisposable
                     }
 
                     log("DiscWright was open already and did not answer, so another is opened beside it.");
-                    return Beside(called);
+                    return Beside(system, called);
             }
 
             Thread.Sleep(100);
@@ -108,28 +102,8 @@ public sealed class OnlyOneOpen : IDisposable
     }
 
     /// <summary>One opened though another is, under a name nobody will ask for.</summary>
-    private static OnlyOneOpen Beside(string called) => new(new Mutex(), called + "-" + Guid.NewGuid().ToString("N"));
-
-    private static OnlyOneOpen? Claim(string called)
-    {
-        try
-        {
-            Mutex name = new(initiallyOwned: false, @"Local\" + called, out bool isNew);
-
-            if (isNew)
-            {
-                return new OnlyOneOpen(name, called);
-            }
-
-            name.Dispose();
-        }
-        catch (Exception kept) when (kept is UnauthorizedAccessException or IOException or WaitHandleCannotBeOpenedException)
-        {
-            // Another's, made by somebody this one may not ask: it is open.
-        }
-
-        return null;
-    }
+    private static OnlyOneOpen Beside(IKeepANameForOne system, string called) =>
+        new(system, null, called + "-" + Guid.NewGuid().ToString("N"));
 
     /// <summary>
     /// Listens for DiscWright being opened again, for as long as this one is
@@ -193,7 +167,7 @@ public sealed class OnlyOneOpen : IDisposable
         {
             hearing.WriteByte(Taken);
             await hearing.FlushAsync(stop).ConfigureAwait(false);
-            hearing.WaitForPipeDrain();
+            _system.BeforeHangingUp(hearing);
         }
     }
 
@@ -226,7 +200,7 @@ public sealed class OnlyOneOpen : IDisposable
         ItMayNotBeAsked
     }
 
-    private static TheAnswer HandOver(string called, IReadOnlyList<string> folders, TimeSpan patience)
+    private static TheAnswer HandOver(IKeepANameForOne system, string called, IReadOnlyList<string> folders, TimeSpan patience)
     {
         if (patience <= TimeSpan.Zero)
         {
@@ -242,12 +216,7 @@ public sealed class OnlyOneOpen : IDisposable
             // name and no longer listens, is noticed when it has gone.
             saying.Connect(TimeSpan.FromMilliseconds(Math.Min(500, patience.TotalMilliseconds)));
 
-            // Windows lets a program come to the front only when somebody has
-            // just used it. That is this one, so this one passes it on.
-            if (GetNamedPipeServerProcessId(saying.SafePipeHandle.DangerousGetHandle(), out uint open))
-            {
-                _ = AllowSetForegroundWindow(open);
-            }
+            system.LetItComeForward(saying);
 
             byte[] said = Encoding.UTF8.GetBytes(string.Join('\n', folders));
             byte[] answer = new byte[1];
@@ -273,14 +242,6 @@ public sealed class OnlyOneOpen : IDisposable
     public void Dispose()
     {
         _listening.Cancel();
-        _name.Dispose();
+        _name?.Dispose();
     }
-
-    [DllImport("kernel32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool GetNamedPipeServerProcessId(nint pipe, out uint process);
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool AllowSetForegroundWindow(uint process);
 }
