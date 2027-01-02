@@ -29,7 +29,7 @@ namespace DiscWright.Machine;
 /// </remarks>
 public sealed class WindowsAutorunEncoding : IAutorunEncoding
 {
-    private static readonly Encoding Ansi = FindTheAnsiCodepage();
+    private static readonly Encoding Ansi = For(CultureInfo.CurrentCulture);
 
     /// <summary>
     /// The encoding to write <c>autorun.inf</c> in. Never UTF-8: ASCII turned
@@ -41,13 +41,25 @@ public sealed class WindowsAutorunEncoding : IAutorunEncoding
 
     public string AsAutorunWillSeeIt(string text) => Ansi.GetString(Ansi.GetBytes(text));
 
-    private static Encoding FindTheAnsiCodepage()
+    /// <summary>The one a Windows in that language has.</summary>
+    /// <remarks>
+    /// Hindi, Georgian and a few more never had one, and for those the answer
+    /// is nought. On Windows nought means the codepage the machine runs in.
+    /// Everywhere else .NET takes it for UTF-8, the very thing a disc's name
+    /// must never be in, so there it is the western one.
+    /// </remarks>
+    public static Encoding For(CultureInfo language)
     {
         // Registered once. Without it, GetEncoding for anything but UTF-8 and
         // ASCII throws on .NET, which is the trap this whole class exists for.
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-        int codepage = CultureInfo.CurrentCulture.TextInfo.ANSICodePage;
+        int codepage = language.TextInfo.ANSICodePage;
+
+        if (codepage == 0 && !OperatingSystem.IsWindows())
+        {
+            codepage = 1252;
+        }
 
         try
         {
