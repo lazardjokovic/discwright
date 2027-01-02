@@ -235,4 +235,22 @@ public sealed class ANewOnePutInOnLinux : IDisposable
             Environment.SetEnvironmentVariable("APPIMAGE", before);
         }
     }
+
+    /// <remarks>
+    /// The names stand in the program and in the scripts that make the
+    /// downloads. A download called otherwise would never be offered, and
+    /// another line in the entry would make every installed copy a stranger.
+    /// </remarks>
+    [Fact]
+    public void The_download_and_what_its_script_writes_are_what_the_program_looks_for()
+    {
+        string makes = File.ReadAllText(DiscWright.Tests.Repository.File("tools", "make-the-linux-tarball.sh"));
+        string installs = File.ReadAllText(DiscWright.Tests.Repository.File("packaging", "linux", "install.sh"));
+
+        Assert.Contains("tarball=artifacts/" + TheTarballsInstallerPutsItIn.TheDownload + "\n", makes, StringComparison.Ordinal);
+        Assert.Contains("folder=artifacts/linux-tarball/DiscWright\n", makes, StringComparison.Ordinal);
+        Assert.Contains("APP_ID=" + Path.GetFileNameWithoutExtension(HowThisCopyCameHere.TheMenuEntry) + "\n", installs, StringComparison.Ordinal);
+        Assert.Contains("|Exec=\\\"$PROGRAM\\\" %F|", installs, StringComparison.Ordinal);
+        Assert.Contains("\"$APPS/$APP_ID.desktop\"", installs, StringComparison.Ordinal);
+    }
 }

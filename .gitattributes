@@ -17,6 +17,10 @@
 # Tooling that only accepts LF
 *.sh text eol=lf
 
+# Read by a Linux desktop or a Linux shell. A menu entry with a carriage
+# return in it is refused.
+packaging/linux/** text eol=lf
+
 *.png  binary
 *.jpg  binary
 *.ico  binary
