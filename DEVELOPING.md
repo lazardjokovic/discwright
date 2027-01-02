@@ -44,7 +44,7 @@ Where to read next:
 | `DiscWright.Machine` | what a machine answers the same on every system: the real filesystem, hashes, the log, the notes the program keeps, what GitHub has released | `Core` |
 | `DiscWright.Platform` | the answers only Windows can give: icons, pictures, a file's version resource, the sticks, the preview's window | `Core`, `Machine` |
 | `DiscWright.Linux` | the answers only Linux needs: what a Windows program says of itself, which there has to be read out of the file | `Core`, `Machine` |
-| `DiscWright.Imaging` | making an image with IMAPI, which is wanted on its own and works with no drive in the machine | `Core` |
+| `DiscWright.Imaging` | making an image with IMAPI, which is wanted on its own and works with no drive in the machine | `Core`, `Machine` |
 | `DiscWright.Burning` | writing a disc, reading the recorders and erasing a rewritable, all behind an interface | `Core` |
 | `DiscWright.Menu` | the menu a disc carries, as text: the page, its script and its icon, all embedded so a stale copy cannot be handed to the writer | `Core` |
 | `DiscWright.Staging` | assembling a whole disc, the image of one, and the preview of the menu before anything is burned | `Core`, `Menu` |

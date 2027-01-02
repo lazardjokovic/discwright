@@ -1,4 +1,4 @@
-namespace DiscWright.Imaging;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// Takes away an image that was not finished.

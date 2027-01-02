@@ -1,5 +1,4 @@
 using DiscWright.Core;
-using DiscWright.Imaging;
 using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
@@ -378,7 +377,8 @@ public sealed class StoppingABuild : IDisposable
             NotHalfAnImage.Leave(held);
         }
 
-        Assert.True(File.Exists(held));
+        // Linux lets a file go that somebody still has open.
+        Assert.Equal(OperatingSystem.IsWindows(), File.Exists(held));
     }
 
     [Fact]

@@ -38,7 +38,7 @@ public class TheArchitecture
         ["DiscWright.Machine"] = ["DiscWright.Core"],
         ["DiscWright.Platform"] = ["DiscWright.Core", "DiscWright.Machine"],
         ["DiscWright.Linux"] = ["DiscWright.Core", "DiscWright.Machine"],
-        ["DiscWright.Imaging"] = ["DiscWright.Core"],
+        ["DiscWright.Imaging"] = ["DiscWright.Core", "DiscWright.Machine"],
         ["DiscWright.Burning"] = ["DiscWright.Core"],
 
         // The view models are everything the window knows and can do, with no
