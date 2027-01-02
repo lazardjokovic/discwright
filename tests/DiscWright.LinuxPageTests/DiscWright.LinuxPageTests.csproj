@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The menu and its arranging page, run by the web engine that shows them on
+    Linux, in the real window on a real X screen. Apart from the window's own
+    tests because those draw without a screen, and one program can only do one
+    of the two. Nobody has to see the screen: xvfb-run makes one.
+
+    Without a screen or without the engine these are left out and say so. Where
+    they have to run, DISCWRIGHT_PAGES_MUST_RUN makes that a failure.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The window as a test wants it, from the window's own tests. -->
+    <Compile Include="../DiscWright.LinuxAppTests/TheWindow.cs" Link="TheWindow.cs" />
+    <Compile Include="../DiscWright.LinuxAppTests/APretendMachine.cs" Link="APretendMachine.cs" />
+    <Compile Include="../DiscWright.LinuxAppTests/WhatWasDrawn.cs" Link="WhatWasDrawn.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DiscWright.LinuxApp\DiscWright.LinuxApp.csproj" />
+  </ItemGroup>
+
+</Project>

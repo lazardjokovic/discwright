@@ -65,6 +65,7 @@ public class WhatThePageIsGiven
     {
         Assert.Equal(@"\\linux\home\me\a.png", PathsInThePage.TextInto("/home/me/a.png"));
         Assert.Equal("/home/me/a.png", PathsInThePage.TextOutOf(@"\\linux\home\me\a.png"));
+        Assert.Equal("/home/me/a.png\r\n", PathsInThePage.TextOutOf("\\\\linux\\home\\me\\a.png\r\n"));
     }
 
     private static string Written(bool arranging, bool noFrame = false) =>

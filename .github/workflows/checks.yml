@@ -135,6 +135,16 @@ jobs:
       - name: The Linux window
         run: dotnet test tests/DiscWright.LinuxAppTests/DiscWright.LinuxAppTests.csproj -c Release --nologo
 
+      # The menu and its arranging page in the web engine that shows them on
+      # Linux, on a screen nobody sees. Without the engine they leave
+      # themselves out, which here would be a check that checks nothing.
+      - name: The menu in its web engine
+        env:
+          DISCWRIGHT_PAGES_MUST_RUN: '1'
+        run: |
+          sudo apt-get install -y -q libwebkit2gtk-4.1-0 xvfb
+          xvfb-run -a -s '-screen 0 1366x768x24' dotnet test tests/DiscWright.LinuxPageTests/DiscWright.LinuxPageTests.csproj -c Release --nologo
+
       # As it would be handed to somebody: one file, really started, on a
       # pretend screen. A file that dies as it starts passes every test above.
       - name: The one file opens

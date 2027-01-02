@@ -36,6 +36,10 @@ public static class WhereLinuxKeepsThings
     public static string TheLog(Func<string, string?> variable) =>
         Path.Combine(Said(variable, "XDG_STATE_HOME") ?? Path.Combine(Home(variable), ".local", "state"), "DiscWright", "logs");
 
+    /// <summary>What a program can make again at any time.</summary>
+    public static string WhatCanBeMadeAgain(Func<string, string?> variable) =>
+        Path.Combine(Said(variable, "XDG_CACHE_HOME") ?? Path.Combine(Home(variable), ".cache"), "DiscWright");
+
     private static string Home(Func<string, string?> variable) =>
         Said(variable, "HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 

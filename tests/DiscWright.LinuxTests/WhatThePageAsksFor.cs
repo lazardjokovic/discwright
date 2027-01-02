@@ -26,7 +26,7 @@ public sealed class WhatThePageAsksFor : IDisposable
     {
         _served = new PagesServed(_log.Add);
         _page = InHome("preview/disc 1/AUTORUN/arrange.hta", "<html>\n<head>\n<title>x</title></head><body></body></html>");
-        _touch = new WhatThePageMayTouch(Path.Combine(_home, "preview", "disc 1"), Path.Combine(_home, "data", "DiscWright"));
+        _touch = new WhatThePageMayTouch(Path.Combine(_home, "preview", "disc 1"), Path.Combine(_home, "data", "DiscWright"), Path.Combine(_home, "looks"));
         _at = _served.Show(_page, _touch, new WhatThePageAsks(_touch, _window, Path.Combine(_home, "data")));
     }
 
@@ -182,6 +182,20 @@ public sealed class WhatThePageAsksFor : IDisposable
         Assert.True((await Answer("fileIsThere", Said(Path.Combine(_home, "Parts/a.png")))).GetBoolean());
         await Refused("read", Said(Path.Combine(_home, "Parts/letter.txt")));
         await Refused("read", Said(Path.Combine(_home, "Parts/below/b.png")));
+    }
+
+    [Fact]
+    public async Task What_DiscWright_took_out_of_a_ZIP_may_be_read_and_not_changed()
+    {
+        string part = InHome("looks/ab12/border.json", "{}");
+
+        // As it says where the part is: the whole path, and the end of a line.
+        string note = InHome("preview/disc 1/AUTORUN/checked/1.part", part + "\r\n");
+        Assert.Equal(Said(part) + "\r\n", (await Answer("read", Said(note))).GetString());
+
+        Assert.Equal("{}", (await Answer("read", Said(part))).GetString());
+        await Refused("write", Said(part), "x", false);
+        await Refused("delete", Said(part));
     }
 
     [Fact]

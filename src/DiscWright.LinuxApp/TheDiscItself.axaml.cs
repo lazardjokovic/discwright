@@ -23,8 +23,9 @@ public partial class TheDiscItself : UserControl
     private Window TheWindow => (Window)TopLevel.GetTopLevel(this)!;
 
     /// <summary>The window of artwork, music and extras, which the page a menu is arranged on may ask for too.</summary>
-    internal async void WhatElseGoesOnIt(object? sender, RoutedEventArgs e) =>
-        await new WhatElseGoesOnIt(Screen, Desktop, TheWindow).ShowDialog(TheWindow);
+    internal Task OpenArtwork() => new WhatElseGoesOnIt(Screen, Desktop, TheWindow).ShowDialog(TheWindow);
+
+    private async void WhatElseGoesOnIt(object? sender, RoutedEventArgs e) => await OpenArtwork();
 
     /// <summary>
     /// Puts the cursor in the name and selects what is there, so that typing
