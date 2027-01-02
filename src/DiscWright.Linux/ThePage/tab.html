@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<link rel="icon" href="{{icon}}">
+<style>
+html, body { height: 100%; margin: 0; background: #262A31; color: #E8EAED; font: 16px sans-serif; }
+body { display: flex; overflow: auto; }
+iframe { border: 0; margin: auto; flex: none; width: 100%; height: 100%; }
+p { margin: auto; text-align: center; }
+</style>
+</head>
+<body>
+<iframe id="menu" allow="autoplay"></iframe>
+<script>
+// What is around a menu that is shown in a browser's tab, where DiscWright has
+// no window of its own for it. It holds the menu as big as the menu wants to
+// be, tells DiscWright by one line held open that the tab is still here, and
+// says so when the menu was closed from the other side.
+(function () {
+    "use strict";
+
+    var menu = document.getElementById("menu"), fills = {{fills}}, here = null, lost = null;
+
+    // The arranging page has the whole tab, as it has most of a screen.
+    window.asBigAs = function (wide, high) {
+        if (fills) { return false; }
+
+        menu.style.width = wide + "px";
+        menu.style.height = high + "px";
+        return true;
+    };
+
+    function over(words) {
+        var said = document.createElement("p");
+
+        if (here) { here.close(); }
+        said.textContent = words;
+        document.body.replaceChildren(said);
+
+        // Only a tab that something else opened may close itself.
+        window.close();
+    }
+
+    // This page is the one somebody opened, and no other gets anything here.
+    var mine = new XMLHttpRequest();
+
+    mine.open("POST", "mine", false);
+    mine.send();
+
+    if (mine.status !== 204) {
+        over("This menu is open in another tab.");
+        return;
+    }
+
+    here = new EventSource("here");
+    here.onopen = function () { clearTimeout(lost); lost = null; };
+    here.onmessage = function () { over("The menu is closed. You can close this tab."); };
+    here.onerror = function () {
+        lost = lost || setTimeout(function () { over("DiscWright has closed this menu. You can close this tab."); }, 4000);
+    };
+
+    menu.onload = function () { menu.contentWindow.focus(); };
+    menu.src = "{{page}}";
+}());
+</script>
+</body>
+</html>

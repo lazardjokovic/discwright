@@ -11,16 +11,17 @@ namespace DiscWright.LinuxApp;
 /// </summary>
 /// <remarks>
 /// There every menu is a program of its own. Here each is a window of this
-/// one, so nothing of it can be left behind when DiscWright goes.
+/// one, so nothing of it can be left behind when DiscWright goes. A computer
+/// without the web engine shows it in a tab of its browser.
 /// </remarks>
 /// <param name="desktop">What asks for a file when a page wants one.</param>
 /// <param name="log">Told what broke in a page.</param>
 /// <param name="main">DiscWright's own window, which a page may send somebody to.</param>
-/// <param name="canShow">Whether there is anything here to show a menu with.</param>
+/// <param name="canShow">Whether there is a web engine here to show a menu in a window with.</param>
 internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Window main, Func<bool> canShow) : IDisposable
 {
     private readonly PagesServed _served = new(log);
-    private readonly Dictionary<int, AMenusWindow> _open = [];
+    private readonly Dictionary<int, IAMenuOnTheScreen> _open = [];
 
     // Far from any program's number: a page brings DiscWright forward by that.
     private int _last = 1_000_000_000;
@@ -29,7 +30,9 @@ internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Win
     public int StillOpen => _open.Count;
 
     /// <summary>The windows themselves, in the order they were opened.</summary>
-    internal IReadOnlyList<AMenusWindow> Windows => [.. _open.OrderBy(each => each.Key).Select(each => each.Value)];
+    internal IReadOnlyList<AMenusWindow> Windows => [.. InOrder.OfType<AMenusWindow>()];
+
+    private IAMenuOnTheScreen[] InOrder => [.. _open.OrderBy(each => each.Key).Select(each => each.Value)];
 
     public bool IsOpen(int which) => _open.ContainsKey(which);
 
@@ -37,76 +40,88 @@ internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Win
     /// <param name="menu">The page, as it was written for the disc.</param>
     /// <param name="whenItHasGone">Told when its window has gone, however it went.</param>
     /// <exception cref="InvalidOperationException">Nothing here can show it.</exception>
-    public int Open(string menu, Action? whenItHasGone = null)
+    public async Task<int> Open(string menu, Action? whenItHasGone = null)
     {
-        if (!canShow())
-        {
-            throw new InvalidOperationException("There is no web engine here.");
-        }
-
         // The disc's own folder, which the page's folder is in.
         string disc = Path.GetDirectoryName(Path.GetDirectoryName(menu)!)!;
         string kept = WhatDiscWrightKeeps.Folder;
         string icon = Path.Combine(disc, "AUTORUN", "menu.ico");
 
-        AMenusWindow window = new(AMenuForThisEngine.WindowOf(File.ReadAllText(menu)), File.Exists(icon) ? icon : null);
+        AMenuForThisEngine.ItsWindow its = AMenuForThisEngine.WindowOf(File.ReadAllText(menu));
         WhatThePageMayTouch touch = new(disc, kept, LooksAsFiles.WhereLooksAreUsed);
-        Uri at = _served.Show(menu, touch, new WhatThePageAsks(touch, new WhatAMenuAsks(window, this, desktop), Path.GetDirectoryName(kept)!));
+        IAMenuOnTheScreen shown;
+        Uri at;
+
+        if (canShow())
+        {
+            AMenusWindow window = new(its, File.Exists(icon) ? icon : null);
+            (shown, at) = (window, _served.Show(menu, touch, AnsweredBy(new WhatAMenuAsks(window, this, desktop))));
+        }
+        else
+        {
+            AMenuInATab tab = new(its, desktop);
+            (shown, at) = (tab, _served.Show(menu, touch, AnsweredBy(new WhatATabAsks(tab, main, this, desktop)), tab.Tab));
+        }
 
         int which = ++_last;
-        _open[which] = window;
+        _open[which] = shown;
 
-        window.Closed += (_, _) =>
+        shown.Closed += (_, _) =>
         {
             _open.Remove(which);
             _served.LetGo(at);
             whenItHasGone?.Invoke();
         };
 
-        window.Page = at;
-        window.Show();
+        if (!await shown.Open(at))
+        {
+            shown.Close();
+            throw new InvalidOperationException("Nothing here can show a menu.");
+        }
 
         return which;
+
+        WhatThePageAsks AnsweredBy(IAmThePagesWindow window) => new(touch, window, Path.GetDirectoryName(kept)!);
     }
 
     /// <summary>Opens the page a menu is arranged in, where it was when a screen is still there.</summary>
-    public void OpenToArrange(string page, Action whenItHasGone)
+    public async Task OpenToArrange(string page, Action whenItHasGone)
     {
         WhereThePageWas.SayAScreenIsThere(WhereThePageWas.Kept, TheRoomAt);
-        Open(page, whenItHasGone);
+        await Open(page, whenItHasGone);
     }
 
     public void Close(int which)
     {
-        if (_open.TryGetValue(which, out AMenusWindow? window))
+        if (_open.TryGetValue(which, out IAMenuOnTheScreen? menu))
         {
-            window.Close();
+            menu.Close();
         }
     }
 
     public void CloseTheLast()
     {
-        foreach (AMenusWindow window in Windows)
+        foreach (IAMenuOnTheScreen menu in InOrder)
         {
-            window.Close();
+            menu.Close();
         }
     }
 
     /// <summary>Puts those still open in front again, the last one foremost.</summary>
     public void BringTheLastForward()
     {
-        foreach (AMenusWindow window in Windows)
+        foreach (IAMenuOnTheScreen menu in InOrder)
         {
-            window.BringForward();
+            menu.BringForward();
         }
     }
 
     /// <summary>One of these in front, or DiscWright itself for any other number.</summary>
     public void BringForward(int which)
     {
-        if (_open.TryGetValue(which, out AMenusWindow? window))
+        if (_open.TryGetValue(which, out IAMenuOnTheScreen? menu))
         {
-            window.BringForward();
+            menu.BringForward();
             return;
         }
 

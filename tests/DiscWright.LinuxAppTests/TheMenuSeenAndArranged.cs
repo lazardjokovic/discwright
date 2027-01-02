@@ -147,6 +147,7 @@ public sealed class TheMenuSeenAndArranged : IDisposable
     {
         Opened("Alpha");
         TheMain.CanShowAMenu = () => false;
+        _desktop.OpensThings = false;
         string? said = null;
         TheMain.Soon<SayingSo>(box => { said = box.Headline + "|" + box.Because; box.Close(); });
         TheMain.Press(button);
@@ -155,7 +156,30 @@ public sealed class TheMenuSeenAndArranged : IDisposable
         Assert.Contains("nothing would open it", said, StringComparison.Ordinal);
         Assert.True(Directory.Exists(said!.Split('\n')[^1].Trim()));
         Assert.False(TheMain.Menus.Arranged.IsFollowing);
+        Assert.Equal(0, TheMain.Menus.Shown.StillOpen);
+    }
+
+    [AvaloniaFact]
+    public async Task Without_a_web_engine_the_persons_own_browser_shows_it_and_is_followed()
+    {
+        Opened("Alpha");
+        TheMain.CanShowAMenu = () => false;
+        TheMain.Press("ArrangeTheMenu");
+        await Until(() => TheMain.Menus.Arranged.IsFollowing && _desktop.Opened.Count == 1, "the browser");
+
         Assert.Empty(Menus);
+        Uri tab = new(_desktop.Opened[0]);
+        string around = await Task.Run(() => _engine.GetStringAsync(tab));
+        Assert.Contains("arrange.hta", around, StringComparison.Ordinal);
+
+        // The tab is there, and then somebody closes it.
+        (await Task.Run(() => _engine.PostAsync(new Uri(tab, "mine"), null))).Dispose();
+        Stream line = await Task.Run(() => _engine.GetStreamAsync(new Uri(tab, "here")));
+        Assert.Equal(1, TheMain.Menus.Shown.StillOpen);
+        await line.DisposeAsync();
+        await Until(() => TheMain.Menus.Shown.StillOpen == 0, "the tab to be missed");
+
+        Assert.False(TheMain.Menus.Arranged.IsFollowing);
     }
 
     [AvaloniaFact]

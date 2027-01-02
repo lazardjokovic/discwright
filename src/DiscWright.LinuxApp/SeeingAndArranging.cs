@@ -71,7 +71,7 @@ internal sealed class SeeingAndArranging
         {
             foreach (string menu in menus)
             {
-                Shown.Open(menu);
+                await Shown.Open(menu);
             }
         }
         catch (InvalidOperationException)
@@ -100,7 +100,7 @@ internal sealed class SeeingAndArranging
 
         try
         {
-            Shown.OpenToArrange(page, () =>
+            await Shown.OpenToArrange(page, () =>
             {
                 // Unless another has been opened since, which is then the one
                 // being followed.
@@ -118,7 +118,11 @@ internal sealed class SeeingAndArranging
             return;
         }
 
-        _whileArranging.Start();
+        // Let go again while a browser was being started for it.
+        if (Arranged.IsFollowing && thisTime == _timesArranged)
+        {
+            _whileArranging.Start();
+        }
     }
 
     /// <summary>

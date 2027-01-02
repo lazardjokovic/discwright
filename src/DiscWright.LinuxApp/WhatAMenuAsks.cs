@@ -36,7 +36,7 @@ internal sealed class WhatAMenuAsks(AMenusWindow window, MenusShown shown, IAskT
 
     public string? ChooseAFolder(string title) => Waited(() => desktop.ForAFolder(window, title));
 
-    public int Open(string menu) => On(() => shown.Open(menu));
+    public int Open(string menu) => Waited(() => shown.Open(menu));
 
     public bool IsOpen(int which) => On(() => shown.IsOpen(which));
 
@@ -56,9 +56,9 @@ internal sealed class WhatAMenuAsks(AMenusWindow window, MenusShown shown, IAskT
     internal static AKindOfFile KindOf(string endings) =>
         AKindOfFile.Of(IsAPart(endings) ? "A part of a menu|*.json;*.zip" : "A picture|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp")[0];
 
-    private static void On(Action does) => Dispatcher.UIThread.Invoke(does);
+    internal static void On(Action does) => Dispatcher.UIThread.Invoke(does);
 
-    private static T On<T>(Func<T> does) => Dispatcher.UIThread.Invoke(does);
+    internal static T On<T>(Func<T> does) => Dispatcher.UIThread.Invoke(does);
 
-    private static T Waited<T>(Func<Task<T>> does) => Dispatcher.UIThread.InvokeAsync(does).GetAwaiter().GetResult();
+    internal static T Waited<T>(Func<Task<T>> does) => Dispatcher.UIThread.InvokeAsync(does).GetAwaiter().GetResult();
 }
