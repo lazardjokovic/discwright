@@ -84,15 +84,17 @@ public class WhereADiscGetsBuilt
         // the machine a null instead left every test above perfectly green
         // over an app that suggests nothing.
         Assert.Contains(
-            "HowBigIs(disk),\r\n            WhereADiscWouldGo(),",
+            "HowBigAThingIs.On(disk),\r\n            FoldersToBuildIn.OnThisMachine(),",
             code,
             StringComparison.Ordinal);
-        Assert.Contains("SpecialFolder.DesktopDirectory", code, StringComparison.Ordinal);
-        Assert.Contains("SpecialFolder.UserProfile", code, StringComparison.Ordinal);
+
+        string asked = File.ReadAllText(Repository.File("src", "DiscWright.Machine", "FoldersToBuildIn.cs"));
+        Assert.Contains("SpecialFolder.DesktopDirectory", asked, StringComparison.Ordinal);
+        Assert.Contains("SpecialFolder.UserProfile", asked, StringComparison.Ordinal);
 
         // The Desktop on the machine this was found on is inside OneDrive,
         // and without this the suggestion is a sync client's problem.
-        Assert.Contains("OneDrive", code, StringComparison.Ordinal);
+        Assert.Contains("OneDrive", asked, StringComparison.Ordinal);
     }
 
     [Fact]
