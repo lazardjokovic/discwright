@@ -2,6 +2,7 @@
 // Linux side. So the test is the same file on both, and asks both the same.
 
 global using FileVersionFacts = DiscWright.Linux.VersionResourceFacts;
+global using NamesWindowsKeeps = DiscWright.Linux.NamesLinuxKeeps;
 global using WindowsImages = DiscWright.Linux.SkiaImages;
 global using WindowsInstalledFonts = DiscWright.Linux.LinuxInstalledFonts;
 global using WindowsStageWriter = DiscWright.Linux.LinuxStageWriter;
