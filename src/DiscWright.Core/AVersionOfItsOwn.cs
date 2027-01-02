@@ -69,6 +69,41 @@ public static class AVersionOfItsOwn
                 ? read with { InstallerWasChosen = true, Warning = WhatIsMissingOf(chosen, read.Files) }
                 : Of(folder.Path, chosen, AddOn.PartsOf(chosen, folder.AtTheTop), facts);
 
+    /// <summary>
+    /// The edition a project was saved with, when the folder holds two and is
+    /// read as the other one now, or nothing when there is nothing to put
+    /// right.
+    /// </summary>
+    /// <remarks>
+    /// Before 2 January 2027 the old game was taken for the game whatever its
+    /// remaster weighed, and the project did not say there had been a choice.
+    /// Read again it would open as the remaster, and somebody's disc would be
+    /// another disc. Found by the same file, or the same product in a newer
+    /// download. Only between editions: a project that took a DLC for the
+    /// game, which 2.0.4 could, is still put right by reading the folder.
+    /// </remarks>
+    /// <param name="read">The game the folder is read as now.</param>
+    /// <param name="folder">What is in the folder.</param>
+    /// <param name="installer">The installer the project names.</param>
+    /// <param name="facts">What a file says of itself, for its name.</param>
+    public static GameFolder? TheEditionItWas(GameFolder read, FolderListing folder, string installer, IFileFacts? facts)
+    {
+        if (read.Installer is null
+            || AGogInstallerName.Of(read.Installer.Name) is not AGogInstallerName now
+            || AGogInstallerName.Of(System.IO.Path.GetFileName(installer)) is not AGogInstallerName was
+            || !was.IsAnEditionOf(now))
+        {
+            return null;
+        }
+
+        return Remembered(read, folder, installer, facts)
+            ?? (folder.AtTheTop
+                .Where(file => AGogInstallerName.Of(file.Name)?.Product == was.Product)
+                .MaxBy(file => file.Bytes + AddOn.PartsOf(file, folder.AtTheTop).Sum(part => part.Bytes)) is ListedFile newer
+                    ? Remembered(read, folder, newer.Name, facts)
+                    : null);
+    }
+
     private static GameFolder Of(string folder, ListedFile installer, IReadOnlyList<ListedFile> parts, IFileFacts? facts)
     {
         string name = Recognisers.GogDownloadRecogniser.NameOf(facts, folder, installer);
@@ -86,17 +121,33 @@ public static class AVersionOfItsOwn
 
     private static int WhichItGoesWith(LeftBehind what, List<GameFolder> versions)
     {
-        if (AGogInstallerName.Of(what.File.Name) is not { Build: string build } named)
+        AGogInstallerName? patched = AGogInstallerName.OfWhatAPatchIsFor(what.File.Name);
+
+        if ((patched ?? AGogInstallerName.Of(what.File.Name)) is not AGogInstallerName named)
         {
             return 0;
         }
 
-        int at = versions.FindIndex(each =>
-            AGogInstallerName.Of(each.Installer!.Name) is AGogInstallerName its
-            && string.Equals(its.Build, build, StringComparison.Ordinal)
-            && named.IsBuiltOn(its));
+        AGogInstallerName?[] theirs = [.. versions.Select(each => AGogInstallerName.Of(each.Installer!.Name))];
 
-        return Math.Max(at, 0);
+        // Built together says it best. A patch's build is the one it starts
+        // from, which says nothing about the installers here.
+        int at = patched is not null || named.Build is null ? -1 : Array.FindIndex(theirs, its =>
+            its is not null
+            && string.Equals(its.Build, named.Build, StringComparison.Ordinal)
+            && named.GoesOntoAnEditionOf(its));
+
+        if (at >= 0)
+        {
+            return at;
+        }
+
+        // And then the one whose name it has most of: the old game's DLC
+        // went with the remaster, where it cannot install.
+        return Enumerable.Range(0, theirs.Length)
+            .Where(each => theirs[each] is AGogInstallerName its && named.IsOrGoesOnto(its))
+            .OrderByDescending(each => theirs[each]!.Product.Length)
+            .FirstOrDefault();
     }
 
     /// <summary>

@@ -60,12 +60,16 @@ public static class WhatWasLeftBehind
                     file,
                     KindOf(file),
                     Parts: partsOf.GetValueOrDefault(file.RelativePath),
-                    ForAnotherVersion: TheOtherVersionItGoesWith(folder, game, file))
+                    ForAnotherVersion: TheOtherVersionItGoesWith(folder, game, file) ?? TheOtherEditionItGoesWith(folder, game, file))
                 {
                     IsTheGameItself = game.Installer is not null
                         && AGogInstallerName.Of(game.Installer.Name) is AGogInstallerName theGame
                         && AGogInstallerName.Of(file.Name) is AGogInstallerName named
-                        && string.Equals(named.Product, theGame.Product, StringComparison.Ordinal)
+                        && (string.Equals(named.Product, theGame.Product, StringComparison.Ordinal)
+
+                            // Beside the game's own, where it can be a
+                            // version. In a folder under it, as it was.
+                            || (file.Name == file.RelativePath && named.IsAnEditionOf(theGame)))
                 })
         ];
 
@@ -114,6 +118,56 @@ public static class WhatWasLeftBehind
                 && other.IsAnotherBuildOf(theGame)
                 && string.Equals(other.Build, named.Build, StringComparison.Ordinal))
             ?.Which;
+    }
+
+    /// <summary>
+    /// Which other edition of the game a file is, or goes with, when the
+    /// folder holds the game and its remaster, or nothing.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// As <see cref="TheOtherVersionItGoesWith"/> is for two builds of one
+    /// product, and for the same reason: both on one disc is twice the
+    /// gigabytes, so the other one and what was made for it start left off.
+    /// </para>
+    /// <para>
+    /// What the name has most in common with is what it was made for, except
+    /// where its build is the game's own: Siege of Dragonspear is not named
+    /// after the Enhanced Edition it goes onto, and is built with it. A
+    /// soundtrack or an artbook is as good beside either, so it stays on.
+    /// </para>
+    /// </remarks>
+    private static string? TheOtherEditionItGoesWith(FolderListing folder, GameFolder game, ListedFile file)
+    {
+        AGogInstallerName? patched = AGogInstallerName.OfWhatAPatchIsFor(file.Name);
+
+        if (game.Installer is null
+            || AGogInstallerName.Of(game.Installer.Name) is not AGogInstallerName theGame
+            || (patched ?? AGogInstallerName.Of(file.Name)) is not AGogInstallerName named
+            || (patched is null && AddOn.LooksLikeOne(file.Name)))
+        {
+            return null;
+        }
+
+        AGogInstallerName[] others =
+        [
+            .. folder.AtTheTop
+                .Select(other => AGogInstallerName.Of(other.Name))
+                .OfType<AGogInstallerName>()
+                .Where(other => other.IsAnEditionOf(theGame))
+        ];
+
+        if (named.Build is not null && named.Build == theGame.Build && !named.IsAnEditionOf(theGame))
+        {
+            return null;
+        }
+
+        AGogInstallerName? its = others
+            .Append(theGame)
+            .Where(named.IsOrGoesOnto)
+            .MaxBy(other => other.Product.Length);
+
+        return its == theGame ? null : its?.Which;
     }
 
     /// <summary>
@@ -456,7 +510,8 @@ public sealed record LeftBehind(
 
     /// <summary>
     /// Whether it is another installer of the game the folder was read as,
-    /// rather than something that goes on it: the same product by its name.
+    /// rather than something that goes on it: the same product by its name, or
+    /// another edition of it, a remaster beside the old game.
     /// </summary>
     public bool IsTheGameItself { get; init; }
 

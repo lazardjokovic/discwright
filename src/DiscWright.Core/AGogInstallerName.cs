@@ -108,6 +108,21 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
     }
 
     /// <summary>
+    /// What a patch's name says of the installer it starts from, or nothing
+    /// for a file that is not named as GOG names a patch:
+    /// <c>patch_harbour_tales_1.0_(600)_to_1.2_(900).exe</c> is for
+    /// <c>harbour_tales</c>.
+    /// </summary>
+    public static AGogInstallerName? OfWhatAPatchIsFor(string fileName)
+    {
+        int to = fileName.LastIndexOf("_to_", StringComparison.OrdinalIgnoreCase);
+
+        return to > 0 && APatchAgainstTheInstaller.IsAPatch(fileName)
+            ? Of(string.Concat("setup_", fileName.AsSpan("patch_".Length, to - "patch_".Length), ".exe"))
+            : null;
+    }
+
+    /// <summary>
     /// Whether this installs onto that: its product is that product with
     /// more after it, as <c>metro_exodus_-_sams_story</c> is
     /// <c>metro_exodus</c> with more.
@@ -117,6 +132,8 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
     /// when the DLC is the bigger of the two. A sequel kept in the same
     /// folder is named this way too, <c>gothic</c> and <c>gothic_2</c>, and
     /// that folder was two games taken for one before this and still is.
+    /// A remaster is as well, and that one can be told: see
+    /// <see cref="IsAnEditionOf"/>, which whoever asks this asks too.
     /// </remarks>
     public bool IsBuiltOn(AGogInstallerName other) =>
         Product.Length > other.Product.Length
@@ -132,6 +149,53 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
         && other.Build is not null
         && !string.Equals(Build, other.Build, StringComparison.Ordinal);
 
+    /// <summary>
+    /// Whether the two are one game in two editions, as
+    /// <c>darksiders_warmastered_edition</c> and <c>darksiders</c> are: alike
+    /// once the words that name an edition are off the end. The same whichever
+    /// of the two is asked.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Taken for a DLC, a remaster was ticked as an add-on of the old game:
+    /// a disc of 40 GB, with the remaster behind a button that waits for the
+    /// old game. Found on the owner's own folders on 2 January 2027.
+    /// </para>
+    /// <para>
+    /// Only when every word after the game's name is one of those, and the
+    /// last of them ends it. <c>harbour_tales_remastered_soundtrack</c> is no
+    /// edition, nor is anything after a dash, which is how GOG writes a DLC,
+    /// nor <c>harbour_tales_2_remastered</c>, which is another game. Anything
+    /// in doubt is not one, because a DLC taken for a version would get an
+    /// Install button that installs nothing.
+    /// </para>
+    /// </remarks>
+    public bool IsAnEditionOf(AGogInstallerName other) =>
+        !string.Equals(Title, other.Title, StringComparison.Ordinal)
+        && string.Equals(WithoutItsEdition, other.WithoutItsEdition, StringComparison.Ordinal);
+
+    /// <summary>Whether this is that product, or something that goes onto it.</summary>
+    public bool IsOrGoesOnto(AGogInstallerName other) =>
+        string.Equals(Title, other.Title, StringComparison.Ordinal)
+        || Title.StartsWith(other.Title + "_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// Whether this goes onto that game in whichever edition:
+    /// <c>baldurs_gate_siege_of_dragonspear</c> onto
+    /// <c>baldurs_gate_enhanced_edition</c>.
+    /// </summary>
+    public bool GoesOntoAnEditionOf(AGogInstallerName other) =>
+        Title.StartsWith(other.WithoutItsEdition + "_", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The product without what GOG sometimes leaves of a version in it:
+    /// <c>darksiders_warmastered_edition_cs2679</c> and
+    /// <c>the_elder_scrolls_iii_morrowind_goty_1.6.0.1820_gog</c>.
+    /// </summary>
+    private string Title => WhatIsLeftOfAVersion().Replace(Product, string.Empty);
+
+    private string WithoutItsEdition => TheWordsOfAnEdition().Replace(Title, string.Empty);
+
     /// <summary>The version, or failing that the build, to tell somebody which one is meant.</summary>
     public string Which => Version ?? (Build is null ? "another one" : "build " + Build);
 
@@ -143,6 +207,24 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
 
     [GeneratedRegex(@"^([0-9]+)[ _-]?bit$", RegexOptions.CultureInvariant)]
     private static partial Regex HowManyBits();
+
+    [GeneratedRegex(@"_(?:cs[0-9]+|v?[0-9]+\.[0-9]).*$", RegexOptions.CultureInvariant)]
+    private static partial Regex WhatIsLeftOfAVersion();
+
+    // Seen on GOG's own files and folders: warmastered, remastered, enhanced,
+    // special, bfg, goty, goty_deluxe, game_of_the_year, directors_cut,
+    // classic and extreme_hd. The others are what everybody calls an edition.
+    // Words that are as often a DLC's (deluxe, special, anniversary) count
+    // only where GOG says edition too, or goty.
+    [GeneratedRegex(
+        @"(?<=.)(?:_(?:"
+            + @"(?:warmastered|remastered|remaster|enhanced|classic|redux)(?:_edition)?"
+            + @"|(?:special|bfg|definitive|anniversary)_edition"
+            + @"|(?:goty|game_of_the_year)(?:_edition)?(?:_deluxe)?"
+            + @"|directors_cut"
+            + @"|(?:extreme_)?hd))+$",
+        RegexOptions.CultureInvariant)]
+    private static partial Regex TheWordsOfAnEdition();
 
     [GeneratedRegex(@"^v?[0-9]", RegexOptions.CultureInvariant)]
     private static partial Regex LooksLikeAVersion();
