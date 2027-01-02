@@ -242,7 +242,7 @@ public sealed class AnOggForTheMenu : IDisposable
         Assert.Equal(10_010, with - DiscOverhead.For(AProject(null), _ => 0));
 
         // The window answers that question, and so does the build.
-        Assert.Contains("OggAsAWave.AskedAbout(path) is string ogg", File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs")), StringComparison.Ordinal);
+        Assert.Contains("OggAsAWave.AskedAbout(path) is string ogg", File.ReadAllText(Repository.File("src", "DiscWright.Staging", "HowBigAThingIs.cs")), StringComparison.Ordinal);
         Assert.Contains("OggAsAWave.AskedAbout(path) is string ogg", File.ReadAllText(Repository.File("src", "DiscWright.Staging", "DiscBuilder.cs")), StringComparison.Ordinal);
     }
 

@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Globalization;
 using System.IO;
 using System.Windows;
@@ -81,7 +80,7 @@ public partial class App : Application
             return;
         }
 
-        log.Write($"DiscWright {WhatThisBuildIs()} started.");
+        log.Write($"DiscWright {ThisBuild.Version()} started.");
         WorthAsking.Log = log;
 
         // A fault inside a click would otherwise close the program with no
@@ -108,7 +107,7 @@ public partial class App : Application
         // The version goes in, because every disc it builds writes a project
         // file that says which build made it.
         DiscBuilder builder = new(
-            disk, new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(), WhatThisBuildIs(),
+            disk, new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher(), ThisBuild.Version(),
             fonts: new WindowsFonts());
 
         WindowsBurner burner = new(log);
@@ -146,9 +145,9 @@ public partial class App : Application
             new WhatGitHubHasReleased(),
             new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages(), new WindowsFonts()),
             new WindowsImages(),
-            WhatThisBuildIs(),
-            HowBigIs(disk),
-            WhereADiscWouldGo(),
+            ThisBuild.Version(),
+            HowBigAThingIs.On(disk),
+            FoldersToBuildIn.OnThisMachine(),
             // The Store updates a Store copy, so it has no Updater and its
             // version link is its Store page.
             Updater: package is null ? new TheUpdateWrittenDown(updater, log) : null,
@@ -170,7 +169,7 @@ public partial class App : Application
 
         MainWindow window = new(screen, reader, disk, burner, look) { TheLog = log };
 
-        window.TheTopLine.News = new TheNewsSaidOnce(WhatThisBuildIs(), opened.Recalled(), wasHereBefore, opened.Keep);
+        window.TheTopLine.News = new TheNewsSaidOnce(ThisBuild.Version(), opened.Recalled(), wasHereBefore, opened.Keep);
 
         ANoteOfBeingTold toldNote = ANoteOfBeingTold.ForThisUser();
         ToldOfANewVersion told = new(toldNote.Recalled(), toldNote.Keep, () => screen.Updating.LookForOneAsItOpens());
@@ -203,119 +202,6 @@ public partial class App : Application
     {
         _only?.Dispose();
         base.OnExit(e);
-    }
-
-    /// <summary>
-    /// What this build calls itself.
-    /// </summary>
-    /// <remarks>
-    /// The informational version, which carries the commit after a plus, cut
-    /// back to the part that is a version. Read from the assembly rather than
-    /// written down twice, because two places that both say what the version
-    /// is will disagree eventually and the wrong one will be the one shown.
-    /// </remarks>
-    /// <summary>
-    /// The environment variables a sync client sets to say where it watches.
-    /// </summary>
-    private static readonly string[] TheSyncedOnes =
-        ["OneDrive", "OneDriveCommercial", "OneDriveConsumer"];
-
-    /// <summary>
-    /// The folders to suggest a place to build in, as this machine has them.
-    /// </summary>
-    /// <remarks>
-    /// Asked here because this is the only place in the program allowed to
-    /// ask Windows anything. The rule about which of them to use is in Core,
-    /// where a test can get at it.
-    /// </remarks>
-    private static WhereDiscsWouldGo WhereADiscWouldGo() =>
-        new(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-            [
-                .. TheSyncedOnes
-                    .Select(Environment.GetEnvironmentVariable)
-                    .OfType<string>()
-                    .Where(each => each.Length > 0)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
-            ]);
-
-    private static string WhatThisBuildIs()
-    {
-        Assembly? app = Assembly.GetEntryAssembly();
-
-        string? said = app?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
-            ?? app?.GetName().Version?.ToString();
-
-        if (said is null)
-        {
-            return string.Empty;
-        }
-
-        int plus = said.IndexOf('+', StringComparison.Ordinal);
-
-        return plus >= 0 ? said[..plus] : said;
-    }
-
-    /// <summary>
-    /// How big a thing is, a folder answered once and then remembered.
-    /// </summary>
-    /// <remarks>
-    /// The screen asks this again every time anything changes, which on a
-    /// folder of extras means walking it on every keystroke. The sizes it asks
-    /// about are of things somebody chose, so they do not move while the window
-    /// is open, and the one that would be wrong is a file edited underneath us
-    /// between choosing it and building: the build reads it again anyway.
-    /// <para>
-    /// A file is asked every time, which costs nothing. The images of a set
-    /// are asked about here too, and one built again under the same name kept
-    /// the size it had before: burning it said that a CD-R would do.
-    /// </para>
-    /// </remarks>
-    private static Func<string, long> HowBigIs(WindowsFileSystem disk)
-    {
-        Dictionary<string, long> known = new(StringComparer.OrdinalIgnoreCase);
-
-        return path =>
-        {
-            if (known.TryGetValue(path, out long remembered))
-            {
-                return remembered;
-            }
-
-            long bytes = 0;
-
-            try
-            {
-                if (OggAsAWave.AskedAbout(path) is string ogg)
-                {
-                    return SoundsOnDisk.HowBigAsAWave(ogg);
-                }
-
-                if (!disk.FolderExists(path))
-                {
-                    return new FileInfo(path).Length;
-                }
-
-                bytes = disk.List(path).Files.Sum(file => file.Bytes);
-            }
-            catch (IOException)
-            {
-                // A thing that has gone away since it was chosen counts as
-                // nothing. The build will say so properly; a window must not
-                // fall over while somebody is still typing.
-            }
-            catch (UnauthorizedAccessException)
-            {
-            }
-
-            // Not one that is not there: it may be back.
-            if (disk.FolderExists(path))
-            {
-                known[path] = bytes;
-            }
-
-            return bytes;
-        };
     }
 }
 

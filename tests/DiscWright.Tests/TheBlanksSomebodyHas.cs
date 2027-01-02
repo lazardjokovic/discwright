@@ -361,8 +361,7 @@ public class TheBlanksSomebodyHas
     {
         // A set built again under the same name kept the size its images had
         // before, and burning it said that a CD-R would do for one of 8 GB.
-        string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
-        string asks = app[app.IndexOf("Func<string, long> HowBigIs(", StringComparison.Ordinal)..];
+        string asks = File.ReadAllText(Repository.File("src", "DiscWright.Staging", "HowBigAThingIs.cs"));
         int file = asks.IndexOf("return new FileInfo(path).Length;", StringComparison.Ordinal);
 
         Assert.InRange(file, 0, asks.IndexOf("known[path] = bytes;", StringComparison.Ordinal));
