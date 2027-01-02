@@ -76,6 +76,16 @@ public sealed class TheTwoWindowsAreTheSame
             ("Linux", "TextBlock: Wears=Aside", ForASelector),
             ("Linux", "TextBlock WhatTheCheckFound: Wears=Aside", ForASelector),
         ],
+        ["ThePickedGamesOwn"] =
+        [
+            .. OnlyOnWindows(TheNameGivesWay, "StackPanel", "Margin=0,4,0,0", "IsVisible={Binding ThePickedGame, Converter={StaticResource WhenAnything}}"),
+            ("Linux", "Grid", TheNameGivesWay),
+            ("Linux", "Grid: ColumnDefinitions=*,Auto", TheNameGivesWay),
+            ("Linux", "Grid: HorizontalAlignment=Left", TheNameGivesWay),
+            ("Linux", "Grid: Margin=0,4,0,0", TheNameGivesWay),
+            ("Linux", "Grid: IsVisible={Binding ThePickedGame, Converter={StaticResource WhenAnything}}", TheNameGivesWay),
+            ("Linux", "StackPanel: Grid.Column=1", TheNameGivesWay),
+        ],
         ["TheTopLine"] =
         [
             ("Windows", "Button Appearance: ToolTip.Tip=Light, dark, or whatever Windows wears. Following Windows is the default.", ItsOwnName),
@@ -114,6 +124,9 @@ public sealed class TheTwoWindowsAreTheSame
             ("Linux", "ThemeVariantScope: RequestedThemeVariant=Light", AlwaysLight),
         ],
     };
+
+    private const string TheNameGivesWay =
+        "The last link went out of the window beside a long name. On Windows too, a little later, so this can go once it has the same.";
 
     private const string AlwaysLight = "Light in both looks, which Windows does by wearing the whole light look again.";
 

@@ -546,6 +546,29 @@ public sealed class TheListOnLinux : IDisposable
         Assert.Equal("An extra of Beta Two, one folder at a time", _desktop.AskedFor[^1].Title);
     }
 
+    [AvaloniaTheory]
+    [InlineData("It")]
+    [InlineData("A Folder Game")]
+    [InlineData("A Folder Game With A Name That Goes On And On And On")]
+    public void At_the_smallest_width_every_link_is_inside_the_list_whatever_the_name(string name)
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(_folder, name)).FullName;
+        File.WriteAllText(Path.Combine(folder, "game.exe"), "MZ");
+        File.WriteAllText(Path.Combine(folder, "data.pak"), "x");
+        Add(AGame("Alpha"), folder);
+        _window.Width = _window.MinWidth;
+        Click(Written(name));
+        _window.UpdateLayout();
+
+        ThePickedGamesOwn line = _window.GetVisualDescendants().OfType<ThePickedGamesOwn>().Single();
+        double Right(Visual of) => of.TranslatePoint(new Point(of.Bounds.Width, 0), _window)!.Value.X;
+        Button last = _window.Found<Button>("AddAPatch");
+
+        Assert.True(last.CanBeSeen() && _window.Found<Button>("AskAboutVersions").CanBeSeen());
+        Assert.True(Right(last) <= Right(line), $"{Right(last)} is past {Right(line)}");
+        Assert.True(_window.Found<TextBlock>("ThePickedGame").Bounds.Width > 10);
+    }
+
     [AvaloniaFact]
     public async Task The_files_are_checked_and_one_that_has_gone_is_said()
     {
