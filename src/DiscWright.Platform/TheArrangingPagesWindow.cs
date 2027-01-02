@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using DiscWright.Machine;
 
 namespace DiscWright.Platform;
 
@@ -27,7 +28,7 @@ public static class TheArrangingPagesWindow
     /// <summary>Opens the page, and paints its bar as soon as it has one.</summary>
     public static Process? Opened(string page, Func<string, Process?> open)
     {
-        WhereThePageWas.SayAScreenIsThere(WhereThePageWas.Kept, WhereThePageWas.ScreenAt);
+        WhereThePageWas.SayAScreenIsThere(WhereThePageWas.Kept, TheScreenMshtaSees.At);
 
         Process? started = open(page);
 
