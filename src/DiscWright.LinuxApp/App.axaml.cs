@@ -73,10 +73,16 @@ public partial class App : Application
             window.TheTopLine.Told = told;
 
             ANoteOfTheGuide guideNote = ANoteOfTheGuide.ForThisUser();
-            window.TheTopLine.Guide = new TheShortGuide(guideNote.Recalled(), wasHereBefore, guideNote.Keep);
+            TheShortGuide guide = new(guideNote.Recalled(), wasHereBefore, guideNote.Keep);
+            window.TheTopLine.Guide = guide;
+            TheGuideOnTheWindow.Watch(window, guide);
 
             window.TheListOfGames.Offer(AFileCheckOnTheScreen.Of(
                 screen, File.Exists, Directory.Exists, path => new FileInfo(path).Length, log.Write));
+
+            // Closed with a disc on it that is kept nowhere as it stands, it
+            // asks first.
+            BeforeItCloses.Watch(window, screen, () => { });
 
             desktop.MainWindow = window;
 
