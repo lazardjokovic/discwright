@@ -22,12 +22,9 @@ public sealed class TheTwoWindowsAreTheSame
         "BeforeItCloses",
         "BurnWithLink",
         "CheckTheFiles",
-        "LookingThrough",
         "LooksThatComeWithIt",
         "MakeACoverLink",
         "NotWhereItWasLeft",
-        "OneButtonForSeveralWindow",
-        "PickOne",
         "TheDiscItself",
         "TheFoot",
         "TheGuideBubble",
@@ -36,7 +33,6 @@ public sealed class TheTwoWindowsAreTheSame
         "TheStickLine",
         "UndoAndRedo",
         "WhatElseGoesOnIt",
-        "WhatElseIsInThere",
     ];
 
     /// <summary>Not panels: where the program starts, and its look, which TheLookOnLinux compares.</summary>
@@ -51,6 +47,10 @@ public sealed class TheTwoWindowsAreTheSame
             .. OnlyOnWindows(NotYet, "TheListOfGames TheListOfGames", "", "Name=TheListOfGames", "Grid.Column=0"),
             .. OnlyOnWindows(NotYet, "TheDiscItself TheDiscItself", "", "Name=TheDiscItself", "Grid.Column=2"),
             .. OnlyOnWindows(NotYet, "TheFoot TheFoot", "", "Name=TheFoot", "Grid.Row=2", "Margin=0,18,0,0"),
+        ],
+        ["OneButtonForSeveralWindow"] =
+        [
+            ("Linux", "Button LeaveTheVersions: Click=LeaveThem", "In WPF a button that cancels shuts the window by itself."),
         ],
         ["TheTopLine"] =
         [
@@ -151,7 +151,13 @@ public sealed class TheTwoWindowsAreTheSame
 
     private static void Read(XElement element, List<string> facts)
     {
-        string tag = element.Name.LocalName;
+        // Another word for the same thing in Avalonia.
+        string tag = element.Name.LocalName switch
+        {
+            "Style" => "ControlTheme",
+            "HierarchicalDataTemplate" => "TreeDataTemplate",
+            string other => other.Replace(".ItemContainerStyle", ".ItemContainerTheme", StringComparison.Ordinal),
+        };
         string called = (string?)element.Attribute("AutomationProperties.AutomationId")
             ?? (string?)element.Attributes().FirstOrDefault(each => each.Name.LocalName == "Name")
             ?? string.Empty;
@@ -160,6 +166,9 @@ public sealed class TheTwoWindowsAreTheSame
 
         facts.AddRange(element.Attributes()
             .Where(each => !each.IsNamespaceDeclaration && each.Name.LocalName is not ("Class" or "DataType"))
+
+            // Only WPF keeps a list in step with another one unasked.
+            .Where(each => each.Name.LocalName != "IsSynchronizedWithCurrentItem")
 
             // Said once for every window in Look.axaml, and an icon is the
             // owner's on Windows unless a window says otherwise. ResizeMode
@@ -189,6 +198,8 @@ public sealed class TheTwoWindowsAreTheSame
         ("ToolTip", _) => "ToolTip.Tip=" + value,
         ("Visibility", "Collapsed") => "IsVisible=False",
         ("Visibility", _) => "IsVisible=" + value,
+        ("MouseDoubleClick", _) => "DoubleTapped=" + value,
+        ("InputGestureText", _) => "InputGesture=" + value,
         ("ResizeMode", "NoResize") => "CanResize=False",
         _ => $"{name}={value}",
     };
