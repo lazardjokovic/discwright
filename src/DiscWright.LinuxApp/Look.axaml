@@ -879,6 +879,58 @@
                 </Setter>
             </ControlTheme>
 
+            <!-- A slider no taller than a line of text. The theme's own takes
+                 three times that, and whatever stands beside it grows along. -->
+            <ControlTheme x:Key="{x:Type Slider}" TargetType="Slider">
+                <Setter Property="Background" Value="{DynamicResource Edge}" />
+                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                <Setter Property="MinHeight" Value="20" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel Background="Transparent">
+                            <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{TemplateBinding Background}" />
+                            <Track Name="PART_Track"
+                                   Orientation="Horizontal"
+                                   Minimum="{TemplateBinding Minimum}"
+                                   Maximum="{TemplateBinding Maximum}"
+                                   Value="{TemplateBinding Value, Mode=TwoWay}">
+                                <Track.DecreaseButton>
+                                    <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Panel Background="Transparent">
+                                                    <Border Height="4" CornerRadius="2" VerticalAlignment="Center" Background="{DynamicResource Accent}" />
+                                                </Panel>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseButton>
+                                <Track.IncreaseButton>
+                                    <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate>
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseButton>
+                                <Thumb Name="thumb" Width="14" Height="14">
+                                    <Thumb.Template>
+                                        <ControlTemplate>
+                                            <Ellipse Fill="{DynamicResource Accent}" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
             <!-- The bar has a place of its own, as in WPF. Avalonia's theme
                  lays it over what is scrolled, and there it stood on the
                  right edge of every box in the column. -->

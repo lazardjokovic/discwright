@@ -76,6 +76,26 @@ public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.
                 APictureResized.Of(original.All, original.Wide, original.High, left, top, side, side, size, size)).ToArray()))]));
     }
 
+    /// <summary>
+    /// A picture for a window to show, no taller than asked, turned over if
+    /// asked: alpha, red, green and blue in one number each, a row after a row.
+    /// </summary>
+    /// <exception cref="InvalidDataException">It is no picture, or one too big to hold.</exception>
+    public static (int[] All, int Wide, int High) Small(string path, int tall, BackgroundFlip flipped)
+    {
+        Pixels whole = ThePixelsOf(path);
+
+        if (whole.High > tall)
+        {
+            int wide = Math.Max(1, (int)Math.Round((double)whole.Wide * tall / whole.High));
+            whole = new Pixels(APictureResized.Of(whole.All, whole.Wide, whole.High, 0, 0, whole.Wide, whole.High, wide, tall), wide, tall);
+        }
+
+        Pixels turned = flipped == BackgroundFlip.None ? whole : TurnedOver(whole, flipped);
+
+        return (turned.All, turned.Wide, turned.High);
+    }
+
     public void WriteBackground(
         string source, string destination, int width, int height, BackgroundFit how, KeptPart? kept = null) =>
         WriteBackground(source, destination, width, height, how, kept, BackgroundFlip.None);

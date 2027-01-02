@@ -16,12 +16,17 @@
         <app:WhenNothing x:Key="WhenNothing" />
         <app:WhenNone x:Key="WhenNone" />
         <app:WhenSome x:Key="WhenSome" />
+        <app:APicture x:Key="APicture" />
+        <app:AsARect x:Key="AsARect" />
+        <app:AsABrush x:Key="AsABrush" />
+        <app:AsAFace x:Key="AsAFace" />
         <app:HeldBack x:Key="HeldBack" />
         <app:HowWideANameIs x:Key="HowWideANameIs" />
     </Application.Resources>
 
     <Application.Styles>
         <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
 
         <!-- After the theme, so that where both speak ours is the one heard. -->
         <StyleInclude Source="/Look.axaml" />

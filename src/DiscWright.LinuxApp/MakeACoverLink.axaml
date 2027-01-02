@@ -1,0 +1,20 @@
+<!-- The twin of MakeACoverLink.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.MakeACoverLink"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:MakeADisc">
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+        <TextBlock Classes="Aside"
+                   VerticalAlignment="Center"
+                   Margin="0,0,5,0"
+                   Text="Have none yet?" />
+
+        <Button Content="Make a cover on discwright.com"
+                Theme="{StaticResource AsALink}"
+                VerticalAlignment="Center"
+                Click="MakeACover"
+                ToolTip.Tip="Opens the cover maker in your browser: covers for cases and the picture for the disc, at the size they are printed. Press Save the picture there and choose it here. Your pictures stay on this PC."
+                AutomationProperties.AutomationId="MakeACover" />
+    </StackPanel>
+</UserControl>

@@ -134,6 +134,9 @@ internal sealed class ADesktopThatAnswers : IAskTheDesktop
         return ForAFile(owner, title, []);
     }
 
+    public Task<string?> ForWhereToSave(Window owner, string title, IReadOnlyList<AKindOfFile> kinds, string called) =>
+        ForAFile(owner, title, kinds);
+
     /// <summary>Where the last window for a folder was asked to open.</summary>
     public string? Near { get; private set; }
 

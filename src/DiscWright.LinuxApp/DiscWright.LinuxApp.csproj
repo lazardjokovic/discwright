@@ -17,12 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- One version for all four, and DiscWright.Linux's SkiaSharp follows the
+    <!-- One version for all five, and DiscWright.Linux's SkiaSharp follows the
          one this brings: two of them in one program do not start. -->
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
   </ItemGroup>
 
   <ItemGroup>

@@ -287,7 +287,7 @@ public partial class TheListOfGames : UserControl
     /// A program started with a switch it does not know should open, not stop.
     /// </remarks>
     internal void AddWhatWeWereOpenedWith(IEnumerable<string> arguments) =>
-        ALookHandedOver.TakeApart(TheWindow, Screen, arguments, rest => Add([.. rest.Where(Disk.FolderExists)]));
+        ALookHandedOver.TakeApart(TheWindow, Screen, Desktop, arguments, rest => Add([.. rest.Where(Disk.FolderExists)]));
 
     private void Add(IEnumerable<string> folders)
     {
@@ -630,7 +630,7 @@ public partial class TheListOfGames : UserControl
         // Once the drop is over. The file window it came from waits until it
         // is answered, and the questions may stay open a while.
         Dispatcher.UIThread.Post(() => ALookHandedOver.TakeApart(
-            TheWindow, Screen, dropped, rest => Screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, Disk.FolderExists), Add)));
+            TheWindow, Screen, Desktop, dropped, rest => Screen.Adding.TakeTheDrop(WhatWasDropped.Read(rest, Disk.FolderExists), Add)));
     }
 
     /// <summary>

@@ -49,6 +49,8 @@ public partial class App : Application
             log.Write($"DiscWright {ThisBuild.Version()} started.");
             WorthAsking.Log = log;
 
+            AnyColour.TheyAreKeptIn(ANoteOfTheColoursKept.ForThisUser());
+
             // Kept for as long as the program runs.
             _ = AFaultNobodyExpected.IsHeardBy(Dispatcher.UIThread, log, () => desktop.MainWindow);
 

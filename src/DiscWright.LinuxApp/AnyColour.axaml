@@ -1,0 +1,112 @@
+<!--
+    Any colour at all: a spectrum to click in, a slider for how light, a box
+    for the six figures, and the sixteen colours somebody kept. What Windows'
+    own colour dialog is there, which is not on any other computer.
+-->
+<Window x:Class="DiscWright.LinuxApp.AnyColour"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:DiscWright.LinuxApp"
+        x:DataType="app:AnyColour"
+        Icon="/DiscWright.ico"
+        Title="DiscWright"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="AnyColour">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Classes="Title" FontSize="17" Text="Any colour" AutomationProperties.AutomationId="Headline" />
+
+        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+            <ColorSpectrum x:Name="TheSpectrum"
+                           Width="220" Height="220"
+                           Shape="Box"
+                           Components="HueSaturation"
+                           AutomationProperties.Name="Colour and how strong it is"
+                           AutomationProperties.AutomationId="TheSpectrum" />
+
+            <ColorSlider x:Name="HowLight"
+                         Height="220"
+                         Margin="12,0,0,0"
+                         Orientation="Vertical"
+                         ColorModel="Hsva"
+                         ColorComponent="Component3"
+                         IsPerceptive="False"
+                         HsvColor="{Binding #TheSpectrum.HsvColor, Mode=TwoWay}"
+                         AutomationProperties.Name="How light it is"
+                         AutomationProperties.AutomationId="HowLight" />
+
+            <StackPanel Margin="16,0,0,0" Width="130">
+                <Border x:Name="TheColourItself"
+                        Height="64"
+                        BorderBrush="{DynamicResource Edge}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        AutomationProperties.AutomationId="TheColourItself" />
+
+                <TextBox x:Name="InFigures"
+                         Margin="0,10,0,0"
+                         TextChanged="TypedInFigures"
+                         ToolTip.Tip="Six hex figures, with or without the #."
+                         AutomationProperties.Name="The colour in six figures"
+                         AutomationProperties.AutomationId="ColourInFigures" />
+
+                <Button Content="Keep this colour"
+                        Theme="{StaticResource Ordinary}"
+                        Margin="0,10,0,0"
+                        Padding="8,8"
+                        HorizontalAlignment="Stretch"
+                        Click="KeepIt"
+                        ToolTip.Tip="In the row below, for the next time. Press a place in the row first to say which."
+                        AutomationProperties.AutomationId="KeepThisColour" />
+            </StackPanel>
+        </StackPanel>
+
+        <ListBox x:Name="TheRow"
+                 Margin="0,12,0,0"
+                 Padding="0"
+                 BorderThickness="0"
+                 Background="Transparent"
+                 SelectionChanged="TookOneThatWasKept"
+                 AutomationProperties.Name="The colours you kept"
+                 AutomationProperties.AutomationId="TheColoursKept">
+            <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="8" HorizontalAlignment="Left" />
+                </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemContainerTheme>
+                <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="x:String">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+                    <Setter Property="Padding" Value="4" />
+                </ControlTheme>
+            </ListBox.ItemContainerTheme>
+            <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Width="30" Height="22"
+                            CornerRadius="3"
+                            Background="{Binding Converter={StaticResource AsABrush}}"
+                            BorderBrush="{DynamicResource Edge}"
+                            BorderThickness="1" />
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Cancel"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    IsCancel="True"
+                    Click="NoneOfThem"
+                    AutomationProperties.AutomationId="NoneOfThem" />
+
+            <Button Content="Use this colour"
+                    Theme="{StaticResource TheButton}"
+                    IsDefault="True"
+                    Click="UseIt"
+                    AutomationProperties.AutomationId="UseThisColour" />
+        </StackPanel>
+    </StackPanel>
+</Window>
