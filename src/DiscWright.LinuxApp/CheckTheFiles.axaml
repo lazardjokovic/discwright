@@ -1,0 +1,17 @@
+<!-- The twin of CheckTheFiles.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.CheckTheFiles"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:areas="using:DiscWright.ViewModels.Areas"
+        x:DataType="areas:CheckingTheFiles">
+    <WrapPanel x:Name="TheCheck" Orientation="Horizontal" VerticalAlignment="Center" IsVisible="False">
+        <TextBlock Classes="Aside" Text="·" Margin="6,0" />
+        <Button Content="{Binding WhatTheLinkSays}"
+                Theme="{StaticResource AsALink}"
+                VerticalAlignment="Center"
+                IsEnabled="{Binding CanBePressed}"
+                Click="LookOrStop"
+                ToolTip.Tip="Looks whether every game, add-on, manual, extra and picture on this disc is still where it was added from, and as big as it was. Nothing is changed."
+                AutomationProperties.AutomationId="CheckTheFiles" />
+    </WrapPanel>
+</UserControl>

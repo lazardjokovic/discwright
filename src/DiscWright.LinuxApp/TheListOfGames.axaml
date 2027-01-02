@@ -1,0 +1,404 @@
+<!-- The twin of TheListOfGames.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheListOfGames"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:MakeADisc"
+             xmlns:areas="using:DiscWright.ViewModels.Areas"
+             xmlns:app="using:DiscWright.LinuxApp">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.AWorry">
+            <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <Grid DockPanel.Dock="Top">
+            <TextBlock Classes="Step" Text="WHAT GOES ON IT" />
+            <app:UndoAndRedo HorizontalAlignment="Right" VerticalAlignment="Top" />
+        </Grid>
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   IsVisible="{Binding Notices[WhatTheDownloadsSay], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Theme="{StaticResource PutAside}"
+                    Tag="WhatTheDownloadsSay"
+                    Click="PutTheNoticeAside"
+                    ToolTip.Tip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhatTheDownloadsSay" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhatTheDownloadsSay}"
+                       AutomationProperties.AutomationId="WhatTheDownloadsSay" />
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   IsVisible="{Binding Notices[APatchWithNothingToPatch], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Theme="{StaticResource PutAside}"
+                    Tag="APatchWithNothingToPatch"
+                    Click="PutTheNoticeAside"
+                    ToolTip.Tip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideAPatchWithNothingToPatch" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding APatchWithNothingToPatch}"
+                       AutomationProperties.AutomationId="APatchWithNothingToPatch" />
+        </DockPanel>
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   IsVisible="{Binding Notices[WhoWearsTheSameName], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Theme="{StaticResource PutAside}"
+                    Tag="WhoWearsTheSameName"
+                    Click="PutTheNoticeAside"
+                    ToolTip.Tip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhoWearsTheSameName" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhoWearsTheSameName}"
+                       AutomationProperties.AutomationId="WhoWearsTheSameName" />
+        </DockPanel>
+
+        <app:NotWhereItWasLeft DockPanel.Dock="Bottom" />
+
+        <DockPanel DockPanel.Dock="Bottom"
+                   Margin="0,2,0,0"
+                   IsVisible="{Binding Notices[WhyThatMatters], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Theme="{StaticResource PutAside}"
+                    Tag="WhyThatMatters"
+                    Click="PutTheNoticeAside"
+                    ToolTip.Tip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideWhyThatMatters" />
+            <TextBlock TextWrapping="Wrap"
+                       Foreground="{DynamicResource WorryInk}"
+                       Text="{Binding WhyThatMatters}"
+                       AutomationProperties.AutomationId="WhyThatMatters" />
+        </DockPanel>
+
+        <TextBlock DockPanel.Dock="Bottom"
+                   Classes="Aside"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding WhatWillNotStartItself}"
+                   IsVisible="{Binding WhatWillNotStartItself, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhatWillNotStartItself" />
+
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <Button Content="Add a game"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        Theme="{StaticResource Ordinary}"
+                        Click="AddAGame"
+                        AutomationProperties.AutomationId="AddAGame" />
+            </StackPanel>
+
+            <Button Grid.Column="1"
+                    Content="See what it will look like"
+                    Theme="{StaticResource Ordinary}"
+                    HorizontalAlignment="Right"
+                    Margin="8,0,0,0"
+                    IsEnabled="{Binding Preview.CanPreview}"
+                    Click="PreviewTheMenu"
+                    ToolTip.Tip="A set asks first: one window, or one per disc. Every disc carries the manual and the extras."
+                    AutomationProperties.AutomationId="PreviewTheMenu" />
+
+            <Button Grid.Column="2"
+                    Content="Arrange the menu..."
+                    Theme="{StaticResource Ordinary}"
+                    Margin="8,0,0,0"
+                    IsEnabled="{Binding Preview.CanPreview}"
+                    Click="ArrangeTheMenu"
+                    ToolTip.Tip="Move the menu's parts with the mouse, give it a border, dress its buttons. Everything you arrange is kept as you arrange it."
+                    AutomationProperties.AutomationId="ArrangeTheMenu" />
+        </Grid>
+
+        <Border Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4"
+                DragDrop.AllowDrop="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border BorderBrush="{DynamicResource Edge}"
+                        BorderThickness="0,0,0,1"
+                        Padding="52,6,44,5"
+                        IsVisible="{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}">
+                    <DockPanel LastChildFill="False">
+                        <Button DockPanel.Dock="Left"
+                                Content="{Binding Order.TheNamesHeading}"
+                                Theme="{StaticResource Quietly}"
+                                Click="SortByTheNames"
+                                ToolTip.Tip="Sorts the games by name. Pressed again, the other way round."
+                                AutomationProperties.AutomationId="SortByTheNames" />
+                        <Button DockPanel.Dock="Right"
+                                Content="{Binding Order.TheSizesHeading}"
+                                Theme="{StaticResource Quietly}"
+                                Click="SortByTheSizes"
+                                ToolTip.Tip="Sorts the games by size, the biggest first. Pressed again, the other way round."
+                                AutomationProperties.AutomationId="SortByTheSizes" />
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Grid.Row="1"
+                           Classes="Aside"
+                           VerticalAlignment="Top"
+                           Margin="16,16,16,0"
+                           TextWrapping="Wrap"
+                           IsVisible="{Binding Games.Count, Converter={StaticResource WhenNone}}"
+                           AutomationProperties.AutomationId="NothingYet"
+                           Text="Nothing yet. Add the folder a game was downloaded into, or the folder it is installed in. Dropping one here works too, the installer's own exe included.&#x0a;&#x0a;Each game needs a folder of its own. If those folders sit in a parent folder, add the parent and every game in it comes in at once." />
+
+                <TreeView x:Name="Games"
+                          Grid.Row="1"
+                          SelectionChanged="WhatIsPickedChanged"
+                          ContextRequested="TheKeysAskForAMenu"
+                          ItemsSource="{Binding WhatGoesOnIt}"
+                          BorderThickness="0"
+                          Background="Transparent"
+                          Padding="4"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AutomationProperties.AutomationId="Games">
+                    <TreeView.Styles>
+                        <Style Selector="StackPanel.AWholeGame">
+                            <Setter Property="ContextMenu">
+                                <Template>
+                                    <ContextMenu AutomationProperties.AutomationId="WhatAGameOffers">
+                                    <MenuItem Header="_Rename"
+                                              InputGesture="F2"
+                                              Click="RenameThisGame"
+                                              AutomationProperties.AutomationId="RenameThisGame" />
+                                    <MenuItem Header="Several _versions, one button..."
+                                              Click="AskAboutItsVersions"
+                                              AutomationProperties.AutomationId="AskAboutItsVersions" />
+                                </ContextMenu>
+                                </Template>
+                            </Setter>
+                        </Style>
+                        <Style Selector="StackPanel.OneOfItsOwn">
+                            <Setter Property="ContextMenu">
+                                <Template>
+                                    <ContextMenu Opened="ListTheGamesItCouldGoTo"
+                                             AutomationProperties.AutomationId="WhatOneOfItsOwnOffers">
+                                    <MenuItem Header="There is no other game to move it to"
+                                              IsEnabled="False"
+                                              AutomationProperties.AutomationId="MoveToAnotherGame" />
+                                </ContextMenu>
+                                </Template>
+                            </Setter>
+                        </Style>
+
+                        <!-- Unseen and not gone, so that the names still start
+                             in one column. -->
+                        <Style Selector="CheckBox.OnlyToLookAt">
+                            <Setter Property="Opacity" Value="0" />
+                            <Setter Property="IsHitTestVisible" Value="False" />
+                            <Setter Property="Focusable" Value="False" />
+                            <Setter Property="AutomationProperties.AccessibilityView" Value="Raw" />
+                        </Style>
+                    </TreeView.Styles>
+                    <TreeView.ItemContainerTheme>
+                        <ControlTheme x:DataType="vm:AThingOnTheDisc" TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+
+                            <Setter Property="IsExpanded" Value="{Binding IsOpened, Mode=TwoWay}" />
+                        </ControlTheme>
+                    </TreeView.ItemContainerTheme>
+
+                    <TreeView.ItemTemplate>
+                        <TreeDataTemplate x:DataType="vm:AThingOnTheDisc" ItemsSource="{Binding WhatOpensUnderIt}">
+                            <StackPanel Classes="ARow"
+                                        Classes.AWholeGame="{Binding IsAWholeGame}"
+                                        Classes.OneOfItsOwn="{Binding CanBeEither}"
+                                        Orientation="Horizontal"
+                                        Margin="0,3"
+                                        Background="Transparent">
+
+                                <app:ABoxThatGoesOnOrOff VerticalAlignment="Center"
+                                          Margin="0,0,7,0"
+                                          IsThreeState="{Binding HasThingsInside}"
+                                          IsChecked="{Binding IsOn, Mode=TwoWay}"
+                                          Classes.OnlyToLookAt="{Binding IsOnlyToLookAt}"
+                                          AutomationProperties.Name="{Binding Name}" />
+
+                                <TextBlock VerticalAlignment="Center"
+                                           Text="{Binding Name}"
+                                           TextWrapping="NoWrap"
+                                           TextTrimming="CharacterEllipsis"
+                                           IsVisible="{Binding IsBeingRenamed, Converter={StaticResource WhenNot}}"
+                                           AutomationProperties.HelpText="{Binding OnHover}"
+                                           ToolTip.Tip="{Binding OnHover}">
+                                    <TextBlock.Width>
+                                        <MultiBinding Converter="{StaticResource HowWideANameIs}">
+                                            <Binding />
+                                            <Binding Path="Bounds.Width" RelativeSource="{RelativeSource AncestorType=TreeView}" />
+                                        </MultiBinding>
+                                    </TextBlock.Width>
+                                </TextBlock>
+
+                                <TextBox VerticalAlignment="Center"
+                                         IsVisible="{Binding IsBeingRenamed, Converter={StaticResource WhenSo}}"
+                                         PropertyChanged="AwakenTheRenameBox"
+                                         KeyDown="TheRenameKeys"
+                                         LostFocus="TheRenameBoxLostItsFocus"
+                                         AutomationProperties.AutomationId="RenameBox" />
+
+                                <Grid Width="70" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Classes="Aside"
+                                               Text="{Binding WhatItSays}"
+                                               IsVisible="{Binding CanBeEither, Converter={StaticResource WhenNot}}" />
+                                    <Button Theme="{StaticResource AsALink}"
+                                            HorizontalAlignment="Left"
+                                            Content="{Binding What}"
+                                            ToolTip.Tip="{Binding WhatItCouldBe}"
+                                            AutomationProperties.HelpText="{Binding WhatItCouldBe}"
+                                            IsVisible="{Binding CanBeEither, Converter={StaticResource WhenSo}}"
+                                            Click="SwapWhatItIs"
+                                            AutomationProperties.AutomationId="SwapWhatItIs" />
+                                </Grid>
+
+                                <TextBlock Classes="Aside"
+                                           Width="76"
+                                           TextAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="4,0,2,0"
+                                           Text="{Binding HowBig}" />
+
+                                <Grid IsVisible="{Binding IsOnlyToLookAt, Converter={StaticResource WhenNot}}">
+                                <Button Classes="OffTheRow"
+                                        Margin="4,0,0,0"
+                                        VerticalAlignment="Center"
+                                        Theme="{StaticResource OffTheRow}"
+                                        Click="TakeOffThisRow"
+                                        ToolTip.Tip="Take it off the list"
+                                        AutomationProperties.Name="Take it off the list"
+                                        AutomationProperties.AutomationId="TakeOffThisRow" />
+                                </Grid>
+                            </StackPanel>
+                        </TreeDataTemplate>
+                    </TreeView.ItemTemplate>
+                </TreeView>
+
+                <Border Grid.Row="2"
+                        BorderBrush="{DynamicResource Edge}"
+                        BorderThickness="0,1,0,0"
+                        Padding="10,6"
+                        IsVisible="{Binding Games.Count, Converter={StaticResource WhenSome}}">
+                    <StackPanel>
+                    <DockPanel>
+                    <Grid DockPanel.Dock="Right"
+                          Margin="10,0,0,0"
+                          VerticalAlignment="Top"
+                          IsVisible="{Binding Order.CanSortTheGames, Converter={StaticResource WhenSo}}">
+                        <ComboBox x:Name="WaysToSort"
+                                  MinWidth="170"
+                                  ItemsSource="{Binding Order.TheWaysToSort}"
+                                  DisplayMemberBinding="{Binding InWords}"
+                                  SelectionChanged="SortTheGames"
+                                  ToolTip.Tip="The menu lists the games in the order they are in here. A game can also be dragged to where it should be."
+                                  AutomationProperties.Name="Sort the games"
+                                  AutomationProperties.AutomationId="SortTheGames">
+                            <ComboBox.ItemContainerTheme>
+                                <ControlTheme x:DataType="vm:AWayToSort" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                                </ControlTheme>
+                            </ComboBox.ItemContainerTheme>
+                        </ComboBox>
+                        <TextBlock Classes="Aside"
+                                   Margin="10,0,0,0"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   Text="Sort the games"
+                                   IsVisible="{Binding SelectedItem, ElementName=WaysToSort, Converter={StaticResource WhenNothing}}" />
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Top"
+                                Margin="10,0,0,0"
+                                IsVisible="{Binding Order.ThereIsAnOrderToChange, Converter={StaticResource WhenSo}}">
+                        <Button Content="↑"
+                                Theme="{StaticResource AnArrow}"
+                                IsEnabled="{Binding Order.CanMoveThePickedUp}"
+                                ToolTip.Tip="Moves what is picked one place up: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the up arrow does the same, and so does dragging it."
+                                Click="MoveTheGameUp"
+                                AutomationProperties.Name="Move up"
+                                AutomationProperties.AutomationId="MoveTheGameUp" />
+                        <Button Content="↓"
+                                Theme="{StaticResource AnArrow}"
+                                Margin="4,0,0,0"
+                                IsEnabled="{Binding Order.CanMoveThePickedDown}"
+                                ToolTip.Tip="Moves what is picked one place down: a game, picked by its own row, among the games, or an add-on among its game's add-ons. Alt and the down arrow does the same, and so does dragging it."
+                                Click="MoveTheGameDown"
+                                AutomationProperties.Name="Move down"
+                                AutomationProperties.AutomationId="MoveTheGameDown" />
+                    </StackPanel>
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Classes="Aside"
+                                   Text="{Binding WhatIsOnIt}"
+                                   AutomationProperties.AutomationId="WhatIsOnIt" />
+
+                        <TextBlock Classes="Aside" Text="·" Margin="6,0">
+                            <TextBlock.IsVisible>
+                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                    <Binding Path="WhatIsOnIt" Converter="{StaticResource WhenAnything}" />
+                                    <Binding Path="WhatIsLeftOff" Converter="{StaticResource WhenAnything}" />
+                                </MultiBinding>
+                            </TextBlock.IsVisible>
+                        </TextBlock>
+
+                        <TextBlock Classes="Aside"
+                                   Text="{Binding WhatIsLeftOff}"
+                                   IsVisible="{Binding WhatIsLeftOff, Converter={StaticResource WhenAnything}}"
+                                   AutomationProperties.AutomationId="WhatIsLeftOff" />
+
+                        <Button Content="{Binding WhatTakingTheLeftOffOnesSays}"
+                                Theme="{StaticResource AsALink}"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                IsEnabled="{Binding NothingIsRunning}"
+                                IsVisible="{Binding WhatTakingTheLeftOffOnesSays, Converter={StaticResource WhenAnything}}"
+                                Click="TakeOffWhatIsLeftOff"
+                                AutomationProperties.AutomationId="TakeOffWhatIsLeftOff" />
+
+                        <app:CheckTheFiles x:Name="TheFilesChecked" />
+
+                    </WrapPanel>
+                    </DockPanel>
+
+                    <StackPanel x:Name="WhatTheCheckSays" x:DataType="areas:CheckingTheFiles">
+                        <TextBlock Classes="Aside"
+                                   Classes.AWorry="{Binding IsAWorry}"
+                                   Margin="0,4,0,0"
+                                   Text="{Binding Said}"
+                                   IsVisible="{Binding Said, Converter={StaticResource WhenAnything}}"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   AutomationProperties.AutomationId="WhatTheCheckFound" />
+                    </StackPanel>
+
+                    <app:ThePickedGamesOwn />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

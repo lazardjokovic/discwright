@@ -1,6 +1,9 @@
 using System.Globalization;
 
+using Avalonia.Data;
 using Avalonia.Data.Converters;
+
+using DiscWright.ViewModels;
 
 namespace DiscWright.LinuxApp;
 
@@ -29,4 +32,35 @@ public sealed class WhenAnything : WhatIsShown
 public sealed class WhenSo : WhatIsShown
 {
     protected override bool IsShown(object? value) => value is true;
+}
+
+/// <summary>Shown when something is false.</summary>
+public sealed class WhenNot : WhatIsShown
+{
+    protected override bool IsShown(object? value) => value is false;
+}
+
+/// <summary>Shown when there is nothing.</summary>
+public sealed class WhenNothing : WhatIsShown
+{
+    protected override bool IsShown(object? value) => value is string words ? string.IsNullOrWhiteSpace(words) : value is null;
+}
+
+/// <summary>Shown when a count is zero.</summary>
+public sealed class WhenNone : WhatIsShown
+{
+    protected override bool IsShown(object? value) => value is 0;
+}
+
+/// <summary>Shown when a count is more than zero.</summary>
+public sealed class WhenSome : WhatIsShown
+{
+    protected override bool IsShown(object? value) => value is > 0;
+}
+
+/// <summary>How much room a row's name has, which the row works out from how wide the list is.</summary>
+public sealed class HowWideANameIs : IMultiValueConverter
+{
+    public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture) =>
+        values is [AThingOnTheDisc row, double list] ? row.HowWideTheNameIsIn(list) : BindingOperations.DoNothing;
 }

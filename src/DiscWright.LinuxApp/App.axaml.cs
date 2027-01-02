@@ -73,9 +73,16 @@ public partial class App : Application
             ANoteOfTheGuide guideNote = ANoteOfTheGuide.ForThisUser();
             window.TheTopLine.Guide = new TheShortGuide(guideNote.Recalled(), wasHereBefore, guideNote.Keep);
 
+            window.TheListOfGames.Offer(AFileCheckOnTheScreen.Of(
+                screen, File.Exists, Directory.Exists, path => new FileInfo(path).Length, log.Write));
+
             desktop.MainWindow = window;
 
-            // Once the window is up, which then shows what it found.
+            // Once the window is up, because what this asks about needs a
+            // window to sit in front of.
+            Dispatcher.UIThread.Post(() => window.TheListOfGames.AddWhatWeWereOpenedWith(desktop.Args ?? []));
+
+            // And then this, which shows there what it found.
             Dispatcher.UIThread.Post(() => told.LookAsItOpens());
         }
 

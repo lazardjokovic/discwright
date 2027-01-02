@@ -125,7 +125,15 @@ internal sealed class ADesktopThatAnswers : IAskTheDesktop
 
     public Task<IReadOnlyList<string>> ForFolders(Window owner, string title) => ForFiles(owner, title, []);
 
-    public Task<string?> ForAFolder(Window owner, string title) => ForAFile(owner, title, []);
+    public Task<string?> ForAFolder(Window owner, string title, string? near = null)
+    {
+        Near = near;
+
+        return ForAFile(owner, title, []);
+    }
+
+    /// <summary>Where the last window for a folder was asked to open.</summary>
+    public string? Near { get; private set; }
 
     public Task<bool> Open(string what)
     {

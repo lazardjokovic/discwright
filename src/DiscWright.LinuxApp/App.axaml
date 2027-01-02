@@ -12,6 +12,11 @@
     <Application.Resources>
         <app:WhenAnything x:Key="WhenAnything" />
         <app:WhenSo x:Key="WhenSo" />
+        <app:WhenNot x:Key="WhenNot" />
+        <app:WhenNothing x:Key="WhenNothing" />
+        <app:WhenNone x:Key="WhenNone" />
+        <app:WhenSome x:Key="WhenSome" />
+        <app:HowWideANameIs x:Key="HowWideANameIs" />
     </Application.Resources>
 
     <Application.Styles>

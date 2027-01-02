@@ -1,0 +1,26 @@
+<!-- The twin of UndoAndRedo.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.UndoAndRedo"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:MakeADisc">
+    <StackPanel Orientation="Horizontal">
+        <Button Content="Undo"
+                Theme="{StaticResource AsALink}"
+                IsEnabled="{Binding Undo.CanUndo}"
+                Click="TakeItBack"
+                ToolTip.Tip="{Binding Undo.WhatUndoDoes}"
+                ToolTip.ShowOnDisabled="True"
+                AutomationProperties.HelpText="{Binding Undo.WhatUndoDoes}"
+                AutomationProperties.AutomationId="UndoOnTheList" />
+        <TextBlock Classes="Aside" Text="·" Margin="7,0" />
+        <Button Content="Redo"
+                Theme="{StaticResource AsALink}"
+                IsEnabled="{Binding Undo.CanRedo}"
+                Click="DoItAgain"
+                ToolTip.Tip="{Binding Undo.WhatRedoDoes}"
+                ToolTip.ShowOnDisabled="True"
+                AutomationProperties.HelpText="{Binding Undo.WhatRedoDoes}"
+                AutomationProperties.AutomationId="RedoOnTheList" />
+    </StackPanel>
+</UserControl>

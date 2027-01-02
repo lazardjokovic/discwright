@@ -229,7 +229,7 @@ public sealed class TheTopLineOnLinux : IDisposable
 
         (string title, IReadOnlyList<AKindOfFile> kinds) = Assert.Single(_desktop.AskedFor);
         Assert.Equal("Which disc?", title);
-        Assert.Equal(["discproject.json", "*.json"], kinds.SelectMany(each => each.Patterns));
+        Assert.Equal(["discproject.json", "DISCPROJECT.JSON", "*.json", "*.JSON"], kinds.SelectMany(each => each.Patterns));
     }
 
     [AvaloniaFact]
