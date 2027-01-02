@@ -1,0 +1,131 @@
+<!-- The twin of WhatElseIsInThere.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.WhatElseIsInThere"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:WhatElseWasInThere"
+        Icon="/DiscWright.ico"
+        Title="There is more in that folder"
+        Height="460" Width="700"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="WhatElseIsInThere">
+
+    <Grid Margin="24,20,24,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Classes="Title"
+                       FontSize="17"
+                       Text="{Binding Headline}"
+                       AutomationProperties.AutomationId="Headline" />
+            <TextBlock Classes="Aside"
+                       Margin="0,4,0,0"
+                       Text="The game itself is already going on. These were beside it. Anything left unticked stays off the disc." />
+
+            <TextBlock Classes="Aside"
+                       Margin="0,4,0,0"
+                       TextWrapping="Wrap"
+                       Text="{Binding AboutPatches}"
+                       IsVisible="{Binding AboutPatches, Converter={StaticResource WhenAnything}}"
+                       AutomationProperties.AutomationId="AboutPatches" />
+
+            <Button Content="{Binding TickingThemAllSays}"
+                    Theme="{StaticResource Quietly}"
+                    Margin="0,6,0,0"
+                    HorizontalAlignment="Right"
+                    Click="TickThemAll"
+                    AutomationProperties.AutomationId="TickThemAll" />
+        </StackPanel>
+
+        <Border Grid.Row="1"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="6,8">
+                <ItemsControl ItemsSource="{Binding Files}" AutomationProperties.AutomationId="Files">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="8,7">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <CheckBox Margin="0"
+                                              IsChecked="{Binding Wanted}"
+                                              AutomationProperties.AutomationId="{Binding Name}">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </CheckBox>
+                                    <TextBlock Classes="Aside"
+                                               TextWrapping="Wrap"
+                                               Margin="24,2,0,0"
+                                               Text="{Binding Explains}" />
+                                </StackPanel>
+
+                                <TextBlock Grid.Column="1"
+                                           Classes="Aside"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,14,0"
+                                           Text="{Binding Size}" />
+
+                                <ComboBox Grid.Column="2"
+                                          Width="210"
+                                          VerticalAlignment="Center"
+                                          SelectedIndex="{Binding Treatment}"
+                                          IsEnabled="{Binding Wanted}"
+                                          AutomationProperties.AutomationId="{Binding WhatToDoWithIt}">
+                                    <ComboBoxItem Content="The game's manual" />
+                                    <ComboBoxItem Content="One of the game's extras" />
+                                    <ComboBoxItem Content="Attach as an add-on" />
+                                    <ComboBoxItem Content="Beside the installer, no button" />
+                                    <ComboBoxItem Content="Another version of the game"
+                                                  IsVisible="{Binding CanBeAVersion, Converter={StaticResource WhenSo}}" />
+                                </ComboBox>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="2">
+        <CheckBox Margin="0,12,0,0"
+                  IsChecked="{Binding TheSameForTheRest}"
+                  IsVisible="{Binding TheSameForTheRestSays, Converter={StaticResource WhenAnything}}"
+                  AutomationProperties.AutomationId="TheSameForTheRest">
+            <TextBlock Text="{Binding TheSameForTheRestSays}" />
+        </CheckBox>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="None of them"
+                    Theme="{StaticResource Ordinary}"
+                    Click="NoneOfThem"
+                    AutomationProperties.AutomationId="NoneOfThem" />
+
+            <Button Grid.Column="2"
+                    Content="Put these on too"
+                    Theme="{StaticResource TheButton}"
+                    Click="TakeThem"
+                    IsDefault="True"
+                    IsEnabled="{Binding AnyWanted}"
+                    AutomationProperties.AutomationId="TakeThem" />
+        </Grid>
+        </StackPanel>
+    </Grid>
+</Window>

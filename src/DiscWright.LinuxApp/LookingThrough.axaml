@@ -1,0 +1,50 @@
+<!-- The twin of LookingThrough.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.LookingThrough"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:DiscWright.LinuxApp"
+        x:DataType="app:LookingThrough"
+        Icon="/DiscWright.ico"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="520"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Closing="StopIfItIsStillLooking"
+        AutomationProperties.AutomationId="LookingThrough">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Classes="Title"
+                   FontSize="17"
+                   Text="Looking through what you added"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock x:Name="HowFar"
+                   Margin="0,8,0,0"
+                   TextWrapping="Wrap"
+                   AutomationProperties.LiveSetting="Polite"
+                   AutomationProperties.AutomationId="HowFar" />
+
+        <ProgressBar Margin="0,14,0,0" Height="6" IsIndeterminate="True" />
+
+        <TextBlock Classes="Aside"
+                   Margin="0,12,0,0"
+                   TextWrapping="Wrap"
+                   Text="A folder with a great many files in it takes a while. Stopping adds nothing, and the folder can be added again." />
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Stop"
+                    Theme="{StaticResource Ordinary}"
+                    Click="Stop"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="StopLooking" />
+        </Grid>
+    </StackPanel>
+</Window>

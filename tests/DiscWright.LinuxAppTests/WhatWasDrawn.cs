@@ -39,6 +39,11 @@ internal static class WhatWasDrawn
             : Color.FromArgb(one[3], one[2], one[1], one[0]);
     }
 
+    /// <summary>Every control of a kind inside another, as it was drawn.</summary>
+    public static T[] Each<T>(this Control within)
+        where T : Control =>
+        [.. within.GetVisualDescendants().OfType<T>()];
+
     /// <summary>A named part of a control's template, which has to be there.</summary>
     public static T Part<T>(this Control control, string name)
         where T : Control =>

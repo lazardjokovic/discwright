@@ -1,0 +1,78 @@
+<!-- The twin of OneButtonForSeveralWindow.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.OneButtonForSeveralWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:areas="using:DiscWright.ViewModels.Areas"
+        x:DataType="areas:OneButtonForSeveral"
+        Icon="/DiscWright.ico"
+        Title="Several versions of a game"
+        SizeToContent="Height"
+        Width="520"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="OneButtonForSeveral">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Classes="Title"
+                   FontSize="17"
+                   Text="Which of these are the same game?" />
+
+        <Border Margin="0,14,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="230" Padding="6,6">
+                <ItemsControl ItemsSource="{Binding Games}" AutomationProperties.AutomationId="Versions">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Margin="8,6"
+                                      IsChecked="{Binding IsTicked}"
+                                      AutomationProperties.Name="{Binding Name}">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxWidth="400" ToolTip.Tip="{Binding Name}" />
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <TextBlock Margin="0,14,0,4" Text="What the button says" />
+        <TextBox Text="{Binding Words, UpdateSourceTrigger=PropertyChanged}"
+                 IsEnabled="{Binding SharesOne}"
+                 AutomationProperties.Name="What the button says"
+                 AutomationProperties.AutomationId="WordsOfTheButton" />
+
+        <TextBlock Classes="Aside"
+                   Margin="0,10,0,0"
+                   TextWrapping="Wrap"
+                   MinHeight="50"
+                   Text="{Binding WhatItWillDo}"
+                   AutomationProperties.AutomationId="WhatItWillDo" />
+
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Cancel"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="LeaveThem"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="LeaveTheVersions" />
+
+            <Button Grid.Column="2"
+                    Content="{Binding WhatTheButtonSays}"
+                    Theme="{StaticResource TheButton}"
+                    Click="TakeTheVersions"
+                    IsDefault="True"
+                    IsEnabled="{Binding CanTakeIt}"
+                    AutomationProperties.AutomationId="TakeTheVersions" />
+        </Grid>
+    </StackPanel>
+</Window>

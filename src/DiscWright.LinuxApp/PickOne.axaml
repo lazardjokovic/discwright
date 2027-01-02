@@ -1,0 +1,78 @@
+<!-- The twin of PickOne.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.PickOne"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:DiscWright.LinuxApp"
+        x:DataType="app:PickOne"
+        Icon="/DiscWright.ico"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="520"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="PickOne">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Classes="Title"
+                   FontSize="17"
+                   Text="{Binding Headline}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock Margin="0,8,0,0"
+                   Text="{Binding Because}"
+                   AutomationProperties.AutomationId="Because" />
+
+        <Border Margin="0,16,0,0"
+                Background="{DynamicResource Panel}"
+                BorderBrush="{DynamicResource Edge}"
+                BorderThickness="1"
+                CornerRadius="4">
+            <ListBox x:Name="TheList"
+                     ItemsSource="{Binding Choices}"
+                     SelectionChanged="SomethingWasChosen"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     MaxHeight="220"
+                     Padding="4"
+                     DoubleTapped="TakeThatOne"
+                     AutomationProperties.AutomationId="Choices">
+                <ListBox.ItemContainerTheme>
+                    <ControlTheme TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}" x:DataType="x:String">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+                    </ControlTheme>
+                </ListBox.ItemContainerTheme>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Margin="6,7" />
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <Grid Margin="0,16,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="1"
+                    Content="Cancel"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="NoneOfThem"
+                    IsCancel="True"
+                    AutomationProperties.AutomationId="NoneOfThem" />
+
+            <Button Grid.Column="2"
+                    Content="Use that one"
+                    Theme="{StaticResource TheButton}"
+                    Click="TakeThatOne"
+                    IsDefault="True"
+                    x:Name="TheButton"
+                    AutomationProperties.AutomationId="TakeThatOne" />
+        </Grid>
+    </StackPanel>
+</Window>

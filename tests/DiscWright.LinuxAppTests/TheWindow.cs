@@ -60,6 +60,26 @@ internal static class TheWindow
         Dispatcher.UIThread.RunJobs();
     }
 
+    /// <summary>
+    /// Somebody in front of the box that is about to open: what they do once
+    /// it is there. Said before the press that opens it, because that press
+    /// comes back only when the box has been answered.
+    /// </summary>
+    public static void Soon<T>(this Window over, Action<T> does, Window? besides = null)
+        where T : Window
+    {
+        DispatcherTimer looking = new() { Interval = TimeSpan.FromMilliseconds(5) };
+        looking.Tick += (_, _) =>
+        {
+            if (over.OwnedWindows.OfType<T>().LastOrDefault(each => each != besides) is T box)
+            {
+                looking.Stop();
+                does(box);
+            }
+        };
+        looking.Start();
+    }
+
     /// <summary>What a question or a press came to, once everything it set going has run.</summary>
     public static T ComesTo<T>(this Task<T> task)
     {
