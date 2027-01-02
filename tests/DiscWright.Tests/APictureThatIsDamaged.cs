@@ -242,11 +242,13 @@ public sealed class APictureThatIsDamaged : IDisposable
         // Sixteen gigabytes, if anybody had tried to draw it.
         string huge = Damaged("bigger than anything");
         WindowsImages images = new();
-        long before = GC.GetTotalAllocatedBytes(precise: true);
+        // Of this thread alone. Of the whole program, it counted what the tests
+        // running beside it took, and failed for them now and then.
+        long before = GC.GetAllocatedBytesForCurrentThread();
 
         Assert.Null(images.MotionOf(huge));
         Assert.True(images.WriteAgain(huge, Path.Combine(_folder, "again.gif")));
-        Assert.True(GC.GetTotalAllocatedBytes(precise: true) - before < 64 * 1024 * 1024);
+        Assert.True(GC.GetAllocatedBytesForCurrentThread() - before < 64 * 1024 * 1024);
     }
 
     [Theory]
