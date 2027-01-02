@@ -37,7 +37,7 @@ public static class TheLinuxMachine
             new DiscBuilder(
                 disk, writer, pictures, new Sha256Hasher(), ThisBuild.Version(), fonts: fonts,
                 anyNameMayBeInAFolder: true, whatTheImageLoses: NamesAnIsoImageLoses.Why),
-            new XorrisoImageMaker(disk, new RunningPrograms()),
+            Images(disk),
             new TheDrivesWrittenDown(recorder, log),
             recorder,
             recorder,
@@ -50,13 +50,23 @@ public static class TheLinuxMachine
             pictures,
             ThisBuild.Version(),
             HowBigAThingIs.On(disk),
-            FoldersToBuildIn.OnThisMachine(),
+            FoldersToBuildIn.OnThisMachine(TheSyncedFolders()),
             Remover: writer,
             Blanks: blanks,
             Fonts: fonts,
             InstalledFonts: new LinuxInstalledFonts(),
             Reader: TheReaderOfFolders());
     }
+
+    private static XorrisoImageMaker Images(WindowsFileSystem disk) => new(disk, new RunningPrograms());
+
+    /// <summary>Why no image could be made here, or nothing, for asking before a build begins.</summary>
+    public static Refusal? WhyNoImageCouldBeMade() => Images(new WindowsFileSystem()).WhyNot();
+
+    private static IReadOnlyList<string> TheSyncedFolders() =>
+        FoldersThatAreSynced.Of(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
 
     /// <summary>What reads a folder as a game, with an installer's name read out of its own bytes.</summary>
     public static GameFolderReader TheReaderOfFolders() =>

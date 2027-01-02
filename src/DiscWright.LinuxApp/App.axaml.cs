@@ -84,6 +84,8 @@ public partial class App : Application
             // asks first.
             BeforeItCloses.Watch(window, screen, () => { });
 
+            window.TheFoot.WhyNoImageCouldBeMade = TheLinuxMachine.WhyNoImageCouldBeMade;
+
             desktop.MainWindow = window;
 
             // Once the window is up, because what this asks about needs a

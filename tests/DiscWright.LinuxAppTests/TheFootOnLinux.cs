@@ -154,6 +154,28 @@ public sealed class TheFootOnLinux : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Without_the_program_that_makes_images_nothing_is_copied_and_it_says_how_to_get_it()
+    {
+        Opened();
+        _window.TheFoot.WhyNoImageCouldBeMade = new XorrisoImageMaker(new Machine.WindowsFileSystem(), new NoProgramAtAll()).WhyNot;
+        _window.Press("MakeTheDisc");
+
+        SayingSo box = await Box<SayingSo>();
+        Assert.Contains("xorriso", box.Headline + box.Because);
+        Assert.Contains("sudo apt install xorriso", string.Join(' ', box.Each<TextBlock>().Select(each => each.Text)) + string.Join(' ', box.Each<SelectableTextBlock>().Select(each => each.Text)));
+        box.Close();
+        Assert.Empty(_machine.Did);
+        Assert.False(Directory.Exists(_screen.OutputFolder));
+    }
+
+    private sealed class NoProgramAtAll : IRunPrograms
+    {
+        public bool Has(string program) => false;
+
+        public Task<int> Run(string program, IReadOnlyList<string> arguments, Action<string> says, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    [AvaloniaFact]
     public async Task What_nobody_expected_is_a_sentence_and_the_window_goes_on()
     {
         _machine.Fails = new InvalidOperationException("planted");
