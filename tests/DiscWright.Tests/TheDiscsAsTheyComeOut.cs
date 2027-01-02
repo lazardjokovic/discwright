@@ -75,6 +75,10 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     [MemberData(nameof(EveryDisc))]
     public async Task Comes_out_exactly_as_it_did(string disc)
     {
+        // The lists were written in English. A size on a disc's own list of
+        // its games is 1,5 GB in German, as it should be.
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+
         MakeADisc screen = TheScreen();
 
         switch (disc)

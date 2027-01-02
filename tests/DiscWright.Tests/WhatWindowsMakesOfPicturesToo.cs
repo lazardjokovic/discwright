@@ -39,6 +39,15 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
                 .DistinctBy(file => (new FileInfo(file).Length, Path.GetExtension(file).ToLowerInvariant()))]
             : TheOnesMadeForThis();
 
+        // Windows 10 and 11 read a WebP. The Windows that GitHub runs this on
+        // does not, and then there is nothing to lay ours beside.
+        File.WriteAllBytes(Path.Combine(_folder, "asked first.webp"), Convert.FromBase64String(AMovingBackground.AStillWebP));
+
+        if (!new WindowsImages().Read(Path.Combine(_folder, "asked first.webp")).Readable)
+        {
+            files = [.. files.Where(file => !file.EndsWith(".webp", StringComparison.OrdinalIgnoreCase))];
+        }
+
         Assert.True(files.Length >= 10, $"Only {files.Length} pictures to compare.");
 
         foreach (string file in files)
