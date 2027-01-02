@@ -4,9 +4,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DiscWright.ViewModels"
         x:DataType="vm:MakeADisc">
-    <StackPanel Orientation="Horizontal"
-                Margin="0,4,0,0"
-                IsVisible="{Binding ThePickedGame, Converter={StaticResource WhenAnything}}">
+    <!-- The name gives way and the links never do. In one row of things side
+         by side the last link, Add a patch, went out of the window at its
+         smallest width, and nothing said that it was there. -->
+    <Grid ColumnDefinitions="*,Auto"
+          HorizontalAlignment="Left"
+          Margin="0,4,0,0"
+          IsVisible="{Binding ThePickedGame, Converter={StaticResource WhenAnything}}">
         <TextBlock Classes="Aside"
                    MaxWidth="190"
                    TextWrapping="NoWrap"
@@ -15,49 +19,51 @@
                    Text="{Binding ThePickedGame, StringFormat='{}{0}:'}"
                    ToolTip.Tip="{Binding ThePickedGame}"
                    AutomationProperties.AutomationId="ThePickedGame" />
-        <Button Content="Add a manual"
-                Theme="{StaticResource AsALink}"
-                Margin="6,0,0,0"
-                VerticalAlignment="Center"
-                IsEnabled="{Binding NothingIsRunning}"
-                Click="AddAManualToThePickedGame"
-                AutomationProperties.AutomationId="AddAManual" />
-        <TextBlock Classes="Aside" Text="·" Margin="6,0" />
-        <Button Content="Add extras"
-                Theme="{StaticResource AsALink}"
-                VerticalAlignment="Center"
-                IsEnabled="{Binding NothingIsRunning}"
-                Click="AddExtrasToThePickedGame"
-                AutomationProperties.AutomationId="AddExtras" />
-        <TextBlock Classes="Aside" Text="·" Margin="6,0" />
-        <Button Content="Attach an add-on"
-                Theme="{StaticResource AsALink}"
-                VerticalAlignment="Center"
-                IsEnabled="{Binding NothingIsRunning}"
-                ToolTip.Tip="A DLC, a patch or a mod that installs onto this game. It goes in the game's Add-ons folder with its parts, and gets a button under the game in the menu."
-                Click="AttachAnAddOnToThePickedGame"
-                AutomationProperties.AutomationId="AttachAnAddOn" />
-        <StackPanel Orientation="Horizontal"
-                    IsVisible="{Binding Versions.ThereAreOthers, Converter={StaticResource WhenSo}}">
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <Button Content="Add a manual"
+                    Theme="{StaticResource AsALink}"
+                    Margin="6,0,0,0"
+                    VerticalAlignment="Center"
+                    IsEnabled="{Binding NothingIsRunning}"
+                    Click="AddAManualToThePickedGame"
+                    AutomationProperties.AutomationId="AddAManual" />
             <TextBlock Classes="Aside" Text="·" Margin="6,0" />
-            <Button Content="Versions"
+            <Button Content="Add extras"
                     Theme="{StaticResource AsALink}"
                     VerticalAlignment="Center"
                     IsEnabled="{Binding NothingIsRunning}"
-                    ToolTip.Tip="Several versions of the same game, under one button of the menu with a button for each behind it."
-                    Click="AskAboutThePickedGamesVersions"
-                    AutomationProperties.AutomationId="AskAboutVersions" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal"
-                    IsVisible="{Binding Attaching.CanTakeAPatchOfFiles, Converter={StaticResource WhenSo}}">
+                    Click="AddExtrasToThePickedGame"
+                    AutomationProperties.AutomationId="AddExtras" />
             <TextBlock Classes="Aside" Text="·" Margin="6,0" />
-            <Button Content="Add a patch"
+            <Button Content="Attach an add-on"
                     Theme="{StaticResource AsALink}"
                     VerticalAlignment="Center"
                     IsEnabled="{Binding NothingIsRunning}"
-                    ToolTip.Tip="A patch that is a folder of files to copy over the game, with no installer. The menu copies them once the game is installed, several one after the other."
-                    Click="AddAPatchToThePickedGame"
-                    AutomationProperties.AutomationId="AddAPatch" />
+                    ToolTip.Tip="A DLC, a patch or a mod that installs onto this game. It goes in the game's Add-ons folder with its parts, and gets a button under the game in the menu."
+                    Click="AttachAnAddOnToThePickedGame"
+                    AutomationProperties.AutomationId="AttachAnAddOn" />
+            <StackPanel Orientation="Horizontal"
+                        IsVisible="{Binding Versions.ThereAreOthers, Converter={StaticResource WhenSo}}">
+                <TextBlock Classes="Aside" Text="·" Margin="6,0" />
+                <Button Content="Versions"
+                        Theme="{StaticResource AsALink}"
+                        VerticalAlignment="Center"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        ToolTip.Tip="Several versions of the same game, under one button of the menu with a button for each behind it."
+                        Click="AskAboutThePickedGamesVersions"
+                        AutomationProperties.AutomationId="AskAboutVersions" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal"
+                        IsVisible="{Binding Attaching.CanTakeAPatchOfFiles, Converter={StaticResource WhenSo}}">
+                <TextBlock Classes="Aside" Text="·" Margin="6,0" />
+                <Button Content="Add a patch"
+                        Theme="{StaticResource AsALink}"
+                        VerticalAlignment="Center"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        ToolTip.Tip="A patch that is a folder of files to copy over the game, with no installer. The menu copies them once the game is installed, several one after the other."
+                        Click="AddAPatchToThePickedGame"
+                        AutomationProperties.AutomationId="AddAPatch" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+    </Grid>
 </UserControl>
