@@ -35,7 +35,7 @@ public sealed class LooksAsFiles(IImages pictures) : ILooksAsFiles
     /// files there.
     /// </summary>
     public static string WhereLooksAreUsed =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscWright", "Looks");
+        Path.Combine(WhatDiscWrightKeeps.Folder, "Looks");
 
     /// <summary>The most the text of a look may weigh: far more than any look writes.</summary>
     public const long MostTheTextWeighs = 1024 * 1024;

@@ -17,9 +17,7 @@ public sealed class ANoteAboutTheBlanks(string folder) : IKeepTheBlanks
 
     /// <summary>Where it is kept for whoever is running this.</summary>
     public static ANoteAboutTheBlanks ForThisUser() =>
-        new(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DiscWright"));
+        new(WhatDiscWrightKeeps.Folder);
 
     public string? Recalled()
     {

@@ -355,12 +355,8 @@ public sealed class TheColoursKeptBetweenRuns : IDisposable
         string colours = File.ReadAllText(Repository.File("src", "DiscWright.Machine", "ANoteOfTheColoursKept.cs"));
         string look = File.ReadAllText(Repository.File("src", "DiscWright.Machine", "ANoteAboutTheLook.cs"));
 
-        const string TheFolder = "Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),";
-
-        Assert.Contains(TheFolder, colours, StringComparison.Ordinal);
-        Assert.Contains(TheFolder, look, StringComparison.Ordinal);
-        Assert.Contains("\"DiscWright\"));", colours, StringComparison.Ordinal);
-        Assert.Contains("\"DiscWright\"));", look, StringComparison.Ordinal);
+        Assert.Contains("new(WhatDiscWrightKeeps.Folder);", colours, StringComparison.Ordinal);
+        Assert.Contains("new(WhatDiscWrightKeeps.Folder);", look, StringComparison.Ordinal);
 
         // Two notes, two files.
         Assert.Contains("\"appearance.txt\"", look, StringComparison.Ordinal);

@@ -68,7 +68,7 @@ public sealed class CopyingAFileOnLinux : IDisposable
     }
 
     [Fact]
-    public async Task Stopped_part_way_it_ends_at_once_and_leaves_nothing_of_the_file()
+    public async Task Stopped_part_way_it_is_not_finished_and_leaves_nothing_of_the_file()
     {
         // Eight gigabytes that take no room here. Stopped only once some of
         // it is there, so it is always part way.
@@ -89,7 +89,10 @@ public sealed class CopyingAFileOnLinux : IDisposable
 
         await stop.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => copying.WaitAsync(TimeSpan.FromSeconds(10)));
+        // That it ends as stopped and not as done is what is asked. How long
+        // is the system's: it lets go of gigabytes it was still writing, and
+        // on a busy disk that took five seconds, and more than ten on GitHub.
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => copying.WaitAsync(TimeSpan.FromMinutes(2)));
         Assert.False(File.Exists(In("b")));
     }
 
