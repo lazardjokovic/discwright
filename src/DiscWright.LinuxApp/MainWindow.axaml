@@ -18,6 +18,7 @@
 
         <Grid Grid.Row="1" ColumnDefinitions="*,28,340">
             <app:TheListOfGames x:Name="TheListOfGames" Grid.Column="0" />
+            <app:TheDiscItself x:Name="TheDiscItself" Grid.Column="2" />
         </Grid>
     </Grid>
 </Window>

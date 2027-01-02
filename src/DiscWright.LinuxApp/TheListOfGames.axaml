@@ -6,12 +6,6 @@
         x:DataType="vm:MakeADisc"
              xmlns:areas="using:DiscWright.ViewModels.Areas"
              xmlns:app="using:DiscWright.LinuxApp">
-    <UserControl.Styles>
-        <Style Selector="TextBlock.AWorry">
-            <Setter Property="Foreground" Value="{DynamicResource WorryInk}" />
-        </Style>
-    </UserControl.Styles>
-
     <DockPanel>
         <Grid DockPanel.Dock="Top">
             <TextBlock Classes="Step" Text="WHAT GOES ON IT" />

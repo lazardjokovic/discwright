@@ -22,5 +22,7 @@ public partial class MainWindow : Window
         TheListOfGames.Reader = reader;
         TheListOfGames.Disk = disk;
         TheListOfGames.Desktop = desktop;
+
+        TheDiscItself.Desktop = desktop;
     }
 }
