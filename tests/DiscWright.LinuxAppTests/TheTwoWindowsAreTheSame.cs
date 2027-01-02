@@ -20,14 +20,17 @@ public sealed class TheTwoWindowsAreTheSame
     private static readonly string[] StillToCome =
     [
         "BeforeItCloses",
-        "BurnWithLink",
         "LooksThatComeWithIt",
         "MakeACoverLink",
-        "TheFoot",
         "TheGuideBubble",
-        "TheStickLine",
         "WhatElseGoesOnIt",
     ];
+
+    /// <summary>
+    /// On the Windows window and never shown there. TheFoot holds the one line
+    /// that hides it, so the day it is shown this fails, and it is wanted here too.
+    /// </summary>
+    private static readonly string[] NotOffered = ["BurnWithLink"];
 
     /// <summary>Not panels: where the program starts, and its look, which TheLookOnLinux compares.</summary>
     private static readonly string[] NotPanels = ["App", "Look", "LookInTheDark"];
@@ -35,15 +38,16 @@ public sealed class TheTwoWindowsAreTheSame
     /// <summary>What is on one of them only, and why. First which one has it.</summary>
     private static readonly Dictionary<string, (string OnlyOn, string What, string Why)[]> Different = new()
     {
-        ["MainWindow"] =
-        [
-            ("Windows", "Window TheWindow: Loaded=ListenForDiscs", NotYet),
-            .. OnlyOnWindows(NotYet, "TheFoot TheFoot", "", "Name=TheFoot", "Grid.Row=2", "Margin=0,18,0,0"),
-        ],
         ["OneButtonForSeveralWindow"] =
         [
             ("Linux", "Button LeaveTheVersions: Click=LeaveThem", "In WPF a button that cancels shuts the window by itself."),
         ],
+        ["TheFoot"] =
+        [
+            .. OnlyOnWindows("Hidden there, and never mentioned here.", "BurnWithLink", "", "Grid.Row=1", "Grid.Column=1", "Margin=0,6,10,0", "IsVisible=False"),
+            ("Linux", "TextBlock HowTheBurnWent: Wears=Aside", ForASelector),
+        ],
+        ["TheStickLine"] = [("Linux", "TextBlock HowTheCopyWent: Wears=Aside", ForASelector)],
         ["TheDiscItself"] =
         [
             .. OnlyOnWindows(
@@ -96,8 +100,6 @@ public sealed class TheTwoWindowsAreTheSame
         ],
     };
 
-    private const string NotYet = "Not built yet.";
-
     private const string OlderComputers = "Every disc made here is laid out that way already, so there is nothing to choose.";
 
     private const string InTheCode = "Joined in the code beside it, because it has to be heard on the way down, or after a row has heard it, or wherever it lands.";
@@ -125,7 +127,7 @@ public sealed class TheTwoWindowsAreTheSame
     public void Every_panel_of_the_Windows_window_is_here_or_is_said_to_be_still_to_come()
     {
         Assert.Equal(
-            StillToCome.Order(),
+            StillToCome.Concat(NotOffered).Order(),
             Of("DiscWright.App", ".xaml").Except(NotPanels).Except(Of("DiscWright.LinuxApp", ".axaml")).Order());
     }
 
