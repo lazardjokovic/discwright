@@ -103,6 +103,11 @@ public static class AProjectFile
                     // Absent in every file written before 2.0.5, which all
                     // kept the folder.
                     OnlyTheImage: Yes(root, "IsoOnly"),
+
+                    // The key is the PowerShell app's. Every file this
+                    // program wrote before the option says false under it,
+                    // which is true of every one of those discs.
+                    LinuxNameAndIcon: Yes(root, "LinuxInfo"),
                     ADiscForEachGame: Yes(root, "ADiscForEachGame"),
 
                     // Absent in every file written before 2.0.5, which is

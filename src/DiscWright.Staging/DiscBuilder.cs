@@ -98,6 +98,10 @@ public sealed class DiscBuilder(
         new CopyTheArtworkStep(images, fonts),
         new CopyTheDesignStep(System.IO.File.Exists, images),
         new WriteTheMenuStep(fonts: fonts, pictures: images, theFrontOfAFile: TheFrontOfAFile, aPieceOfAFile: APieceOfAFile),
+
+        // After both steps that can put an icon on the disc, because it reads
+        // whichever one did, and before the list of what every file should be.
+        new WriteTheLinuxNameStep(files),
         new WriteTheChecksumsStep(files, hasher)
     ];
 

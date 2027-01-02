@@ -45,11 +45,17 @@ public sealed class TheTwoWindowsAreTheSame
                 "CheckBox LegacyFileSystems",
                 "", "Content=Readable by Windows 98 and Mac OS 9", "IsChecked={Binding LegacyFileSystems}",
                 "IsEnabled={Binding NothingIsRunning}", "AutomationProperties.AutomationId=LegacyFileSystems"),
-            .. OnlyOnWindows(OlderComputers, "ToolTip.Tip", ""),
-            .. OnlyOnWindows(OlderComputers, "TextBlock", "", "TextWrapping=Wrap", "MaxWidth=360"),
             ("Windows", "TextBlock says Adds the older ways of laying out a disc beside the modern one, for computers older than "
                 + "Windows Vista. They cannot hold a file over 2 GB, so with one of those on the disc they are left off and it still "
                 + "reads on anything from Windows 2000 on.", OlderComputers),
+            .. OnlyOnLinux(
+                TheNameIsOffered,
+                "CheckBox LinuxNameAndIcon",
+                "", "Content=Its name and icon on Linux", "IsChecked={Binding OnLinux.IsNamed}",
+                "IsEnabled={Binding NothingIsRunning}", "AutomationProperties.AutomationId=LinuxNameAndIcon"),
+            ("Linux", "TextBlock says Puts the disc's name in .xdg-volume-info at its top, and its icon beside the Windows one as a PNG. "
+                + "GNOME's file manager reads them and shows the disc by its full name with its picture. KDE's shows the short name "
+                + "either way. Windows reads neither, so the disc is the same there.", TheNameIsOffered),
             ("Windows", "ItemsControl TheBlanks: IsTabStop=False", "Tab never stops at a list of boxes here, only at the boxes."),
             ("Linux", "TextBlock AboutTheDiscInTheDrive: Wears=Aside", ForASelector),
             ("Linux", "TextBlock WhatSplittingWouldDo: Wears=Aside", ForASelector),
@@ -144,6 +150,9 @@ public sealed class TheTwoWindowsAreTheSame
 
     private const string OlderComputers = "Every disc made here is laid out that way already, so there is nothing to choose.";
 
+    private const string TheNameIsOffered =
+        "The owner's word of 15 November 2026: a tick where DiscWright runs on Linux. Whether Windows gets it is theirs to say.";
+
     private const string InTheCode = "Joined in the code beside it, because it has to be heard on the way down, or after a row has heard it, or wherever it lands.";
 
     private const string AMenuAskedFor = "Avalonia says by itself when a key asks for a menu, whichever key that is.";
@@ -153,6 +162,9 @@ public sealed class TheTwoWindowsAreTheSame
     private const string ItsOwnName = "The look of the computer it runs on is meant, and that is not Windows here.";
 
     private const string EscInTheCode = "Avalonia has no command that closes a window. Esc is heard in the code beside it, and tested there.";
+
+    private static IEnumerable<(string, string, string)> OnlyOnLinux(string why, string who, params string[] what) =>
+        what.Select(each => ("Linux", each.Length == 0 ? who : $"{who}: {each}", why));
 
     private static IEnumerable<(string, string, string)> OnlyOnWindows(string why, string who, params string[] what) =>
         what.Select(each => ("Windows", each.Length == 0 ? who : $"{who}: {each}", why));

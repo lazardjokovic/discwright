@@ -92,4 +92,9 @@ public sealed record TheMachine(
     // What reads a folder as a game, for finding again a game a project
     // opened did not find. Null means nothing can be found that way, and a
     // missing game can only be left off.
-    GameFolderReader? Reader = null);
+    GameFolderReader? Reader = null,
+
+    // Whether a disc made here may also be named for a Linux desktop, and a
+    // new one starts that way. The owner's word of 15 November 2026: on for
+    // the DiscWright that runs on Linux. The Windows one does not offer it.
+    bool NamesDiscsForLinux = false);

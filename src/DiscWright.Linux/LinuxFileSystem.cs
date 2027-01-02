@@ -46,6 +46,9 @@ public sealed class LinuxFileSystem : IFileSystem, IListAFolderWhileSomebodyWait
 
     public string? ReadText(string path) => _same.ReadText(path);
 
+    /// <inheritdoc />
+    public byte[]? ReadBytes(string path) => _same.ReadBytes(path);
+
     public long? RoomAt(string folder) => _same.RoomAt(folder);
 
     public FolderListing List(string path) => Walk(path, goingDown: true, null, CancellationToken.None);
