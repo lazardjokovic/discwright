@@ -21,17 +21,12 @@ public sealed class TheTwoWindowsAreTheSame
     [
         "BeforeItCloses",
         "BurnWithLink",
-        "CheckTheFiles",
         "LooksThatComeWithIt",
         "MakeACoverLink",
-        "NotWhereItWasLeft",
         "TheDiscItself",
         "TheFoot",
         "TheGuideBubble",
-        "TheListOfGames",
-        "ThePickedGamesOwn",
         "TheStickLine",
-        "UndoAndRedo",
         "WhatElseGoesOnIt",
     ];
 
@@ -44,13 +39,33 @@ public sealed class TheTwoWindowsAreTheSame
         ["MainWindow"] =
         [
             ("Windows", "Window TheWindow: Loaded=ListenForDiscs", NotYet),
-            .. OnlyOnWindows(NotYet, "TheListOfGames TheListOfGames", "", "Name=TheListOfGames", "Grid.Column=0"),
             .. OnlyOnWindows(NotYet, "TheDiscItself TheDiscItself", "", "Name=TheDiscItself", "Grid.Column=2"),
             .. OnlyOnWindows(NotYet, "TheFoot TheFoot", "", "Name=TheFoot", "Grid.Row=2", "Margin=0,18,0,0"),
         ],
         ["OneButtonForSeveralWindow"] =
         [
             ("Linux", "Button LeaveTheVersions: Click=LeaveThem", "In WPF a button that cancels shuts the window by itself."),
+        ],
+        ["TheListOfGames"] =
+        [
+            .. OnlyOnWindows(InTheCode, "Border", "DragOver=SayWhetherADropWouldLand", "Drop=SomethingWasDropped"),
+            .. OnlyOnWindows(
+                InTheCode, "TreeView Games", "DoubleTapped=RenameWhatIsPicked", "KeyDown=TheListKeys", "PreviewMouseLeftButtonDown=AGameMayBeTakenHoldOf", "PreviewMouseMove=AGameIsDragged"),
+            .. OnlyOnWindows(
+                "The panel the list is in takes the drop, once.",
+                "TreeView Games", "DragDrop.AllowDrop=True", "DragOver=SayWhetherADropWouldLand", "Drop=SomethingWasDropped"),
+            ("Windows", "TreeView Games: GiveFeedback=WearTheMovingPointer", "The pointer of a drag belongs to the desktop here, which shows whether it would land."),
+            ("Windows", "TreeView Games: KeyUp=TheListKeysLetGo", AMenuAskedFor),
+            ("Linux", "TreeView Games: ContextRequested=TheKeysAskForAMenu", AMenuAskedFor),
+            ("Windows", "TreeView Games: SelectedItemChanged=WhatIsPickedChanged", "The same under another name."),
+            ("Linux", "TreeView Games: SelectionChanged=WhatIsPickedChanged", "The same under another name."),
+            ("Windows", "TextBox RenameBox: IsVisibleChanged=AwakenTheRenameBox", "Avalonia has one event for every property."),
+            ("Linux", "TextBox RenameBox: PropertyChanged=AwakenTheRenameBox", "Avalonia has one event for every property."),
+            ("Linux", "StackPanel: Wears=ARow", ForASelector),
+            ("Linux", "StackPanel: Background=Transparent", "Without paper of its own a row is only pressed where there is a letter."),
+            ("Linux", "Button TakeOffThisRow: Wears=OffTheRow", ForASelector),
+            ("Linux", "TextBlock: Wears=Aside", ForASelector),
+            ("Linux", "TextBlock WhatTheCheckFound: Wears=Aside", ForASelector),
         ],
         ["TheTopLine"] =
         [
@@ -67,6 +82,12 @@ public sealed class TheTwoWindowsAreTheSame
     };
 
     private const string NotYet = "Not built yet.";
+
+    private const string InTheCode = "Joined in the code beside it, because it has to be heard on the way down, or after a row has heard it, or wherever it lands.";
+
+    private const string AMenuAskedFor = "Avalonia says by itself when a key asks for a menu, whichever key that is.";
+
+    private const string ForASelector = "What a style there is based on is a class here, which a selector finds.";
 
     private const string ItsOwnName = "The look of the computer it runs on is meant, and that is not Windows here.";
 
@@ -165,7 +186,8 @@ public sealed class TheTwoWindowsAreTheSame
         facts.Add(who);
 
         facts.AddRange(element.Attributes()
-            .Where(each => !each.IsNamespaceDeclaration && each.Name.LocalName is not ("Class" or "DataType"))
+            .Where(each => !each.IsNamespaceDeclaration && (each.Name.Namespace != ForTheCompiler || each.Name.LocalName == "Name")
+                && !each.Name.LocalName.StartsWith("Classes.", StringComparison.Ordinal))
 
             // Only WPF keeps a list in step with another one unasked.
             .Where(each => each.Name.LocalName != "IsSynchronizedWithCurrentItem")
@@ -184,12 +206,26 @@ public sealed class TheTwoWindowsAreTheSame
                 string[] sizes = [.. inside.Elements().Select(each => (string?)each.Attribute("Width") ?? (string?)each.Attribute("Height") ?? "*")];
                 facts.Add($"{who}: {inside.Name.LocalName[5..]}={string.Join(",", sizes)}");
             }
+            else if (HowItReacts.Any(each => inside.Name.LocalName.EndsWith(each, StringComparison.Ordinal)))
+            {
+                // Triggers in one and selectors in the other, which say the
+                // same in ways nobody can compare word by word. What they do
+                // is pressed and looked at in the tests of each panel. The
+                // menus of a right click are kept in there too, and are not
+                // looks.
+                inside.Descendants().Where(each => each.Name.LocalName == "ContextMenu").ToList().ForEach(each => Read(each, facts));
+            }
             else
             {
                 Read(inside, facts);
             }
         }
     }
+
+    private static readonly string[] HowItReacts = [".Style", ".Styles", ".Resources", ".IsVisible"];
+
+    /// <summary>Names, kinds and keys the markup compiler reads, and nobody using the program.</summary>
+    private static readonly XNamespace ForTheCompiler = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     private static string InOneSpelling(string name, string value) => (name, value) switch
     {
@@ -199,8 +235,15 @@ public sealed class TheTwoWindowsAreTheSame
         ("Visibility", "Collapsed") => "IsVisible=False",
         ("Visibility", _) => "IsVisible=" + value,
         ("MouseDoubleClick", _) => "DoubleTapped=" + value,
+        ("AllowDrop", _) => "DragDrop.AllowDrop=" + value,
+        ("DisplayMemberPath", _) => $"DisplayMemberBinding={{Binding {value}}}",
         ("InputGestureText", _) => "InputGesture=" + value,
+        ("ToolTipService.ShowOnDisabled", _) => "ToolTip.ShowOnDisabled=" + value,
         ("ResizeMode", "NoResize") => "CanResize=False",
-        _ => $"{name}={value}",
+        ("Path", "ActualWidth") => "Path=Bounds.Width",
+
+        // The brackets in front say that the text begins with one, which only
+        // a quoted one needs here.
+        _ => $"{name}={value.Replace("StringFormat='{}{0}:'", "StringFormat={}{0}:", StringComparison.Ordinal)}",
     };
 }

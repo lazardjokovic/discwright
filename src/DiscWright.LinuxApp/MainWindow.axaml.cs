@@ -18,5 +18,9 @@ public partial class MainWindow : Window
         TheTopLine.Disk = disk;
         TheTopLine.Look = look;
         TheTopLine.Desktop = desktop;
+
+        TheListOfGames.Reader = reader;
+        TheListOfGames.Disk = disk;
+        TheListOfGames.Desktop = desktop;
     }
 }

@@ -17,6 +17,14 @@ internal static class AnAnswerNow
 {
     internal static T Now<T>(this Task<T> asked)
     {
+        ((Task)asked).AndThen();
+
+        return asked.GetAwaiter().GetResult();
+    }
+
+    /// <summary>The same for a box that only says something: the next line waits until it is gone.</summary>
+    internal static void AndThen(this Task asked)
+    {
         if (!asked.IsCompleted)
         {
             DispatcherFrame untilThen = new();
@@ -31,6 +39,6 @@ internal static class AnAnswerNow
             Dispatcher.UIThread.PushFrame(untilThen);
         }
 
-        return asked.GetAwaiter().GetResult();
+        asked.GetAwaiter().GetResult();
     }
 }

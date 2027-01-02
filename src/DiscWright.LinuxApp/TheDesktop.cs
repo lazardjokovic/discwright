@@ -7,7 +7,26 @@ using Avalonia.Platform.Storage;
 namespace DiscWright.LinuxApp;
 
 /// <summary>A kind of file somebody may be asked for: what it is called, and the names it goes by.</summary>
-public sealed record AKindOfFile(string Name, IReadOnlyList<string> Patterns);
+public sealed record AKindOfFile(string Name, IReadOnlyList<string> Patterns)
+{
+    /// <summary>
+    /// The kinds a filter of the Windows app offers, such as
+    /// "A manual|*.pdf;*.txt|Anything|*.*".
+    /// </summary>
+    /// <remarks>
+    /// Those are written once, in Core, for both. Two things are different
+    /// here: a file window tells capitals apart, so MANUAL.PDF is asked for as
+    /// well, and *.* leaves out a file with no dot in its name.
+    /// </remarks>
+    public static IReadOnlyList<AKindOfFile> Of(string filter) =>
+    [
+        .. filter.Split('|').Chunk(2).Select(each => new AKindOfFile(each[0],
+            [.. each[1].Split(';').SelectMany(InEitherCase).Distinct(StringComparer.Ordinal)]))
+    ];
+
+    private static IEnumerable<string> InEitherCase(string pattern) =>
+        pattern == "*.*" ? ["*"] : [pattern, pattern.ToUpperInvariant()];
+}
 
 /// <summary>
 /// What the window asks of the desktop it is on: a file from somebody, and a
@@ -35,7 +54,8 @@ public interface IAskTheDesktop
     Task<IReadOnlyList<string>> ForFolders(Window owner, string title);
 
     /// <summary>One folder somebody picked, or nothing if they would rather not.</summary>
-    Task<string?> ForAFolder(Window owner, string title);
+    /// <param name="near">Where the window opens, when that is there.</param>
+    Task<string?> ForAFolder(Window owner, string title, string? near = null);
 
     /// <summary>
     /// Opens a file, a folder or an address in whatever the desktop opens it
@@ -90,17 +110,22 @@ public sealed class TheDesktop(string opener = "xdg-open") : IAskTheDesktop
 
     public Task<IReadOnlyList<string>> ForFolders(Window owner, string title) => Folders(owner, title, several: true);
 
-    public async Task<string?> ForAFolder(Window owner, string title)
+    public async Task<string?> ForAFolder(Window owner, string title, string? near = null)
     {
-        IReadOnlyList<string> picked = await Folders(owner, title, several: false);
+        IReadOnlyList<string> picked = await Folders(owner, title, several: false, near);
 
         return picked.Count == 0 ? null : picked[0];
     }
 
-    private static async Task<IReadOnlyList<string>> Folders(Window owner, string title, bool several)
+    private static async Task<IReadOnlyList<string>> Folders(Window owner, string title, bool several, string? near = null)
     {
         IReadOnlyList<IStorageFolder> picked = await owner.StorageProvider.OpenFolderPickerAsync(
-            new FolderPickerOpenOptions { Title = title, AllowMultiple = several });
+            new FolderPickerOpenOptions
+            {
+                Title = title,
+                AllowMultiple = several,
+                SuggestedStartLocation = near is null ? null : await owner.StorageProvider.TryGetFolderFromPathAsync(near),
+            });
 
         // Only the ones this machine can read by a path, as with a file.
         return [.. picked.Select(folder => folder.TryGetLocalPath()).OfType<string>()];

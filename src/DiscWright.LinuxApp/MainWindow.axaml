@@ -16,6 +16,8 @@
     <Grid Margin="28,16,28,18" RowDefinitions="Auto,*,Auto">
         <app:TheTopLine x:Name="TheTopLine" Grid.Row="0" Margin="0,0,0,12" />
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,28,340" />
+        <Grid Grid.Row="1" ColumnDefinitions="*,28,340">
+            <app:TheListOfGames x:Name="TheListOfGames" Grid.Column="0" />
+        </Grid>
     </Grid>
 </Window>

@@ -70,10 +70,7 @@ public partial class TheTopLine : UserControl
     private async void OpenADisc(object? sender, RoutedEventArgs e)
     {
         string? picked = await Desktop.ForAFile(TheWindow, "Which disc?",
-        [
-            new AKindOfFile("A disc DiscWright made (discproject.json)", ["discproject.json"]),
-            new AKindOfFile("Any project file", ["*.json"]),
-        ]);
+            AKindOfFile.Of("A disc DiscWright made (discproject.json)|discproject.json|Any project file|*.json"));
 
         if (picked is null)
         {

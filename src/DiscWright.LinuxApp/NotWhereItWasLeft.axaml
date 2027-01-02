@@ -1,0 +1,103 @@
+<!-- The twin of NotWhereItWasLeft.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.NotWhereItWasLeft"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:MakeADisc">
+    <StackPanel>
+        <Border Margin="0,4,0,0"
+                Padding="10,6,10,8"
+                BorderThickness="1"
+                CornerRadius="4"
+                BorderBrush="{DynamicResource RefusalInk}"
+                IsVisible="{Binding Reopening.AnyNotFound, Converter={StaticResource WhenSo}}"
+                IsEnabled="{Binding NothingIsRunning}"
+                AutomationProperties.AutomationId="GamesNotFound">
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource RefusalInk}"
+                           Text="Not found, or not readable. The disc is made once each one is found or left off." />
+                <Button HorizontalAlignment="Left"
+                        Margin="0,4,0,0"
+                        Content="Find them all in one folder..."
+                        Theme="{StaticResource AsALink}"
+                        ToolTip.Tip="Choose the folder your games are in now. Every one of these that is in it goes back on the list, however deep."
+                        IsVisible="{Binding Reopening.SeveralNotFound, Converter={StaticResource WhenSo}}"
+                        Click="FindThemAll"
+                        AutomationProperties.AutomationId="FindThemAll" />
+                <TextBlock TextWrapping="Wrap"
+                           Margin="0,4,0,0"
+                           Text="{Binding Reopening.WhatFindingDid}"
+                           IsVisible="{Binding Reopening.WhatFindingDid, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatFindingDid" />
+                <ItemsControl ItemsSource="{Binding Reopening.NotFound}"
+                              AutomationProperties.AutomationId="TheGamesNotFound">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,6,0,0">
+                                <StackPanel DockPanel.Dock="Right"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Margin="12,0,0,0">
+                                    <Button Content="Find it..."
+                                            Theme="{StaticResource AsALink}"
+                                            ToolTip.Tip="Choose the folder it is in now, or the one your games are in. It goes back on the list, with any other of these that is there."
+                                            Click="FindIt"
+                                            AutomationProperties.AutomationId="FindIt" />
+                                    <TextBlock Classes="Aside" Text="·" Margin="6,0" />
+                                    <Button Content="Leave it off"
+                                            Theme="{StaticResource AsALink}"
+                                            ToolTip.Tip="Make the disc without it. Saving the project after this no longer names it."
+                                            Click="LeaveItOff"
+                                            AutomationProperties.AutomationId="LeaveItOff" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Foreground="{DynamicResource RefusalInk}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Name}"
+                                               AutomationProperties.AutomationId="NotFoundName" />
+                                    <TextBlock Classes="Aside"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="{Binding Folder}"
+                                               ToolTip.Tip="{Binding Folder}" />
+                                    <TextBlock Classes="Aside"
+                                               TextWrapping="Wrap"
+                                               Text="{Binding WhyNot}"
+                                               IsVisible="{Binding WhyNot, Converter={StaticResource WhenAnything}}"
+                                               AutomationProperties.AutomationId="NotFoundWhy" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="0,2,0,0"
+                    IsVisible="{Binding Notices[WhatDidNotComeBack], Converter={StaticResource WhenSo}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right"
+                        Theme="{StaticResource PutAside}"
+                        Tag="WhatDidNotComeBack"
+                        Click="PutTheNoticeAside"
+                        ToolTip.Tip="Hide this until it says something else"
+                        AutomationProperties.Name="Hide this until it says something else"
+                        AutomationProperties.AutomationId="PutAsideWhatDidNotComeBack" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="{DynamicResource WorryInk}"
+                           Text="{Binding Reopening.WhatDidNotComeBack}"
+                           AutomationProperties.AutomationId="WhatDidNotComeBack" />
+            </DockPanel>
+            <Button HorizontalAlignment="Left"
+                    Margin="0,2,0,0"
+                    Content="Leave them off"
+                    Theme="{StaticResource AsALink}"
+                    ToolTip.Tip="Stop keeping what has gone. Saving the project after this no longer names it."
+                    IsVisible="{Binding Reopening.AnyKept, Converter={StaticResource WhenSo}}"
+                    IsEnabled="{Binding NothingIsRunning}"
+                    Click="LeaveTheRestOff"
+                    AutomationProperties.AutomationId="LeaveTheRestOff" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>
