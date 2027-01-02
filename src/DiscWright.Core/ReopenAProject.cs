@@ -79,6 +79,11 @@ public static class ReopenAProject
 
                         found = remembered;
                     }
+                    else if (entry.Installer is string was
+                        && AVersionOfItsOwn.TheEditionItWas(found, listing, was, reader.Facts) is GameFolder before)
+                    {
+                        found = before;
+                    }
 
                     whichGame[at] = games.Count;
 

@@ -33,9 +33,10 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
                 // names a DLC: metro_exodus_-_sams_story beside
                 // metro_exodus. Weight alone took a DLC bigger than its
                 // game for the game, and nothing else on the files tells
-                // the two apart.
+                // the two apart. Not a remaster or another edition, which
+                // is a game of its own: of those the larger is the game.
                 .ThenBy(file => InstallsOntoAnotherIn(folder, file))
-                .ThenByDescending(file => file.Bytes + PartsOf(folder, file).Sum(part => part.Bytes))
+                .ThenByDescending(file => WithItsParts(folder, file))
         ];
 
         if (installers.Count == 0)
@@ -71,7 +72,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
             installer,
             [installer, .. parts],
             [],
-            WarningAbout(installers, installer, parts));
+            WarningAbout(folder, installers, installer, parts));
     }
 
     /// <summary>
@@ -88,8 +89,13 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
         return folder.AtTheTop.Any(other =>
             !ReferenceEquals(other, installer)
             && AGogInstallerName.Of(other.Name) is AGogInstallerName base_
-            && named.IsBuiltOn(base_));
+            && named.IsBuiltOn(base_)
+            && !named.IsAnEditionOf(base_));
     }
+
+    /// <summary>How much an installer is, with its numbered parts.</summary>
+    private static long WithItsParts(FolderListing folder, ListedFile installer) =>
+        installer.Bytes + PartsOf(folder, installer).Sum(part => part.Bytes);
 
     /// <summary>
     /// The numbered parts that belong to one installer, in name order.
@@ -202,6 +208,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
     }
 
     private static string? WarningAbout(
+        FolderListing folder,
         List<ListedFile> installers,
         ListedFile chosen,
         List<ListedFile> parts)
@@ -209,9 +216,23 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
         // Several installers in one folder is normal, a base game beside its
         // DLC. Say which was picked, so a wrong guess is visible before a disc
         // is burned rather than after.
-        return WhatIsMissing(parts) ?? (installers.Count > 1
-            ? $"{installers.Count} installers in this folder, using the largest, {chosen.Name}."
-            : null);
+        if (WhatIsMissing(parts) is string missing)
+        {
+            return missing;
+        }
+
+        if (installers.Count == 1)
+        {
+            return null;
+        }
+
+        // The largest only when it is. A DLC or a soundtrack can be larger
+        // than the game, and was passed over for its name.
+        ListedFile largest = installers.MaxBy(file => WithItsParts(folder, file))!;
+
+        return WithItsParts(folder, largest) > WithItsParts(folder, chosen)
+            ? $"{installers.Count} installers in this folder, using {chosen.Name}. {largest.Name} is larger, but its name says it goes with a game."
+            : $"{installers.Count} installers in this folder, using the largest, {chosen.Name}.";
     }
 
     /// <summary>What to say of an installer one of whose parts is not there, or nothing.</summary>
