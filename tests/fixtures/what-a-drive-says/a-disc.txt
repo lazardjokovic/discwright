@@ -1,0 +1,47 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Disc status unsuitable for writing
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: CD-ROM
+Media status : is written , is closed
+Media summary: 1 session, 29632 data blocks, 57.9m data,     0 free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Media current: CD-ROM
+Media status : is written , is closed
+Media blocks : 29632 readable , 0 writable , 29632 overall
+TOC layout   : Idx ,  sbsector ,       Size , Volume Id
+ISO session  :   1 ,         0 ,     29480s , A TEST
+Media summary: 1 session, 29632 data blocks, 57.9m data,     0 free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: CD-ROM
+Media status : is written , is closed
+Media summary: 1 session, 29632 data blocks, 57.9m data,     0 free
+Read speed   :   7056k , 40.0xC
+Read speed   :   5645k , 32.0xC
+Read speed   :   4234k , 24.0xC
+Read speed   :   2823k , 16.0xC
+Read speed   :   1764k , 10.0xC
+Read speed   :    706k ,  4.0xC
+Read speed L :    706k ,  4.0xC
+Read speed H :   7056k , 40.0xC
+Write speed  :   7056k , 40.0xC
+Write speed  :   5645k , 32.0xC
+Write speed  :   4234k , 24.0xC
+Write speed  :   2823k , 16.0xC
+Write speed  :   1764k , 10.0xC
+Write speed  :    706k ,  4.0xC
+Write speed L:    706k ,  4.0xC
+Write speed H:   7056k , 40.0xC
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Profile      : 0x0008 (CD-ROM) (current)
+Profile      : 0x0009 (CD-R)
+Profile      : 0x0010 (DVD-ROM)
+Profile      : 0x001B (DVD+R)
+Profile      : 0x0040 (BD-ROM)
+Profile      : 0x0041 (BD-R sequential recording)

@@ -1,0 +1,56 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: DVD+R
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 4482m free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Media current: DVD+R
+Media status : is blank
+Media blocks : 0 readable , 2294954 writable , 2294954 overall
+Media summary: 0 sessions, 0 data blocks, 0 data, 4482m free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: DVD+R
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 4482m free
+Read speed   :  22160k , 16.0xD
+Read speed   :  16620k , 12.0xD
+Read speed   :  13850k , 10.0xD
+Read speed   :  11080k ,  8.0xD
+Read speed   :   8310k ,  6.0xD
+Read speed   :   6925k ,  5.0xD
+Read speed   :   5540k ,  4.0xD
+Read speed   :   4570k ,  3.3xD
+Read speed   :   4155k ,  3.0xD
+Read speed   :   3324k ,  2.4xD
+Read speed   :   2770k ,  2.0xD
+Read speed   :   1385k ,  1.0xD
+Read speed L :   1385k ,  1.0xD
+Read speed H :  22160k , 16.0xD
+Write speed  :  22160k , 16.0xD
+Write speed  :  16620k , 12.0xD
+Write speed  :  13850k , 10.0xD
+Write speed  :  11080k ,  8.0xD
+Write speed  :   8310k ,  6.0xD
+Write speed  :   6925k ,  5.0xD
+Write speed  :   5540k ,  4.0xD
+Write speed  :   4570k ,  3.3xD
+Write speed  :   4155k ,  3.0xD
+Write speed  :   3324k ,  2.4xD
+Write speed  :   2770k ,  2.0xD
+Write speed  :   1385k ,  1.0xD
+Write speed L:   1385k ,  1.0xD
+Write speed H:  22160k , 16.0xD
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Profile      : 0x0008 (CD-ROM)
+Profile      : 0x0009 (CD-R)
+Profile      : 0x0010 (DVD-ROM)
+Profile      : 0x001B (DVD+R) (current)
+Profile      : 0x0040 (BD-ROM)
+Profile      : 0x0041 (BD-R sequential recording)

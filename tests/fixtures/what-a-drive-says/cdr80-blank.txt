@@ -1,0 +1,45 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: CD-R
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  703m free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Media current: CD-R
+Media product: 97m34s23f/79m59s73f , Mitsubishi Chemical Corporation
+Media status : is blank
+Media blocks : 0 readable , 359850 writable , 359850 overall
+Media summary: 0 sessions, 0 data blocks, 0 data,  703m free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: CD-R
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data,  703m free
+Read speed   :   7056k , 40.0xC
+Read speed   :   5645k , 32.0xC
+Read speed   :   4234k , 24.0xC
+Read speed   :   2823k , 16.0xC
+Read speed   :   1764k , 10.0xC
+Read speed   :    706k ,  4.0xC
+Read speed L :    706k ,  4.0xC
+Read speed H :   7056k , 40.0xC
+Write speed  :   7056k , 40.0xC
+Write speed  :   5645k , 32.0xC
+Write speed  :   4234k , 24.0xC
+Write speed  :   2823k , 16.0xC
+Write speed  :   1764k , 10.0xC
+Write speed  :    706k ,  4.0xC
+Write speed L:    706k ,  4.0xC
+Write speed H:   7056k , 40.0xC
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Profile      : 0x0008 (CD-ROM) (current)
+Profile      : 0x0009 (CD-R) (current)
+Profile      : 0x0010 (DVD-ROM)
+Profile      : 0x001B (DVD+R)
+Profile      : 0x0040 (BD-ROM)
+Profile      : 0x0041 (BD-R sequential recording)

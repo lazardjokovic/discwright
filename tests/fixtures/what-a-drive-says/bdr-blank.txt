@@ -1,0 +1,34 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: BD-R sequential recording
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 23.3g free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Media current: BD-R sequential recording
+Media status : is blank
+Media blocks : 0 readable , 12219242 writable , 12219242 overall
+Media summary: 0 sessions, 0 data blocks, 0 data, 23.3g free
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Media current: BD-R sequential recording
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 23.3g free
+Read speed   :   8990k ,  2.0xB
+Read speed L :   8990k ,  2.0xB
+Read speed H :   8990k ,  2.0xB
+Write speed  :   8990k ,  2.0xB
+Write speed L:   8990k ,  2.0xB
+Write speed H:   8990k ,  2.0xB
+Drive current: -outdev '/dev/sr2'
+Drive access : shared:readonly
+Drive type   : vendor 'CDEmu' product 'CD-ROM' revision '1.0'
+Profile      : 0x0008 (CD-ROM)
+Profile      : 0x0009 (CD-R)
+Profile      : 0x0010 (DVD-ROM)
+Profile      : 0x001B (DVD+R)
+Profile      : 0x0040 (BD-ROM) (current)
+Profile      : 0x0041 (BD-R sequential recording) (current)
