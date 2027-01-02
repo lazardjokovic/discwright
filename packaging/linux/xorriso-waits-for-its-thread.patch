@@ -1,0 +1,26 @@
+What DiscWright changes in the xorriso it carries inside its AppImage.
+
+After it has written a disc, xorriso waits for the thread that read the image
+ahead, and that thread was started as one nobody waits for. With the C library
+most systems have, the waiting answers with an error and goes on. With musl,
+which is linked into this one, the program ends there, every time, and a disc
+that is written whole is taken for a failed one. Seen on 2 January 2027 with
+1.5.6.pl02, and the same lines are in 1.5.8.pl02.
+
+--- a/libburn/async.c
++++ b/libburn/async.c
+@@ -205,7 +205,13 @@
+ 	   which do neither react on pthread_join() nor on pthread_detach().
+ 	*/
+ 	pthread_attr_init(&attr);
+-	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
++	/* DiscWright, 2 January 2027: burn_fifo_abort() waits for the fifo
++	   thread, and a detached one must not be waited for. glibc answers
++	   that with an error, musl ends the program.
++	*/
++	pthread_attr_setdetachstate(&attr,
++		f == (WorkerFunc) fifo_worker_func ?
++		PTHREAD_CREATE_JOINABLE : PTHREAD_CREATE_DETACHED);
+ 	attr_pt= &attr;
+ 
+ #endif /* Libburn_create_detached_threadS */

@@ -99,7 +99,7 @@ jobs:
   # getting shorter.
   linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v4
@@ -153,6 +153,15 @@ jobs:
           sudo apt-get install -y -q xvfb xdotool x11-utils desktop-file-utils xdg-utils shared-mime-info libglib2.0-bin
           bash tools/make-the-linux-tarball.sh
           xvfb-run -a bash tools/see-the-linux-tarball-install.sh
+
+      # The other download, with the xorriso it carries. That one is built
+      # here from GNU's source, and is put through DiscWright's own tests:
+      # it once made every image right and crashed after every disc.
+      - name: The AppImage opens, and its own xorriso writes
+        run: |
+          sudo apt-get install -y -q musl-tools file squashfs-tools
+          bash tools/make-the-linux-appimage.sh
+          xvfb-run -a bash tools/see-the-linux-appimage-run.sh
 
       - name: Upload test results
         if: always()
