@@ -72,8 +72,19 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         Until(async () => await Dispatcher.UIThread.InvokeAsync(so), () => what);
 
     /// <summary>What the page says to a line of script.</summary>
-    private static async Task<string> Says(AMenusWindow menu, string script) =>
-        await Dispatcher.UIThread.InvokeAsync(() => menu.Says(script)) ?? string.Empty;
+    private static async Task<string> Says(AMenusWindow menu, string script)
+    {
+        try
+        {
+            return await Dispatcher.UIThread.InvokeAsync(() => menu.Says(script)) ?? string.Empty;
+        }
+        catch (InvalidOperationException early) when (early.Message.Contains("before any page was loaded", StringComparison.Ordinal))
+        {
+            // The window is there before its page: a menu with a picture takes
+            // a moment longer to be written. Whoever waits asks again.
+            return string.Empty;
+        }
+    }
 
     private async Task Until(AMenusWindow menu, string script, string what)
     {
@@ -148,6 +159,116 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         AMenusWindow tried = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[1]);
         await Until(tried, "String(document.readyState === 'complete' && !!document.getElementById('panel') && document.getElementById('panel').offsetLeft < 400)", "the menu as it was arranged");
         NothingBroke();
+    }
+
+    /// <summary>
+    /// Every part of the menu chosen, every tool it has pressed, and every
+    /// change taken back: nobody can find a tool this engine cannot do.
+    /// </summary>
+    [Fact]
+    public async Task Every_tool_of_every_part_can_be_pressed_and_taken_back()
+    {
+        string picture = APicture();
+        await Dispatcher.UIThread.InvokeAsync(() => _screen.Artwork.Background = picture);
+        AMenusWindow page = await Shown("ArrangeTheMenu");
+        await Until(page, "String(typeof edTell === 'function' && !!arranging && document.getElementById('panel').offsetWidth > 100)", "the page to begin");
+        _desktop.WillPick = [picture];
+
+        // A picture of its own and a picture round the edge, chosen as somebody
+        // would: DiscWright checks each before the page may show it.
+        await Says(page, "setTimeout(edAddPicture, 0); ''");
+        await Until(page, "String(theDesign().pictures.length === 1)", "the picture to be on the menu");
+        await Says(page, "setTimeout(edChooseBorder, 0); ''");
+        await Until(page, "String(!!theDesign().border)", "the border to be on the menu");
+
+        // Every part with a place of its own has more tools than one as it comes.
+        await Says(page, "edListOnItsOwn(); edDo(function (d) { edBarOf(d); }); ''");
+
+        // Left out: what opens another window, what has DiscWright write the
+        // page again, see the test under this one, and Undo and Redo, which
+        // the sweep does itself.
+        await Says(page, """
+            window.swept = { at: '', pressed: 0, changed: 0, wrong: [], done: false, names: [] };
+            (function () {
+                var leftOut = /^(edUndo|edRedo|edTryIt|edKeepAsAFile|edKeepThisPart|edUseAFile|edOpenTheArtwork|edHandOverTheBackground|edFitTheBackground|edChooseTheBackground|edChooseThisGamesBackground|edChooseTheVideo)[(]/;
+                var all = document.createElement('div'), part = 0, tool = 0;
+                all.innerHTML = edThePartsTools();
+                var parts = [].slice.call(all.querySelectorAll('.edPart')).map(function (e) { return e.getAttribute('data-part'); });
+                parts.push('THE STRIP', 'THE PARTS');
+                function tools() {
+                    if (parts[part] === 'THE STRIP') { return [].slice.call(document.querySelectorAll('#edAlways a.edB:not(.off)')); }
+                    edShowTheTab(parts[part] === 'THE PARTS' ? 'parts' : 'part');
+                    return [].slice.call(document.querySelectorAll('#edTools a.edB:not(.off)'));
+                }
+                function next() {
+                    if (part >= parts.length) { swept.done = true; return; }
+                    if (parts[part].indexOf('THE ') !== 0) { edChoose(parts[part]); }
+                    var one = tools()[tool], before, deep, name, does;
+                    if (!one) { part++; tool = 0; setTimeout(next, 0); return; }
+                    tool++;
+                    does = one.getAttribute('onclick');
+                    if (leftOut.test(does)) { setTimeout(next, 0); return; }
+                    name = parts[part] + ': ' + one.textContent + ' (' + does + ')';
+                    swept.at = name;
+                    swept.names.push(name);
+                    before = theDesignWritten(theDesign());
+                    deep = arranging.undo.length;
+                    try {
+                        one.click();
+                        swept.pressed++;
+                        if (theDesignWritten(theDesign()) !== before) { swept.changed++; }
+                        while (arranging.undo.length > deep) { edUndo(); }
+                        if (theDesignWritten(theDesign()) !== before) { swept.wrong.push(name + ' was not taken back'); }
+                    } catch (e) { swept.wrong.push(name + ': ' + e.message); }
+                    setTimeout(next, 0);
+                }
+                setTimeout(next, 0);
+            }());
+            ''
+            """);
+        await Until(page, "swept.done ? 'true' : swept.at", "every tool to be pressed");
+        Assert.Equal(string.Empty, await Says(page, "swept.wrong.join('; ')"));
+
+        // A sweep that found nothing would be as quiet as one that found no fault.
+        string swept = await Says(page, "swept.pressed + ' pressed, ' + swept.changed + ' changed something'");
+        TestContext.Current.TestOutputHelper?.WriteLine(swept);
+        Assert.Equal("true", await Says(page, "String(swept.pressed >= 180 && swept.changed >= 80 && swept.names.join().indexOf('background:') >= 0 && swept.names.join().indexOf('picture0:') >= 0)"));
+        NothingBroke();
+    }
+
+    [Fact]
+    public async Task A_background_handed_to_DiscWright_opens_the_page_again_with_it_and_without_it()
+    {
+        string picture = APicture();
+        AMenusWindow page = await Shown("ArrangeTheMenu");
+        await Until(page, "String(typeof edTell === 'function' && !!arranging && !edHasABackground())", "the page to begin");
+        _desktop.WillPick = [picture];
+
+        await Says(page, "setTimeout(edChooseTheBackground, 0); ''");
+        await UntilHere(() => _screen.Artwork.Background == picture && _window.Menus.Shown.StillOpen == 1 && _window.Menus.Shown.Windows[0] != page, "the page to open again");
+        page = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[0]);
+        await Until(page, "String(typeof edTell === 'function' && !!arranging && edHasABackground())", "the page with its background");
+
+        AMenusWindow before = page;
+        await Says(page, "setTimeout(function () { edFitTheBackground('Fit'); }, 0); ''");
+        await UntilHere(() => _window.Menus.Shown.StillOpen == 1 && _window.Menus.Shown.Windows[0] != before, "the page to open with all of the picture in sight");
+        page = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[0]);
+        await Until(page, "String(typeof edTell === 'function' && !!arranging && DISC.backgroundFits === 'Fit')", "the picture shown whole");
+
+        await Says(page, "setTimeout(function () { edHandOverTheBackground(''); }, 0); ''");
+        await UntilHere(() => _screen.Artwork.Background is null && _window.Menus.Shown.StillOpen == 1 && _window.Menus.Shown.Windows[0] != page, "the page to open once more");
+        page = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[0]);
+        await Until(page, "String(typeof edTell === 'function' && !!arranging && !edHasABackground())", "the page without it");
+        NothingBroke();
+    }
+
+    /// <summary>A small picture anything can read.</summary>
+    private string APicture()
+    {
+        string picture = Path.Combine(_folder, "a.png");
+        File.WriteAllBytes(picture, Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAACgAAAAeCAIAAADRv8uKAAAAK0lEQVR42u3NMQ0AAAgDsElBCtKRhgw4mvRvputExGKxWCwWi8VisVj8N153RkZMTWy+WAAAAABJRU5ErkJggg=="));
+
+        return picture;
     }
 
     [Fact]
