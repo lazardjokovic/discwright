@@ -41,7 +41,7 @@ namespace DiscWright.ViewModels.Areas;
 /// changed.
 /// </para>
 /// </remarks>
-public sealed class ErasingADisc : INotifyPropertyChanged
+public sealed class ErasingADisc : INotifyPropertyChanged, IRunThatCanBeLeft
 {
     private readonly TheWork _work;
     private readonly SettlingOnADrive _settling;
@@ -49,6 +49,9 @@ public sealed class ErasingADisc : INotifyPropertyChanged
     private readonly Action<string, double> _say;
     private readonly Action _theRunChanged;
     private readonly Func<Task> _lookAgain;
+
+    // What gives up an erase that has not begun, or nothing while none runs.
+    private CancellationTokenSource? _stopping;
 
     /// <summary>Erasing, handed the work, the settling it shares with a burn, and what to say back.</summary>
     /// <param name="work">Whether something is running, and where what it is doing and what went wrong are written.</param>
@@ -99,6 +102,11 @@ public sealed class ErasingADisc : INotifyPropertyChanged
     {
         _work.ItWentWrong = null;
         _work.Tell(nameof(TheWork.ItWentWrong));
+
+        using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        _stopping = stopping;
+        CancellationToken whoeverCalled = ct;
+        ct = stopping.Token;
 
         try
         {
@@ -154,6 +162,11 @@ public sealed class ErasingADisc : INotifyPropertyChanged
 
             _say($"{chosen.Drive} is blank again", 1);
         }
+        catch (OperationCanceledException) when (!whoeverCalled.IsCancellationRequested)
+        {
+            // The window is closing and nothing had been erased yet, which is
+            // what was asked for and nothing to say anything about.
+        }
         catch (Exception nobodyExpected) when (nobodyExpected is not OperationCanceledException)
         {
             // Anything that gets this far is something nobody wrote a
@@ -167,6 +180,7 @@ public sealed class ErasingADisc : INotifyPropertyChanged
         }
         finally
         {
+            _stopping = null;
             _work.IsWorking = false;
             _work.Tell(nameof(TheWork.IsWorking));
             _theRunChanged();
@@ -177,6 +191,57 @@ public sealed class ErasingADisc : INotifyPropertyChanged
 
     /// <summary>Says again whether the button is live, after the drives or a run changed it.</summary>
     internal void TellCanErase() => Tell(nameof(CanErase));
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A drive that is erasing cannot be told to stop, so nothing offers that:
+    /// the window can wait for it, which is under a minute. Before it begins
+    /// there is nothing to lose.
+    /// </remarks>
+    public AQuestion? BeforeLeavingIt()
+    {
+        if (_stopping is null or { IsCancellationRequested: true })
+        {
+            return null;
+        }
+
+        return _settling.IsErasing
+            ? new AQuestion(
+                "Close when the disc is blank?",
+                "The disc is being erased, and that cannot be stopped part way. It usually takes under a minute. "
+                    + "DiscWright closes by itself once it is blank. If something goes wrong, the window stays open "
+                    + "and says so.",
+                "Stay open",
+                "Close when it is done")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+            }
+            : new AQuestion("Close without erasing?", "Nothing has been erased yet.", "Stay open", "Close")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+            };
+    }
+
+    /// <inheritdoc />
+    public bool IsEnding() => _stopping is { IsCancellationRequested: true };
+
+    /// <inheritdoc />
+    public void LeaveIt()
+    {
+        if (!_settling.IsErasing)
+        {
+            _stopping?.Cancel();
+        }
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Nothing to take back: an erase under way ends by itself.</remarks>
+    public void StayAfterAll()
+    {
+    }
+
+    /// <inheritdoc />
+    public bool EndedWithBadNews() => _work.ItWentWrong is not null;
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }

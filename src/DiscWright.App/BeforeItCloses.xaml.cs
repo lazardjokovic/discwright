@@ -7,15 +7,20 @@ namespace DiscWright.App;
 
 /// <summary>
 /// The question before the window closes with a disc on it that is kept
-/// nowhere as it stands.
+/// nowhere as it stands, and the one place the window's closing is heard.
 /// </summary>
 /// <remarks>
 /// <para>
 /// xniwo, 20 December 2026: closing DiscWright asked nothing, and the disc he
 /// was making was gone. Whether there is anything to ask, and in which words,
 /// is <see cref="SavingForLater.WhatClosingAsks"/>'s to say: only when
-/// something changed since the disc was last saved, built or opened. This is
-/// the box, and the one place the window's closing is listened to.
+/// something changed since the disc was last saved, built or opened.
+/// </para>
+/// <para>
+/// A run comes first. While a disc is built, burned, erased or copied,
+/// <see cref="ClosingDuringARun"/> asks about that, and this question is asked
+/// once the run is over and the window closes again, so an answer about the
+/// disc is never given while the disc is still being made.
 /// </para>
 /// <para>
 /// Kept out of <c>MainWindow</c>, which only hands itself over to
@@ -81,18 +86,25 @@ public partial class BeforeItCloses : Window
     /// </summary>
     /// <param name="window">The window that is closed.</param>
     /// <param name="screen">The disc on it.</param>
+    /// <param name="runs">What may be running, which is asked about first.</param>
     /// <param name="takeWhatIsArranged">
     /// Takes what the page a menu is arranged in saved last. It is looked at
     /// now and then, so what was moved there just before the close was not on
     /// the disc yet: it was lost, and with nothing else to lose not even
     /// asked about.
     /// </param>
-    internal static void Watch(Window window, MakeADisc screen, Action takeWhatIsArranged)
+    internal static void Watch(Window window, MakeADisc screen, ClosingDuringARun runs, Action takeWhatIsArranged)
     {
         window.Closing += (_, closing) =>
         {
             if (closing.Cancel || _anUpdateIsClosingIt)
             {
+                return;
+            }
+
+            if (!runs.MayCloseNow(question => WorthAsking.Ask(window, question)))
+            {
+                closing.Cancel = true;
                 return;
             }
 

@@ -246,8 +246,13 @@ public sealed class CopyingADiscToAStick : IDisposable
             {
                 Assert.True(copying.CanStopTheCopy);
                 Assert.Equal("Stop and close", copying.BeforeLeavingIt()?.TheOtherWay);
+                Assert.False(copying.IsEnding());
                 copying.StopTheCopy();
                 Assert.False(copying.CanStopTheCopy);
+
+                // Closed now, the window waits for the tidying and asks nothing.
+                Assert.True(copying.IsEnding());
+                Assert.Null(copying.BeforeLeavingIt());
             }
         };
 
@@ -257,6 +262,23 @@ public sealed class CopyingADiscToAStick : IDisposable
         Assert.Null(work.ItWentWrong);
         Assert.Equal("Stopped. What had been copied is off E: again.", copying.HowTheCopyWent);
         Assert.Null(copying.BeforeLeavingIt());
+        Assert.False(copying.IsEnding());
+        Assert.False(copying.EndedWithBadNews());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Left_by_closing_it_is_stopped_and_what_stayed_on_the_stick_is_bad_news(bool cannotBeTidied)
+    {
+        AStickInMemory stick = new() { CannotBeTidied = cannotBeTidied };
+        CopyingToAStick copying = Copying(stick, ASet(), out _);
+        stick.BeforeCopying = file => (file == 2 ? copying.LeaveIt : (Action)(() => { }))();
+
+        await copying.CopyIt(["1.iso", "2.iso"], TheFirst);
+
+        Assert.Equal(cannotBeTidied, stick.Held.Count > 0);
+        Assert.Equal(cannotBeTidied, copying.EndedWithBadNews());
     }
 
     [Fact]

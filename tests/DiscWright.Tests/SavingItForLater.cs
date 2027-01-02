@@ -588,7 +588,7 @@ public class SavingItForLater
         string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
         string asking = File.ReadAllText(Repository.File("src", "DiscWright.App", "BeforeItCloses.xaml.cs"));
 
-        Assert.Contains("BeforeItCloses.Watch(window, screen, () => window.Arranged?.TakeWhatItSaved());", app, StringComparison.Ordinal);
+        Assert.Contains("BeforeItCloses.Watch(window, screen, runs, () => window.Arranged?.TakeWhatItSaved());", app, StringComparison.Ordinal);
         Assert.Contains("BeforeItCloses.AnUpdateIsClosingIt();", app, StringComparison.Ordinal);
         Assert.Contains("window.Closing +=", asking, StringComparison.Ordinal);
 

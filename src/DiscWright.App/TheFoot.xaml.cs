@@ -30,7 +30,11 @@ namespace DiscWright.App;
 /// </remarks>
 public partial class TheFoot : UserControl
 {
-    public TheFoot() => InitializeComponent();
+    public TheFoot()
+    {
+        InitializeComponent();
+        TheStickLine.ACopyIsOver += (_, _) => CloseIfThatWasAsked();
+    }
 
     /// <summary>
     /// A way out was taken that is about where the discs go. The box and its
@@ -50,6 +54,9 @@ public partial class TheFoot : UserControl
     /// <summary>Copying to a USB stick, for the line that offers it.</summary>
     internal CopyingToAStick Stick { set => TheStickLine.Offer(value); }
 
+    /// <summary>What knows that somebody closed the window during a run, handed over as the program starts.</summary>
+    internal ClosingDuringARun? Leaving { get; set; }
+
     private MakeADisc Screen => (MakeADisc)DataContext;
 
     private Window TheWindow => Window.GetWindow(this)!;
@@ -64,6 +71,12 @@ public partial class TheFoot : UserControl
     /// machine words reads as.
     /// </remarks>
     private async void EraseADisc(object sender, RoutedEventArgs e)
+    {
+        await Erase();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Erase()
     {
         try
         {
@@ -140,9 +153,15 @@ public partial class TheFoot : UserControl
 
     private async void MakeTheDisc(object sender, RoutedEventArgs e)
     {
-        // The only async void in the program, and it has to be one: this is an
-        // event handler and WPF has nowhere to put a Task. Everything it can
-        // throw is caught here rather than left to take the program down.
+        await Make();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Make()
+    {
+        // Started from an event handler, where WPF has nowhere to put a Task.
+        // Everything it can throw is caught here rather than left to take the
+        // program down.
         //
         // Asked first, and here, because a question is the window's to put
         // up: the folder already holds an earlier build of this disc, and
@@ -181,7 +200,9 @@ public partial class TheFoot : UserControl
             return;
         }
 
-        if (Screen.Building.Made is BuiltDiscs made)
+        // Somebody waiting for the window to close is not asked whether to
+        // open the folder.
+        if (Leaving?.IsWaitingToClose != true && Screen.Building.Made is BuiltDiscs made)
         {
             Say(made);
         }
@@ -196,6 +217,12 @@ public partial class TheFoot : UserControl
     /// the tray shut again. The screen asks; it never decides.
     /// </remarks>
     private async void BurnIt(object sender, RoutedEventArgs e)
+    {
+        await Burn();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Burn()
     {
         // A set is written as a set: disc 1, then ask, disc 2, then ask.
         // Burning one disc of three and calling it done is the thing most
@@ -406,6 +433,18 @@ public partial class TheFoot : UserControl
         if (sender is FrameworkElement { Tag: string which })
         {
             Screen.Notices.PutAside(which);
+        }
+    }
+
+    /// <summary>
+    /// A run is over and has said what it had to say: the window closes if
+    /// somebody asked for that while it ran.
+    /// </summary>
+    private void CloseIfThatWasAsked()
+    {
+        if (Leaving?.ClosesNow() == true)
+        {
+            TheWindow.Close();
         }
     }
 
