@@ -49,7 +49,7 @@ namespace DiscWright.ViewModels.Areas;
 /// nothing it does changed.
 /// </para>
 /// </remarks>
-public sealed class BuildingTheDisc : INotifyPropertyChanged
+public sealed class BuildingTheDisc : INotifyPropertyChanged, IRunThatCanBeLeft
 {
     private readonly IBuildDiscs _builder;
     private readonly IMakeImages _images;
@@ -205,6 +205,12 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
     // What stops the build that is running, or nothing while none is.
     private CancellationTokenSource? _stopping;
 
+    // Every image is made, and only what is no longer wanted is still to go.
+    private bool _theDiscsAreMade;
+
+    // A stopped build could not delete everything it had written.
+    private bool _somethingStayed;
+
     /// <summary>
     /// Whether a build is running that can be stopped. The window shows Stop
     /// in place of Build it while this is so.
@@ -345,6 +351,8 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
         // it stopped: either is a stop.
         using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(ct);
         _stopping = stopping;
+        _theDiscsAreMade = false;
+        _somethingStayed = false;
         ct = stopping.Token;
 
         // What the image step has begun, and what the builder finished, for
@@ -418,6 +426,7 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
                     // having to ask for the second one is a step nobody wants.
                     _work.ItWentWrong = await Images(made, imagesBegun, ct);
                     Made = made;
+                    _theDiscsAreMade = _work.ItWentWrong is null;
 
                     // Only once every image is made, and only then: a
                     // folder deleted before its image was written would be
@@ -453,6 +462,8 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
             {
                 stayed.AddRange(await TakeAwayWhatWasBuilt(built, imagesBegun, into));
             }
+
+            _somethingStayed = stayed.Count > 0;
 
             // Nothing was made: Made was emptied when the build began, and
             // is only filled once every image is written.
@@ -772,6 +783,41 @@ public sealed class BuildingTheDisc : INotifyPropertyChanged
 
     /// <summary>Says again the line about the image, after a run or a new disc.</summary>
     internal void TellAboutTheImage() => Tell(nameof(AboutTheImage));
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Not the Stop button's question, because what was pressed here is the
+    /// cross and not Stop: the likely answer is to go on building, and a stop
+    /// means the window goes as well.
+    /// </remarks>
+    public AQuestion? BeforeLeavingIt() =>
+        CanStopTheBuild && !_theDiscsAreMade
+            ? new AQuestion(
+                "Stop the build and close?",
+                "The disc is still being built. Closing stops the build and deletes the disc folders and images it has "
+                    + "written so far. Your games are not touched, and neither is anything else in the folder.",
+                "Keep building",
+                "Stop and close")
+            {
+                IfClosed = AnAnswer.TheLikelyOne,
+                ThrowsSomethingAway = AnAnswer.TheOtherWay,
+            }
+            : null;
+
+    /// <inheritdoc />
+    public bool IsEnding() => _stopping is { } running && (running.IsCancellationRequested || _theDiscsAreMade);
+
+    /// <inheritdoc />
+    public void LeaveIt() => StopTheBuild();
+
+    /// <inheritdoc />
+    /// <remarks>Nothing to take back: a build is stopped at once or not at all.</remarks>
+    public void StayAfterAll()
+    {
+    }
+
+    /// <inheritdoc />
+    public bool EndedWithBadNews() => _work.ItWentWrong is not null || _somethingStayed;
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
