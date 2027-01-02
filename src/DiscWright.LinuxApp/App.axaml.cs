@@ -85,6 +85,8 @@ public partial class App : Application
             window.TheListOfGames.Offer(AFileCheckOnTheScreen.Of(
                 screen, File.Exists, Directory.Exists, path => new FileInfo(path).Length, log.Write));
 
+            window.TheFoot.Stick = AStickOnTheScreen.Of(screen, TheLinuxMachine.Sticks(log), new ImagesReadHere());
+
             // Closed with a disc on it that is kept nowhere as it stands, it
             // asks first.
             BeforeItCloses.Watch(window, screen, window.Menus.Arranged.TakeWhatItSaved);

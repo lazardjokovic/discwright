@@ -33,12 +33,17 @@ public sealed class TheFootOnLinux : IDisposable
 
         if (withAGame)
         {
-            string game = Directory.CreateDirectory(Path.Combine(_folder, "Alpha")).FullName;
-            File.WriteAllText(Path.Combine(game, "setup_alpha_1.0.exe"), "MZ" + new string('x', 5000));
-            _desktop.WillPick = [game];
-            _window.Press("AddAGame");
-            _screen.OutputFolder = Path.Combine(_folder, "out");
+            AddAlpha();
         }
+    }
+
+    private void AddAlpha()
+    {
+        string game = Directory.CreateDirectory(Path.Combine(_folder, "Alpha")).FullName;
+        File.WriteAllText(Path.Combine(game, "setup_alpha_1.0.exe"), "MZ" + new string('x', 5000));
+        _desktop.WillPick = [game];
+        _window.Press("AddAGame");
+        _screen.OutputFolder = Path.Combine(_folder, "out");
     }
 
     private async Task Until(Func<bool> so, string what)
@@ -291,7 +296,14 @@ public sealed class TheFootOnLinux : IDisposable
 
         public bool IsThere(string path) => false;
 
-        public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct) => throw new NotSupportedException();
+        /// <summary>Whether the image opens, and then copies until somebody stops it.</summary>
+        public bool Copies { get; init; }
+
+        public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct)
+        {
+            ct.WaitHandle.WaitOne(TimeSpan.FromSeconds(30));
+            throw new OperationCanceledException(ct);
+        }
 
         public void Write(string path, string text) => throw new NotSupportedException();
 
@@ -301,7 +313,52 @@ public sealed class TheFootOnLinux : IDisposable
         {
         }
 
-        public Outcome<IOpenedImage> Open(string image) => new Outcome<IOpenedImage>.No(new Refusal("It would not open", "planted"));
+        public Outcome<IOpenedImage> Open(string image) => Copies
+            ? new Outcome<IOpenedImage>.Ok(new OneFile())
+            : new Outcome<IOpenedImage>.No(new Refusal("It would not open", "planted"));
+
+        private sealed class OneFile : IOpenedImage
+        {
+            public IReadOnlyList<FileOnADisc> Files { get; } = [new("autorun.inf", 10)];
+
+            public Stream Read(FileOnADisc file) => new MemoryStream();
+
+            public void Dispose()
+            {
+            }
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Closed_while_it_copies_it_asks_and_stops_the_copy_first()
+    {
+        // Joined before the window is on the screen, as the program does it.
+        SticksToTry sticks = new() { Copies = true };
+        _screen = _machine.Screen();
+        _window = TheWindow.Showing(
+            _screen, _desktop, before: window => window.TheFoot.Stick = AStickOnTheScreen.Of(_screen, sticks, sticks));
+        AddAlpha();
+        _window.Press("MakeTheDisc");
+        (await Box<WorthAsking>()).Press("TheOtherWay");
+        await Until(() => _window.Found<Button>("CopyToAStick").IsEffectivelyEnabled, "the stick's link");
+        _window.Press("CopyToAStick");
+        PickOne which = await Box<PickOne>();
+        which.Found<ListBox>("Choices").SelectedIndex = 0;
+        which.Press("TakeThatOne");
+        await Until(() => _screen.Work.Doing.StartsWith("Copying file", StringComparison.Ordinal), "the copy");
+
+        _window.Close();
+        WorthAsking asked = await Box<WorthAsking>();
+        Assert.Contains("Stop the copy", asked.Found<TextBlock>("Headline").Text, StringComparison.Ordinal);
+        asked.Press("TheLikelyOne");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(_window.IsVisible);
+        Assert.True(_screen.Work.IsWorking);
+
+        _window.Close();
+        (await Box<WorthAsking>()).Press("TheOtherWay");
+        await Until(() => !_window.IsVisible, "the window to close");
+        Assert.False(_screen.Work.IsWorking);
     }
 
     [AvaloniaFact]

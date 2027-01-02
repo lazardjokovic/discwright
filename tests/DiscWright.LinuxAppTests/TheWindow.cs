@@ -24,7 +24,9 @@ internal static class TheWindow
     public static MakeADisc AScreen() =>
         new(TheLinuxMachine.Composed(new NothingIsLogged()) with { Drives = new APretendMachine() });
 
-    public static MainWindow Showing(MakeADisc? screen = null, IAskTheDesktop? desktop = null, ChoosingTheLook? look = null)
+    /// <param name="before">What the program joins to the window before it is on the screen.</param>
+    public static MainWindow Showing(
+        MakeADisc? screen = null, IAskTheDesktop? desktop = null, ChoosingTheLook? look = null, Action<MainWindow>? before = null)
     {
         MainWindow window = new(
             screen ?? AScreen(),
@@ -34,6 +36,7 @@ internal static class TheWindow
             look ?? new ChoosingTheLook(null, _ => { }),
             desktop ?? new ADesktopThatAnswers());
 
+        before?.Invoke(window);
         window.Show();
         Dispatcher.UIThread.RunJobs();
 

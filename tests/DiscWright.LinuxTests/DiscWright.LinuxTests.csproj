@@ -49,7 +49,9 @@
     <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerRunQuietly.cs" />
     <Compile Remove="../DiscWright.Tests/APageThatInstallsAFolder.cs" />
     <Compile Remove="../DiscWright.Tests/APatchMadeOfFiles.cs" />
+    <Compile Remove="../DiscWright.Tests/AnImageFromWindowsReadOnLinux.cs" />
     <Compile Remove="../DiscWright.Tests/APathAsWindowsReadsIt.cs" />
+    <Compile Remove="../DiscWright.Tests/AStickForReal.cs" />
     <Compile Remove="../DiscWright.Tests/BurningARealDisc.cs" />
     <Compile Remove="../DiscWright.Tests/MakingARealImage.cs" />
     <Compile Remove="../DiscWright.Tests/OnePreviewOnScreen.cs" />
@@ -71,7 +73,6 @@
   -->
   <ItemGroup>
     <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
-    <Compile Remove="../DiscWright.Tests/AStickForReal.cs" />
     <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
     <Compile Remove="../DiscWright.Tests/TheColoursKeptBetweenRuns.cs" />
     <Compile Remove="../DiscWright.Tests/TheReadme.cs" />

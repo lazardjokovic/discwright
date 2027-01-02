@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
 
 using DiscWright.Core;
 using DiscWright.ViewModels;
@@ -28,7 +29,12 @@ public partial class TheStickLine : UserControl
 
     private MakeADisc Screen => (MakeADisc)DataContext!;
 
-    private Window TheWindow => (Window)TopLevel.GetTopLevel(this)!;
+    /// <summary>
+    /// The window this stands in, looked for by what holds what. It is asked
+    /// for before the window is on the screen, and Avalonia's own way knows
+    /// none until then.
+    /// </summary>
+    private Window TheWindow => this.FindLogicalAncestorOfType<Window>()!;
 
     private async void AskBeforeItCloses(object? sender, WindowClosingEventArgs closing)
     {
