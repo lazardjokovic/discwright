@@ -40,6 +40,11 @@
          names, so a property that was renamed stops the build instead of
          leaving a blank where a number was. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+
+    <!-- Says that a window without an empty constructor cannot be made from its
+         address. Nothing here makes one that way: a window is handed what it
+         shows, and could not be opened without it. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 
 </Project>

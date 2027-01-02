@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 
 using DiscWright.Core;
+using DiscWright.Linux;
 using DiscWright.Machine;
 using DiscWright.ViewModels;
 
@@ -34,7 +36,24 @@ public partial class App : Application
             ANoteAboutTheLook keptLook = ANoteAboutTheLook.ForThisUser();
             WearingTheTheme.Follow(this, new ChoosingTheLook(keptLook.Recalled(), keptLook.Keep));
 
-            desktop.MainWindow = new MainWindow();
+            // Next, so that everything after it has somewhere to write. One
+            // file a day, never sent anywhere.
+            TheLogOnDisk log = new(WhereLinuxKeepsThings.TheLog(Environment.GetEnvironmentVariable));
+            log.Write($"DiscWright {ThisBuild.Version()} started.");
+            WorthAsking.Log = log;
+
+            // Kept for as long as the program runs.
+            _ = AFaultNobodyExpected.IsHeardBy(Dispatcher.UIThread, log, () => desktop.MainWindow);
+
+            MakeADisc screen = new(TheLinuxMachine.Composed(log, ANoteAboutTheBlanks.ForThisUser()));
+
+            // Everything the window says, as it says it.
+            WhatTheLogHears.Listen(screen, log);
+
+            // Previews nobody has looked at in a week.
+            TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
+
+            desktop.MainWindow = new MainWindow(screen);
         }
 
         base.OnFrameworkInitializationCompleted();
