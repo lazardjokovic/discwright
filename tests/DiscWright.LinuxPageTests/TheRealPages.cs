@@ -146,6 +146,46 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         NothingBroke();
     }
 
+    [Fact]
+    public async Task A_menu_with_round_corners_is_in_a_window_with_round_corners()
+    {
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            _screen.TakeTheDesign("""{ "format": 1, "rounded": 30 }""");
+            _screen.Look.MenuWithoutAFrame = true;
+        });
+        AMenusWindow menu = await Shown("PreviewTheMenu");
+        int pieces = 0;
+
+        await Until(
+            async () =>
+            {
+                nint window = await Dispatcher.UIThread.InvokeAsync(() => menu.TryGetPlatformHandle()!.Handle);
+                nint display = XOpenDisplay(0);
+                nint those = XShapeGetRectangles(display, window, 0, out pieces, out _);
+                _ = XFree(those);
+                _ = XCloseDisplay(display);
+                return pieces > 1;
+            },
+            () => $"the corners. The window is {pieces} piece");
+
+        // One for every row that is not as wide as the window, top and bottom, and the middle.
+        Assert.InRange(pieces, 20, 61);
+        NothingBroke();
+    }
+
+    [System.Runtime.InteropServices.DllImport("libX11.so.6")]
+    private static extern nint XOpenDisplay(nint which);
+
+    [System.Runtime.InteropServices.DllImport("libX11.so.6")]
+    private static extern int XCloseDisplay(nint display);
+
+    [System.Runtime.InteropServices.DllImport("libX11.so.6")]
+    private static extern int XFree(nint what);
+
+    [System.Runtime.InteropServices.DllImport("libXext.so.6")]
+    private static extern nint XShapeGetRectangles(nint display, nint window, int kind, out int count, out int order);
+
     /// <summary>The address handed to the browser, opened here in the engine in its place.</summary>
     private async Task<AMenusWindow> InABrowser(string button)
     {

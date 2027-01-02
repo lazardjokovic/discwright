@@ -262,7 +262,12 @@ public sealed class WhatThePageAsksFor : IDisposable
         await Answer("resize", 760.4, 480);
         await Answer("move", -5, 7);
         await Answer("say", "a word");
-        Assert.True((await Answer("cut", "shape.exe x")).GetBoolean());
+        string border = InHome("preview/disc 1/AUTORUN/b.png", "x"), elsewhere = InHome("b.png", "x");
+        string line = $"\"{Said(_page)}shape.exe\" \"t\" \"{{0}}\" 760 480";
+        Assert.True((await Answer("cut", string.Format(null, line, "round:8"))).GetBoolean());
+        Assert.True((await Answer("cut", string.Format(null, line, Said(border)))).GetBoolean());
+        Assert.False((await Answer("cut", string.Format(null, line, Said(elsewhere)))).GetBoolean());
+        Assert.False((await Answer("cut", "shape.exe x")).GetBoolean());
         Assert.Equal(7, (await Answer("open", Said(_page))).GetInt32());
         Assert.True((await Answer("isOpen", 7)).GetBoolean());
         await Answer("bringForward", 7);
@@ -270,7 +275,7 @@ public sealed class WhatThePageAsksFor : IDisposable
         await Answer("putAway");
         await Answer("shut");
 
-        Assert.Equal(["resize 760 480", "move -5 7", "say a word", "cut shape.exe x", "open " + _page, "forward 7", "close 7", "away", "shut"], _window.Done);
+        Assert.Equal(["resize 760 480", "move -5 7", "say a word", "cut ", "cut " + border, "open " + _page, "forward 7", "close 7", "away", "shut"], _window.Done);
 
         await Refused("open", Said(InHome("other.hta", "x")));
         await Refused("format", "C:");
@@ -344,9 +349,9 @@ public sealed class WhatThePageAsksFor : IDisposable
 
         public void BringForward(int which) => Done.Add("forward " + which);
 
-        public bool CutToShape(string line)
+        public bool CutToShape(TheShapeOfAWindow shape)
         {
-            Done.Add("cut " + line);
+            Done.Add("cut " + shape.Picture);
             return true;
         }
 
