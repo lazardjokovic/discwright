@@ -23,8 +23,11 @@ public interface IOpenedImage : IDisposable
     /// <summary>Every file on it.</summary>
     IReadOnlyList<FileOnADisc> Files { get; }
 
-    /// <summary>Where one of them can be read from.</summary>
-    string PathOf(FileOnADisc file);
+    /// <summary>
+    /// One of them, opened to be read. Not a path, because only Windows gives
+    /// a file inside an image one.
+    /// </summary>
+    Stream Read(FileOnADisc file);
 }
 
 /// <summary>Whatever opens an image so its files can be read.</summary>
@@ -57,7 +60,8 @@ public interface ISticks
     /// Copies one file onto a stick and hands back the SHA-256 of what was
     /// read. Fails when the file is there already.
     /// </summary>
-    string Copy(string from, string onto, Action<long> read, CancellationToken ct);
+    /// <param name="from">Opens what is copied, once its folder on the stick is made.</param>
+    string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct);
 
     /// <summary>Writes a small file of text, as UTF-8 with no mark. Fails when it is there already.</summary>
     void Write(string path, string text);

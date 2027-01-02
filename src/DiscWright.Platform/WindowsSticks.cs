@@ -66,12 +66,12 @@ public sealed class WindowsSticks : ISticks
 
     public bool IsThere(string path) => File.Exists(path) || Directory.Exists(path);
 
-    public string Copy(string from, string onto, Action<long> read, CancellationToken ct)
+    public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(onto)!);
 
         using IncrementalHash sum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        using FileStream source = new(from, FileMode.Open, FileAccess.Read, FileShare.Read, 1, FileOptions.SequentialScan);
+        using Stream source = from();
 
         // CreateNew, which fails when a file is there. Nothing on a stick is
         // ever written over.

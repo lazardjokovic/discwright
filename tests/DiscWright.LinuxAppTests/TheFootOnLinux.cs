@@ -291,7 +291,7 @@ public sealed class TheFootOnLinux : IDisposable
 
         public bool IsThere(string path) => false;
 
-        public string Copy(string from, string onto, Action<long> read, CancellationToken ct) => throw new NotSupportedException();
+        public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct) => throw new NotSupportedException();
 
         public void Write(string path, string text) => throw new NotSupportedException();
 

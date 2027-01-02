@@ -34,6 +34,9 @@ namespace DiscWright.ViewModels.Areas;
 /// </remarks>
 public sealed class CopyingToAStick : INotifyPropertyChanged
 {
+    /// <summary>What stands between two folders: Windows' one, and the one Linux has.</summary>
+    private static readonly char[] TheStrokes = ['\\', '/'];
+
     private readonly ISticks _sticks;
     private readonly IOpenImages _images;
     private readonly TheWork _work;
@@ -282,7 +285,7 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
             }
 
             written.Add(to);
-            sums[each.File.RelativePath] = _sticks.Copy(open[each.Disc].PathOf(each.File), to, bar.Read, ct);
+            sums[each.File.RelativePath] = _sticks.Copy(() => open[each.Disc].Read(each.File), to, bar.Read, ct);
         }
 
         return sums;
@@ -348,14 +351,20 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
             badly: false);
     }
 
-    private static string? TheListOn(IOpenedImage disc) =>
-        disc.Files.FirstOrDefault(file => file.RelativePath.Equals(ChecksumList.FileName, StringComparison.OrdinalIgnoreCase)) is FileOnADisc list
-            ? File.ReadAllText(disc.PathOf(list))
-            : null;
+    private static string? TheListOn(IOpenedImage disc)
+    {
+        if (disc.Files.FirstOrDefault(file => file.RelativePath.Equals(ChecksumList.FileName, StringComparison.OrdinalIgnoreCase)) is not FileOnADisc list)
+        {
+            return null;
+        }
+
+        using StreamReader reading = new(disc.Read(list));
+        return reading.ReadToEnd();
+    }
 
     private static IEnumerable<string> FoldersOver(string file)
     {
-        for (int at = file.IndexOf('\\', StringComparison.Ordinal); at > 0; at = file.IndexOf('\\', at + 1))
+        for (int at = file.IndexOfAny(TheStrokes); at > 0; at = file.IndexOfAny(TheStrokes, at + 1))
         {
             yield return file[..at];
         }

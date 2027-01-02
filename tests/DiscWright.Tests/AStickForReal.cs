@@ -44,7 +44,7 @@ public sealed class AStickForReal : IDisposable
         long copied = 0;
         long read = 0;
 
-        Assert.Equal(sum, new WindowsSticks().Copy(from, onto, more => copied += more, default));
+        Assert.Equal(sum, new WindowsSticks().Copy(() => File.OpenRead(from), onto, more => copied += more, default));
         Assert.Equal(sum, new WindowsSticks().ReadBack(onto, more => read += more, default));
         Assert.Equal(contents, File.ReadAllBytes(onto));
         Assert.Equal((bytes, bytes), (copied, read));
@@ -58,7 +58,7 @@ public sealed class AStickForReal : IDisposable
         File.WriteAllText(from, "the disc's");
         File.WriteAllText(theirs, "theirs");
 
-        Assert.Throws<IOException>(() => new WindowsSticks().Copy(from, theirs, _ => { }, default));
+        Assert.Throws<IOException>(() => new WindowsSticks().Copy(() => File.OpenRead(from), theirs, _ => { }, default));
         Assert.Throws<IOException>(() => new WindowsSticks().Write(theirs, "the disc's"));
         Assert.Equal("theirs", File.ReadAllText(theirs));
     }
@@ -171,7 +171,7 @@ public sealed class AStickForReal : IDisposable
 
         public bool IsThere(string path) => _real.IsThere(path);
 
-        public string Copy(string from, string onto, Action<long> read, CancellationToken ct) => _real.Copy(from, onto, read, ct);
+        public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct) => _real.Copy(from, onto, read, ct);
 
         public void Write(string path, string text) => _real.Write(path, text);
 
