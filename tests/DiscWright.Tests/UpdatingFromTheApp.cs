@@ -465,19 +465,35 @@ public sealed class UpdatingFromTheApp : IDisposable
 
     // ---- The Windows side ------------------------------------------------------
 
-    [Fact]
-    public void Only_a_copy_with_the_installers_uninstaller_beside_it_can_update_itself()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Whether_this_copy_can_be_replaced_is_for_the_system_to_say(bool itCan)
     {
-        using UpdatingFromGitHub portable = new(_folder, () => { });
-        Assert.False(portable.CanUpdateItself);
+        using UpdatingFromGitHub updating = new(new PutIn([], itCan), () => { });
 
-        File.WriteAllText(APath.Combine(_folder, "unins000.exe"), "x");
+        Assert.Equal(itCan, updating.CanUpdateItself);
+    }
 
-        using UpdatingFromGitHub installed = new(_folder, () => { });
-        Assert.True(installed.CanUpdateItself);
+    [Fact]
+    public void Puts_the_new_one_in_and_only_then_closes()
+    {
+        List<string> did = [];
+        using UpdatingFromGitHub updating = new(new PutIn(did, true), () => did.Add("closed"));
 
-        using UpdatingFromGitHub nowhere = new(APath.Combine(_folder, "not here"), () => { });
-        Assert.False(nowhere.CanUpdateItself);
+        updating.InstallAndClose("the download");
+
+        Assert.Equal(["the download", "closed"], did);
+    }
+
+    [Fact]
+    public void Stays_open_when_the_new_one_would_not_go_in()
+    {
+        bool closed = false;
+        using UpdatingFromGitHub updating = new(new NothingIsPutIn(), () => closed = true);
+
+        Assert.Throws<InvalidOperationException>(() => updating.InstallAndClose("the download"));
+        Assert.False(closed);
     }
 
     [Fact]
@@ -486,7 +502,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         byte[] content = new byte[3 * 1024 * 1024];
         new Random(5).NextBytes(content);
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"),
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, APath.Combine(_folder, "down"),
             new HttpClient(new AServer(content)));
 
         string into = fetching.WhereTheDownloadGoes(Setup);
@@ -504,7 +520,7 @@ public sealed class UpdatingFromTheApp : IDisposable
     public async Task Fetches_nothing_from_anywhere_but_this_programs_releases()
     {
         AServer server = new([1, 2, 3]);
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"), new HttpClient(server));
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, APath.Combine(_folder, "down"), new HttpClient(server));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             fetching.Read("https://example.invalid/SHA256SUMS.txt", CancellationToken.None));
@@ -517,7 +533,7 @@ public sealed class UpdatingFromTheApp : IDisposable
     [Fact]
     public async Task A_refused_download_is_an_error_and_not_a_file()
     {
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"),
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, APath.Combine(_folder, "down"),
             new HttpClient(new AServer([], HttpStatusCode.NotFound)));
 
         await Assert.ThrowsAsync<HttpRequestException>(() =>
@@ -533,7 +549,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         Directory.CreateDirectory(downloads);
         File.WriteAllText(APath.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "old");
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, downloads);
 
         string into = fetching.WhereTheDownloadGoes(Setup);
 
@@ -548,7 +564,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         Directory.CreateDirectory(downloads);
         File.WriteAllText(APath.Combine(downloads, "DiscWright-2.0.0-setup.exe"), "ran last time");
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, downloads);
 
         fetching.ClearWhatAnEarlierUpdateLeft();
         Assert.False(Directory.Exists(downloads));
@@ -563,7 +579,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         Directory.CreateDirectory(downloads);
         string running = APath.Combine(downloads, "DiscWright-2.0.0-setup.exe");
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, downloads);
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, downloads);
 
         using (new FileStream(running, FileMode.Create, FileAccess.Write, FileShare.None))
         {
@@ -581,27 +597,12 @@ public sealed class UpdatingFromTheApp : IDisposable
         string path = APath.Combine(_folder, Setup);
         File.WriteAllText(path, "x");
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { });
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { });
 
         fetching.ThrowAway(path);
         Assert.False(File.Exists(path));
 
         fetching.ThrowAway(path);
-    }
-
-    [Fact]
-    public void Starts_the_installer_quietly_and_asks_it_to_open_the_new_copy()
-    {
-        // These are Inno Setup's own switches, and RELAUNCH is ours, read by
-        // the installer script below. Interactive pages on an update would
-        // ask questions the first install already answered.
-        string[] switches = UpdatingFromGitHub.Quietly.Split(' ');
-
-        Assert.Contains("/SILENT", switches);
-        Assert.Contains("/SUPPRESSMSGBOXES", switches);
-        Assert.Contains("/NORESTART", switches);
-        Assert.Contains("/RELAUNCH", switches);
-        Assert.DoesNotContain("/VERYSILENT", switches);
     }
 
     [Fact]
@@ -684,7 +685,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         TheUpdate? update = TheUpdate.Offered(new HowThisBuildCompares("0.0.1", said.Tag, said.Where), said.Files);
         Assert.NotNull(update);
 
-        using UpdatingFromGitHub fetching = new(_folder, () => { }, APath.Combine(_folder, "down"));
+        using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, APath.Combine(_folder, "down"));
         string sums = await fetching.Read(update.Sums.Url, CancellationToken.None);
         string into = fetching.WhereTheDownloadGoes(update.Installer.Name);
         await fetching.Download(update.Installer.Url, into, new Heard([]), CancellationToken.None);
@@ -988,6 +989,21 @@ public sealed class UpdatingFromTheApp : IDisposable
 
         Task made = window.Building.MakeIt();
         return made;
+    }
+
+    private sealed class PutIn(List<string> did, bool can) : IPutANewOneIn
+    {
+        public bool CanReplaceThisCopy => can;
+
+        public void Begin(string download) => did.Add(download);
+    }
+
+    /// <summary>For the tests about fetching, which never come to the last step.</summary>
+    private sealed class NothingIsPutIn : IPutANewOneIn
+    {
+        public bool CanReplaceThisCopy => false;
+
+        public void Begin(string download) => throw new InvalidOperationException("Nothing was to be put in.");
     }
 
     private sealed class ARelease(WhatWasReleased said) : IAskWhatIsReleased

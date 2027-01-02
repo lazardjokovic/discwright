@@ -116,7 +116,7 @@ public partial class App : Application
         // Closing is the window's thread's business, so it is queued there
         // rather than done from wherever the download finished.
         UpdatingFromGitHub updater = new(
-            AppContext.BaseDirectory,
+            new TheSetupPutsItIn(AppContext.BaseDirectory),
             () => Dispatcher.BeginInvoke(() =>
             {
                 // Asked for, and not to be called off: the question about an

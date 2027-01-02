@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using DiscWright.Core;
@@ -6,16 +5,10 @@ using DiscWright.Core;
 namespace DiscWright.Machine;
 
 /// <summary>
-/// Fetches a newer installer from the release and runs it, when somebody
-/// presses Update.
+/// Fetches a newer DiscWright from the release and has it put in, when
+/// somebody presses Update.
 /// </summary>
 /// <remarks>
-/// <para>
-/// <strong>Only a copy the installer put here.</strong> Inno writes its
-/// uninstaller beside the program, <c>unins000.exe</c>, and a portable copy
-/// or a build out of the repository has none. So that is the test, and a copy
-/// without one is offered the release page instead.
-/// </para>
 /// <para>
 /// <strong>Only from this program's releases.</strong> <see cref="TheUpdate"/>
 /// already refuses any other address, and this refuses it again, because the
@@ -23,29 +16,24 @@ namespace DiscWright.Machine;
 /// from somewhere else.
 /// </para>
 /// <para>
-/// The installer is started with <c>/SILENT</c>, which shows its progress and
-/// asks nothing: on an upgrade Inno keeps the folder and the choices made the
-/// first time. <c>/RELAUNCH</c> is this program's own switch, read by
-/// <c>packaging/DiscWright.iss</c>, and opens the new copy once it is in.
+/// How it is put in, and which copies can be, is the system's own and is
+/// behind <see cref="IPutANewOneIn"/>.
 /// </para>
 /// </remarks>
 public sealed class UpdatingFromGitHub : IUpdateThisCopy, IDisposable
 {
-    /// <summary>What the installer is started with.</summary>
-    public const string Quietly = "/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RELAUNCH";
-
-    private readonly string _here;
+    private readonly IPutANewOneIn _new;
     private readonly string _downloads;
     private readonly Action _close;
     private readonly HttpClient _http;
 
-    /// <param name="here">The folder the running program is in.</param>
+    /// <param name="putsItIn">How a new one goes in on this system.</param>
     /// <param name="close">What closes the program, once the installer has started.</param>
     /// <param name="downloads">Where downloads wait to run; the temporary folder when not given.</param>
     /// <param name="http">For tests; a real client when not given.</param>
-    public UpdatingFromGitHub(string here, Action close, string? downloads = null, HttpClient? http = null)
+    public UpdatingFromGitHub(IPutANewOneIn putsItIn, Action close, string? downloads = null, HttpClient? http = null)
     {
-        _here = here;
+        _new = putsItIn;
         _close = close;
         _downloads = downloads ?? Path.Combine(Path.GetTempPath(), "DiscWright update");
         _http = http ?? new HttpClient();
@@ -58,8 +46,7 @@ public sealed class UpdatingFromGitHub : IUpdateThisCopy, IDisposable
     }
 
     /// <inheritdoc />
-    public bool CanUpdateItself =>
-        Directory.Exists(_here) && Directory.EnumerateFiles(_here, "unins*.exe").Any();
+    public bool CanUpdateItself => _new.CanReplaceThisCopy;
 
     /// <inheritdoc />
     /// <remarks>
@@ -161,17 +148,7 @@ public sealed class UpdatingFromGitHub : IUpdateThisCopy, IDisposable
     /// <inheritdoc />
     public void InstallAndClose(string installer)
     {
-        using Process? started = Process.Start(new ProcessStartInfo(installer, Quietly)
-        {
-            UseShellExecute = false,
-            WorkingDirectory = Path.GetDirectoryName(installer) ?? _downloads,
-        });
-
-        if (started is null)
-        {
-            throw new InvalidOperationException("The installer did not start.");
-        }
-
+        _new.Begin(installer);
         _close();
     }
 

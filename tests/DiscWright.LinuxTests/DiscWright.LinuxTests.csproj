@@ -60,6 +60,7 @@
     <Compile Remove="../DiscWright.Tests/TheDrivesOnThisMachine.cs" />
     <Compile Remove="../DiscWright.Tests/TheMenusWindowIsFound.cs" />
     <Compile Remove="../DiscWright.Tests/TheSystemsOwnLook.cs" />
+    <Compile Remove="../DiscWright.Tests/UpdatingFromTheAppOnWindows.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheBurnerOffers.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheDriveSaysWhileItWrites.cs" />
     <Compile Remove="../DiscWright.Tests/WhatWindowsMakesOfPicturesToo.cs" />
