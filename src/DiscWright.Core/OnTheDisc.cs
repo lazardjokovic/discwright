@@ -124,10 +124,14 @@ public static class OnTheDisc
     /// as "Command &amp; Conquer  Red Alert" instead of running two words
     /// together. A name that is nothing but those characters falls back to a
     /// word rather than to an empty folder name.
+    ///
+    /// On Linux a semicolon goes the same way, because the image made there
+    /// does not keep one: "Steins;Gate" is the folder "Steins Gate".
     /// </remarks>
     public static string Tidied(string name)
     {
-        string tidied = new([.. name.Select(character => WindowsFileNames.WillNotHave.Contains(character) ? ' ' : character)]);
+        string tidied = new([.. name.Select(character =>
+            WindowsFileNames.WillNotHave.Contains(character) || TheSystemHere.Is.NotInAnImage.Contains(character) ? ' ' : character)]);
 
         // Trailing dots and spaces are legal to write and impossible to open
         // again on Windows, which is a worse failure than a refusal: the disc

@@ -27,7 +27,8 @@ public sealed class DiscBuilder(
     string madeBy = "",
     Func<DateTimeOffset>? now = null,
     IFonts? fonts = null,
-    bool anyNameMayBeInAFolder = false)
+    bool anyNameMayBeInAFolder = false,
+    Func<string, string?>? whatTheImageLoses = null)
     : IBuildDiscs
 {
     /// <summary>
@@ -138,7 +139,7 @@ public sealed class DiscBuilder(
 
         // Only where folders hold names Windows cannot open. Windows 11 makes
         // a file called aux.txt itself, so there nobody is stopped over one.
-        if (anyNameMayBeInAFolder && WhetherWindowsCanOpenTheNames.WhyNot(project, files) is Refusal unreadable)
+        if (anyNameMayBeInAFolder && WhetherWindowsCanOpenTheNames.WhyNot(project, files, whatTheImageLoses) is Refusal unreadable)
         {
             return unreadable;
         }

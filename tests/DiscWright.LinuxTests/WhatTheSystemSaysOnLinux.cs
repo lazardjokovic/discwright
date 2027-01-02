@@ -45,6 +45,13 @@ public sealed class WhatTheSystemSaysOnLinux : IDisposable
     }
 
     [Fact]
+    public void A_folder_on_the_disc_has_no_semicolon_because_the_image_would_lose_it()
+    {
+        Assert.Equal("Steins Gate", OnTheDisc.Tidied("Steins;Gate"));
+        Assert.Equal("02 - Steins Gate", OnTheDisc.FolderFor(2, "Steins;Gate", 2, []));
+    }
+
+    [Fact]
     public void What_will_read_the_disc_is_still_Windows()
     {
         Assert.Equal("Windows cannot show that name on a disc", Refusals.ThatNameWillNotSurviveOnTheDisc("a", "b").Headline);

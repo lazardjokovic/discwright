@@ -69,6 +69,17 @@ public sealed class NamesALinuxFolderMayHold
     }
 
     [Fact]
+    public async Task So_is_a_name_the_image_would_lose()
+    {
+        RecordingWriter wrote = new();
+        Refusal no = Refused(await Building(wrote, AGame("a;b.txt"), anyName: true, NamesAnIsoImageLoses.Why));
+
+        Assert.EndsWith("/games/Duke/a;b.txt has ; in its name, which an image made on this system cannot hold.", no.Because, StringComparison.Ordinal);
+        Assert.Empty(wrote.Everything);
+        Assert.IsType<Outcome<BuiltDiscs>.Ok>(await Building(wrote, AGame("a;b.txt"), anyName: true));
+    }
+
+    [Fact]
     public async Task On_Windows_nobody_is_stopped_over_a_name_that_was_always_taken()
     {
         // Windows 11 makes a file called aux.txt without a word, measured on
@@ -144,8 +155,8 @@ public sealed class NamesALinuxFolderMayHold
 
     private static Refusal Refused(Outcome<BuiltDiscs> outcome) => Assert.IsType<Outcome<BuiltDiscs>.No>(outcome).Refusal;
 
-    private static Task<Outcome<BuiltDiscs>> Building(RecordingWriter wrote, DiscProject project, bool anyName) =>
-        new DiscBuilder(new ADisk(), wrote, new NoPictures(), new NoHash(), anyNameMayBeInAFolder: anyName)
+    private static Task<Outcome<BuiltDiscs>> Building(RecordingWriter wrote, DiscProject project, bool anyName, Func<string, string?>? loses = null) =>
+        new DiscBuilder(new ADisk(), wrote, new NoPictures(), new NoHash(), anyNameMayBeInAFolder: anyName, whatTheImageLoses: loses)
             .Build(project, Media.Dvd5, "/out", null, default);
 
     private static DiscProject AGame(string file) => new(
