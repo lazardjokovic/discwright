@@ -49,6 +49,9 @@ public sealed class UpdatingFromGitHub : IUpdateThisCopy, IDisposable
     public bool CanUpdateItself => _new.CanReplaceThisCopy;
 
     /// <inheritdoc />
+    public string TheFileFor(string version) => _new.TheFileFor(version);
+
+    /// <inheritdoc />
     /// <remarks>
     /// Anything an earlier press left there goes first, so the folder never
     /// holds more than the one installer on its way.

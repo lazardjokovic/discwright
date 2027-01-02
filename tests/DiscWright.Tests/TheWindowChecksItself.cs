@@ -1666,6 +1666,8 @@ public class TheWindowChecksItself
     /// </summary>
     private sealed class AnUpdaterThatTakesTurns : IUpdateThisCopy
     {
+        public string TheFileFor(string version) => $"DiscWright-{version}-setup.exe";
+
         private int _presses;
 
         public bool CanUpdateItself => true;

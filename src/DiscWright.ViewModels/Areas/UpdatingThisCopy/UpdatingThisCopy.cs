@@ -221,8 +221,8 @@ public sealed class UpdatingThisCopy : INotifyPropertyChanged
             AboutTheVersion = new HowThisBuildCompares(
                 _thisBuild, said.Tag, said.Where, said.WhyNot);
 
-            _update = _updater is { CanUpdateItself: true }
-                ? TheUpdate.Offered(AboutTheVersion, said.Files)
+            _update = _updater is { CanUpdateItself: true } updater
+                ? TheUpdate.Offered(AboutTheVersion, said.Files, updater.TheFileFor)
                 : null;
         }
         catch (Exception wrong) when (wrong is not OperationCanceledException)

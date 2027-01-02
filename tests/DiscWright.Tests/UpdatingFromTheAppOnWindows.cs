@@ -33,6 +33,10 @@ public sealed class UpdatingFromTheAppOnWindows : IDisposable
     }
 
     [Fact]
+    public void The_file_it_wants_is_the_one_the_release_workflow_makes() =>
+        Assert.Equal("DiscWright-2.0.1-setup.exe", new TheSetupPutsItIn(_folder).TheFileFor("2.0.1"));
+
+    [Fact]
     public void Starts_the_installer_quietly_and_asks_it_to_open_the_new_copy()
     {
         // These are Inno Setup's own switches, and RELAUNCH is ours, read by

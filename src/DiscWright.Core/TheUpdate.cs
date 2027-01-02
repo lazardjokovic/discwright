@@ -51,7 +51,11 @@ public sealed record TheUpdate(string Version, AReleasedFile Installer, ARelease
     /// when either file is missing, and when either would download from
     /// anywhere but that release.
     /// </remarks>
-    public static TheUpdate? Offered(HowThisBuildCompares how, IReadOnlyList<AReleasedFile>? files)
+    /// <param name="how">This build beside the newest.</param>
+    /// <param name="files">What is attached to that release, which has files for every system.</param>
+    /// <param name="theFileFor">What the one for this copy is called, in a version.</param>
+    public static TheUpdate? Offered(
+        HowThisBuildCompares how, IReadOnlyList<AReleasedFile>? files, Func<string, string> theFileFor)
     {
         if (!how.WorthGetting || how.Theirs is not string tag || files is null)
         {
@@ -65,7 +69,7 @@ public sealed record TheUpdate(string Version, AReleasedFile Installer, ARelease
             version = version[1..];
         }
 
-        AReleasedFile? installer = TheOneCalled($"DiscWright-{version}-setup.exe", files);
+        AReleasedFile? installer = TheOneCalled(theFileFor(version), files);
         AReleasedFile? sums = TheOneCalled(SumsName, files);
 
         if (installer is null || sums is null || !FromThat(tag, installer) || !FromThat(tag, sums))
@@ -161,6 +165,12 @@ public interface IUpdateThisCopy
 {
     /// <summary>Whether this copy was put here by the installer, and so can be updated by one.</summary>
     bool CanUpdateItself { get; }
+
+    /// <summary>
+    /// What a release calls the file this copy is updated with. A release
+    /// holds one for every system and every way of having DiscWright.
+    /// </summary>
+    string TheFileFor(string version);
 
     /// <summary>Where a downloaded file of this name is kept until it runs.</summary>
     string WhereTheDownloadGoes(string named);

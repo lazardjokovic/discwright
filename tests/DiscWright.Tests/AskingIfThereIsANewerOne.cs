@@ -455,6 +455,8 @@ public class AskingIfThereIsANewerOne
 
     private sealed class AnUpdaterThatMustNotBeUsed : IUpdateThisCopy
     {
+        public string TheFileFor(string version) => $"DiscWright-{version}-setup.exe";
+
         internal int Asked { get; private set; }
 
         public bool CanUpdateItself

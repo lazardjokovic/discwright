@@ -21,7 +21,11 @@ public static class TheLinuxMachine
     /// Where the count of blanks is kept. Handed in, so that no test writes
     /// into the home folder of whoever runs it.
     /// </param>
-    public static TheMachine Composed(IKeepALog log, IKeepTheBlanks? blanks = null)
+    /// <param name="closesIt">
+    /// What closes the program once a new one is in. Without it this copy is
+    /// never updated, only offered the page, which is what a test wants.
+    /// </param>
+    public static TheMachine Composed(IKeepALog log, IKeepTheBlanks? blanks = null, Action? closesIt = null)
     {
         WindowsFileSystem disk = new();
         LinuxStageWriter writer = new();
@@ -59,7 +63,20 @@ public static class TheLinuxMachine
             Blanks: blanks,
             Fonts: fonts,
             InstalledFonts: new LinuxInstalledFonts(),
-            Reader: TheReaderOfFolders());
+            Reader: TheReaderOfFolders(),
+            Updater: closesIt is null ? null : new TheUpdateWrittenDown(Updating(programs, closesIt), log));
+    }
+
+    /// <summary>A newer DiscWright fetched, and put in the way this one was.</summary>
+    private static UpdatingFromGitHub Updating(RunningPrograms programs, Action closesIt)
+    {
+        UpdatingFromGitHub updating = new(
+            HowThisCopyCameHere.Looked(Environment.GetEnvironmentVariable, Environment.ProcessPath, programs), closesIt);
+
+        // What an earlier update fetched, which nothing else would delete.
+        updating.ClearWhatAnEarlierUpdateLeft();
+
+        return updating;
     }
 
     /// <summary>The sticks that are in, and a copy onto one.</summary>
