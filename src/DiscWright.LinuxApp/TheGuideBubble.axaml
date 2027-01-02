@@ -1,0 +1,63 @@
+<!-- The twin of TheGuideBubble.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheGuideBubble"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:areas="using:DiscWright.ViewModels.Areas"
+        x:DataType="areas:TheShortGuide"
+             Width="420"
+             Focusable="True"
+             FocusAdorner="{x:Null}"
+             KeyboardNavigation.TabNavigation="Cycle"
+             AutomationProperties.AutomationId="TheGuide"
+             AutomationProperties.LiveSetting="Assertive">
+
+    <ThemeVariantScope RequestedThemeVariant="Light">
+        <Border x:Name="TheStep"
+                Padding="18,14"
+                Background="{DynamicResource Panel}"
+                CornerRadius="8">
+            <StackPanel>
+                <TextBlock Classes="Aside"
+                           Text="{Binding WhichOne}"
+                           AutomationProperties.AutomationId="WhichStep" />
+
+                <TextBlock Margin="0,3,0,0"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           TextWrapping="Wrap"
+                           Text="{Binding Heading}"
+                           AutomationProperties.AutomationId="TheStepsHeading" />
+
+                <TextBlock Margin="0,5,0,14"
+                           TextWrapping="Wrap"
+                           Text="{Binding Words}"
+                           AutomationProperties.AutomationId="TheStepsWords" />
+
+                <DockPanel LastChildFill="False">
+                    <Button DockPanel.Dock="Right"
+                            Content="{Binding OnSays}"
+                            Theme="{StaticResource TheButton}"
+                            MinWidth="82"
+                            Click="GoOn"
+                            AutomationProperties.AutomationId="TheNextStep" />
+
+                    <Button Content="Close"
+                            Theme="{StaticResource Quietly}"
+                            FontSize="13"
+                            VerticalAlignment="Center"
+                            Click="Leave"
+                            AutomationProperties.AutomationId="CloseTheGuide" />
+
+                    <Button Content="Back"
+                            Theme="{StaticResource Quietly}"
+                            FontSize="13"
+                            VerticalAlignment="Center"
+                            Margin="22,0,0,0"
+                            IsVisible="{Binding HasOneBefore, Converter={StaticResource WhenSo}}"
+                            Click="GoBack"
+                            AutomationProperties.AutomationId="TheStepBefore" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </ThemeVariantScope>
+</UserControl>

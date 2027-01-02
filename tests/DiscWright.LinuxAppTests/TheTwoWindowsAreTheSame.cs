@@ -16,13 +16,6 @@ namespace DiscWright.LinuxAppTests;
 /// </remarks>
 public sealed class TheTwoWindowsAreTheSame
 {
-    /// <summary>The panels the Linux window has not got yet. It only gets shorter.</summary>
-    private static readonly string[] StillToCome =
-    [
-        "BeforeItCloses",
-        "TheGuideBubble",
-    ];
-
     /// <summary>
     /// On the Windows window and never shown there. TheFoot holds the one line
     /// that hides it, so the day it is shown this fails, and it is wanted here too.
@@ -113,14 +106,24 @@ public sealed class TheTwoWindowsAreTheSame
                 "MaxWidth={Binding Source={x:Static SystemParameters.WorkArea}, Path=Width}",
                 "MaxHeight={Binding Source={x:Static SystemParameters.WorkArea}, Path=Height}"),
         ],
-        ["WorthAsking"] =
+        ["WorthAsking"] = [.. EscAsACommand],
+        ["BeforeItCloses"] = [.. EscAsACommand],
+        ["TheGuideBubble"] =
         [
-            .. OnlyOnWindows(EscInTheCode, "Window.CommandBindings", ""),
-            .. OnlyOnWindows(EscInTheCode, "CommandBinding", "", "Command=Close", "Executed=ShutWithoutAnAnswer"),
-            .. OnlyOnWindows(EscInTheCode, "Window.InputBindings", ""),
-            .. OnlyOnWindows(EscInTheCode, "KeyBinding", "", "Key=Escape", "Command=Close"),
+            ("Linux", "ThemeVariantScope", AlwaysLight),
+            ("Linux", "ThemeVariantScope: RequestedThemeVariant=Light", AlwaysLight),
         ],
     };
+
+    private const string AlwaysLight = "Light in both looks, which Windows does by wearing the whole light look again.";
+
+    private static IEnumerable<(string, string, string)> EscAsACommand =>
+    [
+        .. OnlyOnWindows(EscInTheCode, "Window.CommandBindings", ""),
+        .. OnlyOnWindows(EscInTheCode, "CommandBinding", "", "Command=Close", "Executed=ShutWithoutAnAnswer"),
+        .. OnlyOnWindows(EscInTheCode, "Window.InputBindings", ""),
+        .. OnlyOnWindows(EscInTheCode, "KeyBinding", "", "Key=Escape", "Command=Close"),
+    ];
 
     private const string InPixels = "Whether a rectangle is in pixels is said by the rectangle in Avalonia, and beside it in WPF.";
 
@@ -150,10 +153,10 @@ public sealed class TheTwoWindowsAreTheSame
     }
 
     [Fact]
-    public void Every_panel_of_the_Windows_window_is_here_or_is_said_to_be_still_to_come()
+    public void Every_panel_of_the_Windows_window_is_here()
     {
         Assert.Equal(
-            StillToCome.Concat(NotOffered).Order(),
+            NotOffered,
             Of("DiscWright.App", ".xaml").Except(NotPanels).Except(Of("DiscWright.LinuxApp", ".axaml")).Order());
     }
 

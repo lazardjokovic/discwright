@@ -1,0 +1,59 @@
+<!-- The twin of BeforeItCloses.xaml in the Windows app, which says why each thing is as it is. -->
+<Window x:Class="DiscWright.LinuxApp.BeforeItCloses"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:DiscWright.LinuxApp"
+        x:DataType="app:BeforeItCloses"
+        Icon="/DiscWright.ico"
+        Title="DiscWright"
+        SizeToContent="Height"
+        Width="600"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        AutomationProperties.AutomationId="BeforeItCloses">
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock Classes="Title"
+                   FontSize="17"
+                   Text="{Binding Headline}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="Headline" />
+
+        <TextBlock Margin="0,8,0,0"
+                   Text="{Binding Because}"
+                   TextWrapping="Wrap"
+                   AutomationProperties.AutomationId="Because" />
+
+        <Grid Margin="0,22,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0"
+                    Content="{Binding CloseWithoutSaving}"
+                    Theme="{StaticResource Risky}"
+                    Click="Lose"
+                    AutomationProperties.AutomationId="CloseWithoutSaving" />
+
+            <Button x:Name="StayButton"
+                    Grid.Column="2"
+                    Content="{Binding Stay}"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="0,0,8,0"
+                    Click="StayHere"
+                    AutomationProperties.AutomationId="Stay" />
+
+            <Button x:Name="SaveButton"
+                    Grid.Column="3"
+                    Content="{Binding SaveAndClose}"
+                    Theme="{StaticResource TheButton}"
+                    Click="Save"
+                    IsDefault="True"
+                    AutomationProperties.AutomationId="SaveAndClose" />
+        </Grid>
+    </StackPanel>
+</Window>
