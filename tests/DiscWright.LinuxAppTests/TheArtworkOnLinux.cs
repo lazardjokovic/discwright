@@ -50,7 +50,7 @@ public sealed class TheArtworkOnLinux : IDisposable
 
         File.WriteAllText(Path.Combine(_folder, "Broken.ttf"), "no font");
 
-        _screen = new(TheLinuxMachine.Composed(new NothingIsLogged()) with { InstalledFonts = new TheseFonts(_folder) });
+        _screen = new(TheLinuxMachine.Composed(new NothingIsLogged()) with { Drives = new APretendMachine(), InstalledFonts = new TheseFonts(_folder) });
         _main = TheWindow.Showing(_screen, _desktop);
         _main.Press("OpenWhatElseGoesOnIt");
         _window = TheWindow.TheBoxOver<WhatElseGoesOnIt>(_main);

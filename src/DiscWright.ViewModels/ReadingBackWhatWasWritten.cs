@@ -66,7 +66,11 @@ public sealed class ReadingBackWhatWasWritten(
         // says about itself.
         if (WhereItWasBuiltFrom(made, which) is string staged && disk.FolderExists(staged))
         {
-            return await TheDiscAgainstWhatWasBuilt.Check(root, staged, disk, hasher, saying, ct);
+            DiscCheck check = await TheDiscAgainstWhatWasBuilt.Check(root, staged, disk, hasher, saying, ct);
+
+            // Somebody knows their drive, and not the folder its disc was
+            // opened in. Where the disc is the drive, that is the same word.
+            return check.ReadIn is null ? check : check with { ReadIn = onto.Drive.TrimEnd((char)92) };
         }
 
         // Walking a set after opening the project it was built from is the

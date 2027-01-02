@@ -17,7 +17,12 @@ namespace DiscWright.LinuxAppTests;
 /// </summary>
 internal static class TheWindow
 {
-    public static MakeADisc AScreen() => new(TheLinuxMachine.Composed(new NothingIsLogged()));
+    /// <summary>
+    /// Without the drives of whoever runs the tests: a blank in one of them
+    /// would decide the size of every disc here.
+    /// </summary>
+    public static MakeADisc AScreen() =>
+        new(TheLinuxMachine.Composed(new NothingIsLogged()) with { Drives = new APretendMachine() });
 
     public static MainWindow Showing(MakeADisc? screen = null, IAskTheDesktop? desktop = null, ChoosingTheLook? look = null)
     {
@@ -25,7 +30,7 @@ internal static class TheWindow
             screen ?? AScreen(),
             TheLinuxMachine.TheReaderOfFolders(),
             new WindowsFileSystem(),
-            new NothingBurnsYet(),
+            new APretendMachine(),
             look ?? new ChoosingTheLook(null, _ => { }),
             desktop ?? new ADesktopThatAnswers());
 

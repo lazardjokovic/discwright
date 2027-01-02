@@ -54,7 +54,8 @@ public partial class App : Application
             // Kept for as long as the program runs.
             _ = AFaultNobodyExpected.IsHeardBy(Dispatcher.UIThread, log, () => desktop.MainWindow);
 
-            MakeADisc screen = new(TheLinuxMachine.Composed(log, ANoteAboutTheBlanks.ForThisUser()));
+            TheMachine machine = TheLinuxMachine.Composed(log, ANoteAboutTheBlanks.ForThisUser());
+            MakeADisc screen = new(machine);
 
             // Everything the window says, as it says it.
             WhatTheLogHears.Listen(screen, log);
@@ -63,7 +64,11 @@ public partial class App : Application
             TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
             MainWindow window = new(
-                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), new NothingBurnsYet(), look, new TheDesktop());
+                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), machine.Tray, look, new TheDesktop());
+
+            // A disc put in or taken out is looked at as it happens.
+            _ = HearingTheDrives.Start(
+                () => Dispatcher.UIThread.Post(() => _ = screen.InTheDrives.LookAtTheDrives()));
 
             window.TheTopLine.Log = log;
             window.TheTopLine.News = new TheNewsSaidOnce(ThisBuild.Version(), opened.Recalled(), wasHereBefore, opened.Keep);
