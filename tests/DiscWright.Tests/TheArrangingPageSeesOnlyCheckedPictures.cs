@@ -703,6 +703,19 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         Assert.Equal(@"COPY OF C:\a.png|C:\words|COPY OF D:\b.webp|3|COPY OF C:\c.png|lit.png|COPY OF C:\d.png|COPY OF C:\e.png|30", said);
     }
 
+    /// <remarks>
+    /// The website's menu maker hands the page a design from a window of its
+    /// own, and a list made there is no <c>Array</c> of this one: until 2
+    /// January 2027 the pictures placed were gone from Try it there. One
+    /// window under cscript cannot show that, so the words are held here and
+    /// the website's own test, menu-try-it, tries it in three browsers.
+    /// </remarks>
+    [Theory]
+    [InlineData("design.js")]
+    [InlineData("editor.js")]
+    public void A_list_is_known_as_one_whichever_window_made_it(string file) =>
+        Assert.DoesNotContain("instanceof Array", File.ReadAllText(TheMenusFiles.AsBuilt(file)).Replace("\"instanceof Array\"", "", StringComparison.Ordinal), StringComparison.Ordinal);
+
     [Theory]
     [InlineData("true", "arranged")]
     [InlineData("false", "tried")]

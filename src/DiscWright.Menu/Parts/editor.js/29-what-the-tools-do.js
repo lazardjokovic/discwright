@@ -402,7 +402,10 @@ function edWithTheCheckedCopies(value, key) {
         return ED_FILES_OF_A_DESIGN[key] === true && isNamedFromADrive(value) ? theCheckedCopyOf(value) : value;
     }
 
-    if (value instanceof Array) {
+    // Asked this way because "instanceof Array" says no to a list another
+    // window made: on the website the design comes from the page round this
+    // one, and every picture placed was gone from Try it.
+    if (Object.prototype.toString.call(value) === "[object Array]") {
         copy = [];
 
         for (at = 0; at < value.length; at++) {
