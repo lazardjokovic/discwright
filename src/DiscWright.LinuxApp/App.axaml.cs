@@ -94,7 +94,7 @@ public partial class App : Application
             TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
             MainWindow window = new(
-                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), machine.Tray, look, new TheDesktop());
+                screen, TheLinuxMachine.TheReaderOfFolders(), new LinuxFileSystem(), machine.Tray, look, new TheDesktop());
 
             // A disc put in or taken out is looked at as it happens.
             _ = HearingTheDrives.Start(
