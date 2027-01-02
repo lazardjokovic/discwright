@@ -1,0 +1,22 @@
+<!-- The twin of TheLogsLink.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheLogsLink"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscWright.ViewModels"
+             x:DataType="vm:MakeADisc">
+    <StackPanel Orientation="Horizontal">
+        <Button Content="Open the log"
+                Theme="{StaticResource Quietly}"
+                Click="OpenTheLog"
+                ToolTip.Tip="What DiscWright did and what the drives said, one file a day. It stays on this PC."
+                AutomationProperties.AutomationId="OpenTheLog" />
+
+        <TextBlock Text="·" Classes="Aside" Margin="7,0" VerticalAlignment="Center" />
+
+        <Button Content="Get help"
+                Theme="{StaticResource Quietly}"
+                Click="GetHelp"
+                ToolTip.Tip="Opens discwright.com in your browser: where to ask, and what to send. Nothing is sent by itself."
+                AutomationProperties.AutomationId="GetHelp" />
+    </StackPanel>
+</UserControl>

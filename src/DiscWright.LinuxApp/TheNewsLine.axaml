@@ -1,0 +1,31 @@
+<!-- The twin of TheNewsLine.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheNewsLine"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:areas="using:DiscWright.ViewModels.Areas"
+             x:DataType="areas:TheNewsSaidOnce">
+    <DockPanel x:Name="TheNews"
+               Margin="0,6,0,0"
+               IsVisible="False">
+        <Button DockPanel.Dock="Right"
+                Theme="{StaticResource PutAside}"
+                Click="PutTheNewsAside"
+                ToolTip.Tip="Hide this"
+                AutomationProperties.Name="Hide what is new"
+                AutomationProperties.AutomationId="PutAsideTheNews" />
+
+        <StackPanel>
+            <TextBlock TextWrapping="Wrap"
+                       Text="{Binding Line}"
+                       AutomationProperties.AutomationId="TheNews" />
+
+            <Button Content="See everything new"
+                    Theme="{StaticResource Quietly}"
+                    HorizontalAlignment="Left"
+                    Margin="0,2,0,0"
+                    Click="SeeEverythingNew"
+                    ToolTip.Tip="Opens this version's page in your browser."
+                    AutomationProperties.AutomationId="SeeEverythingNew" />
+        </StackPanel>
+    </DockPanel>
+</UserControl>

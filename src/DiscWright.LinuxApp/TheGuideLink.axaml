@@ -1,0 +1,13 @@
+<!-- The twin of TheGuideLink.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheGuideLink"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscWright.ViewModels"
+             x:DataType="vm:MakeADisc">
+    <Button Content="Show me round"
+            Theme="{StaticResource Quietly}"
+            Margin="0,3,0,0"
+            Click="ShowMeRound"
+            ToolTip.Tip="Four short steps that show how a disc is made. Nothing on your disc changes."
+            AutomationProperties.AutomationId="ShowMeRound" />
+</UserControl>

@@ -30,6 +30,11 @@
     <AvaloniaResource Include="..\DiscWright.App\DiscWright.ico" Link="DiscWright.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- What the program hands the panels as it starts, a test hands them too. -->
+    <InternalsVisibleTo Include="DiscWright.LinuxAppTests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
