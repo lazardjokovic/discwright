@@ -235,6 +235,14 @@ public class WhatADiscIsReadBackAgainst
 
         Assert.Contains("/run/media/me/A SET/" + ChecksumList.FileName, disk.Read);
         Assert.Contains("/dev/sr0", Assert.IsType<Outcome<DiscCheck>.No>(how).Refusal.Because, StringComparison.Ordinal);
+
+        // Against what was built it says which drive could not read it, and
+        // that is the drive somebody can put it in again.
+        how = await Reading(disk, "/run/media/me/A SET").HowItCameOut(drive, new WhichDisc.OfASet(1, 3), ASetOfThree, default);
+        Assert.Equal("/dev/sr0", Assert.IsType<Outcome<DiscCheck>.Ok>(how).Value.ReadIn);
+
+        how = await Reading(disk).HowItCameOut(InDriveE, new WhichDisc.OfASet(1, 3), ASetOfThree, default);
+        Assert.Equal("E:", Assert.IsType<Outcome<DiscCheck>.Ok>(how).Value.ReadIn);
     }
 
     [Fact]

@@ -30,7 +30,7 @@ public sealed class TheTopLineOnLinux : IDisposable
     }
 
     private static MakeADisc AScreenWhere(string? released) =>
-        new(TheLinuxMachine.Composed(new NothingIsLogged()) with { Releases = new WhatIsReleased(released), ThisBuild = "2.6.0" });
+        new(TheLinuxMachine.Composed(new NothingIsLogged()) with { Drives = new APretendMachine(), Releases = new WhatIsReleased(released), ThisBuild = "2.6.0" });
 
     private MakeADisc AScreenWithAGame()
     {

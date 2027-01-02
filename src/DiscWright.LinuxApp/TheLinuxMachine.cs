@@ -27,7 +27,11 @@ public static class TheLinuxMachine
         LinuxStageWriter writer = new();
         SkiaImages pictures = new();
         WindowsFonts fonts = new();
-        NothingBurnsYet recorder = new();
+        RunningPrograms programs = new();
+        AskingADrive drives = new();
+        WhereADiscIsOpened opened = new(programs, log);
+        LinuxRecorders recorders = new(programs, drives, log);
+        LinuxBurner burner = new(programs, recorders, drives, opened, log);
 
         return new TheMachine(
             new WindowsAutorunEncoding(),
@@ -38,13 +42,13 @@ public static class TheLinuxMachine
                 disk, writer, pictures, new Sha256Hasher(), ThisBuild.Version(), fonts: fonts,
                 anyNameMayBeInAFolder: true, whatTheImageLoses: NamesAnIsoImageLoses.Why),
             Images(disk),
-            new TheDrivesWrittenDown(recorder, log),
-            recorder,
-            recorder,
+            new TheDrivesWrittenDown(recorders, log),
+            burner,
+            burner,
             disk,
             new Sha256Hasher(),
             new ANoteOnDisk(),
-            recorder,
+            new LinuxTray(drives, opened),
             new WhatGitHubHasReleased(),
             new APreviewOfTheMenu(writer, pictures, fonts),
             pictures,

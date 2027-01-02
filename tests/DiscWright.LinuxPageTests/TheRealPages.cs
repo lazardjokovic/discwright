@@ -34,7 +34,7 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
             _screen = new APretendMachine().Screen();
             _window = new MainWindow(
                 _screen, TheLinuxMachine.TheReaderOfFolders(), new DiscWright.Machine.WindowsFileSystem(),
-                new NothingBurnsYet(), new ChoosingTheLook(null, _ => { }), _desktop);
+                new APretendMachine(), new ChoosingTheLook(null, _ => { }), _desktop);
             _window.Show();
         });
 

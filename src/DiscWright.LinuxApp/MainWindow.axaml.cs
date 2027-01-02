@@ -47,7 +47,7 @@ public partial class MainWindow : Window
     /// <summary>The menu shown, and the page it is arranged in.</summary>
     internal SeeingAndArranging Menus { get; }
 
-    /// <summary>What is in the drives as it opens. Hearing of a disc put in later comes with the drives.</summary>
+    /// <summary>What is in the drives as it opens. A disc put in later is heard of in <c>App</c>.</summary>
     private async void ListenForDiscs(object? sender, RoutedEventArgs e) =>
         await ((MakeADisc)DataContext!).InTheDrives.LookAtTheDrives();
 }
