@@ -111,6 +111,11 @@ jobs:
       - name: Which SDK
         run: dotnet --info
 
+      # Every image on Linux is made by it, and the tests use the real one.
+      # GitHub's Ubuntu comes without it.
+      - name: Get xorriso
+        run: sudo apt-get update -q && sudo apt-get install -y -q xorriso
+
       - name: Build
         run: dotnet build tests/DiscWright.LinuxTests/DiscWright.LinuxTests.csproj -c Release --nologo
 
