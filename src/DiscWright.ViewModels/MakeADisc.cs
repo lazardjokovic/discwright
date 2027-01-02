@@ -243,7 +243,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
             machine.SetsPlace,
             machine.HowBigIs,
             _settling,
-            new ReadingBackWhatWasWritten(machine.Disk, machine.Hasher, Say),
+            new ReadingBackWhatWasWritten(machine.Disk, machine.Hasher, machine.Tray, Say),
             new WaitingForTheDiscToComeBack(
                 machine.Tray,
                 (machine.Patience ?? HowLongADriveGets.WhatARealOneNeeds) with

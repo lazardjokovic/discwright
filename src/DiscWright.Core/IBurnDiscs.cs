@@ -97,6 +97,17 @@ public interface IWorkTheTray
     /// </para>
     /// </remarks>
     Task<bool> HasReadTheDisc(Recorder drive, CancellationToken ct) => Task.FromResult(true);
+
+    /// <summary>
+    /// The folder the disc in that drive is read from, once the drive has
+    /// read it in.
+    /// </summary>
+    /// <remarks>
+    /// On Windows a drive is its letter and the disc is under it. On Linux the
+    /// drive is one thing and the disc another: it is opened in a folder named
+    /// after the disc, so the drive's own name says nothing about where.
+    /// </remarks>
+    string WhereItIsRead(Recorder drive) => drive.Drive;
 }
 
 /// <summary>One drive, and whatever is in it at the moment of asking.</summary>

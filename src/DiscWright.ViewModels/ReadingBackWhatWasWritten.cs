@@ -34,9 +34,10 @@ namespace DiscWright.ViewModels;
 /// </remarks>
 /// <param name="disk">For reading the disc, and for saying whether a folder is still there.</param>
 /// <param name="hasher">For proving what came back is what went on.</param>
+/// <param name="tray">Knows where the disc in a drive is read from.</param>
 /// <param name="say">One line about what is happening, and how far through it is.</param>
 public sealed class ReadingBackWhatWasWritten(
-    IFileSystem disk, IHasher hasher, Action<string, double> say)
+    IFileSystem disk, IHasher hasher, IWorkTheTray tray, Action<string, double> say)
 {
     /// <summary>
     /// How the disc in that drive came out, or why nothing can honestly be
@@ -53,9 +54,9 @@ public sealed class ReadingBackWhatWasWritten(
     public async Task<Outcome<DiscCheck>> HowItCameOut(
         Recorder onto, WhichDisc which, BuiltDiscs? made, CancellationToken ct)
     {
-        // The root of the disc, from the letter. A drive is "D:" and a path
-        // into it needs the separator.
-        string root = APath.WithASlashAtTheEnd(onto.Drive);
+        // The root of the disc. A drive is "D:" and a path into it needs the
+        // separator.
+        string root = APath.WithASlashAtTheEnd(tray.WhereItIsRead(onto));
 
         Progress<CheckProgress> saying = new(step => say(which.Saying(step.ToString()), step.HowFar));
 
