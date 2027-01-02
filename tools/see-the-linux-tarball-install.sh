@@ -146,8 +146,11 @@ else
 fi
 
 check "a menu's look is known by its name" grep -qF 'glob pattern="*.dwlook"' "$home/.local/share/mime/packages/$id.xml"
-touch "$room/a look.dwlook"
-kind=$(env -i HOME="$home" PATH="$PATH" XDG_CURRENT_DESKTOP=none xdg-mime query filetype "$room/a look.dwlook" 2> /dev/null)
+# Asked of gio, as the file managers of GNOME, Cinnamon and Xfce ask. xdg-mime
+# only hands the question on to the desktop, and where there is none, as on
+# GitHub, it looks into the file and not at its name.
+echo '{}' > "$room/a look.dwlook"
+kind=$(env -i HOME="$home" PATH="$PATH" gio info -a standard::content-type "$room/a look.dwlook" 2> /dev/null | sed -n 's/^ *standard::content-type: //p')
 check "the system says what one is (it says $kind)" test "$kind" = application/x-discwright-look
 opener=$(env -i HOME="$home" PATH="$PATH" XDG_CURRENT_DESKTOP=none xdg-mime query default application/x-discwright-look 2> /dev/null)
 check "and that a double click on it opens DiscWright (it says $opener)" test "$opener" = "$id.desktop"

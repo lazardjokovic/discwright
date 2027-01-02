@@ -150,7 +150,7 @@ jobs:
       # passes every test above.
       - name: The download installs and opens
         run: |
-          sudo apt-get install -y -q xvfb xdotool x11-utils desktop-file-utils xdg-utils shared-mime-info
+          sudo apt-get install -y -q xvfb xdotool x11-utils desktop-file-utils xdg-utils shared-mime-info libglib2.0-bin
           bash tools/make-the-linux-tarball.sh
           xvfb-run -a bash tools/see-the-linux-tarball-install.sh
 
