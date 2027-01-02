@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A menu's look kept as a file, so that a double click on one opens DiscWright. -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-discwright-look">
+    <comment>DiscWright menu look</comment>
+    <icon name="com.discwright.DiscWright"/>
+    <glob pattern="*.dwlook"/>
+  </mime-type>
+</mime-info>

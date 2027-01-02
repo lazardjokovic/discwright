@@ -1,6 +1,7 @@
 using System.Diagnostics;
 
 using DiscWright.LinuxApp;
+using DiscWright.Tests;
 
 namespace DiscWright.LinuxAppTests;
 
@@ -171,5 +172,23 @@ public sealed class WhenTheSystemLacksSomething
     {
         Assert.Contains("xwayland", WhatTheSystemLacks.NoScreen(onWayland: true), StringComparison.Ordinal);
         Assert.DoesNotContain("another computer", WhatTheSystemLacks.NoScreen(onWayland: true), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_script_that_installs_it_looks_for_the_same_libraries_and_names_the_same_packages()
+    {
+        // Two lists of the same four, one in the program and one in a shell
+        // script, which nothing but this would hold together.
+        string script = File.ReadAllText(Repository.File("packaging", "linux", "install.sh"));
+
+        Assert.Equal(4, WhatTheSystemLacks.LeanedOn.Count);
+
+        foreach (WhatTheSystemLacks.ALibrary each in WhatTheSystemLacks.LeanedOn)
+        {
+            Assert.Contains(
+                $"\n{each.File} {each.OnDebian} {each.OnFedora} {each.OnArch}\n",
+                script.Replace("\r\n", "\n", StringComparison.Ordinal),
+                StringComparison.Ordinal);
+        }
     }
 }
