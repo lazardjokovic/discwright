@@ -41,14 +41,6 @@ namespace DiscWright.Platform;
 internal static class MovingPictures
 {
     /// <summary>
-    /// The most a GIF's own size may come to, in pixels, before it is taken
-    /// to be damaged. An 8K screen is half of it. A GIF says its size in its
-    /// first ten bytes, up to 65,535 either way, and one byte gone wrong
-    /// there asked for sixteen gigabytes to draw it in.
-    /// </summary>
-    private const long MostOfACanvas = 64L * 1024 * 1024;
-
-    /// <summary>
     /// Whether an exception is what a damaged picture makes the decoder say,
     /// rather than a file that is held or not there.
     /// </summary>
@@ -79,7 +71,7 @@ internal static class MovingPictures
 
         if (IsAGif(decoder))
         {
-            if (IsBeyondDrawing(TheSizeOfAGif(decoder)))
+            if (AGifsPictures.IsBeyondDrawing(TheSizeOfAGif(decoder)))
             {
                 return null;
             }
@@ -182,14 +174,14 @@ internal static class MovingPictures
 
         // Before anything is drawn, and not after: a size nobody can use is
         // refused by its numbers, without the memory to draw it in.
-        if (IsBeyondDrawing((wholeWide, wholeHigh)))
+        if (AGifsPictures.IsBeyondDrawing((wholeWide, wholeHigh)))
         {
             return false;
         }
 
         int[] milliseconds = [.. decoder.Frames.Select(frame => (Number(frame, "/grctlext/Delay") ?? 0) * 10)];
 
-        return WriteToFit(destination, wholeWide, wholeHigh, mostEitherWay, mostBytes, milliseconds, LoopsOfAGif(decoder), change, (wanted, use) =>
+        return AnAnimationMadeToFit.Write(destination, wholeWide, wholeHigh, mostEitherWay, mostBytes, milliseconds, LoopsOfAGif(decoder), change, (wanted, use) =>
             TheGifsCanvases(decoder, (at, canvas, _, _) =>
             {
                 if (wanted.Contains(at))
@@ -197,83 +189,6 @@ internal static class MovingPictures
                     use(at, canvas);
                 }
             }));
-    }
-
-    /// <summary>
-    /// An animation written at the most of its own size that a menu may have,
-    /// or false when it has not two pictures.
-    /// </summary>
-    /// <param name="each">Hands over the pixels of each picture asked for, in turn, lent for the call only.</param>
-    private static bool WriteToFit(
-        string destination,
-        int wide,
-        int high,
-        int mostEitherWay,
-        long mostBytes,
-        IReadOnlyList<int> milliseconds,
-        int loops,
-        Action<int[], int, int>? change,
-        Action<IReadOnlySet<int>, Action<int, int[]>> each)
-    {
-        double by = APictureMadeToFit.ByItsSides(wide, high, mostEitherWay, moves: true);
-
-        while (true)
-        {
-            int toWide = APictureMadeToFit.Side(wide, by);
-            int toHigh = APictureMadeToFit.Side(high, by);
-            IReadOnlyList<KeptPicture> kept = MovingBackground.Keeping(milliseconds, MovingBackground.MostPicturesOf(toWide, toHigh));
-            Dictionary<int, int> shows = kept.ToDictionary(picture => picture.From, picture => picture.Milliseconds);
-
-            // A few of them first, spread through it, which say what all of
-            // them will weigh: a long one is not written whole to be thrown away.
-            const int AFew = 6;
-            HashSet<int> few = [.. Enumerable.Range(0, Math.Min(AFew, kept.Count)).Select(n => kept[n * kept.Count / Math.Min(AFew, kept.Count)].From)];
-
-            if (kept.Count > AFew * 2)
-            {
-                long some = Written(few).LongLength;
-                double less = APictureMadeToFit.ByItsWeight(some * kept.Count / few.Count, mostBytes);
-
-                if (less < 1)
-                {
-                    by = Smaller(by * less);
-                    continue;
-                }
-            }
-
-            byte[] written = Written(shows.Keys.ToHashSet());
-
-            if (written.Length == 0)
-            {
-                return false;
-            }
-
-            if (written.LongLength > mostBytes)
-            {
-                by = Smaller(by * APictureMadeToFit.ByItsWeight(written.LongLength, mostBytes));
-                continue;
-            }
-
-            File.WriteAllBytes(destination, written);
-            return true;
-
-            // Made smaller at all, it is also made to what an old engine can hold.
-            double Smaller(double to) => Math.Min(to, Math.Sqrt(APictureMadeToFit.MostOfAMovingOne / ((double)wide * high)));
-
-            byte[] Written(HashSet<int> wanted)
-            {
-                List<AGifWritten.APicture> pictures = [];
-
-                each(wanted, (at, lent) =>
-                {
-                    int[] pixels = toWide == wide && toHigh == high ? (int[])lent.Clone() : APictureMadeToFit.Averaged(lent, wide, high, toWide, toHigh);
-                    change?.Invoke(pixels, toWide, toHigh);
-                    pictures.Add(new AGifWritten.APicture(pixels, shows[at] / 10));
-                });
-
-                return pictures.Count < 2 ? [] : AGifWritten.Of(toWide, toHigh, pictures, loops);
-            }
-        }
     }
 
     /// <summary>
@@ -304,7 +219,7 @@ internal static class MovingPictures
         int width = decoder.Frames[0].PixelWidth;
         int height = decoder.Frames[0].PixelHeight;
 
-        if (IsBeyondDrawing((width, height)) || decoder.Frames.Any(frame => frame.PixelWidth != width || frame.PixelHeight != height))
+        if (AGifsPictures.IsBeyondDrawing((width, height)) || decoder.Frames.Any(frame => frame.PixelWidth != width || frame.PixelHeight != height))
         {
             return false;
         }
@@ -312,7 +227,7 @@ internal static class MovingPictures
         int loops = decoder.Metadata is WicMetadata whole && Number(whole, "/ANIM/LoopCount") is int said ? said : 0;
         int[] pixels = new int[width * height];
 
-        return WriteToFit(destination, width, height, mostEitherWay, mostBytes, milliseconds, loops, change, (wanted, use) =>
+        return AnAnimationMadeToFit.Write(destination, width, height, mostEitherWay, mostBytes, milliseconds, loops, change, (wanted, use) =>
         {
             foreach (int at in wanted.Order())
             {
@@ -360,12 +275,6 @@ internal static class MovingPictures
     /// A GIF's pictures, each laid on what came before it as the GIF says,
     /// whole and the size of the GIF itself.
     /// </summary>
-    /// <remarks>
-    /// What a picture leaves for the next is its disposal: left where it is
-    /// (0 and 1), cleared to nothing (2), or put back as it was before it was
-    /// drawn (3). Cleared to nothing rather than to the GIF's background
-    /// colour, which is what browsers do and so what its maker saw.
-    /// </remarks>
     private static void TheGifsPictures(WicDecoder decoder, Action<int, GdiBitmap> each) =>
         TheGifsCanvases(decoder, (at, canvas, width, height) =>
         {
@@ -386,75 +295,18 @@ internal static class MovingPictures
         return (width, height);
     }
 
-    private static bool IsBeyondDrawing((int Wide, int High) size) => (long)size.Wide * size.High > MostOfACanvas;
-
-    /// <summary>
-    /// The same, as the pixels themselves: alpha, red, green and blue in one
-    /// number each, a row after a row. The pixels are lent for the call only.
-    /// </summary>
-    /// <remarks>
-    /// A picture in the middle that cannot be read leaves what was there
-    /// before it, and the rest go on, as a browser shows such a GIF. xniwo,
-    /// discwright#98, 25 December 2026: "testing out random web gif creations
-    /// until it bugged out with any image". One of nothing by nothing pixels
-    /// threw out of here, past everything that takes a picture, and so did
-    /// one put past the edge of its own GIF.
-    /// </remarks>
     private static void TheGifsCanvases(WicDecoder decoder, Action<int, int[], int, int> each)
     {
         (int width, int height) = TheSizeOfAGif(decoder);
 
-        int[] canvas = new int[width * height];
-
-        for (int at = 0; at < decoder.Frames.Count; at++)
-        {
-            if (ThePatch(decoder, at, width, height) is not APatch patch)
-            {
-                each(at, canvas, width, height);
-                continue;
-            }
-
-            int[]? before = patch.Disposal == 3 ? (int[])canvas.Clone() : null;
-
-            // Only where the patch is not see-through: a GIF's pixel is
-            // either there or not, so this is all the blending it needs.
-            for (int y = 0; y < patch.High; y++)
-            {
-                for (int x = 0; x < patch.Wide; x++)
-                {
-                    int pixel = patch.Pixels[(y * patch.Wide) + x];
-
-                    if (((pixel >>> 24) & 0xFF) != 0)
-                    {
-                        canvas[((patch.Top + y) * width) + patch.Left + x] = pixel;
-                    }
-                }
-            }
-
-            each(at, canvas, width, height);
-
-            if (patch.Disposal == 2)
-            {
-                for (int y = 0; y < patch.High; y++)
-                {
-                    Array.Clear(canvas, ((patch.Top + y) * width) + patch.Left, patch.Wide);
-                }
-            }
-            else if (before is not null)
-            {
-                canvas = before;
-            }
-        }
+        AGifsPictures.Lay(decoder.Frames.Count, width, height, at => ThePatch(decoder, at, width, height), each);
     }
-
-    /// <summary>What one picture of a GIF puts on the whole of it, and what it leaves behind.</summary>
-    private sealed record APatch(int[] Pixels, int Left, int Top, int Wide, int High, int Disposal);
 
     /// <summary>
     /// One picture of a GIF as it is stored, as much of it as is on the GIF,
     /// or nothing when it is damaged or all of it is past an edge.
     /// </summary>
-    private static APatch? ThePatch(WicDecoder decoder, int at, int width, int height)
+    private static AGifsPictures.APatch? ThePatch(WicDecoder decoder, int at, int width, int height)
     {
         try
         {
@@ -473,7 +325,7 @@ internal static class MovingPictures
             int[] patch = new int[wide * high];
             pixels.CopyPixels(new System.Windows.Int32Rect(0, 0, wide, high), patch, wide * 4, 0);
 
-            return new APatch(patch, left, top, wide, high, Number(frame, "/grctlext/Disposal") ?? 0);
+            return new AGifsPictures.APatch(patch, left, top, wide, high, Number(frame, "/grctlext/Disposal") ?? 0);
         }
         catch (Exception damaged) when (IsDamage(damaged))
         {
