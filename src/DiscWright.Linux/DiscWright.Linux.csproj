@@ -21,6 +21,22 @@
     <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
   </ItemGroup>
 
+  <!--
+    The window offers TIFF among the pictures, and Skia has never read it.
+    All C#, needs nothing else. New BSD licence.
+  -->
+  <ItemGroup>
+    <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
+  </ItemGroup>
+
+  <!--
+    For a JPEG made for a printer, whose four inks Skia does not hand over.
+    By the same people, all C#, needs nothing else. New BSD licence.
+  -->
+  <ItemGroup>
+    <PackageReference Include="BitMiracle.LibJpeg.NET" Version="1.5.324" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Windows.Media.Imaging;
 
 using DiscWright.Core;
 using DiscWright.Linux;
@@ -20,7 +21,7 @@ namespace DiscWright.Tests;
 /// </remarks>
 public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
 {
-    private static readonly string[] Kinds = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".ico"];
+    private static readonly string[] Kinds = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".webp", ".ico", ".tif", ".tiff"];
 
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "dwbeside_" + Guid.NewGuid().ToString("N")[..8]);
 
@@ -129,11 +130,15 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
         // which every decoder rounds its own way, and the same in the rest.
         bool exact = kind is not (".jpg" or ".jpeg" or ".webp");
 
+        // Inks are mixed from sixteen measured colours and not by the
+        // printer's own book, which is nearly the same and not quite.
+        bool printed = Path.GetFileName(file).StartsWith("printed", StringComparison.Ordinal);
+
         windows.WriteAgain(file, one + ".png");
         linux.WriteAgain(file, other + ".png");
-        Beside(file, "again.png", one + ".png", other + ".png", exact && there.Width <= 4096 && there.Height <= 4096 ? 0.2 : 1.5);
+        Beside(file, "again.png", one + ".png", other + ".png", printed ? 6 : kind is ".tif" ? 1 : exact && there.Width <= 4096 && there.Height <= 4096 ? 0.2 : 1.5);
 
-        if (Path.GetFileName(file).StartsWith("holes", StringComparison.Ordinal))
+        if (Path.GetFileName(file).StartsWith("holes", StringComparison.Ordinal) || Path.GetFileName(file).StartsWith("fax", StringComparison.Ordinal))
         {
             // Nothing but noise, made for how it is read. Made another size,
             // noise is only more noise.
@@ -144,7 +149,7 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
         {
             windows.WriteBackground(file, one + ".png", 380, 240, how);
             linux.WriteBackground(file, other + ".png", 380, 240, how);
-            Beside(file, how.ToString(), one + ".png", other + ".png", 2);
+            Beside(file, how.ToString(), one + ".png", other + ".png", printed ? 6 : 2);
         }
 
         // Turned, GDI+ lands half a pixel beside the middle. Here it is the
@@ -206,6 +211,62 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
         return bytes;
     }
 
+    /// <summary>A TIFF of each way Windows packs one and of each kind of pixel, and the ones only a byte tells apart.</summary>
+    private static void TheTiffs(Func<string, string> at)
+    {
+        int[] soft = new int[300 * 200];
+
+        for (int each = 0; each < soft.Length; each++)
+        {
+            int x = each % 300, y = each / 300;
+            soft[each] = ((255 - (y / 2)) << 24) | ((x * 255 / 300) << 16) | ((y * 255 / 200) << 8) | ((x + y) / 2);
+        }
+
+        BitmapSource picture = BitmapSource.Create(300, 200, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, soft, 1200);
+
+        void Write(string name, System.Windows.Media.PixelFormat pixels, TiffCompressOption how, BitmapPalette? palette = null)
+        {
+            TiffBitmapEncoder tiff = new() { Compression = how };
+            tiff.Frames.Add(BitmapFrame.Create(new FormatConvertedBitmap(picture, pixels, palette, 0)));
+            using FileStream file = File.Create(at(name + ".tif"));
+            tiff.Save(file);
+        }
+
+        foreach (TiffCompressOption how in new[] { TiffCompressOption.None, TiffCompressOption.Lzw, TiffCompressOption.Rle, TiffCompressOption.Zip })
+        {
+            Write("colour " + how, System.Windows.Media.PixelFormats.Bgr24, how);
+            Write("see-through " + how, System.Windows.Media.PixelFormats.Bgra32, how);
+        }
+
+        Write("darkened", System.Windows.Media.PixelFormats.Pbgra32, TiffCompressOption.Lzw);
+        Write("grey", System.Windows.Media.PixelFormats.Gray8, TiffCompressOption.Lzw);
+        Write("grey fine", System.Windows.Media.PixelFormats.Gray16, TiffCompressOption.Zip);
+        Write("table", System.Windows.Media.PixelFormats.Indexed8, TiffCompressOption.Lzw, new BitmapPalette(picture, 60));
+        Write("fax three", System.Windows.Media.PixelFormats.BlackWhite, TiffCompressOption.Ccitt3);
+        Write("fax four", System.Windows.Media.PixelFormats.BlackWhite, TiffCompressOption.Ccitt4);
+        Write("printed", System.Windows.Media.PixelFormats.Cmyk32, TiffCompressOption.Lzw);
+
+        byte[] inks = new byte[300 * 200 * 4];
+        new FormatConvertedBitmap(picture, System.Windows.Media.PixelFormats.Cmyk32, null, 0).CopyPixels(inks, 1200, 0);
+        File.WriteAllBytes(at("printed.jpg"), AJpegInInks.Of(300, inks, mixed: false));
+        File.WriteAllBytes(at("printed and mixed.jpg"), AJpegInInks.Of(300, inks, mixed: true));
+        File.WriteAllBytes(at("printed in steps.jpg"), AJpegInInks.Of(300, inks, mixed: true, inSteps: true));
+
+        byte[] whole = File.ReadAllBytes(at("colour None.tif"));
+        File.WriteAllBytes(at("cut.tif"), whole[..(whole.Length / 2)]);
+        File.WriteAllBytes(at("only begun.tif"), whole[..8]);
+
+        // Colours that could be darkened already, so that only the word about
+        // them says whether they are.
+        byte[] colours = [200, 100, 50, 255, 100, 50, 25, 128, 50, 25, 12, 128, 0, 0, 0, 0];
+
+        foreach (int? said in (int?[])[null, 1, 2])
+        {
+            File.WriteAllBytes(at($"colour saying {said}.tif"), ATiffMade.Of(ATiffMade.Colour, 4, said, colours));
+            File.WriteAllBytes(at($"grey saying {said}.tif"), ATiffMade.Of(ATiffMade.Grey, 2, said, [200, 255, 100, 128, 50, 128, 0, 0]));
+        }
+    }
+
     /// <summary>One of each kind and shape, and some that are not right.</summary>
     private string[] TheOnesMadeForThis()
     {
@@ -238,6 +299,8 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
 
         // The second picture with no word on how long it shows.
         File.WriteAllBytes(At("no time.gif"), [.. gif[..149], .. gif[157..]]);
+
+        TheTiffs(At);
 
         // Noise, which fills the table of runs many times over, with holes in
         // it, and the same with its rows in the other order a GIF may have.
