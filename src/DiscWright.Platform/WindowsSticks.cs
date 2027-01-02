@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text;
 
 using DiscWright.Core;
+using DiscWright.Machine;
 
 using Microsoft.Win32.SafeHandles;
 
@@ -19,17 +19,13 @@ namespace DiscWright.Platform;
 /// on, and only one on USB is offered. The drive Windows is on never is.
 /// </para>
 /// <para>
-/// <strong>Written through, a few megabytes at a time.</strong> Left to
-/// itself Windows takes a file into memory in a moment and writes it to the
-/// stick for minutes afterwards, so a bar would run to the end and then stand
-/// there. And read back past that memory, or the check would compare the file
-/// with what was just handed over and never look at the stick.
+/// <strong>Read back past Windows' memory of it</strong>, or the check would
+/// compare the file with what was just handed over and never look at the
+/// stick. What writes to one is <see cref="WritingOnAStick"/>.
 /// </para>
 /// </remarks>
 public sealed class WindowsSticks : ISticks
 {
-    private const int Bite = 4 * 1024 * 1024;
-
     private const int Sector = 4096;
 
     /// <summary>Past Windows' own memory of a file. .NET takes it and has no name for it.</summary>
@@ -66,39 +62,10 @@ public sealed class WindowsSticks : ISticks
 
     public bool IsThere(string path) => File.Exists(path) || Directory.Exists(path);
 
-    public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(onto)!);
+    public string Copy(Func<Stream> from, string onto, Action<long> read, CancellationToken ct) =>
+        WritingOnAStick.Copy(from, onto, read, ct);
 
-        using IncrementalHash sum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        using Stream source = from();
-
-        // CreateNew, which fails when a file is there. Nothing on a stick is
-        // ever written over.
-        using FileStream stick = new(onto, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.WriteThrough);
-
-        byte[] bite = new byte[(int)Math.Min(Bite, Math.Max(1, source.Length))];
-        int got;
-
-        while ((got = source.Read(bite)) > 0)
-        {
-            ct.ThrowIfCancellationRequested();
-            sum.AppendData(bite, 0, got);
-            stick.Write(bite, 0, got);
-            read(got);
-        }
-
-        stick.Flush(flushToDisk: true);
-
-        return Convert.ToHexStringLower(sum.GetHashAndReset());
-    }
-
-    public void Write(string path, string text)
-    {
-        using FileStream onto = new(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-        onto.Write(new UTF8Encoding(false).GetBytes(text));
-        onto.Flush(flushToDisk: true);
-    }
+    public void Write(string path, string text) => WritingOnAStick.Write(path, text);
 
     public string ReadBack(string path, Action<long> read, CancellationToken ct)
     {
@@ -107,9 +74,9 @@ public sealed class WindowsSticks : ISticks
 
         // Read this way, memory and lengths have to be whole sectors, so the
         // bite begins at the first whole one of a slightly larger array.
-        byte[] room = GC.AllocateUninitializedArray<byte>(Bite + Sector, pinned: true);
+        byte[] room = GC.AllocateUninitializedArray<byte>(WritingOnAStick.Bite + Sector, pinned: true);
         int begins = (int)((Sector - (Marshal.UnsafeAddrOfPinnedArrayElement(room, 0) % Sector)) % Sector);
-        Memory<byte> bite = room.AsMemory(begins, Bite);
+        Memory<byte> bite = room.AsMemory(begins, WritingOnAStick.Bite);
         long at = 0;
         int got;
 
@@ -122,7 +89,7 @@ public sealed class WindowsSticks : ISticks
 
             // The end of a file is the one read that is not full, and the
             // next would begin in the middle of a sector.
-            if (got < Bite)
+            if (got < WritingOnAStick.Bite)
             {
                 break;
             }
@@ -131,23 +98,7 @@ public sealed class WindowsSticks : ISticks
         return Convert.ToHexStringLower(sum.GetHashAndReset());
     }
 
-    public void TakeAway(IReadOnlyList<string> files, IReadOnlyList<string> folders)
-    {
-        foreach (string file in files)
-        {
-            File.Delete(file);
-        }
-
-        // The deepest first, and only when empty: what somebody else put in
-        // one meanwhile keeps it.
-        foreach (string folder in folders.OrderByDescending(each => each.Length))
-        {
-            if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any())
-            {
-                Directory.Delete(folder);
-            }
-        }
-    }
+    public void TakeAway(IReadOnlyList<string> files, IReadOnlyList<string> folders) => WritingOnAStick.TakeAway(files, folders);
 
     private static int ClusterOf(string root) =>
         GetDiskFreeSpaceW(root, out uint sectors, out uint bytes, out _, out _) ? (int)Math.Min(sectors * bytes, int.MaxValue) : 32768;
