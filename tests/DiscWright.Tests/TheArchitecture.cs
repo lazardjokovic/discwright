@@ -47,7 +47,11 @@ public class TheArchitecture
         // no WPF, no Windows and no Platform here, so they can be tested with
         // no machine and so the choice of window framework stays cheap to
         // change.
-        ["DiscWright.ViewModels"] = ["DiscWright.Staging"]
+        ["DiscWright.ViewModels"] = ["DiscWright.Staging"],
+
+        // The Linux window, which could reach Platform by mistake and then be
+        // no window for Linux at all.
+        ["DiscWright.LinuxApp"] = ["DiscWright.Linux", "DiscWright.Machine", "DiscWright.ViewModels"]
 
         // The window reaches Imaging and Platform as well, which is the whole
         // of its job: it is the one place that knows the real answers are
@@ -139,7 +143,7 @@ public class TheArchitecture
         string[] offenders =
         [
             .. ProjectsUnderSource()
-                .Where(project => project.References.Contains("DiscWright.App"))
+                .Where(project => project.References.Intersect(["DiscWright.App", "DiscWright.LinuxApp"]).Any())
                 .Select(project => project.Project)
         ];
 

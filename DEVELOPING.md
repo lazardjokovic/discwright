@@ -50,6 +50,8 @@ Where to read next:
 | `DiscWright.Staging` | assembling a whole disc, the image of one, and the preview of the menu before anything is burned | `Core`, `Menu` |
 | `DiscWright.ViewModels` | everything the window knows and can do, with no window in it | `Staging` |
 | `DiscWright.App` | the window. WPF, and nothing but the window: no arithmetic, no judgement, no refusal wording | `ViewModels`, `Machine`, `Platform`, `Imaging`, `Burning` |
+| `DiscWright.LinuxApp` | the window on Linux, the twin of `App`. Avalonia, and nothing but the window | `ViewModels`, `Machine`, `Linux` |
+| `DiscWright.LinuxAppTests` | the Linux window, opened with no screen and held to the Windows one | `LinuxApp` |
 | `DiscWright.LinuxTests` | the same test files run on Linux, compiled where they sit, with the list of what waits there and why | `Core`, `Staging`, `Menu`, `Machine`, `Linux`, `ViewModels` |
 | `DiscWright.Tests` | the suite, and deliberately not the window | `Core`, `Staging`, `Menu`, `Machine`, `Linux`, `Platform`, `Imaging`, `Burning`, `ViewModels` |
 
@@ -64,7 +66,7 @@ dotnet test --filter FullyQualifiedName~ThePlanner
 tools\Invoke-TestsOnTheVM.ps1
 ```
 
-**19962 tests, and about half a minute.** Every pull request runs that same suite on a hosted Windows runner, in Release, and publishes the one self-contained file the app ships as. `.github/workflows/checks.yml` says what it runs, what leaves itself out, and why.
+**19964 tests, and about half a minute.** Every pull request runs that same suite on a hosted Windows runner, in Release, and publishes the one self-contained file the app ships as. `.github/workflows/checks.yml` says what it runs, what leaves itself out, and why.
 
 **The same tests run on Linux**, on every pull request, as far as they ask nothing of Windows:
 
@@ -76,15 +78,7 @@ python3 the-suite.py
 
 Most of what waits there wants `cscript`, which runs the menu's script and exists only on Windows. `waiting-on-linux.txt` names every one with its reason, and the run fails when a test on it starts to pass, so the list cannot say more than is true.
 
-**The same tests run on Linux**, on every pull request, as far as they ask nothing of Windows:
-
-```
-cd tests/DiscWright.LinuxTests
-dotnet build -c Release
-python3 the-suite.py
-```
-
-Most of what waits there wants `cscript`, which runs the menu's script and exists only on Windows. `waiting-on-linux.txt` names every one with its reason, and the run fails when a test on it starts to pass, so the list cannot say more than is true.
+The Linux window has tests of its own, which open the real window with no screen: `dotnet test tests/DiscWright.LinuxAppTests`. They hold it to the Windows one by reading that one's markup.
 
 **The test project does not reference `DiscWright.App`, on purpose**, so no test can press a button or open a window, and `dotnet test` does not compile the XAML. The window is covered three other ways instead: tests that read `MainWindow.xaml.cs` as text and fail when a case goes unhandled, tests that read the XAML as XML and hold the ids and the bindings in place, and `TheWindowChecksItself`, a stateful walk over the view models that presses Make, Burn, Erase and Open and asks the same two questions after every step, whether the window still adds up and whether it said what changed. Nearly every bug this rewrite has found came from that walk, from a planted fault, or from reaching code nothing reached. Not one came from an example based test.
 
