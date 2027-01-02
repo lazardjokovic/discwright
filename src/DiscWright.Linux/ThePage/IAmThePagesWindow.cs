@@ -54,8 +54,8 @@ public interface IAmThePagesWindow
     /// <summary>One it opened in front of everything, or DiscWright's own window for any other number.</summary>
     void BringForward(int which);
 
-    /// <summary>The line the menu cuts its window to a shape with. Says whether that was done.</summary>
-    bool CutToShape(string line);
+    /// <summary>The window cut to a shape of its own. Says whether that was done.</summary>
+    bool CutToShape(TheShapeOfAWindow shape);
 
     /// <summary>A folder in the desktop's own file manager.</summary>
     void OpenAFolder(string folder);

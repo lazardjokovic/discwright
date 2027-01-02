@@ -44,7 +44,7 @@ internal sealed class WhatAMenuAsks(AMenusWindow window, MenusShown shown, IAskT
 
     public void BringForward(int which) => On(() => shown.BringForward(which));
 
-    public bool CutToShape(string line) => false;
+    public bool CutToShape(TheShapeOfAWindow shape) => On(() => CutToAShape.Cut(window, shape));
 
     public void OpenAFolder(string folder) => Waited(() => desktop.Open(folder));
 

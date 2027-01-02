@@ -47,7 +47,7 @@ public sealed class WhatThePageAsks(WhatThePageMayTouch touch, IAmThePagesWindow
                 case "shut": window.Shut(); return null;
                 case "putAway": window.PutAway(); return null;
                 case "say": window.Say(Text(0)); return null;
-                case "cut": return window.CutToShape(Text(0));
+                case "cut": return Cut(Text(0));
                 case "openAFolder": window.OpenAFolder(At(0)); return null;
 
                 case "open": return window.Open(Readable(At(0)));
@@ -78,6 +78,11 @@ public sealed class WhatThePageAsks(WhatThePageMayTouch touch, IAmThePagesWindow
             throw new CannotBeDoneException(wrong.Message);
         }
     }
+
+    private bool Cut(string line) =>
+        TheShapeOfAWindow.Asked(line) is TheShapeOfAWindow shape
+        && (shape.Picture is null || touch.MayRead(shape.Picture))
+        && window.CutToShape(shape);
 
     private static string? Chosen(string? path, Action<string> may)
     {

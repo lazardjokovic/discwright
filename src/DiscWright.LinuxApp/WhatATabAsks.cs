@@ -58,7 +58,7 @@ internal sealed class WhatATabAsks(AMenuInATab tab, Window main, MenusShown show
 
     public void BringForward(int which) => WhatAMenuAsks.On(() => shown.BringForward(which));
 
-    public bool CutToShape(string line) => false;
+    public bool CutToShape(TheShapeOfAWindow shape) => false;
 
     public void OpenAFolder(string folder) => WhatAMenuAsks.Waited(() => desktop.Open(folder));
 }
