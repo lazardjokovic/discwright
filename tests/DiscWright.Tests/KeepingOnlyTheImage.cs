@@ -20,7 +20,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 {
     private const string Out = @"C:\out\Hollow Knight Disc";
 
-    private readonly string _folder = Path.Combine(
+    private readonly string _folder = APath.Combine(
         Path.GetTempPath(), "dwonly_" + Guid.NewGuid().ToString("N")[..8]);
 
     public KeepingOnlyTheImage() => Directory.CreateDirectory(_folder);
@@ -99,7 +99,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         Assert.NotNull(screen.Building.Made);
         Assert.Empty(remover.Asked);
         Assert.True(screen.Building.TheDiscFoldersWereKept);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
+        Assert.Equal(("The disc is ready in:", APath.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
 
         await screen.Building.MakeIt();
 
-        Assert.Equal([Path.Combine(Out, "disc")], remover.Asked);
+        Assert.Equal([APath.Combine(Out, "disc")], remover.Asked);
         Assert.Null(screen.Work.ItWentWrong);
         Assert.False(screen.Building.TheDiscFoldersWereKept);
 
@@ -208,7 +208,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
     [Fact]
     public async Task A_folder_something_has_open_is_left_and_said_without_failing_the_build()
     {
-        ARemover remover = new() { HeldOpen = { Path.Combine(Out, "disc") } };
+        ARemover remover = new() { HeldOpen = { APath.Combine(Out, "disc") } };
         MakeADisc screen = TheScreen(remover);
         screen.OnlyTheImage = true;
 
@@ -218,23 +218,23 @@ public sealed class KeepingOnlyTheImage : IDisposable
         Assert.Null(screen.Work.ItWentWrong);
         Assert.NotNull(screen.Building.Made);
         Assert.True(screen.Building.TheDiscFoldersWereKept);
-        Assert.Contains(Path.Combine(Out, "disc"), screen.Building.AboutTheImage, StringComparison.Ordinal);
+        Assert.Contains(APath.Combine(Out, "disc"), screen.Building.AboutTheImage, StringComparison.Ordinal);
         Assert.Contains("could not be deleted because something has it open", screen.Building.AboutTheImage, StringComparison.Ordinal);
         Assert.Contains("delete the folder by hand", screen.Building.AboutTheImage, StringComparison.Ordinal);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
+        Assert.Equal(("The disc is ready in:", APath.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
     public async Task One_folder_held_open_does_not_stop_the_others_going()
     {
-        ARemover remover = new() { HeldOpen = { Path.Combine(Out, "disc D2") } };
+        ARemover remover = new() { HeldOpen = { APath.Combine(Out, "disc D2") } };
         MakeADisc screen = TheScreen(remover, discs: 3);
         screen.OnlyTheImage = true;
 
         await screen.Building.MakeIt();
 
         Assert.Equal(3, remover.Asked.Count);
-        Assert.Equal([Path.Combine(Out, "disc D1"), Path.Combine(Out, "disc D3")], remover.Gone);
+        Assert.Equal([APath.Combine(Out, "disc D1"), APath.Combine(Out, "disc D3")], remover.Gone);
         Assert.True(screen.Building.TheDiscFoldersWereKept);
     }
 
@@ -250,7 +250,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
         await screen.Building.MakeIt();
 
         Assert.True(screen.Building.TheDiscFoldersWereKept);
-        Assert.Equal(("The disc is ready in:", Path.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
+        Assert.Equal(("The disc is ready in:", APath.Combine(Out, "disc")), screen.Building.WhatToSayOfWhatWasMade());
     }
 
     [Fact]
@@ -272,19 +272,19 @@ public sealed class KeepingOnlyTheImage : IDisposable
     [InlineData("disc D2")]
     public void The_real_remover_deletes_a_disc_folder_and_leaves_what_is_beside_it(string named)
     {
-        string disc = Path.Combine(_folder, named);
-        Directory.CreateDirectory(Path.Combine(disc, "AUTORUN"));
-        File.WriteAllText(Path.Combine(disc, "AUTORUN", "menu.hta"), "menu");
-        File.WriteAllText(Path.Combine(disc, "setup.exe"), "game");
-        File.WriteAllText(Path.Combine(_folder, "GAME.iso"), "image");
-        File.WriteAllText(Path.Combine(_folder, "discproject.json"), "{}");
+        string disc = APath.Combine(_folder, named);
+        Directory.CreateDirectory(APath.Combine(disc, "AUTORUN"));
+        File.WriteAllText(APath.Combine(disc, "AUTORUN", "menu.hta"), "menu");
+        File.WriteAllText(APath.Combine(disc, "setup.exe"), "game");
+        File.WriteAllText(APath.Combine(_folder, "GAME.iso"), "image");
+        File.WriteAllText(APath.Combine(_folder, "discproject.json"), "{}");
 
         new WindowsStageWriter().Remove(disc);
 
         Assert.False(Directory.Exists(disc));
         Assert.Equal(
             ["discproject.json", "GAME.iso"],
-            Directory.GetFileSystemEntries(_folder).Select(Path.GetFileName).Order(StringComparer.OrdinalIgnoreCase));
+            Directory.GetFileSystemEntries(_folder).Select(APath.GetFileName).Order(StringComparer.OrdinalIgnoreCase));
     }
 
     [Theory]
@@ -294,24 +294,24 @@ public sealed class KeepingOnlyTheImage : IDisposable
     [InlineData("Hollow Knight Disc")]
     public void It_refuses_any_folder_this_program_did_not_name(string named)
     {
-        string notOurs = Path.Combine(_folder, named);
+        string notOurs = APath.Combine(_folder, named);
         Directory.CreateDirectory(notOurs);
-        File.WriteAllText(Path.Combine(notOurs, "thesis.docx"), "years of work");
+        File.WriteAllText(APath.Combine(notOurs, "thesis.docx"), "years of work");
 
         Assert.Throws<ArgumentException>(() => new WindowsStageWriter().Remove(notOurs));
 
-        Assert.True(File.Exists(Path.Combine(notOurs, "thesis.docx")));
+        Assert.True(File.Exists(APath.Combine(notOurs, "thesis.docx")));
     }
 
     [Fact]
     public void A_folder_with_a_file_held_open_is_refused_whole_and_nothing_in_it_is_lost()
     {
-        string disc = Path.Combine(_folder, "disc");
+        string disc = APath.Combine(_folder, "disc");
         Directory.CreateDirectory(disc);
-        File.WriteAllText(Path.Combine(disc, "a.bin"), "first");
-        File.WriteAllText(Path.Combine(disc, "b.bin"), "second");
+        File.WriteAllText(APath.Combine(disc, "a.bin"), "first");
+        File.WriteAllText(APath.Combine(disc, "b.bin"), "second");
 
-        using (File.Open(Path.Combine(disc, "b.bin"), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (File.Open(APath.Combine(disc, "b.bin"), FileMode.Open, FileAccess.Read, FileShare.None))
         {
             TheFolderIsInUse held = Assert.Throws<TheFolderIsInUse>(() => new WindowsStageWriter().Remove(disc));
 
@@ -319,15 +319,15 @@ public sealed class KeepingOnlyTheImage : IDisposable
         }
 
         // Not half deleted: both files are where they were.
-        Assert.Equal("first", File.ReadAllText(Path.Combine(disc, "a.bin")));
-        Assert.Equal("second", File.ReadAllText(Path.Combine(disc, "b.bin")));
+        Assert.Equal("first", File.ReadAllText(APath.Combine(disc, "a.bin")));
+        Assert.Equal("second", File.ReadAllText(APath.Combine(disc, "b.bin")));
         Assert.Single(Directory.GetDirectories(_folder));
     }
 
     [Fact]
     public void A_folder_that_is_already_gone_is_nothing_to_complain_about()
     {
-        new WindowsStageWriter().Remove(Path.Combine(_folder, "disc"));
+        new WindowsStageWriter().Remove(APath.Combine(_folder, "disc"));
 
         Assert.Empty(Directory.GetFileSystemEntries(_folder));
     }
@@ -415,7 +415,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
     /// <summary>Every folder is there and holds nothing, so the button lights and nothing is asked.</summary>
     private sealed class ADiskThatIsThere : IFileSystem
     {
-        public bool FolderExists(string path) => !path.StartsWith(Out + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        public bool FolderExists(string path) => !path.StartsWith(Out + '\\', StringComparison.OrdinalIgnoreCase);
 
         public FolderListing List(string path) => new(path, []);
     }
@@ -440,7 +440,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
             }
 
             Gone.Add(discFolder);
-            Order.Add("remove " + Path.GetFileName(discFolder));
+            Order.Add("remove " + APath.GetFileName(discFolder));
         }
     }
 
@@ -458,8 +458,8 @@ public sealed class KeepingOnlyTheImage : IDisposable
                         number,
                         discs,
                         eachInAFolderOfItsGame
-                            ? Path.Combine(outputFolder, $"Game {number}", "disc")
-                            : Path.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"),
+                            ? APath.Combine(outputFolder, $"Game {number}", "disc")
+                            : APath.Combine(outputFolder, discs > 1 ? $"disc D{number}" : "disc"),
                         1000))
                 ]));
     }
@@ -475,7 +475,7 @@ public sealed class KeepingOnlyTheImage : IDisposable
                 return Task.FromResult<Outcome<MadeImage>>(Refusals.ThereIsNoDiscWriter());
             }
 
-            order.Add("image " + Path.GetFileName(stagedFolder));
+            order.Add("image " + APath.GetFileName(stagedFolder));
 
             return Task.FromResult<Outcome<MadeImage>>(new MadeImage(imagePath, 0, null));
         }

@@ -1043,3 +1043,14 @@ DiscWright.Tests.UpdatingFromTheApp.A_download_still_in_use_is_left_for_the_next
 fails with: Assert.Equal() Failure: Collections differ
 
 DiscWright.Tests.ARealFolder.The_order_files_are_put_in_is_the_one_this_disk_gives_them_in
+
+# ---------------------------------------------------------------------------
+# A folder with a file open in it. Windows will not move one, so a menu still
+# open is found out that way and the folder is left whole. Linux moves it and
+# deletes it, and whoever has the file open goes on reading it, so nothing
+# is refused and nothing is half deleted.
+# ---------------------------------------------------------------------------
+fails with: Assert.Throws() Failure: No exception was thrown
+
+DiscWright.Tests.AMenuThatIsClosingLetsGo.A_tune_held_for_good_is_still_refused_whole_after_a_few_seconds
+DiscWright.Tests.KeepingOnlyTheImage.A_folder_with_a_file_held_open_is_refused_whole_and_nothing_in_it_is_lost

@@ -71,7 +71,6 @@
     <Compile Remove="../DiscWright.Tests/ADesignKeepsToItself.cs" />
     <Compile Remove="../DiscWright.Tests/AGifWrittenAgain.cs" />
     <Compile Remove="../DiscWright.Tests/ALookFileOnDisk.cs" />
-    <Compile Remove="../DiscWright.Tests/AMenuThatIsClosingLetsGo.cs" />
     <Compile Remove="../DiscWright.Tests/AMovingBackground.cs" />
     <Compile Remove="../DiscWright.Tests/AnOggForTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/APartOfAMenuInAZip.cs" />
@@ -88,7 +87,6 @@
     <Compile Remove="../DiscWright.Tests/AWebPOnTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/BuildingADisc.cs" />
     <Compile Remove="../DiscWright.Tests/EachGameHasItsOwn.cs" />
-    <Compile Remove="../DiscWright.Tests/KeepingOnlyTheImage.cs" />
     <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
     <Compile Remove="../DiscWright.Tests/SeveralGamesOnOneSet.cs" />
     <Compile Remove="../DiscWright.Tests/StoppingABuild.cs" />
