@@ -24,7 +24,10 @@ public static class HowBigAThingIs
     /// </remarks>
     public static Func<string, long> On(IFileSystem disk)
     {
-        Dictionary<string, long> known = new(StringComparer.OrdinalIgnoreCase);
+        // By the name exactly as it is written: on Linux two folders that differ
+        // only in their capitals are two. On Windows the worst of it is one
+        // folder looked through twice.
+        Dictionary<string, long> known = new(StringComparer.Ordinal);
 
         return path =>
         {

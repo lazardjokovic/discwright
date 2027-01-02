@@ -1,0 +1,64 @@
+using DiscWright.Core;
+using DiscWright.Linux;
+using DiscWright.Machine;
+using DiscWright.Staging;
+using DiscWright.ViewModels;
+
+namespace DiscWright.LinuxApp;
+
+/// <summary>
+/// Everything the screen needs from the computer it runs on, as a Linux one
+/// has it: the twin of the list App.xaml.cs makes in the Windows app.
+/// </summary>
+/// <remarks>
+/// Most answers are the same class on both. Nothing here chooses between
+/// systems while it runs: each program is joined for the one it was built for.
+/// </remarks>
+public static class TheLinuxMachine
+{
+    /// <param name="log">Where everything is written down.</param>
+    /// <param name="blanks">
+    /// Where the count of blanks is kept. Handed in, so that no test writes
+    /// into the home folder of whoever runs it.
+    /// </param>
+    public static TheMachine Composed(IKeepALog log, IKeepTheBlanks? blanks = null)
+    {
+        WindowsFileSystem disk = new();
+        LinuxStageWriter writer = new();
+        SkiaImages pictures = new();
+        WindowsFonts fonts = new();
+        NothingBurnsYet recorder = new();
+
+        return new TheMachine(
+            new WindowsAutorunEncoding(),
+
+            // A folder here can hold two names Windows takes for one, and the
+            // image keeps a little less of a name than a disc from Windows.
+            new DiscBuilder(
+                disk, writer, pictures, new Sha256Hasher(), ThisBuild.Version(), fonts: fonts,
+                anyNameMayBeInAFolder: true, whatTheImageLoses: NamesAnIsoImageLoses.Why),
+            new XorrisoImageMaker(disk, new RunningPrograms()),
+            new TheDrivesWrittenDown(recorder, log),
+            recorder,
+            recorder,
+            disk,
+            new Sha256Hasher(),
+            new ANoteOnDisk(),
+            recorder,
+            new WhatGitHubHasReleased(),
+            new APreviewOfTheMenu(writer, pictures, fonts),
+            pictures,
+            ThisBuild.Version(),
+            HowBigAThingIs.On(disk),
+            FoldersToBuildIn.OnThisMachine(),
+            Remover: writer,
+            Blanks: blanks,
+            Fonts: fonts,
+            InstalledFonts: new LinuxInstalledFonts(),
+            Reader: TheReaderOfFolders());
+    }
+
+    /// <summary>What reads a folder as a game, with an installer's name read out of its own bytes.</summary>
+    public static GameFolderReader TheReaderOfFolders() =>
+        GameFolderReader.InTheUsualOrder(new VersionResourceFacts());
+}

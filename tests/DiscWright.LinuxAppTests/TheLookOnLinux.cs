@@ -94,7 +94,7 @@ public class TheLookOnLinux
 
         WhatWasDrawn.Wearing(look, () =>
         {
-            MainWindow window = new();
+            MainWindow window = new(TheWindow.AScreen());
             window.Show();
 
             // A pixel, not the property: a window whose background was set
@@ -106,7 +106,7 @@ public class TheLookOnLinux
     [AvaloniaFact]
     public void A_window_already_open_changes_with_the_look()
     {
-        MainWindow window = new();
+        MainWindow window = new(TheWindow.AScreen());
         window.Show();
 
         WhatWasDrawn.Wearing(ThemeVariant.Light, () =>
