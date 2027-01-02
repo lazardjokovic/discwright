@@ -61,7 +61,7 @@ public partial class App : Application
             TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
             MainWindow window = new(
-                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), look, new TheDesktop());
+                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), new NothingBurnsYet(), look, new TheDesktop());
 
             window.TheTopLine.Log = log;
             window.TheTopLine.News = new TheNewsSaidOnce(ThisBuild.Version(), opened.Recalled(), wasHereBefore, opened.Keep);

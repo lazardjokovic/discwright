@@ -1,0 +1,227 @@
+<!-- The twin of TheFoot.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheFoot"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+        x:DataType="vm:MakeADisc"
+             xmlns:core="using:DiscWright.Core"
+             xmlns:app="using:DiscWright.LinuxApp">
+    <Border Padding="18,14"
+            Background="{DynamicResource Panel}"
+            BorderBrush="{DynamicResource Edge}"
+            BorderThickness="1"
+            CornerRadius="4">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Text="{Binding Plan.WhatItWillMake}"
+                           IsVisible="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
+                           AutomationProperties.AutomationId="WhatItWillMake" />
+
+                <StackPanel IsVisible="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}">
+                    <TextBlock Classes="Aside"
+                               Margin="0,2,0,0"
+                               Text="{Binding Plan.HowMuchThatIs}"
+                               IsVisible="{Binding Plan.HowMuchThatIs, Converter={StaticResource WhenAnything}}"
+                               AutomationProperties.AutomationId="HowMuchThatIs" />
+                </StackPanel>
+
+                <TextBlock FontSize="14"
+                           FontWeight="SemiBold"
+                           Text="{Binding Work.Doing}"
+                           IsVisible="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
+                           AutomationProperties.AutomationId="Doing" />
+
+                <ProgressBar Height="14"
+                             Margin="0,10,0,0"
+                             Maximum="1"
+                             Value="{Binding Work.HowFar, Mode=OneWay}"
+                             IsVisible="{Binding Work.IsWorking, Converter={StaticResource WhenSo}}"
+                             AutomationProperties.AutomationId="HowFar" />
+
+                <TextBlock Classes="Aside"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="Building puts the discs on this PC. Burning writes one to a real disc."
+                           IsVisible="{Binding Work.IsWorking, Converter={StaticResource WhenNot}}"
+                           AutomationProperties.AutomationId="WhatTheButtonsMean" />
+
+                <TextBlock Classes="Aside"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding WhatBuildingGoesWithout}"
+                           IsVisible="{Binding WhatBuildingGoesWithout, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhatBuildingGoesWithout" />
+
+                <TextBlock Classes="Aside"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Building.AboutTheImage}"
+                           IsVisible="{Binding Building.AboutTheImage, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="AboutTheImage" />
+
+                <TextBlock Classes="Aside"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Building.HowTheStopWent}"
+                           IsVisible="{Binding Building.HowTheStopWent, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheStopWent" />
+
+                <TextBlock Classes="Aside"
+                           Classes.AWorry="{Binding Burning.TheBurnWentBadly}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding Burning.HowTheBurnWent}"
+                           IsVisible="{Binding Burning.HowTheBurnWent, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="HowTheBurnWent" />
+
+                <app:TheStickLine x:Name="TheStickLine" />
+
+                <TextBlock Foreground="{DynamicResource RefusalInk}"
+                           Margin="0,6,0,0"
+                           TextWrapping="Wrap"
+                           Text="{Binding WhyNot.Headline}"
+                           ToolTip.Tip="{Binding WhyNot.Because}"
+                           IsVisible="{Binding WhyNot, Converter={StaticResource WhenAnything}}"
+                           AutomationProperties.AutomationId="WhyNot" />
+
+                <Button Content="{Binding WhatTheWayOutIsCalled}"
+                        Theme="{StaticResource Quietly}"
+                        Margin="0,4,0,0"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        IsVisible="{Binding WhatTheWayOutIsCalled, Converter={StaticResource WhenAnything}}"
+                        Click="TakeTheWayOut"
+                        AutomationProperties.AutomationId="TheWayOut" />
+
+                <ItemsControl Margin="0,4,0,0"
+                              ItemsSource="{Binding WhyNot.Figures}"
+                              IsVisible="{Binding WhyNot.Figures.Count, Converter={StaticResource WhenSome}}"
+                              AutomationProperties.AutomationId="WhyNotFigures">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="core:Figure">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                <TextBlock Classes="Aside"
+                                           Text="{Binding Label}"
+                                           AutomationProperties.Name="{Binding Label}" />
+                                <TextBlock Margin="6,0,0,0"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Ink}"
+                                           Text="{Binding Value}"
+                                           AutomationProperties.Name="{Binding Value}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel IsVisible="{Binding Notices[Worry], Converter={StaticResource WhenSo}}"
+                            AutomationProperties.AutomationId="TheWorry">
+                    <DockPanel Margin="0,6,0,0">
+                        <Button DockPanel.Dock="Right"
+                                Theme="{StaticResource PutAside}"
+                                Tag="Worry"
+                                Click="PutTheNoticeAside"
+                                ToolTip.Tip="Hide this until it says something else"
+                                AutomationProperties.Name="Hide this until it says something else"
+                                AutomationProperties.AutomationId="PutAsideWorry" />
+                        <TextBlock Foreground="{DynamicResource WorryInk}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Text="{Binding Worry.Headline}"
+                                   ToolTip.Tip="{Binding Worry.Because}"
+                                   AutomationProperties.AutomationId="Worry" />
+                    </DockPanel>
+
+                    <ItemsControl Margin="0,4,0,0"
+                                  ItemsSource="{Binding Worry.Figures}"
+                                  IsVisible="{Binding Worry.Figures.Count, Converter={StaticResource WhenSome}}"
+                                  AutomationProperties.AutomationId="WorryFigures">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:Figure">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                    <TextBlock Classes="Aside"
+                                               Text="{Binding Label}"
+                                               AutomationProperties.Name="{Binding Label}" />
+                                    <TextBlock Margin="6,0,0,0"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource Ink}"
+                                               Text="{Binding Value}"
+                                               AutomationProperties.Name="{Binding Value}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Content="{Binding WhatTheWorrysWayOutIsCalled}"
+                        Theme="{StaticResource Quietly}"
+                        Margin="0,4,0,0"
+                        IsEnabled="{Binding NothingIsRunning}"
+                        IsVisible="{Binding WhatTheWorrysWayOutIsCalled, Converter={StaticResource WhenAnything}}"
+                        Click="TakeTheWorrysWayOut"
+                        AutomationProperties.AutomationId="TheWorrysWayOut" />
+                </StackPanel>
+            </StackPanel>
+
+            <Grid Grid.Column="1" VerticalAlignment="Center">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Button Content="Erase a disc"
+                        Theme="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        IsEnabled="{Binding Erasing.CanErase}"
+                        Click="EraseADisc"
+                        AutomationProperties.AutomationId="EraseADisc" />
+
+                <Button Grid.Column="1"
+                        Content="Burn to a disc"
+                        Theme="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        IsEnabled="{Binding Burning.CanBurn}"
+                        Click="BurnIt"
+                        AutomationProperties.AutomationId="BurnIt" />
+
+
+                <Button Grid.Column="2"
+                        Content="Stop"
+                        Theme="{StaticResource Ordinary}"
+                        Margin="0,0,10,0"
+                        IsVisible="{Binding Building.CanStopTheBuild, Converter={StaticResource WhenSo}}"
+                        ToolTip.Tip="Stops the build and deletes what it has written so far. It asks first."
+                        Click="StopTheBuild"
+                        AutomationProperties.AutomationId="StopTheBuild" />
+
+                <Button Grid.Column="3"
+                        Content="Build it"
+                        Theme="{StaticResource TheButton}"
+                        IsEnabled="{Binding CanMakeIt}"
+                        Click="MakeTheDisc"
+                        AutomationProperties.AutomationId="MakeTheDisc" />
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

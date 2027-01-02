@@ -1,0 +1,41 @@
+<!-- The twin of TheStickLine.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheStickLine"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:areas="using:DiscWright.ViewModels.Areas"
+        x:DataType="areas:CopyingToAStick">
+    <StackPanel x:Name="TheStick" IsVisible="False">
+        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+            <TextBlock Classes="Aside"
+                       VerticalAlignment="Center"
+                       Margin="0,0,5,0"
+                       Text="No disc drive?" />
+
+            <Button Content="Copy it to a USB stick"
+                    Theme="{StaticResource AsALink}"
+                    VerticalAlignment="Center"
+                    IsEnabled="{Binding CanCopy}"
+                    Click="CopyIt"
+                    ToolTip.Tip="Copies the discs you built onto a USB stick or a memory card and reads them back. What is on it stays."
+                    ToolTip.ShowOnDisabled="True"
+                    AutomationProperties.AutomationId="CopyToAStick" />
+        </StackPanel>
+
+        <Button Content="Stop copying"
+                Theme="{StaticResource Quietly}"
+                HorizontalAlignment="Left"
+                Margin="0,4,0,0"
+                IsVisible="{Binding CanStopTheCopy, Converter={StaticResource WhenSo}}"
+                Click="StopTheCopy"
+                ToolTip.Tip="Stops, and takes what was copied off the stick again."
+                AutomationProperties.AutomationId="StopTheCopy" />
+
+        <TextBlock Classes="Aside"
+                           Classes.AWorry="{Binding TheCopyWentBadly}"
+                           Margin="0,6,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding HowTheCopyWent}"
+                   IsVisible="{Binding HowTheCopyWent, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="HowTheCopyWent" />
+    </StackPanel>
+</UserControl>

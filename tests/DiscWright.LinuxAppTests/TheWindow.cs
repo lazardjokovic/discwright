@@ -3,6 +3,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 using DiscWright.Core;
+using DiscWright.Linux;
 using DiscWright.LinuxApp;
 using DiscWright.Machine;
 using DiscWright.ViewModels;
@@ -24,6 +25,7 @@ internal static class TheWindow
             screen ?? AScreen(),
             TheLinuxMachine.TheReaderOfFolders(),
             new WindowsFileSystem(),
+            new NothingBurnsYet(),
             look ?? new ChoosingTheLook(null, _ => { }),
             desktop ?? new ADesktopThatAnswers());
 

@@ -8,6 +8,7 @@
         x:Class="DiscWright.LinuxApp.MainWindow"
         Title="DiscWright"
         Icon="/DiscWright.ico"
+        Loaded="ListenForDiscs"
         Height="740" Width="920"
         MinHeight="560" MinWidth="920"
         WindowStartupLocation="CenterScreen"
@@ -20,5 +21,7 @@
             <app:TheListOfGames x:Name="TheListOfGames" Grid.Column="0" />
             <app:TheDiscItself x:Name="TheDiscItself" Grid.Column="2" />
         </Grid>
+
+        <app:TheFoot x:Name="TheFoot" Grid.Row="2" Margin="0,18,0,0" />
     </Grid>
 </Window>
