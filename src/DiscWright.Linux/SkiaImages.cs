@@ -315,6 +315,11 @@ public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.
             return (gif.Wide, gif.High);
         }
 
+        if (ATiffRead.IsOne(whole.GetBuffer().AsSpan(0, (int)whole.Length)))
+        {
+            return ATiffRead.SizeOf(whole.ToArray());
+        }
+
         whole.Position = 0;
         using SKCodec codec = SKCodec.Create(whole) ?? throw new InvalidDataException("Not a picture.");
 
@@ -338,7 +343,23 @@ public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.
             return new Pixels(first!, gif.Wide, gif.High);
         }
 
-        using MemoryStream file = new(File.ReadAllBytes(path));
+        byte[] whole = File.ReadAllBytes(path);
+
+        if (ATiffRead.IsOne(whole))
+        {
+            (int[] all, int wide, int high) = ATiffRead.PixelsOf(whole, MostPixelsOfAChosenPicture);
+
+            return new Pixels(all, wide, high);
+        }
+
+        if (AJpegForThePrinter.IsOne(whole))
+        {
+            (int[] all, int wide, int high) = AJpegForThePrinter.PixelsOf(whole, MostPixelsOfAChosenPicture);
+
+            return new Pixels(all, wide, high);
+        }
+
+        using MemoryStream file = new(whole);
         using SKCodec codec = SKCodec.Create(file) ?? throw new InvalidDataException("That file cannot be read as an image.");
 
         return Unpacked(codec, SKCodecOptions.Default);
