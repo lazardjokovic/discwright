@@ -66,7 +66,7 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 | `DiscWright.Platform` | Core, Machine | anything about discs |
 | `DiscWright.Linux` | Core, Machine | the window, and any call to Windows. What only Linux can answer, the twin of Platform, Imaging and Burning |
 | `DiscWright.Staging` | Core, **Menu** | COM, UI |
-| `DiscWright.Imaging` | Core | the recorder. it makes images, it does not write them |
+| `DiscWright.Imaging` | Core, Machine | the recorder. it makes images, it does not write them |
 | `DiscWright.Burning` | Core | the image builder, the filesystem beyond reading a stream |
 | `DiscWright.Menu` | Core | the filesystem. it returns text |
 | `DiscWright.ViewModels` | Core, Staging | **WPF, Windows, Platform.** Everything the window knows, with no window in it |
