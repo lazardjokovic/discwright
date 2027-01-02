@@ -98,7 +98,9 @@ internal static class WhatTheSystemLacks
         // The toolkit's own words, and it has no name of its own for this.
         if (wrong.Message.Contains(TheWordsForNoScreen, StringComparison.Ordinal))
         {
-            return NoScreen(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 });
+            return NoScreen(
+                Environment.GetEnvironmentVariable("WAYLAND_DISPLAY") is { Length: > 0 },
+                Environment.GetEnvironmentVariable("DISPLAY"));
         }
 
         // The loader's refusal comes wrapped: a type could not be made ready
@@ -114,12 +116,24 @@ internal static class WhatTheSystemLacks
         return null;
     }
 
+    /// <summary>What to say when no window could be shown, which has three reasons and a way out for each.</summary>
     /// <param name="onWayland">Whether there is a desktop after all, one that shows such windows through a helper.</param>
-    internal static string NoScreen(bool onWayland) => onWayland
-        ? "DiscWright cannot start: this desktop has no Xwayland, which shows its window. "
-            + "Install the package xwayland (xorg-x11-server-Xwayland on Fedora, xorg-xwayland on Arch), then sign in again."
-        : "DiscWright cannot start: there is no screen here to show its window on. Start it from the desktop, "
-            + "and not from a terminal of another computer.";
+    /// <param name="named">
+    /// The screen this program was told to use. Where one is named it is
+    /// there, or was, and did not let the program in: seen on GNOME when it
+    /// was started by something that had not been handed the key to it.
+    /// Telling somebody to install the helper then would send them after a
+    /// package they have.
+    /// </param>
+    internal static string NoScreen(bool onWayland, string? named) => (onWayland, named) switch
+    {
+        (_, { Length: > 0 }) => $"DiscWright cannot start: the screen {named} did not let it in. "
+            + "Start it from the desktop you are signed in to, and with your own account.",
+        (true, _) => "DiscWright cannot start: this desktop has no Xwayland, which shows its window. "
+            + "Install the package xwayland (xorg-x11-server-Xwayland on Fedora, xorg-xwayland on Arch), then sign in again.",
+        _ => "DiscWright cannot start: there is no screen here to show its window on. Start it from the desktop, "
+            + "and not from a terminal of another computer."
+    };
 
     /// <summary>The sentence, from what the loader said.</summary>
     internal static string About(string whatTheLoaderSaid)
