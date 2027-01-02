@@ -140,8 +140,10 @@ public sealed class WhenTheSystemLacksSomething
         Assert.Equal(string.Empty, terminal.ToString());
     }
 
-    [Fact]
-    public async Task Started_without_a_screen_the_program_says_so_and_does_not_crash()
+    [Theory]
+    [InlineData(null)]
+    [InlineData(":77")]
+    public async Task Started_without_a_screen_the_program_says_so_and_does_not_crash(string? named)
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows has no such thing as a desktop without a screen.");
 
@@ -154,11 +156,16 @@ public sealed class WhenTheSystemLacksSomething
             how.Environment.Remove("DISPLAY");
             how.Environment.Remove("WAYLAND_DISPLAY");
 
+            if (named is not null)
+            {
+                how.Environment["DISPLAY"] = named;
+            }
+
             using Process started = Process.Start(how)!;
             string said = await started.StandardError.ReadToEndAsync(TestContext.Current.CancellationToken);
             await started.WaitForExitAsync(TestContext.Current.CancellationToken);
 
-            Assert.Equal(WhatTheSystemLacks.NoScreen(onWayland: false) + Environment.NewLine, said);
+            Assert.Equal(WhatTheSystemLacks.NoScreen(onWayland: false, named) + Environment.NewLine, said);
             Assert.Equal(1, started.ExitCode);
         }
         finally
@@ -170,8 +177,19 @@ public sealed class WhenTheSystemLacksSomething
     [Fact]
     public void A_desktop_that_only_lacks_the_helper_is_told_which_package_it_is()
     {
-        Assert.Contains("xwayland", WhatTheSystemLacks.NoScreen(onWayland: true), StringComparison.Ordinal);
-        Assert.DoesNotContain("another computer", WhatTheSystemLacks.NoScreen(onWayland: true), StringComparison.Ordinal);
+        Assert.Contains("xwayland", WhatTheSystemLacks.NoScreen(onWayland: true, named: null), StringComparison.Ordinal);
+        Assert.DoesNotContain("another computer", WhatTheSystemLacks.NoScreen(onWayland: true, named: null), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_screen_that_did_not_let_it_in_is_named_and_nobody_is_sent_after_a_package_they_have(bool onWayland)
+    {
+        string said = WhatTheSystemLacks.NoScreen(onWayland, ":0");
+
+        Assert.Contains("the screen :0 did not let it in", said, StringComparison.Ordinal);
+        Assert.DoesNotContain("ayland", said, StringComparison.Ordinal);
     }
 
     [Fact]
