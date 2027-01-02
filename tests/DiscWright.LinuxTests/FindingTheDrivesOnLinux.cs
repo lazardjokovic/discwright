@@ -101,20 +101,29 @@ public sealed class FindingTheDrivesOnLinux : IDisposable
     }
 
     [Fact]
-    public void Eleven_drives_come_in_their_order_and_are_asked_beside_each_other()
+    public void Eleven_drives_come_in_their_order()
     {
         foreach (int at in Enumerable.Range(0, 11))
         {
             ADrive("sr" + at, writes: true);
         }
 
-        Programs programs = new(Said("cdr80-blank")) { Takes = TimeSpan.FromMilliseconds(300) };
-        System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
-
         Assert.Equal(
             Enumerable.Range(0, 11).Select(at => "/dev/sr" + at),
-            Finding(WhatIsIn.ADisc, programs).All().Select(each => each.Drive));
-        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(2.5), $"one after another: {clock.Elapsed}");
+            Finding(WhatIsIn.ADisc, Said("cdr80-blank")).All().Select(each => each.Drive));
+    }
+
+    [Fact]
+    public void A_second_drive_is_not_waited_for_by_the_first()
+    {
+        ADrive("sr0", writes: true);
+        ADrive("sr1", writes: true);
+
+        // Each answer waits until the other drive is being asked as well.
+        using Barrier both = new(2);
+        Programs programs = new(Said("cdr80-blank")) { Meanwhile = () => Assert.True(both.SignalAndWait(TimeSpan.FromSeconds(30))) };
+
+        Assert.Equal(2, Finding(WhatIsIn.ADisc, programs).All().Count);
     }
 
     [Fact]
@@ -263,13 +272,13 @@ public sealed class FindingTheDrivesOnLinux : IDisposable
 
         public bool IsMissing { get; init; }
 
-        public TimeSpan Takes { get; init; }
+        public Action? Meanwhile { get; init; }
 
         public System.Collections.Concurrent.ConcurrentQueue<IReadOnlyList<string>> Asked { get; } = [];
 
         public bool Has(string program) => !IsMissing;
 
-        public async Task<int> Run(string program, IReadOnlyList<string> arguments, Action<string> said, CancellationToken ct)
+        public Task<int> Run(string program, IReadOnlyList<string> arguments, Action<string> said, CancellationToken ct)
         {
             if (IsMissing)
             {
@@ -277,7 +286,7 @@ public sealed class FindingTheDrivesOnLinux : IDisposable
             }
 
             Asked.Enqueue(arguments);
-            await Task.Delay(Takes, ct);
+            Meanwhile?.Invoke();
 
             string[] lines = IsOld && arguments.Contains("-drive_access")
                 ? ["xorriso : FAILURE : Not a known command:  '-drive_access'"]
@@ -288,7 +297,7 @@ public sealed class FindingTheDrivesOnLinux : IDisposable
                 said(line);
             }
 
-            return 0;
+            return Task.FromResult(0);
         }
     }
 }
