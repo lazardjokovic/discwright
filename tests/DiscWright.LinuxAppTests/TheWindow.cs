@@ -118,11 +118,19 @@ internal sealed class ADesktopThatAnswers : IAskTheDesktop
     public async Task<string?> ForAFile(Window owner, string title, IReadOnlyList<AKindOfFile> kinds) =>
         await ForFiles(owner, title, kinds) is [string first, ..] ? first : null;
 
-    public Task<IReadOnlyList<string>> ForFiles(Window owner, string title, IReadOnlyList<AKindOfFile> kinds)
+    /// <summary>How long somebody looks for it.</summary>
+    public TimeSpan Looking { get; set; }
+
+    public async Task<IReadOnlyList<string>> ForFiles(Window owner, string title, IReadOnlyList<AKindOfFile> kinds)
     {
         AskedFor.Add((title, kinds));
 
-        return Task.FromResult(WillPick);
+        if (Looking > TimeSpan.Zero)
+        {
+            await Task.Delay(Looking);
+        }
+
+        return WillPick;
     }
 
     public Task<IReadOnlyList<string>> ForFolders(Window owner, string title) => ForFiles(owner, title, []);

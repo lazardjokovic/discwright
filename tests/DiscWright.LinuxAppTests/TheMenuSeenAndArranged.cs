@@ -8,6 +8,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 
 using DiscWright.Core;
+using DiscWright.Linux.ThePage;
 using DiscWright.LinuxApp;
 using DiscWright.Machine;
 using DiscWright.ViewModels;
@@ -183,6 +184,25 @@ public sealed class TheMenuSeenAndArranged : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task A_video_this_computer_cannot_play_is_said_once()
+    {
+        Opened("Alpha");
+        AMenusWindow page = await Arranging();
+        string video = PathsInThePage.Into(Path.Combine(FolderOf(page), "arrange.hta"));
+        List<string> said = [];
+        page.Soon<SayingSo>(box => { said.Add(box.Headline + "|" + box.Because); box.Close(); });
+
+        await Asked(page, "noVideo", video);
+        await Until(() => said.Count > 0, "the box");
+        await Asked(page, "noVideo", video);
+        await Asked(page, "place");
+
+        Assert.Empty(page.OwnedWindows);
+        Assert.Contains("cannot play the video", Assert.Single(said), StringComparison.Ordinal);
+        Assert.Contains("gstreamer1.0-libav", said[0], StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
     public async Task What_the_page_does_with_its_window_happens()
     {
         Opened("Alpha");
@@ -229,6 +249,33 @@ public sealed class TheMenuSeenAndArranged : IDisposable
 
         page.Soon<SayingSo>(box => { Assert.Equal("Too big.", box.Because); box.Close(); });
         await Asked(page, "say", "Too big.");
+    }
+
+    /// <remarks>
+    /// Read from the page, so that a question it gets one day for another kind
+    /// of file is not answered with a window full of pictures, as it was for
+    /// fonts and videos.
+    /// </remarks>
+    [Fact]
+    public void Every_kind_of_file_the_page_asks_for_can_be_seen_in_the_window()
+    {
+        string[] asked =
+        [
+            .. System.Text.RegularExpressions.Regex
+                .Matches(DiscWright.Menu.MenuWriter.TheScriptThatArranges(), "edTheFileChosen\\(\"([^\"]+)\"\\)")
+                .Select(each => each.Groups[1].Value)
+        ];
+
+        Assert.True(asked.Length >= 2, "The page asks for fewer files than it did.");
+
+        foreach (string endings in asked)
+        {
+            IReadOnlyList<string> shown = WhatAMenuAsks.KindOf(endings).Patterns;
+            Assert.All(endings.Split(',').Where(each => each[0] == '.'), each => Assert.Contains("*" + each, shown));
+        }
+
+        Assert.Equal("Which font?", WhatAMenuAsks.TitleFor(".ttf,.otf,.woff"));
+        Assert.Equal("Which video?", WhatAMenuAsks.TitleFor("video/mp4,.mp4"));
     }
 
     [AvaloniaFact]

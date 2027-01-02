@@ -32,6 +32,8 @@ internal sealed class WhatAMenuAsks(AMenusWindow window, MenusShown shown, IAskT
         return true;
     });
 
+    public void HasNoVideo() => Dispatcher.UIThread.Post(() => shown.SayItHasNoVideo(window, TheWebEngine.WhatPlaysAVideo));
+
     public string? ChooseAFile(string endings) => Waited(() => desktop.ForAFile(window, TitleFor(endings), [KindOf(endings)]));
 
     public string? ChooseAFolder(string title) => Waited(() => desktop.ForAFolder(window, title));
@@ -48,13 +50,20 @@ internal sealed class WhatAMenuAsks(AMenusWindow window, MenusShown shown, IAskT
 
     public void OpenAFolder(string folder) => Waited(() => desktop.Open(folder));
 
-    private static bool IsAPart(string endings) => endings.Contains(".json", StringComparison.OrdinalIgnoreCase);
-
-    internal static string TitleFor(string endings) => IsAPart(endings) ? "Which part?" : "Which picture?";
+    internal static string TitleFor(string endings) => WhatItWants(endings).Title;
 
     /// <summary>The kinds a page on Windows says to its file box, as a file window here has them.</summary>
-    internal static AKindOfFile KindOf(string endings) =>
-        AKindOfFile.Of(IsAPart(endings) ? "A part of a menu|*.json;*.zip" : "A picture|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp")[0];
+    internal static AKindOfFile KindOf(string endings) => AKindOfFile.Of(WhatItWants(endings).Kinds)[0];
+
+    private static (string Title, string Kinds) WhatItWants(string endings)
+    {
+        bool Has(string ending) => endings.Contains(ending, StringComparison.OrdinalIgnoreCase);
+
+        return Has(".json") ? ("Which part?", "A part of a menu|*.json;*.zip")
+            : Has(".ttf") ? ("Which font?", "A font|*.ttf;*.otf;*.woff")
+            : Has(".mp4") ? ("Which video?", "A video|*.mp4;*.m4v;*.mov")
+            : ("Which picture?", "A picture|*.png;*.jpg;*.jpeg;*.gif;*.bmp;*.webp");
+    }
 
     internal static void On(Action does) => Dispatcher.UIThread.Invoke(does);
 

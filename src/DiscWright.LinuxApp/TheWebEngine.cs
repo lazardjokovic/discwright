@@ -19,6 +19,10 @@ internal static class TheWebEngine
 {
     private const string Library = "libwebkit2gtk-4.1.so.0";
 
+    /// <summary>What has to be installed for an MP4, which is nearly always the system's to add and not there from the start.</summary>
+    public const string WhatPlaysAVideo =
+        "To see it here as well, install gstreamer1.0-libav on Ubuntu, Debian or Mint, or gstreamer1-plugin-libav on Fedora, and start DiscWright again.";
+
     private const int TheAnswerIsGiven = 1;
     private const int AskedToGoSomewhere = 0;
     private const int SoundToo = 0;

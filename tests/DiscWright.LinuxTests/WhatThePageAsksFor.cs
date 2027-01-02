@@ -273,9 +273,11 @@ public sealed class WhatThePageAsksFor : IDisposable
         await Answer("bringForward", 7);
         await Answer("close", 7);
         await Answer("putAway");
+        await Answer("noVideo", Said(_page));
+        await Answer("noVideo", Said(_page + "x"));
         await Answer("shut");
 
-        Assert.Equal(["resize 760 480", "move -5 7", "say a word", "cut ", "cut " + border, "open " + _page, "forward 7", "close 7", "away", "shut"], _window.Done);
+        Assert.Equal(["resize 760 480", "move -5 7", "say a word", "cut ", "cut " + border, "open " + _page, "forward 7", "close 7", "away", "no video", "shut"], _window.Done);
 
         await Refused("open", Said(InHome("other.hta", "x")));
         await Refused("format", "C:");
@@ -302,6 +304,25 @@ public sealed class WhatThePageAsksFor : IDisposable
         await waiting;
     }
 
+    /// <remarks>WebKitGTK hangs up after ten seconds without an answer, and the file was lost.</remarks>
+    [Fact]
+    public async Task An_answer_that_takes_long_is_promised_in_time_and_asked_for_again()
+    {
+        using ManualResetEventSlim closed = new();
+        _window.Waits = closed;
+
+        JsonElement first = await Ask("chooseAFile", "image/png").WaitAsync(TimeSpan.FromSeconds(8));
+        JsonElement second = await Ask("again", first.GetProperty("later").GetString()!).WaitAsync(TimeSpan.FromSeconds(8));
+        closed.Set();
+        JsonElement last = await Ask("again", second.GetProperty("later").GetString()!);
+
+        Assert.True(last.TryGetProperty("answer", out _));
+
+        // Given once, and to nobody who makes one up.
+        await Refused("again", second.GetProperty("later").GetString()!);
+        await Refused("again");
+    }
+
     private sealed class AWindow : IAmThePagesWindow
     {
         public List<string> Done { get; } = [];
@@ -325,6 +346,8 @@ public sealed class WhatThePageAsksFor : IDisposable
         public void Shut() => Done.Add("shut");
 
         public void PutAway() => Done.Add("away");
+
+        public void HasNoVideo() => Done.Add("no video");
 
         public void Say(string words) => Done.Add("say " + words);
 

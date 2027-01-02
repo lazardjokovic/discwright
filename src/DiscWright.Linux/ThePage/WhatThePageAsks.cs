@@ -47,6 +47,15 @@ public sealed class WhatThePageAsks(WhatThePageMayTouch touch, IAmThePagesWindow
                 case "shut": window.Shut(); return null;
                 case "putAway": window.PutAway(); return null;
                 case "say": window.Say(Text(0)); return null;
+                // One that is not there is no fault of the computer's: a video no
+                // menu can play is left out when the menu is written.
+                case "noVideo":
+                    if (touch.MayRead(At(0)) && File.Exists(At(0)))
+                    {
+                        window.HasNoVideo();
+                    }
+
+                    return null;
                 case "cut": return Cut(Text(0));
                 case "openAFolder": window.OpenAFolder(At(0)); return null;
 
