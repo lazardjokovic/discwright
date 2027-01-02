@@ -30,7 +30,6 @@
 
         <TextBlock Margin="0,8,0,0"
                    Text="{Binding Because}"
-                   TextWrapping="Wrap"
                    AutomationProperties.AutomationId="Because" />
 
         <Grid Margin="0,22,0,0" ColumnDefinitions="*,Auto,Auto">

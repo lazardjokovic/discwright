@@ -7,6 +7,7 @@ using DiscWright.Core;
 using DiscWright.Linux;
 using DiscWright.Machine;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.LinuxApp;
 
@@ -34,11 +35,17 @@ public partial class App : Application
             // anybody sees already wears the right look. Only here, because a
             // test must not be dressed by a note on the machine it runs on.
             ANoteAboutTheLook keptLook = ANoteAboutTheLook.ForThisUser();
-            WearingTheTheme.Follow(this, new ChoosingTheLook(keptLook.Recalled(), keptLook.Keep));
+            ChoosingTheLook look = new(keptLook.Recalled(), keptLook.Keep);
+            WearingTheTheme.Follow(this, look);
 
             // Next, so that everything after it has somewhere to write. One
             // file a day, never sent anywhere.
             TheLogOnDisk log = new(WhereLinuxKeepsThings.TheLog(Environment.GetEnvironmentVariable));
+
+            // Before the first line is written, which would make the folder.
+            ANoteOfTheVersion opened = ANoteOfTheVersion.ForThisUser();
+            bool wasHereBefore = opened.AnythingWasHere(log.Folder);
+
             log.Write($"DiscWright {ThisBuild.Version()} started.");
             WorthAsking.Log = log;
 
@@ -53,7 +60,23 @@ public partial class App : Application
             // Previews nobody has looked at in a week.
             TidyingOldPreviews.In(Path.GetTempPath(), DateTime.Now);
 
-            desktop.MainWindow = new MainWindow(screen);
+            MainWindow window = new(
+                screen, TheLinuxMachine.TheReaderOfFolders(), new WindowsFileSystem(), look, new TheDesktop());
+
+            window.TheTopLine.Log = log;
+            window.TheTopLine.News = new TheNewsSaidOnce(ThisBuild.Version(), opened.Recalled(), wasHereBefore, opened.Keep);
+
+            ANoteOfBeingTold toldNote = ANoteOfBeingTold.ForThisUser();
+            ToldOfANewVersion told = new(toldNote.Recalled(), toldNote.Keep, () => screen.Updating.LookForOneAsItOpens());
+            window.TheTopLine.Told = told;
+
+            ANoteOfTheGuide guideNote = ANoteOfTheGuide.ForThisUser();
+            window.TheTopLine.Guide = new TheShortGuide(guideNote.Recalled(), wasHereBefore, guideNote.Keep);
+
+            desktop.MainWindow = window;
+
+            // Once the window is up, which then shows what it found.
+            Dispatcher.UIThread.Post(() => told.LookAsItOpens());
         }
 
         base.OnFrameworkInitializationCompleted();

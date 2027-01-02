@@ -1,0 +1,16 @@
+<!-- The twin of TheVersionTick.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheVersionTick"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscWright.ViewModels"
+             xmlns:areas="using:DiscWright.ViewModels.Areas"
+             x:DataType="vm:MakeADisc"
+             IsVisible="{Binding Updating.WhatTheVersionSays, Converter={StaticResource WhenAnything}}">
+    <CheckBox x:Name="TheTick"
+              Margin="0,6,0,0"
+              Content="Tell me when there's a new version"
+              x:DataType="areas:ToldOfANewVersion"
+              IsChecked="{Binding IsOn}"
+              ToolTip.Tip="DiscWright asks GitHub each time it opens, and says so here only when there is a newer one. Nothing is downloaded until you press Update."
+              AutomationProperties.AutomationId="TellMeOfANewVersion" />
+</UserControl>

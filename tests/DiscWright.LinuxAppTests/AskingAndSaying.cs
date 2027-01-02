@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 using DiscWright.Core;
@@ -19,12 +18,6 @@ public sealed class AskingAndSaying
 {
     private static AQuestion Plain { get; } = new("Headline?", "Because.", "Likely", "Other") { IfClosed = AnAnswer.TheLikelyOne };
 
-    private static void Press(Window box, string id)
-    {
-        box.Found<Button>(id).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-    }
-
     [AvaloniaTheory]
     [InlineData("TheLikelyOne", true, "Answered: Likely")]
     [InlineData("TheOtherWay", false, "Answered: Other")]
@@ -39,7 +32,7 @@ public sealed class AskingAndSaying
 
         Assert.Equal("Headline?", box.Found<TextBlock>("Headline").Text);
         Assert.Equal("Because.", box.Found<TextBlock>("Because").Text);
-        Press(box, pressed);
+        box.Press(pressed);
 
         Assert.Equal(likely, asked.ComesTo());
         Assert.Equal(["Asked: Headline?", written], log.Lines);
@@ -107,7 +100,7 @@ public sealed class AskingAndSaying
         Assert.Equal("Because of this", box.Found<SelectableTextBlock>("Because").Text);
         Assert.True(box.Found<ItemsControl>("Figures").CanBeSeen());
 
-        Press(box, "Understood");
+        box.Press("Understood");
         Assert.True(said.IsCompleted);
         Assert.Empty(window.OwnedWindows);
     }

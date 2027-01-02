@@ -1,8 +1,10 @@
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 
 using DiscWright.Core;
 using DiscWright.LinuxApp;
+using DiscWright.Machine;
 using DiscWright.ViewModels;
 
 namespace DiscWright.LinuxAppTests;
@@ -16,9 +18,15 @@ internal static class TheWindow
 {
     public static MakeADisc AScreen() => new(TheLinuxMachine.Composed(new NothingIsLogged()));
 
-    public static MainWindow Showing(MakeADisc? screen = null)
+    public static MainWindow Showing(MakeADisc? screen = null, IAskTheDesktop? desktop = null, ChoosingTheLook? look = null)
     {
-        MainWindow window = new(screen ?? AScreen());
+        MainWindow window = new(
+            screen ?? AScreen(),
+            TheLinuxMachine.TheReaderOfFolders(),
+            new WindowsFileSystem(),
+            look ?? new ChoosingTheLook(null, _ => { }),
+            desktop ?? new ADesktopThatAnswers());
+
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -38,6 +46,20 @@ internal static class TheWindow
                 + string.Join(", ", window.OwnedWindows.Select(each => each.GetType().Name)));
     }
 
+    /// <summary>Presses a button the way a mouse does, and lets everything it set going run.</summary>
+    public static void Press(this Window window, string id)
+    {
+        Button button = window.Found<Button>(id);
+
+        if (!button.CanBeSeen() || !button.IsEffectivelyEnabled)
+        {
+            throw new InvalidOperationException($"{id} is not there to be pressed.");
+        }
+
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
     /// <summary>What a question or a press came to, once everything it set going has run.</summary>
     public static T ComesTo<T>(this Task<T> task)
     {
@@ -55,4 +77,40 @@ internal sealed class ALogToRead : IKeepALog
     public List<string> Lines { get; } = [];
 
     public void Write(string line) => Lines.Add(line);
+}
+
+/// <summary>The desktop, answered by a test, which remembers what it was asked.</summary>
+internal sealed class ADesktopThatAnswers : IAskTheDesktop
+{
+    /// <summary>What somebody will be said to have picked. Nothing, if they would rather not.</summary>
+    public IReadOnlyList<string> WillPick { get; set; } = [];
+
+    /// <summary>Whether anything on this desktop opens anything.</summary>
+    public bool OpensThings { get; set; } = true;
+
+    /// <summary>Every window for choosing that was asked for, by its title, and the kinds of file it offered.</summary>
+    public List<(string Title, IReadOnlyList<AKindOfFile> Kinds)> AskedFor { get; } = [];
+
+    public List<string> Opened { get; } = [];
+
+    public async Task<string?> ForAFile(Window owner, string title, IReadOnlyList<AKindOfFile> kinds) =>
+        await ForFiles(owner, title, kinds) is [string first, ..] ? first : null;
+
+    public Task<IReadOnlyList<string>> ForFiles(Window owner, string title, IReadOnlyList<AKindOfFile> kinds)
+    {
+        AskedFor.Add((title, kinds));
+
+        return Task.FromResult(WillPick);
+    }
+
+    public Task<IReadOnlyList<string>> ForFolders(Window owner, string title) => ForFiles(owner, title, []);
+
+    public Task<string?> ForAFolder(Window owner, string title) => ForAFile(owner, title, []);
+
+    public Task<bool> Open(string what)
+    {
+        Opened.Add(what);
+
+        return Task.FromResult(OpensThings);
+    }
 }
