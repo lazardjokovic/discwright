@@ -27,7 +27,7 @@ public static class TheLinuxMachine
     /// </param>
     public static TheMachine Composed(IKeepALog log, IKeepTheBlanks? blanks = null, Action? closesIt = null)
     {
-        WindowsFileSystem disk = new();
+        LinuxFileSystem disk = new();
         LinuxStageWriter writer = new();
         SkiaImages pictures = new();
         WindowsFonts fonts = new();
@@ -86,10 +86,10 @@ public static class TheLinuxMachine
         return new LinuxSticks(programs, new WhereADiscIsOpened(programs, log), log);
     }
 
-    private static XorrisoImageMaker Images(WindowsFileSystem disk) => new(disk, new RunningPrograms());
+    private static XorrisoImageMaker Images(LinuxFileSystem disk) => new(disk, new RunningPrograms());
 
     /// <summary>Why no image could be made here, or nothing, for asking before a build begins.</summary>
-    public static Refusal? WhyNoImageCouldBeMade() => Images(new WindowsFileSystem()).WhyNot();
+    public static Refusal? WhyNoImageCouldBeMade() => Images(new LinuxFileSystem()).WhyNot();
 
     private static IReadOnlyList<string> TheSyncedFolders() =>
         FoldersThatAreSynced.Of(
