@@ -62,6 +62,13 @@ public static class TheLinuxMachine
             Reader: TheReaderOfFolders());
     }
 
+    /// <summary>The sticks that are in, and a copy onto one.</summary>
+    public static LinuxSticks Sticks(IKeepALog log)
+    {
+        RunningPrograms programs = new();
+        return new LinuxSticks(programs, new WhereADiscIsOpened(programs, log), log);
+    }
+
     private static XorrisoImageMaker Images(WindowsFileSystem disk) => new(disk, new RunningPrograms());
 
     /// <summary>Why no image could be made here, or nothing, for asking before a build begins.</summary>

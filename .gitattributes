@@ -28,3 +28,4 @@
 *.ogg  binary
 *.mp4  binary
 *.mov  binary
+*.gz   binary
