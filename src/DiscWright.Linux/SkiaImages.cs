@@ -5,6 +5,8 @@ using DiscWright.Machine;
 
 using SkiaSharp;
 
+using static DiscWright.Machine.HowBigAPictureMayBe;
+
 namespace DiscWright.Linux;
 
 /// <summary>
@@ -24,18 +26,6 @@ namespace DiscWright.Linux;
 /// <param name="mostForAMovingBackground">As for <c>WindowsImages</c>.</param>
 public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.MostBytes) : IImages
 {
-    /// <inheritdoc cref="ALookFile.MostABackgroundWeighs"/>
-    public const long MostAChosenPictureWeighs = ALookFile.MostABackgroundWeighs;
-
-    /// <summary>The most pixels one may have, or reading it would take gigabytes.</summary>
-    public const long MostPixelsOfAChosenPicture = 200_000_000;
-
-    /// <summary>The most a picture of a menu's design may weigh on the disc.</summary>
-    public const long MostAPictureOfADesignWeighs = DiscOverhead.MostAPictureOnTheDiscWeighs;
-
-    /// <summary>The most it may measure either way.</summary>
-    public const int MostAPictureOfADesignMeasures = 4096;
-
     /// <summary>The menu's own dark, which a picture fitted inside the menu leaves showing.</summary>
     private const int TheMenusOwnDark = unchecked((int)0xFF0C1316);
 

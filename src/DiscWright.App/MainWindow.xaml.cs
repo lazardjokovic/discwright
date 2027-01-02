@@ -3,7 +3,7 @@ using System.Windows;
 using System.Windows.Interop;
 
 using DiscWright.Core;
-using DiscWright.Core.Staging;
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.Staging;
 using DiscWright.ViewModels;

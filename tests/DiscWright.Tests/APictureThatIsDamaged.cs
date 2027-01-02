@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Text;
 using DiscWright.Core;
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 namespace DiscWright.Tests;

@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 
+using DiscWright.Machine;
 using DiscWright.Platform;
 
 using Xunit;

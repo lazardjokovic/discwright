@@ -400,3 +400,9 @@ namespace System.Windows.Media.Imaging
         }
     }
 }
+
+namespace DiscWright.Tests
+{
+    /// <summary>What Windows' own reader of pictures throws, and a test wants to see survived.</summary>
+    internal sealed class FileFormatException : FormatException;
+}
