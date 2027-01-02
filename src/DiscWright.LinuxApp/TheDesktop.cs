@@ -4,6 +4,8 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 
+using DiscWright.Linux;
+
 namespace DiscWright.LinuxApp;
 
 /// <summary>A kind of file somebody may be asked for: what it is called, and the names it goes by.</summary>
@@ -168,11 +170,10 @@ public sealed class TheDesktop(string opener = "xdg-open") : IAskTheDesktop
     {
         try
         {
-            using Process? started = Process.Start(new ProcessStartInfo(opener)
-            {
-                ArgumentList = { what },
-                UseShellExecute = false,
-            });
+            ProcessStartInfo asked = new(opener) { ArgumentList = { what }, UseShellExecute = false };
+            ATemporaryFolderOfItsOwn.IsNotFor(asked.Environment);
+
+            using Process? started = Process.Start(asked);
 
             if (started is null)
             {

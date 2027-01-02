@@ -38,20 +38,20 @@ public static partial class PathsInThePage
 
     /// <summary>
     /// A text on its way into the page: a design, the page itself, or a note
-    /// that is nothing but a path.
+    /// that is nothing but a path, with or without the end of its line.
     /// </summary>
     /// <remarks>
     /// Only the names a design has for a file, because a menu's own words may
     /// begin with a stroke as well.
     /// </remarks>
     public static string TextInto(string text) =>
-        IsNothingButAPath(text, "/")
+        IsNothingButAPath(text.TrimEnd('\r', '\n'), "/")
             ? Into(text)
             : AFileNamed().Replace(text, found => found.Groups[1].Value + ThisComputerWritten + found.Groups[2].Value[1..].Replace("/", @"\\", StringComparison.Ordinal));
 
     /// <summary>A text the page wrote, with this computer's own paths in it again.</summary>
     public static string TextOutOf(string text) =>
-        IsNothingButAPath(text, ThisComputer)
+        IsNothingButAPath(text.TrimEnd('\r', '\n'), ThisComputer)
             ? OutOf(text)
             : ALinuxFile().Replace(text, found => '/' + found.Groups[1].Value.Replace(@"\\", "/", StringComparison.Ordinal));
 

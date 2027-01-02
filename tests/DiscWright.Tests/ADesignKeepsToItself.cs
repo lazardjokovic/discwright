@@ -84,7 +84,8 @@ public sealed class ADesignKeepsToItself : IDisposable
 
         // The screen takes what was arranged, and the window names its file.
         @"DiscWright.ViewModels\MakeADisc.cs",
-        @"DiscWright.App\MainWindow.xaml.cs"
+        @"DiscWright.App\MainWindow.xaml.cs",
+        @"DiscWright.LinuxApp\SeeingAndArranging.cs"
     ];
 
     private static readonly Regex KnowsADesign = new(

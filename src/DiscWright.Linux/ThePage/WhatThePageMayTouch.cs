@@ -12,10 +12,12 @@ namespace DiscWright.Linux.ThePage;
 /// </remarks>
 /// <param name="written">The folder the menu was written into.</param>
 /// <param name="kept">Where DiscWright keeps its notes.</param>
-public sealed class WhatThePageMayTouch(string written, string kept)
+/// <param name="parts">Where DiscWright puts what it took out of a ZIP for the page. Only to read.</param>
+public sealed class WhatThePageMayTouch(string written, string kept, string parts)
 {
     private readonly string _written = Path.GetFullPath(written);
     private readonly string _kept = Path.GetFullPath(kept);
+    private readonly string _parts = Path.GetFullPath(parts);
     private readonly HashSet<string> _toRead = new(StringComparer.Ordinal);
     private readonly HashSet<string> _besideAPart = new(StringComparer.Ordinal);
     private readonly HashSet<string> _toKeepIn = new(StringComparer.Ordinal);
@@ -52,12 +54,12 @@ public sealed class WhatThePageMayTouch(string written, string kept)
 
     public bool MayRead(string path)
     {
-        if (MayWrite(path))
+        string whole = Path.GetFullPath(path);
+
+        if (MayWrite(path) || IsIn(_parts, whole))
         {
             return true;
         }
-
-        string whole = Path.GetFullPath(path);
 
         lock (_one)
         {

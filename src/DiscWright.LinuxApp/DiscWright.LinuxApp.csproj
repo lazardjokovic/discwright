@@ -27,6 +27,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Shows a menu with the web engine the system has. MIT, by the people of
+         Avalonia, with versions of its own. The engine is not in it. -->
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The one icon both apps wear, from where it sits. -->
     <AvaloniaResource Include="..\DiscWright.App\DiscWright.ico" Link="DiscWright.ico" />
   </ItemGroup>
@@ -34,6 +40,7 @@
   <ItemGroup>
     <!-- What the program hands the panels as it starts, a test hands them too. -->
     <InternalsVisibleTo Include="DiscWright.LinuxAppTests" />
+    <InternalsVisibleTo Include="DiscWright.LinuxPageTests" />
   </ItemGroup>
 
   <PropertyGroup>

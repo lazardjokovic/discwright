@@ -1,5 +1,7 @@
 using Avalonia;
 
+using DiscWright.Linux;
+
 namespace DiscWright.LinuxApp;
 
 /// <summary>Where the Linux DiscWright starts.</summary>
@@ -8,7 +10,13 @@ internal static class Program
     // Nothing of Avalonia's may be touched before this has run: it is what
     // makes there be a dispatcher and a screen to touch.
     [STAThread]
-    public static int Main(string[] args) => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    public static int Main(string[] args)
+    {
+        // Before anything writes there.
+        ATemporaryFolderOfItsOwn.Take();
+
+        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
 
     /// <summary>
     /// The app as it really runs. By this name because Avalonia's previewer
