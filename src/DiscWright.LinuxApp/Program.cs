@@ -15,7 +15,10 @@ internal static class Program
         // Before anything writes there.
         ATemporaryFolderOfItsOwn.Take();
 
-        return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+        // Through this, so that a system with nothing to show a window on, or
+        // through, is told so in a sentence.
+        return WhatTheSystemLacks.SaidInPlaceOfThrown(
+            () => BuildAvaloniaApp().StartWithClassicDesktopLifetime(args), Console.Error);
     }
 
     /// <summary>
