@@ -27,7 +27,7 @@ public sealed class BuildingADisc : IDisposable
 
     public BuildingADisc()
     {
-        _out = Path.Combine(_root, "out");
+        _out = APath.Combine(_root, "out");
         Directory.CreateDirectory(_out);
     }
 
@@ -52,7 +52,7 @@ public sealed class BuildingADisc : IDisposable
         BuiltDisc disc = Assert.Single((await Build(Project(game))).Discs);
 
         Assert.Equal(1, disc.OfDiscs);
-        Assert.Equal(Path.Combine(_out, "disc"), disc.Folder);
+        Assert.Equal(APath.Combine(_out, "disc"), disc.Folder);
 
         // Everything a disc is: the game, its name, its menu, its proof.
         Assert.True(File.Exists(On(disc, "setup_hollow_knight.exe")));
@@ -100,7 +100,7 @@ public sealed class BuildingADisc : IDisposable
         foreach (string line in File.ReadAllLines(On(disc, "checksums.sha256")).Where(line => !line.StartsWith('#')))
         {
             string[] halves = line.Split(" *", 2);
-            string file = Path.Combine(disc.Folder, halves[1].Replace('/', '\\'));
+            string file = APath.Combine(disc.Folder, halves[1].Replace('/', '\\'));
 
             Assert.Equal(halves[0], hasher.Sha256(file, CancellationToken.None));
         }
@@ -120,8 +120,8 @@ public sealed class BuildingADisc : IDisposable
 
         // "disc D1", "disc D2", which is what v1 writes and what anybody who
         // has one of these folders already expects.
-        Assert.Equal(Path.Combine(_out, "disc D1"), built.Discs[0].Folder);
-        Assert.Equal(Path.Combine(_out, "disc D2"), built.Discs[1].Folder);
+        Assert.Equal(APath.Combine(_out, "disc D1"), built.Discs[0].Folder);
+        Assert.Equal(APath.Combine(_out, "disc D2"), built.Discs[1].Folder);
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public sealed class BuildingADisc : IDisposable
         // The hash of the WHOLE file, off the source, because no disc holds
         // it whole and the pieces being right does not prove the join was.
         string whole = Convert.ToHexStringLower(
-            System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(game.Path, "setup_huge.exe"))));
+            System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(APath.Combine(game.Path, "setup_huge.exe"))));
 
         Assert.Contains($"JOIN {whole} 9000          *setup_huge.exe", file, StringComparison.Ordinal);
         Assert.Contains("PART 1   *setup_huge.exe.dwpart01", file, StringComparison.Ordinal);
@@ -341,7 +341,7 @@ public sealed class BuildingADisc : IDisposable
         // after Process.Start has returned, and a folder tried before that was
         // moved away and back while cmd looked for it: on a busy machine cmd
         // then never held it, and the test failed saying so.
-        string running = Path.Combine(_out + ".started", "running");
+        string running = APath.Combine(_out + ".started", "running");
         Directory.CreateDirectory(Path.GetDirectoryName(running)!);
 
         using (Process holding = Process.Start(new ProcessStartInfo("cmd.exe", "/c echo held>\"" + running + "\" & ping -n 120 127.0.0.1 >nul")
@@ -434,7 +434,7 @@ public sealed class BuildingADisc : IDisposable
         Assert.Equal(2, built.Discs.Count);
         Assert.All(built.Discs, disc => Assert.Equal(1, disc.OfDiscs));
         Assert.Equal(["One", "Two"], built.Discs.Select(disc => disc.Label));
-        Assert.Equal(Path.Combine(_out, "One", "disc"), built.Discs[0].Folder);
+        Assert.Equal(APath.Combine(_out, "One", "disc"), built.Discs[0].Folder);
     }
 
     // xniwo, 20 December 2026: "A really long game title can crash DW with
@@ -484,7 +484,7 @@ public sealed class BuildingADisc : IDisposable
     public async Task Says_which_file_of_a_game_has_gone_since_it_was_added_and_writes_nothing()
     {
         GameFolder game = AGogDownload("Two", 500, parts: 2);
-        string part = Path.Combine(game.Path, "setup_two-2.bin");
+        string part = APath.Combine(game.Path, "setup_two-2.bin");
         File.Delete(part);
 
         Refusal refused = await Refuse(Project(AGogDownload("One", 500), game));
@@ -656,7 +656,7 @@ public sealed class BuildingADisc : IDisposable
         // got one describing that game alone and the top got none, and the
         // compilation could not be opened again.
         string[] written = Directory.GetFiles(_out, TheProjectAsJson.FileName, SearchOption.AllDirectories);
-        Assert.Equal([Path.Combine(_out, TheProjectAsJson.FileName)], written);
+        Assert.Equal([APath.Combine(_out, TheProjectAsJson.FileName)], written);
 
         OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(
             AProjectFile.Read(File.ReadAllText(written[0]))).Value;
@@ -672,7 +672,7 @@ public sealed class BuildingADisc : IDisposable
         // A set, so three disc folders beside one recipe, and not one in each.
         Assert.Equal(3, built.Discs.Count);
         Assert.Equal(
-            [Path.Combine(_out, TheProjectAsJson.FileName)],
+            [APath.Combine(_out, TheProjectAsJson.FileName)],
             Directory.GetFiles(_out, TheProjectAsJson.FileName, SearchOption.AllDirectories));
     }
 
@@ -687,7 +687,7 @@ public sealed class BuildingADisc : IDisposable
         builder.SaveTheRecipe(Project(AGogDownload("Hollow Knight", 400)), two, _out);
 
         OpenedProject back = Assert.IsType<Outcome<OpenedProject>.Ok>(
-            AProjectFile.Read(File.ReadAllText(Path.Combine(_out, TheProjectAsJson.FileName)))).Value;
+            AProjectFile.Read(File.ReadAllText(APath.Combine(_out, TheProjectAsJson.FileName)))).Value;
         Assert.Equal(two, back.Medium);
     }
 
@@ -703,7 +703,7 @@ public sealed class BuildingADisc : IDisposable
             _out, null, CancellationToken.None);
 
         Assert.IsType<Outcome<BuiltDiscs>.Ok>(built);
-        string json = File.ReadAllText(Path.Combine(_out, TheProjectAsJson.FileName));
+        string json = File.ReadAllText(APath.Combine(_out, TheProjectAsJson.FileName));
 
         Assert.Contains("2.0.0+abc123", json, StringComparison.Ordinal);
         Assert.Contains("1970-01-01T00:00:00", json, StringComparison.Ordinal);
@@ -743,8 +743,8 @@ public sealed class BuildingADisc : IDisposable
     public async Task Carries_the_menus_sounds_beside_it_and_tells_it_their_names()
     {
         GameFolder game = AGogDownload("Hollow Knight", 500);
-        string move = Path.Combine(_root, "Click (soft).WAV");
-        string press = Path.Combine(_root, "select.mp3");
+        string move = APath.Combine(_root, "Click (soft).WAV");
+        string press = APath.Combine(_root, "select.mp3");
         File.WriteAllBytes(move, [1, 2, 3]);
         File.WriteAllBytes(press, [4, 5, 6, 7]);
 
@@ -768,7 +768,7 @@ public sealed class BuildingADisc : IDisposable
     public async Task Carries_one_sound_without_the_other(bool moving, bool pressing)
     {
         GameFolder game = AGogDownload("Hollow Knight", 500);
-        string sound = Path.Combine(_root, "one.wav");
+        string sound = APath.Combine(_root, "one.wav");
         File.WriteAllBytes(sound, [9]);
 
         BuiltDisc disc = Assert.Single((await Build(Project(game) with
@@ -926,7 +926,7 @@ public sealed class BuildingADisc : IDisposable
 
         await Build(Project(game));
 
-        string stale = Path.Combine(_out, "disc", "left over from last time.bin");
+        string stale = APath.Combine(_out, "disc", "left over from last time.bin");
         File.WriteAllText(stale, "x");
 
         BuiltDisc disc = Assert.Single((await Build(Project(game))).Discs);
@@ -1075,7 +1075,7 @@ public sealed class BuildingADisc : IDisposable
     private static DiscBuilder Builder() =>
         new(new WindowsFileSystem(), new WindowsStageWriter(), new WindowsImages(), new Sha256Hasher());
 
-    private static string On(BuiltDisc disc, string relative) => Path.Combine(disc.Folder, relative);
+    private static string On(BuiltDisc disc, string relative) => APath.Combine(disc.Folder, relative);
 
     /// <summary>
     /// What <c>autorun.inf</c> says its icon is, or empty when it says
@@ -1092,7 +1092,7 @@ public sealed class BuildingADisc : IDisposable
     private GameFolder AGogDownload(string name, int bytes, int parts = 0)
     {
         string tidied = name.ToLowerInvariant().Replace(' ', '_');
-        string folder = Path.Combine(_root, "src", tidied);
+        string folder = APath.Combine(_root, "src", tidied);
         Directory.CreateDirectory(folder);
 
         List<ListedFile> listed = [];
@@ -1111,7 +1111,7 @@ public sealed class BuildingADisc : IDisposable
 
     private GameFolder AFolderOfGameFiles(string name)
     {
-        string folder = Path.Combine(_root, "src", name);
+        string folder = APath.Combine(_root, "src", name);
         Directory.CreateDirectory(folder);
         Make(folder, $"{name}.exe", 300);
         Make(folder, @"Data\anims.vdf", 200);
@@ -1123,7 +1123,7 @@ public sealed class BuildingADisc : IDisposable
 
     private string APatch(string name, int bytes)
     {
-        string path = Path.Combine(_root, "addons", name);
+        string path = APath.Combine(_root, "addons", name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         byte[] contents = new byte[bytes];
@@ -1135,7 +1135,7 @@ public sealed class BuildingADisc : IDisposable
 
     private static void Make(string folder, string relative, int bytes)
     {
-        string full = Path.Combine(folder, relative);
+        string full = APath.Combine(folder, relative);
         Directory.CreateDirectory(Path.GetDirectoryName(full)!);
 
         byte[] contents = new byte[bytes];
@@ -1145,7 +1145,7 @@ public sealed class BuildingADisc : IDisposable
 
     private string APicture(string name, int width, int height)
     {
-        string path = Path.Combine(_root, "src", name + ".png");
+        string path = APath.Combine(_root, "src", name + ".png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         using System.Drawing.Bitmap bitmap = new(width, height);

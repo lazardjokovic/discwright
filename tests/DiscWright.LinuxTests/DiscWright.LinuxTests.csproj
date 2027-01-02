@@ -48,6 +48,7 @@
     <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerOnTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/AnotherShopsInstallerRunQuietly.cs" />
     <Compile Remove="../DiscWright.Tests/APageThatInstallsAFolder.cs" />
+    <Compile Remove="../DiscWright.Tests/APatchMadeOfFiles.cs" />
     <Compile Remove="../DiscWright.Tests/APathAsWindowsReadsIt.cs" />
     <Compile Remove="../DiscWright.Tests/BurningARealDisc.cs" />
     <Compile Remove="../DiscWright.Tests/MakingARealImage.cs" />
@@ -58,6 +59,7 @@
     <Compile Remove="../DiscWright.Tests/TheSystemsOwnLook.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheBurnerOffers.cs" />
     <Compile Remove="../DiscWright.Tests/WhatTheDriveSaysWhileItWrites.cs" />
+    <Compile Remove="../DiscWright.Tests/WhatWindowsMakesOfPicturesToo.cs" />
     <Compile Remove="../DiscWright.Tests/WhatWindowsSaysOfThemToo.cs" />
   </ItemGroup>
 
@@ -69,41 +71,20 @@
   -->
   <ItemGroup>
     <Compile Remove="../DiscWright.Tests/ADesignKeepsToItself.cs" />
-    <Compile Remove="../DiscWright.Tests/AGifWrittenAgain.cs" />
-    <Compile Remove="../DiscWright.Tests/ALookFileOnDisk.cs" />
-    <Compile Remove="../DiscWright.Tests/AMovingBackground.cs" />
-    <Compile Remove="../DiscWright.Tests/AnOggForTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/APartOfAMenuInAZip.cs" />
-    <Compile Remove="../DiscWright.Tests/APatchMadeOfFiles.cs" />
-    <Compile Remove="../DiscWright.Tests/APictureBrighterAndSofter.cs" />
-    <Compile Remove="../DiscWright.Tests/APictureForOneGame.cs" />
     <Compile Remove="../DiscWright.Tests/APictureThatIsDamaged.cs" />
-    <Compile Remove="../DiscWright.Tests/APictureTooBigForAMenu.cs" />
-    <Compile Remove="../DiscWright.Tests/ArrangingTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/ASetFoundWhereElseItIs.cs" />
     <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
     <Compile Remove="../DiscWright.Tests/AStickForReal.cs" />
     <Compile Remove="../DiscWright.Tests/AVideoBehindTheMenu.cs" />
     <Compile Remove="../DiscWright.Tests/AWebPOnTheMenu.cs" />
-    <Compile Remove="../DiscWright.Tests/BuildingADisc.cs" />
-    <Compile Remove="../DiscWright.Tests/EachGameHasItsOwn.cs" />
     <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
-    <Compile Remove="../DiscWright.Tests/SeveralGamesOnOneSet.cs" />
     <Compile Remove="../DiscWright.Tests/StoppingABuild.cs" />
     <Compile Remove="../DiscWright.Tests/TheArrangingPageSeesOnlyCheckedPictures.cs" />
-    <Compile Remove="../DiscWright.Tests/TheBackgroundFlipped.cs" />
     <Compile Remove="../DiscWright.Tests/TheColoursKeptBetweenRuns.cs" />
-    <Compile Remove="../DiscWright.Tests/TheDiscsAsTheyComeOut.cs" />
-    <Compile Remove="../DiscWright.Tests/TheExtras.cs" />
     <Compile Remove="../DiscWright.Tests/TheFixturesByHand.cs" />
     <Compile Remove="../DiscWright.Tests/TheFontsInstalledHere.cs" />
-    <Compile Remove="../DiscWright.Tests/TheLooksThatComeWithTheApp.cs" />
-    <Compile Remove="../DiscWright.Tests/TheMenuOnASetSeveralGamesShare.cs" />
     <Compile Remove="../DiscWright.Tests/TheReadme.cs" />
-    <Compile Remove="../DiscWright.Tests/TheRealIconWriter.cs" />
-    <Compile Remove="../DiscWright.Tests/TheSizeAGameTakes.cs" />
-    <Compile Remove="../DiscWright.Tests/TurnedOnTheMenu.cs" />
-    <Compile Remove="../DiscWright.Tests/WhatAnEarlierBuildLeftBehind.cs" />
     <Compile Remove="../DiscWright.Tests/WhatIsNewIsSaidOnce.cs" />
   </ItemGroup>
 

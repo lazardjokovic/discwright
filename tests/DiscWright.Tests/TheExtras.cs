@@ -19,7 +19,7 @@ public sealed class TheExtras : IDisposable
 
     public TheExtras()
     {
-        _out = Path.Combine(_root, "out");
+        _out = APath.Combine(_root, "out");
         Directory.CreateDirectory(_out);
     }
 
@@ -43,7 +43,7 @@ public sealed class TheExtras : IDisposable
 
         // Keeps its own name: somebody looking for the manual in ten years is
         // looking for whatever it was called.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "Hollow Knight manual.pdf")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "Hollow Knight manual.pdf")));
     }
 
     [Fact]
@@ -55,9 +55,9 @@ public sealed class TheExtras : IDisposable
 
         // Somebody picking a folder called "stuff for the disc" did not mean to
         // put a folder called "stuff for the disc" on the disc.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "concept art.png")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "wallpapers", "2560.png")));
-        Assert.False(Directory.Exists(Path.Combine(disc.Folder, "Extras", "stuff for the disc")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "concept art.png")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "wallpapers", "2560.png")));
+        Assert.False(Directory.Exists(APath.Combine(disc.Folder, "Extras", "stuff for the disc")));
     }
 
     [Fact]
@@ -71,8 +71,8 @@ public sealed class TheExtras : IDisposable
 
         // A loose folder keeps its own name, unlike the extras folder, because
         // this one was added as itself rather than as a container of things.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Community patch 1.3.exe")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Fan translation", "srpski.loc")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Community patch 1.3.exe")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Fan translation", "srpski.loc")));
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class TheExtras : IDisposable
         // The owner's choice on 2026-11-10, after Manual on disc 2 of his set
         // would not start: every disc carries them and pays their room.
         Assert.All(built.Discs, disc =>
-            Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "manual.pdf")), $"disc {disc.Number} has no manual"));
+            Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "manual.pdf")), $"disc {disc.Number} has no manual"));
     }
 
     [Fact]
@@ -142,9 +142,9 @@ public sealed class TheExtras : IDisposable
         {
             Assert.Contains(
                 "\"Manual\"",
-                File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta")),
+                File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta")),
                 StringComparison.Ordinal);
-            Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "manual.pdf")));
+            Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "manual.pdf")));
         });
     }
 
@@ -155,7 +155,7 @@ public sealed class TheExtras : IDisposable
 
         Assert.DoesNotContain(
             "\"Manual\"",
-            File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta")),
+            File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta")),
             StringComparison.Ordinal);
     }
 
@@ -177,7 +177,7 @@ public sealed class TheExtras : IDisposable
         // Renamed to "music", keeping its extension, so a name with a quote or
         // a bracket in it never reaches the menu's script at all.
         Assert.All(built.Discs, disc =>
-            Assert.True(File.Exists(Path.Combine(disc.Folder, "AUTORUN", "music.mp3"))));
+            Assert.True(File.Exists(APath.Combine(disc.Folder, "AUTORUN", "music.mp3"))));
     }
 
     [Fact]
@@ -205,10 +205,10 @@ public sealed class TheExtras : IDisposable
 
         BuiltDisc disc = Assert.Single((await Build(With(new DiscExtras(LooseItems: [stray])))).Discs);
 
-        string page = File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta"));
+        string page = File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta"));
 
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "test.pdf")));
-        Assert.False(Directory.Exists(Path.Combine(disc.Folder, "Extras")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "test.pdf")));
+        Assert.False(Directory.Exists(APath.Combine(disc.Folder, "Extras")));
         Assert.Contains(@"extras: """"", page, StringComparison.Ordinal);
 
         // The line of buttons alone, because the page also carries the names
@@ -228,7 +228,7 @@ public sealed class TheExtras : IDisposable
 
         Assert.Contains(
             "Community patch 1.3.exe",
-            File.ReadAllText(Path.Combine(disc.Folder, "checksums.sha256")),
+            File.ReadAllText(APath.Combine(disc.Folder, "checksums.sha256")),
             StringComparison.Ordinal);
     }
 
@@ -261,16 +261,16 @@ public sealed class TheExtras : IDisposable
     private GameFolder AGame(string name, int bytes, int parts = 0)
     {
         string tidied = name.ToLowerInvariant().Replace(' ', '_');
-        string folder = Path.Combine(_root, "src", tidied);
+        string folder = APath.Combine(_root, "src", tidied);
         Directory.CreateDirectory(folder);
 
         List<ListedFile> listed = [];
-        Write(Path.Combine(folder, $"setup_{tidied}.exe"), bytes);
+        Write(APath.Combine(folder, $"setup_{tidied}.exe"), bytes);
         listed.Add(new ListedFile($"setup_{tidied}.exe", bytes));
 
         for (int part = 1; part <= parts; part++)
         {
-            Write(Path.Combine(folder, $"setup_{tidied}-{part}.bin"), bytes);
+            Write(APath.Combine(folder, $"setup_{tidied}-{part}.bin"), bytes);
             listed.Add(new ListedFile($"setup_{tidied}-{part}.bin", bytes));
         }
 
@@ -279,19 +279,19 @@ public sealed class TheExtras : IDisposable
 
     private string AFile(string name, int bytes)
     {
-        string path = Path.Combine(_root, "extras", name);
+        string path = APath.Combine(_root, "extras", name);
         Write(path, bytes);
         return path;
     }
 
     private string AFolder(string name, params (string Path, int Bytes)[] inside)
     {
-        string folder = Path.Combine(_root, "extras", name);
+        string folder = APath.Combine(_root, "extras", name);
         Directory.CreateDirectory(folder);
 
         foreach ((string path, int bytes) in inside)
         {
-            Write(Path.Combine(folder, path), bytes);
+            Write(APath.Combine(folder, path), bytes);
         }
 
         return folder;

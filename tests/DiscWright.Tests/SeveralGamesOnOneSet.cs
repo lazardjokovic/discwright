@@ -33,7 +33,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
     public SeveralGamesOnOneSet()
     {
-        _out = Path.Combine(_root, "out");
+        _out = APath.Combine(_root, "out");
         Directory.CreateDirectory(_out);
     }
 
@@ -524,7 +524,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
         Assert.All(built.Discs, disc => Assert.Equal("THREE GAMES", disc.Label));
         Assert.All(built.Discs, disc => Assert.Equal(3, disc.OfDiscs));
         Assert.Equal(
-            [Path.Combine(_out, "disc D1"), Path.Combine(_out, "disc D2"), Path.Combine(_out, "disc D3")],
+            [APath.Combine(_out, "disc D1"), APath.Combine(_out, "disc D2"), APath.Combine(_out, "disc D3")],
             built.Discs.Select(disc => disc.Folder));
 
         // No folder for each game beside them: that is the other way.
@@ -605,10 +605,10 @@ public sealed class SeveralGamesOnOneSet : IDisposable
     [Fact]
     public async Task A_folder_of_a_games_own_goes_on_whole_under_its_own_name()
     {
-        string artbook = Path.Combine(_root, "src", "Artbook");
-        Directory.CreateDirectory(Path.Combine(artbook, "sketches"));
-        File.WriteAllBytes(Path.Combine(artbook, "cover.png"), new byte[30]);
-        File.WriteAllBytes(Path.Combine(artbook, "sketches", "one.png"), new byte[20]);
+        string artbook = APath.Combine(_root, "src", "Artbook");
+        Directory.CreateDirectory(APath.Combine(artbook, "sketches"));
+        File.WriteAllBytes(APath.Combine(artbook, "cover.png"), new byte[30]);
+        File.WriteAllBytes(APath.Combine(artbook, "sketches", "one.png"), new byte[20]);
 
         GameFolder first = OnTheDisk("First", 600) with { Own = [new GameExtra(artbook, GameExtraKind.Extra)] };
         DiscProject project = new("TWO", [first, OnTheDisk("Second", 600)], new DiscOptions());
@@ -621,9 +621,9 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
         // Once, with its own shape, in the game's Extras.
         Assert.Equal(
-            [Path.Combine(built.Discs[0].Folder, "01 - First", "Extras", "Artbook", "sketches", "one.png")],
+            [APath.Combine(built.Discs[0].Folder, "01 - First", "Extras", "Artbook", "sketches", "one.png")],
             copies);
-        Assert.True(File.Exists(Path.Combine(built.Discs[0].Folder, "01 - First", "Extras", "Artbook", "cover.png")));
+        Assert.True(File.Exists(APath.Combine(built.Discs[0].Folder, "01 - First", "Extras", "Artbook", "cover.png")));
     }
 
     [Fact]
@@ -633,7 +633,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
         BuiltDiscs built = await Build(project, room: 7920);
 
-        string[] lists = [.. built.Discs.Select(disc => File.ReadAllText(Path.Combine(disc.Folder, SetManifest.FileName)))];
+        string[] lists = [.. built.Discs.Select(disc => File.ReadAllText(APath.Combine(disc.Folder, SetManifest.FileName)))];
 
         for (int at = 0; at < lists.Length; at++)
         {
@@ -671,8 +671,8 @@ public sealed class SeveralGamesOnOneSet : IDisposable
         BuiltDiscs built = await Build(project, room: games == 1 ? 1000 : 7920);
 
         Assert.True(built.Discs.Count > 1);
-        Assert.All(built.Discs, disc => Assert.True(File.Exists(Path.Combine(disc.Folder, SetManifest.FileName))));
-        Assert.All(built.Discs, disc => Assert.True(File.Exists(Path.Combine(disc.Folder, ChecksumList.FileName))));
+        Assert.All(built.Discs, disc => Assert.True(File.Exists(APath.Combine(disc.Folder, SetManifest.FileName))));
+        Assert.All(built.Discs, disc => Assert.True(File.Exists(APath.Combine(disc.Folder, ChecksumList.FileName))));
     }
 
     [Fact]
@@ -681,8 +681,8 @@ public sealed class SeveralGamesOnOneSet : IDisposable
         BuiltDisc disc = Assert.Single((await Build(
             new DiscProject("SMALL", [OnTheDisk("Small", 100)], new DiscOptions(Checksums: false)), room: 1000)).Discs);
 
-        Assert.False(File.Exists(Path.Combine(disc.Folder, ChecksumList.FileName)));
-        Assert.False(File.Exists(Path.Combine(disc.Folder, SetManifest.FileName)));
+        Assert.False(File.Exists(APath.Combine(disc.Folder, ChecksumList.FileName)));
+        Assert.False(File.Exists(APath.Combine(disc.Folder, SetManifest.FileName)));
     }
 
     [Fact]
@@ -694,7 +694,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
         foreach (BuiltDisc disc in built.Discs)
         {
-            string page = File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta"));
+            string page = File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta"));
 
             Assert.Contains($"discNumber: {disc.Number},", page, StringComparison.Ordinal);
             Assert.Contains("discsInSet: 3,", page, StringComparison.Ordinal);
@@ -721,7 +721,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
         Assert.True(set.Discs.Count > 1);
         Assert.All(set.Discs, disc =>
-            Assert.Contains("apart: []", File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta")), StringComparison.Ordinal));
+            Assert.Contains("apart: []", File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta")), StringComparison.Ordinal));
 
         // And its own rides every disc of it, as it always did.
         Assert.All(set.Discs, disc => Assert.True(Directory.EnumerateFiles(disc.Folder, "artbook.zip", SearchOption.AllDirectories).Any()));
@@ -831,7 +831,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
 
     private string AFile(string name, int bytes)
     {
-        string path = Path.Combine(_root, "src", name);
+        string path = APath.Combine(_root, "src", name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         byte[] made = new byte[bytes];
         Random.Shared.NextBytes(made);
@@ -843,7 +843,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
     private GameFolder OnTheDisk(string name, params int[] sizes)
     {
         string tidied = name.ToLowerInvariant().Replace(' ', '_');
-        string folder = Path.Combine(_root, "src", name);
+        string folder = APath.Combine(_root, "src", name);
         Directory.CreateDirectory(folder);
 
         List<ListedFile> listed = [];
@@ -853,7 +853,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
             string file = at == 0 ? $"setup_{tidied}.exe" : $"setup_{tidied}-{at}.bin";
             byte[] made = new byte[sizes[at]];
             Random.Shared.NextBytes(made);
-            File.WriteAllBytes(Path.Combine(folder, file), made);
+            File.WriteAllBytes(APath.Combine(folder, file), made);
             listed.Add(new ListedFile(file, sizes[at]));
         }
 
@@ -890,7 +890,7 @@ public sealed class SeveralGamesOnOneSet : IDisposable
         {
             foreach (ListedFile file in game.Files)
             {
-                sources[file.RelativePath] = Path.Combine(game.Path, file.RelativePath);
+                sources[file.RelativePath] = APath.Combine(game.Path, file.RelativePath);
             }
         }
 
@@ -914,12 +914,12 @@ public sealed class SeveralGamesOnOneSet : IDisposable
     /// <summary>The files under one of a disc's folders, as paths from it, in order.</summary>
     private static string[] FilesUnder(BuiltDisc disc, string folder)
     {
-        string under = Path.Combine(disc.Folder, folder);
+        string under = APath.Combine(disc.Folder, folder);
 
         return
         [
             .. Directory.EnumerateFiles(under, "*", SearchOption.AllDirectories)
-                .Select(file => file[(under.Length + 1)..])
+                .Select(file => file[(under.Length + 1)..].Replace('/', '\\'))
                 .Order(StringComparer.Ordinal)
         ];
     }

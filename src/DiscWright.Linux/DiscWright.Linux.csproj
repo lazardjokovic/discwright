@@ -12,6 +12,15 @@
     <ProjectReference Include="..\DiscWright.Machine\DiscWright.Machine.csproj" />
   </ItemGroup>
 
+  <!--
+    Skia takes picture files apart and packs them. MIT, and the very version
+    Avalonia brings for the window: two of them in one program do not start.
+  -->
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>

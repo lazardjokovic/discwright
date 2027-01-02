@@ -2,9 +2,23 @@
 // Linux side. So the test is the same file on both, and asks both the same.
 
 global using FileVersionFacts = DiscWright.Linux.VersionResourceFacts;
+global using WindowsImages = DiscWright.Linux.SkiaImages;
 global using WindowsStageWriter = DiscWright.Linux.LinuxStageWriter;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Platform
+{
+    /// <summary>Only so that a shared test may say it uses this.</summary>
+    internal static class NothingOfWindowsIsHere;
+}
 
-/// <summary>Only so that a shared test may say it uses this.</summary>
-internal static class NothingOfWindowsIsHere;
+namespace DiscWright.Imaging
+{
+    /// <summary>Only so that a shared test may say it uses this.</summary>
+    internal static class NothingOfWindowsIsHere;
+}
+
+namespace DiscWright.Burning
+{
+    /// <summary>Only so that a shared test may say it uses this.</summary>
+    internal static class NothingOfWindowsIsHere;
+}

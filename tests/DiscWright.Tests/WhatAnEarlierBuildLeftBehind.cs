@@ -38,7 +38,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
     public WhatAnEarlierBuildLeftBehind()
     {
-        _out = Path.Combine(_root, "out");
+        _out = APath.Combine(_root, "out");
         Directory.CreateDirectory(_out);
     }
 
@@ -119,8 +119,8 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
             [At("One")]);
 
         WhatAnEarlierBuildLeft left = before.NotAmong(
-            [At("disc D1").ToUpperInvariant(), At("disc D2") + Path.DirectorySeparatorChar],
-            [At("TWO D1.iso"), At("two d2.ISO")]);
+            [InCapitals(At("disc D1")), At("disc D2") + Path.DirectorySeparatorChar],
+            [At("TWO D1.iso"), InCapitals(At("TWO D2.iso"))]);
 
         Assert.Equal([At("disc D3"), At(@"One\disc")], left.Folders);
         Assert.Equal([At("TWO D3.iso"), At(@"One\One.iso")], left.Images);
@@ -129,6 +129,9 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
         Assert.False(before.NotAmong(before.Folders, before.Images).IsThere);
     }
+
+    /// <summary>The same place in other letters, which only Windows takes for the same.</summary>
+    private static string InCapitals(string path) => APath.IsFromLinux(path) ? path : path.ToUpperInvariant();
 
     // ================================================ a build made from the window
 
@@ -405,7 +408,7 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
 
     private static Medium ADisc(long room) => new("TEST", "a test disc", Overhead + room);
 
-    private string At(string under) => Path.Combine(_out, under);
+    private string At(string under) => APath.Combine(_out, under);
 
     private void Stand(params string[] folders)
     {
@@ -450,9 +453,9 @@ public sealed class WhatAnEarlierBuildLeftBehind : IDisposable
         foreach ((string name, int bytes) in games)
         {
             string tidied = name.ToLowerInvariant();
-            string folder = Path.Combine(_root, "src", name);
+            string folder = APath.Combine(_root, "src", name);
             Directory.CreateDirectory(folder);
-            File.WriteAllBytes(Path.Combine(folder, $"setup_{tidied}.exe"), new byte[bytes]);
+            File.WriteAllBytes(APath.Combine(folder, $"setup_{tidied}.exe"), new byte[bytes]);
 
             ListedFile installer = new($"setup_{tidied}.exe", bytes);
 

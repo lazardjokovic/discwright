@@ -90,8 +90,8 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         Assert.True(screen.Work.ItWentWrong is null, $"The disc \"{disc}\" was not made: {screen.Work.ItWentWrong?.Headline} {screen.Work.ItWentWrong?.Because}");
         Assert.NotNull(screen.Building.Made);
 
-        string now = WhatCameOut(disc);
         string file = Repository.File("tests", "fixtures", "the-discs-as-they-come-out", disc + ".txt");
+        string now = WhatCameOut(disc, File.Exists(file) ? File.ReadAllLines(file) : []);
 
         if (Environment.GetEnvironmentVariable("DISCWRIGHT_WRITE_THE_DISCS") == "1")
         {
@@ -122,8 +122,8 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
 
         Assert.True(screen.Work.ItWentWrong is null, screen.Work.ItWentWrong?.Headline);
 
-        string set = File.ReadAllText(Path.Combine(_root, "out", "disc D1", "Disc set.txt"));
-        string project = File.ReadAllText(Path.Combine(_root, "out", "discproject.json"));
+        string set = File.ReadAllText(APath.Combine(_root, "out", "disc D1", "Disc set.txt"));
+        string project = File.ReadAllText(APath.Combine(_root, "out", "discproject.json"));
 
         DateTime written = DateTime.ParseExact(
             System.Text.RegularExpressions.Regex.Match(set, @"Written +(\d{4}-\d\d-\d\d \d\d:\d\d)").Groups[1].Value,
@@ -172,7 +172,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         screen.Adding.Add(
             AGogGame("Emberfall", 40_000),
             [new LeftBehind(new ListedFile("patch_emberfall_1.0_to_1.1.exe", 3_000), LeftBehindKind.LooksLikeAnAddOn)]);
-        File.WriteAllBytes(Path.Combine(_root, "src", "Emberfall", "patch_emberfall_1.0_to_1.1.exe"), Filler(3_000, 7));
+        File.WriteAllBytes(APath.Combine(_root, "src", "Emberfall", "patch_emberfall_1.0_to_1.1.exe"), Filler(3_000, 7));
         screen.Adding.Add(AGogGame("Lanternhold", 30_000));
         screen.Adding.Add(AGogGame("Tidewake", 20_000));
         screen.Label = "THREE TALES";
@@ -233,12 +233,12 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     /// <summary>A folder of game files with a program to run: Play from disc and no Install.</summary>
     private void GameFilesToPlay(MakeADisc screen)
     {
-        string folder = Path.Combine(_root, "src", "Harbour Tales");
-        Directory.CreateDirectory(Path.Combine(folder, "data"));
-        File.WriteAllBytes(Path.Combine(folder, "harbour.exe"), Filler(12_000, 3));
-        File.WriteAllBytes(Path.Combine(folder, "data", "harbour.pak"), Filler(30_000, 5));
+        string folder = APath.Combine(_root, "src", "Harbour Tales");
+        Directory.CreateDirectory(APath.Combine(folder, "data"));
+        File.WriteAllBytes(APath.Combine(folder, "harbour.exe"), Filler(12_000, 3));
+        File.WriteAllBytes(APath.Combine(folder, "data", "harbour.pak"), Filler(30_000, 5));
 
-        ListedFile[] listed = [new("harbour.exe", 12_000), new(Path.Combine("data", "harbour.pak"), 30_000)];
+        ListedFile[] listed = [new("harbour.exe", 12_000), new(APath.Combine("data", "harbour.pak"), 30_000)];
 
         screen.Medium = ADisc(8 * 1024 * 1024);
         screen.Adding.Add(new GameFolder(folder, GameKind.FilesWithLauncher, "Harbour Tales", "Harbour Tales", null, listed, [listed[0]], null));
@@ -262,7 +262,7 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
             pictures: new WindowsImages(),
             hasher: new Sha256Hasher());
 
-        screen.OutputFolder = Path.Combine(_root, "out");
+        screen.OutputFolder = APath.Combine(_root, "out");
         return screen;
     }
 
@@ -271,10 +271,10 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     /// <summary>A GOG download of one installer of that many bytes, as real files.</summary>
     private GameFolder AGogGame(string name, int bytes)
     {
-        string folder = Path.Combine(_root, "src", name);
+        string folder = APath.Combine(_root, "src", name);
         string installer = "setup_" + name.ToLowerInvariant() + ".exe";
         Directory.CreateDirectory(folder);
-        File.WriteAllBytes(Path.Combine(folder, installer), Filler(bytes, name.Length));
+        File.WriteAllBytes(APath.Combine(folder, installer), Filler(bytes, name.Length));
 
         ListedFile file = new(installer, bytes);
         return new GameFolder(folder, GameKind.GogInstaller, name, name, file, [file], [], null);
@@ -304,20 +304,21 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
     /// Every file under the output folder, with its size and hash, and every
     /// image the builder asked for, as one list in a stable order.
     /// </summary>
-    private string WhatCameOut(string disc)
+    private string WhatCameOut(string disc, string[] before)
     {
-        string output = Path.Combine(_root, "out");
+        string output = APath.Combine(_root, "out");
+        Dictionary<string, string> sums = TheSumsOfWhatLinuxDraws(output, before);
         StringBuilder said = new();
 
         said.AppendLine(CultureInfo.InvariantCulture, $"# {disc}: every file as it came out, its size, and its SHA-256.");
         said.AppendLine("# Written by TheDiscsAsTheyComeOut. Read the change before committing one.");
 
-        foreach (string file in Directory.GetFiles(output, "*", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+        foreach (string file in Directory.GetFiles(output, "*", SearchOption.AllDirectories).OrderBy(file => OnTheList(output, file), StringComparer.Ordinal))
         {
-            byte[] bytes = Read(file);
-            string where = Path.GetRelativePath(output, file);
+            byte[] bytes = WithSums(Read(file), sums);
+            string where = OnTheList(output, file);
 
-            said.AppendLine(CultureInfo.InvariantCulture, $"{where}\t{bytes.Length}\t{Convert.ToHexStringLower(SHA256.HashData(bytes))}");
+            said.AppendLine(CultureInfo.InvariantCulture, $"{where}\t{bytes.Length}\t{sums.GetValueOrDefault(Sum(bytes), Sum(bytes))}");
         }
 
         foreach (string image in _images.AskedFor)
@@ -330,14 +331,58 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         // only that a hash did.
         foreach (string file in Directory.GetFiles(output, "*", SearchOption.AllDirectories)
             .Where(file => Path.GetFileName(file) is "discproject.json" or "autorun.inf")
-            .Order(StringComparer.Ordinal))
+            .OrderBy(file => OnTheList(output, file), StringComparer.Ordinal))
         {
-            said.AppendLine(CultureInfo.InvariantCulture, $"--- {Path.GetRelativePath(output, file)}, in full:");
+            said.AppendLine(CultureInfo.InvariantCulture, $"--- {OnTheList(output, file)}, in full:");
             said.AppendLine(Encoding.UTF8.GetString(Read(file)).TrimStart('﻿').ReplaceLineEndings().TrimEnd());
         }
 
         return said.ToString();
     }
+
+    private static string Sum(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
+
+    /// <summary>
+    /// The icon drawn from a picture, by its sum and the sum Windows' one has.
+    /// The only file of these discs a Linux one may differ in, because two
+    /// programs never smooth a picture quite alike. Everything else is held
+    /// to the byte, the list of checksums too once this one sum is exchanged.
+    /// </summary>
+    private Dictionary<string, string> TheSumsOfWhatLinuxDraws(string output, string[] before)
+    {
+        Dictionary<string, string> sums = [];
+
+        if (!APath.IsFromLinux(_root))
+        {
+            return sums;
+        }
+
+        foreach (string line in before.Where(line => line.Contains(".ico\t", StringComparison.Ordinal) && !line.Contains(@"AUTORUN\menu.ico", StringComparison.Ordinal)))
+        {
+            string[] said = line.Split('\t');
+            string here = APath.Combine(output, said[0]);
+
+            if (File.Exists(here))
+            {
+                sums[Sum(File.ReadAllBytes(here))] = said[2];
+            }
+        }
+
+        return sums;
+    }
+
+    private static byte[] WithSums(byte[] bytes, Dictionary<string, string> sums)
+    {
+        // Letter for letter, a byte each, so nothing else can move.
+        string text = Encoding.Latin1.GetString(bytes);
+
+        return sums.Any(each => text.Contains(each.Key, StringComparison.Ordinal))
+            ? Encoding.Latin1.GetBytes(sums.Aggregate(text, (now, each) => now.Replace(each.Key, each.Value, StringComparison.Ordinal)))
+            : bytes;
+    }
+
+    /// <summary>Where a file is, as the lists have it: with Windows' slashes, whichever system made it.</summary>
+    private static string OnTheList(string output, string file) => Path.GetRelativePath(output, file).Replace('/', '\\');
 
     /// <summary>A file's bytes, with where it was made taken out if it is text.</summary>
     private byte[] Read(string file)
@@ -354,6 +399,14 @@ public sealed class TheDiscsAsTheyComeOut : IDisposable
         Encoding encoding = bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) ? new UTF8Encoding(true) : new UTF8Encoding(false);
         string text = encoding.GetString(bytes);
         string without = WithoutWhere(text);
+
+        // The project names the files somebody chose, and on Linux those
+        // places have that system's slashes. The lists have Windows' ones.
+        if (APath.IsFromLinux(_root))
+        {
+            without = System.Text.RegularExpressions.Regex.Replace(
+                without, "(?<=«(here|repo)»)/[^\"]*", place => place.Value.Replace("/", @"\\", StringComparison.Ordinal));
+        }
 
         return without == text ? bytes : [.. encoding.GetPreamble(), .. encoding.GetBytes(without.TrimStart('\uFEFF'))];
     }

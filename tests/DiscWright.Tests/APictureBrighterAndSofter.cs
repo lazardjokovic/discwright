@@ -139,8 +139,9 @@ public sealed class APictureBrighterAndSofter : IDisposable
         MenuDesign design = new(
             Pictures:
             [
-                // The same file both times, however its name is written.
-                new(plain.ToUpperInvariant(), 100, 0, 100, 70, Light: -100),
+                // The same file both times, however its name is written, and
+                // on Linux it is the same file only when written the same.
+                new(APath.IsFromLinux(plain) ? plain : plain.ToUpperInvariant(), 100, 0, 100, 70, Light: -100),
                 new(plain, 0, 0, 100, 70),
                 new(only, 200, 0, 100, 70, Vivid: 0),
                 new(plain, 300, 0, 100, 70, Blur: 10),
