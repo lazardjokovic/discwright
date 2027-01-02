@@ -16,8 +16,6 @@ namespace DiscWright.App;
 /// </remarks>
 public partial class TheStickLine : UserControl
 {
-    private bool _closing;
-
     public TheStickLine() => InitializeComponent();
 
     /// <summary>The copying it offers. Handed over as the program starts.</summary>
@@ -25,34 +23,16 @@ public partial class TheStickLine : UserControl
     {
         TheStick.DataContext = copying;
         TheStick.Visibility = Visibility.Visible;
-        TheWindow.Closing += AskBeforeItCloses;
     }
+
+    /// <summary>A copy is over, and whatever it had to say has been read.</summary>
+    internal event EventHandler? ACopyIsOver;
 
     private CopyingToAStick Copying => (CopyingToAStick)TheStick.DataContext;
 
     private MakeADisc Screen => (MakeADisc)DataContext;
 
     private Window TheWindow => Window.GetWindow(this)!;
-
-    /// <summary>
-    /// Closing waits for a running copy to stop and tidy up, once somebody
-    /// has said that is what they want.
-    /// </summary>
-    private void AskBeforeItCloses(object? sender, System.ComponentModel.CancelEventArgs closing)
-    {
-        if (closing.Cancel || Copying.BeforeLeavingIt() is not AQuestion asked)
-        {
-            return;
-        }
-
-        closing.Cancel = true;
-
-        if (!WorthAsking.Ask(TheWindow, asked))
-        {
-            _closing = true;
-            Copying.StopTheCopy();
-        }
-    }
 
     private async void CopyIt(object sender, RoutedEventArgs e)
     {
@@ -71,16 +51,12 @@ public partial class TheStickLine : UserControl
 
         await Copying.CopyIt(images, WhichStick);
 
-        if (_closing)
-        {
-            TheWindow.Close();
-            return;
-        }
-
         if (Screen.Work.ItWentWrong is Refusal refusal)
         {
             ABoxThatSaysWhyNot.Show(TheWindow, refusal);
         }
+
+        ACopyIsOver?.Invoke(this, EventArgs.Empty);
     }
 
     private void StopTheCopy(object sender, RoutedEventArgs e) => Copying.StopTheCopy();

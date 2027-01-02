@@ -9,6 +9,7 @@ using DiscWright.Core;
 using DiscWright.Linux;
 using DiscWright.LinuxApp;
 using DiscWright.ViewModels;
+using DiscWright.ViewModels.Areas;
 
 namespace DiscWright.LinuxAppTests;
 
@@ -336,7 +337,7 @@ public sealed class TheFootOnLinux : IDisposable
         SticksToTry sticks = new() { Copies = true };
         _screen = _machine.Screen();
         _window = TheWindow.Showing(
-            _screen, _desktop, before: window => window.TheFoot.Stick = AStickOnTheScreen.Of(_screen, sticks, sticks));
+            _screen, _desktop, before: window => JoinedForClosing(window, AStickOnTheScreen.Of(_screen, sticks, sticks)));
         AddAlpha();
         _window.Press("MakeTheDisc");
         (await Box<WorthAsking>()).Press("TheOtherWay");
@@ -359,6 +360,146 @@ public sealed class TheFootOnLinux : IDisposable
         (await Box<WorthAsking>()).Press("TheOtherWay");
         await Until(() => !_window.IsVisible, "the window to close");
         Assert.False(_screen.Work.IsWorking);
+    }
+
+    // ------------------------------------------------------------ closing during a run
+
+    // As App.axaml.cs joins it.
+    private void JoinedForClosing(MainWindow window, CopyingToAStick copying)
+    {
+        ClosingDuringARun runs = ClosingOnTheScreen.Of(_screen, copying);
+        window.TheFoot.Stick = copying;
+        window.TheFoot.Leaving = runs;
+        BeforeItCloses.Watch(window, _screen, runs, () => { });
+    }
+
+    private void OpenedToBeClosed(bool withAGame)
+    {
+        SticksToTry sticks = new();
+        Opened(withAGame);
+        JoinedForClosing(_window, AStickOnTheScreen.Of(_screen, sticks, sticks));
+    }
+
+    private async Task<WorthAsking> Question(string headline)
+    {
+        WorthAsking? found = null;
+        await Until(
+            () => (found = _window.OwnedWindows.OfType<WorthAsking>().FirstOrDefault(each => each.Headline == headline)) is not null,
+            headline);
+
+        return found!;
+    }
+
+    [AvaloniaFact]
+    public async Task Closed_during_a_build_it_asks_and_closes_once_the_build_is_stopped()
+    {
+        _machine.NeverFinishes = true;
+        OpenedToBeClosed(withAGame: true);
+        _window.Press("MakeTheDisc");
+        await Until(() => _machine.Did.Count > 0, "the image to begin");
+
+        // Closing the question stays, and so does its own first answer.
+        _window.Close();
+        WorthAsking asked = await Box<WorthAsking>();
+        Assert.Equal("Stop and close", asked.TheOtherWay);
+
+        // Closed again from the taskbar while it asks: one question is enough.
+        _window.Close();
+        Assert.Single(_window.OwnedWindows);
+        asked.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((true, true), (_window.IsVisible, _screen.Work.IsWorking));
+
+        // Left, it stops the build, and then asks about the disc nobody saved.
+        _window.Close();
+        (await Box<WorthAsking>()).Press("TheOtherWay");
+        BeforeItCloses unsaved = await Box<BeforeItCloses>();
+        Assert.False(_screen.Work.IsWorking);
+        unsaved.Press("CloseWithoutSaving");
+        await Until(() => !_window.IsVisible, "the window to close");
+    }
+
+    [AvaloniaFact]
+    public async Task A_build_that_ends_behind_the_question_is_kept_and_the_window_just_closes()
+    {
+        TaskCompletionSource image = new();
+        _machine.Takes = image.Task;
+        OpenedToBeClosed(withAGame: true);
+        _window.Press("MakeTheDisc");
+        await Until(() => _screen.Building.BeforeLeavingIt() is not null, "the build");
+
+        _window.Close();
+        WorthAsking asked = await Box<WorthAsking>();
+        image.SetResult();
+        (await Question("The disc is ready in:")).Press("TheOtherWay");
+        Assert.True(_window.IsVisible);
+
+        asked.Press("TheOtherWay");
+        await Until(() => !_window.IsVisible, "the window to close");
+        Assert.Single(_machine.Did);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Closed_during_an_erase_it_waits_for_the_disc_and_stays_if_that_went_wrong(bool goesWrong)
+    {
+        TaskCompletionSource blank = new();
+        _machine.Takes = blank.Task;
+        _machine.Drives.Add(APretendMachine.ADrive("/dev/sr0", blank: false, CdRw));
+        OpenedToBeClosed(withAGame: false);
+        await Until(() => _window.Found<Button>("EraseADisc").IsEffectivelyEnabled, "the drive to be found");
+        _window.Press("EraseADisc");
+        (await Box<WorthAsking>()).Press("TheOtherWay");
+        await Until(() => _machine.Did.Count > 0, "the erase");
+
+        _window.Close();
+        WorthAsking asked = await Box<WorthAsking>();
+        Assert.Equal("Close when it is done", asked.TheOtherWay);
+        asked.Press("TheOtherWay");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((true, true), (_window.IsVisible, _screen.Work.IsWorking));
+
+        _machine.Fails = goesWrong ? new InvalidOperationException("planted") : null;
+        blank.SetResult();
+
+        if (goesWrong)
+        {
+            SayingSo why = await Box<SayingSo>();
+            Assert.True(_window.IsVisible);
+            why.Close();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(_window.IsVisible);
+        }
+        else
+        {
+            await Until(() => !_window.IsVisible, "the window to close");
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task Closed_while_a_disc_is_written_it_waits_and_stays_open_because_the_disc_could_not_be_read_back()
+    {
+        _machine.Drives.Add(APretendMachine.ADrive("/dev/sr0", blank: true, DvdPlusR));
+        OpenedToBeClosed(withAGame: true);
+        _window.Press("MakeTheDisc");
+        (await Box<WorthAsking>()).Press("TheOtherWay");
+        await Until(() => _window.Found<Button>("BurnIt").IsEffectivelyEnabled, "Burn to a disc");
+
+        TaskCompletionSource written = new();
+        _machine.Takes = written.Task;
+        _window.Press("BurnIt");
+        await Until(() => _machine.Did[^1].StartsWith("burned", StringComparison.Ordinal), "the write");
+
+        _window.Close();
+        (await Question("Close when the disc is done?")).Press("TheOtherWay");
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((true, true), (_window.IsVisible, _screen.Work.IsWorking));
+
+        written.SetResult();
+        await Until(() => !_screen.Work.IsWorking, "the burn to end");
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(_window.IsVisible);
     }
 
     [AvaloniaFact]

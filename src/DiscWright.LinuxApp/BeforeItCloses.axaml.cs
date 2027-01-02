@@ -10,12 +10,14 @@ namespace DiscWright.LinuxApp;
 
 /// <summary>
 /// The question before the window closes with a disc on it that is kept
-/// nowhere as it stands. The twin of BeforeItCloses in the Windows app.
+/// nowhere as it stands, and the one place the window's closing is heard. The
+/// twin of BeforeItCloses in the Windows app.
 /// </summary>
 /// <remarks>
 /// Whether there is anything to ask, and in which words, is
-/// <see cref="SavingForLater.WhatClosingAsks"/>'s to say. This is the box, and
-/// the one place the window's closing is listened to.
+/// <see cref="SavingForLater.WhatClosingAsks"/>'s to say. A run comes first:
+/// <see cref="ClosingDuringARun"/> asks about that, and this question is asked
+/// once the run is over and the window closes again.
 /// </remarks>
 public partial class BeforeItCloses : Window
 {
@@ -72,8 +74,9 @@ public partial class BeforeItCloses : Window
     /// </remarks>
     /// <param name="window">The window that is closed.</param>
     /// <param name="screen">The disc on it.</param>
+    /// <param name="runs">What may be running, which is asked about first.</param>
     /// <param name="takeWhatIsArranged">Takes what the page a menu is arranged in saved last.</param>
-    internal static void Watch(Window window, MakeADisc screen, Action takeWhatIsArranged)
+    internal static void Watch(Window window, MakeADisc screen, ClosingDuringARun runs, Action takeWhatIsArranged)
     {
         bool isAsking = false, mayGo = false;
 
@@ -86,6 +89,28 @@ public partial class BeforeItCloses : Window
 
             // Closed again from the taskbar while it asks.
             if (isAsking)
+            {
+                closing.Cancel = true;
+                return;
+            }
+
+            Task<bool> mayCloseNow = runs.MayCloseOnceAnswered(question => WorthAsking.Ask(window, question));
+
+            if (!mayCloseNow.IsCompleted)
+            {
+                // Held before the answer, which comes long after this returns.
+                // The run may be over by then, and then the window closes.
+                closing.Cancel = true;
+
+                if (await mayCloseNow)
+                {
+                    window.Close();
+                }
+
+                return;
+            }
+
+            if (!await mayCloseNow)
             {
                 closing.Cancel = true;
                 return;

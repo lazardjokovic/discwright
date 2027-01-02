@@ -14,16 +14,16 @@ namespace DiscWright.LinuxApp;
 /// </summary>
 public partial class TheStickLine : UserControl
 {
-    private bool _closing;
-
     public TheStickLine() => InitializeComponent();
 
     internal void Offer(CopyingToAStick copying)
     {
         TheStick.DataContext = copying;
         TheStick.IsVisible = true;
-        TheWindow.Closing += AskBeforeItCloses;
     }
+
+    /// <summary>A copy is over, and whatever it had to say has been read.</summary>
+    internal event EventHandler? ACopyIsOver;
 
     private CopyingToAStick Copying => (CopyingToAStick)TheStick.DataContext!;
 
@@ -35,23 +35,6 @@ public partial class TheStickLine : UserControl
     /// none until then.
     /// </summary>
     private Window TheWindow => this.FindLogicalAncestorOfType<Window>()!;
-
-    private async void AskBeforeItCloses(object? sender, WindowClosingEventArgs closing)
-    {
-        if (closing.Cancel || Copying.BeforeLeavingIt() is not AQuestion asked)
-        {
-            return;
-        }
-
-        // Before the question, which is answered long after this returns.
-        closing.Cancel = true;
-
-        if (!await WorthAsking.Ask(TheWindow, asked))
-        {
-            _closing = true;
-            Copying.StopTheCopy();
-        }
-    }
 
     private async void CopyIt(object? sender, RoutedEventArgs e)
     {
@@ -70,16 +53,12 @@ public partial class TheStickLine : UserControl
 
         await Copying.CopyIt(images, WhichStick);
 
-        if (_closing)
-        {
-            TheWindow.Close();
-            return;
-        }
-
         if (Screen.Work.ItWentWrong is Refusal refusal)
         {
             await SayingSo.Explain(TheWindow, refusal);
         }
+
+        ACopyIsOver?.Invoke(this, EventArgs.Empty);
     }
 
     private void StopTheCopy(object? sender, RoutedEventArgs e) => Copying.StopTheCopy();

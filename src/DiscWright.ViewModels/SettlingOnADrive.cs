@@ -46,6 +46,12 @@ public sealed class SettlingOnADrive(
     private readonly HowLongADriveGets _patience = patience ?? HowLongADriveGets.WhatARealOneNeeds;
 
     /// <summary>
+    /// Whether a disc is being erased now, for an erase on its own and for one
+    /// on the way to a burn. Nothing can stop a drive that has begun.
+    /// </summary>
+    public bool IsErasing { get; private set; }
+
+    /// <summary>
     /// Whichever drive can take it, asking when there is a choice to make.
     /// </summary>
     /// <param name="bytes">
@@ -318,6 +324,10 @@ public sealed class SettlingOnADrive(
         // somebody's evening in it.
         for (bool mayErase = true; ; mayErase = false)
         {
+            // Told to stop while a drive was answering or a disc was erased:
+            // nobody is asked anything more, and nothing is refused.
+            ct.ThrowIfCancellationRequested();
+
             Settled settled = WhichOfThemWillDo(all, onlyThisOne, bytes);
 
             if (settled is Settled.ThisOne)
@@ -395,12 +405,23 @@ public sealed class SettlingOnADrive(
     /// </remarks>
     public async Task<Refusal?> Erase(Recorder chosen, CancellationToken ct = default)
     {
+        // The disc may have been chosen after the run was told to stop.
+        ct.ThrowIfCancellationRequested();
+
         say($"erasing the {chosen.Holding} in {chosen.Drive}", 0);
+        IsErasing = true;
 
-        Outcome<string> erased = await eraser.BlankIt(
-            chosen, new Progress<EraseProgress>(step => say(step.Doing, step.HowFar ?? 0)), ct);
+        try
+        {
+            Outcome<string> erased = await eraser.BlankIt(
+                chosen, new Progress<EraseProgress>(step => say(step.Doing, step.HowFar ?? 0)), ct);
 
-        return erased is Outcome<string>.No stopped ? stopped.Refusal : null;
+            return erased is Outcome<string>.No stopped ? stopped.Refusal : null;
+        }
+        finally
+        {
+            IsErasing = false;
+        }
     }
 }
 

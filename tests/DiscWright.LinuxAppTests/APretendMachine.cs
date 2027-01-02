@@ -18,6 +18,9 @@ internal sealed class APretendMachine : IMakeImages, IFindRecorders, IBurnDiscs,
     /// <summary>Makes the image wait until it is stopped.</summary>
     public bool NeverFinishes { get; set; }
 
+    /// <summary>What writing, erasing and making an image wait for. Nothing stops the first two, like the real ones.</summary>
+    public Task Takes { get; set; } = Task.CompletedTask;
+
     /// <summary>What goes wrong instead of writing.</summary>
     public Exception? Fails { get; set; }
 
@@ -48,6 +51,8 @@ internal sealed class APretendMachine : IMakeImages, IFindRecorders, IBurnDiscs,
             await Task.Delay(Timeout.Infinite, ct);
         }
 
+        await Takes.WaitAsync(ct);
+
         if (Fails is { } wrong)
         {
             throw wrong;
@@ -59,20 +64,22 @@ internal sealed class APretendMachine : IMakeImages, IFindRecorders, IBurnDiscs,
         return new Outcome<MadeImage>.Ok(new MadeImage(imagePath, 8, null));
     }
 
-    public Task<Outcome<BurnedDisc>> Burn(string imagePath, Recorder onto, IProgress<BurnProgress>? progress, CancellationToken ct)
+    public async Task<Outcome<BurnedDisc>> Burn(string imagePath, Recorder onto, IProgress<BurnProgress>? progress, CancellationToken ct)
     {
         Did.Add($"burned {Path.GetFileName(imagePath)} in {onto.Drive}");
+        await Takes;
 
         return Fails is { } wrong
             ? throw wrong
-            : Task.FromResult<Outcome<BurnedDisc>>(new Outcome<BurnedDisc>.Ok(new BurnedDisc(onto.Drive, 1, 1, true)));
+            : new Outcome<BurnedDisc>.Ok(new BurnedDisc(onto.Drive, 1, 1, true));
     }
 
-    public Task<Outcome<string>> BlankIt(Recorder disc, IProgress<EraseProgress>? progress, CancellationToken ct)
+    public async Task<Outcome<string>> BlankIt(Recorder disc, IProgress<EraseProgress>? progress, CancellationToken ct)
     {
         Did.Add("erased " + disc.Drive);
+        await Takes;
 
-        return Fails is { } wrong ? throw wrong : Task.FromResult<Outcome<string>>(new Outcome<string>.Ok(disc.Drive));
+        return Fails is { } wrong ? throw wrong : new Outcome<string>.Ok(disc.Drive);
     }
 
     public bool ShutIt(Recorder drive) => ShutsItsTray;

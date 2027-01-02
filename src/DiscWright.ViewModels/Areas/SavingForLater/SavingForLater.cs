@@ -152,8 +152,9 @@ public sealed class SavingForLater : INotifyPropertyChanged
     /// </summary>
     /// <remarks>
     /// Nothing is asked while a disc is being made or burned. Nothing can be
-    /// saved then, so the question would have no first answer, and what a
-    /// close does to a run is the run's to say.
+    /// saved then, so the question would have no first answer. What a close
+    /// does to a run is asked first, by <c>ClosingDuringARun</c>, and this
+    /// question comes once the run has ended.
     /// </remarks>
     public WhatClosingAsks? WhatClosingAsks()
     {

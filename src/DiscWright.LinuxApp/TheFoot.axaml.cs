@@ -19,7 +19,11 @@ namespace DiscWright.LinuxApp;
 /// </remarks>
 public partial class TheFoot : UserControl
 {
-    public TheFoot() => InitializeComponent();
+    public TheFoot()
+    {
+        InitializeComponent();
+        TheStickLine.ACopyIsOver += (_, _) => CloseIfThatWasAsked();
+    }
 
     /// <summary>A way out was taken that is about where the discs go. The box and its picker are the window's.</summary>
     internal event EventHandler? WantsAFolder;
@@ -42,6 +46,9 @@ public partial class TheFoot : UserControl
     /// <summary>Copying to a USB stick, for the line that offers it.</summary>
     internal CopyingToAStick Stick { set => TheStickLine.Offer(value); }
 
+    /// <summary>What knows that somebody closed the window during a run, handed over as the program starts.</summary>
+    internal ClosingDuringARun? Leaving { get; set; }
+
     private MakeADisc Screen => (MakeADisc)DataContext!;
 
     private Window TheWindow => (Window)TopLevel.GetTopLevel(this)!;
@@ -51,6 +58,12 @@ public partial class TheFoot : UserControl
     /// refusal with a sentence, never an exception shown raw.
     /// </summary>
     private async void EraseADisc(object? sender, RoutedEventArgs e)
+    {
+        await Erase();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Erase()
     {
         try
         {
@@ -114,6 +127,12 @@ public partial class TheFoot : UserControl
 
     private async void MakeTheDisc(object? sender, RoutedEventArgs e)
     {
+        await Make();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Make()
+    {
         // Before any question, and before gigabytes are copied for an image
         // that then cannot be made.
         if (WhyNoImageCouldBeMade() is Refusal missing)
@@ -150,7 +169,9 @@ public partial class TheFoot : UserControl
             return;
         }
 
-        if (Screen.Building.Made is not null)
+        // Somebody waiting for the window to close is not asked whether to
+        // open the folder.
+        if (Leaving?.IsWaitingToClose != true && Screen.Building.Made is not null)
         {
             await SayWhatWasMade();
         }
@@ -162,6 +183,12 @@ public partial class TheFoot : UserControl
     /// whether a disc may be erased, and getting the tray shut again.
     /// </summary>
     private async void BurnIt(object? sender, RoutedEventArgs e)
+    {
+        await Burn();
+        CloseIfThatWasAsked();
+    }
+
+    private async Task Burn()
     {
         // A set is written as a set: disc 1, then ask, disc 2, then ask.
         IReadOnlyList<string> set = Screen.Burning.TheSetToBurn;
@@ -302,6 +329,18 @@ public partial class TheFoot : UserControl
         if (sender is Control { Tag: string which })
         {
             Screen.Notices.PutAside(which);
+        }
+    }
+
+    /// <summary>
+    /// A run is over and has said what it had to say: the window closes if
+    /// somebody asked for that while it ran.
+    /// </summary>
+    private void CloseIfThatWasAsked()
+    {
+        if (Leaving?.ClosesNow() == true)
+        {
+            TheWindow.Close();
         }
     }
 
