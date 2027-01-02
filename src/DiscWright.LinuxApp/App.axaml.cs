@@ -17,6 +17,12 @@ namespace DiscWright.LinuxApp;
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>
+    /// How long one that is open already may take to answer. It answers at
+    /// once, unless it is starting or closing itself.
+    /// </summary>
+    private static readonly TimeSpan ThePatienceWithTheOther = TimeSpan.FromSeconds(12);
+
     public override void Initialize()
     {
         // Before any word is shown, because some of them name the system.
@@ -45,6 +51,24 @@ public partial class App : Application
             // Before the first line is written, which would make the folder.
             ANoteOfTheVersion opened = ANoteOfTheVersion.ForThisUser();
             bool wasHereBefore = opened.AnythingWasHere(log.Folder);
+
+            // Only one is open at a time. Before anything is made or looked
+            // for, so that a second one is gone before anybody sees it.
+            OnlyOneOpen? only = OnlyOneOpen.OrHandOver(
+                new NamesLinuxKeeps(),
+                NamesLinuxKeeps.ForThisUser(Environment.GetEnvironmentVariable),
+                [.. WhatWasDropped.WorthHandingOver(desktop.Args ?? [], Directory.Exists, File.Exists).Select(Path.GetFullPath)],
+                ThePatienceWithTheOther,
+                log.Write);
+
+            if (only is null)
+            {
+                // Once it runs, because one that does not run yet cannot end.
+                Dispatcher.UIThread.Post(() => desktop.Shutdown());
+                return;
+            }
+
+            desktop.Exit += (_, _) => only.Dispose();
 
             log.Write($"DiscWright {ThisBuild.Version()} started.");
             WorthAsking.Log = log;
@@ -101,6 +125,7 @@ public partial class App : Application
 
             // And then this, which shows there what it found.
             Dispatcher.UIThread.Post(() => told.LookAsItOpens());
+            WhenItIsOpenedAgain.Watch(window, screen, only);
         }
 
         base.OnFrameworkInitializationCompleted();

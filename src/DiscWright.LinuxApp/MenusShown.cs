@@ -126,12 +126,7 @@ internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Win
             return;
         }
 
-        if (main.WindowState == WindowState.Minimized)
-        {
-            main.WindowState = WindowState.Normal;
-        }
-
-        main.Activate();
+        ComingToTheFront.Bring(main);
     }
 
     /// <summary>

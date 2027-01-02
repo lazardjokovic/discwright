@@ -55,6 +55,7 @@
     <Compile Remove="../DiscWright.Tests/BurningARealDisc.cs" />
     <Compile Remove="../DiscWright.Tests/MakingARealImage.cs" />
     <Compile Remove="../DiscWright.Tests/OnePreviewOnScreen.cs" />
+    <Compile Remove="../DiscWright.Tests/OnlyOneAtATimeOnWindows.cs" />
     <Compile Remove="../DiscWright.Tests/TheArrangingPageOnItsScreen.cs" />
     <Compile Remove="../DiscWright.Tests/TheDrivesOnThisMachine.cs" />
     <Compile Remove="../DiscWright.Tests/TheMenusWindowIsFound.cs" />
@@ -73,7 +74,6 @@
   -->
   <ItemGroup>
     <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
-    <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
     <Compile Remove="../DiscWright.Tests/TheColoursKeptBetweenRuns.cs" />
     <Compile Remove="../DiscWright.Tests/TheReadme.cs" />
   </ItemGroup>
