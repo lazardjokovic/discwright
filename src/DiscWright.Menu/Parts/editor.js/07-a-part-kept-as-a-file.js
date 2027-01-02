@@ -305,7 +305,7 @@ function aDesignWithAPart(design, said, folder) {
         return bare ? folder + "\\" + bare : "";
     }
 
-    if (!said || typeof said !== "object" || said instanceof Array) {
+    if (!said || typeof said !== "object" || Object.prototype.toString.call(said) === "[object Array]") {
         return { refused: "That file is not a part of a menu or a template." };
     }
 
@@ -406,7 +406,7 @@ function aDesignWithAPart(design, said, folder) {
         }
     }
 
-    if ((whole || kind === "picture") && said.pictures instanceof Array) {
+    if ((whole || kind === "picture") && Object.prototype.toString.call(said.pictures) === "[object Array]") {
         given.pictures = [];
 
         for (at = 0; at < said.pictures.length && at < 20; at++) {

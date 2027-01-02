@@ -137,7 +137,7 @@ var LONGEST_WORDS = 26;
 function theWordsOfTheButtons(given) {
     var words = {}, some = false, i, own, said;
 
-    if (!given || typeof given !== "object" || given instanceof Array) {
+    if (!given || typeof given !== "object" || Object.prototype.toString.call(given) === "[object Array]") {
         return null;
     }
 
