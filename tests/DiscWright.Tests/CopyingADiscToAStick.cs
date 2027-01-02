@@ -259,6 +259,23 @@ public sealed class CopyingADiscToAStick : IDisposable
         Assert.Null(copying.BeforeLeavingIt());
     }
 
+    /// <summary>A disc opened on Windows has one stroke between its folders, and one opened on Linux the other.</summary>
+    [Theory]
+    [InlineData('\\')]
+    [InlineData('/')]
+    public async Task Stopped_it_takes_the_folders_off_as_well_whichever_way_they_are_written(char stroke)
+    {
+        AStickInMemory stick = new();
+        TheImagesInMemory images = [];
+        images["1.iso"] = new() { [$"Game{stroke}one{stroke}setup.exe"] = "the game", ["autorun.inf"] = "the sign" };
+        CopyingToAStick copying = Copying(stick, images, out _);
+        stick.BeforeReading = _ => copying.StopTheCopy();
+
+        await copying.CopyIt(["1.iso"], TheFirst);
+
+        Assert.Equal(["E:\\Game", $"E:\\Game{stroke}one"], stick.FoldersTakenAway);
+    }
+
     [Fact]
     public async Task Stopped_while_it_reads_back_it_takes_everything_off_too()
     {
@@ -454,8 +471,7 @@ public sealed class CopyingADiscToAStick : IDisposable
         {
             public IReadOnlyList<FileOnADisc> Files { get; } = [.. held.Select(file => new FileOnADisc(file.Key, file.Value.Length))];
 
-            // What the file holds stands for where it is, since nothing here is on a disk.
-            public string PathOf(FileOnADisc file) => held[file.RelativePath];
+            public Stream Read(FileOnADisc file) => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(held[file.RelativePath]));
 
             public void Dispose() => all.Shut++;
         }
@@ -471,6 +487,8 @@ public sealed class CopyingADiscToAStick : IDisposable
 
         public List<string> ReadBackFiles { get; } = [];
 
+        public List<string> FoldersTakenAway { get; } = [];
+
         public Action<int> BeforeCopying { get; set; } = _ => { };
 
         public Action<string> BeforeReading { get; set; } = _ => { };
@@ -485,8 +503,10 @@ public sealed class CopyingADiscToAStick : IDisposable
         public bool IsThere(string path) => path == "E:\\" ? !PulledOut :
             Held.Keys.Any(held => held == path || held.StartsWith(path + "\\", StringComparison.OrdinalIgnoreCase));
 
-        public string Copy(string from, string onto, Action<long> read, CancellationToken ct)
+        public string Copy(Func<Stream> open, string onto, Action<long> read, CancellationToken ct)
         {
+            using StreamReader reading = new(open());
+            string from = reading.ReadToEnd();
             Assert.False(Held.ContainsKey(onto), "Written over: " + onto);
 
             // Half of it, and then whatever happens in the middle.
@@ -522,6 +542,8 @@ public sealed class CopyingADiscToAStick : IDisposable
             {
                 Held.Remove(file);
             }
+
+            FoldersTakenAway.AddRange(folders);
         }
     }
 }

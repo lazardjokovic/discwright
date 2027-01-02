@@ -96,7 +96,8 @@ public sealed class WindowsImageOpener(TimeSpan? atMost = null) : IOpenImages
     {
         public IReadOnlyList<FileOnADisc> Files { get; } = files;
 
-        public string PathOf(FileOnADisc file) => root + file.RelativePath;
+        public Stream Read(FileOnADisc file) =>
+            new FileStream(root + file.RelativePath, FileMode.Open, FileAccess.Read, FileShare.Read, 1, FileOptions.SequentialScan);
 
         public void Dispose() => disk.Dispose();
     }
