@@ -1,8 +1,7 @@
 using DiscWright.Core;
 using DiscWright.Core.Video;
-using DiscWright.Machine;
 
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The pictures the page a menu is arranged in asks to see, each written
@@ -219,19 +218,19 @@ public sealed class PicturesThePageAsksFor(IImages pictures, Func<string, Outcom
 
             long weighs = new FileInfo(wanted).Length;
 
-            if (weighs > WindowsImages.MostAChosenPictureWeighs)
+            if (weighs > HowBigAPictureMayBe.MostAChosenPictureWeighs)
             {
                 return string.Create(
                     System.Globalization.CultureInfo.InvariantCulture,
-                    $"That picture is {weighs / 1048576.0:0.0} MB, and the most one can be is {WindowsImages.MostAChosenPictureWeighs / 1048576} MB");
+                    $"That picture is {weighs / 1048576.0:0.0} MB, and the most one can be is {HowBigAPictureMayBe.MostAChosenPictureWeighs / 1048576} MB");
             }
 
             ImageFacts facts = pictures.Read(wanted);
 
-            return facts.Readable && (long)facts.Width * facts.Height > WindowsImages.MostPixelsOfAChosenPicture
+            return facts.Readable && (long)facts.Width * facts.Height > HowBigAPictureMayBe.MostPixelsOfAChosenPicture
                 ? string.Create(
                     System.Globalization.CultureInfo.InvariantCulture,
-                    $"That picture is {facts.Width} by {facts.Height}, and the most one can have is {WindowsImages.MostPixelsOfAChosenPicture / 1000000} million pixels")
+                    $"That picture is {facts.Width} by {facts.Height}, and the most one can have is {HowBigAPictureMayBe.MostPixelsOfAChosenPicture / 1000000} million pixels")
                 : NotAPicture;
         }
         catch (Exception unreadable) when (unreadable is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

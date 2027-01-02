@@ -4530,8 +4530,8 @@ public sealed class ArrangingTheMenu : IDisposable
     [Fact]
     public async Task A_picture_many_times_the_menus_size_goes_on_made_to_fit()
     {
-        string wide = APicture("wide.png", 5, WindowsImages.MostAPictureOfADesignMeasures + 1, 2);
-        string asWideAsMayBe = APicture("as-wide-as-may-be.png", 5, WindowsImages.MostAPictureOfADesignMeasures, 2);
+        string wide = APicture("wide.png", 5, HowBigAPictureMayBe.MostAPictureOfADesignMeasures + 1, 2);
+        string asWideAsMayBe = APicture("as-wide-as-may-be.png", 5, HowBigAPictureMayBe.MostAPictureOfADesignMeasures, 2);
 
         string disc = await ADiscWith(
             new MenuDesign(Border: wide, Pictures: [new DesignPicture(asWideAsMayBe, 0, 0, 50, 50)]), noFrame: true);
@@ -4543,7 +4543,7 @@ public sealed class ArrangingTheMenu : IDisposable
         foreach (string each in new[] { "1.png", "2.png" })
         {
             using System.Drawing.Bitmap written = new(Path.Combine(design, each));
-            Assert.Equal(WindowsImages.MostAPictureOfADesignMeasures, written.Width);
+            Assert.Equal(HowBigAPictureMayBe.MostAPictureOfADesignMeasures, written.Width);
         }
     }
 

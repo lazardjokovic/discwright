@@ -93,11 +93,11 @@ public sealed class APictureTooBigForAMenu : IDisposable
         // Noise: the worst there is to pack. 2,900 by 2,600 is under the
         // sides' limit, and about 22 MB.
         SaveNoise(At("noise.png"), 2900, 2600);
-        Assert.True(new FileInfo(At("noise.png")).Length > WindowsImages.MostAPictureOfADesignWeighs);
+        Assert.True(new FileInfo(At("noise.png")).Length > HowBigAPictureMayBe.MostAPictureOfADesignWeighs);
 
         Assert.True(new WindowsImages().WriteAgain(At("noise.png"), At("made.png")));
 
-        Assert.True(new FileInfo(At("made.png")).Length <= WindowsImages.MostAPictureOfADesignWeighs);
+        Assert.True(new FileInfo(At("made.png")).Length <= HowBigAPictureMayBe.MostAPictureOfADesignWeighs);
         using Bitmap made = new(At("made.png"));
         Assert.InRange(made.Width, 2000, 2899);
         Assert.InRange(made.Width / (double)made.Height, 1.11, 1.12);
@@ -130,7 +130,7 @@ public sealed class APictureTooBigForAMenu : IDisposable
         Assert.True(images.WriteAgain(At("noise.gif"), At("made.gif")));
 
         ImageFacts made = images.Read(At("made.gif"));
-        Assert.True(new FileInfo(At("made.gif")).Length <= WindowsImages.MostAPictureOfADesignWeighs);
+        Assert.True(new FileInfo(At("made.gif")).Length <= HowBigAPictureMayBe.MostAPictureOfADesignWeighs);
         Assert.Equal(40, images.MotionOf(At("made.gif"))!.Milliseconds.Count);
         Assert.InRange(made.Width, 500, 899);
         Assert.InRange(made.Width / (double)made.Height, 1.27, 1.30);

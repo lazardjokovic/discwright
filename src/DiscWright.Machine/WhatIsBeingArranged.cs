@@ -1,4 +1,4 @@
-namespace DiscWright.Platform;
+namespace DiscWright.Machine;
 
 /// <summary>
 /// The file a menu being arranged saves into, looked at now and then, and
