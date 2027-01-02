@@ -36,7 +36,7 @@ public sealed class FindingTheDrivesOnLinux : IDisposable
         Assert.Equal("/dev/sr0", found.Drive);
         Assert.Equal("CDEmu CD-ROM", found.Name);
         Assert.Equal((kind, blank, free), (found.MediaType, found.Blank, found.FreeSectors));
-        Assert.Equal(speeds, string.Join(' ', found.Speeds.Select(each => WriteSpeeds.InWords(each, kind))));
+        Assert.Equal(speeds, string.Join(' ', found.Speeds.Select(each => FormattableString.Invariant($"{WriteSpeeds.AsAMultiple(each, kind)}x"))));
         Assert.Null(found.WhyNot);
         Assert.Equal(blank, found.Ready);
     }
