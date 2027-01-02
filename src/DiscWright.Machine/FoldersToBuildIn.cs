@@ -20,7 +20,8 @@ public static class FoldersToBuildIn
     /// Asked here because Core may not ask the machine anything. The rule about which of them to use is in Core,
     /// where a test can get at it.
     /// </remarks>
-    public static WhereDiscsWouldGo OnThisMachine() =>
+    /// <param name="alsoSynced">Folders a sync client watches that says so in another way, which is every one on Linux.</param>
+    public static WhereDiscsWouldGo OnThisMachine(IEnumerable<string>? alsoSynced = null) =>
         new(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
             Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
             [
@@ -28,6 +29,7 @@ public static class FoldersToBuildIn
                     .Select(Environment.GetEnvironmentVariable)
                     .OfType<string>()
                     .Where(each => each.Length > 0)
-                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Distinct(StringComparer.OrdinalIgnoreCase),
+                .. alsoSynced ?? [],
             ]);
 }

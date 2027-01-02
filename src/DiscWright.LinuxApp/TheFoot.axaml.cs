@@ -33,6 +33,12 @@ public partial class TheFoot : UserControl
     /// <summary>What opens a folder. The window's, handed over as it opens.</summary>
     internal IAskTheDesktop Desktop { get; set; } = null!;
 
+    /// <summary>
+    /// Why no image could be made on this machine, or nothing. Nothing can be
+    /// missing on Windows, which makes them itself.
+    /// </summary>
+    internal Func<Refusal?> WhyNoImageCouldBeMade { get; set; } = () => null;
+
     /// <summary>Copying to a USB stick, for the line that offers it.</summary>
     internal CopyingToAStick Stick { set => TheStickLine.Offer(value); }
 
@@ -108,6 +114,14 @@ public partial class TheFoot : UserControl
 
     private async void MakeTheDisc(object? sender, RoutedEventArgs e)
     {
+        // Before any question, and before gigabytes are copied for an image
+        // that then cannot be made.
+        if (WhyNoImageCouldBeMade() is Refusal missing)
+        {
+            await Explain(missing);
+            return;
+        }
+
         // Whether it will fit comes first: there is no point agreeing to
         // delete an earlier build for one that is then not started.
         if (Screen.WhetherThereIsRoom() is AQuestion tight && !await Ask(tight))

@@ -39,6 +39,13 @@ public sealed class XorrisoImageMaker(IFileSystem files, IRunPrograms programs, 
         new("Arch, Manjaro", "sudo pacman -S libisoburn")
     ];
 
+    /// <summary>
+    /// Why no image could be made on this machine, or nothing. For asking
+    /// before a build, which would else copy many gigabytes first.
+    /// </summary>
+    public Refusal? WhyNot() =>
+        programs.Has(xorriso) ? null : Refusals.TheProgramThatMakesImagesIsNotThere(Program, HowToGetIt);
+
     public async Task<Outcome<MadeImage>> Make(
         string stagedFolder,
         string imagePath,
@@ -69,9 +76,9 @@ public sealed class XorrisoImageMaker(IFileSystem files, IRunPrograms programs, 
             return Refusals.TheImageWouldLoseNames([.. lost.Select(name => name.ToString())]);
         }
 
-        if (!programs.Has(xorriso))
+        if (WhyNot() is Refusal missing)
         {
-            return Refusals.TheProgramThatMakesImagesIsNotThere(Program, HowToGetIt);
+            return missing;
         }
 
         ImagePlan plan = ImagePlan.For(
