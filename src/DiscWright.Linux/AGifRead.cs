@@ -72,7 +72,46 @@ internal sealed class AGifRead
     }
 
     /// <summary>Each picture whole, laid on what came before it.</summary>
-    public void Lay(Action<int, int[], int, int> each) => AGifsPictures.Lay(Pictures, Wide, High, ThePatch, each);
+    public void Lay(Action<int, int[], int, int> each) =>
+        AGifsPictures.Lay(Pictures, Wide, High, at => ThePatch(at, _pictures[at].Left, _pictures[at].Top, Wide, High), each);
+
+    /// <summary>
+    /// How big it is where it does not move: as its first picture, which may
+    /// stand out past what the file says of the whole.
+    /// </summary>
+    /// <remarks>
+    /// That is how Windows reads one, measured on files made for it. And one
+    /// whose size would fill two gigabytes it takes to be damaged there, and
+    /// shows the first picture alone.
+    /// </remarks>
+    public (int Wide, int High) SizeWhenStill
+    {
+        get
+        {
+            Stored first = _pictures[0];
+
+            return IsPastAllSense ? (first.Wide, first.High) : (ReachesRight, ReachesDown);
+        }
+    }
+
+    private int ReachesRight => Math.Max(Wide, _pictures[0].Left + _pictures[0].Wide);
+
+    private int ReachesDown => Math.Max(High, _pictures[0].Top + _pictures[0].High);
+
+    private bool IsPastAllSense => (long)ReachesRight * ReachesDown * 4 >= 1L << 31;
+
+    /// <summary>Its first picture, as the size above has it.</summary>
+    public int[] PixelsWhenStill()
+    {
+        (int wide, int high) = SizeWhenStill;
+        int[]? still = null;
+
+        AGifsPictures.Lay(1, wide, high, at => IsPastAllSense
+            ? ThePatch(at, 0, 0, wide, high)
+            : ThePatch(at, _pictures[at].Left, _pictures[at].Top, wide, high), (_, all, _, _) => still = (int[])all.Clone());
+
+        return still!;
+    }
 
     private void TakeApart()
     {
@@ -153,11 +192,11 @@ internal sealed class AGifRead
     /// One picture as it is stored, as much of it as is on the GIF, or nothing
     /// when it is damaged or all of it is past an edge.
     /// </summary>
-    private AGifsPictures.APatch? ThePatch(int at)
+    private AGifsPictures.APatch? ThePatch(int at, int left, int top, int ofWide, int ofHigh)
     {
         Stored picture = _pictures[at];
-        int wide = Math.Min(picture.Wide, Wide - picture.Left);
-        int high = Math.Min(picture.High, High - picture.Top);
+        int wide = Math.Min(picture.Wide, ofWide - left);
+        int high = Math.Min(picture.High, ofHigh - top);
 
         if (wide < 1 || high < 1 || AGifsPictures.IsBeyondDrawing((picture.Wide, picture.High)))
         {
@@ -187,7 +226,7 @@ internal sealed class AGifRead
             }
         }
 
-        return new AGifsPictures.APatch(pixels, picture.Left, picture.Top, wide, high, picture.Disposal);
+        return new AGifsPictures.APatch(pixels, left, top, wide, high, picture.Disposal);
     }
 
     /// <summary>Every eighth row first, then the ones between, then between those, and the odd ones last.</summary>

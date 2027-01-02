@@ -82,8 +82,8 @@ public static class APartInAZip
         ZipArchiveEntry[] pictures =
         [
             .. holds.Entries
-                .Where(each => FolderOf(each) == folder && IsBare(each) && ATemplateFile.IsAPictureBesideIt(each.Name))
-                .DistinctBy(each => each.Name, StringComparer.OrdinalIgnoreCase)
+                .Where(each => FolderOf(each) == folder && IsBare(each) && ATemplateFile.IsAPictureBesideIt(NameOf(each)))
+                .DistinctBy(NameOf, StringComparer.OrdinalIgnoreCase)
         ];
 
         if (says[0].Length > MostTheTextWeighs)
@@ -98,22 +98,22 @@ public static class APartInAZip
 
         if (pictures.FirstOrDefault(each => each.Length > ATemplateFile.MostAPictureWeighs) is ZipArchiveEntry big)
         {
-            return new Refusal("A picture in that ZIP is too big for a menu", big.Name + " weighs more than 200 MB.");
+            return new Refusal("A picture in that ZIP is too big for a menu", NameOf(big) + " weighs more than 200 MB.");
         }
 
         Directory.CreateDirectory(into);
 
         foreach (ZipArchiveEntry each in pictures.Prepend(says[0]))
         {
-            if (!TakeOut(each, Path.Combine(into, each.Name)))
+            if (!TakeOut(each, Path.Combine(into, NameOf(each))))
             {
                 TakeAway(into);
 
-                return new Refusal("Part of that ZIP is not what it says", each.Name + " is bigger inside than it says it is.");
+                return new Refusal("Part of that ZIP is not what it says", NameOf(each) + " is bigger inside than it says it is.");
             }
         }
 
-        return Path.Combine(into, says[0].Name);
+        return Path.Combine(into, NameOf(says[0]));
     }
 
     /// <summary>
@@ -122,11 +122,18 @@ public static class APartInAZip
     /// its own and starts with a dot, and is not there as far as this goes.
     /// </summary>
     private static bool IsBare(ZipArchiveEntry each, string? ending = null) =>
-        ALookFile.IsABareName(each.Name)
-        && each.Name[0] != '.'
+        ALookFile.IsABareName(NameOf(each))
+        && NameOf(each)[0] != '.'
         && !FolderOf(each).Contains('/', StringComparison.Ordinal)
         && FolderOf(each) != "__MACOSX"
-        && (ending is null || each.Name.EndsWith(ending, StringComparison.OrdinalIgnoreCase));
+        && (ending is null || NameOf(each).EndsWith(ending, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Its name without the folder it is in. Some programs on Windows divide
+    /// the two with a backslash, and .NET tells them apart only where the ZIP
+    /// says that Windows made it.
+    /// </summary>
+    private static string NameOf(ZipArchiveEntry each) => each.Name[(each.Name.LastIndexOf('\\') + 1)..];
 
     private static string FolderOf(ZipArchiveEntry each)
     {

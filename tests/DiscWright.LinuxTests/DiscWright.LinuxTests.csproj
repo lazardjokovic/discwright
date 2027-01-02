@@ -70,11 +70,7 @@
     that has begun to run on Linux.
   -->
   <ItemGroup>
-    <Compile Remove="../DiscWright.Tests/ADesignKeepsToItself.cs" />
-    <Compile Remove="../DiscWright.Tests/APartOfAMenuInAZip.cs" />
-    <Compile Remove="../DiscWright.Tests/APictureThatIsDamaged.cs" />
     <Compile Remove="../DiscWright.Tests/AskingIfThereIsANewerOne.cs" />
-    <Compile Remove="../DiscWright.Tests/TheArrangingPageSeesOnlyCheckedPictures.cs" />
     <Compile Remove="../DiscWright.Tests/AStickForReal.cs" />
     <Compile Remove="../DiscWright.Tests/OnlyOneAtATime.cs" />
     <Compile Remove="../DiscWright.Tests/StoppingABuild.cs" />
