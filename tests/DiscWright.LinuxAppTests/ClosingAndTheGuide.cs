@@ -43,7 +43,7 @@ public sealed class ClosingAndTheGuide : IDisposable
         _window.Press("AddAGame");
     }
 
-    private void Watched() => BeforeItCloses.Watch(_window, _screen, () => _looked++);
+    private void Watched() => BeforeItCloses.Watch(_window, _screen, new ClosingDuringARun([]), () => _looked++);
 
     private void Shut()
     {

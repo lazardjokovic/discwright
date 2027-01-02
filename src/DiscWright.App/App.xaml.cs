@@ -182,11 +182,14 @@ public partial class App : Application
         TheGuideOnTheWindow.Watch(window, guide);
 
         window.TheListOfGames.Offer(AFileCheckOnTheScreen.Of(screen, File.Exists, Directory.Exists, path => new FileInfo(path).Length, log.Write));
-        window.TheFoot.Stick = AStickOnTheScreen.Of(screen, new WindowsSticks(), new WindowsImageOpener());
+        CopyingToAStick copying = AStickOnTheScreen.Of(screen, new WindowsSticks(), new WindowsImageOpener());
+        window.TheFoot.Stick = copying;
 
-        // Closed with a disc on it that is kept nowhere as it stands, it
-        // asks first.
-        BeforeItCloses.Watch(window, screen, () => window.Arranged?.TakeWhatItSaved());
+        // Closed while something runs, or with a disc on it that is kept
+        // nowhere as it stands, it asks first.
+        ClosingDuringARun runs = ClosingOnTheScreen.Of(screen, copying);
+        window.TheFoot.Leaving = runs;
+        BeforeItCloses.Watch(window, screen, runs, () => window.Arranged?.TakeWhatItSaved());
         window.Show();
 
         // After it is on screen, because anything this asks about needs a

@@ -32,7 +32,7 @@ namespace DiscWright.ViewModels.Areas;
 /// not finish takes off again what it had put on, and nothing else.
 /// </para>
 /// </remarks>
-public sealed class CopyingToAStick : INotifyPropertyChanged
+public sealed class CopyingToAStick : INotifyPropertyChanged, IRunThatCanBeLeft
 {
     /// <summary>What stands between two folders: Windows' one, and the one Linux has.</summary>
     private static readonly char[] TheStrokes = ['\\', '/'];
@@ -398,6 +398,21 @@ public sealed class CopyingToAStick : INotifyPropertyChanged
         Tell(nameof(HowTheCopyWent));
         Tell(nameof(TheCopyWentBadly));
     }
+
+    /// <inheritdoc />
+    public bool IsEnding() => _stopping is { IsCancellationRequested: true };
+
+    /// <inheritdoc />
+    public void LeaveIt() => StopTheCopy();
+
+    /// <inheritdoc />
+    /// <remarks>Nothing to take back: a copy is stopped at once or not at all.</remarks>
+    public void StayAfterAll()
+    {
+    }
+
+    /// <inheritdoc />
+    public bool EndedWithBadNews() => _work.ItWentWrong is not null || TheCopyWentBadly;
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 

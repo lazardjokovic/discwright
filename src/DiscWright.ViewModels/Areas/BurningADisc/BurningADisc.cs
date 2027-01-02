@@ -48,7 +48,7 @@ namespace DiscWright.ViewModels.Areas;
 /// changed.
 /// </para>
 /// </remarks>
-public sealed class BurningADisc : INotifyPropertyChanged
+public sealed class BurningADisc : INotifyPropertyChanged, IRunThatCanBeLeft
 {
     private readonly IBurnDiscs _burner;
     private readonly IFileSystem _disk;
@@ -127,6 +127,20 @@ public sealed class BurningADisc : INotifyPropertyChanged
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
+
+    // What ends the burn that is running, or nothing while none is.
+    private CancellationTokenSource? _stopping;
+
+    // How far it is, for closing the window: see WhatClosingABurnAsks.
+    private HowFarABurnIs _howFar;
+
+    // Which disc of a set it is at, or nothing for a disc on its own, and how
+    // many of the set are written and checked.
+    private WhichDisc.OfASet? _at;
+    private int _done;
+
+    // Somebody is leaving, and the disc in the drive is the last of this run.
+    private bool _noMoreAfterThisOne;
 
     /// <summary>
     /// Reading a disc back against the right thing, once it is written.
@@ -261,6 +275,9 @@ public sealed class BurningADisc : INotifyPropertyChanged
         _work.HowFar = 0;
         _started();
 
+        using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        ct = Begin(stopping, null);
+
         try
         {
             // A drive chosen in the window is the answer, so nothing is asked.
@@ -277,7 +294,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
 
             Progress<BurnProgress> saying = new(step => _say(step.ToString(), step.HowFar ?? 0));
 
-            switch (await _burner.Burn(image, onto, saying, ct))
+            switch (await Write(image, onto, saying, ct))
             {
                 case Outcome<BurnedDisc>.No stopped:
                     _work.ItWentWrong = stopped.Refusal;
@@ -291,7 +308,13 @@ public sealed class BurningADisc : INotifyPropertyChanged
                     // that whatever reads it next sees a freshly mounted volume.
                     _say("waiting for the disc to come back", 0);
 
-                    if (!await shutTheTray(onto)
+                    bool isShut = await shutTheTray(onto);
+
+                    // Told to stop while the tray was asked about: a disc that
+                    // is not checked is then what was asked for.
+                    ct.ThrowIfCancellationRequested();
+
+                    if (!isShut
                         || await _comingBack.For(onto, said => _say(said, 0), ct) is null)
                     {
                         _work.ItWentWrong = Refusals.TheDiscWasNotChecked(onto.Drive);
@@ -321,6 +344,8 @@ public sealed class BurningADisc : INotifyPropertyChanged
         }
         finally
         {
+            _stopping = null;
+
             lock (_work.OneAtATime)
             {
                 _work.IsWorking = false;
@@ -388,6 +413,9 @@ public sealed class BurningADisc : INotifyPropertyChanged
         HowTheSetWent = null;
         _started();
 
+        using CancellationTokenSource stopping = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        ct = Begin(stopping, new WhichDisc.OfASet(1, images.Count));
+
         int written = 0;
         int broughtForward = 0;
         string? stopped = null;
@@ -415,6 +443,8 @@ public sealed class BurningADisc : INotifyPropertyChanged
             {
                 broughtForward = note.Written;
                 written = broughtForward;
+                _done = written;
+                _at = new WhichDisc.OfASet(written + 1, images.Count);
             }
 
             // Once, before the first disc this run writes, and not at all
@@ -441,6 +471,17 @@ public sealed class BurningADisc : INotifyPropertyChanged
                 // in the half hour they are.
                 WhichDisc.OfASet where = new(at + 1, images.Count);
 
+                // The disc before this one is written and checked, which is
+                // what somebody who closed the window was waiting for.
+                if (_noMoreAfterThisOne)
+                {
+                    stopped = ItWasStopped;
+                    return;
+                }
+
+                _howFar = HowFarABurnIs.NotWriting;
+                _at = where;
+
                 // The first disc this run writes goes into the drive that was
                 // just settled, whether that is disc 1 or disc 3. It is the
                 // ones after it that need somebody to swap.
@@ -450,7 +491,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
 
                     if (!await theNextBlankPlease(where.Number, where.OfThem, drive))
                     {
-                        stopped = "nobody put the next blank in";
+                        stopped = ct.IsCancellationRequested ? ItWasStopped : "nobody put the next blank in";
                         return;
                     }
 
@@ -480,7 +521,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
                 Progress<BurnProgress> saying = new(step =>
                     _say(where.Saying(step.ToString()), step.HowFar ?? 0));
 
-                switch (await _burner.Burn(images[at], drive, saying, ct))
+                switch (await Write(images[at], drive, saying, ct))
                 {
                     case Outcome<BurnedDisc>.No refused:
                         _work.ItWentWrong = refused.Refusal;
@@ -498,7 +539,10 @@ public sealed class BurningADisc : INotifyPropertyChanged
                 // older laptop while this went on.
                 _say(where.Saying("waiting for the disc to come back"), 0);
 
-                if (!await shutTheTray(drive)
+                bool isShut = await shutTheTray(drive);
+                ct.ThrowIfCancellationRequested();
+
+                if (!isShut
                     || await _comingBack.For(drive, said => _say(where.Saying(said), 0), ct) is null)
                 {
                     _work.ItWentWrong = Refusals.TheDiscWasNotChecked(drive.Drive);
@@ -516,6 +560,7 @@ public sealed class BurningADisc : INotifyPropertyChanged
                 }
 
                 written++;
+                _done = written;
 
                 // After the disc was read back, and never before it. A note
                 // written on the way in would count a coaster as done, and the
@@ -525,11 +570,13 @@ public sealed class BurningADisc : INotifyPropertyChanged
         }
         catch (OperationCanceledException)
         {
-            stopped = "it was stopped";
+            stopped = ItWasStopped;
         }
         finally
         {
             HowTheSetWent = new TheSetSoFar(written, images.Count, stopped, broughtForward);
+
+            _stopping = null;
 
             lock (_work.OneAtATime)
             {
@@ -542,6 +589,37 @@ public sealed class BurningADisc : INotifyPropertyChanged
             _started();
             await _lookAgainIfADiscMoved();
         }
+    }
+
+    private const string ItWasStopped = "it was stopped";
+
+    // A run begins: where it is, for closing the window, and what stops it.
+    private CancellationToken Begin(CancellationTokenSource stopping, WhichDisc.OfASet? at)
+    {
+        _stopping = stopping;
+        _howFar = HowFarABurnIs.NotWriting;
+        _noMoreAfterThisOne = false;
+        _done = 0;
+        _at = at;
+
+        return stopping.Token;
+    }
+
+    /// <summary>Writes one disc, and keeps that it is being written, which nothing can stop.</summary>
+    /// <remarks>
+    /// Windows writes a disc in one call that does not come back until the
+    /// drive has finished, so being told to stop has to be heard before it.
+    /// </remarks>
+    private async Task<Outcome<BurnedDisc>> Write(
+        string image, Recorder onto, IProgress<BurnProgress> saying, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+        _howFar = HowFarABurnIs.Writing;
+
+        Outcome<BurnedDisc> came = await _burner.Burn(image, onto, saying, ct);
+        _howFar = HowFarABurnIs.Checking;
+
+        return came;
     }
 
     /// <summary>
@@ -734,6 +812,42 @@ public sealed class BurningADisc : INotifyPropertyChanged
         Tell(nameof(HowTheDiscCameOut));
         Tell(nameof(HowTheSetWent));
     }
+
+    /// <inheritdoc />
+    public AQuestion? BeforeLeavingIt() =>
+        _stopping is { IsCancellationRequested: false }
+            ? WhatClosingABurnAsks.At(_settling.IsErasing ? HowFarABurnIs.Erasing : _howFar, _at, _done)
+            : null;
+
+    /// <inheritdoc />
+    public bool IsEnding() => _stopping is { IsCancellationRequested: true };
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// A disc being written is finished and checked, because stopping it would
+    /// ruin it and a disc nobody checked is a blank spent on a doubt. Anything
+    /// else ends now.
+    /// </remarks>
+    public void LeaveIt()
+    {
+        if (_howFar == HowFarABurnIs.Writing)
+        {
+            _noMoreAfterThisOne = true;
+            return;
+        }
+
+        _stopping?.Cancel();
+    }
+
+    /// <inheritdoc />
+    public void StayAfterAll() => _noMoreAfterThisOne = false;
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// The disc's own result and not the line about the set, which is bad news
+    /// about every set that is not whole, also one somebody chose to leave.
+    /// </remarks>
+    public bool EndedWithBadNews() => _work.ItWentWrong is not null || HowTheDiscCameOut is { Good: false };
 
     private void Tell(string name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
