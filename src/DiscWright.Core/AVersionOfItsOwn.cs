@@ -109,7 +109,7 @@ public static class AVersionOfItsOwn
         string name = Recognisers.GogDownloadRecogniser.NameOf(facts, folder, installer);
 
         return new GameFolder(
-            folder, GameKind.GogInstaller, name, name, installer, [installer, .. parts], [], WhatIsMissingOf(installer, parts))
+            folder, GameKind.GogInstaller, ANameCutShort.Whole(name, installer.Name), name, installer, [installer, .. parts], [], WhatIsMissingOf(installer, parts))
         {
             InstallerWasChosen = true
         };

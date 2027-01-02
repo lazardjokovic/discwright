@@ -67,7 +67,7 @@ public sealed partial class GogDownloadRecogniser(IFileFacts facts) : IGameFolde
         return new GameFolder(
             folder.Path,
             GameKind.GogInstaller,
-            name,
+            ANameCutShort.Whole(name, installer.Name),
             name,
             installer,
             [installer, .. parts],

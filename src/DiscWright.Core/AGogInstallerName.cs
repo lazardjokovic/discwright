@@ -194,6 +194,9 @@ public sealed partial record AGogInstallerName(string Product, string? Version, 
     /// </summary>
     private string Title => WhatIsLeftOfAVersion().Replace(Product, string.Empty);
 
+    /// <summary>The last word of the product: <c>deluxe</c> of <c>oblivion_goty_deluxe</c>.</summary>
+    public string LastWord => Title[(Title.LastIndexOf('_') + 1)..];
+
     private string WithoutItsEdition => TheWordsOfAnEdition().Replace(Title, string.Empty);
 
     /// <summary>The version, or failing that the build, to tell somebody which one is meant.</summary>
