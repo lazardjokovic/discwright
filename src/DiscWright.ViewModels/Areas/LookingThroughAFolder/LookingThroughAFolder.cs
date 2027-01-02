@@ -121,6 +121,9 @@ public sealed class TheListingsAlreadyMade(IFileSystem behind, IReadOnlyList<Fol
 
     public string? ReadText(string path) => behind.ReadText(path);
 
+    /// <inheritdoc />
+    public byte[]? ReadBytes(string path) => behind.ReadBytes(path);
+
     public long? RoomAt(string folder) => behind.RoomAt(folder);
 
     public FolderListing ListHere(string path) => behind.ListHere(path);

@@ -126,7 +126,8 @@ public sealed class TheDiscOnLinux
         Dispatcher.UIThread.RunJobs();
 
         foreach ((string id, Func<bool> now) in ((string, Func<bool>)[])[
-            ("StartHere", () => _screen.StartHere), ("Checksums", () => _screen.Checksums), ("OnlyTheImage", () => _screen.OnlyTheImage)])
+            ("StartHere", () => _screen.StartHere), ("Checksums", () => _screen.Checksums), ("OnlyTheImage", () => _screen.OnlyTheImage),
+            ("LinuxNameAndIcon", () => _screen.OnLinux.IsNamed)])
         {
             CheckBox tick = _window.Found<CheckBox>(id);
             bool was = now();

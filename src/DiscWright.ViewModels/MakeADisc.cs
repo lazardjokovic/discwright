@@ -194,6 +194,8 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Updating = new UpdatingThisCopy(
             machine.ThisBuild, machine.StorePage, machine.Releases, machine.Updater, machine.Hasher,
             () => Work.IsWorking);
+        OnLinux = new TheNameOnLinux(machine.NamesDiscsForLinux, () => Options, to => Switch(to, nameof(Options)));
+        _options = OnLinux.ForANewDisc(_options);
         Look = new TheMenusLook(
             () => Options.LookOrPlain,
             look =>
@@ -279,6 +281,9 @@ public sealed class MakeADisc : INotifyPropertyChanged
     /// <see cref="TheMenusLook"/>.
     /// </summary>
     public TheMenusLook Look { get; }
+
+    /// <summary>The disc's name and icon on a Linux desktop. An area of its own; see <see cref="TheNameOnLinux"/>.</summary>
+    public TheNameOnLinux OnLinux { get; }
 
     /// <summary>
     /// The version line under the title: asking for a newer release and
@@ -1638,7 +1643,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         MusicAndExtras.TakeBack(was.Extras);
 
         _label = was.Label;
-        _options = was.Options;
+        _options = OnLinux.AsOpened(was.Options);
 
         if (back.OutputFolder is string where)
         {
@@ -1680,15 +1685,11 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(nameof(LegacyFileSystems));
         Tell(nameof(CutFiles));
         Tell(nameof(StartHere));
+        OnLinux.TellEverything();
         Look.TakeBack();
         Tell(nameof(WhichFontTheMenuWears));
 
-        // The artwork, the manual, the tune and the folder of extras.
-        //
-        // So a project opened with an icon, a cover and a manual on it showed
-        // a panel with none of them named, while the disc it built got all
-        // three. Every one of those pickers reads its own property once and
-        // then believes what it read.
+        // Each picker reads its own once and believes it: untold, the panel named none of them and the disc got all.
         Artwork.TellEverything();
 
         MusicAndExtras.TellEverything();
@@ -1834,8 +1835,7 @@ public sealed class MakeADisc : INotifyPropertyChanged
         Tell(name);
         Tell(nameof(Options));
 
-        // Splitting a file changes what would be made, so the line saying so
-        // has to be worked out again.
+        // Splitting a file changes what would be made.
         Reconsider();
     }
 

@@ -354,6 +354,11 @@ public class TheWindowChecksItself
         // unticked, the size stays where it arrived and counts as chosen.
         nameof(MakeADisc.ChooseTheSizeForMe),
 
+        // The name and icon on a Linux desktop: a tick in the Linux window
+        // only, and this screen is the Windows one, which takes no answer to
+        // it. TheNameOnALinuxDesktop sets it and takes it off again.
+        nameof(TheNameOnLinux.IsNamed),
+
         // The five options as one record. Nothing binds to it; the window
         // binds to each tick, and each tick is a case above.
         nameof(MakeADisc.Options),

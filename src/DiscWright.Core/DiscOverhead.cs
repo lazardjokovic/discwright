@@ -43,6 +43,13 @@ public static class DiscOverhead
             bytes += sizeOf(OggAsAWave.AskedAsAWave(project.Extras.MusicPath));
         }
 
+        // The most the picture for Linux can be, and not what it will be,
+        // which nobody knows before the icon is drawn.
+        if (project.Options.LinuxNameAndIcon)
+        {
+            bytes += TheLinuxIcon.AtMost;
+        }
+
         // The menu's sounds, on every disc for the same reason.
         if (project.Extras?.MoveSoundPath is string move)
         {

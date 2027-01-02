@@ -211,6 +211,23 @@
                     </ToolTip.Tip>
                 </CheckBox>
 
+                <!-- Only on Linux, and on as it comes. The hover says what was
+                     seen: GNOME's file manager reads both files, KDE's reads
+                     neither. -->
+                <CheckBox Content="Its name and icon on Linux"
+                          IsChecked="{Binding OnLinux.IsNamed}"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AutomationProperties.AutomationId="LinuxNameAndIcon">
+                    <ToolTip.Tip>
+                        <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                            Puts the disc's name in .xdg-volume-info at its top, and its icon beside the
+                            Windows one as a PNG. GNOME's file manager reads them and shows the disc by its
+                            full name with its picture. KDE's shows the short name either way. Windows reads
+                            neither, so the disc is the same there.
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </CheckBox>
+
                 <TextBlock Margin="0,12,0,0"
                            Text="Blank discs you have"
                            AutomationProperties.AutomationId="TheBlanksHeading" />

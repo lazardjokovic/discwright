@@ -36,7 +36,9 @@ public static class WhatWouldBeMade
             string name = APath.GetFileName(item.TrimEnd(
                 '\\', '/'));
 
-            if (ReservedDiscNames.Claims(name, project.Label))
+            // The same icon as a PNG is the disc's as well, on a disc that carries one.
+            if (ReservedDiscNames.Claims(name, project.Label)
+                || (project.Options.LinuxNameAndIcon && TheLinuxIcon.Claims(name, project.Label)))
             {
                 return Refusals.ThatNameBelongsToTheDisc(name);
             }

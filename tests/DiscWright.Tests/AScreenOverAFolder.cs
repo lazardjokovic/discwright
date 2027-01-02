@@ -13,7 +13,7 @@ namespace DiscWright.Tests;
 /// </summary>
 internal static class AScreenOverAFolder
 {
-    internal static MakeADisc Of(string folder) =>
+    internal static MakeADisc Of(string folder, bool namesDiscsForLinux = false) =>
         new(new TheMachine(
             new NoEncoding(),
             new ABuilderThatDoesNothing(),
@@ -30,7 +30,8 @@ internal static class AScreenOverAFolder
             new PicturesThatRead(),
             "2.0.0",
             _ => 1000,
-            Patience: new AClockThatMovesItself().Patience))
+            Patience: new AClockThatMovesItself().Patience,
+            NamesDiscsForLinux: namesDiscsForLinux))
         {
             Label = "GAME",
             OutputFolder = folder

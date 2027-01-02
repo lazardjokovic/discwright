@@ -64,7 +64,8 @@ public static class TheLinuxMachine
             Fonts: fonts,
             InstalledFonts: new LinuxInstalledFonts(),
             Reader: TheReaderOfFolders(),
-            Updater: closesIt is null ? null : new TheUpdateWrittenDown(Updating(programs, closesIt), log));
+            Updater: closesIt is null ? null : new TheUpdateWrittenDown(Updating(programs, closesIt), log),
+            NamesDiscsForLinux: true);
     }
 
     /// <summary>A newer DiscWright fetched, and put in the way this one was.</summary>

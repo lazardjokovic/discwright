@@ -170,7 +170,14 @@ public sealed record DiscOptions(
     // Where the menu's parts sit when somebody arranged them in the preview,
     // or nothing for the menu as it comes: see MenuDesign. Never a design of
     // nothing spelled out, as the look is never the plain one.
-    MenuDesign? Design = null)
+    MenuDesign? Design = null,
+
+    // Whether the disc also says its name and shows its icon on a Linux
+    // desktop: .xdg-volume-info and the icon as a PNG, neither of which
+    // Windows reads. Off here, because that is what every disc of this
+    // program was. Who offers it, and who starts with it on, is
+    // TheNameOnLinux.
+    bool LinuxNameAndIcon = false)
 {
     /// <summary>The look chosen, or the plain one.</summary>
     public MenuLook LookOrPlain => Look ?? MenuLook.Plain;
