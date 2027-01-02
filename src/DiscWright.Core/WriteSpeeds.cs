@@ -31,6 +31,13 @@ public static class WriteSpeeds
         _ => 680.0
     };
 
+    /// <summary>
+    /// The other way round: a speed somebody recognises, in sectors a second,
+    /// for a system whose drives are asked in the words on the box.
+    /// </summary>
+    public static int InSectors(double multiple, int mediaType) =>
+        (int)Math.Round(multiple * AtOneTimes(OpticalMedia.FamilyOf(mediaType)));
+
     /// <summary>What the drive's figure is, as a multiple somebody recognises.</summary>
     public static double AsAMultiple(int sectorsPerSecond, int mediaType) =>
         Math.Round(sectorsPerSecond / AtOneTimes(OpticalMedia.FamilyOf(mediaType)), 1);

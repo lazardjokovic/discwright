@@ -222,6 +222,22 @@ public class WhatADiscIsReadBackAgainst
     }
 
     [Fact]
+    public async Task Reads_the_disc_where_the_system_opened_it_and_names_the_drive()
+    {
+        // On Linux the drive is /dev/sr0 and the disc is in a folder of its
+        // own. Reading under the drive's name would find nothing, and a
+        // perfect disc would be called not checked.
+        Recorder drive = new("/dev/sr0", "/dev/sr0", "A Drive", 2, false, 0, [750]);
+        ADiskThatRemembers disk = new();
+
+        Outcome<DiscCheck> how = await Reading(disk, "/run/media/me/A SET")
+            .HowItCameOut(drive, new WhichDisc.OfASet(1, 3), null, default);
+
+        Assert.Contains("/run/media/me/A SET/" + ChecksumList.FileName, disk.Read);
+        Assert.Contains("/dev/sr0", Assert.IsType<Outcome<DiscCheck>.No>(how).Refusal.Because, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Says_which_disc_of_the_set_it_is_working_on()
     {
         // What is said comes through Progress, which hands each line to the
@@ -234,7 +250,7 @@ public class WhatADiscIsReadBackAgainst
         System.Collections.Concurrent.ConcurrentQueue<string> said = new();
         ADiskThatRemembers disk = new() { TheFiles = [new ListedFile("one.bin", 3)] };
 
-        await new ReadingBackWhatWasWritten(disk, new NoHashing(), (doing, far) => said.Enqueue(doing))
+        await new ReadingBackWhatWasWritten(disk, new NoHashing(), new ATray(), (doing, far) => said.Enqueue(doing))
             .HowItCameOut(InDriveE, new WhichDisc.OfASet(3, 3), ASetOfThree, default);
 
         Assert.True(
@@ -257,8 +273,18 @@ public class WhatADiscIsReadBackAgainst
     /// <summary>A list that says the disc should hold nothing, which is a list.</summary>
     private static readonly string AListOfNothing = ChecksumList.For("A SET", []);
 
-    private static ReadingBackWhatWasWritten Reading(IFileSystem disk) =>
-        new(disk, new NoHashing(), (doing, far) => { });
+    /// <summary>A tray, and the folder its disc is read from where that is not the drive itself.</summary>
+    private sealed class ATray(string? folder = null) : IWorkTheTray
+    {
+        public bool ShutIt(Recorder drive) => true;
+
+        public bool CanShutItsOwnTray(Recorder drive) => true;
+
+        public string WhereItIsRead(Recorder drive) => folder ?? drive.Drive;
+    }
+
+    private static ReadingBackWhatWasWritten Reading(IFileSystem disk, string? folder = null) =>
+        new(disk, new NoHashing(), new ATray(folder), (doing, far) => { });
 
     /// <summary>
     /// A disk that says which folders exist and remembers what it was asked.

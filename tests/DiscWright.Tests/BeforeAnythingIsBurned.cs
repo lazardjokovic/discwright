@@ -87,6 +87,7 @@ public class BeforeAnythingIsBurned
     {
         // Getting the base wrong halves or doubles every speed in the program.
         Assert.Equal(expected, WriteSpeeds.InWords(sectors, type));
+        Assert.Equal(sectors, WriteSpeeds.InSectors(double.Parse(expected[..^1], System.Globalization.CultureInfo.InvariantCulture), type), 20d);
     }
 
     [Fact]
