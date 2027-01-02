@@ -42,7 +42,7 @@ public sealed class ALookFileOnDisk : IDisposable
     {
         string border = APicture(@"mine\stone-border.png", carrying: Marker);
         string background = APicture(@"mine\sea.jpg");
-        string font = Path.Combine(_folder, "mine", "Cinzel.ttf");
+        string font = APath.Combine(_folder, "mine", "Cinzel.ttf");
         File.WriteAllBytes(font, [0, 1, 0, 0, 9, 9, 9]);
 
         AKeptLook kept = new(
@@ -50,17 +50,17 @@ public sealed class ALookFileOnDisk : IDisposable
             new MenuDesign(Border: border, Shaped: true, Pictures: [new DesignPicture(border, 1, 2, 30, 40)]),
             background, BackgroundFit.Fit, FontFile: font);
 
-        string file = Path.Combine(_folder, "Emberfall" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "Emberfall" + ALookFile.Ending);
         Assert.Null(_looks.Keep(kept, file));
 
-        string into = Path.Combine(_folder, "used");
+        string into = APath.Combine(_folder, "used");
         AKeptLook back = Used(file, into);
 
         Assert.Equal(kept.Look, back.Look);
         Assert.Equal(BackgroundFit.Fit, back.Fit);
-        Assert.Equal(Path.Combine(into, "stone-border.png"), back.Design!.Border);
+        Assert.Equal(APath.Combine(into, "stone-border.png"), back.Design!.Border);
         Assert.Equal(back.Design.Border, Assert.Single(back.Design.PicturesOrNone).File);
-        Assert.Equal(Path.Combine(into, "background.jpg"), back.Background);
+        Assert.Equal(APath.Combine(into, "background.jpg"), back.Background);
         Assert.Equal(File.ReadAllBytes(font), File.ReadAllBytes(back.FontFile!));
 
         // Nothing carried past a picture's end survives either crossing.
@@ -83,12 +83,12 @@ public sealed class ALookFileOnDisk : IDisposable
     [MemberData(nameof(TheKindsOfSoundALookMayBring))]
     public void Its_music_and_its_sounds_go_and_come_back_byte_for_byte(string name, byte[] held)
     {
-        string sound = Path.Combine(_folder, name);
+        string sound = APath.Combine(_folder, name);
         File.WriteAllBytes(sound, held);
-        string file = Path.Combine(_folder, "heard" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "heard" + ALookFile.Ending);
 
         Assert.Null(_looks.Keep(new AKeptLook(Sounds: new ALooksSounds(sound, null, sound)), file));
-        ALooksSounds back = Used(file, Path.Combine(_folder, "used")).Sounds!;
+        ALooksSounds back = Used(file, APath.Combine(_folder, "used")).Sounds!;
 
         Assert.Equal(held, File.ReadAllBytes(back.Music!));
         Assert.Null(back.Moving);
@@ -105,7 +105,7 @@ public sealed class ALookFileOnDisk : IDisposable
     public void A_strangers_sound_that_is_not_what_its_name_says_is_refused_and_nothing_stays(byte[] held)
     {
         string file = AZip((ALookFile.TextName, Encoding.UTF8.GetBytes("""{ "kind": "look", "music": "tune.mp3" }""")), ("tune.mp3", held));
-        string into = Path.Combine(_folder, "used");
+        string into = APath.Combine(_folder, "used");
 
         Assert.Equal("A sound of that look is not one", Refused(file, into).Headline);
         Assert.False(Directory.Exists(into));
@@ -122,7 +122,7 @@ public sealed class ALookFileOnDisk : IDisposable
         {
             string file = AZipOfText((ALookFile.TextName, $$"""{ "kind": "look", "{{called}}": "{{name.Replace("\\", "\\\\", StringComparison.Ordinal)}}" }"""), ("tune.wma", "x"), ("tune.exe", "x"));
 
-            Assert.Equal("That look names a file it may not", Refused(file, Path.Combine(_folder, "used")).Headline);
+            Assert.Equal("That look names a file it may not", Refused(file, APath.Combine(_folder, "used")).Headline);
             File.Delete(file);
         }
     }
@@ -143,13 +143,13 @@ public sealed class ALookFileOnDisk : IDisposable
     [Fact]
     public void A_moving_background_goes_and_comes_back_as_it_was()
     {
-        string moving = Path.Combine(_folder, "embers.gif");
+        string moving = APath.Combine(_folder, "embers.gif");
         File.WriteAllBytes(moving, Convert.FromBase64String(AMovingBackground.AGifThatMoves));
 
-        string file = Path.Combine(_folder, "moving" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "moving" + ALookFile.Ending);
         Assert.Null(_looks.Keep(new AKeptLook(Background: moving), file));
 
-        AKeptLook back = Used(file, Path.Combine(_folder, "used"));
+        AKeptLook back = Used(file, APath.Combine(_folder, "used"));
 
         Assert.Equal(File.ReadAllBytes(moving), File.ReadAllBytes(back.Background!));
         Assert.NotNull(new WindowsImages().MotionOf(back.Background!));
@@ -158,7 +158,7 @@ public sealed class ALookFileOnDisk : IDisposable
     [Fact]
     public void A_still_background_goes_in_written_again()
     {
-        string file = Path.Combine(_folder, "still" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "still" + ALookFile.Ending);
         Assert.Null(_looks.Keep(new AKeptLook(Background: APicture("sea.png", carrying: Marker)), file));
 
         using ZipArchive zip = ZipFile.OpenRead(file);
@@ -174,7 +174,7 @@ public sealed class ALookFileOnDisk : IDisposable
             ("look.json", Encoding.UTF8.GetBytes("""{"format": 1, "kind": "look", "background": "background.png"}""")),
             ("background.png", File.ReadAllBytes(APicture("sea.png", carrying: Marker))));
 
-        AKeptLook back = Used(file, Path.Combine(_folder, "used"));
+        AKeptLook back = Used(file, APath.Combine(_folder, "used"));
 
         Assert.DoesNotContain(Marker, Encoding.Latin1.GetString(File.ReadAllBytes(back.Background!)), StringComparison.Ordinal);
         Assert.Equal(200, PixelOf(back.Background!).R);
@@ -183,9 +183,9 @@ public sealed class ALookFileOnDisk : IDisposable
     [Fact]
     public void A_picture_that_will_not_open_is_said_and_no_file_is_left()
     {
-        string fake = Path.Combine(_folder, "border.png");
+        string fake = APath.Combine(_folder, "border.png");
         File.WriteAllText(fake, "<script>new ActiveXObject('WScript.Shell').Run('calc')</script>");
-        string file = Path.Combine(_folder, "fake" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "fake" + ALookFile.Ending);
 
         Refusal? refused = _looks.Keep(new AKeptLook(Design: new MenuDesign(Border: fake)), file);
 
@@ -200,7 +200,7 @@ public sealed class ALookFileOnDisk : IDisposable
         string file = AZipOfText(
             ("look.json", """{"format": 1, "kind": "look", "design": {"format": 1, "kind": "template", "border": "b.png"}}"""),
             ("b.png", "<script>new ActiveXObject('WScript.Shell').Run('calc')</script>"));
-        string into = Path.Combine(_folder, "used");
+        string into = APath.Combine(_folder, "used");
 
         Assert.Equal("A picture of that look would not open", Refused(file, into).Headline);
         Assert.False(Directory.Exists(into));
@@ -217,12 +217,12 @@ public sealed class ALookFileOnDisk : IDisposable
             ("sub/b.png", picture),
             ("run me.hta", Encoding.UTF8.GetBytes("<script>calc</script>")),
             ("unnamed.png", picture));
-        string into = Path.Combine(_folder, "deep", "used");
+        string into = APath.Combine(_folder, "deep", "used");
 
         Used(file, into);
 
         Assert.Equal(["b.png"], Directory.GetFiles(into, "*", SearchOption.AllDirectories).Select(Path.GetFileName));
-        Assert.False(File.Exists(Path.Combine(_folder, "deep", "escaped.png")));
+        Assert.False(File.Exists(APath.Combine(_folder, "deep", "escaped.png")));
     }
 
     [Fact]
@@ -232,7 +232,7 @@ public sealed class ALookFileOnDisk : IDisposable
             ("look.json", Encoding.UTF8.GetBytes("""{"format": 1, "kind": "look", "background": "b.png"}""")),
             ("sub/b.png", File.ReadAllBytes(APicture("b.png"))));
 
-        Assert.Equal("Part of that look is not there", Refused(file, Path.Combine(_folder, "used")).Headline);
+        Assert.Equal("Part of that look is not there", Refused(file, APath.Combine(_folder, "used")).Headline);
     }
 
     [Fact]
@@ -241,8 +241,8 @@ public sealed class ALookFileOnDisk : IDisposable
         List<(string, byte[])> many = [("look.json", Encoding.UTF8.GetBytes("""{"format": 1, "kind": "look"}"""))];
         many.AddRange(Enumerable.Range(0, ALookFile.MostFiles + 1).Select(at => ("x" + at + ".png", new byte[] { 1 })));
 
-        Assert.Equal("That look holds far more than a look does", Refused(AZip([.. many]), Path.Combine(_folder, "used")).Headline);
-        Assert.IsType<Outcome<AKeptLook>.Ok>(_looks.Use(AZip([.. many.Take(ALookFile.MostFiles + 1)]), Path.Combine(_folder, "fine")));
+        Assert.Equal("That look holds far more than a look does", Refused(AZip([.. many]), APath.Combine(_folder, "used")).Headline);
+        Assert.IsType<Outcome<AKeptLook>.Ok>(_looks.Use(AZip([.. many.Take(ALookFile.MostFiles + 1)]), APath.Combine(_folder, "fine")));
     }
 
     [Theory]
@@ -250,19 +250,19 @@ public sealed class ALookFileOnDisk : IDisposable
     [InlineData("PK\u0003\u0004 broken")]
     public void Anything_that_is_not_a_zip_is_not_a_look(string held)
     {
-        string file = Path.Combine(_folder, "x" + ALookFile.Ending);
+        string file = APath.Combine(_folder, "x" + ALookFile.Ending);
         File.WriteAllText(file, held);
 
-        Assert.Equal("That is not a DiscWright look", Refused(file, Path.Combine(_folder, "used")).Headline);
+        Assert.Equal("That is not a DiscWright look", Refused(file, APath.Combine(_folder, "used")).Headline);
     }
 
     [Fact]
     public void A_zip_without_its_text_or_with_too_much_of_it_is_not_a_look()
     {
-        Assert.Equal("That is not a DiscWright look", Refused(AZipOfText(("b.png", "x")), Path.Combine(_folder, "a")).Headline);
+        Assert.Equal("That is not a DiscWright look", Refused(AZipOfText(("b.png", "x")), APath.Combine(_folder, "a")).Headline);
         Assert.Equal(
             "That is not a DiscWright look",
-            Refused(AZipOfText(("look.json", "{\"kind\": \"look\", \"x\": \"" + new string('a', (int)LooksAsFiles.MostTheTextWeighs) + "\"}")), Path.Combine(_folder, "b")).Headline);
+            Refused(AZipOfText(("look.json", "{\"kind\": \"look\", \"x\": \"" + new string('a', (int)LooksAsFiles.MostTheTextWeighs) + "\"}")), APath.Combine(_folder, "b")).Headline);
     }
 
     // ---------------------------------------------------------- helpers
@@ -278,7 +278,7 @@ public sealed class ALookFileOnDisk : IDisposable
 
     private string AZip(params (string Name, byte[] Bytes)[] entries)
     {
-        string file = Path.Combine(_folder, Guid.NewGuid().ToString("N")[..8] + ALookFile.Ending);
+        string file = APath.Combine(_folder, Guid.NewGuid().ToString("N")[..8] + ALookFile.Ending);
 
         using (ZipArchive zip = ZipFile.Open(file, ZipArchiveMode.Create))
         {
@@ -294,7 +294,7 @@ public sealed class ALookFileOnDisk : IDisposable
 
     private string APicture(string where, string? carrying = null)
     {
-        string path = Path.Combine(_folder, where);
+        string path = APath.Combine(_folder, where);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
         using (Bitmap picture = new(4, 3, PixelFormat.Format32bppArgb))

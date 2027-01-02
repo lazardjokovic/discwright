@@ -20,7 +20,7 @@ public sealed class EachGameHasItsOwn : IDisposable
 
     public EachGameHasItsOwn()
     {
-        _out = Path.Combine(_root, "out");
+        _out = APath.Combine(_root, "out");
         Directory.CreateDirectory(_out);
     }
 
@@ -46,8 +46,8 @@ public sealed class EachGameHasItsOwn : IDisposable
         BuiltDisc disc = Assert.Single((await Build(OnADisc(game))).Discs);
 
         // Manual belongs to nothing else at the root, so the game keeps it.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "setup_hollow_knight.exe")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Manual", "Hollow Knight manual.pdf")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "setup_hollow_knight.exe")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Manual", "Hollow Knight manual.pdf")));
     }
 
     [Fact]
@@ -63,12 +63,12 @@ public sealed class EachGameHasItsOwn : IDisposable
         // The disc's own Extras stays at the root, and the game's are in its
         // folder: two folders called Extras at the root would have had one
         // land on top of the other.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "Extras", "disc manual.pdf")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "The Witcher", "setup_the_witcher.exe")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "Extras", "disc manual.pdf")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "The Witcher", "setup_the_witcher.exe")));
 
         // A folder goes whole, under its own name.
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "The Witcher", "Extras", "Artbook", "page 1.png")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "The Witcher", "Extras", "Artbook", "sketches", "page 2.png")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "The Witcher", "Extras", "Artbook", "page 1.png")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "The Witcher", "Extras", "Artbook", "sketches", "page 2.png")));
     }
 
     [Fact]
@@ -85,10 +85,10 @@ public sealed class EachGameHasItsOwn : IDisposable
 
         BuiltDisc disc = Assert.Single((await Build(OnADisc(witcher, knight))).Discs);
 
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "01 - The Witcher", "Manual", "witcher manual.pdf")));
-        Assert.True(File.Exists(Path.Combine(disc.Folder, "02 - Hollow Knight", "Extras", "soundtrack.zip")));
-        Assert.False(Directory.Exists(Path.Combine(disc.Folder, "01 - The Witcher", "Extras")));
-        Assert.False(Directory.Exists(Path.Combine(disc.Folder, "02 - Hollow Knight", "Manual")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "01 - The Witcher", "Manual", "witcher manual.pdf")));
+        Assert.True(File.Exists(APath.Combine(disc.Folder, "02 - Hollow Knight", "Extras", "soundtrack.zip")));
+        Assert.False(Directory.Exists(APath.Combine(disc.Folder, "01 - The Witcher", "Extras")));
+        Assert.False(Directory.Exists(APath.Combine(disc.Folder, "02 - Hollow Knight", "Manual")));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class EachGameHasItsOwn : IDisposable
         // every disc of the set carries them and pays their room, so no
         // disc's menu offers a Manual with nothing behind it.
         Assert.All(built.Discs, disc =>
-            Assert.True(File.Exists(Path.Combine(disc.Folder, "Manual", "manual.pdf")), $"disc {disc.Number} has no manual"));
+            Assert.True(File.Exists(APath.Combine(disc.Folder, "Manual", "manual.pdf")), $"disc {disc.Number} has no manual"));
     }
 
     [Fact]
@@ -142,8 +142,8 @@ public sealed class EachGameHasItsOwn : IDisposable
             OnADisc(first, second) with { Options = new DiscOptions(ADiscForEachGame: true) }, capacity: Overhead + 5000);
 
         Assert.Equal(2, built.Discs.Count);
-        Assert.True(File.Exists(Path.Combine(built.Discs[0].Folder, "First", "Extras", "artbook.zip"))
-            || File.Exists(Path.Combine(built.Discs[0].Folder, "Extras", "artbook.zip")));
+        Assert.True(File.Exists(APath.Combine(built.Discs[0].Folder, "First", "Extras", "artbook.zip"))
+            || File.Exists(APath.Combine(built.Discs[0].Folder, "Extras", "artbook.zip")));
         Assert.Empty(Directory.EnumerateFiles(built.Discs[1].Folder, "artbook.zip", SearchOption.AllDirectories));
     }
 
@@ -159,7 +159,7 @@ public sealed class EachGameHasItsOwn : IDisposable
 
         Assert.Contains(
             "Manual/Hollow Knight manual.pdf",
-            File.ReadAllText(Path.Combine(disc.Folder, "checksums.sha256")).Replace((char)92, '/'),
+            File.ReadAllText(APath.Combine(disc.Folder, "checksums.sha256")).Replace((char)92, '/'),
             StringComparison.Ordinal);
     }
 
@@ -175,7 +175,7 @@ public sealed class EachGameHasItsOwn : IDisposable
         // Install has to follow it there or it runs nothing.
         Assert.Contains(
             "The Witcher/setup_the_witcher.exe",
-            File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta")),
+            File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta")),
             StringComparison.Ordinal);
     }
 
@@ -201,7 +201,7 @@ public sealed class EachGameHasItsOwn : IDisposable
         GameFolder third = AGame("Third", 500);
 
         BuiltDisc disc = Assert.Single((await Build(OnADisc(witcher, knight, third))).Discs);
-        string menu = File.ReadAllText(Path.Combine(disc.Folder, "AUTORUN", "menu.hta"));
+        string menu = File.ReadAllText(APath.Combine(disc.Folder, "AUTORUN", "menu.hta"));
 
         Assert.Contains("manual: \"01 - The Witcher/Manual/witcher manual.pdf\"", menu, StringComparison.Ordinal);
         Assert.Contains("extras: \"01 - The Witcher/Extras\"", menu, StringComparison.Ordinal);
@@ -220,11 +220,11 @@ public sealed class EachGameHasItsOwn : IDisposable
         GameExtra manual = new(@"D:\goodies\The Witcher - manual.pdf", GameExtraKind.Manual);
         GameExtra artbook = new(@"D:\goodies\Artbook\", GameExtraKind.Extra);
 
-        Assert.Equal(Path.Combine("01 - The Witcher", "Manual", "The Witcher - manual.pdf"), manual.OnTheDisc("01 - The Witcher"));
-        Assert.Equal(Path.Combine("Manual", "The Witcher - manual.pdf"), manual.OnTheDisc(string.Empty));
+        Assert.Equal(APath.Combine("01 - The Witcher", "Manual", "The Witcher - manual.pdf"), manual.OnTheDisc("01 - The Witcher"));
+        Assert.Equal(APath.Combine("Manual", "The Witcher - manual.pdf"), manual.OnTheDisc(string.Empty));
 
         // A folder chosen with a slash on the end still has a name.
-        Assert.Equal(Path.Combine("01 - The Witcher", "Extras", "Artbook"), artbook.OnTheDisc("01 - The Witcher"));
+        Assert.Equal(APath.Combine("01 - The Witcher", "Extras", "Artbook"), artbook.OnTheDisc("01 - The Witcher"));
     }
 
     // ------------------------------------------------------------------ helpers
@@ -248,16 +248,16 @@ public sealed class EachGameHasItsOwn : IDisposable
     private GameFolder AGame(string name, int bytes, int parts = 0)
     {
         string tidied = name.ToLowerInvariant().Replace(' ', '_');
-        string folder = Path.Combine(_root, "src", tidied);
+        string folder = APath.Combine(_root, "src", tidied);
         Directory.CreateDirectory(folder);
 
         List<ListedFile> listed = [];
-        Write(Path.Combine(folder, $"setup_{tidied}.exe"), bytes);
+        Write(APath.Combine(folder, $"setup_{tidied}.exe"), bytes);
         listed.Add(new ListedFile($"setup_{tidied}.exe", bytes));
 
         for (int part = 1; part <= parts; part++)
         {
-            Write(Path.Combine(folder, $"setup_{tidied}-{part}.bin"), bytes);
+            Write(APath.Combine(folder, $"setup_{tidied}-{part}.bin"), bytes);
             listed.Add(new ListedFile($"setup_{tidied}-{part}.bin", bytes));
         }
 
@@ -266,19 +266,19 @@ public sealed class EachGameHasItsOwn : IDisposable
 
     private string AFile(string name, int bytes)
     {
-        string path = Path.Combine(_root, "goodies", name);
+        string path = APath.Combine(_root, "goodies", name);
         Write(path, bytes);
         return path;
     }
 
     private string AFolder(string name, params (string Path, int Bytes)[] inside)
     {
-        string folder = Path.Combine(_root, "goodies", name);
+        string folder = APath.Combine(_root, "goodies", name);
         Directory.CreateDirectory(folder);
 
         foreach ((string path, int bytes) in inside)
         {
-            Write(Path.Combine(folder, path), bytes);
+            Write(APath.Combine(folder, path), bytes);
         }
 
         return folder;

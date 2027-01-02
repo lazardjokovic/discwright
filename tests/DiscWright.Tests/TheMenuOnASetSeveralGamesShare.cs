@@ -43,13 +43,13 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
     public TheMenuOnASetSeveralGamesShare()
     {
-        _out = Path.Combine(_root, "out");
-        _hdd = Path.Combine(_root, "hdd");
-        _run = Path.Combine(_root, "run");
+        _out = APath.Combine(_root, "out");
+        _hdd = APath.Combine(_root, "hdd");
+        _run = APath.Combine(_root, "run");
         Directory.CreateDirectory(_out);
         Directory.CreateDirectory(_hdd);
         Directory.CreateDirectory(_run);
-        File.Copy(TheMenuWriter.MenuScriptInTheSourceTree(), Path.Combine(_run, "menu.js"));
+        File.Copy(TheMenuWriter.MenuScriptInTheSourceTree(), APath.Combine(_run, "menu.js"));
     }
 
     public void Dispose()
@@ -682,7 +682,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     {
         Spread spread = await ASetWithAnAddOnSpreadOverTwoDiscs();
 
-        string page = File.ReadAllText(Path.Combine(spread.Discs[0], "AUTORUN", "menu.hta"));
+        string page = File.ReadAllText(APath.Combine(spread.Discs[0], "AUTORUN", "menu.hta"));
 
         Assert.Contains(
             "runs: \"02 - Second/Add-ons/setup_second_isles.exe\", parts: [\"02 - Second/Add-ons/setup_second_isles-1.bin\"]}",
@@ -692,10 +692,10 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
         // And the plan did put the installer on one disc and its part on
         // the next, which is what every test of this set leans on.
-        Assert.True(File.Exists(Path.Combine(spread.Discs[0], "02 - Second", "Add-ons", "setup_second_isles.exe")));
-        Assert.False(File.Exists(Path.Combine(spread.Discs[0], "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
-        Assert.True(File.Exists(Path.Combine(spread.Discs[1], "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
-        Assert.True(File.Exists(Path.Combine(spread.Discs[1], "02 - Second", "Add-ons", "setup_second_soundtrack.exe")));
+        Assert.True(File.Exists(APath.Combine(spread.Discs[0], "02 - Second", "Add-ons", "setup_second_isles.exe")));
+        Assert.False(File.Exists(APath.Combine(spread.Discs[0], "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
+        Assert.True(File.Exists(APath.Combine(spread.Discs[1], "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
+        Assert.True(File.Exists(APath.Combine(spread.Discs[1], "02 - Second", "Add-ons", "setup_second_soundtrack.exe")));
     }
 
     // ===================================================== every disc, every game
@@ -907,13 +907,13 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     private async Task<string[]> TwoSetsOfTheSameGames()
     {
         string[] one = await TheThreeGames();
-        string aside = Path.Combine(_root, "the first set");
+        string aside = APath.Combine(_root, "the first set");
         Directory.Move(_out, aside);
         Directory.CreateDirectory(_out);
 
         string[] another = await TheThreeGames();
 
-        return [.. one.Select(disc => Path.Combine(aside, Path.GetRelativePath(_out, disc))), .. another];
+        return [.. one.Select(disc => APath.Combine(aside, Path.GetRelativePath(_out, disc))), .. another];
     }
 
     [Fact]
@@ -1046,7 +1046,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     public async Task A_game_spread_over_discs_is_copied_off_them_and_nothing_of_another_game_comes_with_it()
     {
         string[] discs = await TheThreeGames();
-        string into = Path.Combine(_hdd, "Lanternhold installer");
+        string into = APath.Combine(_hdd, "Lanternhold installer");
 
         string[] said = Page(discs, 2,
             "showGame(1); doTheThing();\n"
@@ -1110,8 +1110,8 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         foreach (string name in new[] { "setup_lanternhold.exe", "setup_lanternhold-1.bin", "setup_lanternhold-2.bin", "setup_lanternhold-3.bin" })
         {
             Assert.Equal(
-                File.ReadAllBytes(Path.Combine(_root, "src", "Lanternhold", name)),
-                File.ReadAllBytes(Path.Combine(into, "02 - Lanternhold", name)));
+                File.ReadAllBytes(APath.Combine(_root, "src", "Lanternhold", name)),
+                File.ReadAllBytes(APath.Combine(into, "02 - Lanternhold", name)));
         }
     }
 
@@ -1459,7 +1459,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
             said);
 
         // Its part is beside it there, which is the only place it is.
-        Assert.True(File.Exists(Path.Combine(_hdd, "Second installer", "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
+        Assert.True(File.Exists(APath.Combine(_hdd, "Second installer", "02 - Second", "Add-ons", "setup_second_isles-1.bin")));
     }
 
     [Fact]
@@ -1549,14 +1549,14 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     [Fact]
     public async Task A_folder_game_on_a_shared_set_is_never_offered_as_a_copy_to_remove_and_the_next_one_goes_beside_it()
     {
-        string folder = Path.Combine(_root, "src", "Loose");
+        string folder = APath.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
 
         ListedFile[] listed = [new("game.exe", 300), new("data one.pak", 600), new("data two.pak", 600)];
 
         foreach (ListedFile file in listed)
         {
-            File.WriteAllBytes(Path.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
+            File.WriteAllBytes(APath.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
         }
 
         GameFolder loose = new(folder, GameKind.FilesWithLauncher, "Loose", "Loose", null, listed, [listed[0]], null);
@@ -1624,12 +1624,12 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] discs = await TheThreeGames();
 
         // A whole copy of Lanternhold, as an earlier evening left it.
-        string copy = Path.Combine(_hdd, "Lanternhold installer", "02 - Lanternhold");
+        string copy = APath.Combine(_hdd, "Lanternhold installer", "02 - Lanternhold");
         Directory.CreateDirectory(copy);
 
         foreach (string name in new[] { "setup_lanternhold.exe", "setup_lanternhold-1.bin", "setup_lanternhold-2.bin", "setup_lanternhold-3.bin" })
         {
-            File.Copy(Path.Combine(_root, "src", "Lanternhold", name), Path.Combine(copy, name));
+            File.Copy(APath.Combine(_root, "src", "Lanternhold", name), APath.Combine(copy, name));
         }
 
         string[] said = Page(discs, 1,
@@ -1678,14 +1678,14 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
             ],
             said);
 
-        Assert.False(Directory.Exists(Path.Combine(_hdd, "Lanternhold installer")));
+        Assert.False(Directory.Exists(APath.Combine(_hdd, "Lanternhold installer")));
     }
 
     [Fact]
     public async Task An_add_on_that_was_cut_to_fit_is_fetched_put_back_together_and_runs_whole()
     {
         string[] discs = await ASetWithAnAddOnCutToFit();
-        string whole = Path.Combine(_root, "src", "Second", "setup_second_vast.exe");
+        string whole = APath.Combine(_root, "src", "Second", "setup_second_vast.exe");
 
         string[] said = Page(discs, 1,
             "installedNow['Second'] = true; showGame(1);\n"
@@ -1709,7 +1709,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
         Assert.Equal(
             File.ReadAllBytes(whole),
-            File.ReadAllBytes(Path.Combine(_hdd, "Second installer", "02 - Second", "Add-ons", "setup_second_vast.exe")));
+            File.ReadAllBytes(APath.Combine(_hdd, "Second installer", "02 - Second", "Add-ons", "setup_second_vast.exe")));
     }
 
     [Fact]
@@ -1746,7 +1746,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         await TheThreeGames();
         Directory.Delete(_out, recursive: true);
 
-        string into = Path.Combine(_root, "previewed", "disc");
+        string into = APath.Combine(_root, "previewed", "disc");
 
         IReadOnlyList<string> menus = Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(
             new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages())
@@ -1758,10 +1758,10 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
         // The set's own list is beside each of them, written from the plan,
         // and it says of the games what a built one says.
-        Assert.All(previewed, disc => Assert.True(File.Exists(Path.Combine(disc, SetManifest.FileName))));
+        Assert.All(previewed, disc => Assert.True(File.Exists(APath.Combine(disc, SetManifest.FileName))));
         Assert.All(previewed, disc => Assert.Contains(
             "  Harbour Tales   disc 1\n  Lanternhold     discs 2 and 3\n  Quiet Orchard   disc 3\n",
-            File.ReadAllText(Path.Combine(disc, SetManifest.FileName)),
+            File.ReadAllText(APath.Combine(disc, SetManifest.FileName)),
             StringComparison.Ordinal));
 
         string[] said = Page(previewed, 2,
@@ -1790,7 +1790,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     {
         // Called what a staging folder is called, which is the one kind of
         // folder outside the temporary one that the writer agrees to empty.
-        string into = Path.Combine(_root, "previewed", "disc");
+        string into = APath.Combine(_root, "previewed", "disc");
 
         GameFolder big = OnTheDisk("Big", 600, 1500);
         DiscProject cut = new("BIG", [big], new DiscOptions(CutFiles: true));
@@ -1805,7 +1805,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         // Its columns are padded for whoever reads it in Notepad. One space
         // for each run of them, so what is asked here is what it says.
         string list = System.Text.RegularExpressions.Regex.Replace(
-            File.ReadAllText(Path.Combine(first, SetManifest.FileName)), " +", " ");
+            File.ReadAllText(APath.Combine(first, SetManifest.FileName)), " +", " ");
 
         // Which disc this is, every file with its disc and its size, and
         // the file that was cut with the pieces it goes back together from.
@@ -1824,7 +1824,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         Assert.Equal(
             ["3", "1", "3", "2", "1,2,3"],
             Words(
-                "var text = readUtf8(" + ThePageOnADiscOfASet.AsJScript(Path.Combine(first, SetManifest.FileName)) + ");",
+                "var text = readUtf8(" + ThePageOnADiscOfASet.AsJScript(APath.Combine(first, SetManifest.FileName)) + ");",
                 "setRowsFrom(text).length",
                 "whichDiscTheSetFileSays(text)",
                 "howManyDiscsTheSetFileSays(text)",
@@ -1832,13 +1832,13 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
                 "theDiscsOf(setRowsFrom(text)).join(',')"));
 
         // One disc is no set, and gets no list.
-        string alone = Path.Combine(_root, "previewed alone", "disc");
+        string alone = APath.Combine(_root, "previewed alone", "disc");
 
         IReadOnlyList<string> one = Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(
             new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages())
                 .Write(new DiscProject("SMALL", [OnTheDisk("Small", 100)], new DiscOptions()), ADisc(1000), TheSizeOnTheDisk, alone)).Value;
 
-        Assert.False(File.Exists(Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Assert.Single(one)))!, SetManifest.FileName)));
+        Assert.False(File.Exists(APath.Combine(Path.GetDirectoryName(Path.GetDirectoryName(Assert.Single(one)))!, SetManifest.FileName)));
     }
 
     [Fact]
@@ -1846,7 +1846,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     {
         // Called what a staging folder is called, which is the one kind of
         // folder outside the temporary one that the writer agrees to empty.
-        string into = Path.Combine(_root, "previewed", "disc");
+        string into = APath.Combine(_root, "previewed", "disc");
 
         IReadOnlyList<string> menus = Assert.IsType<Outcome<IReadOnlyList<string>>.Ok>(
             new APreviewOfTheMenu(new WindowsStageWriter(), new WindowsImages())
@@ -1901,14 +1901,14 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     [Fact]
     public async Task A_folder_of_game_files_on_a_set_is_installed_where_it_was_asked_about_and_can_be_written_to()
     {
-        string folder = Path.Combine(_root, "src", "Loose");
+        string folder = APath.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
 
         ListedFile[] listed = [new("game.exe", 300), new("data one.pak", 600), new("data two.pak", 600)];
 
         foreach (ListedFile file in listed)
         {
-            File.WriteAllBytes(Path.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
+            File.WriteAllBytes(APath.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
         }
 
         GameFolder loose = new(folder, GameKind.FilesWithLauncher, "Loose", "Loose", null, listed, [listed[0]], null);
@@ -1949,26 +1949,26 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
             said);
 
         // A game copied so that it can save can save.
-        string there = Path.Combine(_hdd, "home", "Games", "Loose");
+        string there = APath.Combine(_hdd, "home", "Games", "Loose");
 
         Assert.All(
             Directory.EnumerateFiles(there, "*", SearchOption.AllDirectories),
             file => Assert.False(File.GetAttributes(file).HasFlag(FileAttributes.ReadOnly), file));
         Assert.Equal(3, Directory.EnumerateFiles(there, "*", SearchOption.AllDirectories).Count());
-        Assert.False(Directory.Exists(Path.Combine(_hdd, "Loose installer")), "nothing is put in a folder named for an installer");
+        Assert.False(Directory.Exists(APath.Combine(_hdd, "Loose installer")), "nothing is put in a folder named for an installer");
     }
 
     [Fact]
     public async Task With_nothing_known_to_start_it_the_button_says_Open_and_opens_nothing_by_itself()
     {
-        string folder = Path.Combine(_root, "src", "Loose");
+        string folder = APath.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
 
         ListedFile[] listed = [new("one.exe", 300), new("two.exe", 600), new("data.pak", 600)];
 
         foreach (ListedFile file in listed)
         {
-            File.WriteAllBytes(Path.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
+            File.WriteAllBytes(APath.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
         }
 
         // Two things that might start it is a question nobody answered.
@@ -2033,7 +2033,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         // The right disc is in and the installer is not on it. The drive is
         // asked once, finds the disc it wanted, and the press goes ahead to
         // whatever starting it says, which here is written down.
-        File.Delete(Path.Combine(discs[0], "01 - Harbour Tales", "setup_harbour_tales.exe"));
+        File.Delete(APath.Combine(discs[0], "01 - Harbour Tales", "setup_harbour_tales.exe"));
 
         string[] said = Page(discs, 1,
             "showGame(0); doTheThing();\n"
@@ -2093,7 +2093,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
         foreach (string disc in discs)
         {
-            string list = File.ReadAllText(Path.Combine(disc, SetManifest.FileName));
+            string list = File.ReadAllText(APath.Combine(disc, SetManifest.FileName));
 
             Assert.Contains("This set holds 3 games, each in a folder of its own.", list, StringComparison.Ordinal);
             Assert.Contains(
@@ -2117,7 +2117,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         Assert.All(alone, disc =>
             Assert.Contains(
                 "This disc cannot install the game on its own",
-                File.ReadAllText(Path.Combine(disc, SetManifest.FileName)),
+                File.ReadAllText(APath.Combine(disc, SetManifest.FileName)),
                 StringComparison.Ordinal));
     }
 
@@ -2158,8 +2158,8 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] discs = await Built(project, 1000);
 
         Assert.Equal(2, discs.Length);
-        Assert.True(File.Exists(Path.Combine(discs[0], "02 - Second", "Add-ons", "patch_second_1_to_2.exe")));
-        Assert.True(File.Exists(Path.Combine(discs[1], "02 - Second", "Add-ons", "patch_second_2_to_3.exe")));
+        Assert.True(File.Exists(APath.Combine(discs[0], "02 - Second", "Add-ons", "patch_second_1_to_2.exe")));
+        Assert.True(File.Exists(APath.Combine(discs[1], "02 - Second", "Add-ons", "patch_second_2_to_3.exe")));
 
         string[] said = Page(discs, 1,
             "installedNow['Second'] = true; showGame(1);\n"
@@ -2188,14 +2188,14 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     [Fact]
     public async Task A_folder_of_game_files_spread_over_a_set_other_games_share_is_written_down_in_its_own_folder_there()
     {
-        string folder = Path.Combine(_root, "src", "Loose");
+        string folder = APath.Combine(_root, "src", "Loose");
         Directory.CreateDirectory(folder);
 
         ListedFile[] listed = [new("game.exe", 300), new("data one.pak", 600), new("data two.pak", 600)];
 
         foreach (ListedFile file in listed)
         {
-            File.WriteAllBytes(Path.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
+            File.WriteAllBytes(APath.Combine(folder, file.RelativePath), RandomBytes((int)file.Bytes));
         }
 
         GameFolder loose = new(folder, GameKind.FilesWithLauncher, "Loose", "Loose", null, listed, [listed[0]], null);
@@ -2340,8 +2340,8 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         string[] discs = await Built(new DiscProject("TWO", [first, OnTheDisk("Second", 300)], new DiscOptions()), 1000);
 
         Assert.Equal(2, discs.Length);
-        Assert.True(File.Exists(Path.Combine(discs[0], "01 - First", "Extras", "artbook.zip")));
-        Assert.True(File.Exists(Path.Combine(discs[1], "01 - First", "Extras", "soundtrack.zip")));
+        Assert.True(File.Exists(APath.Combine(discs[0], "01 - First", "Extras", "artbook.zip")));
+        Assert.True(File.Exists(APath.Combine(discs[1], "01 - First", "Extras", "soundtrack.zip")));
 
         return discs;
     }
@@ -2370,7 +2370,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
     private string AFile(string name, int bytes)
     {
-        string path = Path.Combine(_root, "src", name);
+        string path = APath.Combine(_root, "src", name);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         File.WriteAllBytes(path, RandomBytes(bytes));
 
@@ -2380,7 +2380,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
     private GameFolder OnTheDisk(string name, params int[] sizes)
     {
         string tidied = name.ToLowerInvariant().Replace(' ', '_');
-        string folder = Path.Combine(_root, "src", name);
+        string folder = APath.Combine(_root, "src", name);
         Directory.CreateDirectory(folder);
 
         List<ListedFile> listed = [];
@@ -2388,7 +2388,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         for (int at = 0; at < sizes.Length; at++)
         {
             string file = at == 0 ? $"setup_{tidied}.exe" : $"setup_{tidied}-{at}.bin";
-            File.WriteAllBytes(Path.Combine(folder, file), RandomBytes(sizes[at]));
+            File.WriteAllBytes(APath.Combine(folder, file), RandomBytes(sizes[at]));
             listed.Add(new ListedFile(file, sizes[at]));
         }
 
@@ -2430,15 +2430,15 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
             before.Append(", D").Append(at + 1).Append(": ").Append(ThePageOnADiscOfASet.AsJScript(discs[at]));
         }
 
-        string nothing = Path.Combine(_root, "no disc", "AUTORUN");
+        string nothing = APath.Combine(_root, "no disc", "AUTORUN");
         Directory.CreateDirectory(nothing);
 
         before.Append(" };\nvar HDD = ROOTS.HDD;\nvar URLS = [")
-            .Append(ThePageOnADiscOfASet.AsJScript(new Uri(Path.Combine(nothing, "menu.hta")).AbsoluteUri));
+            .Append(ThePageOnADiscOfASet.AsJScript(new Uri(APath.Combine(nothing, "menu.hta")).AbsoluteUri));
 
         foreach (string disc in discs)
         {
-            before.Append(", ").Append(ThePageOnADiscOfASet.AsJScript(new Uri(Path.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri));
+            before.Append(", ").Append(ThePageOnADiscOfASet.AsJScript(new Uri(APath.Combine(disc, "AUTORUN", "menu.hta")).AbsoluteUri));
         }
 
         before.Append("];\n");
@@ -2486,8 +2486,8 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
 
         string went = ThePageOnADiscOfASet.RunIn(
             _run,
-            ThePageOnADiscOfASet.PageScriptOf(File.ReadAllText(Path.Combine(discs[from - 1], "AUTORUN", "menu.hta"))),
-            new Uri(Path.Combine(discs[from - 1], "AUTORUN", "menu.hta")).AbsoluteUri,
+            ThePageOnADiscOfASet.PageScriptOf(File.ReadAllText(APath.Combine(discs[from - 1], "AUTORUN", "menu.hta"))),
+            new Uri(APath.Combine(discs[from - 1], "AUTORUN", "menu.hta")).AbsoluteUri,
             before + test + "WScript.Echo(out.join('\\n'));\n");
 
         return went.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
@@ -2513,9 +2513,9 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
             }
         }
 
-        File.WriteAllText(Path.Combine(_run, "words.js"), asks.ToString(), new UTF8Encoding(false));
+        File.WriteAllText(APath.Combine(_run, "words.js"), asks.ToString(), new UTF8Encoding(false));
         File.WriteAllText(
-            Path.Combine(_run, "words.wsf"),
+            APath.Combine(_run, "words.wsf"),
             "<job>\n  <script language=\"JScript\" src=\"menu.js\" />\n  <script language=\"JScript\" src=\"words.js\" />\n</job>\n",
             new UTF8Encoding(false));
 
@@ -2530,7 +2530,7 @@ public sealed partial class TheMenuOnASetSeveralGamesShare : IDisposable
         };
 
         how.ArgumentList.Add("//nologo");
-        how.ArgumentList.Add(Path.Combine(_run, "words.wsf"));
+        how.ArgumentList.Add(APath.Combine(_run, "words.wsf"));
 
         using Process? running = Process.Start(how);
         Assert.NotNull(running);
