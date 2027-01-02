@@ -23,9 +23,7 @@ public sealed class ANoteAboutTheLook(string folder)
 
     /// <summary>Where the real program keeps it.</summary>
     public static ANoteAboutTheLook ForThisUser() =>
-        new(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DiscWright"));
+        new(WhatDiscWrightKeeps.Folder);
 
     /// <summary>What was kept, or nothing at all.</summary>
     public string? Recalled()

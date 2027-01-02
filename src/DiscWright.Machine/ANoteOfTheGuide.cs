@@ -15,9 +15,7 @@ public sealed class ANoteOfTheGuide(string folder)
 
     /// <summary>Where the real program keeps it.</summary>
     public static ANoteOfTheGuide ForThisUser() =>
-        new(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DiscWright"));
+        new(WhatDiscWrightKeeps.Folder);
 
     /// <summary>What was kept, or nothing at all.</summary>
     public string? Recalled()

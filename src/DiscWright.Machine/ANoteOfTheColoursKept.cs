@@ -25,9 +25,7 @@ public sealed class ANoteOfTheColoursKept(string folder)
 
     /// <summary>Where the real program keeps it.</summary>
     public static ANoteOfTheColoursKept ForThisUser() =>
-        new(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DiscWright"));
+        new(WhatDiscWrightKeeps.Folder);
 
     /// <summary>The sixteen that were kept, or sixteen whites.</summary>
     public IReadOnlyList<int> Recalled()

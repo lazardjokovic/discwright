@@ -62,12 +62,9 @@ public sealed class TheLogOnDisk(string folder, Func<DateTime>? now = null) : IK
     /// </remarks>
     public static string ForThisUser(string? package = null) =>
         package is null
-            ? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "DiscWright",
-                "logs")
+            ? Path.Combine(WhatDiscWrightKeeps.Folder, "logs")
             : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                WhatDiscWrightKeeps.OfEveryProgram,
                 "Packages",
                 package,
                 "LocalState",

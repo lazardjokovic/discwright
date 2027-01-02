@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+using DiscWright.Machine;
 
 namespace DiscWright.Platform;
 
@@ -26,8 +27,7 @@ public static class WhereThePageWas
     public readonly record struct Room(int Left, int Top, int Right, int Bottom);
 
     /// <summary>The note the page keeps, beside the note of its size.</summary>
-    public static string Kept { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscWright", "ArrangingAt.txt");
+    public static string Kept { get; } = Path.Combine(WhatDiscWrightKeeps.Folder, "ArrangingAt.txt");
 
     /// <summary>Adds the word to the note at <paramref name="path"/>, if there is a note and a screen under it.</summary>
     public static void SayAScreenIsThere(string path, Func<int, int, Room?> screenAt)

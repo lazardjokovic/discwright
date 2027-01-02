@@ -15,9 +15,7 @@ public sealed class ANoteOfTheVersion(string folder)
 
     /// <summary>Where the real program keeps it.</summary>
     public static ANoteOfTheVersion ForThisUser() =>
-        new(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "DiscWright"));
+        new(WhatDiscWrightKeeps.Folder);
 
     /// <summary>
     /// Whether this program left anything here before: a note of its own, or

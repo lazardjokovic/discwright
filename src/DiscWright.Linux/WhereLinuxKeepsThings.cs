@@ -28,6 +28,14 @@ public static class WhereLinuxKeepsThings
             .Distinct(StringComparer.Ordinal),
     ];
 
+    /// <summary>
+    /// The log's folder. Linux keeps what a program writes down about its own
+    /// running apart from what somebody made with it, so that one is saved
+    /// with the rest of a home folder and the other need not be.
+    /// </summary>
+    public static string TheLog(Func<string, string?> variable) =>
+        Path.Combine(Said(variable, "XDG_STATE_HOME") ?? Path.Combine(Home(variable), ".local", "state"), "DiscWright", "logs");
+
     private static string Home(Func<string, string?> variable) =>
         Said(variable, "HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 
