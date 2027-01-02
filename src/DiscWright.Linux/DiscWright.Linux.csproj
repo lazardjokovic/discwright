@@ -43,6 +43,8 @@
   <ItemGroup>
     <EmbeddedResource Include="ThePage\windows.js" LogicalName="ThePage.windows.js" />
     <EmbeddedResource Include="ThePage\hooks.js" LogicalName="ThePage.hooks.js" />
+    <EmbeddedResource Include="ThePage\browser.js" LogicalName="ThePage.browser.js" />
+    <EmbeddedResource Include="ThePage\tab.html" LogicalName="ThePage.tab.html" />
   </ItemGroup>
 
   <PropertyGroup>

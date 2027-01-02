@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Avalonia.Threading;
 
 using DiscWright.Linux;
+using DiscWright.Linux.ThePage;
 using DiscWright.LinuxApp;
 using DiscWright.LinuxAppTests;
 using DiscWright.ViewModels;
@@ -143,6 +144,55 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         AMenusWindow tried = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[1]);
         await Until(tried, "String(document.readyState === 'complete' && !!document.getElementById('panel') && document.getElementById('panel').offsetLeft < 400)", "the menu as it was arranged");
         NothingBroke();
+    }
+
+    /// <summary>The address handed to the browser, opened here in the engine in its place.</summary>
+    private async Task<AMenusWindow> InABrowser(string button)
+    {
+        await Dispatcher.UIThread.InvokeAsync(() => { _window.CanShowAMenu = () => false; _window.Press(button); });
+        await UntilHere(() => _desktop.Opened.Count == 1, "the browser to be asked");
+
+        return await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            AMenusWindow browser = new(new AMenuForThisEngine.ItsWindow("A browser", true, true), null) { Width = 1000, Height = 620 };
+            await browser.Open(new Uri(_desktop.Opened[0]));
+            return browser;
+        });
+    }
+
+    [Fact]
+    public async Task In_a_browsers_tab_the_menu_is_as_big_as_it_wants_and_says_when_it_was_closed()
+    {
+        AMenusWindow browser = await InABrowser("PreviewTheMenu");
+
+        try
+        {
+            await Until(browser, "(function () { var m = document.getElementById('menu'), p = m && m.contentWindow; return String(!!p && !!p.document.getElementById('panel') && p.document.getElementById('panel').offsetWidth > 100 && p.innerWidth === 760 && p.innerHeight === 480); }())", "the menu in the tab");
+            NothingBroke();
+
+            await Dispatcher.UIThread.InvokeAsync(_window.Menus.Shown.CloseTheLast);
+            await Until(browser, "String(document.body.textContent.indexOf('The menu is closed.') >= 0 && !document.getElementById('menu'))", "the word that it is closed");
+        }
+        finally
+        {
+            await Dispatcher.UIThread.InvokeAsync(browser.Close);
+        }
+    }
+
+    [Fact]
+    public async Task In_a_browsers_tab_the_arranging_page_is_as_big_as_the_tab()
+    {
+        AMenusWindow browser = await InABrowser("ArrangeTheMenu");
+
+        try
+        {
+            await Until(browser, "(function () { var m = document.getElementById('menu'), p = m && m.contentWindow; return String(!!p && !!p.arranging && !!p.arranging.desk && innerWidth > 900 && p.arranging.desk.wide === innerWidth && p.arranging.desk.high === innerHeight); }())", "the page to fill the tab");
+            NothingBroke();
+        }
+        finally
+        {
+            await Dispatcher.UIThread.InvokeAsync(browser.Close);
+        }
     }
 
     private static byte[] ATone()

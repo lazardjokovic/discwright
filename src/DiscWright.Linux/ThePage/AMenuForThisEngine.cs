@@ -28,14 +28,16 @@ public static partial class AMenuForThisEngine
 
     /// <param name="page">The page as it was written for the disc.</param>
     /// <param name="standIns">Where the two scripts are found, for the page: with a stroke at its end.</param>
-    public static string Of(string page, string standIns)
+    /// <param name="inATab">Whether it is shown in a browser's tab and not in a window of its own.</param>
+    public static string Of(string page, string standIns, bool inATab = false)
     {
+        string first = $"<script src=\"{standIns}windows.js\"></script>" + (inATab ? $"\n<script src=\"{standIns}browser.js\"></script>" : string.Empty);
         string ready = TheWindowsOwn().Replace(page.TrimStart('\uFEFF'), string.Empty, 1);
 
         ready = TheOldEngine().Replace(ready, string.Empty);
         ready = ready.Replace("<script language=\"JScript\"", "<script", StringComparison.Ordinal);
         ready = TheFirstLine().Replace(ready, "<!doctype html>\n<html>", 1);
-        ready = TheHead().Replace(ready, $"<head>\n<meta charset=\"utf-8\">\n<script src=\"{standIns}windows.js\"></script>", 1);
+        ready = TheHead().Replace(ready, $"<head>\n<meta charset=\"utf-8\">\n{first}", 1);
 
         int end = ready.LastIndexOf("</body>", StringComparison.OrdinalIgnoreCase);
 

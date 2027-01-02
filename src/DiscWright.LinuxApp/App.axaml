@@ -8,6 +8,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="DiscWright.LinuxApp.App"
              xmlns:app="using:DiscWright.LinuxApp"
+             Name="DiscWright"
              RequestedThemeVariant="Default">
     <Application.Resources>
         <app:WhenAnything x:Key="WhenAnything" />

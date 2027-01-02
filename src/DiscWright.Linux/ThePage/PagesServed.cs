@@ -54,20 +54,21 @@ public sealed class PagesServed(Action<string> log) : IDisposable
     private HttpListener? _door;
     private string _at = string.Empty;
 
-    private sealed record Shown(WhatThePageMayTouch Touch, WhatThePageAsks Asks);
+    private sealed record Shown(string Page, WhatThePageMayTouch Touch, WhatThePageAsks Asks, ATab? Tab);
 
     /// <summary>The address this page is at from now on, until it is let go.</summary>
     /// <param name="page">The page, as it was written for the disc.</param>
     /// <param name="touch">Which files it may have.</param>
     /// <param name="asks">What answers it.</param>
-    public Uri Show(string page, WhatThePageMayTouch touch, WhatThePageAsks asks)
+    /// <param name="tab">The browser's tab it is shown in, when it has no window of its own.</param>
+    public Uri Show(string page, WhatThePageMayTouch touch, WhatThePageAsks asks, ATab? tab = null)
     {
         Open();
 
         string key = RandomNumberGenerator.GetHexString(32, lowercase: true);
-        _pages[key] = new Shown(touch, asks);
+        _pages[key] = new Shown(page, touch, asks, tab);
 
-        return new Uri($"{_at}{key}/file{InAnAddress(page)}");
+        return new Uri(tab is null ? $"{_at}{key}/file{InAnAddress(page)}" : $"{_at}{key}/tab");
     }
 
     /// <summary>Its window is shut: nothing at that address any more.</summary>
@@ -147,22 +148,34 @@ public sealed class PagesServed(Action<string> log) : IDisposable
 
             string[] way = (asked.Request.Url?.AbsolutePath ?? "/").Split('/', 4);
 
-            if (way.Length < 4 || !_pages.TryGetValue(way[1], out Shown? page))
+            if (way.Length < 3 || !_pages.TryGetValue(way[1], out Shown? page) || page.Tab?.MayHave(asked.Request, way[2]) == false)
             {
                 back.StatusCode = 404;
                 return;
             }
 
+            string rest = way.Length == 4 ? way[3] : string.Empty;
+
             switch (way[2], asked.Request.HttpMethod)
             {
+                case ("tab", "GET") when page.Tab is not null:
+                    Send(back, Kinds[".hta"], Encoding.UTF8.GetBytes(
+                        page.Tab.Around(Encoding.UTF8.GetString(Ours("tab.html")!), $"/{way[1]}/file{InAnAddress(page.Page)}")));
+                    break;
+                case ("mine", "POST") when page.Tab is not null:
+                    back.StatusCode = page.Tab.IsMine(asked.Request, back, way[1]) ? 204 : 404;
+                    break;
+                case ("here", "GET") when page.Tab is not null:
+                    page.Tab.Hold(back);
+                    break;
                 case ("file", "GET"):
-                    HandOver(asked.Request, back, page, '/' + Uri.UnescapeDataString(way[3]), way[1]);
+                    HandOver(asked.Request, back, page, '/' + Uri.UnescapeDataString(rest), way[1]);
                     break;
                 case ("own", "GET"):
-                    OneOfOurs(back, way[3]);
+                    OneOfOurs(back, rest);
                     break;
                 case ("ask", "POST"):
-                    AnswerAQuestion(asked.Request, back, page, way[3]);
+                    AnswerAQuestion(asked.Request, back, page, rest);
                     break;
                 default:
                     back.StatusCode = 404;
@@ -204,17 +217,28 @@ public sealed class PagesServed(Action<string> log) : IDisposable
 
     private static void OneOfOurs(HttpListenerResponse back, string name)
     {
-        using Stream? ours = typeof(PagesServed).Assembly.GetManifestResourceStream("ThePage." + name);
-
-        if (ours is null)
+        if (Path.GetExtension(name) != ".js" || Ours(name) is not byte[] whole)
         {
             back.StatusCode = 404;
             return;
         }
 
+        Send(back, Kinds[".js"], whole);
+    }
+
+    private static byte[]? Ours(string name)
+    {
+        using Stream? ours = typeof(PagesServed).Assembly.GetManifestResourceStream("ThePage." + name);
+
+        if (ours is null)
+        {
+            return null;
+        }
+
         using MemoryStream whole = new();
         ours.CopyTo(whole);
-        Send(back, Kinds[".js"], whole.ToArray());
+
+        return whole.ToArray();
     }
 
     private void HandOver(HttpListenerRequest asked, HttpListenerResponse back, Shown page, string path, string key)
@@ -230,7 +254,7 @@ public sealed class PagesServed(Action<string> log) : IDisposable
 
         if (Path.GetExtension(path).Equals(".hta", StringComparison.OrdinalIgnoreCase))
         {
-            Send(back, kind, Encoding.UTF8.GetBytes(AMenuForThisEngine.Of(File.ReadAllText(path), $"/{key}/own/")));
+            Send(back, kind, Encoding.UTF8.GetBytes(AMenuForThisEngine.Of(File.ReadAllText(path), $"/{key}/own/", page.Tab is not null)));
             return;
         }
 

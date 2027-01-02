@@ -17,7 +17,7 @@ namespace DiscWright.LinuxApp;
 /// button to make it bigger or without. How big it is and where it stands the
 /// page says itself, as on Windows.
 /// </remarks>
-internal sealed class AMenusWindow : Window
+internal sealed class AMenusWindow : Window, IAMenuOnTheScreen
 {
     /// <summary>What Windows says of a window that is put away, and what the page looks for.</summary>
     private const int FarOffTheScreen = -32000;
@@ -53,10 +53,14 @@ internal sealed class AMenusWindow : Window
     }
 
     /// <summary>What it shows.</summary>
-    public Uri? Page
+    public Uri? Page => _view.Source;
+
+    public Task<bool> Open(Uri page)
     {
-        get => _view.Source;
-        set => _view.Source = value!;
+        _view.Source = page;
+        Show();
+
+        return Task.FromResult(true);
     }
 
     /// <summary>What the page answers to a line of script, for a test.</summary>
