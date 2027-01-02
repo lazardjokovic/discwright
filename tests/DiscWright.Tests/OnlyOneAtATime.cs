@@ -29,7 +29,7 @@ public sealed class OnlyOneAtATime
     private OnlyOneOpen? Open(params string[] folders) => OpenWithin(Patience, folders);
 
     private OnlyOneOpen? OpenWithin(TimeSpan patience, params string[] folders) =>
-        OnlyOneOpen.OrHandOver(_called, folders, patience, line =>
+        OnlyOneOpen.OrHandOver(new NamesWindowsKeeps(), _called, folders, patience, line =>
         {
             lock (_log)
             {
@@ -235,9 +235,9 @@ public sealed class OnlyOneAtATime
     [Fact]
     public void Everybody_signed_in_has_a_name_of_their_own_and_always_the_same()
     {
-        string name = OnlyOneOpen.ForThisUser();
+        string name = NamesWindowsKeeps.ForThisUser();
 
-        Assert.Equal(name, OnlyOneOpen.ForThisUser());
+        Assert.Equal(name, NamesWindowsKeeps.ForThisUser());
         Assert.Matches(@"^DiscWright-\d+-S-1-[\d-]+$", name);
     }
 

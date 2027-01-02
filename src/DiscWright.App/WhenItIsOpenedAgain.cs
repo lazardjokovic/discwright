@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
+using DiscWright.Machine;
 using DiscWright.Platform;
 using DiscWright.ViewModels;
 using DiscWright.ViewModels.Areas;
