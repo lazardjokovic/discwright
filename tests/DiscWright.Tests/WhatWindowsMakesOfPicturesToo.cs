@@ -114,6 +114,13 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
             return;
         }
 
+        // One that is not written is judged by nothing, and never by what the
+        // picture before it left here.
+        foreach (string left in new[] { one, other }.SelectMany(each => new[] { each + ".gif", each + ".png" }))
+        {
+            File.Delete(left);
+        }
+
         if (moves is not null)
         {
             bool went = windows.WriteAgain(file, one + ".gif"), wentHere = linux.WriteAgain(file, other + ".gif");
@@ -296,6 +303,25 @@ public sealed class WhatWindowsMakesOfPicturesToo : IDisposable
         File.WriteAllBytes(At("moves.gif"), gif);
         File.WriteAllBytes(At("clears.gif"), Convert.FromBase64String(AMovingBackground.AGifThatClears));
         File.WriteAllBytes(At("says nothing.gif"), Convert.FromBase64String(AMovingBackground.AGifThatSaysNothing));
+
+        // Sizes that do not fit its pictures. Each is a few bytes longer than
+        // the last, or the comparison would take them for one file.
+        (string Name, int Wide, int High, int Left, int Top)[] odd =
+        [
+            ("of no size", 0, 0, 0, 0), ("too small", 10, 10, 0, 0), ("too narrow", 10, 100, 0, 0), ("beside", 64, 40, 10, 5),
+            ("small and beside", 20, 20, 10, 5), ("very wide", 5000, 40, 0, 0), ("past all sense", 65535, 65535, 0, 0),
+            ("just past it", 24000, 24000, 3, 3),
+        ];
+
+        for (int each = 0; each < odd.Length; each++)
+        {
+            byte[] one = [.. gif, .. new byte[each + 20]];
+            BitConverter.GetBytes((ushort)odd[each].Wide).CopyTo(one, 6);
+            BitConverter.GetBytes((ushort)odd[each].High).CopyTo(one, 8);
+            BitConverter.GetBytes((ushort)odd[each].Left).CopyTo(one, 53);
+            BitConverter.GetBytes((ushort)odd[each].Top).CopyTo(one, 55);
+            File.WriteAllBytes(At($"size {odd[each].Name}.gif"), one);
+        }
 
         // The second picture with no word on how long it shows.
         File.WriteAllBytes(At("no time.gif"), [.. gif[..149], .. gif[157..]]);

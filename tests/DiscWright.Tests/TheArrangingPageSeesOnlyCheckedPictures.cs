@@ -207,10 +207,13 @@ public sealed class TheArrangingPageSeesOnlyCheckedPictures : IDisposable
         {
             string given = APicture(Path.Combine(beside, "border.png"));
 
-            PageAsks("1", given[2..]);
+            // On Linux the same is a name that does not begin at the root.
+            string half = APath.IsFromLinux(given) ? Path.GetRelativePath(Environment.CurrentDirectory, given) : given[2..];
+
+            PageAsks("1", half);
             new PicturesThePageAsksFor(new WindowsImages()).Answer(_page);
 
-            Assert.True(File.Exists(given[2..]), "The name without its drive does not name the picture, so this proves nothing.");
+            Assert.True(File.Exists(half), "The name without its drive does not name the picture, so this proves nothing.");
             Assert.Equal(["1.no"], TheAnswers());
         }
         finally

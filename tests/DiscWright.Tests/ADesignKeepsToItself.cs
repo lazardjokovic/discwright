@@ -91,9 +91,12 @@ public sealed class ADesignKeepsToItself : IDisposable
         @"\bMenuDesign\b|\bDesign(Panel|Buttons|Corner|Place|Picture|Align)\b|\b(Options\.Design|DesignOnTheDisc)\b|\bCopyTheDesignStep\b",
         RegexOptions.Compiled);
 
+    /// <summary>The list above is written with Windows' slashes.</summary>
+    private static string AsWindowsWritesIt(string path) => path.Replace('/', '\\');
+
     private static IEnumerable<string> TheProgramsOwnFiles() =>
         Directory.EnumerateFiles(Repository.File("src"), "*.cs", SearchOption.AllDirectories)
-            .Where(file => !file.Contains(@"\obj\", StringComparison.OrdinalIgnoreCase) && !file.Contains(@"\bin\", StringComparison.OrdinalIgnoreCase));
+            .Where(file => !AsWindowsWritesIt(file).Contains(@"\obj\", StringComparison.OrdinalIgnoreCase) && !AsWindowsWritesIt(file).Contains(@"\bin\", StringComparison.OrdinalIgnoreCase));
 
     [Fact]
     public void Only_the_files_that_are_about_a_design_know_what_one_is()
@@ -102,7 +105,7 @@ public sealed class ADesignKeepsToItself : IDisposable
 
         string[] know = [.. TheProgramsOwnFiles()
             .Where(file => KnowsADesign.IsMatch(File.ReadAllText(file)))
-            .Select(file => file[root.Length..])
+            .Select(file => AsWindowsWritesIt(file[root.Length..]))
             .Order(StringComparer.Ordinal)];
 
         Assert.Equal(WhoMayKnow.Order(StringComparer.Ordinal), know);

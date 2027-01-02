@@ -302,7 +302,7 @@ public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.
 
         if (AGifRead.Of(whole.ToArray()) is AGifRead gif)
         {
-            return (gif.Wide, gif.High);
+            return gif.SizeWhenStill;
         }
 
         if (ATiffRead.IsOne(whole.GetBuffer().AsSpan(0, (int)whole.Length)))
@@ -322,15 +322,11 @@ public sealed class SkiaImages(long mostForAMovingBackground = MovingBackground.
     {
         if (AGifOf(path) is AGifRead gif)
         {
-            if (AGifsPictures.IsBeyondDrawing((gif.Wide, gif.High)))
-            {
-                throw new InvalidDataException("That picture says a size nobody can draw.");
-            }
+            (int across, int down) = gif.SizeWhenStill;
 
-            int[]? first = null;
-            gif.Lay((at, all, _, _) => first ??= at == 0 ? (int[])all.Clone() : null);
-
-            return new Pixels(first!, gif.Wide, gif.High);
+            return (long)across * down > MostPixelsOfAChosenPicture
+                ? throw new InvalidDataException("That picture is too big.")
+                : new Pixels(gif.PixelsWhenStill(), across, down);
         }
 
         byte[] whole = File.ReadAllBytes(path);
