@@ -277,6 +277,31 @@ public static class Refusals
                 + "The part that was written has been deleted. The disc folder is whole. "
                 + SaidHere(windowsSaid));
 
+    /// <summary>Names the image would change, found in the finished folder.</summary>
+    /// <remarks>
+    /// Nearly always said before the build, by where the file is. What gets
+    /// here is a name that became too long on its way onto the disc.
+    /// </remarks>
+    public static Refusal TheImageWouldLoseNames(IReadOnlyList<string> names) =>
+        new("The image could not keep every name on this disc",
+            "A game would not find a file whose name was changed, so no image was made. The disc folder is whole. "
+                + "Rename what is named here where it came from, or leave it off the disc, and build again."
+                + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, names.Take(5))
+                + (names.Count > 5 ? Environment.NewLine + $"And {names.Count - 5} more." : string.Empty));
+
+    /// <summary>The program that makes the image is not on this computer.</summary>
+    /// <remarks>
+    /// The figures are the lines to type, one for each kind of system, handed
+    /// in by whoever knows the program: "install it" and not how is half a
+    /// sentence.
+    /// </remarks>
+    public static Refusal TheProgramThatMakesImagesIsNotThere(string program, IReadOnlyList<Figure> howToGetIt) =>
+        new($"{program} is not installed",
+            $"DiscWright makes the image with {program}, and it is not on this computer. "
+                + "Install it and build again. The disc folder is whole.",
+            howToGetIt,
+            null);
+
     // ------------------------------------------------------- opening a disc
 
     /// <remarks>
