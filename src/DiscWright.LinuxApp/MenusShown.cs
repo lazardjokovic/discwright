@@ -25,6 +25,7 @@ internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Win
 
     // Far from any program's number: a page brings DiscWright forward by that.
     private int _last = 1_000_000_000;
+    private bool _saidOfTheVideo;
 
     /// <summary>How many are open.</summary>
     public int StillOpen => _open.Count;
@@ -131,6 +132,22 @@ internal sealed class MenusShown(IAskTheDesktop desktop, Action<string> log, Win
         }
 
         main.Activate();
+    }
+
+    /// <summary>
+    /// Says why there is no video behind a menu. Once: it is this computer,
+    /// and not the menu or the video, and is the same for the next one.
+    /// </summary>
+    public async void SayItHasNoVideo(Window over, string whatHelps)
+    {
+        if (!_saidOfTheVideo)
+        {
+            _saidOfTheVideo = true;
+            await SayingSo.Tell(
+                over,
+                "This computer cannot play the video behind the menu",
+                "The video goes on the disc and plays on a Windows PC. Here the menu shows its background instead. " + whatHelps);
+        }
     }
 
     public void Dispose()

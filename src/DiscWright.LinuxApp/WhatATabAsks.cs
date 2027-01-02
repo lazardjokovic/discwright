@@ -37,6 +37,8 @@ internal sealed class WhatATabAsks(AMenuInATab tab, Window main, MenusShown show
         return true;
     });
 
+    public void HasNoVideo() => Dispatcher.UIThread.Post(() => shown.SayItHasNoVideo(main, "The browser has to be able to play H.264 for that."));
+
     /// <remarks>DiscWright comes forward first, or its file window could open behind the browser.</remarks>
     public string? ChooseAFile(string endings) => WhatAMenuAsks.Waited(() =>
     {

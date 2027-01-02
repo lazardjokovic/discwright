@@ -39,6 +39,9 @@ public interface IAmThePagesWindow
     /// <summary>A sentence the page wants read, in a box that waits.</summary>
     void Say(string words);
 
+    /// <summary>The engine could not play the video behind the menu.</summary>
+    void HasNoVideo();
+
     /// <summary>A file somebody chose, or nothing. The endings as the page has them: "image/png,.zip".</summary>
     string? ChooseAFile(string endings);
 

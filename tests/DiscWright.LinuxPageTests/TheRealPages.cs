@@ -91,7 +91,11 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         return menu;
     }
 
-    private void NothingBroke() => Assert.DoesNotContain(_log.Lines, line => line.Contains("The menu's page", StringComparison.Ordinal));
+    private void NothingBroke()
+    {
+        string broke = string.Join("; ", _log.Lines.Where(line => line.Contains("The menu's page", StringComparison.Ordinal)));
+        Assert.True(broke.Length == 0, broke);
+    }
 
     [Fact]
     public async Task The_menu_is_drawn_as_big_as_its_window_and_nothing_breaks_in_it()
@@ -143,6 +147,44 @@ public sealed class TheRealPages(ARealScreen on) : IClassFixture<ARealScreen>, I
         await UntilHere(() => _window.Menus.Shown.StillOpen == 2, "the menu being tried");
         AMenusWindow tried = await Dispatcher.UIThread.InvokeAsync(() => _window.Menus.Shown.Windows[1]);
         await Until(tried, "String(document.readyState === 'complete' && !!document.getElementById('panel') && document.getElementById('panel').offsetLeft < 400)", "the menu as it was arranged");
+        NothingBroke();
+    }
+
+    [Fact]
+    public async Task Somebody_may_take_their_time_to_choose_a_file()
+    {
+        string picture = Path.Combine(_folder, "a.png");
+        File.WriteAllText(picture, "x");
+        AMenusWindow page = await Shown("ArrangeTheMenu");
+        _desktop.WillPick = [picture];
+        _desktop.Looking = TimeSpan.FromSeconds(45);
+
+        await Says(page, "window.took = ''; setTimeout(function () { var began = Date.now(); try { took = String(askDiscWrightHere('chooseAFile', 'image/png')); } catch (e) { took = e.message + ' after ' + (Date.now() - began); } }, 0); ''");
+        string took = string.Empty;
+        await Until(async () => (took = await Says(page, "window.took")).Length > 0, () => "the file");
+
+        Assert.EndsWith("a.png", took, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_video_plays_or_it_is_said_that_this_computer_cannot()
+    {
+        string video = Path.Combine(AppContext.BaseDirectory, "plain.mp4");
+        await Dispatcher.UIThread.InvokeAsync(() =>
+            _screen.TakeTheDesign($$"""{ "format": 1, "video": {{System.Text.Json.JsonSerializer.Serialize(video)}} }"""));
+        AMenusWindow menu = await Shown("PreviewTheMenu");
+
+        if (await Says(menu, """document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"')""") == string.Empty)
+        {
+            await UntilHere(() => menu.OwnedWindows.OfType<SayingSo>().Any(box => box.Headline.Contains("video", StringComparison.Ordinal)), "the word about the video");
+            await Dispatcher.UIThread.InvokeAsync(() => menu.OwnedWindows[0].Close());
+        }
+        else
+        {
+            await Until(menu, "(function () { var v = document.querySelector('#videoUnder video'); return String(!!v && !v.paused && v.currentTime > 0 && document.getElementById('videoUnder').style.visibility === 'visible'); }())", "the video to play");
+            Assert.Empty(await Dispatcher.UIThread.InvokeAsync(() => menu.OwnedWindows));
+        }
+
         NothingBroke();
     }
 

@@ -29,6 +29,9 @@ public sealed class PagesServed(Action<string> log) : IDisposable
 {
     private const int TriesForADoor = 50;
 
+    /// <summary>How long a page waits for one answer before it is told to ask again. WebKitGTK hangs up after ten seconds.</summary>
+    private static readonly TimeSpan NotYet = TimeSpan.FromSeconds(4);
+
     private static readonly Dictionary<string, string> Kinds = new(StringComparer.OrdinalIgnoreCase)
     {
         [".hta"] = "text/html; charset=utf-8",
@@ -54,7 +57,11 @@ public sealed class PagesServed(Action<string> log) : IDisposable
     private HttpListener? _door;
     private string _at = string.Empty;
 
-    private sealed record Shown(string Page, WhatThePageMayTouch Touch, WhatThePageAsks Asks, ATab? Tab);
+    private sealed record Shown(string Page, WhatThePageMayTouch Touch, WhatThePageAsks Asks, ATab? Tab)
+    {
+        /// <summary>What it asked and has no answer to yet: a file window is open, or a box waits to be read.</summary>
+        public ConcurrentDictionary<string, Task<object?>> Waiting { get; } = new(StringComparer.Ordinal);
+    }
 
     /// <summary>The address this page is at from now on, until it is let go.</summary>
     /// <param name="page">The page, as it was written for the disc.</param>
@@ -204,7 +211,7 @@ public sealed class PagesServed(Action<string> log) : IDisposable
             }
             else
             {
-                answer = new { answer = page.Asks.Answer(what, [.. said.RootElement.EnumerateArray()]) };
+                answer = AnsweredInTime(page, what, [.. said.RootElement.EnumerateArray().Select(each => each.Clone())]);
             }
         }
         catch (Exception cannot) when (cannot is WhatThePageAsks.CannotBeDoneException or JsonException or InvalidOperationException)
@@ -213,6 +220,27 @@ public sealed class PagesServed(Action<string> log) : IDisposable
         }
 
         Send(back, "application/json; charset=utf-8", JsonSerializer.SerializeToUtf8Bytes(answer));
+    }
+
+    /// <summary>The answer, or where to ask for it again when it is not there yet.</summary>
+    private static object AnsweredInTime(Shown page, string what, JsonElement[] with)
+    {
+        string which = what == "again" && with.Length == 1 ? with[0].ToString() : string.Empty;
+
+        if (!page.Waiting.TryRemove(which, out Task<object?>? answering))
+        {
+            answering = Task.Run(() => page.Asks.Answer(what, with));
+        }
+
+        if (Task.WaitAny([answering], NotYet) < 0)
+        {
+            which = Guid.NewGuid().ToString("N");
+            page.Waiting[which] = answering;
+
+            return new { later = which };
+        }
+
+        return new { answer = answering.GetAwaiter().GetResult() };
     }
 
     private static void OneOfOurs(HttpListenerResponse back, string name)

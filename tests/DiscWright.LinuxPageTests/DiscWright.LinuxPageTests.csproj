@@ -36,6 +36,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="../fixtures/videos/plain.mp4" Link="plain.mp4" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DiscWright.LinuxApp\DiscWright.LinuxApp.csproj" />
   </ItemGroup>
 

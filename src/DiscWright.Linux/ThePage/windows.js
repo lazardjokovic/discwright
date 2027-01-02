@@ -14,16 +14,27 @@
 
     var KEY = location.pathname.split("/")[1];
 
-    function ask(what) {
-        var asked = new XMLHttpRequest(), back;
+    function asked(what, withThese) {
+        var line = new XMLHttpRequest();
 
-        asked.open("POST", "/" + KEY + "/ask/" + what, false);
+        line.open("POST", "/" + KEY + "/ask/" + what, false);
 
         try {
-            asked.send(JSON.stringify(Array.prototype.slice.call(arguments, 1)));
-            back = JSON.parse(asked.responseText);
+            line.send(JSON.stringify(withThese));
+            return JSON.parse(line.responseText);
         } catch (nobodyThere) {
             throw new Error("DiscWright is not open any more");
+        }
+    }
+
+    // The engine hangs up on an answer that takes ten seconds, and somebody
+    // looking for a file takes longer. So DiscWright says "not yet" in time,
+    // and is asked for the same answer again.
+    function ask(what) {
+        var back = asked(what, Array.prototype.slice.call(arguments, 1));
+
+        while (back.later !== undefined) {
+            back = asked("again", [back.later]);
         }
 
         if (back.wrong !== undefined) {
@@ -41,6 +52,15 @@
         } catch (nobodyThere) {
         }
     });
+
+    // Every Windows plays an MP4 and not every Linux does. The menu then shows
+    // its background and says nothing, as it should on a disc. Here somebody is
+    // looking whether their video is right.
+    document.addEventListener("error", function (e) {
+        if (e.target.tagName === "VIDEO" && e.target.error && e.target.error.code > 2) {
+            try { ask("noVideo", "\\\\linux\\" + decodeURIComponent(new URL(e.target.currentSrc).pathname.split("/").slice(3).join("\\"))); } catch (nobodyThere) { }
+        }
+    }, true);
 
     function give(on, name, how) {
         how.configurable = true;
