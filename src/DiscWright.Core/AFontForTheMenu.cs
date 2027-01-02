@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Text;
 
 namespace DiscWright.Core;
 
@@ -208,6 +209,7 @@ public static class AFontForTheMenu
     private const uint TheHead = 0x68656164; // head
     private const uint TheMetrics = 0x4F532F32; // OS/2
     private const uint TheVariations = 0x66766172; // fvar
+    private const uint TheNames = 0x6E616D65; // name
 
     /// <summary>What the window says of a font that holds every weight in one file.</summary>
     public const string TheMenuDrawsAVariableFontInOneWeight =
@@ -348,6 +350,136 @@ public static class AFontForTheMenu
             return null;
         }
     }
+
+    /// <summary>
+    /// What the font is called, out of its own file, or nothing when it does
+    /// not say.
+    /// </summary>
+    /// <remarks>
+    /// Windows keeps a list of the fonts on it with their names. Linux has
+    /// only the files, and "NotoSans-SemiCondensedLight.ttf" is no name to
+    /// choose a font by. A font holds its name many times over, for several
+    /// systems and in several languages. What is taken is the whole name,
+    /// "Georgia Bold", in English where there is one, which is the one
+    /// Windows lists. A font with no whole name has the two halves put
+    /// together, and "Regular" left off as Windows leaves it off.
+    ///
+    /// Only the names are read off the disk. There are hundreds of fonts, and
+    /// reading each whole took six seconds on the test machine.
+    /// Whether the rest of it is whole is asked when it is chosen.
+    /// </remarks>
+    /// <param name="file">A TrueType or OpenType file, which can be read from any place in it.</param>
+    public static string? NameOf(Stream file)
+    {
+        byte[] start = new byte[12];
+
+        if (file.ReadAtLeast(start, start.Length, throwOnEndOfStream: false) < start.Length
+            || BinaryPrimitives.ReadUInt32BigEndian(start) is not (TrueType or AppleTrueType or OpenTypeCff))
+        {
+            return null;
+        }
+
+        byte[] tables = new byte[16 * BinaryPrimitives.ReadUInt16BigEndian(start.AsSpan(4))];
+
+        if (file.ReadAtLeast(tables, tables.Length, throwOnEndOfStream: false) < tables.Length)
+        {
+            return null;
+        }
+
+        for (int at = 0; at < tables.Length; at += 16)
+        {
+            if (BinaryPrimitives.ReadUInt32BigEndian(tables.AsSpan(at)) != TheNames)
+            {
+                continue;
+            }
+
+            uint offset = BinaryPrimitives.ReadUInt32BigEndian(tables.AsSpan(at + 8));
+            uint length = BinaryPrimitives.ReadUInt32BigEndian(tables.AsSpan(at + 12));
+
+            if (length < 6 || (long)offset + length > file.Length)
+            {
+                return null;
+            }
+
+            byte[] names = new byte[length];
+            file.Position = offset;
+            file.ReadExactly(names);
+
+            return TheWholeNameIn(names);
+        }
+
+        return null;
+    }
+
+    private static string? TheWholeNameIn(ReadOnlySpan<byte> names)
+    {
+        if (TheNameOfKind(4, names) is string whole)
+        {
+            return whole;
+        }
+
+        string? family = TheNameOfKind(1, names);
+        string? cut = TheNameOfKind(2, names);
+
+        return family is null || cut is null or "Regular" ? family : family + " " + cut;
+    }
+
+    private static string? TheNameOfKind(int kind, ReadOnlySpan<byte> names)
+    {
+        const int Header = 6;
+        const int Entry = 12;
+
+        int count = BinaryPrimitives.ReadUInt16BigEndian(names[2..]);
+        int letters = BinaryPrimitives.ReadUInt16BigEndian(names[4..]);
+        string? best = null;
+        int howGood = 0;
+
+        for (int at = 0; at < count && Header + (Entry * (at + 1)) <= names.Length; at++)
+        {
+            ReadOnlySpan<byte> entry = names[(Header + (Entry * at))..];
+
+            if (BinaryPrimitives.ReadUInt16BigEndian(entry[6..]) != kind)
+            {
+                continue;
+            }
+
+            int good = HowGoodANameIs(
+                BinaryPrimitives.ReadUInt16BigEndian(entry),
+                BinaryPrimitives.ReadUInt16BigEndian(entry[2..]),
+                BinaryPrimitives.ReadUInt16BigEndian(entry[4..]));
+            int length = BinaryPrimitives.ReadUInt16BigEndian(entry[8..]);
+            int from = letters + BinaryPrimitives.ReadUInt16BigEndian(entry[10..]);
+
+            if (good <= howGood || from + length > names.Length)
+            {
+                continue;
+            }
+
+            // An old Mac's name is a byte a letter, all others are two.
+            string name = (good == OfAnOldMac ? Encoding.Latin1 : Encoding.BigEndianUnicode)
+                .GetString(names.Slice(from, length)).Trim('\0', ' ');
+
+            if (name.Length > 0)
+            {
+                (best, howGood) = (name, good);
+            }
+        }
+
+        return best;
+    }
+
+    private const int OfAnOldMac = 1;
+
+    /// <summary>Which of a font's many names to take: the higher, the sooner. Nought is one that cannot be read.</summary>
+    private static int HowGoodANameIs(int system, int letters, int language) => (system, letters, language) switch
+    {
+        (3, 0 or 1 or 10, 0x0409) => 5,
+        (3, 0 or 1 or 10, _) when (language & 0x3FF) == 0x09 => 4,
+        (3, 0 or 1 or 10, _) => 3,
+        (0, _, _) => 2,
+        (1, 0, 0) => OfAnOldMac,
+        _ => 0,
+    };
 
     /// <summary>One table, plain, from a TrueType, OpenType or WOFF file, or nothing.</summary>
     private static byte[]? TableOf(ReadOnlySpan<byte> file, uint tag)

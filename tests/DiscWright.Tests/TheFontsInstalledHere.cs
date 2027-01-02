@@ -134,6 +134,106 @@ public class TheFontsInstalledHere
         Assert.Contains("File.Exists);", code, StringComparison.Ordinal);
     }
 
+    // ============================================== the name out of the file
+
+    private const int English = 0x0409;
+    private const int German = 0x0407;
+
+    /// <summary>A font with these names and nothing else in it.</summary>
+    internal static byte[] AFontCalled(params (int System, int Letters, int Language, int Kind, string Name)[] names)
+    {
+        List<byte> entries = [];
+        List<byte> letters = [];
+
+        void Short(List<byte> into, int number) => into.AddRange([(byte)(number >> 8), (byte)number]);
+
+        foreach ((int system, int kindOfLetters, int language, int kind, string name) in names)
+        {
+            byte[] bytes = (system == 1 ? System.Text.Encoding.Latin1 : System.Text.Encoding.BigEndianUnicode).GetBytes(name);
+
+            foreach (int number in (int[])[system, kindOfLetters, language, kind, bytes.Length, letters.Count])
+            {
+                Short(entries, number);
+            }
+
+            letters.AddRange(bytes);
+        }
+
+        List<byte> font = [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, .. "name"u8, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0];
+        Short(font, 6 + entries.Count + letters.Count);
+        Short(font, 0);
+        Short(font, names.Length);
+        Short(font, 6 + entries.Count);
+
+        return [.. font, .. entries, .. letters];
+    }
+
+    private static string? TheNameIn(byte[] font) => AFontForTheMenu.NameOf(new MemoryStream(font));
+
+    [Fact]
+    public void A_font_says_its_whole_name_in_English_wherever_that_stands()
+    {
+        Assert.Equal("Somebody's Bold", TheNameIn(AFontCalled(
+            (1, 0, 0, 4, "An old Mac's"), (3, 1, German, 4, "Jemands Fett"), (3, 1, English, 1, "Somebody's"),
+            (3, 1, English, 4, "Somebody's Bold"), (3, 1, 0x0809, 4, "Somebody's British Bold"))));
+    }
+
+    [Fact]
+    public void Without_an_English_one_the_next_best_name_is_taken()
+    {
+        (int, int, int, int, string) mac = (1, 0, 0, 4, "Café"), any = (0, 3, 0, 4, "Everybody's"),
+            german = (3, 1, German, 4, "Jemands"), british = (3, 1, 0x0809, 4, "Colour");
+
+        Assert.Equal("Colour", TheNameIn(AFontCalled(mac, any, german, british)));
+        Assert.Equal("Jemands", TheNameIn(AFontCalled(mac, any, german)));
+        Assert.Equal("Everybody's", TheNameIn(AFontCalled(mac, any)));
+        Assert.Equal("Café", TheNameIn(AFontCalled(mac)));
+
+        // Letters of a kind nobody uses any more are not guessed at.
+        Assert.Null(TheNameIn(AFontCalled((3, 2, 0x0411, 4, "??"))));
+    }
+
+    [Fact]
+    public void Without_a_whole_name_the_two_halves_are_put_together()
+    {
+        Assert.Equal("Somebody's Bold", TheNameIn(AFontCalled((3, 1, English, 1, "Somebody's"), (3, 1, English, 2, "Bold"), (3, 1, English, 4, " "))));
+        Assert.Equal("Somebody's", TheNameIn(AFontCalled((3, 1, English, 1, "Somebody's"), (3, 1, English, 2, "Regular"))));
+        Assert.Null(TheNameIn(AFontCalled((3, 1, English, 2, "Bold"))));
+    }
+
+    [Fact]
+    public void A_font_cut_off_or_damaged_anywhere_has_a_name_or_none_and_never_stops_the_list()
+    {
+        byte[] font = AFontCalled((1, 0, 0, 4, "Old"), (3, 1, English, 4, "Somebody's"));
+
+        for (int length = 0; length < font.Length; length++)
+        {
+            Assert.Null(TheNameIn(font[..length]));
+        }
+
+        for (int at = 0; at < font.Length; at++)
+        {
+            byte[] damaged = [.. font];
+            damaged[at] = 0xFF;
+
+            _ = TheNameIn(damaged);
+        }
+
+        // The place of its letters is past the end, so the other one is taken.
+        byte[] pointsAway = [.. font];
+        pointsAway[28 + 6 + 12 + 10] = 0xFF;
+        Assert.Equal("Old", TheNameIn(pointsAway));
+    }
+
+    [Fact]
+    public void Two_files_that_differ_only_in_capitals_are_two_on_Linux()
+    {
+        IReadOnlyList<AnInstalledFont> fonts = InstalledFonts.From(
+            [], [("One", "/usr/share/fonts/a.ttf"), ("Two", "/usr/share/fonts/A.ttf"), ("One again", "/usr/share/fonts/a.ttf")], "/");
+
+        Assert.Equal(["One", "Two"], fonts.Select(each => each.Name));
+    }
+
     [Fact]
     public void A_listing_with_no_name_or_no_file_is_passed_over()
     {
@@ -189,6 +289,18 @@ public class TheFontsInstalledHere
         string app = File.ReadAllText(Repository.File("src", "DiscWright.App", "App.xaml.cs"));
 
         Assert.Contains("InstalledFonts: new WindowsInstalledFonts()", app, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Nearly_every_font_on_this_machine_says_the_name_it_is_listed_by()
+    {
+        IReadOnlyList<AnInstalledFont> fonts = new WindowsInstalledFonts().List();
+        string[] others = [.. fonts
+            .Select(each => (each.Name, Own: TheNameIn(File.ReadAllBytes(each.Path)), each.Path))
+            .Where(each => !string.Equals(each.Name, each.Own, StringComparison.OrdinalIgnoreCase))
+            .Select(each => $"{each.Name}\t{each.Own}\t{each.Path}")];
+
+        Assert.True(others.Length * 10 <= fonts.Count, $"{others.Length} of {fonts.Count}\n" + string.Join("\n", others));
     }
 
     [Fact]
