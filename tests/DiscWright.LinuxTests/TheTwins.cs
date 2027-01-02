@@ -3,6 +3,7 @@
 
 global using FileVersionFacts = DiscWright.Linux.VersionResourceFacts;
 global using WindowsImages = DiscWright.Linux.SkiaImages;
+global using WindowsInstalledFonts = DiscWright.Linux.LinuxInstalledFonts;
 global using WindowsStageWriter = DiscWright.Linux.LinuxStageWriter;
 
 namespace DiscWright.Platform

@@ -1463,6 +1463,10 @@ fails with: Georgia has been on every Windows since 2000
 
 DiscWright.Tests.AFontOfOnesOwn.A_real_font_off_this_machine_is_wrapped_and_comes_back_whole
 
+fails with: Assert.Contains() Failure: Filter not matched in collection
+
+DiscWright.Tests.TheFontsInstalledHere.The_real_lists_on_this_machine_offer_Georgia_from_Windows_own_folder_and_no_collection
+
 # ---------------------------------------------------------------------------
 # Windows does not let a file be deleted while something has it open, and
 # Linux does. So there is no download here that has to be left for later.

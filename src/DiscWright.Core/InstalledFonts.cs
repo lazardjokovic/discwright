@@ -72,7 +72,7 @@ public static class InstalledFonts
         Func<string, bool>? isThere = null)
     {
         List<AnInstalledFont> fonts = [];
-        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> seen = new(APath.Comparer);
 
         foreach ((IEnumerable<(string Name, string File)> listed, bool own) in new[] { (forThisUser, true), (forEveryone, false) })
         {

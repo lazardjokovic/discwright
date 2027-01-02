@@ -83,7 +83,6 @@
     <Compile Remove="../DiscWright.Tests/TheArrangingPageSeesOnlyCheckedPictures.cs" />
     <Compile Remove="../DiscWright.Tests/TheColoursKeptBetweenRuns.cs" />
     <Compile Remove="../DiscWright.Tests/TheFixturesByHand.cs" />
-    <Compile Remove="../DiscWright.Tests/TheFontsInstalledHere.cs" />
     <Compile Remove="../DiscWright.Tests/TheReadme.cs" />
     <Compile Remove="../DiscWright.Tests/WhatIsNewIsSaidOnce.cs" />
   </ItemGroup>
