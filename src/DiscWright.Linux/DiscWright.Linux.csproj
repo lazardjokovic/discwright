@@ -37,6 +37,14 @@
     <PackageReference Include="BitMiracle.LibJpeg.NET" Version="1.5.324" />
   </ItemGroup>
 
+  <!--
+    What a menu's page finds where Windows would be: see AMenuForThisEngine.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="ThePage\windows.js" LogicalName="ThePage.windows.js" />
+    <EmbeddedResource Include="ThePage\hooks.js" LogicalName="ThePage.hooks.js" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
