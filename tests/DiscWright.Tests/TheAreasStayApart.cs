@@ -78,9 +78,22 @@ public class TheAreasStayApart
     }
 
     [Theory]
+    [InlineData("MainWindow.axaml", "MainWindow.xaml")]
+    [InlineData("MainWindow.axaml.cs", "MainWindow.xaml.cs")]
+    public void The_Linux_window_is_kept_as_small_as_the_Windows_one(string here, string itsTwin)
+    {
+        // Not a row of its own on the list, which would have to be raised with
+        // every panel that goes in. The twin's size is what it may come to.
+        int now = File.ReadAllLines(Repository.File("src", "DiscWright.LinuxApp", here)).Length;
+        int twin = TheMainPieces().Single(each => each.Path == "src/DiscWright.App/" + itsTwin).Lines;
+
+        Assert.True(now <= twin, $"{here} has {now} lines and {itsTwin} may have {twin}. What is new belongs in a panel.");
+    }
+
+    [Theory]
     [InlineData("MakeADisc", "src/DiscWright.ViewModels/MakeADisc.cs")]
-    [InlineData("MainWindow", "src/DiscWright.App/MainWindow.xaml.cs")]
-    public void A_main_piece_is_not_carried_on_in_another_file(string type, string itsOwnFile)
+    [InlineData("MainWindow", "src/DiscWright.App/MainWindow.xaml.cs", "src/DiscWright.LinuxApp/MainWindow.axaml.cs")]
+    public void A_main_piece_is_not_carried_on_in_another_file(string type, params string[] itsOwnFile)
     {
         // The other quiet way round: a second "partial" file to put the new
         // code in. The compiler would join the two and the count above would
@@ -92,7 +105,7 @@ public class TheAreasStayApart
                 .Select(file => Path.GetRelativePath(Repository.Root(), file).Replace('\\', '/')),
         ];
 
-        Assert.Equal([itsOwnFile], declaring);
+        Assert.Equal(itsOwnFile, declaring.Order(StringComparer.Ordinal));
     }
 
     // --------------------------------------------------------------- the areas

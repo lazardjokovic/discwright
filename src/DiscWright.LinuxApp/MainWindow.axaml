@@ -1,0 +1,18 @@
+<!--
+    The main window, the twin of MainWindow.xaml in the Windows app, which says
+    why each measure is what it is. The panels go in one at a time.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="DiscWright.LinuxApp.MainWindow"
+        Title="DiscWright"
+        Icon="/DiscWright.ico"
+        Height="740" Width="920"
+        MinHeight="560" MinWidth="920"
+        WindowStartupLocation="CenterScreen"
+        AutomationProperties.AutomationId="TheWindow">
+
+    <Grid Margin="28,16,28,18" RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="1" ColumnDefinitions="*,28,340" />
+    </Grid>
+</Window>

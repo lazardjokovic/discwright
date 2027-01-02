@@ -1,0 +1,1003 @@
+<!--
+    Every colour, size and weight the window uses, in one place.
+
+    The twin of Look.xaml in the Windows app, and held to it: the palette is
+    that file's, figure for figure, and so is every size and weight below. What
+    differs is how it is said. WPF styles answer a change with triggers, and
+    Avalonia's with selectors, so this is that file written again and not
+    copied, with each of its reasons carried across where the reason still
+    holds here and left behind where it was about WPF alone.
+
+    Where the Windows window writes Style="{StaticResource Title}" on a piece
+    of text, this one writes Classes="Title". Where it writes
+    Style="{StaticResource Ordinary}" on a button, this one writes
+    Theme="{StaticResource Ordinary}". The names are the same.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="using:Avalonia.Controls.Converters">
+
+    <Styles.Resources>
+        <ResourceDictionary>
+
+            <!-- The palette from the design canvas, and nothing beyond it.
+                 The light look is here and the dark one is in its own file,
+                 as on Windows, and every reference to one of these is a
+                 DynamicResource: resolved statically it would be answered
+                 once, for ever, in whichever look the window opened in. -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="Ink" Color="#16191C" />
+                    <SolidColorBrush x:Key="Quiet" Color="#5B6871" />
+                    <SolidColorBrush x:Key="Accent" Color="#0E7C84" />
+                    <SolidColorBrush x:Key="AccentPressed" Color="#0A5F66" />
+
+                    <!-- The answer to a question that throws something away:
+                         starting a new disc, erasing one, building over one.
+                         Red so it cannot be read as the way on. -->
+                    <SolidColorBrush x:Key="RiskyFill" Color="#B3261E" />
+                    <SolidColorBrush x:Key="RiskyFillPressed" Color="#8C1D18" />
+
+                    <SolidColorBrush x:Key="Page" Color="#F4F5F6" />
+                    <SolidColorBrush x:Key="Panel" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="Edge" Color="#DEE2E4" />
+                    <SolidColorBrush x:Key="Dead" Color="#B9C0C4" />
+
+                    <!-- The dark the disc's menu is painted before any picture goes on it.
+                         The same in both looks, because it is the menu's and not this
+                         program's: behind the small picture of a menu's background, it is
+                         what shows where a picture fitted inside does not reach. -->
+                    <SolidColorBrush x:Key="TheMenusOwnDark" Color="#0C1316" />
+                    <!-- The panel the menu's list sits on, and the edge of a button in it,
+                         for the sample in the small picture. The menu's own, so the same
+                         in both themes. -->
+                    <SolidColorBrush x:Key="TheMenusPanel" Color="#94060E11" />
+                    <SolidColorBrush x:Key="TheMenusButtonEdge" Color="#27353B" />
+
+                    <!-- The ring round what the short guide points at, over a window that is
+                         dimmed, so the same in both looks. -->
+                    <SolidColorBrush x:Key="TheGuidesRing" Color="#40C4CE" />
+
+                    <!-- A refusal and a worry must not look the same. One
+                         stops the build and the other is only worth knowing. -->
+                    <SolidColorBrush x:Key="RefusalInk" Color="#A3302C" />
+                    <SolidColorBrush x:Key="WorryInk" Color="#8A5A00" />
+
+                    <!-- The words on the accent button. A brush rather than
+                         the word White, so the dark look could change its mind
+                         about it, and so no colour in this file is written
+                         where the palette cannot see it. -->
+                    <SolidColorBrush x:Key="InkOnAccent" Color="#FFFFFF" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <ResourceDictionary.MergedDictionaries>
+                        <ResourceInclude Source="/LookInTheDark.axaml" />
+                    </ResourceDictionary.MergedDictionaries>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <!-- Inter, carried inside the app. The Windows window is drawn in
+                 Segoe UI, which no Linux machine has, and which faces a Linux
+                 machine does have differs from one to the next. -->
+            <FontFamily x:Key="Face">fonts:Inter#Inter</FontFamily>
+
+            <!-- The cross at a row's right edge that takes the row off the
+                 list. Unseen rather than gone while the pointer is elsewhere,
+                 so the row is the same width whether or not it is being
+                 looked at. What shows it is the row's own line being under
+                 the pointer, and that rule is among the styles at the foot of
+                 this file: a row of the tree is under the pointer whenever
+                 anything inside it is, and hovering one file would light the
+                 cross on every row above it. -->
+            <ControlTheme x:Key="OffTheRow" TargetType="Button">
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Width" Value="18" />
+                <Setter Property="Height" Value="18" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Path x:Name="Cross"
+                                  Data="M 0 0 L 7 7 M 7 0 L 0 7"
+                                  Stroke="{DynamicResource Quiet}"
+                                  StrokeThickness="1.3"
+                                  StrokeLineCap="Round"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover /template/ Path#Cross">
+                    <Setter Property="Stroke" Value="{DynamicResource Ink}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The cross beside an amber line, which hides it until it says
+                 something else. The same cross as a row's, always shown,
+                 because an amber line is there to be read and the way to be
+                 done with it should be as plain as the line. The keyboard
+                 gets the darker ink as the pointer does. -->
+            <ControlTheme x:Key="PutAside" TargetType="Button" BasedOn="{StaticResource OffTheRow}">
+                <Setter Property="Margin" Value="6,0,0,0" />
+                <Setter Property="VerticalAlignment" Value="Top" />
+
+                <Style Selector="^:focus-visible /template/ Path#Cross">
+                    <Setter Property="Stroke" Value="{DynamicResource Ink}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- An ordinary button: the things somebody does on the way. -->
+            <!-- Every button in the program is this shape. The one that
+                 matters wears the accent colour and a heavier weight, and is
+                 otherwise the same size, because a button that is both bigger
+                 and brighter than its neighbour looks like a different kind of
+                 thing rather than a louder one. -->
+            <ControlTheme x:Key="Ordinary" TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Panel}" />
+                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Shape"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource Edge}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                            <!-- Bound, not fixed. Centre is still the answer
+                                 for almost every button here, and a button
+                                 that is as wide as a column reads better with
+                                 its words at the edge the labels start at. -->
+                            <!-- A TextBlock of our own, by name, as on
+                                 Windows, so the words can be found and their
+                                 ink asked after by a test. -->
+                            <TextBlock x:Name="Words"
+                                       Text="{TemplateBinding Content}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}"
+                                       FontWeight="{TemplateBinding FontWeight}"
+                                       TextWrapping="NoWrap"
+                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover /template/ Border#Shape">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+
+                <!-- Remove and Burn to a disc were once disabled on Windows
+                     and drew their words in #16191C, the same ink as the live
+                     button beside them, measured off a photograph of the
+                     window. The cursor goes with it: a hand over a button that
+                     cannot be pressed is the same lie told a second way. -->
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Dead}" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The one button that makes the thing. There is exactly one on
+                 the window, and it is the only thing wearing the accent
+                 colour. -->
+            <ControlTheme x:Key="TheButton" TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource InkOnAccent}" />
+                <Setter Property="Background" Value="{DynamicResource Accent}" />
+                <Setter Property="Padding" Value="16,8" />
+                <Setter Property="MinHeight" Value="36" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Shape"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="4">
+                            <TextBlock x:Name="Words"
+                                       Text="{TemplateBinding Content}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}"
+                                       FontWeight="{TemplateBinding FontWeight}"
+                                       TextWrapping="NoWrap"
+                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                       VerticalAlignment="Center"
+                                       Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pressed /template/ Border#Shape">
+                    <Setter Property="Background" Value="{DynamicResource AccentPressed}" />
+                </Style>
+
+                <!-- Dead rather than hidden, so somebody can see what they are
+                     working towards. -->
+                <Style Selector="^:disabled /template/ Border#Shape">
+                    <Setter Property="Background" Value="{DynamicResource Dead}" />
+                </Style>
+
+                <!-- The words as well as the background. White on the dead
+                     grey is barely there. Quiet is muted enough to read as
+                     dead and dark enough to still be read. -->
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The answer to a question that throws something away: TheButton
+                 in red, and dead the way it is dead. -->
+            <ControlTheme x:Key="Risky" TargetType="Button" BasedOn="{StaticResource TheButton}">
+                <Setter Property="Background" Value="{DynamicResource RiskyFill}" />
+
+                <Style Selector="^:pressed /template/ Border#Shape">
+                    <Setter Property="Background" Value="{DynamicResource RiskyFillPressed}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- An ordinary button with one arrow in it and no words: a square
+                 the height of the dropdown it sits beside. Said here, because
+                 a button that sizes itself in a window stops matching its
+                 neighbour the moment either is touched. -->
+            <ControlTheme x:Key="AnArrow" TargetType="Button" BasedOn="{StaticResource Ordinary}">
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="FontSize" Value="14" />
+            </ControlTheme>
+
+            <!--
+                For the version line: pressable, and no heavier on the page
+                than the quiet sentence above it. The same size and the same
+                grey as Aside, because it sits directly under one and two greys
+                a pixel apart look like a mistake rather than a distinction.
+                The hand and the underline on hover are the whole of what says
+                it can be pressed.
+            -->
+            <ControlTheme x:Key="Quietly" TargetType="Button">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontWeight" Value="Normal" />
+                <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <!-- The paper is here so the whole line can be
+                             pressed and not only the ink of its letters. -->
+                        <Border Background="{TemplateBinding Background}">
+                            <TextBlock x:Name="Words"
+                                       Text="{TemplateBinding Content}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}"
+                                       TextWrapping="NoWrap" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover /template/ TextBlock#Words">
+                    <Setter Property="TextDecorations" Value="Underline" />
+                    <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+                </Style>
+
+                <!-- After the hover, so it wins: a dead link underlined in
+                     the accent colour is the loudest thing on the window. -->
+                <Style Selector="^:disabled /template/ TextBlock#Words">
+                    <Setter Property="Foreground" Value="{DynamicResource Dead}" />
+                    <Setter Property="TextDecorations" Value="{x:Null}" />
+                </Style>
+
+                <Style Selector="^:disabled">
+                    <Setter Property="Cursor" Value="Arrow" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A link that reads as a link before it is hovered: the accent
+                 ink is what says it can be pressed. Quietly above is for a
+                 pressable line that must not be louder than the sentence it
+                 sits under; this is for one that was being missed, the
+                 owner's words on 2026-11-09 about Take it off the list sitting
+                 quiet in its corner. The underline still waits for the hover,
+                 because an underline at rest beside ordinary text reads as
+                 emphasis rather than as a control. Everything else, the hand,
+                 the hover, the dead grey when it cannot be pressed, is
+                 Quietly's. -->
+            <ControlTheme x:Key="AsALink" TargetType="Button" BasedOn="{StaticResource Quietly}">
+                <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            </ControlTheme>
+
+            <!-- Where words are typed. Ours, because the theme's box answers
+                 the pointer and the keyboard in its own colours, a blue the
+                 palette has never heard of. The edge takes the accent while
+                 somebody is typing in it, which is the one thing the theme's
+                 box says that is worth saying. -->
+            <ControlTheme x:Key="{x:Type TextBox}" TargetType="TextBox">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Padding" Value="8,6" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="{DynamicResource Panel}" />
+                <Setter Property="CaretBrush" Value="{DynamicResource Ink}" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource Accent}" />
+                <Setter Property="SelectionForegroundBrush" Value="{DynamicResource InkOnAccent}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Name="PART_BorderElement"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer Name="PART_ScrollViewer"
+                                          HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <Panel Margin="{TemplateBinding Padding}">
+                                    <TextPresenter Name="PART_TextPresenter"
+                                                   Text="{TemplateBinding Text, Mode=TwoWay}"
+                                                   CaretBlinkInterval="{TemplateBinding CaretBlinkInterval}"
+                                                   CaretIndex="{TemplateBinding CaretIndex}"
+                                                   SelectionStart="{TemplateBinding SelectionStart}"
+                                                   SelectionEnd="{TemplateBinding SelectionEnd}"
+                                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                                   LineHeight="{TemplateBinding LineHeight}"
+                                                   LetterSpacing="{TemplateBinding LetterSpacing}"
+                                                   PasswordChar="{TemplateBinding PasswordChar}"
+                                                   RevealPassword="{TemplateBinding RevealPassword}"
+                                                   SelectionBrush="{TemplateBinding SelectionBrush}"
+                                                   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                                   CaretBrush="{TemplateBinding CaretBrush}"
+                                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                                </Panel>
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:focus /template/ Border#PART_BorderElement">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                </Style>
+
+                <!-- Opacity, as on Windows, because it is applied to the
+                     whole control and nothing within it can set it back. -->
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- Our own box, not the theme's. The box takes the accent when
+                 ticked, and the tree's third state, some of this but not all
+                 of it, is a smaller square of the same accent inside a
+                 resting box. -->
+            <ControlTheme x:Key="{x:Type CheckBox}" TargetType="CheckBox">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <!-- The paper is here so the words can be pressed as
+                             well as the box. -->
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Border x:Name="Box"
+                                    Width="15" Height="15"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource Panel}"
+                                    BorderBrush="{DynamicResource Quiet}"
+                                    BorderThickness="1"
+                                    CornerRadius="3">
+                                <Panel>
+                                    <Path x:Name="Tick"
+                                          Data="M 3 7.5 L 6 10.5 L 10.5 4"
+                                          Stroke="{DynamicResource InkOnAccent}"
+                                          StrokeThickness="1.8"
+                                          StrokeLineCap="Round" />
+                                    <Rectangle x:Name="Partly"
+                                               Margin="3.5"
+                                               RadiusX="1" RadiusY="1"
+                                               Fill="{DynamicResource Accent}" />
+                                </Panel>
+                            </Border>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              Margin="7,0,0,0"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              FontSize="{TemplateBinding FontSize}"
+                                              FontFamily="{TemplateBinding FontFamily}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <!-- Neither mark shows until its state says so. Said here and
+                     not on the marks themselves: a value written on a part is
+                     the part's own and a state could never change it. -->
+                <Style Selector="^ /template/ Path#Tick">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^ /template/ Rectangle#Partly">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+
+                <Style Selector="^:pointerover /template/ Border#Box">
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                </Style>
+                <Style Selector="^:checked /template/ Border#Box">
+                    <Setter Property="Background" Value="{DynamicResource Accent}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#Tick">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+                <Style Selector="^:indeterminate /template/ Rectangle#Partly">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A closed dropdown. The shape is the Ordinary button's,
+                 because a closed dropdown is a button that opens a list. -->
+            <ControlTheme x:Key="{x:Type ComboBox}" TargetType="ComboBox">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Padding" Value="8,5" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Panel>
+                            <Border x:Name="Shape"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4">
+                                <Path HorizontalAlignment="Right"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,11,0"
+                                      Data="M 0 0 L 4 4 L 8 0"
+                                      Stroke="{DynamicResource Quiet}"
+                                      StrokeThickness="1.5" />
+                            </Border>
+                            <ContentControl x:Name="Chosen"
+                                            Margin="10,0,30,0"
+                                            HorizontalAlignment="Left"
+                                            VerticalAlignment="Center"
+                                            IsHitTestVisible="False"
+                                            Foreground="{TemplateBinding Foreground}"
+                                            Content="{TemplateBinding SelectionBoxItem}"
+                                            ContentTemplate="{TemplateBinding ItemTemplate}" />
+                            <Popup Name="PART_Popup"
+                                   WindowManagerAddShadowHint="False"
+                                   IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}"
+                                   MinWidth="{Binding Bounds.Width, RelativeSource={RelativeSource TemplatedParent}}"
+                                   MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                   PlacementTarget="Shape"
+                                   IsLightDismissEnabled="True"
+                                   InheritsTransform="True">
+                                <Border x:Name="TheList"
+                                        Background="{DynamicResource Panel}"
+                                        BorderBrush="{DynamicResource Edge}"
+                                        BorderThickness="1"
+                                        CornerRadius="4"
+                                        Margin="0,2,0,0">
+                                    <ScrollViewer>
+                                        <ItemsPresenter Name="PART_ItemsPresenter"
+                                                        ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Panel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover /template/ Border#Shape">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A row in a dropdown. Ours because the dropdown is ours, and
+                 the theme's row paints its highlight in its own colours. -->
+            <ControlTheme x:Key="{x:Type ComboBoxItem}" TargetType="ComboBoxItem">
+                <Setter Property="Padding" Value="10,6" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Row"
+                                Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:pointerover /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+                <Style Selector="^:focus /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The arrow that opens a row of the tree, and the drawer: on
+                 its side when shut, pointing down when open. -->
+            <ControlTheme x:Key="TheOpener" TargetType="ToggleButton">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}">
+                            <Path x:Name="Arrow"
+                                  Data="M 0 0 L 4 4 L 8 0"
+                                  Stroke="{DynamicResource Quiet}"
+                                  StrokeThickness="1.5"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^ /template/ Path#Arrow">
+                    <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#Arrow">
+                    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                </Style>
+            </ControlTheme>
+
+            <!--
+                The list of what goes on the disc, when nothing may be changed
+                on it.
+
+                Opacity rather than a colour, because every row draws its own
+                words in its own ink: the name, the size and the kind each
+                carry a class of their own, and a Foreground set here would
+                lose to all three. Dimming the whole control cannot be beaten
+                by anything inside it.
+
+                The line under it that says what the lot comes to is a sibling
+                rather than a child, so it stays readable while the list is
+                held.
+            -->
+            <ControlTheme x:Key="{x:Type TreeView}" TargetType="TreeView">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                                          VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                Margin="{TemplateBinding Padding}" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:disabled">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A row of the list, drawn like a row of the dialogs: the
+                 chosen one wears the deeper paper and the short accent band.
+
+                 The children indent by nineteen exactly, because every row
+                 gives its name back whatever the tree pushed it in by, at
+                 nineteen a level (AThingOnTheDisc.EachLevelIndentsBy), and
+                 the sizes only line up if the markup and that arithmetic
+                 agree. Avalonia's own tree indents another way, by a margin
+                 worked out from how deep a row is, and by a different number,
+                 so this is the Windows template's way: the column the opener
+                 sits in is nineteen wide and so is the step in. -->
+            <ControlTheme x:Key="{x:Type TreeViewItem}" TargetType="TreeViewItem">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <StackPanel>
+                            <Border x:Name="Row"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="3"
+                                    Focusable="True"
+                                    TemplatedControl.IsTemplateFocusTarget="True">
+                                <Grid Name="PART_Header" ColumnDefinitions="19,*">
+                                    <Rectangle x:Name="Chosen"
+                                               Width="3"
+                                               HorizontalAlignment="Left"
+                                               Margin="0,4"
+                                               RadiusX="1.5" RadiusY="1.5"
+                                               Fill="{DynamicResource Accent}" />
+
+                                    <!-- The opener, unseen rather than gone
+                                         on a row with nothing under it, so
+                                         the names start in one column either
+                                         way. -->
+                                    <ToggleButton x:Name="Opener"
+                                                  Theme="{StaticResource TheOpener}"
+                                                  Focusable="False"
+                                                  IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+
+                                    <ContentPresenter Name="PART_HeaderPresenter"
+                                                      Grid.Column="1"
+                                                      VerticalAlignment="Center"
+                                                      Background="Transparent"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                </Grid>
+                            </Border>
+
+                            <ItemsPresenter Name="PART_ItemsPresenter"
+                                            Margin="19,0,0,0"
+                                            IsVisible="{TemplateBinding IsExpanded}"
+                                            ItemsPanel="{TemplateBinding ItemsPanel}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^ /template/ Rectangle#Chosen">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:empty /template/ ToggleButton#Opener">
+                    <Setter Property="Opacity" Value="0" />
+                    <Setter Property="IsHitTestVisible" Value="False" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+                <Style Selector="^:selected /template/ Rectangle#Chosen">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A row somebody picks one of. The chosen one wears a short
+                 band of the accent at its left edge as well as the deeper
+                 paper, because on the dialogs that use this the choice is the
+                 whole question and a shade of grey alone is a quiet answer to
+                 a loud one. -->
+            <ControlTheme x:Key="{x:Type ListBoxItem}" TargetType="ListBoxItem">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Row"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="3">
+                            <Panel>
+                                <Rectangle x:Name="Chosen"
+                                           Width="3"
+                                           HorizontalAlignment="Left"
+                                           Margin="1,4"
+                                           RadiusX="1.5" RadiusY="1.5"
+                                           Fill="{DynamicResource Accent}" />
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Margin="6,0,0,0"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Panel>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^ /template/ Rectangle#Chosen">
+                    <Setter Property="IsVisible" Value="False" />
+                </Style>
+                <Style Selector="^:pointerover /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+                <Style Selector="^:selected /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+                <Style Selector="^:selected /template/ Rectangle#Chosen">
+                    <Setter Property="IsVisible" Value="True" />
+                </Style>
+            </ControlTheme>
+
+            <conv:PlatformKeyGestureConverter x:Key="KeysInWords" />
+
+            <!-- A menu that opens on a right click, in the palette and drawn
+                 like the list a dropdown opens. One level only, because no
+                 menu here has a submenu, and one that wants one needs this to
+                 grow a popup first. -->
+            <ControlTheme x:Key="{x:Type ContextMenu}" TargetType="ContextMenu">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Background" Value="{DynamicResource Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Padding" Value="0,4" />
+                <Setter Property="WindowManagerAddShadowHint" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <!-- A manual's menu has a line for every other
+                                 game, and a disc may have sixty. -->
+                            <ScrollViewer MaxHeight="400"
+                                          Focusable="False"
+                                          VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Disabled">
+                                <ItemsPresenter Name="PART_ItemsPresenter"
+                                                ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                KeyboardNavigation.TabNavigation="Cycle" />
+                            </ScrollViewer>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type MenuItem}" TargetType="MenuItem">
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Padding" Value="12,6" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border x:Name="Row"
+                                Background="Transparent"
+                                MinWidth="150"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ContentPresenter Name="PART_HeaderPresenter"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center" />
+                                <TextBlock x:Name="Keys"
+                                           Grid.Column="1"
+                                           Margin="24,0,0,0"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Quiet}"
+                                           Text="{TemplateBinding InputGesture, Converter={StaticResource KeysInWords}}" />
+                            </Grid>
+                        </Border>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^:selected /template/ Border#Row">
+                    <Setter Property="Background" Value="{DynamicResource Page}" />
+                </Style>
+                <Style Selector="^:disabled">
+                    <Setter Property="Foreground" Value="{DynamicResource Dead}" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The handle of the drawer: the opener's arrow and the words
+                 beside it, drawn by name so their ink is the drawer's own. -->
+            <ControlTheme x:Key="TheDrawersHandle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <StackPanel Orientation="Horizontal" Background="{TemplateBinding Background}">
+                            <Path x:Name="Arrow"
+                                  Data="M 0 0 L 4 4 L 8 0"
+                                  Stroke="{DynamicResource Quiet}"
+                                  StrokeThickness="1.5"
+                                  VerticalAlignment="Center" />
+                            <TextBlock x:Name="Words"
+                                       Margin="7,0,0,0"
+                                       VerticalAlignment="Center"
+                                       Text="{TemplateBinding Content}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}"
+                                       FontFamily="{TemplateBinding FontFamily}" />
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+
+                <Style Selector="^ /template/ Path#Arrow">
+                    <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+                </Style>
+                <Style Selector="^:checked /template/ Path#Arrow">
+                    <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                </Style>
+            </ControlTheme>
+
+            <!-- The drawer under More options. Ours because the theme's is a
+                 boxed panel with a button across its whole top, and this one
+                 is a line of words that opens. -->
+            <ControlTheme x:Key="{x:Type Expander}" TargetType="Expander">
+                <Setter Property="FontFamily" Value="{StaticResource Face}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <StackPanel>
+                            <ToggleButton x:Name="Handle"
+                                          Theme="{StaticResource TheDrawersHandle}"
+                                          Focusable="False"
+                                          HorizontalAlignment="Left"
+                                          Content="{TemplateBinding Header}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          FontSize="{TemplateBinding FontSize}"
+                                          FontFamily="{TemplateBinding FontFamily}"
+                                          IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
+                            <!-- The drawer itself is what opens and shuts, with
+                                 what is in it inside, the way the theme's own
+                                 drawer is built. -->
+                            <Border x:Name="Inside" IsVisible="{TemplateBinding IsExpanded}">
+                                <ContentPresenter x:Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            </Border>
+                        </StackPanel>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!-- The scrollbars, slimmed to a thumb. The theme's arrive wide
+                 with arrow buttons and grow under the pointer. A track that
+                 can still be clicked to page, a thumb that can be dragged,
+                 and nothing else. -->
+            <ControlTheme x:Key="APageOfNothing" TargetType="RepeatButton">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="Transparent" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="TheThumb" TargetType="Thumb">
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Border Background="{DynamicResource Dead}" CornerRadius="4" Margin="2" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <ControlTheme x:Key="{x:Type ScrollBar}" TargetType="ScrollBar">
+                <Setter Property="Background" Value="Transparent" />
+
+                <Style Selector="^:vertical">
+                    <Setter Property="Width" Value="10" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border Background="{TemplateBinding Background}">
+                                <Track Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       Value="{TemplateBinding Value, Mode=TwoWay}"
+                                       ViewportSize="{TemplateBinding ViewportSize}"
+                                       Orientation="{TemplateBinding Orientation}"
+                                       IsDirectionReversed="True">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource APageOfNothing}" Focusable="False" />
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource APageOfNothing}" Focusable="False" />
+                                    </Track.IncreaseButton>
+                                    <Thumb Theme="{StaticResource TheThumb}" MinHeight="20" />
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+
+                <Style Selector="^:horizontal">
+                    <Setter Property="Height" Value="10" />
+                    <Setter Property="Template">
+                        <ControlTemplate>
+                            <Border Background="{TemplateBinding Background}">
+                                <Track Minimum="{TemplateBinding Minimum}"
+                                       Maximum="{TemplateBinding Maximum}"
+                                       Value="{TemplateBinding Value, Mode=TwoWay}"
+                                       ViewportSize="{TemplateBinding ViewportSize}"
+                                       Orientation="{TemplateBinding Orientation}">
+                                    <Track.DecreaseButton>
+                                        <RepeatButton Name="PART_PageUpButton" Theme="{StaticResource APageOfNothing}" Focusable="False" />
+                                    </Track.DecreaseButton>
+                                    <Track.IncreaseButton>
+                                        <RepeatButton Name="PART_PageDownButton" Theme="{StaticResource APageOfNothing}" Focusable="False" />
+                                    </Track.IncreaseButton>
+                                    <Thumb Theme="{StaticResource TheThumb}" MinWidth="20" />
+                                </Track>
+                            </Border>
+                        </ControlTemplate>
+                    </Setter>
+                </Style>
+            </ControlTheme>
+
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- What every window starts from: the page, the face, the ink and the
+         size of ordinary words. Said on the window and inherited, and not on
+         every TextBlock: a setter on TextBlock itself reaches the words
+         inside every button as well and beats the ink the button asked for,
+         which is the fault Look.xaml describes finding on Windows. -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource Page}" />
+        <Setter Property="FontFamily" Value="{StaticResource Face}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+
+    <Style Selector="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="TextBlock.Title">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style Selector="TextBlock.Step">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+
+    <Style Selector="TextBlock.Aside">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource Quiet}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- The cross on a row of the list, unseen until the row's own line is
+         under the pointer. Unseen and not there to be pressed, the two
+         together: a cross nobody can see must not take a row off. -->
+    <Style Selector="StackPanel.ARow Button.OffTheRow">
+        <Setter Property="Opacity" Value="0" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="StackPanel.ARow:pointerover Button.OffTheRow">
+        <Setter Property="Opacity" Value="1" />
+        <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+
+    <Style Selector="ProgressBar">
+        <Setter Property="Height" Value="4" />
+        <Setter Property="MinHeight" Value="4" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        <Setter Property="Background" Value="{DynamicResource Page}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <!-- What hovering says, on the palette's paper rather than the theme's. -->
+    <Style Selector="ToolTip">
+        <Setter Property="FontFamily" Value="{StaticResource Face}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+        <Setter Property="Background" Value="{DynamicResource Panel}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+        <Setter Property="Padding" Value="10,7" />
+    </Style>
+
+</Styles>

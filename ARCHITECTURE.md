@@ -71,7 +71,8 @@ Decided 2026-12-09, and binding on every change since. "The one rule" keeps the 
 | `DiscWright.Menu` | Core | the filesystem. it returns text |
 | `DiscWright.ViewModels` | Core, Staging | **WPF, Windows, Platform.** Everything the window knows, with no window in it |
 | `DiscWright.App` | ViewModels, Machine, Platform | arithmetic, judgement, any refusal wording |
-| `DiscWright.Tests` | all of the above | a real drive, by default |
+| `DiscWright.LinuxApp` | ViewModels, Machine, Linux | what `App` must never contain. It is the same window in Avalonia |
+| `DiscWright.Tests` | all of the above but the two windows | a real drive, by default |
 
 `Imaging` and `Burning` are split on purpose even though both are IMAPI. Making an ISO and writing a disc fail differently, are wanted separately, and one of them already needs to run when there is no drive at all.
 

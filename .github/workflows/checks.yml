@@ -131,6 +131,18 @@ jobs:
             python3 tests/DiscWright.LinuxTests/the-suite.py --in "$each"
           done
 
+      # The real window, opened and drawn with no screen.
+      - name: The Linux window
+        run: dotnet test tests/DiscWright.LinuxAppTests/DiscWright.LinuxAppTests.csproj -c Release --nologo
+
+      # As it would be handed to somebody: one file, really started, on a
+      # pretend screen. A file that dies as it starts passes every test above.
+      - name: The one file opens
+        run: |
+          sudo apt-get install -y -q xvfb xdotool
+          dotnet publish src/DiscWright.LinuxApp/DiscWright.LinuxApp.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/linux --nologo
+          xvfb-run -a bash tools/the-linux-window-opens.sh artifacts/linux/DiscWright.LinuxApp
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
