@@ -23,7 +23,6 @@ public sealed class TheTwoWindowsAreTheSame
         "BurnWithLink",
         "LooksThatComeWithIt",
         "MakeACoverLink",
-        "TheDiscItself",
         "TheFoot",
         "TheGuideBubble",
         "TheStickLine",
@@ -39,12 +38,28 @@ public sealed class TheTwoWindowsAreTheSame
         ["MainWindow"] =
         [
             ("Windows", "Window TheWindow: Loaded=ListenForDiscs", NotYet),
-            .. OnlyOnWindows(NotYet, "TheDiscItself TheDiscItself", "", "Name=TheDiscItself", "Grid.Column=2"),
             .. OnlyOnWindows(NotYet, "TheFoot TheFoot", "", "Name=TheFoot", "Grid.Row=2", "Margin=0,18,0,0"),
         ],
         ["OneButtonForSeveralWindow"] =
         [
             ("Linux", "Button LeaveTheVersions: Click=LeaveThem", "In WPF a button that cancels shuts the window by itself."),
+        ],
+        ["TheDiscItself"] =
+        [
+            .. OnlyOnWindows(
+                OlderComputers,
+                "CheckBox LegacyFileSystems",
+                "", "Content=Readable by Windows 98 and Mac OS 9", "IsChecked={Binding LegacyFileSystems}",
+                "IsEnabled={Binding NothingIsRunning}", "AutomationProperties.AutomationId=LegacyFileSystems"),
+            .. OnlyOnWindows(OlderComputers, "ToolTip.Tip", ""),
+            .. OnlyOnWindows(OlderComputers, "TextBlock", "", "TextWrapping=Wrap", "MaxWidth=360"),
+            ("Windows", "TextBlock says Adds the older ways of laying out a disc beside the modern one, for computers older than "
+                + "Windows Vista. They cannot hold a file over 2 GB, so with one of those on the disc they are left off and it still "
+                + "reads on anything from Windows 2000 on.", OlderComputers),
+            ("Windows", "ItemsControl TheBlanks: IsTabStop=False", "Tab never stops at a list of boxes here, only at the boxes."),
+            ("Linux", "TextBlock AboutTheDiscInTheDrive: Wears=Aside", ForASelector),
+            ("Linux", "TextBlock WhatSplittingWouldDo: Wears=Aside", ForASelector),
+            ("Linux", "TextBlock WhereEachGameGoes: Wears=Aside", ForASelector),
         ],
         ["TheListOfGames"] =
         [
@@ -82,6 +97,8 @@ public sealed class TheTwoWindowsAreTheSame
     };
 
     private const string NotYet = "Not built yet.";
+
+    private const string OlderComputers = "Every disc made here is laid out that way already, so there is nothing to choose.";
 
     private const string InTheCode = "Joined in the code beside it, because it has to be heard on the way down, or after a row has heard it, or wherever it lands.";
 
@@ -177,6 +194,8 @@ public sealed class TheTwoWindowsAreTheSame
         {
             "Style" => "ControlTheme",
             "HierarchicalDataTemplate" => "TreeDataTemplate",
+            "ABoxInCapitals" => "TextBox",
+            string other when other.EndsWith(".ToolTip", StringComparison.Ordinal) => "ToolTip.Tip",
             string other => other.Replace(".ItemContainerStyle", ".ItemContainerTheme", StringComparison.Ordinal),
         };
         string called = (string?)element.Attribute("AutomationProperties.AutomationId")
@@ -184,6 +203,17 @@ public sealed class TheTwoWindowsAreTheSame
             ?? string.Empty;
         string who = called.Length == 0 ? tag : $"{tag} {called}";
         facts.Add(who);
+
+        // Words written between the tags, as the long tooltips are.
+        if (!element.HasElements && element.Value.Trim().Length > 0)
+        {
+            facts.Add($"{who} says {string.Join(' ', element.Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))}");
+        }
+
+        if (element.Name.LocalName == "ABoxInCapitals")
+        {
+            facts.Add($"{who}: CharacterCasing=Upper");
+        }
 
         facts.AddRange(element.Attributes()
             .Where(each => !each.IsNamespaceDeclaration && (each.Name.Namespace != ForTheCompiler || each.Name.LocalName == "Name")
@@ -244,6 +274,6 @@ public sealed class TheTwoWindowsAreTheSame
 
         // The brackets in front say that the text begins with one, which only
         // a quoted one needs here.
-        _ => $"{name}={value.Replace("StringFormat='{}{0}:'", "StringFormat={}{0}:", StringComparison.Ordinal)}",
+        _ => $"{name}={value.Replace(", UpdateSourceTrigger=PropertyChanged", string.Empty, StringComparison.Ordinal).Replace("StringFormat='{}{0}:'", "StringFormat={}{0}:", StringComparison.Ordinal)}",
     };
 }

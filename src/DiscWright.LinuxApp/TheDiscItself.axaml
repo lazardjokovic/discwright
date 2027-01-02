@@ -1,0 +1,252 @@
+<!-- The twin of TheDiscItself.xaml in the Windows app, which says why each thing is as it is. -->
+<UserControl x:Class="DiscWright.LinuxApp.TheDiscItself"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DiscWright.ViewModels"
+             xmlns:core="using:DiscWright.Core"
+             xmlns:app="using:DiscWright.LinuxApp"
+             xmlns:areas="using:DiscWright.ViewModels.Areas"
+        x:DataType="vm:MakeADisc">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Padding="0,0,6,0">
+    <StackPanel>
+        <TextBlock Classes="Step" Text="WHAT IT IS CALLED" />
+        <app:ABoxInCapitals x:Name="TheName"
+                 Text="{Binding Label}"
+                 MaxLength="32"
+                 IsEnabled="{Binding NothingIsRunning}"
+                 AutomationProperties.AutomationId="Label" />
+        <TextBlock Classes="Aside"
+                   Margin="0,5,0,0"
+                   Text="What This PC shows when the disc goes in." />
+
+        <TextBlock Classes="Step" Margin="0,16,0,6" Text="WHAT SIZE OF DISC" />
+        <ComboBox ItemsSource="{Binding DiscSizes}"
+                  SelectedItem="{Binding TheSizeChosen}"
+                  DisplayMemberBinding="{Binding InWords}"
+                  IsEnabled="{Binding TheSizeCanBePicked}"
+                  AutomationProperties.AutomationId="DiscSize">
+            <ComboBox.ItemContainerTheme>
+                <ControlTheme x:DataType="core:ASizeToAimAt" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding InWords}" />
+                </ControlTheme>
+            </ComboBox.ItemContainerTheme>
+        </ComboBox>
+
+        <DockPanel Margin="0,4,0,0"
+                   IsVisible="{Binding Notices[AboutTheDiscInTheDrive], Converter={StaticResource WhenSo}}">
+            <Button DockPanel.Dock="Right"
+                    Theme="{StaticResource PutAside}"
+                    Tag="AboutTheDiscInTheDrive"
+                    Click="PutTheNoticeAside"
+                    ToolTip.Tip="Hide this until it says something else"
+                    AutomationProperties.Name="Hide this until it says something else"
+                    AutomationProperties.AutomationId="PutAsideAboutTheDiscInTheDrive" />
+            <TextBlock Classes="Aside"
+                       Classes.AWorry="{Binding InTheDrives.TheDiscIsADifferentSize}"
+                       TextWrapping="Wrap"
+                       Text="{Binding InTheDrives.AboutTheDiscInTheDrive}"
+                       AutomationProperties.AutomationId="AboutTheDiscInTheDrive" />
+        </DockPanel>
+
+        <CheckBox Margin="0,8,0,0"
+                  Content="Choose the smallest that fits"
+                  IsChecked="{Binding ChooseTheSizeForMe}"
+                  IsEnabled="{Binding NothingIsRunning}"
+                  ToolTip.Tip="The size follows what is on the list: the smallest disc that holds all of it. The list above shows which that is."
+                  AutomationProperties.AutomationId="ChooseTheSizeForMe" />
+
+        <TextBlock Classes="Aside"
+                   Margin="0,4,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding WhyThatSize}"
+                   IsVisible="{Binding WhyThatSize, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhyThatSize" />
+
+        <TextBlock Classes="Aside"
+                   Margin="0,4,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding Blanks.WhatThereIsOfThatSize}"
+                   IsVisible="{Binding Blanks.WhatThereIsOfThatSize, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhatThereIsOfThatSize" />
+
+        <CheckBox Margin="0,8,0,0"
+                  Content="Split a file too big for one disc"
+                  IsChecked="{Binding CutFiles}"
+                  IsEnabled="{Binding NothingIsRunning}"
+                  AutomationProperties.AutomationId="CutFiles" />
+
+        <TextBlock Classes="Aside"
+                   Margin="22,2,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding Plan.WhatSplittingWouldDo}"
+                   IsVisible="{Binding Plan.WhatSplittingWouldDo, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhatSplittingWouldDo" />
+
+        <TextBlock Classes="Aside"
+                   Margin="22,5,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding Plan.WhereEachGameGoes}"
+                   IsVisible="{Binding Plan.WhereEachGameGoes, Converter={StaticResource WhenAnything}}"
+                   AutomationProperties.AutomationId="WhereEachGameGoes" />
+
+        <CheckBox Margin="0,8,0,0"
+                  Content="Give each game a disc of its own"
+                  IsChecked="{Binding ADiscForEachGame}"
+                  IsEnabled="{Binding NothingIsRunning}"
+                  IsVisible="{Binding Plan.ADiscForEachGameIsAChoice, Converter={StaticResource WhenSo}}"
+                  AutomationProperties.AutomationId="ADiscForEachGame">
+            <ToolTip.Tip>
+                <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                    Games that do not fit on one disc share a set: they go on in the order of the
+                    list, each disc is filled before the next is begun, and the menu on every disc
+                    lists every game. Ticked, each game gets a disc to itself, or a set, named
+                    after it, with only that game on its menu. That takes more discs.
+                </TextBlock>
+            </ToolTip.Tip>
+        </CheckBox>
+
+        <TextBlock Classes="Step" Margin="0,16,0,6" Text="WHICH DRIVE" />
+        <Grid>
+            <ComboBox ItemsSource="{Binding InTheDrives.Drives}"
+                      SelectedItem="{Binding InTheDrives.TheDrive}"
+                      ToolTip.Tip="{Binding InTheDrives.WhatTheDrivesAreDoing}"
+                      IsEnabled="{Binding NothingIsRunning}"
+                      AutomationProperties.AutomationId="WhichDrive">
+                <ComboBox.ItemContainerTheme>
+                    <ControlTheme x:DataType="core:Recorder" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding}" />
+                    </ControlTheme>
+                </ComboBox.ItemContainerTheme>
+            </ComboBox>
+
+            <TextBlock Classes="Aside"
+                       Margin="10,0,0,0"
+                       VerticalAlignment="Center"
+                       IsHitTestVisible="False"
+                       Opacity="{Binding NothingIsRunning, Converter={StaticResource HeldBack}}"
+                       Text="Whichever one is ready"
+                       IsVisible="{Binding InTheDrives.TheDrive, Converter={StaticResource WhenNothing}}"
+                       AutomationProperties.AutomationId="NoDriveChosen" />
+        </Grid>
+
+        <TextBlock Classes="Step" Margin="0,16,0,6" Text="WHERE TO SAVE THE ISO" />
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     Text="{Binding OutputFolder}"
+                     ToolTip.Tip="The disc is built into a folder here, with its ISO beside it."
+                     IsEnabled="{Binding NothingIsRunning}"
+                     AutomationProperties.AutomationId="OutputFolder" />
+            <Button Grid.Column="1"
+                    Content="Browse"
+                    IsEnabled="{Binding NothingIsRunning}"
+                    Theme="{StaticResource Ordinary}"
+                    Margin="8,0,0,0"
+                    Click="ChooseWhereItGoes"
+                    AutomationProperties.AutomationId="ChooseWhereItGoes" />
+        </Grid>
+
+        <Button Content="Artwork, music and extras"
+                IsEnabled="{Binding NothingIsRunning}"
+                Theme="{StaticResource Ordinary}"
+                HorizontalAlignment="Stretch"
+                Margin="0,18,0,0"
+                Click="WhatElseGoesOnIt"
+                AutomationProperties.AutomationId="OpenWhatElseGoesOnIt" />
+
+        <TextBlock Classes="Aside"
+                   Margin="0,5,0,0"
+                   TextWrapping="Wrap"
+                   Text="{Binding WhatElseIsChosen}"
+                   AutomationProperties.AutomationId="WhatElseIsChosen" />
+
+        <Expander Margin="0,16,0,0"
+                  Foreground="{DynamicResource Quiet}"
+                  FontSize="12"
+                  Header="More options"
+                  AutomationProperties.AutomationId="MoreOptions">
+            <StackPanel Margin="4,10,0,0">
+                <CheckBox Content="A Start Here file at the top of the disc"
+                          IsChecked="{Binding StartHere}"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AutomationProperties.AutomationId="StartHere">
+                    <ToolTip.Tip>
+                        <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                            Start Here.hta opens the menu by hand on a computer where AutoPlay is off.
+                            Without it the menu is still on the disc, in the AUTORUN folder.
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </CheckBox>
+
+                <CheckBox Content="{Binding Plan.TheListsTick}"
+                          IsChecked="{Binding Checksums}"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AutomationProperties.AutomationId="Checksums">
+                    <ToolTip.Tip>
+                        <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                            Puts checksums.sha256 at the top of the disc, a fingerprint of every
+                            file on it. The tick beside the music button in the disc's menu checks
+                            the disc against it, and so can sha256sum anywhere, years from now.
+                            Left off, only that check is gone. A set of discs has the list all the same: its discs know each other by it.
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </CheckBox>
+
+                <CheckBox Content="Keep only the ISO, not the disc folder"
+                          IsChecked="{Binding OnlyTheImage}"
+                          IsEnabled="{Binding NothingIsRunning}"
+                          AutomationProperties.AutomationId="OnlyTheImage">
+                    <ToolTip.Tip>
+                        <TextBlock TextWrapping="Wrap" MaxWidth="360">
+                            Deletes the disc folder once the ISO is made, so what is left takes half
+                            the room. Building still needs room for both, because the ISO is made from
+                            the folder. Without the folder a burned disc is checked against its own
+                            list of what every file should be, so leave that list on.
+                        </TextBlock>
+                    </ToolTip.Tip>
+                </CheckBox>
+
+                <TextBlock Margin="0,12,0,0"
+                           Text="Blank discs you have"
+                           AutomationProperties.AutomationId="TheBlanksHeading" />
+                <TextBlock Classes="Aside"
+                           Margin="0,2,0,6"
+                           TextWrapping="Wrap"
+                           Text="With any counted, Choose the smallest that fits picks from these, whichever wastes least. Burning a disc takes one off." />
+                <ItemsControl ItemsSource="{Binding Blanks.TheBlanks}"
+                              IsEnabled="{Binding NothingIsRunning}"
+                              AutomationProperties.AutomationId="TheBlanks">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="areas:ABlankCount">
+                            <Grid Margin="0,0,12,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="45" />
+                                    <ColumnDefinition Width="*" MaxWidth="46" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock VerticalAlignment="Center"
+                                           Text="{Binding Name}" />
+                                <TextBox Grid.Column="1"
+                                         MaxLength="4"
+                                         Text="{Binding Typed}"
+                                         ToolTip.Tip="{Binding InFull}"
+                                         AutomationProperties.Name="{Binding InFull}"
+                                         AutomationProperties.AutomationId="{Binding BoxId}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+    </ScrollViewer>
+</UserControl>

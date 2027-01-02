@@ -16,6 +16,7 @@
         <app:WhenNothing x:Key="WhenNothing" />
         <app:WhenNone x:Key="WhenNone" />
         <app:WhenSome x:Key="WhenSome" />
+        <app:HeldBack x:Key="HeldBack" />
         <app:HowWideANameIs x:Key="HowWideANameIs" />
     </Application.Resources>
 

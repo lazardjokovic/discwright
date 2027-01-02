@@ -64,3 +64,12 @@ public sealed class HowWideANameIs : IMultiValueConverter
     public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture) =>
         values is [AThingOnTheDisc row, double list] ? row.HowWideTheNameIsIn(list) : BindingOperations.DoNothing;
 }
+
+/// <summary>As faded as a held box, for the words that stand in for an empty one.</summary>
+public sealed class HeldBack : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is false ? 0.45 : 1.0;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException("Nothing starts running by being faded.");
+}
