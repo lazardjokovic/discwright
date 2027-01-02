@@ -21,8 +21,9 @@ namespace DiscWright.Core;
 /// <param name="WhoseCodepage">After "AutoRun reads a disc's name in".</param>
 /// <param name="WhoseLook">After "Appearance: following".</param>
 /// <param name="WhyReadingWaits">After a wait for a file to be opened has been said; nothing when there is nothing to add.</param>
+/// <param name="NotInAnImage">What an image made here does not keep in a name, besides what Windows will not have.</param>
 public sealed record TheSystemHere(
-    string Name, string HowToLetGoOfAnImage, string WhoseCodepage, string WhoseLook, string WhyReadingWaits)
+    string Name, string HowToLetGoOfAnImage, string WhoseCodepage, string WhoseLook, string WhyReadingWaits, string NotInAnImage = "")
 {
     public static TheSystemHere Windows { get; } = new(
         "Windows",
@@ -40,7 +41,8 @@ public sealed record TheSystemHere(
         "find it among the drives in the file manager and choose Eject or Unmount",
         "one codepage, which depends on the language of Windows,",
         "the system",
-        string.Empty);
+        string.Empty,
+        NamesAnIsoImageLoses.BeforeAVersion.ToString());
 
     /// <summary>The one DiscWright runs on.</summary>
     public static TheSystemHere Is { get; private set; } = Windows;

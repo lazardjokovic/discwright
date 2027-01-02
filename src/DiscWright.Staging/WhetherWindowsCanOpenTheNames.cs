@@ -15,7 +15,10 @@ namespace DiscWright.Staging;
 public static class WhetherWindowsCanOpenTheNames
 {
     /// <summary>The names that would not do, as a refusal, or nothing.</summary>
-    public static Refusal? WhyNot(DiscProject project, IFileSystem files)
+    /// <param name="project">What goes on the discs.</param>
+    /// <param name="files">Where it is now.</param>
+    /// <param name="alsoWrong">What else is wrong with one name, for an image that does not hold them all.</param>
+    public static Refusal? WhyNot(DiscProject project, IFileSystem files, Func<string, string?>? alsoWrong = null)
     {
         DiscExtras extras = project.Extras ?? new DiscExtras();
 
@@ -42,7 +45,7 @@ public static class WhetherWindowsCanOpenTheNames
 
         string[] wrong =
         [
-            .. looked.SelectMany(each => NamesWindowsCannotOpen.In(each.Holds)
+            .. looked.SelectMany(each => NamesWindowsCannotOpen.In(each.Holds, alsoWrong)
                 .Select(name => APath.Combine(each.Folder, name.RelativePath) + " " + name.Why + "."))
                 .Distinct(StringComparer.Ordinal)
         ];

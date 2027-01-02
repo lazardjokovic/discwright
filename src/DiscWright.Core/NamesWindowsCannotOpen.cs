@@ -37,7 +37,9 @@ public static class NamesWindowsCannotOpen
     /// at once however many files are under it, and the answer comes back in
     /// the order of the paths, so two runs say the same thing.
     /// </remarks>
-    public static IReadOnlyList<ANameThatWillNotDo> In(IEnumerable<string> relativePaths)
+    /// <param name="relativePaths">The files, as they lie in the folder.</param>
+    /// <param name="alsoWrong">What else is wrong with one name, for an image that does not hold them all.</param>
+    public static IReadOnlyList<ANameThatWillNotDo> In(IEnumerable<string> relativePaths, Func<string, string?>? alsoWrong = null)
     {
         List<ANameThatWillNotDo> wrong = [];
         HashSet<string> looked = new(StringComparer.Ordinal);
@@ -61,6 +63,11 @@ public static class NamesWindowsCannotOpen
                 }
 
                 wrong.AddRange(WrongWith(name).Select(why => new ANameThatWillNotDo(here, why)));
+
+                if (alsoWrong?.Invoke(name) is string also)
+                {
+                    wrong.Add(new ANameThatWillNotDo(here, also));
+                }
 
                 // Told once, at the piece that differs: what is inside two
                 // folders called Data and DATA differs because they do.
