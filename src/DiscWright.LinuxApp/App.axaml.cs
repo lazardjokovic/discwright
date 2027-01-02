@@ -78,7 +78,13 @@ public partial class App : Application
             // Kept for as long as the program runs.
             _ = AFaultNobodyExpected.IsHeardBy(Dispatcher.UIThread, log, () => desktop.MainWindow);
 
-            TheMachine machine = TheLinuxMachine.Composed(log, ANoteAboutTheBlanks.ForThisUser());
+            TheMachine machine = TheLinuxMachine.Composed(log, ANoteAboutTheBlanks.ForThisUser(), () => Dispatcher.UIThread.Post(() =>
+            {
+                // Asked for, and not to be called off: the question about an
+                // unsaved disc is for a close somebody could still take back.
+                BeforeItCloses.AnUpdateIsClosingIt();
+                desktop.Shutdown();
+            }));
             MakeADisc screen = new(machine);
 
             // Everything the window says, as it says it.

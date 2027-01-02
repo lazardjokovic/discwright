@@ -40,6 +40,10 @@ public static class WhereLinuxKeepsThings
     public static string WhatCanBeMadeAgain(Func<string, string?> variable) =>
         Path.Combine(Said(variable, "XDG_CACHE_HOME") ?? Path.Combine(Home(variable), ".cache"), "DiscWright");
 
+    /// <summary>An entry of this person's own in the application menu.</summary>
+    public static string InTheMenu(Func<string, string?> variable, string entry) =>
+        Path.Combine(Said(variable, "XDG_DATA_HOME") ?? Path.Combine(Home(variable), ".local", "share"), "applications", entry);
+
     private static string Home(Func<string, string?> variable) =>
         Said(variable, "HOME") ?? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
 

@@ -31,6 +31,9 @@ public sealed class TheSetupPutsItIn(string here) : IPutANewOneIn
         Directory.Exists(here) && Directory.EnumerateFiles(here, "unins*.exe").Any();
 
     /// <inheritdoc />
+    public string TheFileFor(string version) => $"DiscWright-{version}-setup.exe";
+
+    /// <inheritdoc />
     public void Begin(string download)
     {
         using Process? started = Process.Start(new ProcessStartInfo(download, Quietly)

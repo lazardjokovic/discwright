@@ -56,7 +56,7 @@ public sealed class UpdatingFromTheApp : IDisposable
     [Fact]
     public void A_newer_release_with_its_installer_and_checksums_offers_an_update()
     {
-        TheUpdate? update = TheUpdate.Offered(Newer(), TheFiles());
+        TheUpdate? update = Offered(Newer(), TheFiles());
 
         Assert.NotNull(update);
         Assert.Equal("2.0.1", update.Version);
@@ -72,30 +72,30 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         HowThisBuildCompares how = new("2.0.0", tag, Page);
 
-        Assert.Null(TheUpdate.Offered(how, TheFiles(tag)));
+        Assert.Null(Offered(how, TheFiles(tag)));
     }
 
     [Fact]
     public void A_release_missing_either_file_offers_none()
     {
-        Assert.Null(TheUpdate.Offered(Newer(), [TheInstaller()]));
-        Assert.Null(TheUpdate.Offered(Newer(), [TheSums()]));
-        Assert.Null(TheUpdate.Offered(Newer(), []));
-        Assert.Null(TheUpdate.Offered(Newer(), null));
+        Assert.Null(Offered(Newer(), [TheInstaller()]));
+        Assert.Null(Offered(Newer(), [TheSums()]));
+        Assert.Null(Offered(Newer(), []));
+        Assert.Null(Offered(Newer(), null));
     }
 
     [Fact]
     public void Only_the_installer_the_release_workflow_names_counts()
     {
         // The portable exe, or anything else attached, is not an installer.
-        Assert.Null(TheUpdate.Offered(Newer(),
+        Assert.Null(Offered(Newer(),
         [
             new AReleasedFile("DiscWright-2.0.1-portable.exe", From + "DiscWright-2.0.1-portable.exe", 10),
             TheSums(),
         ]));
 
         // An installer of another version in a release is a mistake to stop at.
-        Assert.Null(TheUpdate.Offered(Newer(),
+        Assert.Null(Offered(Newer(),
         [
             new AReleasedFile("DiscWright-2.0.0-setup.exe", From + "DiscWright-2.0.0-setup.exe", 10),
             TheSums(),
@@ -109,20 +109,20 @@ public sealed class UpdatingFromTheApp : IDisposable
     [InlineData("http://github.com/lazardjokovic/discwright/releases/download/v2.0.1/DiscWright-2.0.1-setup.exe")]
     public void An_installer_from_anywhere_but_that_release_offers_none(string url)
     {
-        Assert.Null(TheUpdate.Offered(Newer(), [new AReleasedFile(Setup, url, 10), TheSums()]));
+        Assert.Null(Offered(Newer(), [new AReleasedFile(Setup, url, 10), TheSums()]));
     }
 
     [Fact]
     public void Checksums_from_anywhere_but_that_release_offer_none()
     {
-        Assert.Null(TheUpdate.Offered(Newer(),
+        Assert.Null(Offered(Newer(),
             [TheInstaller(), new AReleasedFile("SHA256SUMS.txt", "https://example.invalid/SHA256SUMS.txt", 10)]));
     }
 
     [Fact]
     public void Two_files_of_one_name_offer_none()
     {
-        Assert.Null(TheUpdate.Offered(Newer(), [TheInstaller(), TheInstaller(), TheSums()]));
+        Assert.Null(Offered(Newer(), [TheInstaller(), TheInstaller(), TheSums()]));
     }
 
     [Fact]
@@ -476,6 +476,27 @@ public sealed class UpdatingFromTheApp : IDisposable
     }
 
     [Fact]
+    public void Each_copy_is_offered_its_own_file_of_a_release_and_no_other()
+    {
+        AReleasedFile another = new("DiscWright-for-another.pack", From + "DiscWright-for-another.pack", 7);
+        AReleasedFile[] files = [TheInstaller(), another, TheSums()];
+
+        Assert.Equal(another, TheUpdate.Offered(Newer(), files, _ => another.Name)!.Installer);
+        Assert.Equal(TheInstaller(), Offered(Newer(), files)!.Installer);
+
+        // A release without one for this copy is only a page.
+        Assert.Null(TheUpdate.Offered(Newer(), [TheInstaller(), TheSums()], _ => another.Name));
+    }
+
+    [Fact]
+    public void Which_file_is_this_copys_is_for_the_system_to_say_and_the_log_changes_nothing()
+    {
+        using UpdatingFromGitHub updating = new(new PutIn([], true), () => { });
+
+        Assert.Equal("the one for 9.1", new TheUpdateWrittenDown(updating, new Into([])).TheFileFor("9.1"));
+    }
+
+    [Fact]
     public void Puts_the_new_one_in_and_only_then_closes()
     {
         List<string> did = [];
@@ -682,7 +703,7 @@ public sealed class UpdatingFromTheApp : IDisposable
         WhatWasReleased said = await asking.TheLatest(CancellationToken.None);
         Assert.Null(said.WhyNot);
 
-        TheUpdate? update = TheUpdate.Offered(new HowThisBuildCompares("0.0.1", said.Tag, said.Where), said.Files);
+        TheUpdate? update = Offered(new HowThisBuildCompares("0.0.1", said.Tag, said.Where), said.Files);
         Assert.NotNull(update);
 
         using UpdatingFromGitHub fetching = new(new NothingIsPutIn(), () => { }, APath.Combine(_folder, "down"));
@@ -995,13 +1016,21 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         public bool CanReplaceThisCopy => can;
 
+        public string TheFileFor(string version) => "the one for " + version;
+
         public void Begin(string download) => did.Add(download);
     }
+
+    /// <summary>What a release offers a copy the setup put in.</summary>
+    private static TheUpdate? Offered(HowThisBuildCompares how, IReadOnlyList<AReleasedFile>? files) =>
+        TheUpdate.Offered(how, files, version => $"DiscWright-{version}-setup.exe");
 
     /// <summary>For the tests about fetching, which never come to the last step.</summary>
     private sealed class NothingIsPutIn : IPutANewOneIn
     {
         public bool CanReplaceThisCopy => false;
+
+        public string TheFileFor(string version) => "the one for " + version;
 
         public void Begin(string download) => throw new InvalidOperationException("Nothing was to be put in.");
     }
@@ -1052,6 +1081,8 @@ public sealed class UpdatingFromTheApp : IDisposable
     {
         public bool CanUpdateItself => true;
 
+        public string TheFileFor(string version) => $"DiscWright-{version}-setup.exe";
+
         public string WhereTheDownloadGoes(string named) => named;
 
         public Task<string> Read(string url, CancellationToken ct) => Task.FromException<string>(wrong);
@@ -1093,6 +1124,8 @@ public sealed class UpdatingFromTheApp : IDisposable
         internal List<string> Installed { get; } = [];
 
         public bool CanUpdateItself => CanUpdate;
+
+        public string TheFileFor(string version) => $"DiscWright-{version}-setup.exe";
 
         public string WhereTheDownloadGoes(string named) => @"C:\Temp\DiscWright update\" + named;
 

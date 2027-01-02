@@ -58,6 +58,9 @@ public sealed class TheUpdateWrittenDown(IUpdateThisCopy updater, IKeepALog log)
     }
 
     /// <inheritdoc />
+    public string TheFileFor(string version) => updater.TheFileFor(version);
+
+    /// <inheritdoc />
     public string WhereTheDownloadGoes(string named) => updater.WhereTheDownloadGoes(named);
 
     /// <inheritdoc />
