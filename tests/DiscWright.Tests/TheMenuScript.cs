@@ -530,6 +530,10 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("Mafia Trilogy", "Mafia: Definitive Edition")]
     [InlineData("Shadow Warrior Classic Redux", "Shadow Warrior")]
     [InlineData("System Shock", "System Shock: Enhanced Edition")]
+    [InlineData("Darksiders", "Darksiders Warmastered Edition")]
+    [InlineData("Darksiders Warmastered Edition", "Darksiders")]
+    [InlineData("DOOM 3: BFG Edition", "DOOM 3")]
+    [InlineData("DOOM 3", "DOOM 3 - BFG Edition")]
     // Words in front, not behind.
     [InlineData("Return to Monkey Island", "Monkey Island")]
     [InlineData("Heroes of Might and Magic", "Might and Magic")]
@@ -551,6 +555,13 @@ public sealed class TheMenuScript : IDisposable
     [InlineData("Heroes of Might and Magic 3: Complete", "Heroes of Might and Magic 3")]
     [InlineData("Titan Quest Anniversary Edition", "Titan Quest")]
     [InlineData("The Elder Scrolls: Arena", "Elder Scrolls Arena")]
+    // An edition by its name on GOG, and the only one sold there.
+    [InlineData("The Elder Scrolls V: Skyrim", "The Elder Scrolls V - Skyrim Special Edition")]
+    [InlineData("Assassin's Creed", "Assassin's Creed - Director's Cut")]
+    [InlineData("The Elder Scrolls III: Morrowind", "The Elder Scrolls III - Morrowind GOTY Edition")]
+    // A remake by a shorter or a longer form of its own name is still itself.
+    [InlineData("Darksiders Warmastered", "Darksiders Warmastered Edition")]
+    [InlineData("DOOM 3 BFG", "DOOM 3 - BFG Edition")]
     public void Takes_an_edition_for_the_game_it_is(string registry, string ours)
     {
         Assert.Equal("yes", Ask($"isTheSameGame({Quoted(registry)}, {Quoted(ours)}) ? 'yes' : 'no'"));
@@ -883,6 +894,17 @@ public sealed class TheMenuScript : IDisposable
         Assert.StartsWith(@"C:\Exact\duke3d.exe|", Ask(InstalledCopy(both, "Duke Nukem 3D")), StringComparison.Ordinal);
         Assert.Equal("nothing", Ask(InstalledCopy(both, "Duke Nukem 2")));
         Assert.Equal("nothing", Ask(InstalledCopy(DukeNukem2, "Duke Nukem")));
+    }
+
+    [Fact]
+    public void A_remaster_is_not_played_by_starting_the_old_game()
+    {
+        const string old = "{ name: 'Darksiders', path: 'C:\\\\Old', exe: 'C:\\\\Old\\\\darksiders.exe' }";
+        const string remaster = "{ name: 'Darksiders Warmastered Edition', path: 'C:\\\\New', exe: 'C:\\\\New\\\\darksiders.exe' }";
+
+        Assert.Equal("nothing", Ask(InstalledCopy(old, "Darksiders Warmastered Edition")));
+        Assert.Equal("nothing", Ask(InstalledCopy(remaster, "Darksiders")));
+        Assert.StartsWith(@"C:\New\darksiders.exe|", Ask(InstalledCopy(old + ", " + remaster, "Darksiders Warmastered Edition")), StringComparison.Ordinal);
     }
 
     [Fact]

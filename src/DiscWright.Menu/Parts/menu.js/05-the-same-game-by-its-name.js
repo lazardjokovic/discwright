@@ -83,11 +83,21 @@ function isASequelsWord(word) {
 //
 // A REMAKE IS ANOTHER GAME. Enhanced, Definitive, Remastered, Redux, Classic
 // and HD are sold beside the original with an installer of their own: a
-// disc's Mafia must not start Mafia: Definitive Edition.
+// disc's Mafia must not start Mafia: Definitive Edition. Warmastered is how
+// Darksiders says remastered, and BFG is Doom 3's: with only the old game
+// installed the remaster said Play, started the old one, and its Uninstall
+// would have taken the old one away. Found on 2 January 2027.
+//
+// NOT EVERY EDITION WITH AN INSTALLER OF ITS OWN IS HERE. Special Edition,
+// Anniversary Edition, Director's Cut and Game of the Year are left out on
+// purpose, though the app asks about two such installers in one folder as two
+// versions. It compares two files it can see, where one more question costs
+// nothing. Here it is GOG's name in the registry against the disc's, and GOG
+// leaves those words out of one of the two for one and the same game.
 function onlyNamesAnEdition(after) {
     var at = 0;
 
-    if (/(^| )(enhanced|definitive|remastered|remaster|redux|classic|hd)( |$)/.test(after.join(" "))) {
+    if (/(^| )(enhanced|definitive|remastered|remaster|warmastered|bfg|redux|classic|hd)( |$)/.test(after.join(" "))) {
         return false;
     }
 

@@ -382,15 +382,20 @@ function theVersionsGogHas(games) {
 }
 
 // The version GOG says is installed of the game the disc calls match, or
-// nothing when it says none.
+// nothing when it says none. Of two it could be, the surest by its name,
+// which is the one Play starts: the first listed was another edition's, and
+// the updates were counted from there.
 function theVersionInstalledOf(games, match) {
-    var i;
+    var best = "", sure = 0, i, how;
 
     for (i = 0; i < games.length; i++) {
-        if (games[i].name.length > 0 && games[i].version.length > 0 && isTheSameGame(games[i].name, match)) {
-            return games[i].version;
+        how = games[i].name.length > 0 && games[i].version.length > 0 ? howSureTheSameGame(games[i].name, match) : 0;
+
+        if (how > sure) {
+            sure = how;
+            best = games[i].version;
         }
     }
 
-    return "";
+    return best;
 }

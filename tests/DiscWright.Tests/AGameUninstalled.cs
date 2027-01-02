@@ -128,6 +128,25 @@ public sealed class AGameUninstalled : IDisposable
             Ask($"(function (h) {{ return h ? h.kind + '|' + h.name + '|' + h.folder + '|' + (h.uninstaller || h.key) : 'nothing'; }}(whichCopyIsUninstalled({copies}, 'Metro Exodus', {There})))"));
     }
 
+    /// <summary>
+    /// The other game beside a remaster is never the one that goes, GOG's, a
+    /// folder of files or one from another shop.
+    /// </summary>
+    [Theory]
+    [InlineData("Darksiders", "Darksiders Warmastered Edition")]
+    [InlineData("Darksiders Warmastered Edition", "Darksiders")]
+    [InlineData("DOOM 3", "DOOM 3 - BFG Edition")]
+    [InlineData("DOOM 3: BFG Edition", "DOOM 3")]
+    public void Uninstalling_a_remaster_never_takes_the_old_game_away(string installed, string onTheDisc)
+    {
+        string copy = $"{{ name: '{installed}', path: 'D:\\\\G\\\\It', uninstaller: 'D:\\\\G\\\\It\\\\unins000.exe', dependsOn: '', key: 'k', id: 'i' }}";
+
+        foreach (string copies in (string[])[$"[{copy}], [], '{onTheDisc}', {There}, []", $"[], [{copy}], '{onTheDisc}', {There}, []", $"[], [], '{onTheDisc}', {There}, [{copy}]"])
+        {
+            Assert.Equal("nothing", Ask($"(function (h) {{ return h ? h.kind + ' ' + h.name : 'nothing'; }}(whichCopyIsUninstalled({copies})))"));
+        }
+    }
+
     private const string Kept = "'C:\\\\Users\\\\dw', 'C:\\\\Windows', ['C:\\\\Program Files', 'C:\\\\Program Files (x86)', 'C:\\\\ProgramData']";
 
     [Theory]

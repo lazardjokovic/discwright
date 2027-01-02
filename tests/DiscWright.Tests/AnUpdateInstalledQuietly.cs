@@ -415,6 +415,13 @@ public sealed class AnUpdateInstalledQuietly : IDisposable
         Assert.Equal("1.5.12618", Ask($"theVersionInstalledOf({games}, 'Hollow Knight')"));
         Assert.Equal("[]", Ask($"'[' + theVersionInstalledOf({games}, 'Metro Exodus') + ']'"));
         Assert.Equal("[]", Ask("'[' + theVersionInstalledOf([], 'Hollow Knight') + ']'"));
+
+        // Of two it could be, the one Play starts: the same name, wherever
+        // GOG lists it. And never the remaster beside it.
+        const string titan = "[{ name: 'Titan Quest Anniversary Edition', version: '2.10' }, { name: 'Titan Quest', version: '1.30' }]";
+        Assert.Equal("1.30", Ask($"theVersionInstalledOf({titan}, 'Titan Quest')"));
+        Assert.Equal("2.10", Ask($"theVersionInstalledOf({titan}, 'Titan Quest Anniversary Edition')"));
+        Assert.Equal("[]", Ask("'[' + theVersionInstalledOf([{ name: 'Darksiders', version: '2.2.0.9' }], 'Darksiders Warmastered Edition') + ']'"));
         Assert.Equal(
             "1.5.12618 59544680182392866",
             Ask($"theVersionsGogHas({games})['0:2']"));
